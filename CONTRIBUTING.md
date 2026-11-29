@@ -1,0 +1,23 @@
+# Contributing
+
+This guide outlines how contributions should be made to the codebase.
+
+## Commits
+
+Each commit is one coherent change. Its message is a tag with one sentence. Example:
+
+```text
+[cargo] Added the initial project.
+```
+
+There shouldn't be a description.
+
+### Tags
+
+The tag denotes the section of the code base the commit is relevant to.
+
+The project:
+
+- `[cargo]`: the project, typically anything outside the main folders.
+- `[compile]`: the compiler, when working on the compiler as a whole.
+- `[compile/{feature}]`: the compiler, when working on a specific feature.
