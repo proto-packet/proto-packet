@@ -20,6 +20,9 @@ license = "MIT"
 module_inception = "allow"
 
 [workspace.dependencies]
+proto-packet-parse = { path = "proto-packet-parse" }
+proto-packet-tree = { path = "proto-packet-tree" }
+
 clerr = "0.12.0"
 custom-string = "0.11.0"
 lex = "0.16.0"

@@ -1,6 +1,7 @@
 use crate::{
     EnumTree, Kind, MessageTree, ParseError, ParseErrorReason, StructTree, VariantTree, expected,
 };
+use lex::lexer::Span;
 use lex::parser::Parser;
 
 /// A parsed type declaration.
@@ -30,6 +31,20 @@ impl TypeDecTree {
         EnumTree::KEYWORD,
         VariantTree::KEYWORD,
     ];
+}
+
+impl TypeDecTree {
+    //! Properties
+
+    /// Gets the type name.
+    pub const fn type_name(&self) -> Span {
+        match self {
+            Self::Struct(structure) => structure.type_name,
+            Self::Message(message) => message.type_name,
+            Self::Enum(enumeration) => enumeration.type_name,
+            Self::Variant(variant) => variant.type_name,
+        }
+    }
 }
 
 impl TypeDecTree {

@@ -1,0 +1,90 @@
+use crate::{SchemaFileValidator, ValidateError, ValidateErrorReason, edit_distance};
+use custom_string::ValidationError;
+use proto_packet_parse::{NameTree, TypeTagTree};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, QualifiedName, TimeType, TypeTag};
+use std::num::NonZeroU32;
+
+impl SchemaFileValidator<'_> {
+    //! Type Tags
+
+    /// Validates a type tag.
+    pub fn validate_type_tag(&self, tree: &TypeTagTree) -> Result<TypeTag, ValidateError> {
+        match tree {
+            TypeTagTree::Name(name) => self.validate_type_name(name),
+            TypeTagTree::List { base, .. } => Ok(self.validate_type_tag(base)?.to_list()),
+            TypeTagTree::Array { len, base, .. } => {
+                let len: NonZeroU32 =
+                    self.validate_number(*len, ValidateErrorReason::InvalidArrayLength)?;
+                Ok(self.validate_type_tag(base)?.to_array(len))
+            }
+            TypeTagTree::Map { key, value, .. } => Ok(TypeTag::map(
+                self.validate_type_tag(key)?,
+                self.validate_type_tag(value)?,
+            )),
+            TypeTagTree::Option { base, .. } => Ok(self.validate_type_tag(base)?.to_option()),
+        }
+    }
+
+    /// Validates the `name` of a type.
+    ///
+    /// # Note
+    /// - A name with a mod path or an uppercase first letter is a named type.
+    /// - Any other name is a built-in type.
+    fn validate_type_name(&self, name: &NameTree) -> Result<TypeTag, ValidateError> {
+        let text: String = name.to_text(self.source());
+        let is_named: bool =
+            name.idents.len() > 1 || text.starts_with(|first: char| first.is_ascii_uppercase());
+        if is_named {
+            return QualifiedName::new(text).map(TypeTag::from).map_err(
+                |error: ValidationError| ValidateError::invalid_name(name.span(), error.message()),
+            );
+        }
+        match self.built_in_type(text.as_str()) {
+            Some(type_tag) => Ok(type_tag),
+            None => {
+                let suggestion: Option<&'static str> = self.suggest_type_name(text.as_str());
+                let reason: ValidateErrorReason = ValidateErrorReason::UnknownType {
+                    name: text,
+                    suggestion,
+                };
+                Err(ValidateError::new(name.span(), reason))
+            }
+        }
+    }
+
+    /// Gets the built-in type with the `name`.
+    fn built_in_type(&self, name: &str) -> Option<TypeTag> {
+        GeneralType::from_name(name)
+            .map(TypeTag::from)
+            .or_else(|| IntegerType::from_name(name).map(TypeTag::from))
+            .or_else(|| FloatType::from_name(name).map(TypeTag::from))
+            .or_else(|| TimeType::from_name(name).map(TypeTag::from))
+    }
+
+    /// Gets the built-in type name closest to the `name`, if it is only a typo away.
+    ///
+    /// # Note
+    /// - A typo is at most an edit for every 3 chars of the `name`, & at least 1 edit.
+    fn suggest_type_name(&self, name: &str) -> Option<&'static str> {
+        let max_distance: usize = (name.chars().count() / 3).max(1);
+        self.built_in_type_names()
+            .map(|candidate: &'static str| (edit_distance(name, candidate), candidate))
+            .filter(|(distance, _): &(usize, &'static str)| *distance <= max_distance)
+            .min_by_key(|(distance, _): &(usize, &'static str)| *distance)
+            .map(|(_, candidate): (usize, &'static str)| candidate)
+    }
+
+    /// Gets the names of the built-in types.
+    fn built_in_type_names(&self) -> impl Iterator<Item = &'static str> {
+        GeneralType::ALL
+            .iter()
+            .map(|general: &GeneralType| general.name())
+            .chain(
+                IntegerType::ALL
+                    .iter()
+                    .map(|integer: &IntegerType| integer.name()),
+            )
+            .chain(FloatType::ALL.iter().map(|float: &FloatType| float.name()))
+            .chain(TimeType::ALL.iter().map(|time: &TimeType| time.name()))
+    }
+}
