@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = [
+    "proto-packet-cli",
+    "proto-packet-compile",
+    "proto-packet-gen",
+    "proto-packet-link",
+    "proto-packet-parse",
+    "proto-packet-tree",
+    "proto-packet-validate",
+]
+
+[workspace.package]
+version = "0.0.0"
+repository = "https://github.com/proto-packet/proto-packet"
+edition = "2024"
+license = "MIT"

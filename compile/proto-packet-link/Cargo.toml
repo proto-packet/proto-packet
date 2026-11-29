@@ -1,0 +1,9 @@
+[package]
+name = "proto-packet-link"
+description = "This library aids in linking ProtoPacket projects."
+homepage = "https://github.com/proto-packet/proto-packet/tree/master/compile/proto-packet-link"
+readme = "README.md"
+version.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
