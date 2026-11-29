@@ -7,12 +7,9 @@ use std::str::Chars;
 
 impl SchemaFileValidator<'_> {
     //! Config
-    //!
-    //! # Note
-    //! - No generator reads config yet, so no config name is known.
 
     /// The mods of the config names, one for each language whose generator reads them.
-    pub const CONFIG_MODS: [&'static str; 0] = [];
+    pub const CONFIG_MODS: [&'static str; 1] = ["rust"];
 
     /// The config names for every language, which have no mod.
     pub const GENERAL_CONFIG: [&'static str; 0] = [];

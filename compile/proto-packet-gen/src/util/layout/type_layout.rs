@@ -1,0 +1,131 @@
+use crate::ProjectLayout;
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use std::num::NonZeroU32;
+
+/// The layout of a type in a struct.
+#[must_use]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
+pub enum TypeLayout {
+    /// A fixed-size type, stored in whole bytes of the header.
+    Bytes {
+        /// The number of bytes.
+        size: usize,
+    },
+
+    /// A type stored as a bit of the header.
+    Bit,
+
+    /// A variable-size type, stored as an entry of the tail.
+    Tail,
+}
+
+impl TypeLayout {
+    //! Construction
+
+    /// Creates the layout of the `type_tag` in the project with the `project_layout`.
+    ///
+    /// # Note
+    /// - A struct is in the header when it is fixed-size, & in the tail when it isn't.
+    /// - A list or a map is in the tail.
+    /// - An array is in the header when its elements are fixed-size, & in the tail otherwise.
+    /// - An option is in the header when its base type is fixed-size, & in the tail otherwise.
+    /// - An optional field of a struct is laid out as its base type.
+    pub fn new(project_layout: &ProjectLayout, type_tag: &TypeTag) -> Self {
+        match type_tag {
+            TypeTag::Named(name) => match project_layout.fixed_size(name.to_ref()) {
+                Some(size) => Self::bytes(size),
+                None => Self::Tail,
+            },
+            TypeTag::List { .. } | TypeTag::Map { .. } => Self::Tail,
+            TypeTag::Array { len, base } => Self::array(project_layout, *len, base),
+            TypeTag::Option { base } => Self::option(project_layout, base),
+            TypeTag::General(general) => Self::general(*general),
+            TypeTag::Integer(integer) => Self::bytes(Self::integer_size(*integer)),
+            TypeTag::Float(float) => Self::bytes(Self::float_size(*float)),
+            TypeTag::Time(time) => Self::bytes(Self::time_size(*time)),
+        }
+    }
+
+    /// Creates the layout of an array of the `len` of the `base` type.
+    ///
+    /// # Note
+    /// - An array of fixed-size elements is in the header. The elements are back to back.
+    /// - An array of `bool` elements is in the header. Each element is a bit, 8 to a byte.
+    /// - An array of variable-size elements is in the tail.
+    fn array(project_layout: &ProjectLayout, len: NonZeroU32, base: &TypeTag) -> Self {
+        match Self::new(project_layout, base) {
+            Self::Bytes { size } => Self::bytes(size.saturating_mul(len.get() as usize)),
+            Self::Bit => Self::bytes((len.get() as usize).div_ceil(8)),
+            Self::Tail => Self::Tail,
+        }
+    }
+
+    /// Creates the layout of an option of the `base` type.
+    ///
+    /// # Note
+    /// - An option of an enum or a variant is stored as its base type.
+    /// - An absent enum is zeros & an absent variant is no bytes, which a present one never is.
+    /// - Any other option has a presence byte before its base type.
+    /// - An absent value is the presence byte & then zeros, or only the presence byte.
+    /// - A `bool` is a byte here, as in a list.
+    fn option(project_layout: &ProjectLayout, base: &TypeTag) -> Self {
+        if project_layout.is_enum(base) || project_layout.is_variant(base) {
+            return Self::new(project_layout, base);
+        }
+        match Self::new(project_layout, base) {
+            Self::Bytes { size } => Self::bytes(size.saturating_add(1)),
+            Self::Bit => Self::bytes(2),
+            Self::Tail => Self::Tail,
+        }
+    }
+
+    /// Creates the layout of the `general` type.
+    const fn general(general: GeneralType) -> Self {
+        match general {
+            GeneralType::Boolean => Self::Bit,
+            GeneralType::Uuid => Self::bytes(16),
+            GeneralType::Character => Self::bytes(4),
+            GeneralType::String | GeneralType::Bitset => Self::Tail,
+        }
+    }
+
+    /// Gets the size of the `integer` type.
+    #[must_use]
+    pub const fn integer_size(integer: IntegerType) -> usize {
+        match integer {
+            IntegerType::UnsignedInt8 | IntegerType::SignedInt8 => 1,
+            IntegerType::UnsignedInt16 | IntegerType::SignedInt16 => 2,
+            IntegerType::UnsignedInt32 | IntegerType::SignedInt32 => 4,
+            IntegerType::UnsignedInt64 | IntegerType::SignedInt64 => 8,
+            IntegerType::UnsignedInt128 | IntegerType::SignedInt128 => 16,
+        }
+    }
+
+    /// Gets the size of the `float` type.
+    #[must_use]
+    pub const fn float_size(float: FloatType) -> usize {
+        match float {
+            FloatType::Float32 => 4,
+            FloatType::Float64 => 8,
+        }
+    }
+
+    /// Gets the size of the `time` type.
+    ///
+    /// # Note
+    /// - A `date` is an `i32` of days & every other time type is an `i64`.
+    #[must_use]
+    pub const fn time_size(time: TimeType) -> usize {
+        match time {
+            TimeType::Date => 4,
+            TimeType::Nanotime | TimeType::Microtime | TimeType::Millitime | TimeType::Duration => {
+                8
+            }
+        }
+    }
+
+    /// Creates the layout of a fixed-size type with the `size`.
+    const fn bytes(size: usize) -> Self {
+        Self::Bytes { size }
+    }
+}

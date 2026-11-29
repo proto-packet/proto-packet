@@ -28,5 +28,6 @@ proto-packet-validate = { path = "proto-packet-validate" }
 
 clap = "4.6.9"
 clerr = "0.12.0"
+code-gen = "0.13.3"
 custom-string = "0.11.0"
 lex = "0.16.0"
