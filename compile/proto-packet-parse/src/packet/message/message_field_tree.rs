@@ -1,0 +1,54 @@
+use crate::{
+    ConfigTree, Kind, ParseError, ParseErrorReason, TypeTagTree, expect, parse_box,
+    parse_tag_number,
+};
+use lex::lexer::Span;
+use lex::parser::Parser;
+
+/// A parsed message field.
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Debug)]
+pub struct MessageFieldTree {
+    /// The comments above the field.
+    pub comments: Vec<Span>,
+
+    /// The name of the field.
+    pub field_name: Span,
+
+    /// The `box` keyword.
+    pub boxed: Option<Span>,
+
+    /// The type tag.
+    pub type_tag: TypeTagTree,
+
+    /// The tag number.
+    pub tag_number: Span,
+
+    /// The config.
+    pub config: Vec<ConfigTree>,
+}
+
+impl MessageFieldTree {
+    //! Parse
+
+    /// Parses a message field.
+    pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+        let comments: Vec<Span> = p.leading_comments();
+        let field_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedFieldName)?;
+        expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
+        let boxed: Option<Span> = parse_box(p)?;
+        let type_tag: TypeTagTree = TypeTagTree::parse(p)?;
+        let tag_number: Span =
+            parse_tag_number(p, field_name, ParseErrorReason::MissingFieldTagNumber)?;
+        let config: Vec<ConfigTree> = ConfigTree::parse_block(p)?;
+        expect(p, Kind::Semi, ParseErrorReason::ExpectedSemicolon)?;
+        Ok(Self {
+            comments,
+            field_name,
+            boxed,
+            type_tag,
+            tag_number,
+            config,
+        })
+    }
+}

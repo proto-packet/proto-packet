@@ -1,0 +1,117 @@
+use crate::{ImportTree, Kind, ParseError, ParseErrorReason, TypeDecTree, parser};
+use lex::parser::Parser;
+
+/// A parsed schema file.
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Debug)]
+pub struct SchemaFileTree {
+    /// The imports.
+    pub imports: Vec<ImportTree>,
+
+    /// The type declarations.
+    pub type_decs: Vec<TypeDecTree>,
+}
+
+impl SchemaFileTree {
+    //! Parse
+
+    /// Parses the `source` of a schema file.
+    pub fn parse_source(source: &str) -> Result<Self, Vec<ParseError>> {
+        let mut p: Parser<'_, Kind> = parser(source);
+        Self::parse(&mut p)
+    }
+
+    /// Parses a schema file to the end of the tokens.
+    ///
+    /// # Note
+    /// - After an error the parser goes on after the import, the member or the type declaration.
+    pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, Vec<ParseError>> {
+        let mut errors: Vec<ParseError> = Vec::default();
+        let imports: Vec<ImportTree> = Self::parse_imports(p, &mut errors);
+        let type_decs: Vec<TypeDecTree> = Self::parse_type_decs(p, &mut errors);
+        if errors.is_empty() {
+            Ok(Self { imports, type_decs })
+        } else {
+            Err(errors)
+        }
+    }
+
+    /// Parses the imports at the start of the file.
+    fn parse_imports(p: &mut Parser<'_, Kind>, errors: &mut Vec<ParseError>) -> Vec<ImportTree> {
+        let mut imports: Vec<ImportTree> = Vec::default();
+        while p.check_text(Kind::Ident, ImportTree::KEYWORD) {
+            match ImportTree::parse(p) {
+                Ok(import) => imports.push(import),
+                Err(error) => {
+                    errors.push(error);
+                    Self::skip_import(p);
+                }
+            }
+        }
+        imports
+    }
+
+    /// Parses the type declarations after the imports.
+    fn parse_type_decs(p: &mut Parser<'_, Kind>, errors: &mut Vec<ParseError>) -> Vec<TypeDecTree> {
+        let mut type_decs: Vec<TypeDecTree> = Vec::default();
+        while !p.check(Kind::EndOfFile) {
+            if p.check_text(Kind::Ident, ImportTree::KEYWORD) {
+                Self::skip_late_import(p, errors);
+                continue;
+            }
+            match TypeDecTree::parse(p, errors) {
+                Ok(type_dec) => type_decs.push(type_dec),
+                Err(error) => {
+                    errors.push(error);
+                    Self::skip_type_dec(p);
+                }
+            }
+        }
+        type_decs
+    }
+
+    /// Adds the error of an import after a type declaration to the `errors`, & skips the import.
+    fn skip_late_import(p: &mut Parser<'_, Kind>, errors: &mut Vec<ParseError>) {
+        errors.push(ParseError::new(
+            p.peek().span(),
+            ParseErrorReason::ImportAfterTypeDeclaration,
+        ));
+        p.advance();
+        Self::skip_import(p);
+    }
+
+    /// Skips the rest of an import after an error.
+    ///
+    /// # Note
+    /// - Skipping stops after the next `;`, at the next import or type declaration, or at the end.
+    fn skip_import(p: &mut Parser<'_, Kind>) {
+        while !p.check(Kind::Semi)
+            && !p.check(Kind::EndOfFile)
+            && !p.check_text(Kind::Ident, ImportTree::KEYWORD)
+            && !TypeDecTree::is_next(p)
+        {
+            p.advance();
+        }
+        p.accept(Kind::Semi);
+    }
+
+    /// Skips the rest of a type declaration after an error.
+    ///
+    /// # Note
+    /// - Skipping stops past its body, at the next type declaration or at the end of the file.
+    fn skip_type_dec(p: &mut Parser<'_, Kind>) {
+        let mut depth: usize = 0;
+        loop {
+            match p.peek().kind() {
+                Kind::EndOfFile => return,
+                Kind::LBrace => depth += 1,
+                Kind::RBrace => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+            p.advance();
+            if depth == 0 && TypeDecTree::is_next(p) {
+                return;
+            }
+        }
+    }
+}

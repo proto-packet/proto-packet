@@ -1,0 +1,63 @@
+use crate::{
+    ConfigTree, Kind, ParseError, ParseErrorReason, TypeTagTree, expect, parse_box,
+    parse_tag_number,
+};
+use lex::lexer::Span;
+use lex::parser::Parser;
+
+/// A parsed variant case.
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Debug)]
+pub struct VariantCaseTree {
+    /// The comments above the case.
+    pub comments: Vec<Span>,
+
+    /// The name of the case.
+    pub case_name: Span,
+
+    /// The `box` keyword.
+    pub boxed: Option<Span>,
+
+    /// The type tag.
+    pub type_tag: TypeTagTree,
+
+    /// The tag number.
+    pub tag_number: Span,
+
+    /// The config.
+    pub config: Vec<ConfigTree>,
+}
+
+impl VariantCaseTree {
+    //! Parse
+
+    /// Parses a variant case.
+    ///
+    /// # Note
+    /// - A missing type gets its own error, clearer than expecting a `:`.
+    pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+        let comments: Vec<Span> = p.leading_comments();
+        let case_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedCaseName)?;
+        if p.check(Kind::Equals) {
+            return Err(ParseError::new(
+                case_name,
+                ParseErrorReason::MissingCaseType,
+            ));
+        }
+        expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
+        let boxed: Option<Span> = parse_box(p)?;
+        let type_tag: TypeTagTree = TypeTagTree::parse(p)?;
+        let tag_number: Span =
+            parse_tag_number(p, case_name, ParseErrorReason::MissingCaseTagNumber)?;
+        let config: Vec<ConfigTree> = ConfigTree::parse_block(p)?;
+        expect(p, Kind::Semi, ParseErrorReason::ExpectedSemicolon)?;
+        Ok(Self {
+            comments,
+            case_name,
+            boxed,
+            type_tag,
+            tag_number,
+            config,
+        })
+    }
+}

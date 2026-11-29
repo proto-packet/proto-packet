@@ -45,7 +45,7 @@ pub enum TypeTag {
     },
 
     /// An optional value of the `base` type.
-    Optional {
+    Option {
         /// The base type.
         base: Box<TypeTag>,
     },
@@ -111,9 +111,9 @@ impl TypeTag {
         }
     }
 
-    /// Converts the type tag to an optional of itself.
-    pub fn to_optional(self) -> Self {
-        Self::Optional {
+    /// Converts the type tag to an option of itself.
+    pub fn to_option(self) -> Self {
+        Self::Option {
             base: Box::new(self),
         }
     }

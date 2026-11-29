@@ -1,0 +1,63 @@
+use crate::{ConfigTree, Kind, ParseError, ParseErrorReason, TypeTagTree, expect, parse_box};
+use lex::lexer::Span;
+use lex::parser::Parser;
+
+/// A parsed struct field.
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Debug)]
+pub struct StructFieldTree {
+    /// The comments above the field.
+    pub comments: Vec<Span>,
+
+    /// The name of the field.
+    pub field_name: Span,
+
+    /// The `box` keyword.
+    pub boxed: Option<Span>,
+
+    /// The type tag.
+    pub type_tag: TypeTagTree,
+
+    /// The config.
+    pub config: Vec<ConfigTree>,
+}
+
+impl StructFieldTree {
+    //! Parse
+
+    /// Parses a struct field.
+    ///
+    /// # Note
+    /// - A tag number gets its own error, clearer than expecting a `;`.
+    pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+        let comments: Vec<Span> = p.leading_comments();
+        let field_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedFieldName)?;
+        expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
+        let boxed: Option<Span> = parse_box(p)?;
+        let type_tag: TypeTagTree = TypeTagTree::parse(p)?;
+        if p.check(Kind::Equals) {
+            return Err(ParseError::new(
+                Self::equals_span(p),
+                ParseErrorReason::UnexpectedTagNumber,
+            ));
+        }
+        let config: Vec<ConfigTree> = ConfigTree::parse_block(p)?;
+        expect(p, Kind::Semi, ParseErrorReason::ExpectedSemicolon)?;
+        Ok(Self {
+            comments,
+            field_name,
+            boxed,
+            type_tag,
+            config,
+        })
+    }
+
+    /// Gets the span of the `=` the parser is on, with the tag number after it.
+    fn equals_span(p: &Parser<'_, Kind>) -> Span {
+        let equals: Span = p.peek().span();
+        match p.lookahead(1) {
+            Some(next) if next.kind() == Kind::Digits => equals.combine(next.span()),
+            _ => equals,
+        }
+    }
+}

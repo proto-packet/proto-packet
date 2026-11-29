@@ -20,4 +20,6 @@ license = "MIT"
 module_inception = "allow"
 
 [workspace.dependencies]
+clerr = "0.12.0"
 custom-string = "0.11.0"
+lex = "0.16.0"
