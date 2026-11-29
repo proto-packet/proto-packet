@@ -1,4 +1,4 @@
-use crate::{CaseName, FieldName, ModPath, OptionName, TypeName};
+use crate::{CaseName, ConfigName, FieldName, ModPath, TypeName};
 use std::fmt::{Display, Formatter};
 use std::num::NonZeroU16;
 
@@ -51,10 +51,10 @@ pub enum TreeError {
         type_name: TypeName,
     },
 
-    /// There was a duplicate option name.
-    DuplicateOption {
-        /// The name of the option.
-        option_name: OptionName,
+    /// There was a duplicate config name.
+    DuplicateConfig {
+        /// The config name.
+        config_name: ConfigName,
     },
 
     /// There was a duplicate mod path.
@@ -123,8 +123,8 @@ impl Display for TreeError {
             Self::ImportNameConflict { type_name } => {
                 write!(f, "the name `{type_name}` is imported & declared")
             }
-            Self::DuplicateOption { option_name } => {
-                write!(f, "duplicate option `{option_name}`")
+            Self::DuplicateConfig { config_name } => {
+                write!(f, "duplicate config `{config_name}`")
             }
             Self::DuplicateModPath { mod_path } => {
                 write!(f, "duplicate mod path `{mod_path}`")

@@ -1,4 +1,4 @@
-use crate::{FieldName, FieldNameRef, Options, TypeTag, WithFieldName};
+use crate::{Config, FieldName, FieldNameRef, TypeTag, WithFieldName};
 use std::num::NonZeroU16;
 
 /// A field of a message.
@@ -6,7 +6,7 @@ use std::num::NonZeroU16;
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct MessageField {
     pub(crate) comments: Vec<String>,
-    pub(crate) options: Options,
+    pub(crate) config: Config,
     field_name: FieldName,
     pub(crate) type_tag: TypeTag,
     pub(crate) is_boxed: bool,
@@ -20,7 +20,7 @@ impl MessageField {
     pub fn new(field_name: FieldName, type_tag: TypeTag, tag_number: NonZeroU16) -> Self {
         Self {
             comments: Vec::default(),
-            options: Options::default(),
+            config: Config::default(),
             field_name,
             type_tag,
             is_boxed: false,

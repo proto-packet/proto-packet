@@ -1,4 +1,4 @@
-use crate::{CaseName, CaseNameRef, Options, WithCaseName};
+use crate::{CaseName, CaseNameRef, Config, WithCaseName};
 use std::num::NonZeroU16;
 
 /// A case of an enum.
@@ -6,7 +6,7 @@ use std::num::NonZeroU16;
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct EnumCase {
     pub(crate) comments: Vec<String>,
-    pub(crate) options: Options,
+    pub(crate) config: Config,
     case_name: CaseName,
     tag_number: NonZeroU16,
 }
@@ -18,7 +18,7 @@ impl EnumCase {
     pub fn new(case_name: CaseName, tag_number: NonZeroU16) -> Self {
         Self {
             comments: Vec::default(),
-            options: Options::default(),
+            config: Config::default(),
             case_name,
             tag_number,
         }

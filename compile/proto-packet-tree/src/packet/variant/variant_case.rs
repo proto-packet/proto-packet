@@ -1,4 +1,4 @@
-use crate::{CaseName, CaseNameRef, Options, TypeTag, WithCaseName};
+use crate::{CaseName, CaseNameRef, Config, TypeTag, WithCaseName};
 use std::num::NonZeroU16;
 
 /// A case of a variant.
@@ -6,7 +6,7 @@ use std::num::NonZeroU16;
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct VariantCase {
     pub(crate) comments: Vec<String>,
-    pub(crate) options: Options,
+    pub(crate) config: Config,
     case_name: CaseName,
     pub(crate) type_tag: TypeTag,
     pub(crate) is_boxed: bool,
@@ -20,7 +20,7 @@ impl VariantCase {
     pub fn new(case_name: CaseName, type_tag: TypeTag, tag_number: NonZeroU16) -> Self {
         Self {
             comments: Vec::default(),
-            options: Options::default(),
+            config: Config::default(),
             case_name,
             type_tag,
             is_boxed: false,

@@ -2,20 +2,20 @@ use crate::{ModName, ModNameRef};
 use custom_string::{ValidationError, custom_string};
 
 custom_string!(
-    #[doc = "The name of an option. (ex: `deprecated` or `rust.name`)"],
-    OptionName,
-    validate_option_name
+    #[doc = "The name of a config value. (ex: `deprecated` or `rust.name`)"],
+    ConfigName,
+    validate_config_name
 );
 
-/// Validates the `option_name`.
-fn validate_option_name(option_name: &str) -> Result<(), &'static str> {
-    for name in option_name.split('.') {
+/// Validates the `config_name`.
+fn validate_config_name(config_name: &str) -> Result<(), &'static str> {
+    for name in config_name.split('.') {
         ModName::validate(name).map_err(ValidationError::message)?;
     }
     Ok(())
 }
 
-impl OptionName {
+impl ConfigName {
     //! Properties
 
     /// Gets the name of the mod. (ex: `rust` for `rust.name`)

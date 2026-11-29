@@ -1,5 +1,5 @@
 use crate::{
-    Enum, Message, Options, Struct, TypeNameRef, TypeTag, Variant, WithComments, WithOptions,
+    Config, Enum, Message, Struct, TypeNameRef, TypeTag, Variant, WithComments, WithConfig,
     WithTypeName,
 };
 
@@ -93,22 +93,22 @@ impl WithComments for TypeDec {
     }
 }
 
-impl WithOptions for TypeDec {
-    fn options(&self) -> &Options {
+impl WithConfig for TypeDec {
+    fn config(&self) -> &Config {
         match self {
-            Self::Struct(structure) => structure.options(),
-            Self::Message(message) => message.options(),
-            Self::Enum(enumeration) => enumeration.options(),
-            Self::Variant(variant) => variant.options(),
+            Self::Struct(structure) => structure.config(),
+            Self::Message(message) => message.config(),
+            Self::Enum(enumeration) => enumeration.config(),
+            Self::Variant(variant) => variant.config(),
         }
     }
 
-    fn set_options(&mut self, options: Options) {
+    fn set_config(&mut self, config: Config) {
         match self {
-            Self::Struct(structure) => structure.set_options(options),
-            Self::Message(message) => message.set_options(options),
-            Self::Enum(enumeration) => enumeration.set_options(options),
-            Self::Variant(variant) => variant.set_options(options),
+            Self::Struct(structure) => structure.set_config(config),
+            Self::Message(message) => message.set_config(config),
+            Self::Enum(enumeration) => enumeration.set_config(config),
+            Self::Variant(variant) => variant.set_config(config),
         }
     }
 }

@@ -1,7 +1,7 @@
-/// The value of an option.
+/// A config value.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
-pub enum OptionValue {
+pub enum ConfigValue {
     /// A bool. (ex: `true`)
     Bool(bool),
 
@@ -9,7 +9,7 @@ pub enum OptionValue {
     String(String),
 }
 
-impl OptionValue {
+impl ConfigValue {
     //! Properties
 
     /// Gets the `Bool` value.

@@ -1,5 +1,5 @@
 use crate::{
-    Options, Reserved, TreeError, TypeName, TypeNameRef, TypeTag, VariantCase, WithCaseName,
+    Config, Reserved, TreeError, TypeName, TypeNameRef, TypeTag, VariantCase, WithCaseName,
     WithTypeName,
 };
 use std::num::NonZeroU16;
@@ -14,7 +14,7 @@ use std::num::NonZeroU16;
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct Variant {
     pub(crate) comments: Vec<String>,
-    pub(crate) options: Options,
+    pub(crate) config: Config,
     pub(crate) reserved: Reserved,
     pub(crate) type_name: TypeName,
     pub(crate) cases: Vec<VariantCase>,
@@ -27,7 +27,7 @@ impl Variant {
     pub fn new(type_name: TypeName) -> Self {
         Self {
             comments: Vec::default(),
-            options: Options::default(),
+            config: Config::default(),
             reserved: Reserved::default(),
             type_name,
             cases: Vec::default(),

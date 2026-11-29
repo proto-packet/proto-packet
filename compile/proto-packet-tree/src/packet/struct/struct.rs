@@ -1,5 +1,5 @@
 use crate::{
-    Options, StructField, TreeError, TypeName, TypeNameRef, TypeTag, WithFieldName, WithTypeName,
+    Config, StructField, TreeError, TypeName, TypeNameRef, TypeTag, WithFieldName, WithTypeName,
 };
 
 /// A struct.
@@ -10,7 +10,7 @@ use crate::{
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct Struct {
     pub(crate) comments: Vec<String>,
-    pub(crate) options: Options,
+    pub(crate) config: Config,
     type_name: TypeName,
     fields: Vec<StructField>,
 }
@@ -22,7 +22,7 @@ impl Struct {
     pub fn new(type_name: TypeName) -> Self {
         Self {
             comments: Vec::default(),
-            options: Options::default(),
+            config: Config::default(),
             type_name,
             fields: Vec::default(),
         }
