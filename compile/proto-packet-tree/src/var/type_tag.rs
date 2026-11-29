@@ -1,0 +1,120 @@
+use crate::{FloatType, GeneralType, IntegerType, QualifiedName, TimeType};
+use std::num::NonZeroU32;
+
+/// The type of a value.
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Hash, Debug)]
+pub enum TypeTag {
+    /// A general type.
+    General(GeneralType),
+
+    /// An integer type.
+    Integer(IntegerType),
+
+    /// A float type.
+    Float(FloatType),
+
+    /// A time type.
+    Time(TimeType),
+
+    /// A named type.
+    Named(QualifiedName),
+
+    /// A dynamic sized list of the `base` type.
+    List {
+        /// The base type.
+        base: Box<TypeTag>,
+    },
+
+    /// A fixed sized list of the `base` type.
+    Array {
+        /// The number of elements.
+        len: NonZeroU32,
+
+        /// The base type.
+        base: Box<TypeTag>,
+    },
+
+    /// A map of the `key` type to the `value` type.
+    Map {
+        /// The type of a key.
+        key: Box<TypeTag>,
+
+        /// The type of a value.
+        value: Box<TypeTag>,
+    },
+
+    /// An optional value of the `base` type.
+    Optional {
+        /// The base type.
+        base: Box<TypeTag>,
+    },
+}
+
+impl TypeTag {
+    //! Construction
+
+    /// Creates a `Map` of the `key` type to the `value` type.
+    pub fn map(key: Self, value: Self) -> Self {
+        Self::Map {
+            key: Box::new(key),
+            value: Box::new(value),
+        }
+    }
+}
+
+impl From<GeneralType> for TypeTag {
+    fn from(general: GeneralType) -> Self {
+        Self::General(general)
+    }
+}
+
+impl From<IntegerType> for TypeTag {
+    fn from(integer: IntegerType) -> Self {
+        Self::Integer(integer)
+    }
+}
+
+impl From<FloatType> for TypeTag {
+    fn from(float: FloatType) -> Self {
+        Self::Float(float)
+    }
+}
+
+impl From<TimeType> for TypeTag {
+    fn from(time: TimeType) -> Self {
+        Self::Time(time)
+    }
+}
+
+impl From<QualifiedName> for TypeTag {
+    fn from(name: QualifiedName) -> Self {
+        Self::Named(name)
+    }
+}
+
+impl TypeTag {
+    //! Conversions
+
+    /// Converts the type tag to a list of itself.
+    pub fn to_list(self) -> Self {
+        Self::List {
+            base: Box::new(self),
+        }
+    }
+
+    /// Converts the type tag to an array of the `len` of itself.
+    pub fn to_array(self, len: NonZeroU32) -> Self {
+        Self::Array {
+            len,
+            base: Box::new(self),
+        }
+    }
+
+    /// Converts the type tag to an optional of itself.
+    pub fn to_optional(self) -> Self {
+        Self::Optional {
+            base: Box::new(self),
+        }
+    }
+}

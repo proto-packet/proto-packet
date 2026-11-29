@@ -1,0 +1,148 @@
+use crate::{CaseName, FieldName, ModPath, OptionName, TypeName};
+use std::fmt::{Display, Formatter};
+use std::num::NonZeroU16;
+
+/// An error building a schema tree.
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Hash, Debug)]
+pub enum TreeError {
+    /// There was a duplicate field name.
+    DuplicateFieldName {
+        /// The name of the type.
+        type_name: TypeName,
+
+        /// The name of the field.
+        field_name: FieldName,
+    },
+
+    /// There was a duplicate tag number.
+    DuplicateTagNumber {
+        /// The name of the type.
+        type_name: TypeName,
+
+        /// The tag number.
+        tag_number: NonZeroU16,
+    },
+
+    /// There was a duplicate case name.
+    DuplicateCaseName {
+        /// The name of the type.
+        type_name: TypeName,
+
+        /// The name of the case.
+        case_name: CaseName,
+    },
+
+    /// There was a duplicate type name.
+    DuplicateTypeName {
+        /// The name of the type.
+        type_name: TypeName,
+    },
+
+    /// There was a duplicate import name.
+    DuplicateImportName {
+        /// The type name of the import.
+        type_name: TypeName,
+    },
+
+    /// An import name conflicted with a type name.
+    ImportNameConflict {
+        /// The type name.
+        type_name: TypeName,
+    },
+
+    /// There was a duplicate option name.
+    DuplicateOption {
+        /// The name of the option.
+        option_name: OptionName,
+    },
+
+    /// There was a duplicate mod path.
+    DuplicateModPath {
+        /// The mod path.
+        mod_path: ModPath,
+    },
+
+    /// A tag number or a name was reserved twice.
+    DuplicateReserved {
+        /// The text of the item. (ex: `7 to 9`)
+        item: String,
+    },
+
+    /// A range of tag numbers ended before it started.
+    InvalidTagRange {
+        /// The first tag number.
+        start: NonZeroU16,
+
+        /// The last tag number.
+        end: NonZeroU16,
+    },
+
+    /// A member had a reserved tag number.
+    ReservedTagNumber {
+        /// The name of the type.
+        type_name: TypeName,
+
+        /// The tag number.
+        tag_number: NonZeroU16,
+    },
+
+    /// A member had a reserved name.
+    ReservedName {
+        /// The name of the type.
+        type_name: TypeName,
+
+        /// The name.
+        name: String,
+    },
+}
+
+impl std::error::Error for TreeError {}
+
+impl Display for TreeError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::DuplicateFieldName {
+                type_name,
+                field_name,
+            } => write!(f, "duplicate field name `{field_name}` in `{type_name}`"),
+            Self::DuplicateTagNumber {
+                type_name,
+                tag_number,
+            } => write!(f, "duplicate tag number `{tag_number}` in `{type_name}`"),
+            Self::DuplicateCaseName {
+                type_name,
+                case_name,
+            } => write!(f, "duplicate case name `{case_name}` in `{type_name}`"),
+            Self::DuplicateTypeName { type_name } => {
+                write!(f, "duplicate type name `{type_name}`")
+            }
+            Self::DuplicateImportName { type_name } => {
+                write!(f, "duplicate import name `{type_name}`")
+            }
+            Self::ImportNameConflict { type_name } => {
+                write!(f, "the name `{type_name}` is imported & declared")
+            }
+            Self::DuplicateOption { option_name } => {
+                write!(f, "duplicate option `{option_name}`")
+            }
+            Self::DuplicateModPath { mod_path } => {
+                write!(f, "duplicate mod path `{mod_path}`")
+            }
+            Self::DuplicateReserved { item } => write!(f, "`{item}` is already reserved"),
+            Self::InvalidTagRange { start, end } => {
+                write!(f, "the tag range `{start} to {end}` ends before it starts")
+            }
+            Self::ReservedTagNumber {
+                type_name,
+                tag_number,
+            } => write!(
+                f,
+                "the tag number `{tag_number}` is reserved in `{type_name}`"
+            ),
+            Self::ReservedName { type_name, name } => {
+                write!(f, "the name `{name}` is reserved in `{type_name}`")
+            }
+        }
+    }
+}
