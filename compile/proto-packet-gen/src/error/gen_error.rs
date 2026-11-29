@@ -1,0 +1,300 @@
+use crate::Language;
+use proto_packet_tree::{CaseName, ConfigName, FieldName, ModPath, TypeName};
+use std::fmt::{Display, Formatter};
+
+/// An error generating the code of a linked project.
+///
+/// # Note
+/// - The names of a project can make names that conflict in the generated code.
+/// - Each error has the language of its generator.
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Hash, Debug)]
+pub enum GenError {
+    /// Two types of a schema file make the same name in the generated code.
+    ///
+    /// (ex: `Node` & `NodeRef` both make `NodeRef` in Rust)
+    TypeNameConflict {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the types.
+        mod_path: ModPath,
+
+        /// The name of the first type.
+        first: TypeName,
+
+        /// The name of the second type.
+        second: TypeName,
+
+        /// The name in the generated code.
+        name: String,
+    },
+
+    /// A type & a schema file make the same module in the generated code.
+    ///
+    /// (ex: `struct B` in `a.pps` & the schema file `a/b.pps` in Rust)
+    ModNameConflict {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the type.
+        mod_path: ModPath,
+
+        /// The name of the type.
+        type_name: TypeName,
+
+        /// The mod path of a schema file in the module.
+        schema_file: ModPath,
+
+        /// The name of the module in the generated code.
+        name: String,
+    },
+
+    /// A schema file has a name the generated code has for another file. (ex: `lib` in Rust)
+    ReservedModName {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file.
+        mod_path: ModPath,
+    },
+
+    /// A type has the name of a type the generated code uses without a path. (ex: `Option` in Rust)
+    ReservedTypeName {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the type.
+        mod_path: ModPath,
+
+        /// The name of the type.
+        type_name: TypeName,
+    },
+
+    /// A case has a name the generated code has for another case. (ex: `Unrecognized` in Rust)
+    ReservedCaseName {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the case.
+        mod_path: ModPath,
+
+        /// The name of the enum or the variant.
+        type_name: TypeName,
+
+        /// The name of the case.
+        case_name: CaseName,
+    },
+
+    /// Two fields of a type make the same function in the generated code.
+    ///
+    /// (ex: `name` & `set_name` both make `set_name` in Rust)
+    FieldNameConflict {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the type.
+        mod_path: ModPath,
+
+        /// The name of the struct or the message.
+        type_name: TypeName,
+
+        /// The name of the first field.
+        first: FieldName,
+
+        /// The name of the second field.
+        second: FieldName,
+
+        /// The name of the function in the generated code.
+        name: String,
+    },
+
+    /// Two cases of a variant make the same function in the generated code.
+    ///
+    /// (ex: `FooBar` & `Foo_Bar` both make `as_foo_bar` in Rust)
+    CaseNameConflict {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the variant.
+        mod_path: ModPath,
+
+        /// The name of the variant.
+        type_name: TypeName,
+
+        /// The name of the first case.
+        first: CaseName,
+
+        /// The name of the second case.
+        second: CaseName,
+
+        /// The name of the function in the generated code.
+        name: String,
+    },
+
+    /// A config name of the mod of the language isn't known to its generator. (ex: `rust.unknown`)
+    UnknownConfig {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the config.
+        mod_path: ModPath,
+
+        /// The name of the type declaration with the config.
+        type_name: TypeName,
+
+        /// The name of the field or the case with the config.
+        member_name: Option<String>,
+
+        /// The config name.
+        config_name: ConfigName,
+    },
+
+    /// A config value breaks a rule of the generator.
+    ///
+    /// (ex: a `rust.name` of a type that starts with a lowercase letter)
+    InvalidConfig {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the config.
+        mod_path: ModPath,
+
+        /// The name of the type declaration with the config.
+        type_name: TypeName,
+
+        /// The name of the field or the case with the config.
+        member_name: Option<String>,
+
+        /// The config name.
+        config_name: ConfigName,
+
+        /// The rule the value breaks.
+        message: &'static str,
+    },
+}
+
+impl GenError {
+    //! Properties
+
+    /// Gets the code.
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::TypeNameConflict { .. } => "G_TYPE_NAME_CONFLICT",
+            Self::ModNameConflict { .. } => "G_MOD_NAME_CONFLICT",
+            Self::ReservedModName { .. } => "G_RESERVED_MOD_NAME",
+            Self::ReservedTypeName { .. } => "G_RESERVED_TYPE_NAME",
+            Self::ReservedCaseName { .. } => "G_RESERVED_CASE_NAME",
+            Self::FieldNameConflict { .. } => "G_FIELD_NAME_CONFLICT",
+            Self::CaseNameConflict { .. } => "G_CASE_NAME_CONFLICT",
+            Self::UnknownConfig { .. } => "G_UNKNOWN_CONFIG",
+            Self::InvalidConfig { .. } => "G_INVALID_CONFIG",
+        }
+    }
+
+    /// Gets the language of the generator.
+    pub const fn language(&self) -> Language {
+        match self {
+            Self::TypeNameConflict { language, .. }
+            | Self::ModNameConflict { language, .. }
+            | Self::ReservedModName { language, .. }
+            | Self::ReservedTypeName { language, .. }
+            | Self::ReservedCaseName { language, .. }
+            | Self::FieldNameConflict { language, .. }
+            | Self::CaseNameConflict { language, .. }
+            | Self::UnknownConfig { language, .. }
+            | Self::InvalidConfig { language, .. } => *language,
+        }
+    }
+
+    /// Gets the mod path of the schema file with the error.
+    pub const fn mod_path(&self) -> &ModPath {
+        match self {
+            Self::TypeNameConflict { mod_path, .. }
+            | Self::ModNameConflict { mod_path, .. }
+            | Self::ReservedModName { mod_path, .. }
+            | Self::ReservedTypeName { mod_path, .. }
+            | Self::ReservedCaseName { mod_path, .. }
+            | Self::FieldNameConflict { mod_path, .. }
+            | Self::CaseNameConflict { mod_path, .. }
+            | Self::UnknownConfig { mod_path, .. }
+            | Self::InvalidConfig { mod_path, .. } => mod_path,
+        }
+    }
+}
+
+impl std::error::Error for GenError {}
+
+impl Display for GenError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        let language: Language = self.language();
+        match self {
+            Self::TypeNameConflict {
+                first,
+                second,
+                name,
+                ..
+            } => write!(
+                f,
+                "the types `{first}` & `{second}` both make `{name}` in {language}"
+            ),
+            Self::ModNameConflict {
+                type_name,
+                schema_file,
+                name,
+                ..
+            } => write!(
+                f,
+                "the type `{type_name}` & the schema file `{schema_file}` both make the module `{name}` in {language}"
+            ),
+            Self::ReservedModName { mod_path, .. } => write!(
+                f,
+                "the name of the schema file `{mod_path}` is reserved in {language}"
+            ),
+            Self::ReservedTypeName { type_name, .. } => write!(
+                f,
+                "the name of the type `{type_name}` is reserved in {language}"
+            ),
+            Self::ReservedCaseName {
+                type_name,
+                case_name,
+                ..
+            } => write!(
+                f,
+                "the name of the case `{case_name}` of `{type_name}` is reserved in {language}"
+            ),
+            Self::FieldNameConflict {
+                type_name,
+                first,
+                second,
+                name,
+                ..
+            } => write!(
+                f,
+                "the fields `{first}` & `{second}` of `{type_name}` both make `{name}` in {language}"
+            ),
+            Self::CaseNameConflict {
+                type_name,
+                first,
+                second,
+                name,
+                ..
+            } => write!(
+                f,
+                "the cases `{first}` & `{second}` of `{type_name}` both make `{name}` in {language}"
+            ),
+            Self::UnknownConfig { config_name, .. } => write!(
+                f,
+                "unknown config `{config_name}` of the {language} generator"
+            ),
+            Self::InvalidConfig {
+                config_name,
+                message,
+                ..
+            } => write!(
+                f,
+                "invalid config `{config_name}` of the {language} generator: {message}"
+            ),
+        }
+    }
+}

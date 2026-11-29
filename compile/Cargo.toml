@@ -20,6 +20,7 @@ license = "MIT"
 module_inception = "allow"
 
 [workspace.dependencies]
+proto-packet-gen = { path = "proto-packet-gen" }
 proto-packet-link = { path = "proto-packet-link" }
 proto-packet-parse = { path = "proto-packet-parse" }
 proto-packet-tree = { path = "proto-packet-tree" }
