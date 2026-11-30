@@ -14,4 +14,9 @@ module_inception = "allow"
 too_many_arguments = "allow"
 
 [dependencies]
-proto-packet = { path = "../../dep/dep-rust" }
+proto-packet = { path = "../../dep/dep-rust", features = ["axum"] }
+
+[dev-dependencies]
+axum = { version = "0.8.9", default-features = false }
+tokio = { version = "1.54.1", features = ["macros", "rt"] }
+tower = { version = "0.5.3", features = ["util"] }

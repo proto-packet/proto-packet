@@ -69,3 +69,13 @@ variant Value {
         config rust.name = "Unknown";
     };
 }
+
+// A service renamed in Rust, with a renamed call.
+service Lookup {
+    config rust.name = "Finder";
+
+    // A call renamed in Rust.
+    get: u32 returns u32 {
+        config rust.name = "find";
+    };
+}

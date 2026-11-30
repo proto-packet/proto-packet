@@ -1,0 +1,52 @@
+import enums.colors.Color;
+import structs.nested.Point;
+
+// A greeting request.
+message GreetRequest {
+
+    // The name to greet.
+    name: string = 1;
+}
+
+// A greeting response.
+message GreetResponse {
+
+    // The greeting.
+    greeting: string = 1;
+}
+
+// A greeter.
+service Greeter {
+    reserved farewell;
+
+    // Greets the name. (a message request & response)
+    greet: GreetRequest returns GreetResponse;
+
+    // Moves the point by one in both coordinates. (a struct request & response)
+    step: Point returns Point;
+
+    // Gets the color with the tag number. (a number request & an optional enum response)
+    color: u16 returns option<Color>;
+
+    // Adds the numbers. (a list request)
+    sum: []u32 returns u64;
+}
+
+// A service with calls named like keywords & like the functions of its wrapper.
+service Names {
+
+    // A call named like a keyword.
+    type: u32 returns u32;
+
+    // A call named like a keyword that can't be raw.
+    self: u32 returns u32;
+
+    // A call named like the function of the wrapper that handles a call.
+    handle: u32 returns u32;
+
+    // A call named like the constructor of the wrapper.
+    new: u32 returns u32;
+}
+
+// A service without calls.
+service Silent {}

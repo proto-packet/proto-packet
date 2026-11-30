@@ -1,10 +1,15 @@
 #[macro_use]
 mod support;
 
+use proto_packet::service::{Format, Service};
 use proto_packet_test::renames::{
-    Labeled, LabeledBuf, LabeledRef, LabeledView, Node, NodeLink, NodeLinkBuf, NodeLinkRef,
-    NodeLinkView, Tone, Value, ValueBuf, ValueRef, ValueView, Vec3, Vec3Buf, Vec3Ref, Vec3View,
+    Finder, FinderService, Labeled, LabeledBuf, LabeledRef, LabeledView, Node, NodeLink,
+    NodeLinkBuf, NodeLinkRef, NodeLinkView, Tone, Value, ValueBuf, ValueRef, ValueView, Vec3,
+    Vec3Buf, Vec3Ref, Vec3View,
 };
+use std::future::Future;
+use std::pin::pin;
+use std::task::{Context, Poll, Waker};
 
 #[test]
 fn renamed_structs() {
@@ -41,4 +46,40 @@ fn renamed_cases() {
     }
     assert_eq!(values[0].as_int(), Some(5));
     assert_eq!(values[1].as_unknown(), Some(6));
+}
+
+/// The finder of the tests.
+#[derive(Debug, Default)]
+struct TestFinder;
+
+impl Finder for TestFinder {
+    async fn find(&self, request: u32) -> Result<u32, proto_packet::service::ServiceError> {
+        Ok(request * 2)
+    }
+}
+
+/// Runs the `future`, which never waits, to its end.
+fn run<F>(future: F) -> F::Output
+where
+    F: Future,
+{
+    let mut future = pin!(future);
+    match future
+        .as_mut()
+        .poll(&mut Context::from_waker(Waker::noop()))
+    {
+        Poll::Ready(output) => output,
+        Poll::Pending => panic!("the future waits"),
+    }
+}
+
+#[test]
+fn renamed_services() {
+    // a renamed service & call keep their names in the schema as the names of the calls
+    assert_eq!(FinderService::<TestFinder>::NAME, "renames.Lookup");
+    assert_eq!(FinderService::<TestFinder>::CALLS, ["get"]);
+    let service: FinderService<TestFinder> = FinderService::new(TestFinder);
+    let response: Vec<u8> =
+        run(service.handle("get", Format::Binary, &21u32.to_le_bytes())).unwrap();
+    assert_eq!(response, 42u32.to_le_bytes());
 }
