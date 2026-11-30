@@ -186,7 +186,7 @@ impl RustGenerator {
             TypeDec::Struct(structure) => self.gen_struct(project_context, name, structure),
             TypeDec::Message(message) => self.gen_message(project_context, name, message),
             TypeDec::Enum(enumeration) => self.gen_enum(enumeration),
-            TypeDec::Variant(_) => Vec::default(),
+            TypeDec::Variant(variant) => self.gen_variant(project_context, name, variant),
         };
         forms
             .into_iter()

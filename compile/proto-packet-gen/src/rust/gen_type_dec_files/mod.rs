@@ -1,6 +1,7 @@
 pub(crate) use form::*;
 pub(crate) use gen_message::*;
 pub(crate) use gen_struct::*;
+pub(crate) use gen_variant::*;
 pub(crate) use project_context::*;
 pub(crate) use type_dec_context::*;
 pub(crate) use typed_field::*;
@@ -8,6 +9,7 @@ pub(crate) use typed_field::*;
 mod form;
 mod gen_message;
 mod gen_struct;
+mod gen_variant;
 mod project_context;
 mod type_dec_context;
 mod typed_field;

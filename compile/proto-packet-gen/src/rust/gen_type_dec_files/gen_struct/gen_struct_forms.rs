@@ -25,6 +25,9 @@ impl RustGenerator {
 
     /// The path of the `message` module of the runtime.
     pub(crate) const MESSAGE: &str = "proto_packet::message";
+
+    /// The path of the `variant` module of the runtime.
+    pub(crate) const VARIANT: &str = "proto_packet::variant";
 }
 
 impl RustGenerator {
