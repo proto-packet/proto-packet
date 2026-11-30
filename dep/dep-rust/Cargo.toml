@@ -7,3 +7,6 @@ repository = "https://github.com/proto-packet/proto-packet"
 homepage = "https://github.com/proto-packet/proto-packet/tree/master/dep/dep-rust"
 edition = "2024"
 license = "MIT"
+
+[dependencies]
+uuid = "1.29.2"
