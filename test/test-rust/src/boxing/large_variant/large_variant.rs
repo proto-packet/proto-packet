@@ -240,3 +240,81 @@ impl proto_packet::io::Element for LargeVariant {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for LargeVariant {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        match self {
+            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+                unrecognized.tag_number,
+                unrecognized.value.as_slice(),
+                serializer,
+            ),
+            Self::Large(value) => proto_packet::serial::serialize_case("Large", value, serializer),
+        }
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for LargeVariant {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_variant(deserializer, LargeVariantVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for LargeVariant {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [LargeVariant].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct LargeVariantVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for LargeVariantVisitor {
+    type Value = LargeVariant;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `LargeVariant`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let value: LargeVariant = match key.as_str() {
+            "Large" => LargeVariant::Large(proto_packet::serial::next_value::<
+                Box<[u8; 4194304]>,
+                _,
+            >(&mut map)?),
+            "1" => LargeVariant::Large(Box::new(proto_packet::serial::next_encoded_value::<
+                [u8; 4194304],
+                _,
+            >(&mut map)?)),
+            key => {
+                let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
+                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                LargeVariant::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+            }
+        };
+        proto_packet::serial::end_case(&mut map)?;
+        Ok(value)
+    }
+}

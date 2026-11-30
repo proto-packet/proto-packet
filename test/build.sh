@@ -8,12 +8,12 @@ RUST_DIR="$TEST_DIR/test-rust"
 
 # Compile Schema
 cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    compile "$TEST_DIR/schema" "$RUST_DIR/src"
+    compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
 
 # Target Folder: a file that didn't change keeps its modified time
 stamp="$(mktemp)"
 cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    compile "$TEST_DIR/schema" "$RUST_DIR/src"
+    compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
 if [[ -n "$(find "$RUST_DIR/src" -type f -newer "$stamp")" ]]; then
     echo "expected the files that didn't change to keep their modified times" >&2
     exit 1

@@ -32,12 +32,26 @@ fn renamed_messages() {
         .with_link(Some(NodeLink::new(Node::new(3))));
     assert_eq!(value.title(), Some("a"));
     check_forms!(&value, Labeled, LabeledRef, LabeledBuf, LabeledView);
+
+    // the serde forms have the names of the schema
+    assert_eq!(
+        serde_json::to_string(&value).unwrap(),
+        r#"{"name":"a","link":{"node":{"value":3}}}"#
+    );
+    assert_eq!(
+        serde_json::from_str::<Labeled>(r#"{"name":"a","link":{"node":{"value":3}}}"#).unwrap(),
+        value
+    );
 }
 
 #[test]
 fn renamed_cases() {
-    // a renamed case of an enum keeps its tag number
-    assert_eq!(Tone::Deep.tag_number().get(), 2);
+    // a renamed case of an enum keeps its name in the schema in its serde form
+    assert_eq!(serde_json::to_string(&Tone::Deep).unwrap(), r#""Dark""#);
+    assert_eq!(
+        serde_json::from_str::<Tone>(r#""Dark""#).unwrap(),
+        Tone::Deep
+    );
 
     // a case named like the case of unrecognized tag numbers is fine when it is renamed
     let values: [Value; 2] = [Value::Int(5), Value::Unknown(6)];
@@ -46,6 +60,10 @@ fn renamed_cases() {
     }
     assert_eq!(values[0].as_int(), Some(5));
     assert_eq!(values[1].as_unknown(), Some(6));
+    assert_eq!(
+        serde_json::to_string(&values[1]).unwrap(),
+        r#"{"Unrecognized":6}"#
+    );
 }
 
 /// The finder of the tests.
@@ -79,7 +97,6 @@ fn renamed_services() {
     assert_eq!(FinderService::<TestFinder>::NAME, "renames.Lookup");
     assert_eq!(FinderService::<TestFinder>::CALLS, ["get"]);
     let service: FinderService<TestFinder> = FinderService::new(TestFinder);
-    let response: Vec<u8> =
-        run(service.handle("get", Format::Binary, &21u32.to_le_bytes())).unwrap();
-    assert_eq!(response, 42u32.to_le_bytes());
+    let response: Vec<u8> = run(service.handle("get", Format::Json, b"21")).unwrap();
+    assert_eq!(response, b"42");
 }

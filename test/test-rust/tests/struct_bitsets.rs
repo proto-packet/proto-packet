@@ -149,3 +149,19 @@ fn builders() {
     );
     assert_eq!(encode!(&builder), encode!(&native));
 }
+
+#[test]
+fn serde() {
+    // a bitset is a list of `bool` values in a text format
+    let value: BitsetMessage = BitsetMessage::default().with_one(Some(bits(&[true, false])));
+    let json: String = serde_json::to_string(&value).unwrap();
+    assert_eq!(json, r#"{"one":[true,false]}"#);
+    assert_eq!(serde_json::from_str::<BitsetMessage>(&json).unwrap(), value);
+
+    // & its encoding in a binary format
+    let bytes: Vec<u8> = postcard::to_allocvec(&value).unwrap();
+    assert_eq!(
+        postcard::from_bytes::<BitsetMessage>(&bytes).unwrap(),
+        value
+    );
+}

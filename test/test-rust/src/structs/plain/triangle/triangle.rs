@@ -255,3 +255,106 @@ impl proto_packet::io::Element for Triangle {
         unsafe { proto_packet::io::encode_plain_elements_unchecked(elements, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Triangle {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Triangle", 2)?;
+        fields.serialize_field("corners", &self.corners)?;
+        fields.serialize_field("normal", &self.normal)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Triangle {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Triangle",
+            &["corners", "normal"],
+            TriangleVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Triangle {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Triangle].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct TriangleVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for TriangleVisitor {
+    type Value = Triangle;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Triangle`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut corners_: Option<[crate::structs::plain::Vector; 3]> = None;
+        let mut normal_: Option<crate::structs::plain::Vector> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "corners" => proto_packet::serial::set_field(
+                    &mut corners_,
+                    Some(proto_packet::serial::next_value::<
+                        [crate::structs::plain::Vector; 3],
+                        _,
+                    >(&mut map)?),
+                    "corners",
+                )?,
+                "normal" => proto_packet::serial::set_field(
+                    &mut normal_,
+                    Some(proto_packet::serial::next_value::<
+                        crate::structs::plain::Vector,
+                        _,
+                    >(&mut map)?),
+                    "normal",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Triangle {
+            corners: proto_packet::serial::required_field(corners_, "corners")?,
+            normal: proto_packet::serial::required_field(normal_, "normal")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Triangle {
+            corners: proto_packet::serial::next_element::<[crate::structs::plain::Vector; 3], _>(
+                &mut seq, 0, &self,
+            )?,
+            normal: proto_packet::serial::next_element::<crate::structs::plain::Vector, _>(
+                &mut seq, 1, &self,
+            )?,
+        })
+    }
+}

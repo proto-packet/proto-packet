@@ -437,3 +437,174 @@ impl proto_packet::io::Element for Branch {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Branch {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Branch", 7)?;
+        fields.serialize_optional_field("leaf", &self.leaf)?;
+        fields.serialize_optional_field("twig", &self.twig)?;
+        fields.serialize_optional_field("bud", &self.bud)?;
+        fields.serialize_optional_field("pair", &self.pair)?;
+        fields.serialize_field("buds", &self.buds)?;
+        fields.serialize_field("labels", &self.labels)?;
+        fields.serialize_optional_field("next", &self.next)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Branch {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Branch",
+            &["leaf", "twig", "bud", "pair", "buds", "labels", "next"],
+            BranchVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Branch {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Branch].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct BranchVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
+    type Value = Branch;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Branch`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut leaf_: Option<crate::levels::structs::Leaf> = None;
+        let mut twig_: Option<crate::levels::structs::Twig> = None;
+        let mut bud_: Option<crate::levels::structs::Bud> = None;
+        let mut pair_: Option<[crate::levels::structs::Bud; 2]> = None;
+        let mut buds_: Option<Vec<crate::levels::structs::Bud>> = None;
+        let mut labels_: Option<std::collections::BTreeMap<u8, crate::levels::structs::Bud>> = None;
+        let mut next_: Option<Box<crate::levels::structs::Branch>> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "leaf" => proto_packet::serial::set_field(
+                    &mut leaf_,
+                    proto_packet::serial::next_value::<Option<crate::levels::structs::Leaf>, _>(
+                        &mut map,
+                    )?,
+                    "leaf",
+                )?,
+                "twig" => proto_packet::serial::set_field(
+                    &mut twig_,
+                    proto_packet::serial::next_value::<Option<crate::levels::structs::Twig>, _>(
+                        &mut map,
+                    )?,
+                    "twig",
+                )?,
+                "bud" => proto_packet::serial::set_field(
+                    &mut bud_,
+                    proto_packet::serial::next_value::<Option<crate::levels::structs::Bud>, _>(
+                        &mut map,
+                    )?,
+                    "bud",
+                )?,
+                "pair" => proto_packet::serial::set_field(
+                    &mut pair_,
+                    proto_packet::serial::next_value::<Option<[crate::levels::structs::Bud; 2]>, _>(
+                        &mut map,
+                    )?,
+                    "pair",
+                )?,
+                "buds" => proto_packet::serial::set_field(
+                    &mut buds_,
+                    Some(proto_packet::serial::next_value::<
+                        Vec<crate::levels::structs::Bud>,
+                        _,
+                    >(&mut map)?),
+                    "buds",
+                )?,
+                "labels" => proto_packet::serial::set_field(
+                    &mut labels_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<u8, crate::levels::structs::Bud>,
+                        _,
+                    >(&mut map)?),
+                    "labels",
+                )?,
+                "next" => proto_packet::serial::set_field(
+                    &mut next_,
+                    proto_packet::serial::next_value::<
+                        Option<Box<crate::levels::structs::Branch>>,
+                        _,
+                    >(&mut map)?,
+                    "next",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Branch {
+            leaf: leaf_,
+            twig: twig_,
+            bud: bud_,
+            pair: pair_,
+            buds: proto_packet::serial::required_field(buds_, "buds")?,
+            labels: proto_packet::serial::required_field(labels_, "labels")?,
+            next: next_,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Branch {
+            leaf: proto_packet::serial::next_element::<Option<crate::levels::structs::Leaf>, _>(
+                &mut seq, 0, &self,
+            )?,
+            twig: proto_packet::serial::next_element::<Option<crate::levels::structs::Twig>, _>(
+                &mut seq, 1, &self,
+            )?,
+            bud: proto_packet::serial::next_element::<Option<crate::levels::structs::Bud>, _>(
+                &mut seq, 2, &self,
+            )?,
+            pair: proto_packet::serial::next_element::<Option<[crate::levels::structs::Bud; 2]>, _>(
+                &mut seq, 3, &self,
+            )?,
+            buds: proto_packet::serial::next_element::<Vec<crate::levels::structs::Bud>, _>(
+                &mut seq, 4, &self,
+            )?,
+            labels: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<u8, crate::levels::structs::Bud>,
+                _,
+            >(&mut seq, 5, &self)?,
+            next: proto_packet::serial::next_element::<
+                Option<Box<crate::levels::structs::Branch>>,
+                _,
+            >(&mut seq, 6, &self)?,
+        })
+    }
+}

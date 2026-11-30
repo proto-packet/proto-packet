@@ -250,3 +250,114 @@ impl proto_packet::io::Element for MessageFields {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for MessageFields {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "MessageFields", 3)?;
+        fields.serialize_field("one", &self.one)?;
+        fields.serialize_optional_field("two", &self.two)?;
+        fields.serialize_field("three", &self.three)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for MessageFields {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "MessageFields",
+            &["one", "two", "three"],
+            MessageFieldsVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for MessageFields {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [MessageFields].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct MessageFieldsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for MessageFieldsVisitor {
+    type Value = MessageFields;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `MessageFields`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut one_: Option<crate::messages::nested::Label> = None;
+        let mut two_: Option<crate::messages::nested::Label> = None;
+        let mut three_: Option<u32> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut one_,
+                    Some(proto_packet::serial::next_value::<
+                        crate::messages::nested::Label,
+                        _,
+                    >(&mut map)?),
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut two_,
+                    proto_packet::serial::next_value::<Option<crate::messages::nested::Label>, _>(
+                        &mut map,
+                    )?,
+                    "two",
+                )?,
+                "three" => proto_packet::serial::set_field(
+                    &mut three_,
+                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    "three",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(MessageFields {
+            one: proto_packet::serial::required_field(one_, "one")?,
+            two: two_,
+            three: proto_packet::serial::required_field(three_, "three")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(MessageFields {
+            one: proto_packet::serial::next_element::<crate::messages::nested::Label, _>(
+                &mut seq, 0, &self,
+            )?,
+            two: proto_packet::serial::next_element::<Option<crate::messages::nested::Label>, _>(
+                &mut seq, 1, &self,
+            )?,
+            three: proto_packet::serial::next_element::<u32, _>(&mut seq, 2, &self)?,
+        })
+    }
+}

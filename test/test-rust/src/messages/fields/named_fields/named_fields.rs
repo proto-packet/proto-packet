@@ -285,3 +285,89 @@ impl proto_packet::io::Element for NamedFields {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for NamedFields {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let len: usize = usize::from(self.one.is_some()) + self.unknown_fields_.len();
+        let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
+        if self.one.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "one", &self.one)?;
+        }
+        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for NamedFields {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(NamedFieldsVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for NamedFields {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [NamedFields].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct NamedFieldsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
+    type Value = NamedFields;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `NamedFields`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut message: NamedFields = <NamedFields as Default>::default();
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut message.one,
+                    proto_packet::serial::next_value::<
+                        Option<crate::messages::fields::GeneralFields>,
+                        _,
+                    >(&mut map)?,
+                    "one",
+                )?,
+                "1" => proto_packet::serial::set_field(
+                    &mut message.one,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        crate::messages::fields::GeneralFields,
+                        _,
+                    >(&mut map)?),
+                    "one",
+                )?,
+                key => proto_packet::serial::add_unknown_field(
+                    &mut message.unknown_fields_,
+                    key,
+                    &mut map,
+                )?,
+            }
+        }
+        Ok(message)
+    }
+}

@@ -202,3 +202,96 @@ impl proto_packet::io::Element for Padded {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Padded {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Padded", 2)?;
+        fields.serialize_field("small", &self.small)?;
+        fields.serialize_field("large", &self.large)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Padded {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Padded",
+            &["small", "large"],
+            PaddedVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Padded {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Padded].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct PaddedVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for PaddedVisitor {
+    type Value = Padded;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Padded`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut small_: Option<u8> = None;
+        let mut large_: Option<u32> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "small" => proto_packet::serial::set_field(
+                    &mut small_,
+                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    "small",
+                )?,
+                "large" => proto_packet::serial::set_field(
+                    &mut large_,
+                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    "large",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Padded {
+            small: proto_packet::serial::required_field(small_, "small")?,
+            large: proto_packet::serial::required_field(large_, "large")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Padded {
+            small: proto_packet::serial::next_element::<u8, _>(&mut seq, 0, &self)?,
+            large: proto_packet::serial::next_element::<u32, _>(&mut seq, 1, &self)?,
+        })
+    }
+}

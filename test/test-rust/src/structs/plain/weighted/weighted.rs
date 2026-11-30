@@ -222,3 +222,101 @@ impl proto_packet::io::Element for Weighted {
         unsafe { proto_packet::io::encode_plain_elements_unchecked(elements, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Weighted {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Weighted", 2)?;
+        fields.serialize_field("id", &self.id)?;
+        fields.serialize_field("weight", &self.weight)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Weighted {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Weighted",
+            &["id", "weight"],
+            WeightedVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Weighted {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Weighted].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct WeightedVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for WeightedVisitor {
+    type Value = Weighted;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Weighted`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut id_: Option<u32> = None;
+        let mut weight_: Option<proto_packet::types::Float32> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "id" => proto_packet::serial::set_field(
+                    &mut id_,
+                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    "id",
+                )?,
+                "weight" => proto_packet::serial::set_field(
+                    &mut weight_,
+                    Some(proto_packet::serial::next_value::<
+                        proto_packet::types::Float32,
+                        _,
+                    >(&mut map)?),
+                    "weight",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Weighted {
+            id: proto_packet::serial::required_field(id_, "id")?,
+            weight: proto_packet::serial::required_field(weight_, "weight")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Weighted {
+            id: proto_packet::serial::next_element::<u32, _>(&mut seq, 0, &self)?,
+            weight: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+                &mut seq, 1, &self,
+            )?,
+        })
+    }
+}

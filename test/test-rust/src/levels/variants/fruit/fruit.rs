@@ -365,3 +365,113 @@ impl proto_packet::io::Element for Fruit {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Fruit {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        match self {
+            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+                unrecognized.tag_number,
+                unrecognized.value.as_slice(),
+                serializer,
+            ),
+            Self::Seed(value) => proto_packet::serial::serialize_case("Seed", value, serializer),
+            Self::Leaf(value) => proto_packet::serial::serialize_case("Leaf", value, serializer),
+            Self::Bud(value) => proto_packet::serial::serialize_case("Bud", value, serializer),
+            Self::Buds(value) => proto_packet::serial::serialize_case("Buds", value, serializer),
+            Self::Inner(value) => proto_packet::serial::serialize_case("Inner", value, serializer),
+        }
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Fruit {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_variant(deserializer, FruitVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for Fruit {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Fruit].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct FruitVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for FruitVisitor {
+    type Value = Fruit;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Fruit`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let value: Fruit = match key.as_str() {
+            "Seed" => Fruit::Seed(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+            "1" => Fruit::Seed(proto_packet::serial::next_encoded_value::<u32, _>(
+                &mut map,
+            )?),
+            "Leaf" => Fruit::Leaf(proto_packet::serial::next_value::<
+                crate::levels::structs::Leaf,
+                _,
+            >(&mut map)?),
+            "2" => Fruit::Leaf(proto_packet::serial::next_encoded_value::<
+                crate::levels::structs::Leaf,
+                _,
+            >(&mut map)?),
+            "Bud" => Fruit::Bud(proto_packet::serial::next_value::<
+                crate::levels::structs::Bud,
+                _,
+            >(&mut map)?),
+            "3" => Fruit::Bud(proto_packet::serial::next_encoded_value::<
+                crate::levels::structs::Bud,
+                _,
+            >(&mut map)?),
+            "Buds" => Fruit::Buds(proto_packet::serial::next_value::<
+                Vec<crate::levels::structs::Bud>,
+                _,
+            >(&mut map)?),
+            "4" => Fruit::Buds(proto_packet::serial::next_encoded_value::<
+                Vec<crate::levels::structs::Bud>,
+                _,
+            >(&mut map)?),
+            "Inner" => Fruit::Inner(proto_packet::serial::next_value::<
+                Box<crate::levels::variants::Fruit>,
+                _,
+            >(&mut map)?),
+            "5" => Fruit::Inner(Box::new(proto_packet::serial::next_encoded_value::<
+                crate::levels::variants::Fruit,
+                _,
+            >(&mut map)?)),
+            key => {
+                let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
+                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                Fruit::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+            }
+        };
+        proto_packet::serial::end_case(&mut map)?;
+        Ok(value)
+    }
+}

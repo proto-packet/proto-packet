@@ -439,3 +439,153 @@ impl proto_packet::io::Element for VersionTwo {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for VersionTwo {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let len: usize = usize::from(self.is_new.is_some())
+            + usize::from(self.id.is_some())
+            + usize::from(self.score.is_some())
+            + usize::from(self.name.is_some())
+            + usize::from(self.notes.is_some())
+            + self.unknown_fields_.len();
+        let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
+        if self.is_new.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "is_new", &self.is_new)?;
+        }
+        if self.id.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "id", &self.id)?;
+        }
+        if self.score.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "score", &self.score)?;
+        }
+        if self.name.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "name", &self.name)?;
+        }
+        if self.notes.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "notes", &self.notes)?;
+        }
+        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for VersionTwo {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(VersionTwoVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for VersionTwo {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [VersionTwo].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct VersionTwoVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
+    type Value = VersionTwo;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `VersionTwo`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut message: VersionTwo = <VersionTwo as Default>::default();
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "is_new" => proto_packet::serial::set_field(
+                    &mut message.is_new,
+                    proto_packet::serial::next_value::<Option<bool>, _>(&mut map)?,
+                    "is_new",
+                )?,
+                "1" => proto_packet::serial::set_field(
+                    &mut message.is_new,
+                    Some(proto_packet::serial::next_encoded_value::<bool, _>(
+                        &mut map,
+                    )?),
+                    "is_new",
+                )?,
+                "id" => proto_packet::serial::set_field(
+                    &mut message.id,
+                    proto_packet::serial::next_value::<Option<u32>, _>(&mut map)?,
+                    "id",
+                )?,
+                "2" => proto_packet::serial::set_field(
+                    &mut message.id,
+                    Some(proto_packet::serial::next_encoded_value::<u32, _>(
+                        &mut map,
+                    )?),
+                    "id",
+                )?,
+                "score" => proto_packet::serial::set_field(
+                    &mut message.score,
+                    proto_packet::serial::next_value::<Option<proto_packet::types::Float32>, _>(
+                        &mut map,
+                    )?,
+                    "score",
+                )?,
+                "3" => proto_packet::serial::set_field(
+                    &mut message.score,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        proto_packet::types::Float32,
+                        _,
+                    >(&mut map)?),
+                    "score",
+                )?,
+                "name" => proto_packet::serial::set_field(
+                    &mut message.name,
+                    proto_packet::serial::next_value::<Option<String>, _>(&mut map)?,
+                    "name",
+                )?,
+                "4" => proto_packet::serial::set_field(
+                    &mut message.name,
+                    Some(proto_packet::serial::next_encoded_value::<String, _>(
+                        &mut map,
+                    )?),
+                    "name",
+                )?,
+                "notes" => proto_packet::serial::set_field(
+                    &mut message.notes,
+                    proto_packet::serial::next_value::<Option<Vec<String>>, _>(&mut map)?,
+                    "notes",
+                )?,
+                "5" => proto_packet::serial::set_field(
+                    &mut message.notes,
+                    Some(proto_packet::serial::next_encoded_value::<Vec<String>, _>(
+                        &mut map,
+                    )?),
+                    "notes",
+                )?,
+                key => proto_packet::serial::add_unknown_field(
+                    &mut message.unknown_fields_,
+                    key,
+                    &mut map,
+                )?,
+            }
+        }
+        Ok(message)
+    }
+}

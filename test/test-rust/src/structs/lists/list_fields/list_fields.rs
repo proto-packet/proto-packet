@@ -507,3 +507,171 @@ impl proto_packet::io::Element for ListFields {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for ListFields {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "ListFields", 8)?;
+        fields.serialize_field("one", &self.one)?;
+        fields.serialize_field("two", &self.two)?;
+        fields.serialize_field("three", &self.three)?;
+        fields.serialize_field("four", &self.four)?;
+        fields.serialize_field("five", &self.five)?;
+        fields.serialize_field("six", &self.six)?;
+        fields.serialize_optional_field("seven", &self.seven)?;
+        fields.serialize_field("eight", &self.eight)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for ListFields {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "ListFields",
+            &[
+                "one", "two", "three", "four", "five", "six", "seven", "eight",
+            ],
+            ListFieldsVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for ListFields {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [ListFields].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct ListFieldsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
+    type Value = ListFields;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `ListFields`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut one_: Option<Vec<u32>> = None;
+        let mut two_: Option<Vec<bool>> = None;
+        let mut three_: Option<Vec<String>> = None;
+        let mut four_: Option<Vec<crate::structs::nested::Point>> = None;
+        let mut five_: Option<Vec<crate::structs::types::SpecialTypes>> = None;
+        let mut six_: Option<Vec<Vec<u8>>> = None;
+        let mut seven_: Option<Vec<u16>> = None;
+        let mut eight_: Option<Vec<crate::structs::empty::Empty>> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut one_,
+                    Some(proto_packet::serial::next_value::<Vec<u32>, _>(&mut map)?),
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut two_,
+                    Some(proto_packet::serial::next_value::<Vec<bool>, _>(&mut map)?),
+                    "two",
+                )?,
+                "three" => proto_packet::serial::set_field(
+                    &mut three_,
+                    Some(proto_packet::serial::next_value::<Vec<String>, _>(
+                        &mut map,
+                    )?),
+                    "three",
+                )?,
+                "four" => proto_packet::serial::set_field(
+                    &mut four_,
+                    Some(proto_packet::serial::next_value::<
+                        Vec<crate::structs::nested::Point>,
+                        _,
+                    >(&mut map)?),
+                    "four",
+                )?,
+                "five" => proto_packet::serial::set_field(
+                    &mut five_,
+                    Some(proto_packet::serial::next_value::<
+                        Vec<crate::structs::types::SpecialTypes>,
+                        _,
+                    >(&mut map)?),
+                    "five",
+                )?,
+                "six" => proto_packet::serial::set_field(
+                    &mut six_,
+                    Some(proto_packet::serial::next_value::<Vec<Vec<u8>>, _>(
+                        &mut map,
+                    )?),
+                    "six",
+                )?,
+                "seven" => proto_packet::serial::set_field(
+                    &mut seven_,
+                    proto_packet::serial::next_value::<Option<Vec<u16>>, _>(&mut map)?,
+                    "seven",
+                )?,
+                "eight" => proto_packet::serial::set_field(
+                    &mut eight_,
+                    Some(proto_packet::serial::next_value::<
+                        Vec<crate::structs::empty::Empty>,
+                        _,
+                    >(&mut map)?),
+                    "eight",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(ListFields {
+            one: proto_packet::serial::required_field(one_, "one")?,
+            two: proto_packet::serial::required_field(two_, "two")?,
+            three: proto_packet::serial::required_field(three_, "three")?,
+            four: proto_packet::serial::required_field(four_, "four")?,
+            five: proto_packet::serial::required_field(five_, "five")?,
+            six: proto_packet::serial::required_field(six_, "six")?,
+            seven: seven_,
+            eight: proto_packet::serial::required_field(eight_, "eight")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(ListFields {
+            one: proto_packet::serial::next_element::<Vec<u32>, _>(&mut seq, 0, &self)?,
+            two: proto_packet::serial::next_element::<Vec<bool>, _>(&mut seq, 1, &self)?,
+            three: proto_packet::serial::next_element::<Vec<String>, _>(&mut seq, 2, &self)?,
+            four: proto_packet::serial::next_element::<Vec<crate::structs::nested::Point>, _>(
+                &mut seq, 3, &self,
+            )?,
+            five: proto_packet::serial::next_element::<Vec<crate::structs::types::SpecialTypes>, _>(
+                &mut seq, 4, &self,
+            )?,
+            six: proto_packet::serial::next_element::<Vec<Vec<u8>>, _>(&mut seq, 5, &self)?,
+            seven: proto_packet::serial::next_element::<Option<Vec<u16>>, _>(&mut seq, 6, &self)?,
+            eight: proto_packet::serial::next_element::<Vec<crate::structs::empty::Empty>, _>(
+                &mut seq, 7, &self,
+            )?,
+        })
+    }
+}

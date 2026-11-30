@@ -223,3 +223,100 @@ impl proto_packet::io::Element for Fork {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Fork {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Fork", 2)?;
+        fields.serialize_field("value", &self.value)?;
+        fields.serialize_optional_field("branches", &self.branches)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Fork {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Fork",
+            &["value", "branches"],
+            ForkVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Fork {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Fork].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct ForkVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for ForkVisitor {
+    type Value = Fork;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Fork`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut value_: Option<u32> = None;
+        let mut branches_: Option<Box<[crate::boxing::Fork; 2]>> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "value" => proto_packet::serial::set_field(
+                    &mut value_,
+                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    "value",
+                )?,
+                "branches" => proto_packet::serial::set_field(
+                    &mut branches_,
+                    proto_packet::serial::next_value::<Option<Box<[crate::boxing::Fork; 2]>>, _>(
+                        &mut map,
+                    )?,
+                    "branches",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Fork {
+            value: proto_packet::serial::required_field(value_, "value")?,
+            branches: branches_,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Fork {
+            value: proto_packet::serial::next_element::<u32, _>(&mut seq, 0, &self)?,
+            branches: proto_packet::serial::next_element::<Option<Box<[crate::boxing::Fork; 2]>>, _>(
+                &mut seq, 1, &self,
+            )?,
+        })
+    }
+}

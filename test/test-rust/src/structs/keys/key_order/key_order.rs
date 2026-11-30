@@ -626,3 +626,231 @@ impl proto_packet::io::Element for KeyOrder {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for KeyOrder {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "KeyOrder", 10)?;
+        fields.serialize_field("signed", &self.signed)?;
+        fields.serialize_field("chars", &self.chars)?;
+        fields.serialize_field("floats", &self.floats)?;
+        fields.serialize_field("dates", &self.dates)?;
+        fields.serialize_field("ids", &self.ids)?;
+        fields.serialize_field("lists", &self.lists)?;
+        fields.serialize_field("arrays", &self.arrays)?;
+        fields.serialize_field("maps", &self.maps)?;
+        fields.serialize_field("pairs", &self.pairs)?;
+        fields.serialize_field("labeled", &self.labeled)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for KeyOrder {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "KeyOrder",
+            &[
+                "signed", "chars", "floats", "dates", "ids", "lists", "arrays", "maps", "pairs",
+                "labeled",
+            ],
+            KeyOrderVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for KeyOrder {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [KeyOrder].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct KeyOrderVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
+    type Value = KeyOrder;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `KeyOrder`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut signed_: Option<std::collections::BTreeMap<i32, u8>> = None;
+        let mut chars_: Option<std::collections::BTreeMap<char, u8>> = None;
+        let mut floats_: Option<std::collections::BTreeMap<proto_packet::types::Float32, u8>> =
+            None;
+        let mut dates_: Option<std::collections::BTreeMap<proto_packet::types::Date, u8>> = None;
+        let mut ids_: Option<std::collections::BTreeMap<proto_packet::types::Uuid, u8>> = None;
+        let mut lists_: Option<std::collections::BTreeMap<Vec<u8>, u8>> = None;
+        let mut arrays_: Option<std::collections::BTreeMap<[u16; 2], u8>> = None;
+        let mut maps_: Option<std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>> =
+            None;
+        let mut pairs_: Option<std::collections::BTreeMap<crate::structs::keys::Pair, u8>> = None;
+        let mut labeled_: Option<std::collections::BTreeMap<crate::structs::keys::Labeled, u8>> =
+            None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "signed" => proto_packet::serial::set_field(
+                    &mut signed_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<i32, u8>,
+                        _,
+                    >(&mut map)?),
+                    "signed",
+                )?,
+                "chars" => proto_packet::serial::set_field(
+                    &mut chars_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<char, u8>,
+                        _,
+                    >(&mut map)?),
+                    "chars",
+                )?,
+                "floats" => proto_packet::serial::set_field(
+                    &mut floats_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<proto_packet::types::Float32, u8>,
+                        _,
+                    >(&mut map)?),
+                    "floats",
+                )?,
+                "dates" => proto_packet::serial::set_field(
+                    &mut dates_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<proto_packet::types::Date, u8>,
+                        _,
+                    >(&mut map)?),
+                    "dates",
+                )?,
+                "ids" => proto_packet::serial::set_field(
+                    &mut ids_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<proto_packet::types::Uuid, u8>,
+                        _,
+                    >(&mut map)?),
+                    "ids",
+                )?,
+                "lists" => proto_packet::serial::set_field(
+                    &mut lists_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<Vec<u8>, u8>,
+                        _,
+                    >(&mut map)?),
+                    "lists",
+                )?,
+                "arrays" => proto_packet::serial::set_field(
+                    &mut arrays_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<[u16; 2], u8>,
+                        _,
+                    >(&mut map)?),
+                    "arrays",
+                )?,
+                "maps" => proto_packet::serial::set_field(
+                    &mut maps_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>,
+                        _,
+                    >(&mut map)?),
+                    "maps",
+                )?,
+                "pairs" => proto_packet::serial::set_field(
+                    &mut pairs_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<crate::structs::keys::Pair, u8>,
+                        _,
+                    >(&mut map)?),
+                    "pairs",
+                )?,
+                "labeled" => proto_packet::serial::set_field(
+                    &mut labeled_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<crate::structs::keys::Labeled, u8>,
+                        _,
+                    >(&mut map)?),
+                    "labeled",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(KeyOrder {
+            signed: proto_packet::serial::required_field(signed_, "signed")?,
+            chars: proto_packet::serial::required_field(chars_, "chars")?,
+            floats: proto_packet::serial::required_field(floats_, "floats")?,
+            dates: proto_packet::serial::required_field(dates_, "dates")?,
+            ids: proto_packet::serial::required_field(ids_, "ids")?,
+            lists: proto_packet::serial::required_field(lists_, "lists")?,
+            arrays: proto_packet::serial::required_field(arrays_, "arrays")?,
+            maps: proto_packet::serial::required_field(maps_, "maps")?,
+            pairs: proto_packet::serial::required_field(pairs_, "pairs")?,
+            labeled: proto_packet::serial::required_field(labeled_, "labeled")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(KeyOrder {
+            signed: proto_packet::serial::next_element::<std::collections::BTreeMap<i32, u8>, _>(
+                &mut seq, 0, &self,
+            )?,
+            chars: proto_packet::serial::next_element::<std::collections::BTreeMap<char, u8>, _>(
+                &mut seq, 1, &self,
+            )?,
+            floats: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<proto_packet::types::Float32, u8>,
+                _,
+            >(&mut seq, 2, &self)?,
+            dates: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<proto_packet::types::Date, u8>,
+                _,
+            >(&mut seq, 3, &self)?,
+            ids: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<proto_packet::types::Uuid, u8>,
+                _,
+            >(&mut seq, 4, &self)?,
+            lists: proto_packet::serial::next_element::<std::collections::BTreeMap<Vec<u8>, u8>, _>(
+                &mut seq, 5, &self,
+            )?,
+            arrays: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<[u16; 2], u8>,
+                _,
+            >(&mut seq, 6, &self)?,
+            maps: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>,
+                _,
+            >(&mut seq, 7, &self)?,
+            pairs: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<crate::structs::keys::Pair, u8>,
+                _,
+            >(&mut seq, 8, &self)?,
+            labeled: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<crate::structs::keys::Labeled, u8>,
+                _,
+            >(&mut seq, 9, &self)?,
+        })
+    }
+}

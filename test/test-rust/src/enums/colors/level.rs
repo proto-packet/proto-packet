@@ -102,3 +102,48 @@ unsafe impl proto_packet::types::Enum for Level {
         Self::tag_number(self)
     }
 }
+
+impl proto_packet::serde::Serialize for Level {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let name: Option<&'static str> = match self {
+            Self::Unrecognized(_) => None,
+            Self::High => Some("High"),
+            Self::Low => Some("Low"),
+            Self::Max => Some("Max"),
+        };
+        proto_packet::serial::serialize_enum(*self, name, serializer)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Level {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_enum(
+            deserializer,
+            &[("High", Self::High), ("Low", Self::Low), ("Max", Self::Max)],
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Level {
+    const IS_TEXT_KEY: bool = true;
+
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}

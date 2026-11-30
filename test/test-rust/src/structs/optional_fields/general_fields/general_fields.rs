@@ -290,3 +290,118 @@ impl proto_packet::io::Element for GeneralFields {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for GeneralFields {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "GeneralFields", 4)?;
+        fields.serialize_optional_field("one", &self.one)?;
+        fields.serialize_optional_field("two", &self.two)?;
+        fields.serialize_optional_field("three", &self.three)?;
+        fields.serialize_optional_field("four", &self.four)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for GeneralFields {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "GeneralFields",
+            &["one", "two", "three", "four"],
+            GeneralFieldsVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for GeneralFields {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [GeneralFields].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct GeneralFieldsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
+    type Value = GeneralFields;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `GeneralFields`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut one_: Option<bool> = None;
+        let mut two_: Option<proto_packet::types::Uuid> = None;
+        let mut three_: Option<char> = None;
+        let mut four_: Option<String> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut one_,
+                    proto_packet::serial::next_value::<Option<bool>, _>(&mut map)?,
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut two_,
+                    proto_packet::serial::next_value::<Option<proto_packet::types::Uuid>, _>(
+                        &mut map,
+                    )?,
+                    "two",
+                )?,
+                "three" => proto_packet::serial::set_field(
+                    &mut three_,
+                    proto_packet::serial::next_value::<Option<char>, _>(&mut map)?,
+                    "three",
+                )?,
+                "four" => proto_packet::serial::set_field(
+                    &mut four_,
+                    proto_packet::serial::next_value::<Option<String>, _>(&mut map)?,
+                    "four",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(GeneralFields {
+            one: one_,
+            two: two_,
+            three: three_,
+            four: four_,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(GeneralFields {
+            one: proto_packet::serial::next_element::<Option<bool>, _>(&mut seq, 0, &self)?,
+            two: proto_packet::serial::next_element::<Option<proto_packet::types::Uuid>, _>(
+                &mut seq, 1, &self,
+            )?,
+            three: proto_packet::serial::next_element::<Option<char>, _>(&mut seq, 2, &self)?,
+            four: proto_packet::serial::next_element::<Option<String>, _>(&mut seq, 3, &self)?,
+        })
+    }
+}

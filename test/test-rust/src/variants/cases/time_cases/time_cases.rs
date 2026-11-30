@@ -339,3 +339,117 @@ impl proto_packet::io::Element for TimeCases {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for TimeCases {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        match self {
+            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+                unrecognized.tag_number,
+                unrecognized.value.as_slice(),
+                serializer,
+            ),
+            Self::One(value) => proto_packet::serial::serialize_case("One", value, serializer),
+            Self::Two(value) => proto_packet::serial::serialize_case("Two", value, serializer),
+            Self::Three(value) => proto_packet::serial::serialize_case("Three", value, serializer),
+            Self::Four(value) => proto_packet::serial::serialize_case("Four", value, serializer),
+            Self::Five(value) => proto_packet::serial::serialize_case("Five", value, serializer),
+        }
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for TimeCases {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_variant(deserializer, TimeCasesVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for TimeCases {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [TimeCases].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct TimeCasesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for TimeCasesVisitor {
+    type Value = TimeCases;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `TimeCases`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let value: TimeCases = match key.as_str() {
+            "One" => TimeCases::One(proto_packet::serial::next_value::<
+                proto_packet::types::Nanotime,
+                _,
+            >(&mut map)?),
+            "1" => TimeCases::One(proto_packet::serial::next_encoded_value::<
+                proto_packet::types::Nanotime,
+                _,
+            >(&mut map)?),
+            "Two" => TimeCases::Two(proto_packet::serial::next_value::<
+                proto_packet::types::Microtime,
+                _,
+            >(&mut map)?),
+            "2" => TimeCases::Two(proto_packet::serial::next_encoded_value::<
+                proto_packet::types::Microtime,
+                _,
+            >(&mut map)?),
+            "Three" => TimeCases::Three(proto_packet::serial::next_value::<
+                proto_packet::types::Millitime,
+                _,
+            >(&mut map)?),
+            "3" => TimeCases::Three(proto_packet::serial::next_encoded_value::<
+                proto_packet::types::Millitime,
+                _,
+            >(&mut map)?),
+            "Four" => TimeCases::Four(proto_packet::serial::next_value::<
+                proto_packet::types::Date,
+                _,
+            >(&mut map)?),
+            "4" => TimeCases::Four(proto_packet::serial::next_encoded_value::<
+                proto_packet::types::Date,
+                _,
+            >(&mut map)?),
+            "Five" => TimeCases::Five(proto_packet::serial::next_value::<
+                proto_packet::types::Duration,
+                _,
+            >(&mut map)?),
+            "5" => TimeCases::Five(proto_packet::serial::next_encoded_value::<
+                proto_packet::types::Duration,
+                _,
+            >(&mut map)?),
+            key => {
+                let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
+                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                TimeCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+            }
+        };
+        proto_packet::serial::end_case(&mut map)?;
+        Ok(value)
+    }
+}

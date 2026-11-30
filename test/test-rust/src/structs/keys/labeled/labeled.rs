@@ -207,3 +207,101 @@ impl proto_packet::io::Element for Labeled {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Labeled {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Labeled", 2)?;
+        fields.serialize_field("label", &self.label)?;
+        fields.serialize_field("number", &self.number)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Labeled {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Labeled",
+            &["label", "number"],
+            LabeledVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Labeled {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Labeled].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct LabeledVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for LabeledVisitor {
+    type Value = Labeled;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Labeled`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut label_: Option<crate::messages::nested::Label> = None;
+        let mut number_: Option<u8> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "label" => proto_packet::serial::set_field(
+                    &mut label_,
+                    Some(proto_packet::serial::next_value::<
+                        crate::messages::nested::Label,
+                        _,
+                    >(&mut map)?),
+                    "label",
+                )?,
+                "number" => proto_packet::serial::set_field(
+                    &mut number_,
+                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    "number",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Labeled {
+            label: proto_packet::serial::required_field(label_, "label")?,
+            number: proto_packet::serial::required_field(number_, "number")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Labeled {
+            label: proto_packet::serial::next_element::<crate::messages::nested::Label, _>(
+                &mut seq, 0, &self,
+            )?,
+            number: proto_packet::serial::next_element::<u8, _>(&mut seq, 1, &self)?,
+        })
+    }
+}

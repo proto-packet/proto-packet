@@ -409,3 +409,137 @@ impl proto_packet::io::Element for VariantMessage {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for VariantMessage {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let len: usize = usize::from(self.one.is_some())
+            + usize::from(self.two.is_some())
+            + usize::from(self.three.is_some())
+            + self.unknown_fields_.len();
+        let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
+        if self.one.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "one", &self.one)?;
+        }
+        if self.two.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "two", &self.two)?;
+        }
+        if self.three.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "three", &self.three)?;
+        }
+        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for VariantMessage {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(VariantMessageVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for VariantMessage {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [VariantMessage].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct VariantMessageVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for VariantMessageVisitor {
+    type Value = VariantMessage;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `VariantMessage`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut message: VariantMessage = <VariantMessage as Default>::default();
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut message.one,
+                    proto_packet::serial::next_value::<Option<crate::variants::shapes::Shape>, _>(
+                        &mut map,
+                    )?,
+                    "one",
+                )?,
+                "1" => proto_packet::serial::set_field(
+                    &mut message.one,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        crate::variants::shapes::Shape,
+                        _,
+                    >(&mut map)?),
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut message.two,
+                    proto_packet::serial::next_value::<
+                        Option<Vec<crate::variants::shapes::Shape>>,
+                        _,
+                    >(&mut map)?,
+                    "two",
+                )?,
+                "2" => proto_packet::serial::set_field(
+                    &mut message.two,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        Vec<crate::variants::shapes::Shape>,
+                        _,
+                    >(&mut map)?),
+                    "two",
+                )?,
+                "three" => proto_packet::serial::set_field(
+                    &mut message.three,
+                    proto_packet::serial::next_value::<
+                        Option<
+                            std::collections::BTreeMap<
+                                crate::variants::shapes::Shape,
+                                crate::variants::shapes::Shape,
+                            >,
+                        >,
+                        _,
+                    >(&mut map)?,
+                    "three",
+                )?,
+                "3" => proto_packet::serial::set_field(
+                    &mut message.three,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        std::collections::BTreeMap<
+                            crate::variants::shapes::Shape,
+                            crate::variants::shapes::Shape,
+                        >,
+                        _,
+                    >(&mut map)?),
+                    "three",
+                )?,
+                key => proto_packet::serial::add_unknown_field(
+                    &mut message.unknown_fields_,
+                    key,
+                    &mut map,
+                )?,
+            }
+        }
+        Ok(message)
+    }
+}

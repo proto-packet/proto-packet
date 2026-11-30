@@ -324,3 +324,142 @@ impl proto_packet::io::Element for EnumCollections {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for EnumCollections {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "EnumCollections", 4)?;
+        fields.serialize_field("one", &self.one)?;
+        fields.serialize_field("two", &self.two)?;
+        fields.serialize_field("three", &self.three)?;
+        fields.serialize_optional_field("four", &self.four)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for EnumCollections {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "EnumCollections",
+            &["one", "two", "three", "four"],
+            EnumCollectionsVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for EnumCollections {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [EnumCollections].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct EnumCollectionsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
+    type Value = EnumCollections;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `EnumCollections`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut one_: Option<Vec<crate::enums::colors::Color>> = None;
+        let mut two_: Option<[crate::enums::colors::Color; 3]> = None;
+        let mut three_: Option<
+            std::collections::BTreeMap<crate::enums::colors::Level, crate::enums::colors::Color>,
+        > = None;
+        let mut four_: Option<[crate::enums::colors::Level; 2]> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut one_,
+                    Some(proto_packet::serial::next_value::<
+                        Vec<crate::enums::colors::Color>,
+                        _,
+                    >(&mut map)?),
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut two_,
+                    Some(proto_packet::serial::next_value::<
+                        [crate::enums::colors::Color; 3],
+                        _,
+                    >(&mut map)?),
+                    "two",
+                )?,
+                "three" => proto_packet::serial::set_field(
+                    &mut three_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<
+                            crate::enums::colors::Level,
+                            crate::enums::colors::Color,
+                        >,
+                        _,
+                    >(&mut map)?),
+                    "three",
+                )?,
+                "four" => proto_packet::serial::set_field(
+                    &mut four_,
+                    proto_packet::serial::next_value::<Option<[crate::enums::colors::Level; 2]>, _>(
+                        &mut map,
+                    )?,
+                    "four",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(EnumCollections {
+            one: proto_packet::serial::required_field(one_, "one")?,
+            two: proto_packet::serial::required_field(two_, "two")?,
+            three: proto_packet::serial::required_field(three_, "three")?,
+            four: four_,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(EnumCollections {
+            one: proto_packet::serial::next_element::<Vec<crate::enums::colors::Color>, _>(
+                &mut seq, 0, &self,
+            )?,
+            two: proto_packet::serial::next_element::<[crate::enums::colors::Color; 3], _>(
+                &mut seq, 1, &self,
+            )?,
+            three: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<
+                    crate::enums::colors::Level,
+                    crate::enums::colors::Color,
+                >,
+                _,
+            >(&mut seq, 2, &self)?,
+            four: proto_packet::serial::next_element::<Option<[crate::enums::colors::Level; 2]>, _>(
+                &mut seq, 3, &self,
+            )?,
+        })
+    }
+}

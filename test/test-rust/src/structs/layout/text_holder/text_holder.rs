@@ -243,3 +243,110 @@ impl proto_packet::io::Element for TextHolder {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for TextHolder {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "TextHolder", 3)?;
+        fields.serialize_field("id", &self.id)?;
+        fields.serialize_field("texts", &self.texts)?;
+        fields.serialize_field("note", &self.note)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for TextHolder {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "TextHolder",
+            &["id", "texts", "note"],
+            TextHolderVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for TextHolder {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [TextHolder].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct TextHolderVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for TextHolderVisitor {
+    type Value = TextHolder;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `TextHolder`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut id_: Option<u8> = None;
+        let mut texts_: Option<crate::structs::layout::Texts> = None;
+        let mut note_: Option<String> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "id" => proto_packet::serial::set_field(
+                    &mut id_,
+                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    "id",
+                )?,
+                "texts" => proto_packet::serial::set_field(
+                    &mut texts_,
+                    Some(proto_packet::serial::next_value::<
+                        crate::structs::layout::Texts,
+                        _,
+                    >(&mut map)?),
+                    "texts",
+                )?,
+                "note" => proto_packet::serial::set_field(
+                    &mut note_,
+                    Some(proto_packet::serial::next_value::<String, _>(&mut map)?),
+                    "note",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(TextHolder {
+            id: proto_packet::serial::required_field(id_, "id")?,
+            texts: proto_packet::serial::required_field(texts_, "texts")?,
+            note: proto_packet::serial::required_field(note_, "note")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(TextHolder {
+            id: proto_packet::serial::next_element::<u8, _>(&mut seq, 0, &self)?,
+            texts: proto_packet::serial::next_element::<crate::structs::layout::Texts, _>(
+                &mut seq, 1, &self,
+            )?,
+            note: proto_packet::serial::next_element::<String, _>(&mut seq, 2, &self)?,
+        })
+    }
+}

@@ -255,3 +255,105 @@ impl proto_packet::io::Element for Vec3 {
         unsafe { proto_packet::io::encode_plain_elements_unchecked(elements, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Vec3 {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Coords", 3)?;
+        fields.serialize_field("x", &self.first)?;
+        fields.serialize_field("y", &self.y)?;
+        fields.serialize_field("set_y", &self.y_setter)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Vec3 {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Coords",
+            &["x", "y", "set_y"],
+            Vec3Visitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Vec3 {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Vec3].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct Vec3Visitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for Vec3Visitor {
+    type Value = Vec3;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Coords`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut x_: Option<u32> = None;
+        let mut y_: Option<u32> = None;
+        let mut set_y_: Option<u32> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "x" => proto_packet::serial::set_field(
+                    &mut x_,
+                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    "x",
+                )?,
+                "y" => proto_packet::serial::set_field(
+                    &mut y_,
+                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    "y",
+                )?,
+                "set_y" => proto_packet::serial::set_field(
+                    &mut set_y_,
+                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    "set_y",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Vec3 {
+            first: proto_packet::serial::required_field(x_, "x")?,
+            y: proto_packet::serial::required_field(y_, "y")?,
+            y_setter: proto_packet::serial::required_field(set_y_, "set_y")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Vec3 {
+            first: proto_packet::serial::next_element::<u32, _>(&mut seq, 0, &self)?,
+            y: proto_packet::serial::next_element::<u32, _>(&mut seq, 1, &self)?,
+            y_setter: proto_packet::serial::next_element::<u32, _>(&mut seq, 2, &self)?,
+        })
+    }
+}

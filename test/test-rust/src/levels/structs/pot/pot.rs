@@ -226,3 +226,101 @@ impl proto_packet::io::Element for Pot {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Pot {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Pot", 2)?;
+        fields.serialize_field("bud", &self.bud)?;
+        fields.serialize_field("buds", &self.buds)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Pot {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(deserializer, "Pot", &["bud", "buds"], PotVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for Pot {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Pot].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct PotVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for PotVisitor {
+    type Value = Pot;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Pot`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut bud_: Option<crate::levels::structs::Bud> = None;
+        let mut buds_: Option<Vec<crate::levels::structs::Bud>> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "bud" => proto_packet::serial::set_field(
+                    &mut bud_,
+                    Some(proto_packet::serial::next_value::<
+                        crate::levels::structs::Bud,
+                        _,
+                    >(&mut map)?),
+                    "bud",
+                )?,
+                "buds" => proto_packet::serial::set_field(
+                    &mut buds_,
+                    Some(proto_packet::serial::next_value::<
+                        Vec<crate::levels::structs::Bud>,
+                        _,
+                    >(&mut map)?),
+                    "buds",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Pot {
+            bud: proto_packet::serial::required_field(bud_, "bud")?,
+            buds: proto_packet::serial::required_field(buds_, "buds")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Pot {
+            bud: proto_packet::serial::next_element::<crate::levels::structs::Bud, _>(
+                &mut seq, 0, &self,
+            )?,
+            buds: proto_packet::serial::next_element::<Vec<crate::levels::structs::Bud>, _>(
+                &mut seq, 1, &self,
+            )?,
+        })
+    }
+}

@@ -90,28 +90,29 @@ impl<S: self::Greeter> proto_packet::service::Service for GreeterService<S> {
         match call {
             "greet" => {
                 let request: crate::services::GreetRequest =
-                    proto_packet::service::decode_request(format, request)?;
+                    proto_packet::service::decode_serial_request(format, request)?;
                 let response: crate::services::GreetResponse =
                     <S as self::Greeter>::greet(&self.service, request).await?;
-                proto_packet::service::encode_response(format, &response)
+                proto_packet::service::encode_serial_response(format, &response)
             }
             "step" => {
                 let request: crate::structs::nested::Point =
-                    proto_packet::service::decode_request(format, request)?;
+                    proto_packet::service::decode_serial_request(format, request)?;
                 let response: crate::structs::nested::Point =
                     <S as self::Greeter>::step(&self.service, request).await?;
-                proto_packet::service::encode_response(format, &response)
+                proto_packet::service::encode_serial_response(format, &response)
             }
             "color" => {
-                let request: u16 = proto_packet::service::decode_request(format, request)?;
+                let request: u16 = proto_packet::service::decode_serial_request(format, request)?;
                 let response: Option<crate::enums::colors::Color> =
                     <S as self::Greeter>::color(&self.service, request).await?;
-                proto_packet::service::encode_response(format, &response)
+                proto_packet::service::encode_serial_response(format, &response)
             }
             "sum" => {
-                let request: Vec<u32> = proto_packet::service::decode_request(format, request)?;
+                let request: Vec<u32> =
+                    proto_packet::service::decode_serial_request(format, request)?;
                 let response: u64 = <S as self::Greeter>::sum(&self.service, request).await?;
-                proto_packet::service::encode_response(format, &response)
+                proto_packet::service::encode_serial_response(format, &response)
             }
             _ => Err(proto_packet::service::ServiceErrorReason::NotFound.into()),
         }

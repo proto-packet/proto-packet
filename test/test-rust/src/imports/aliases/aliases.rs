@@ -435,3 +435,144 @@ impl proto_packet::io::Element for Aliases {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Aliases {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let len: usize = usize::from(self.empty_struct.is_some())
+            + usize::from(self.empty_message.is_some())
+            + usize::from(self.point.is_some())
+            + usize::from(self.boxing_point.is_some())
+            + self.unknown_fields_.len();
+        let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
+        if self.empty_struct.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "empty_struct", &self.empty_struct)?;
+        }
+        if self.empty_message.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "empty_message", &self.empty_message)?;
+        }
+        if self.point.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "point", &self.point)?;
+        }
+        if self.boxing_point.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "boxing_point", &self.boxing_point)?;
+        }
+        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Aliases {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(AliasesVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for Aliases {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Aliases].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct AliasesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
+    type Value = Aliases;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Aliases`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut message: Aliases = <Aliases as Default>::default();
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "empty_struct" => proto_packet::serial::set_field(
+                    &mut message.empty_struct,
+                    proto_packet::serial::next_value::<Option<crate::structs::empty::Empty>, _>(
+                        &mut map,
+                    )?,
+                    "empty_struct",
+                )?,
+                "1" => proto_packet::serial::set_field(
+                    &mut message.empty_struct,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        crate::structs::empty::Empty,
+                        _,
+                    >(&mut map)?),
+                    "empty_struct",
+                )?,
+                "empty_message" => proto_packet::serial::set_field(
+                    &mut message.empty_message,
+                    proto_packet::serial::next_value::<Option<crate::messages::empty::Empty>, _>(
+                        &mut map,
+                    )?,
+                    "empty_message",
+                )?,
+                "2" => proto_packet::serial::set_field(
+                    &mut message.empty_message,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        crate::messages::empty::Empty,
+                        _,
+                    >(&mut map)?),
+                    "empty_message",
+                )?,
+                "point" => proto_packet::serial::set_field(
+                    &mut message.point,
+                    proto_packet::serial::next_value::<Option<crate::structs::nested::Point>, _>(
+                        &mut map,
+                    )?,
+                    "point",
+                )?,
+                "3" => proto_packet::serial::set_field(
+                    &mut message.point,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        crate::structs::nested::Point,
+                        _,
+                    >(&mut map)?),
+                    "point",
+                )?,
+                "boxing_point" => proto_packet::serial::set_field(
+                    &mut message.boxing_point,
+                    proto_packet::serial::next_value::<Option<crate::boxing::Point>, _>(&mut map)?,
+                    "boxing_point",
+                )?,
+                "4" => proto_packet::serial::set_field(
+                    &mut message.boxing_point,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        crate::boxing::Point,
+                        _,
+                    >(&mut map)?),
+                    "boxing_point",
+                )?,
+                key => proto_packet::serial::add_unknown_field(
+                    &mut message.unknown_fields_,
+                    key,
+                    &mut map,
+                )?,
+            }
+        }
+        Ok(message)
+    }
+}

@@ -500,3 +500,170 @@ impl proto_packet::io::Element for IntegerFields {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for IntegerFields {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "IntegerFields", 10)?;
+        fields.serialize_optional_field("one", &self.one)?;
+        fields.serialize_optional_field("two", &self.two)?;
+        fields.serialize_optional_field("three", &self.three)?;
+        fields.serialize_optional_field("four", &self.four)?;
+        fields.serialize_optional_field("five", &self.five)?;
+        fields.serialize_optional_field("six", &self.six)?;
+        fields.serialize_optional_field("seven", &self.seven)?;
+        fields.serialize_optional_field("eight", &self.eight)?;
+        fields.serialize_optional_field("nine", &self.nine)?;
+        fields.serialize_optional_field("ten", &self.ten)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for IntegerFields {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "IntegerFields",
+            &[
+                "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+            ],
+            IntegerFieldsVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for IntegerFields {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [IntegerFields].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct IntegerFieldsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
+    type Value = IntegerFields;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `IntegerFields`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut one_: Option<u8> = None;
+        let mut two_: Option<u16> = None;
+        let mut three_: Option<u32> = None;
+        let mut four_: Option<u64> = None;
+        let mut five_: Option<u128> = None;
+        let mut six_: Option<i8> = None;
+        let mut seven_: Option<i16> = None;
+        let mut eight_: Option<i32> = None;
+        let mut nine_: Option<i64> = None;
+        let mut ten_: Option<i128> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut one_,
+                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut two_,
+                    proto_packet::serial::next_value::<Option<u16>, _>(&mut map)?,
+                    "two",
+                )?,
+                "three" => proto_packet::serial::set_field(
+                    &mut three_,
+                    proto_packet::serial::next_value::<Option<u32>, _>(&mut map)?,
+                    "three",
+                )?,
+                "four" => proto_packet::serial::set_field(
+                    &mut four_,
+                    proto_packet::serial::next_value::<Option<u64>, _>(&mut map)?,
+                    "four",
+                )?,
+                "five" => proto_packet::serial::set_field(
+                    &mut five_,
+                    proto_packet::serial::next_value::<Option<u128>, _>(&mut map)?,
+                    "five",
+                )?,
+                "six" => proto_packet::serial::set_field(
+                    &mut six_,
+                    proto_packet::serial::next_value::<Option<i8>, _>(&mut map)?,
+                    "six",
+                )?,
+                "seven" => proto_packet::serial::set_field(
+                    &mut seven_,
+                    proto_packet::serial::next_value::<Option<i16>, _>(&mut map)?,
+                    "seven",
+                )?,
+                "eight" => proto_packet::serial::set_field(
+                    &mut eight_,
+                    proto_packet::serial::next_value::<Option<i32>, _>(&mut map)?,
+                    "eight",
+                )?,
+                "nine" => proto_packet::serial::set_field(
+                    &mut nine_,
+                    proto_packet::serial::next_value::<Option<i64>, _>(&mut map)?,
+                    "nine",
+                )?,
+                "ten" => proto_packet::serial::set_field(
+                    &mut ten_,
+                    proto_packet::serial::next_value::<Option<i128>, _>(&mut map)?,
+                    "ten",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(IntegerFields {
+            one: one_,
+            two: two_,
+            three: three_,
+            four: four_,
+            five: five_,
+            six: six_,
+            seven: seven_,
+            eight: eight_,
+            nine: nine_,
+            ten: ten_,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(IntegerFields {
+            one: proto_packet::serial::next_element::<Option<u8>, _>(&mut seq, 0, &self)?,
+            two: proto_packet::serial::next_element::<Option<u16>, _>(&mut seq, 1, &self)?,
+            three: proto_packet::serial::next_element::<Option<u32>, _>(&mut seq, 2, &self)?,
+            four: proto_packet::serial::next_element::<Option<u64>, _>(&mut seq, 3, &self)?,
+            five: proto_packet::serial::next_element::<Option<u128>, _>(&mut seq, 4, &self)?,
+            six: proto_packet::serial::next_element::<Option<i8>, _>(&mut seq, 5, &self)?,
+            seven: proto_packet::serial::next_element::<Option<i16>, _>(&mut seq, 6, &self)?,
+            eight: proto_packet::serial::next_element::<Option<i32>, _>(&mut seq, 7, &self)?,
+            nine: proto_packet::serial::next_element::<Option<i64>, _>(&mut seq, 8, &self)?,
+            ten: proto_packet::serial::next_element::<Option<i128>, _>(&mut seq, 9, &self)?,
+        })
+    }
+}

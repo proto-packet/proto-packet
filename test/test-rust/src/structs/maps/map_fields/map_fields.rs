@@ -522,3 +522,210 @@ impl proto_packet::io::Element for MapFields {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for MapFields {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "MapFields", 7)?;
+        fields.serialize_field("one", &self.one)?;
+        fields.serialize_field("two", &self.two)?;
+        fields.serialize_field("three", &self.three)?;
+        fields.serialize_field("four", &self.four)?;
+        fields.serialize_field("five", &self.five)?;
+        fields.serialize_optional_field("six", &self.six)?;
+        fields.serialize_field("seven", &self.seven)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for MapFields {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "MapFields",
+            &["one", "two", "three", "four", "five", "six", "seven"],
+            MapFieldsVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for MapFields {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [MapFields].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct MapFieldsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
+    type Value = MapFields;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `MapFields`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut one_: Option<std::collections::BTreeMap<u32, u64>> = None;
+        let mut two_: Option<std::collections::BTreeMap<String, String>> = None;
+        let mut three_: Option<
+            std::collections::BTreeMap<
+                crate::structs::nested::Point,
+                crate::structs::types::SpecialTypes,
+            >,
+        > = None;
+        let mut four_: Option<std::collections::BTreeMap<Vec<u8>, Vec<String>>> = None;
+        let mut five_: Option<
+            std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>>,
+        > = None;
+        let mut six_: Option<
+            std::collections::BTreeMap<
+                proto_packet::types::Uuid,
+                [proto_packet::types::Float32; 2],
+            >,
+        > = None;
+        let mut seven_: Option<std::collections::BTreeMap<u32, crate::structs::empty::Empty>> =
+            None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut one_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<u32, u64>,
+                        _,
+                    >(&mut map)?),
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut two_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<String, String>,
+                        _,
+                    >(&mut map)?),
+                    "two",
+                )?,
+                "three" => proto_packet::serial::set_field(
+                    &mut three_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<
+                            crate::structs::nested::Point,
+                            crate::structs::types::SpecialTypes,
+                        >,
+                        _,
+                    >(&mut map)?),
+                    "three",
+                )?,
+                "four" => proto_packet::serial::set_field(
+                    &mut four_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<Vec<u8>, Vec<String>>,
+                        _,
+                    >(&mut map)?),
+                    "four",
+                )?,
+                "five" => proto_packet::serial::set_field(
+                    &mut five_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>>,
+                        _,
+                    >(&mut map)?),
+                    "five",
+                )?,
+                "six" => proto_packet::serial::set_field(
+                    &mut six_,
+                    proto_packet::serial::next_value::<
+                        Option<
+                            std::collections::BTreeMap<
+                                proto_packet::types::Uuid,
+                                [proto_packet::types::Float32; 2],
+                            >,
+                        >,
+                        _,
+                    >(&mut map)?,
+                    "six",
+                )?,
+                "seven" => proto_packet::serial::set_field(
+                    &mut seven_,
+                    Some(proto_packet::serial::next_value::<
+                        std::collections::BTreeMap<u32, crate::structs::empty::Empty>,
+                        _,
+                    >(&mut map)?),
+                    "seven",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(MapFields {
+            one: proto_packet::serial::required_field(one_, "one")?,
+            two: proto_packet::serial::required_field(two_, "two")?,
+            three: proto_packet::serial::required_field(three_, "three")?,
+            four: proto_packet::serial::required_field(four_, "four")?,
+            five: proto_packet::serial::required_field(five_, "five")?,
+            six: six_,
+            seven: proto_packet::serial::required_field(seven_, "seven")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(MapFields {
+            one: proto_packet::serial::next_element::<std::collections::BTreeMap<u32, u64>, _>(
+                &mut seq, 0, &self,
+            )?,
+            two: proto_packet::serial::next_element::<std::collections::BTreeMap<String, String>, _>(
+                &mut seq, 1, &self,
+            )?,
+            three: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<
+                    crate::structs::nested::Point,
+                    crate::structs::types::SpecialTypes,
+                >,
+                _,
+            >(&mut seq, 2, &self)?,
+            four: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<Vec<u8>, Vec<String>>,
+                _,
+            >(&mut seq, 3, &self)?,
+            five: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>>,
+                _,
+            >(&mut seq, 4, &self)?,
+            six: proto_packet::serial::next_element::<
+                Option<
+                    std::collections::BTreeMap<
+                        proto_packet::types::Uuid,
+                        [proto_packet::types::Float32; 2],
+                    >,
+                >,
+                _,
+            >(&mut seq, 5, &self)?,
+            seven: proto_packet::serial::next_element::<
+                std::collections::BTreeMap<u32, crate::structs::empty::Empty>,
+                _,
+            >(&mut seq, 6, &self)?,
+        })
+    }
+}

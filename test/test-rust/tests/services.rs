@@ -90,6 +90,15 @@ where
     run(service.handle(call, Format::Binary, request))
 }
 
+/// Handles the `call` with the JSON `request` with the `service`. Gets the JSON response.
+fn handle_json<S>(service: &S, call: &str, request: &str) -> Result<String, ServiceError>
+where
+    S: Service,
+{
+    run(service.handle(call, Format::Json, request.as_bytes()))
+        .map(|response: Vec<u8>| String::from_utf8(response).unwrap())
+}
+
 /// Encodes the `value`.
 fn encode<T>(value: &T) -> Vec<u8>
 where
@@ -165,6 +174,40 @@ fn errors() {
 
     let silent: SilentService<TestSilent> = SilentService::new(TestSilent);
     assert_eq!(handle(&silent, "anything", &[]), Err(not_found));
+}
+
+#[test]
+fn json_calls() {
+    let service: GreeterService<TestGreeter> = GreeterService::new(TestGreeter);
+
+    // the request & the response are in their serde forms
+    let test_cases: [(&str, &str, &str); 5] = [
+        (
+            "greet",
+            r#"{"name":"Ada"}"#,
+            r#"{"greeting":"Hello, Ada!"}"#,
+        ),
+        ("step", r#"{"x":1,"y":2}"#, r#"{"x":2,"y":3}"#),
+        ("color", "2", r#""Green""#),
+        ("color", "0", "null"),
+        // a `u64` is text
+        ("sum", "[1,2,3]", r#""6""#),
+    ];
+    for (call, request, response) in test_cases {
+        assert_eq!(
+            handle_json(&service, call, request).as_deref(),
+            Ok(response),
+            "call: {call}, request: {request}"
+        );
+    }
+
+    // a request that isn't a value of the type
+    let bad_request: ServiceError = ServiceErrorReason::BadRequest.into();
+    assert_eq!(
+        handle_json(&service, "step", r#"{"x":1}"#),
+        Err(bad_request)
+    );
+    assert_eq!(handle_json(&service, "sum", "{"), Err(bad_request));
 }
 
 #[test]
@@ -249,25 +292,47 @@ async fn routes() {
 async fn route_formats() {
     let router: Router = router(Arc::new(GreeterService::new(TestGreeter)));
     let point: Vec<u8> = encode(&Point::new(5, 6));
+    let json: Vec<u8> = br#"{"x":5,"y":6}"#.to_vec();
 
     // the `fmt` query parameter is the format, which is binary without it
-    for query in ["", "?fmt=binary", "?a=b&fmt=binary"] {
+    let test_cases: [(&str, &Vec<u8>, &str, &[u8]); 4] = [
+        (
+            "",
+            &point,
+            "application/octet-stream",
+            &encode(&Point::new(6, 7)),
+        ),
+        (
+            "?fmt=binary",
+            &point,
+            "application/octet-stream",
+            &encode(&Point::new(6, 7)),
+        ),
+        ("?fmt=json", &json, "application/json", br#"{"x":6,"y":7}"#),
+        (
+            "?a=b&fmt=json",
+            &json,
+            "application/json",
+            br#"{"x":6,"y":7}"#,
+        ),
+    ];
+    for (query, request, content_type, response) in test_cases {
         let path: String = format!("/services.Greeter/step{query}");
-        let (status, found, body) = post_with_type(router.clone(), &path, point.clone()).await;
+        let (status, found, body) = post_with_type(router.clone(), &path, request.clone()).await;
         assert_eq!(status, StatusCode::OK, "query: {query}");
-        assert_eq!(
-            found.as_deref(),
-            Some("application/octet-stream"),
-            "query: {query}"
-        );
-        assert_eq!(body, encode(&Point::new(6, 7)), "query: {query}");
+        assert_eq!(found.as_deref(), Some(content_type), "query: {query}");
+        assert_eq!(body, response, "query: {query}");
     }
 
     // a format that isn't supported
     for query in ["?fmt=yml", "?fmt="] {
         let path: String = format!("/services.Greeter/step{query}");
-        let (status, body) = post(router.clone(), &path, point.clone()).await;
+        let (status, body) = post(router.clone(), &path, json.clone()).await;
         assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE, "query: {query}");
         assert_eq!(body, "Unsupported Media Type", "query: {query}");
     }
+
+    // a JSON request that isn't valid
+    let (status, _) = post(router, "/services.Greeter/step?fmt=json", point).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
 }

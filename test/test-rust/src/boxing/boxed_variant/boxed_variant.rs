@@ -302,3 +302,98 @@ impl proto_packet::io::Element for BoxedVariant {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for BoxedVariant {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        match self {
+            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+                unrecognized.tag_number,
+                unrecognized.value.as_slice(),
+                serializer,
+            ),
+            Self::One(value) => proto_packet::serial::serialize_case("One", value, serializer),
+            Self::Two(value) => proto_packet::serial::serialize_case("Two", value, serializer),
+            Self::Three(value) => proto_packet::serial::serialize_case("Three", value, serializer),
+        }
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for BoxedVariant {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_variant(deserializer, BoxedVariantVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for BoxedVariant {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [BoxedVariant].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct BoxedVariantVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedVariantVisitor {
+    type Value = BoxedVariant;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `BoxedVariant`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let value: BoxedVariant = match key.as_str() {
+            "One" => BoxedVariant::One(proto_packet::serial::next_value::<
+                Box<crate::boxing::Point>,
+                _,
+            >(&mut map)?),
+            "1" => BoxedVariant::One(Box::new(proto_packet::serial::next_encoded_value::<
+                crate::boxing::Point,
+                _,
+            >(&mut map)?)),
+            "Two" => BoxedVariant::Two(proto_packet::serial::next_value::<Box<[u8; 2]>, _>(
+                &mut map,
+            )?),
+            "2" => BoxedVariant::Two(Box::new(proto_packet::serial::next_encoded_value::<
+                [u8; 2],
+                _,
+            >(&mut map)?)),
+            "Three" => BoxedVariant::Three(proto_packet::serial::next_value::<
+                Box<Option<crate::boxing::Point>>,
+                _,
+            >(&mut map)?),
+            "3" => BoxedVariant::Three(Box::new(proto_packet::serial::next_encoded_value::<
+                Option<crate::boxing::Point>,
+                _,
+            >(&mut map)?)),
+            key => {
+                let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
+                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                BoxedVariant::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+            }
+        };
+        proto_packet::serial::end_case(&mut map)?;
+        Ok(value)
+    }
+}

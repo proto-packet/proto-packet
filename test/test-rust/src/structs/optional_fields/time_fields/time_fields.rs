@@ -358,3 +358,143 @@ impl proto_packet::io::Element for TimeFields {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for TimeFields {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "TimeFields", 5)?;
+        fields.serialize_optional_field("one", &self.one)?;
+        fields.serialize_optional_field("two", &self.two)?;
+        fields.serialize_optional_field("three", &self.three)?;
+        fields.serialize_optional_field("four", &self.four)?;
+        fields.serialize_optional_field("five", &self.five)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for TimeFields {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "TimeFields",
+            &["one", "two", "three", "four", "five"],
+            TimeFieldsVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for TimeFields {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [TimeFields].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct TimeFieldsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
+    type Value = TimeFields;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `TimeFields`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut one_: Option<proto_packet::types::Nanotime> = None;
+        let mut two_: Option<proto_packet::types::Microtime> = None;
+        let mut three_: Option<proto_packet::types::Millitime> = None;
+        let mut four_: Option<proto_packet::types::Date> = None;
+        let mut five_: Option<proto_packet::types::Duration> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut one_,
+                    proto_packet::serial::next_value::<Option<proto_packet::types::Nanotime>, _>(
+                        &mut map,
+                    )?,
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut two_,
+                    proto_packet::serial::next_value::<Option<proto_packet::types::Microtime>, _>(
+                        &mut map,
+                    )?,
+                    "two",
+                )?,
+                "three" => proto_packet::serial::set_field(
+                    &mut three_,
+                    proto_packet::serial::next_value::<Option<proto_packet::types::Millitime>, _>(
+                        &mut map,
+                    )?,
+                    "three",
+                )?,
+                "four" => proto_packet::serial::set_field(
+                    &mut four_,
+                    proto_packet::serial::next_value::<Option<proto_packet::types::Date>, _>(
+                        &mut map,
+                    )?,
+                    "four",
+                )?,
+                "five" => proto_packet::serial::set_field(
+                    &mut five_,
+                    proto_packet::serial::next_value::<Option<proto_packet::types::Duration>, _>(
+                        &mut map,
+                    )?,
+                    "five",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(TimeFields {
+            one: one_,
+            two: two_,
+            three: three_,
+            four: four_,
+            five: five_,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(TimeFields {
+            one: proto_packet::serial::next_element::<Option<proto_packet::types::Nanotime>, _>(
+                &mut seq, 0, &self,
+            )?,
+            two: proto_packet::serial::next_element::<Option<proto_packet::types::Microtime>, _>(
+                &mut seq, 1, &self,
+            )?,
+            three: proto_packet::serial::next_element::<Option<proto_packet::types::Millitime>, _>(
+                &mut seq, 2, &self,
+            )?,
+            four: proto_packet::serial::next_element::<Option<proto_packet::types::Date>, _>(
+                &mut seq, 3, &self,
+            )?,
+            five: proto_packet::serial::next_element::<Option<proto_packet::types::Duration>, _>(
+                &mut seq, 4, &self,
+            )?,
+        })
+    }
+}

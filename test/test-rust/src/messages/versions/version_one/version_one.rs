@@ -313,3 +313,102 @@ impl proto_packet::io::Element for VersionOne {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for VersionOne {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let len: usize = usize::from(self.id.is_some())
+            + usize::from(self.name.is_some())
+            + self.unknown_fields_.len();
+        let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
+        if self.id.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "id", &self.id)?;
+        }
+        if self.name.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "name", &self.name)?;
+        }
+        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for VersionOne {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(VersionOneVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for VersionOne {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [VersionOne].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct VersionOneVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for VersionOneVisitor {
+    type Value = VersionOne;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `VersionOne`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut message: VersionOne = <VersionOne as Default>::default();
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "id" => proto_packet::serial::set_field(
+                    &mut message.id,
+                    proto_packet::serial::next_value::<Option<u32>, _>(&mut map)?,
+                    "id",
+                )?,
+                "2" => proto_packet::serial::set_field(
+                    &mut message.id,
+                    Some(proto_packet::serial::next_encoded_value::<u32, _>(
+                        &mut map,
+                    )?),
+                    "id",
+                )?,
+                "name" => proto_packet::serial::set_field(
+                    &mut message.name,
+                    proto_packet::serial::next_value::<Option<String>, _>(&mut map)?,
+                    "name",
+                )?,
+                "4" => proto_packet::serial::set_field(
+                    &mut message.name,
+                    Some(proto_packet::serial::next_encoded_value::<String, _>(
+                        &mut map,
+                    )?),
+                    "name",
+                )?,
+                key => proto_packet::serial::add_unknown_field(
+                    &mut message.unknown_fields_,
+                    key,
+                    &mut map,
+                )?,
+            }
+        }
+        Ok(message)
+    }
+}

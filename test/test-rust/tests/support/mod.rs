@@ -139,3 +139,66 @@ pub const UUID_BYTES: [u8; 16] = [
 pub const fn uuid() -> proto_packet::types::Uuid {
     proto_packet::types::Uuid::from_bytes(UUID_BYTES)
 }
+
+/// Checks that the `value` reads back the same from each format of serde the tests use: JSON &
+/// YAML as text formats, & CBOR & postcard as binary ones. Gets its JSON.
+///
+/// # Note
+/// - Postcard isn't self-describing, so it reads a struct as its fields in order.
+pub fn check_serde<T>(value: &T) -> String
+where
+    T: proto_packet::serde::Serialize
+        + proto_packet::serde::de::DeserializeOwned
+        + PartialEq
+        + std::fmt::Debug,
+{
+    let json: String = serde_json::to_string(value).unwrap();
+    assert_eq!(&serde_json::from_str::<T>(&json).unwrap(), value, "{json}");
+
+    let yaml: String = serde_norway::to_string(value).unwrap();
+    assert_eq!(
+        &serde_norway::from_str::<T>(&yaml).unwrap(),
+        value,
+        "{yaml}"
+    );
+
+    let mut cbor: Vec<u8> = Vec::default();
+    ciborium::into_writer(value, &mut cbor).unwrap();
+    assert_eq!(
+        &ciborium::from_reader::<T, _>(cbor.as_slice()).unwrap(),
+        value,
+        "{value:?}"
+    );
+
+    let postcard: Vec<u8> = postcard::to_stdvec(value).unwrap();
+    assert_eq!(
+        &postcard::from_bytes::<T>(&postcard).unwrap(),
+        value,
+        "{value:?}"
+    );
+    json
+}
+
+/// Gets the JSON of the `value`.
+pub fn json<T>(value: &T) -> String
+where
+    T: proto_packet::serde::Serialize,
+{
+    serde_json::to_string(value).unwrap()
+}
+
+/// Gets the YAML of the `value`.
+pub fn yaml<T>(value: &T) -> String
+where
+    T: proto_packet::serde::Serialize,
+{
+    serde_norway::to_string(value).unwrap()
+}
+
+/// Reads a value from the `json`.
+pub fn from_json<T>(json: &str) -> Result<T, serde_json::Error>
+where
+    T: proto_packet::serde::de::DeserializeOwned,
+{
+    serde_json::from_str(json)
+}

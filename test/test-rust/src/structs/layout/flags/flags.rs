@@ -206,3 +206,96 @@ impl proto_packet::io::Element for Flags {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Flags {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Flags", 2)?;
+        fields.serialize_field("set", &self.set)?;
+        fields.serialize_optional_field("count", &self.count)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Flags {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Flags",
+            &["set", "count"],
+            FlagsVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Flags {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Flags].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct FlagsVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for FlagsVisitor {
+    type Value = Flags;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Flags`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut set_: Option<bool> = None;
+        let mut count_: Option<u8> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "set" => proto_packet::serial::set_field(
+                    &mut set_,
+                    Some(proto_packet::serial::next_value::<bool, _>(&mut map)?),
+                    "set",
+                )?,
+                "count" => proto_packet::serial::set_field(
+                    &mut count_,
+                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    "count",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Flags {
+            set: proto_packet::serial::required_field(set_, "set")?,
+            count: count_,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Flags {
+            set: proto_packet::serial::next_element::<bool, _>(&mut seq, 0, &self)?,
+            count: proto_packet::serial::next_element::<Option<u8>, _>(&mut seq, 1, &self)?,
+        })
+    }
+}

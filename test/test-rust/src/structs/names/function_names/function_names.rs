@@ -256,3 +256,105 @@ impl proto_packet::io::Element for FunctionNames {
         unsafe { proto_packet::io::encode_plain_elements_unchecked(elements, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for FunctionNames {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "FunctionNames", 3)?;
+        fields.serialize_field("new", &self.new)?;
+        fields.serialize_field("decode", &self.decode)?;
+        fields.serialize_field("as_bytes", &self.as_bytes)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for FunctionNames {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "FunctionNames",
+            &["new", "decode", "as_bytes"],
+            FunctionNamesVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for FunctionNames {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [FunctionNames].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct FunctionNamesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
+    type Value = FunctionNames;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `FunctionNames`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut new_: Option<u8> = None;
+        let mut decode_: Option<u8> = None;
+        let mut as_bytes_: Option<u8> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "new" => proto_packet::serial::set_field(
+                    &mut new_,
+                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    "new",
+                )?,
+                "decode" => proto_packet::serial::set_field(
+                    &mut decode_,
+                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    "decode",
+                )?,
+                "as_bytes" => proto_packet::serial::set_field(
+                    &mut as_bytes_,
+                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    "as_bytes",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(FunctionNames {
+            new: proto_packet::serial::required_field(new_, "new")?,
+            decode: proto_packet::serial::required_field(decode_, "decode")?,
+            as_bytes: proto_packet::serial::required_field(as_bytes_, "as_bytes")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(FunctionNames {
+            new: proto_packet::serial::next_element::<u8, _>(&mut seq, 0, &self)?,
+            decode: proto_packet::serial::next_element::<u8, _>(&mut seq, 1, &self)?,
+            as_bytes: proto_packet::serial::next_element::<u8, _>(&mut seq, 2, &self)?,
+        })
+    }
+}

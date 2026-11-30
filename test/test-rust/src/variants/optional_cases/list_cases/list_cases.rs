@@ -295,3 +295,97 @@ impl proto_packet::io::Element for ListCases {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for ListCases {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        match self {
+            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+                unrecognized.tag_number,
+                unrecognized.value.as_slice(),
+                serializer,
+            ),
+            Self::One(value) => proto_packet::serial::serialize_case("One", value, serializer),
+            Self::Two(value) => proto_packet::serial::serialize_case("Two", value, serializer),
+            Self::Three(value) => proto_packet::serial::serialize_case("Three", value, serializer),
+        }
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for ListCases {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_variant(deserializer, ListCasesVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for ListCases {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [ListCases].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct ListCasesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for ListCasesVisitor {
+    type Value = ListCases;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `ListCases`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let value: ListCases = match key.as_str() {
+            "One" => ListCases::One(proto_packet::serial::next_value::<Option<[u8; 3]>, _>(
+                &mut map,
+            )?),
+            "1" => ListCases::One(proto_packet::serial::next_encoded_value::<
+                Option<[u8; 3]>,
+                _,
+            >(&mut map)?),
+            "Two" => ListCases::Two(proto_packet::serial::next_value::<Option<Vec<u8>>, _>(
+                &mut map,
+            )?),
+            "2" => ListCases::Two(proto_packet::serial::next_encoded_value::<
+                Option<Vec<u8>>,
+                _,
+            >(&mut map)?),
+            "Three" => ListCases::Three(proto_packet::serial::next_value::<
+                Option<std::collections::BTreeMap<String, u8>>,
+                _,
+            >(&mut map)?),
+            "3" => ListCases::Three(proto_packet::serial::next_encoded_value::<
+                Option<std::collections::BTreeMap<String, u8>>,
+                _,
+            >(&mut map)?),
+            key => {
+                let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
+                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                ListCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+            }
+        };
+        proto_packet::serial::end_case(&mut map)?;
+        Ok(value)
+    }
+}

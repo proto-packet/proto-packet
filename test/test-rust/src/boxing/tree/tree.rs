@@ -377,3 +377,124 @@ impl proto_packet::io::Element for Tree {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Tree {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let len: usize = usize::from(self.value.is_some())
+            + usize::from(self.left.is_some())
+            + usize::from(self.right.is_some())
+            + self.unknown_fields_.len();
+        let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
+        if self.value.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "value", &self.value)?;
+        }
+        if self.left.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "left", &self.left)?;
+        }
+        if self.right.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "right", &self.right)?;
+        }
+        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Tree {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(TreeVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for Tree {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Tree].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct TreeVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
+    type Value = Tree;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Tree`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut message: Tree = <Tree as Default>::default();
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "value" => proto_packet::serial::set_field(
+                    &mut message.value,
+                    proto_packet::serial::next_value::<Option<u32>, _>(&mut map)?,
+                    "value",
+                )?,
+                "1" => proto_packet::serial::set_field(
+                    &mut message.value,
+                    Some(proto_packet::serial::next_encoded_value::<u32, _>(
+                        &mut map,
+                    )?),
+                    "value",
+                )?,
+                "left" => proto_packet::serial::set_field(
+                    &mut message.left,
+                    proto_packet::serial::next_value::<Option<Box<crate::boxing::Tree>>, _>(
+                        &mut map,
+                    )?,
+                    "left",
+                )?,
+                "2" => proto_packet::serial::set_field(
+                    &mut message.left,
+                    Some(Box::new(proto_packet::serial::next_encoded_value::<
+                        crate::boxing::Tree,
+                        _,
+                    >(&mut map)?)),
+                    "left",
+                )?,
+                "right" => proto_packet::serial::set_field(
+                    &mut message.right,
+                    proto_packet::serial::next_value::<Option<Box<crate::boxing::Tree>>, _>(
+                        &mut map,
+                    )?,
+                    "right",
+                )?,
+                "3" => proto_packet::serial::set_field(
+                    &mut message.right,
+                    Some(Box::new(proto_packet::serial::next_encoded_value::<
+                        crate::boxing::Tree,
+                        _,
+                    >(&mut map)?)),
+                    "right",
+                )?,
+                key => proto_packet::serial::add_unknown_field(
+                    &mut message.unknown_fields_,
+                    key,
+                    &mut map,
+                )?,
+            }
+        }
+        Ok(message)
+    }
+}

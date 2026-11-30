@@ -233,3 +233,101 @@ impl proto_packet::io::Element for Tree {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Tree {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Tree", 2)?;
+        fields.serialize_field("value", &self.value)?;
+        fields.serialize_field("children", &self.children)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Tree {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Tree",
+            &["value", "children"],
+            TreeVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Tree {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Tree].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct TreeVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
+    type Value = Tree;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Tree`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut value_: Option<u32> = None;
+        let mut children_: Option<Vec<crate::structs::lists::Tree>> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "value" => proto_packet::serial::set_field(
+                    &mut value_,
+                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    "value",
+                )?,
+                "children" => proto_packet::serial::set_field(
+                    &mut children_,
+                    Some(proto_packet::serial::next_value::<
+                        Vec<crate::structs::lists::Tree>,
+                        _,
+                    >(&mut map)?),
+                    "children",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Tree {
+            value: proto_packet::serial::required_field(value_, "value")?,
+            children: proto_packet::serial::required_field(children_, "children")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Tree {
+            value: proto_packet::serial::next_element::<u32, _>(&mut seq, 0, &self)?,
+            children: proto_packet::serial::next_element::<Vec<crate::structs::lists::Tree>, _>(
+                &mut seq, 1, &self,
+            )?,
+        })
+    }
+}

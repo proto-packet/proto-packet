@@ -475,3 +475,163 @@ impl proto_packet::io::Element for Vine {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Vine {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let len: usize = usize::from(self.length.is_some())
+            + usize::from(self.leaf.is_some())
+            + usize::from(self.bud.is_some())
+            + usize::from(self.buds.is_some())
+            + usize::from(self.next.is_some())
+            + self.unknown_fields_.len();
+        let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
+        if self.length.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "length", &self.length)?;
+        }
+        if self.leaf.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "leaf", &self.leaf)?;
+        }
+        if self.bud.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "bud", &self.bud)?;
+        }
+        if self.buds.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "buds", &self.buds)?;
+        }
+        if self.next.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "next", &self.next)?;
+        }
+        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Vine {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(VineVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for Vine {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Vine].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct VineVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
+    type Value = Vine;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Vine`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut message: Vine = <Vine as Default>::default();
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "length" => proto_packet::serial::set_field(
+                    &mut message.length,
+                    proto_packet::serial::next_value::<Option<u32>, _>(&mut map)?,
+                    "length",
+                )?,
+                "1" => proto_packet::serial::set_field(
+                    &mut message.length,
+                    Some(proto_packet::serial::next_encoded_value::<u32, _>(
+                        &mut map,
+                    )?),
+                    "length",
+                )?,
+                "leaf" => proto_packet::serial::set_field(
+                    &mut message.leaf,
+                    proto_packet::serial::next_value::<Option<crate::levels::structs::Leaf>, _>(
+                        &mut map,
+                    )?,
+                    "leaf",
+                )?,
+                "2" => proto_packet::serial::set_field(
+                    &mut message.leaf,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        crate::levels::structs::Leaf,
+                        _,
+                    >(&mut map)?),
+                    "leaf",
+                )?,
+                "bud" => proto_packet::serial::set_field(
+                    &mut message.bud,
+                    proto_packet::serial::next_value::<Option<crate::levels::structs::Bud>, _>(
+                        &mut map,
+                    )?,
+                    "bud",
+                )?,
+                "3" => proto_packet::serial::set_field(
+                    &mut message.bud,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        crate::levels::structs::Bud,
+                        _,
+                    >(&mut map)?),
+                    "bud",
+                )?,
+                "buds" => proto_packet::serial::set_field(
+                    &mut message.buds,
+                    proto_packet::serial::next_value::<Option<Vec<crate::levels::structs::Bud>>, _>(
+                        &mut map,
+                    )?,
+                    "buds",
+                )?,
+                "4" => proto_packet::serial::set_field(
+                    &mut message.buds,
+                    Some(proto_packet::serial::next_encoded_value::<
+                        Vec<crate::levels::structs::Bud>,
+                        _,
+                    >(&mut map)?),
+                    "buds",
+                )?,
+                "next" => proto_packet::serial::set_field(
+                    &mut message.next,
+                    proto_packet::serial::next_value::<
+                        Option<Box<crate::levels::messages::Vine>>,
+                        _,
+                    >(&mut map)?,
+                    "next",
+                )?,
+                "5" => proto_packet::serial::set_field(
+                    &mut message.next,
+                    Some(Box::new(proto_packet::serial::next_encoded_value::<
+                        crate::levels::messages::Vine,
+                        _,
+                    >(&mut map)?)),
+                    "next",
+                )?,
+                key => proto_packet::serial::add_unknown_field(
+                    &mut message.unknown_fields_,
+                    key,
+                    &mut map,
+                )?,
+            }
+        }
+        Ok(message)
+    }
+}

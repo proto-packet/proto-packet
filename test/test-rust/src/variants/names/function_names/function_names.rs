@@ -315,3 +315,94 @@ impl proto_packet::io::Element for FunctionNames {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for FunctionNames {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        match self {
+            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+                unrecognized.tag_number,
+                unrecognized.value.as_slice(),
+                serializer,
+            ),
+            Self::Bytes(value) => proto_packet::serial::serialize_case("Bytes", value, serializer),
+            Self::Ref(value) => proto_packet::serial::serialize_case("Ref", value, serializer),
+            Self::Variant(value) => {
+                proto_packet::serial::serialize_case("Variant", value, serializer)
+            }
+            Self::View(value) => proto_packet::serial::serialize_case("View", value, serializer),
+        }
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for FunctionNames {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_variant(deserializer, FunctionNamesVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for FunctionNames {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [FunctionNames].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct FunctionNamesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
+    type Value = FunctionNames;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `FunctionNames`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let value: FunctionNames = match key.as_str() {
+            "Bytes" => FunctionNames::Bytes(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+            "1" => {
+                FunctionNames::Bytes(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?)
+            }
+            "Ref" => FunctionNames::Ref(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+            "2" => FunctionNames::Ref(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+            "Variant" => {
+                FunctionNames::Variant(proto_packet::serial::next_value::<u8, _>(&mut map)?)
+            }
+            "3" => {
+                FunctionNames::Variant(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?)
+            }
+            "View" => FunctionNames::View(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+            "4" => {
+                FunctionNames::View(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?)
+            }
+            key => {
+                let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
+                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                FunctionNames::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+            }
+        };
+        proto_packet::serial::end_case(&mut map)?;
+        Ok(value)
+    }
+}

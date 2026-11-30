@@ -442,3 +442,118 @@ impl proto_packet::io::Element for IntegerCases {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for IntegerCases {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        match self {
+            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+                unrecognized.tag_number,
+                unrecognized.value.as_slice(),
+                serializer,
+            ),
+            Self::One(value) => proto_packet::serial::serialize_case("One", value, serializer),
+            Self::Two(value) => proto_packet::serial::serialize_case("Two", value, serializer),
+            Self::Three(value) => proto_packet::serial::serialize_case("Three", value, serializer),
+            Self::Four(value) => proto_packet::serial::serialize_case("Four", value, serializer),
+            Self::Five(value) => proto_packet::serial::serialize_case("Five", value, serializer),
+            Self::Six(value) => proto_packet::serial::serialize_case("Six", value, serializer),
+            Self::Seven(value) => proto_packet::serial::serialize_case("Seven", value, serializer),
+            Self::Eight(value) => proto_packet::serial::serialize_case("Eight", value, serializer),
+            Self::Nine(value) => proto_packet::serial::serialize_case("Nine", value, serializer),
+            Self::Ten(value) => proto_packet::serial::serialize_case("Ten", value, serializer),
+        }
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for IntegerCases {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_variant(deserializer, IntegerCasesVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for IntegerCases {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [IntegerCases].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct IntegerCasesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerCasesVisitor {
+    type Value = IntegerCases;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `IntegerCases`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let value: IntegerCases = match key.as_str() {
+            "One" => IntegerCases::One(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+            "1" => IntegerCases::One(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+            "Two" => IntegerCases::Two(proto_packet::serial::next_value::<u16, _>(&mut map)?),
+            "2" => IntegerCases::Two(proto_packet::serial::next_encoded_value::<u16, _>(
+                &mut map,
+            )?),
+            "Three" => IntegerCases::Three(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+            "3" => IntegerCases::Three(proto_packet::serial::next_encoded_value::<u32, _>(
+                &mut map,
+            )?),
+            "Four" => IntegerCases::Four(proto_packet::serial::next_value::<u64, _>(&mut map)?),
+            "4" => IntegerCases::Four(proto_packet::serial::next_encoded_value::<u64, _>(
+                &mut map,
+            )?),
+            "Five" => IntegerCases::Five(proto_packet::serial::next_value::<u128, _>(&mut map)?),
+            "5" => IntegerCases::Five(proto_packet::serial::next_encoded_value::<u128, _>(
+                &mut map,
+            )?),
+            "Six" => IntegerCases::Six(proto_packet::serial::next_value::<i8, _>(&mut map)?),
+            "6" => IntegerCases::Six(proto_packet::serial::next_encoded_value::<i8, _>(&mut map)?),
+            "Seven" => IntegerCases::Seven(proto_packet::serial::next_value::<i16, _>(&mut map)?),
+            "7" => IntegerCases::Seven(proto_packet::serial::next_encoded_value::<i16, _>(
+                &mut map,
+            )?),
+            "Eight" => IntegerCases::Eight(proto_packet::serial::next_value::<i32, _>(&mut map)?),
+            "8" => IntegerCases::Eight(proto_packet::serial::next_encoded_value::<i32, _>(
+                &mut map,
+            )?),
+            "Nine" => IntegerCases::Nine(proto_packet::serial::next_value::<i64, _>(&mut map)?),
+            "9" => IntegerCases::Nine(proto_packet::serial::next_encoded_value::<i64, _>(
+                &mut map,
+            )?),
+            "Ten" => IntegerCases::Ten(proto_packet::serial::next_value::<i128, _>(&mut map)?),
+            "10" => IntegerCases::Ten(proto_packet::serial::next_encoded_value::<i128, _>(
+                &mut map,
+            )?),
+            key => {
+                let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
+                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                IntegerCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+            }
+        };
+        proto_packet::serial::end_case(&mut map)?;
+        Ok(value)
+    }
+}

@@ -98,3 +98,47 @@ unsafe impl proto_packet::types::Enum for Tone {
         Self::tag_number(self)
     }
 }
+
+impl proto_packet::serde::Serialize for Tone {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let name: Option<&'static str> = match self {
+            Self::Unrecognized(_) => None,
+            Self::Light => Some("Light"),
+            Self::Deep => Some("Dark"),
+        };
+        proto_packet::serial::serialize_enum(*self, name, serializer)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Tone {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_enum(
+            deserializer,
+            &[("Light", Self::Light), ("Dark", Self::Deep)],
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Tone {
+    const IS_TEXT_KEY: bool = true;
+
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}

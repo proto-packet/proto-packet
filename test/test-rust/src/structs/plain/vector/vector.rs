@@ -263,3 +263,120 @@ impl proto_packet::io::Element for Vector {
         unsafe { proto_packet::io::encode_plain_elements_unchecked(elements, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for Vector {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "Vector", 3)?;
+        fields.serialize_field("x", &self.x)?;
+        fields.serialize_field("y", &self.y)?;
+        fields.serialize_field("z", &self.z)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for Vector {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "Vector",
+            &["x", "y", "z"],
+            VectorVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for Vector {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [Vector].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct VectorVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for VectorVisitor {
+    type Value = Vector;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `Vector`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut x_: Option<proto_packet::types::Float32> = None;
+        let mut y_: Option<proto_packet::types::Float32> = None;
+        let mut z_: Option<proto_packet::types::Float32> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "x" => proto_packet::serial::set_field(
+                    &mut x_,
+                    Some(proto_packet::serial::next_value::<
+                        proto_packet::types::Float32,
+                        _,
+                    >(&mut map)?),
+                    "x",
+                )?,
+                "y" => proto_packet::serial::set_field(
+                    &mut y_,
+                    Some(proto_packet::serial::next_value::<
+                        proto_packet::types::Float32,
+                        _,
+                    >(&mut map)?),
+                    "y",
+                )?,
+                "z" => proto_packet::serial::set_field(
+                    &mut z_,
+                    Some(proto_packet::serial::next_value::<
+                        proto_packet::types::Float32,
+                        _,
+                    >(&mut map)?),
+                    "z",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(Vector {
+            x: proto_packet::serial::required_field(x_, "x")?,
+            y: proto_packet::serial::required_field(y_, "y")?,
+            z: proto_packet::serial::required_field(z_, "z")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(Vector {
+            x: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+                &mut seq, 0, &self,
+            )?,
+            y: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+                &mut seq, 1, &self,
+            )?,
+            z: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+                &mut seq, 2, &self,
+            )?,
+        })
+    }
+}

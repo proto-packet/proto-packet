@@ -342,3 +342,102 @@ impl proto_packet::io::Element for GeneralCases {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for GeneralCases {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        match self {
+            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+                unrecognized.tag_number,
+                unrecognized.value.as_slice(),
+                serializer,
+            ),
+            Self::One(value) => proto_packet::serial::serialize_case("One", value, serializer),
+            Self::Two(value) => proto_packet::serial::serialize_case("Two", value, serializer),
+            Self::Three(value) => proto_packet::serial::serialize_case("Three", value, serializer),
+            Self::Four(value) => proto_packet::serial::serialize_case("Four", value, serializer),
+        }
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for GeneralCases {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_variant(deserializer, GeneralCasesVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for GeneralCases {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [GeneralCases].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct GeneralCasesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralCasesVisitor {
+    type Value = GeneralCases;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `GeneralCases`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let value: GeneralCases = match key.as_str() {
+            "One" => GeneralCases::One(proto_packet::serial::next_value::<Option<bool>, _>(
+                &mut map,
+            )?),
+            "1" => GeneralCases::One(proto_packet::serial::next_encoded_value::<Option<bool>, _>(
+                &mut map,
+            )?),
+            "Two" => GeneralCases::Two(proto_packet::serial::next_value::<
+                Option<proto_packet::types::Uuid>,
+                _,
+            >(&mut map)?),
+            "2" => GeneralCases::Two(proto_packet::serial::next_encoded_value::<
+                Option<proto_packet::types::Uuid>,
+                _,
+            >(&mut map)?),
+            "Three" => GeneralCases::Three(proto_packet::serial::next_value::<Option<char>, _>(
+                &mut map,
+            )?),
+            "3" => GeneralCases::Three(
+                proto_packet::serial::next_encoded_value::<Option<char>, _>(&mut map)?,
+            ),
+            "Four" => GeneralCases::Four(proto_packet::serial::next_value::<Option<String>, _>(
+                &mut map,
+            )?),
+            "4" => GeneralCases::Four(
+                proto_packet::serial::next_encoded_value::<Option<String>, _>(&mut map)?,
+            ),
+            key => {
+                let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
+                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                GeneralCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+            }
+        };
+        proto_packet::serial::end_case(&mut map)?;
+        Ok(value)
+    }
+}

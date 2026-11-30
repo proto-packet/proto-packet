@@ -197,3 +197,101 @@ impl proto_packet::io::Element for SpecialTypes {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for SpecialTypes {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let mut fields: proto_packet::serial::StructSerializer<S> =
+            proto_packet::serial::StructSerializer::new(serializer, "SpecialTypes", 2)?;
+        fields.serialize_field("one", &self.one)?;
+        fields.serialize_field("two", &self.two)?;
+        fields.end()
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for SpecialTypes {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        proto_packet::serial::deserialize_struct(
+            deserializer,
+            "SpecialTypes",
+            &["one", "two"],
+            SpecialTypesVisitor,
+        )
+    }
+}
+
+impl proto_packet::serial::Serial for SpecialTypes {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [SpecialTypes].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct SpecialTypesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for SpecialTypesVisitor {
+    type Value = SpecialTypes;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `SpecialTypes`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut one_: Option<proto_packet::types::Uuid> = None;
+        let mut two_: Option<String> = None;
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "one" => proto_packet::serial::set_field(
+                    &mut one_,
+                    Some(proto_packet::serial::next_value::<
+                        proto_packet::types::Uuid,
+                        _,
+                    >(&mut map)?),
+                    "one",
+                )?,
+                "two" => proto_packet::serial::set_field(
+                    &mut two_,
+                    Some(proto_packet::serial::next_value::<String, _>(&mut map)?),
+                    "two",
+                )?,
+                _ => proto_packet::serial::skip_value(&mut map)?,
+            }
+        }
+        Ok(SpecialTypes {
+            one: proto_packet::serial::required_field(one_, "one")?,
+            two: proto_packet::serial::required_field(two_, "two")?,
+        })
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::SeqAccess<'de>,
+    {
+        Ok(SpecialTypes {
+            one: proto_packet::serial::next_element::<proto_packet::types::Uuid, _>(
+                &mut seq, 0, &self,
+            )?,
+            two: proto_packet::serial::next_element::<String, _>(&mut seq, 1, &self)?,
+        })
+    }
+}

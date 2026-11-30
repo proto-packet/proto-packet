@@ -58,9 +58,9 @@ impl<S: self::Finder> proto_packet::service::Service for FinderService<S> {
     ) -> Result<Vec<u8>, proto_packet::service::ServiceError> {
         match call {
             "get" => {
-                let request: u32 = proto_packet::service::decode_request(format, request)?;
+                let request: u32 = proto_packet::service::decode_serial_request(format, request)?;
                 let response: u32 = <S as self::Finder>::find(&self.service, request).await?;
-                proto_packet::service::encode_response(format, &response)
+                proto_packet::service::encode_serial_response(format, &response)
             }
             _ => Err(proto_packet::service::ServiceErrorReason::NotFound.into()),
         }

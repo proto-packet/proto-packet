@@ -433,3 +433,144 @@ impl proto_packet::io::Element for FunctionNames {
         unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
+
+impl proto_packet::serde::Serialize for FunctionNames {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        let len: usize = usize::from(self.default.is_some())
+            + usize::from(self.new.is_some())
+            + usize::from(self.validate.is_some())
+            + usize::from(self.as_bytes.is_some())
+            + usize::from(self.unknown_fields.is_some())
+            + self.unknown_fields_.len();
+        let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
+        if self.default.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "default", &self.default)?;
+        }
+        if self.new.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "new", &self.new)?;
+        }
+        if self.validate.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "validate", &self.validate)?;
+        }
+        if self.as_bytes.is_some() {
+            proto_packet::serial::serialize_entry(&mut map, "as_bytes", &self.as_bytes)?;
+        }
+        if self.unknown_fields.is_some() {
+            proto_packet::serial::serialize_entry(
+                &mut map,
+                "unknown_fields",
+                &self.unknown_fields,
+            )?;
+        }
+        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl<'de> proto_packet::serde::Deserialize<'de> for FunctionNames {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        deserializer.deserialize_map(FunctionNamesVisitor)
+    }
+}
+
+impl proto_packet::serial::Serial for FunctionNames {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: proto_packet::serde::Serializer,
+    {
+        proto_packet::serde::Serialize::serialize(self, serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: proto_packet::serde::Deserializer<'de>,
+    {
+        <Self as proto_packet::serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+}
+
+/// The serde visitor of a [FunctionNames].
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct FunctionNamesVisitor;
+
+impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
+    type Value = FunctionNames;
+
+    fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a `FunctionNames`")
+    }
+
+    fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+    where
+        A: proto_packet::serde::de::MapAccess<'de>,
+    {
+        let mut message: FunctionNames = <FunctionNames as Default>::default();
+        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+            match key.as_str() {
+                "default" => proto_packet::serial::set_field(
+                    &mut message.default,
+                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    "default",
+                )?,
+                "1" => proto_packet::serial::set_field(
+                    &mut message.default,
+                    Some(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+                    "default",
+                )?,
+                "new" => proto_packet::serial::set_field(
+                    &mut message.new,
+                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    "new",
+                )?,
+                "2" => proto_packet::serial::set_field(
+                    &mut message.new,
+                    Some(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+                    "new",
+                )?,
+                "validate" => proto_packet::serial::set_field(
+                    &mut message.validate,
+                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    "validate",
+                )?,
+                "3" => proto_packet::serial::set_field(
+                    &mut message.validate,
+                    Some(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+                    "validate",
+                )?,
+                "as_bytes" => proto_packet::serial::set_field(
+                    &mut message.as_bytes,
+                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    "as_bytes",
+                )?,
+                "4" => proto_packet::serial::set_field(
+                    &mut message.as_bytes,
+                    Some(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+                    "as_bytes",
+                )?,
+                "unknown_fields" => proto_packet::serial::set_field(
+                    &mut message.unknown_fields,
+                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    "unknown_fields",
+                )?,
+                "5" => proto_packet::serial::set_field(
+                    &mut message.unknown_fields,
+                    Some(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+                    "unknown_fields",
+                )?,
+                key => proto_packet::serial::add_unknown_field(
+                    &mut message.unknown_fields_,
+                    key,
+                    &mut map,
+                )?,
+            }
+        }
+        Ok(message)
+    }
+}
