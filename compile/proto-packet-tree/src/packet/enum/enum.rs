@@ -1,6 +1,6 @@
 use crate::{
-    Config, EnumCase, Reserved, TreeError, TypeName, TypeNameRef, WithCaseName, WithTypeName,
-    can_add_member,
+    Config, EnumCase, Reserved, TaggedMember, TreeError, TypeName, TypeNameRef, WithCaseName,
+    WithTypeName,
 };
 use std::num::NonZeroU16;
 
@@ -59,7 +59,7 @@ impl Enum {
 
     /// Adds the `case`.
     pub fn add_case(&mut self, case: EnumCase) -> Result<(), TreeError> {
-        can_add_member(&self.type_name, &self.reserved, &self.cases, &case)?;
+        case.can_add_to(&self.type_name, &self.reserved, &self.cases)?;
         self.cases.push(case);
         Ok(())
     }

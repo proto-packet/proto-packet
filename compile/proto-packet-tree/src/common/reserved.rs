@@ -1,7 +1,7 @@
 use crate::{TagRange, TreeError, TypeName};
 use std::num::NonZeroU16;
 
-/// The tag numbers & the names that the members of a type can't use.
+/// The tag numbers & the names that can't be used.
 ///
 /// # Contract
 /// - No two ranges share a tag number, & no two names are the same.

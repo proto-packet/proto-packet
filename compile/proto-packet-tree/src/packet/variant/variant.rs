@@ -1,6 +1,6 @@
 use crate::{
-    Config, Reserved, TreeError, TypeName, TypeNameRef, TypeTag, VariantCase, WithCaseName,
-    WithTypeName, can_add_member,
+    Config, Reserved, TaggedMember, TreeError, TypeName, TypeNameRef, TypeTag, VariantCase,
+    WithCaseName, WithTypeName,
 };
 use std::num::NonZeroU16;
 
@@ -78,7 +78,7 @@ impl Variant {
 
     /// Adds the `case`.
     pub fn add_case(&mut self, case: VariantCase) -> Result<(), TreeError> {
-        can_add_member(&self.type_name, &self.reserved, &self.cases, &case)?;
+        case.can_add_to(&self.type_name, &self.reserved, &self.cases)?;
         self.cases.push(case);
         Ok(())
     }

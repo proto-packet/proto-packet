@@ -1,6 +1,6 @@
 use crate::{
-    Config, MessageField, Reserved, TreeError, TypeName, TypeNameRef, TypeTag, WithFieldName,
-    WithTypeName, can_add_member,
+    Config, MessageField, Reserved, TaggedMember, TreeError, TypeName, TypeNameRef, TypeTag,
+    WithFieldName, WithTypeName,
 };
 use std::num::NonZeroU16;
 
@@ -81,7 +81,7 @@ impl Message {
 
     /// Adds the `field`.
     pub fn add_field(&mut self, field: MessageField) -> Result<(), TreeError> {
-        can_add_member(&self.type_name, &self.reserved, &self.fields, &field)?;
+        field.can_add_to(&self.type_name, &self.reserved, &self.fields)?;
         self.fields.push(field);
         Ok(())
     }

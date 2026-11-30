@@ -2,7 +2,7 @@ use crate::TreeError;
 use std::fmt::{Display, Formatter};
 use std::num::NonZeroU16;
 
-/// A range of tag numbers, from its start to its end, with both.
+/// An inclusive range of tag numbers.
 ///
 /// # Contract
 /// - The range starts at or before its end.
@@ -17,9 +17,6 @@ impl TagRange {
     //! Construction
 
     /// Creates a new [TagRange].
-    ///
-    /// # Errors
-    /// Returns an error if the range ends before it starts.
     pub fn new(start: NonZeroU16, end: NonZeroU16) -> Result<Self, TreeError> {
         if start > end {
             return Err(TreeError::InvalidTagRange { start, end });
