@@ -66,7 +66,7 @@ impl Command {
         let schema_source: SchemaSource = ProjectReader::default()
             .read_schema_source(root, path)
             .map_err(|error: CompileError| error.reports())?;
-        let type_paths: Vec<PathBuf> = self.type_paths(&RustGenerator::default(), &schema_source);
+        let type_paths: Vec<PathBuf> = self.type_paths(&self.generator(), &schema_source);
         let queue: GeneratedFileQueue = self
             .compiler()
             .generate(root)

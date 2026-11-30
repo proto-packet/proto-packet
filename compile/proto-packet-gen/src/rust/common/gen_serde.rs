@@ -1,0 +1,147 @@
+use crate::rust::RustGenerator;
+use code_gen::{Block, WithStatements};
+
+impl RustGenerator {
+    //! Constants
+
+    /// The path of the serde crate, which the runtime exports.
+    pub(crate) const SERDE: &str = "proto_packet::serde";
+
+    /// The path of the module of the runtime with the serde forms.
+    pub(crate) const SERIAL: &str = "proto_packet::serial";
+}
+
+impl RustGenerator {
+    //! Serde Impls
+
+    /// Adds the impls of `Serialize`, `Deserialize` & the `Serial` trait of the runtime.
+    ///
+    /// # Note
+    /// - The `serialize` & the `deserialize` are the bodies of their functions.
+    /// - A type that `is_text_key` is the key of a map in a text format.
+    pub(crate) fn add_serde_impls(
+        &self,
+        block: &mut Block,
+        type_ident: &str,
+        serialize: &str,
+        deserialize: &str,
+        is_text_key: bool,
+    ) {
+        block.add_empty_line();
+        block.add_literal(self.gen_serialize_impl(type_ident, serialize));
+        block.add_empty_line();
+        block.add_literal(self.gen_deserialize_impl(type_ident, deserialize));
+        block.add_empty_line();
+        block.add_literal(self.gen_serial_impl(type_ident, is_text_key));
+    }
+
+    /// Generates the `Serialize` impl of the type with the `type_ident`.
+    fn gen_serialize_impl(&self, type_ident: &str, serialize: &str) -> String {
+        format!(
+            "impl {0}::Serialize for {type_ident} {{ fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: {0}::Serializer, {{ {serialize} }} }}",
+            Self::SERDE
+        )
+    }
+
+    /// Generates the `Deserialize` impl of the type with the `type_ident`.
+    fn gen_deserialize_impl(&self, type_ident: &str, deserialize: &str) -> String {
+        format!(
+            "impl<'de> {0}::Deserialize<'de> for {type_ident} {{ fn deserialize<D>(deserializer: D) -> Result<Self, D::Error> where D: {0}::Deserializer<'de>, {{ {deserialize} }} }}",
+            Self::SERDE
+        )
+    }
+
+    /// Generates the `Serial` impl of the type with the `type_ident`.
+    ///
+    /// # Note
+    /// - The impl calls the serde impls.
+    /// - The type is then an element of a list, an array, a map or an optional value of serde.
+    fn gen_serial_impl(&self, type_ident: &str, is_text_key: bool) -> String {
+        let constant: &str = if is_text_key {
+            "const IS_TEXT_KEY: bool = true;\n\n"
+        } else {
+            ""
+        };
+        format!(
+            "impl {1}::Serial for {type_ident} {{ {constant}fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: {0}::Serializer, {{ {0}::Serialize::serialize(self, serializer) }}\n\nfn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error> where D: {0}::Deserializer<'de>, {{ <Self as {0}::Deserialize<'de>>::deserialize(deserializer) }} }}",
+            Self::SERDE,
+            Self::SERIAL
+        )
+    }
+}
+
+impl RustGenerator {
+    //! Serde Visitors
+
+    /// Generates the private serde visitor of the type with the `type_ident` & the `name`.
+    pub(crate) fn gen_serde_visitor(
+        &self,
+        type_ident: &str,
+        name: &str,
+        functions: &[String],
+    ) -> String {
+        format!(
+            "/// The serde visitor of a [{type_ident}].\n#[must_use]\n#[derive(Copy, Clone, Debug)]\nstruct {type_ident}Visitor;\n\nimpl<'de> {0}::de::Visitor<'de> for {type_ident}Visitor {{ type Value = {type_ident};\n\nfn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {{ f.write_str(\"a `{name}`\") }}\n\n{1} }}",
+            Self::SERDE,
+            functions.join("\n\n")
+        )
+    }
+
+    /// Generates the `visit_map` function of a visitor, with its `body`.
+    pub(crate) fn gen_visit_map(&self, body: &str) -> String {
+        format!(
+            "fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error> where A: {}::de::MapAccess<'de>, {{ {body} }}",
+            Self::SERDE
+        )
+    }
+}
+
+impl RustGenerator {
+    //! Serde Values
+
+    /// Gets the Rust type of a value of the `value_type`, in a `Box` if it `is_boxed`.
+    pub(crate) fn serde_boxed_type(&self, value_type: &str, is_boxed: bool) -> String {
+        if is_boxed {
+            format!("Box<{value_type}>")
+        } else {
+            value_type.to_string()
+        }
+    }
+
+    /// Gets the expression of the next value of a map of a field, as an `Option` of its `base`.
+    ///
+    /// # Note
+    /// - An optional field whose base type isn't optional is absent when it is `null`.
+    /// - A field whose base type is optional is present when it is `null`, with no value.
+    pub(crate) fn serde_field_value(
+        &self,
+        base: &str,
+        is_optional: bool,
+        is_base_optional: bool,
+    ) -> String {
+        if is_optional && !is_base_optional {
+            format!(
+                "{}::next_value::<Option<{base}>, _>(&mut map)?",
+                Self::SERIAL
+            )
+        } else {
+            format!("Some({}::next_value::<{base}, _>(&mut map)?)", Self::SERIAL)
+        }
+    }
+
+    /// Gets the expression of the next value of a map as the encoded bytes of a value.
+    ///
+    /// # Note
+    /// - The value is of the `value_type`, in a `Box` if it `is_boxed`.
+    pub(crate) fn serde_encoded_value(&self, value_type: &str, is_boxed: bool) -> String {
+        let encoded: String = format!(
+            "{}::next_encoded_value::<{value_type}, _>(&mut map)?",
+            Self::SERIAL
+        );
+        if is_boxed {
+            format!("Box::new({encoded})")
+        } else {
+            encoded
+        }
+    }
+}

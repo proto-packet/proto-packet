@@ -9,3 +9,4 @@ mod gen_message_buf;
 mod gen_message_builder;
 mod gen_message_native;
 mod gen_message_ref;
+mod gen_message_serde;

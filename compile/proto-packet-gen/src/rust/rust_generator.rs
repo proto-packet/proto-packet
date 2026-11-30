@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 #[must_use]
 #[derive(Clone, Debug, Default)]
 pub struct RustGenerator {
+    serde: bool,
     type_names: BTreeMap<String, String>,
 }
 
@@ -14,6 +15,30 @@ impl RustGenerator {
 
     /// The language of the generator.
     pub(crate) const LANGUAGE: Language = Language::Rust;
+}
+
+impl RustGenerator {
+    //! Serde
+
+    /// Checks if the generated types implement serde.
+    ///
+    /// # Note
+    /// - The generated code then needs the `serde` feature of the runtime.
+    #[must_use]
+    pub const fn is_serde(&self) -> bool {
+        self.serde
+    }
+
+    /// Sets if the generated types implement serde.
+    pub const fn set_serde(&mut self, serde: bool) {
+        self.serde = serde;
+    }
+
+    /// Sets if the generated types implement serde. Returns the generator itself.
+    pub const fn with_serde(mut self, serde: bool) -> Self {
+        self.serde = serde;
+        self
+    }
 }
 
 impl RustGenerator {
@@ -35,7 +60,10 @@ impl RustGenerator {
                 }
             }
         }
-        Self { type_names }
+        Self {
+            serde: self.serde,
+            type_names,
+        }
     }
 
     /// Gets the name in Rust of the renamed type with the linked `name`.

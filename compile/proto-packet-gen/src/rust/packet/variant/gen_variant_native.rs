@@ -43,6 +43,9 @@ impl RustGenerator {
         block.add_statement(self.gen_variant_decoding(context));
         block.add_empty_line();
         block.add_statement(self.gen_element_by_bytes(context, len_nested, true));
+        if self.is_serde() {
+            self.add_variant_serde(context, block);
+        }
     }
 
     /// Generates the declaration, which is an enum with a case for each case of the variant.

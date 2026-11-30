@@ -111,6 +111,7 @@ impl RustGenerator {
             })
             .collect();
         MessageContext::new(
+            message.type_name().to_string(),
             self.rust_name(message, message.type_name().value())
                 .to_string(),
             SchemaWriter.message_text(message),

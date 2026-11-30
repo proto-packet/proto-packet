@@ -64,6 +64,9 @@ impl RustGenerator {
             Vec::default(),
             element_functions,
         ));
+        if self.is_serde() {
+            self.add_struct_serde(context, block);
+        }
     }
 
     /// Generates the functions of the `Element` impl that compare structs.

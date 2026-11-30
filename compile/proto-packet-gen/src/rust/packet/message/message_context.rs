@@ -5,6 +5,7 @@ use crate::rust::{Form, MessageFieldContext, TypeDecContext};
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct MessageContext {
+    name: String,
     rust_name: String,
     schema: String,
     fields: Vec<MessageFieldContext>,
@@ -16,12 +17,14 @@ impl MessageContext {
 
     /// Creates the [MessageContext].
     pub(crate) const fn new(
+        name: String,
         rust_name: String,
         schema: String,
         fields: Vec<MessageFieldContext>,
         levels: TypeLevels,
     ) -> Self {
         Self {
+            name,
             rust_name,
             schema,
             fields,
@@ -48,6 +51,10 @@ impl MessageContext {
 
 impl TypeDecContext for MessageContext {
     type Field = MessageFieldContext;
+
+    fn name(&self) -> &str {
+        self.name.as_str()
+    }
 
     fn rust_name(&self) -> &str {
         self.rust_name.as_str()

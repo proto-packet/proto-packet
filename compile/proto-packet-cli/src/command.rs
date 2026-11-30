@@ -30,6 +30,10 @@ pub enum Command {
         /// The root folder of the project. Without it the schema file is a project of its own.
         #[arg(long)]
         root: Option<PathBuf>,
+
+        /// Also implements serde for the generated types. (see the `serde` feature of the runtime)
+        #[arg(long)]
+        serde: bool,
     },
 
     /// Compiles the project in a source folder to Rust code in a target folder.
@@ -39,6 +43,10 @@ pub enum Command {
 
         /// The target folder.
         target: PathBuf,
+
+        /// Also implements serde for the generated types. (see the `serde` feature of the runtime)
+        #[arg(long)]
+        serde: bool,
     },
 }
 
@@ -50,8 +58,10 @@ impl Command {
         match self {
             Self::Parse { file } => self.parse(file.as_path()),
             Self::Validate { file } => self.validate(file.as_path()),
-            Self::Gen { file, root } => self.generate(file.as_path(), root.as_deref()),
-            Self::Compile { source, target } => self.compile(source.as_path(), target.as_path()),
+            Self::Gen { file, root, .. } => self.generate(file.as_path(), root.as_deref()),
+            Self::Compile { source, target, .. } => {
+                self.compile(source.as_path(), target.as_path())
+            }
         }
     }
 }
@@ -61,7 +71,16 @@ impl Command {
 
     /// Creates the compiler of Rust code.
     pub(crate) fn compiler(&self) -> Compiler {
-        Compiler::new(Box::new(RustGenerator::default()))
+        Compiler::new(Box::new(self.generator()))
+    }
+
+    /// Creates the generator of Rust code, which implements serde with the `--serde` flag.
+    pub(crate) fn generator(&self) -> RustGenerator {
+        let serde: bool = matches!(
+            self,
+            Self::Gen { serde: true, .. } | Self::Compile { serde: true, .. }
+        );
+        RustGenerator::default().with_serde(serde)
     }
 }
 

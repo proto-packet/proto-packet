@@ -5,6 +5,7 @@ use crate::{FieldLayout, FieldPresence, StructLayout, TypeLevels};
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct StructContext {
+    name: String,
     rust_name: String,
     schema: String,
     fields: Vec<StructFieldContext>,
@@ -18,6 +19,7 @@ impl StructContext {
 
     /// Creates the [StructContext].
     pub(crate) const fn new(
+        name: String,
         rust_name: String,
         schema: String,
         fields: Vec<StructFieldContext>,
@@ -25,6 +27,7 @@ impl StructContext {
         levels: TypeLevels,
     ) -> Self {
         Self {
+            name,
             rust_name,
             schema,
             fields,
@@ -62,6 +65,10 @@ impl StructContext {
 
 impl TypeDecContext for StructContext {
     type Field = StructFieldContext;
+
+    fn name(&self) -> &str {
+        self.name.as_str()
+    }
 
     fn rust_name(&self) -> &str {
         self.rust_name.as_str()

@@ -91,6 +91,7 @@ impl RustGenerator {
             })
             .collect();
         VariantContext::new(
+            variant.type_name().to_string(),
             self.rust_name(variant, variant.type_name().value())
                 .to_string(),
             SchemaWriter.variant_text(variant),

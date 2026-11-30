@@ -5,6 +5,7 @@ use crate::rust::{Form, TypeDecContext, VariantCaseContext};
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct VariantContext {
+    name: String,
     rust_name: String,
     schema: String,
     cases: Vec<VariantCaseContext>,
@@ -16,12 +17,14 @@ impl VariantContext {
 
     /// Creates the [VariantContext].
     pub(crate) const fn new(
+        name: String,
         rust_name: String,
         schema: String,
         cases: Vec<VariantCaseContext>,
         levels: TypeLevels,
     ) -> Self {
         Self {
+            name,
             rust_name,
             schema,
             cases,
@@ -41,6 +44,10 @@ impl VariantContext {
 
 impl TypeDecContext for VariantContext {
     type Field = VariantCaseContext;
+
+    fn name(&self) -> &str {
+        self.name.as_str()
+    }
 
     fn rust_name(&self) -> &str {
         self.rust_name.as_str()

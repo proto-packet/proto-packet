@@ -89,6 +89,7 @@ impl RustGenerator {
                 )
                 .collect();
         StructContext::new(
+            structure.type_name().to_string(),
             self.rust_name(structure, structure.type_name().value())
                 .to_string(),
             SchemaWriter.struct_text(structure),

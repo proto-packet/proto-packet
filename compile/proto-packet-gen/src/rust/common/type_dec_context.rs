@@ -6,6 +6,9 @@ pub(crate) trait TypeDecContext {
     /// The fields of the type declaration, which are the cases of a variant.
     type Field: TypedField;
 
+    /// Gets the name of the type declaration in the schema.
+    fn name(&self) -> &str;
+
     /// Gets the name of the type declaration in Rust, which is its `rust.name` option or its name.
     fn rust_name(&self) -> &str;
 

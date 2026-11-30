@@ -17,6 +17,7 @@ mod gen_lints;
 mod gen_native;
 mod gen_order;
 mod gen_ref;
+mod gen_serde;
 mod gen_unrecognized;
 mod gen_view;
 mod util;

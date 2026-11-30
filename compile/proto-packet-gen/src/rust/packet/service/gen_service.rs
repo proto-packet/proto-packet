@@ -258,11 +258,17 @@ impl RustGenerator {
     /// # Note
     /// - The call goes through the `trait_path`, since a method of the wrapper is found first.
     /// - A request that isn't valid is a `BadRequest`.
-    /// - A format other than binary is `UnsupportedMediaType`.
+    /// - With serde, a call takes any format through the serde forms of its types.
+    /// - Without serde, a format other than binary is `UnsupportedMediaType`.
     fn gen_call_case(&self, call: &ServiceCall, trait_path: &str) -> MatchCase {
+        let (decode, encode): (&str, &str) = if self.is_serde() {
+            ("decode_serial_request", "encode_serial_response")
+        } else {
+            ("decode_request", "encode_response")
+        };
         MatchCase::from(format!("\"{}\"", call.call_name()))
             .with_semi(format!(
-                "let request: {} = {}::decode_request(format, request)?",
+                "let request: {} = {}::{decode}(format, request)?",
                 self.rust_type(call.request()),
                 Self::SERVICE
             ))
@@ -271,9 +277,6 @@ impl RustGenerator {
                 self.rust_type(call.response()),
                 self.call_ident(call)
             ))
-            .with_literal(format!(
-                "{}::encode_response(format, &response)",
-                Self::SERVICE
-            ))
+            .with_literal(format!("{}::{encode}(format, &response)", Self::SERVICE))
     }
 }

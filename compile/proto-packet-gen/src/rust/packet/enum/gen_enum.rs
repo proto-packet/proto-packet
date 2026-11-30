@@ -32,16 +32,19 @@ impl RustGenerator {
         block.add_statement(self.gen_enum_properties(enumeration));
         block.add_empty_line();
         block.add_statement(self.gen_enum_trait(enumeration));
+        if self.is_serde() {
+            self.add_enum_serde(enumeration, &mut block);
+        }
         vec![(Form::Native, block)]
     }
 
     /// Gets the Rust identifier of the `enumeration`.
-    fn enum_ident(&self, enumeration: &Enum) -> String {
+    pub(crate) fn enum_ident(&self, enumeration: &Enum) -> String {
         self.ident(self.rust_name(enumeration, enumeration.type_name().value()))
     }
 
     /// Gets the Rust identifier of the `case`.
-    fn case_ident(&self, case: &EnumCase) -> String {
+    pub(crate) fn case_ident(&self, case: &EnumCase) -> String {
         self.ident(self.rust_name(case, case.case_name().value()))
     }
 

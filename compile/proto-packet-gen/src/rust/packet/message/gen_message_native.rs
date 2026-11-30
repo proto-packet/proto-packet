@@ -49,6 +49,9 @@ impl RustGenerator {
         block.add_statement(self.gen_message_decoding(context));
         block.add_empty_line();
         block.add_statement(self.gen_element_by_bytes(context, len_nested, false));
+        if self.is_serde() {
+            self.add_message_serde(context, block);
+        }
     }
 
     /// Generates the impl block with the getter of the unknown fields.

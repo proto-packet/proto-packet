@@ -18,4 +18,5 @@ mod gen_struct_mut;
 mod gen_struct_native;
 mod gen_struct_plain;
 mod gen_struct_ref;
+mod gen_struct_serde;
 mod gen_struct_view_mut;
