@@ -1,0 +1,168 @@
+use crate::rust::{Form, ProjectContext, RustGenerator};
+use proto_packet_tree::{GeneralType, QualifiedName, TypeTag};
+use std::collections::BTreeSet;
+
+impl RustGenerator {
+    //! Builder Types
+
+    /// The lifetime of the data that a builder borrows.
+    pub(crate) const BUILDER_LIFETIME: &str = "'a";
+
+    /// Gets the type of a field or a case of the `type_tag` in a builder.
+    ///
+    /// # Note
+    /// - A builder borrows the data it is written from.
+    /// - Text is a `&str`, a list is a `List` of the runtime & a map is a `Map` of the runtime.
+    /// - A struct, a message or a variant is its own builder.
+    /// - An enum & a struct that is `Copy` are the native type.
+    /// - A native type is built as it is, without allocation.
+    /// - An array is a borrow of an array of the sources of its values.
+    /// - An optional value is a borrow of an `Option` of the source of its value.
+    /// - The source of a value of a native type is the native value.
+    /// - A boxed builder is a borrow of the builder, since a builder can't hold itself.
+    /// - `is_boxed` is if the native type holds the value in a `Box`.
+    pub(crate) fn builder_type(
+        &self,
+        project_context: &ProjectContext,
+        type_tag: &TypeTag,
+        is_boxed: bool,
+    ) -> String {
+        let lifetime: &str = Self::BUILDER_LIFETIME;
+        match type_tag {
+            TypeTag::Named(name) if is_boxed && !project_context.copy_types().contains(name) => {
+                format!(
+                    "&{lifetime} {}",
+                    self.builder_element_type(project_context, type_tag)
+                )
+            }
+            TypeTag::Array { len, base } => format!(
+                "&{lifetime} [{}; {len}]",
+                self.builder_element_type(project_context, base)
+            ),
+            TypeTag::Option { base } => format!(
+                "&{lifetime} Option<{}>",
+                self.builder_element_type(project_context, base)
+            ),
+            TypeTag::Map { key, value } => self.builder_map_type(project_context, key, value),
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Time(_)
+            | TypeTag::Named(_)
+            | TypeTag::List { .. } => self.builder_element_type(project_context, type_tag),
+        }
+    }
+
+    /// Gets the type of an element of the `type_tag` in a list of a builder.
+    ///
+    /// # Note
+    /// - An array, a map & an optional value of native values are native.
+    /// - A slice of native values is borrowed from the data as it is.
+    /// - A value that isn't native is written from its sources.
+    fn builder_element_type(&self, project_context: &ProjectContext, type_tag: &TypeTag) -> String {
+        let lifetime: &str = Self::BUILDER_LIFETIME;
+        if self.is_builder_native(project_context, type_tag) {
+            return self.rust_type(type_tag).to_string();
+        }
+        match type_tag {
+            TypeTag::General(GeneralType::String) => format!("&{lifetime} str"),
+            TypeTag::General(GeneralType::Bitset) => {
+                format!("&{lifetime} {}", self.rust_type(type_tag))
+            }
+            TypeTag::Named(name) => {
+                let path: String = self.rust_form_path(name.to_ref(), Form::Builder);
+                if project_context.is_builder_borrowed(name.to_ref()) {
+                    format!("{path}<{lifetime}>")
+                } else {
+                    path
+                }
+            }
+            TypeTag::List { base } => format!(
+                "{}::List<{lifetime}, {}>",
+                Self::BUILD,
+                self.builder_element_type(project_context, base)
+            ),
+            TypeTag::Array { .. } | TypeTag::Option { .. } => {
+                self.builder_type(project_context, type_tag, false)
+            }
+            TypeTag::Map { key, value } => self.builder_map_type(project_context, key, value),
+            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
+                self.rust_type(type_tag).to_string()
+            }
+        }
+    }
+
+    /// Gets the type of a map of the `key` & the `value` in a builder, as a runtime `Map`.
+    ///
+    /// # Note
+    /// - A key is in the order of its type.
+    /// - A `&str` is in the order of text, & a native value is in the order of any other type.
+    /// - A key is never a builder.
+    fn builder_map_type(
+        &self,
+        project_context: &ProjectContext,
+        key: &TypeTag,
+        value: &TypeTag,
+    ) -> String {
+        let lifetime: &str = Self::BUILDER_LIFETIME;
+        let key: String = match key {
+            TypeTag::General(GeneralType::String) => format!("&{lifetime} str"),
+            _ => self.rust_type(key).to_string(),
+        };
+        format!(
+            "{}::Map<{lifetime}, {key}, {}>",
+            Self::BUILD,
+            self.builder_element_type(project_context, value)
+        )
+    }
+
+    /// Checks if a value of the `type_tag` is its native value in a builder.
+    ///
+    /// # Note
+    /// - A native value needs no allocation.
+    fn is_builder_native(&self, project_context: &ProjectContext, type_tag: &TypeTag) -> bool {
+        match type_tag {
+            TypeTag::General(GeneralType::String | GeneralType::Bitset) | TypeTag::List { .. } => {
+                false
+            }
+            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
+                true
+            }
+            TypeTag::Named(name) => project_context.copy_types().contains(name),
+            TypeTag::Array { base, .. } | TypeTag::Option { base } => {
+                self.is_builder_native(project_context, base)
+            }
+            TypeTag::Map { key, value } => {
+                self.is_builder_native(project_context, key)
+                    && self.is_builder_native(project_context, value)
+            }
+        }
+    }
+
+    /// Checks if a field or a case of the `type_tag` in a builder borrows data.
+    ///
+    /// # Note
+    /// - `is_boxed` is if the schema boxes the field or the case.
+    /// - The `copy_types` are the names of the types whose native type is `Copy`.
+    /// - The `borrowed` are the names of the types whose builders borrow.
+    pub(crate) fn is_builder_member_borrowed(
+        &self,
+        copy_types: &BTreeSet<QualifiedName>,
+        borrowed: &BTreeSet<QualifiedName>,
+        type_tag: &TypeTag,
+        is_boxed: bool,
+    ) -> bool {
+        match type_tag {
+            TypeTag::General(GeneralType::String | GeneralType::Bitset) => true,
+            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
+                false
+            }
+            TypeTag::Named(name) if copy_types.contains(name) => false,
+            TypeTag::Named(name) => is_boxed || borrowed.contains(name),
+            TypeTag::List { .. }
+            | TypeTag::Array { .. }
+            | TypeTag::Map { .. }
+            | TypeTag::Option { .. } => true,
+        }
+    }
+}

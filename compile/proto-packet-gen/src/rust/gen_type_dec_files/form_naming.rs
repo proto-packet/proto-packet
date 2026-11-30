@@ -1,4 +1,4 @@
-use crate::rust::{Form, RustGenerator};
+use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
 use proto_packet_tree::{TypeDec, TypeTag};
 
 impl RustGenerator {
@@ -34,6 +34,14 @@ impl RustGenerator {
 impl RustGenerator {
     //! Form Naming
 
+    /// Gets the Rust identifier of the type of the `form` of the type declaration.
+    pub(crate) fn form_ident<C>(&self, context: &C, form: Form) -> String
+    where
+        C: TypeDecContext,
+    {
+        self.form_type_ident(context.rust_name(), form)
+    }
+
     /// Gets the Rust identifier of the type of the `form` of the type with the `type_name`.
     pub(crate) fn form_type_ident(&self, type_name: &str, form: Form) -> String {
         self.ident(format!("{type_name}{}", form.type_suffix()).as_str())
@@ -54,6 +62,37 @@ impl RustGenerator {
 impl RustGenerator {
     //! Member Naming
 
+    /// Gets the Rust identifier of the getter of the `field`.
+    ///
+    /// # Note
+    /// - A getter named like a function of the generated types gets a trailing `_`. (ex: `new_`)
+    pub(crate) fn getter_ident<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        if self.is_function_name(field.rust_name()) {
+            format!("{}_", field.rust_name())
+        } else {
+            field.ident().to_string()
+        }
+    }
+
+    /// Gets the Rust identifier of the setter of the `field`.
+    pub(crate) fn setter_ident<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        format!("set_{}", field.rust_name())
+    }
+
+    /// Gets the Rust identifier of the builder setter of the `field`.
+    pub(crate) fn builder_ident<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        format!("with_{}", field.rust_name())
+    }
+
     /// Gets the Rust identifier of the getter of the field with the `field_name`.
     ///
     /// # Note
@@ -66,8 +105,7 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the Rust identifier of the getter of the variant case with the `case_name`.
-    /// (ex: `as_one`)
+    /// Gets the Rust identifier of the getter of the case with the `case_name`. (ex: `as_one`)
     ///
     /// # Note
     /// - A getter named like a function of the generated types gets a trailing `_`.
@@ -81,7 +119,9 @@ impl RustGenerator {
     }
 
     /// Gets the names of the element setters of a field with the `rust_name` & the `type_tag`.
-    /// (ex: `set_names_at` for a list)
+    ///
+    /// # Note
+    /// - The element setter of a list named `names` is `set_names_at`.
     pub(crate) fn element_setter_idents(&self, rust_name: &str, type_tag: &TypeTag) -> Vec<String> {
         match type_tag {
             TypeTag::List { .. } | TypeTag::Array { .. } => vec![format!("set_{rust_name}_at")],

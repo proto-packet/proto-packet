@@ -105,6 +105,18 @@ impl RustGenerator {
 }
 
 impl RustGenerator {
+    //! Case Checks
+
+    /// Checks if the `name` of a type or a case is camel case for the compiler's lint.
+    ///
+    /// # Note
+    /// - A name starts with an uppercase letter, so only an underscore breaks the lint.
+    pub(crate) fn is_camel_case(&self, name: &str) -> bool {
+        !name.contains('_')
+    }
+}
+
+impl RustGenerator {
     //! Case Conversions
 
     /// Gets the snake case of the `type_name`.

@@ -1,17 +1,47 @@
 use crate::{GenError, GeneratedFileQueue, Generator, Language};
-use proto_packet_tree::LinkedProject;
+use proto_packet_tree::{LinkedProject, Project, QualifiedName, WithTypeName};
+use std::collections::BTreeMap;
 
 /// A generator of Rust code.
 #[must_use]
-#[non_exhaustive]
 #[derive(Clone, Debug, Default)]
-pub struct RustGenerator;
+pub struct RustGenerator {
+    type_names: BTreeMap<String, String>,
+}
 
 impl RustGenerator {
     //! Constants
 
     /// The language of the generator.
     pub(crate) const LANGUAGE: Language = Language::Rust;
+}
+
+impl RustGenerator {
+    //! Project
+
+    /// Creates the generator of the linked `project`.
+    ///
+    /// # Note
+    /// - The generator knows the names in Rust of the renamed types of the project.
+    fn for_project(&self, project: &Project) -> Self {
+        let mut type_names: BTreeMap<String, String> = BTreeMap::default();
+        for (mod_path, schema_file) in project.schema_files() {
+            for type_dec in schema_file.type_decs() {
+                let rust_name: &str = self.type_dec_rust_name(type_dec);
+                if rust_name != type_dec.type_name().value() {
+                    let name: QualifiedName =
+                        QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                    type_names.insert(name.to_string(), rust_name.to_string());
+                }
+            }
+        }
+        Self { type_names }
+    }
+
+    /// Gets the name in Rust of the renamed type with the linked `name`.
+    pub(crate) fn renamed_type(&self, name: &str) -> Option<&str> {
+        self.type_names.get(name).map(String::as_str)
+    }
 }
 
 impl Generator for RustGenerator {
@@ -26,7 +56,11 @@ impl Generator for RustGenerator {
         queue: &GeneratedFileQueue,
     ) -> Result<(), GenError> {
         self.check(project)?;
-        self.gen_mod_files(project, queue);
+        let generator: Self = self.for_project(project);
+        std::thread::scope(|scope| {
+            scope.spawn(|| generator.gen_mod_files(project, queue));
+            scope.spawn(|| generator.gen_type_dec_files(project, queue));
+        });
         Ok(())
     }
 }
