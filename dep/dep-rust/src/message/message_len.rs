@@ -1,0 +1,190 @@
+use crate::DecodeError;
+use crate::build::Source;
+use crate::message::{MessageRef, UnknownFields};
+
+/// The length of an encoded message, which is added up a field at a time.
+///
+/// # Note
+/// - A sum of values that is too large stays at `usize::MAX`.
+/// - So the fields are added without a test, & [MessageLen::encoded_len] rejects the sum.
+/// - The values of a fixed size are added up on their own, as a plain sum.
+/// - A message mostly has few of its fields.
+/// - So a plain sum of the fields a message doesn't have costs next to nothing.
+#[must_use]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug, Default)]
+pub struct MessageLen {
+    count: usize,
+    fixed: u64,
+    values: usize,
+}
+
+impl MessageLen {
+    //! Constants
+
+    /// The most that a value of a fixed size adds to the sum.
+    ///
+    /// # Note
+    /// - A message with a value this large is too large.
+    /// - So the sum of the values of `u16::MAX` fields can't overflow.
+    const MAX_FIXED_SIZE: u64 = 1 << 32;
+}
+
+impl MessageLen {
+    //! Construction
+
+    /// Creates the length of a message with the `count` of fields.
+    ///
+    /// # Note
+    /// - The values of the fields are added with [MessageLen::add_value].
+    #[inline]
+    pub const fn with_count(count: usize) -> Self {
+        Self {
+            count,
+            fixed: 0,
+            values: 0,
+        }
+    }
+}
+
+impl MessageLen {
+    //! Fields
+
+    /// Adds the field with the `value`, or nothing if the field is absent.
+    ///
+    /// # Errors
+    /// Returns an error if the `value` can't be encoded.
+    #[inline]
+    pub fn add_field<T>(&mut self, value: Option<&T>) -> Result<(), DecodeError>
+    where
+        T: Source,
+    {
+        if let Some(value) = value {
+            self.add_field_len(value.source_len()?);
+        }
+        Ok(())
+    }
+
+    /// Adds the `value` of a field that is already counted, or nothing if the field is absent.
+    ///
+    /// # Note
+    /// - A value of a fixed size is added without a test of the field, as its size or as 0.
+    /// - The function is called once for each of the `count` fields of [MessageLen::with_count].
+    ///
+    /// # Errors
+    /// Returns an error if the `value` can't be encoded.
+    #[inline(always)]
+    pub fn add_value<T>(&mut self, value: Option<&T>) -> Result<(), DecodeError>
+    where
+        T: Source,
+    {
+        match T::SIZE {
+            Some(size) => {
+                debug_assert!(
+                    value.is_none_or(
+                        |value: &T| matches!(value.source_len(), Ok(len) if len == size)
+                    )
+                );
+
+                let size: u64 = if size as u64 > Self::MAX_FIXED_SIZE {
+                    Self::MAX_FIXED_SIZE
+                } else {
+                    size as u64
+                };
+                self.fixed += u64::from(value.is_some()) * size;
+            }
+            None => {
+                if let Some(value) = value {
+                    self.values = self.values.saturating_add(value.source_len()?);
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Adds the field with the `value`, or nothing if the field is absent.
+    ///
+    /// # Note
+    /// - The `value` has the `levels` that are left for it.
+    ///
+    /// # Errors
+    /// Returns an error if the `value` can't be encoded, or if it needs more than the `levels`.
+    #[inline]
+    pub fn add_field_nested<T>(
+        &mut self,
+        value: Option<&T>,
+        levels: usize,
+    ) -> Result<(), DecodeError>
+    where
+        T: Source,
+    {
+        if let Some(value) = value {
+            self.add_field_len(value.source_len_nested(levels)?);
+        }
+        Ok(())
+    }
+
+    /// Adds the `value` of a field that is already counted, or nothing if the field is absent.
+    ///
+    /// # Note
+    /// - The `value` has the `levels` that are left for it.
+    /// - The length of a value of a fixed size is gotten too, for its levels.
+    ///
+    /// # Errors
+    /// Returns an error if the `value` can't be encoded, or if it needs more than the `levels`.
+    #[inline(always)]
+    pub fn add_value_nested<T>(
+        &mut self,
+        value: Option<&T>,
+        levels: usize,
+    ) -> Result<(), DecodeError>
+    where
+        T: Source,
+    {
+        if let Some(value) = value {
+            self.values = self.values.saturating_add(value.source_len_nested(levels)?);
+        }
+        Ok(())
+    }
+
+    /// Adds each of the `unknown_fields`.
+    #[inline]
+    pub fn add_unknown_fields(&mut self, unknown_fields: &UnknownFields) {
+        for (_, value) in unknown_fields.as_slice() {
+            self.add_field_len(value.len());
+        }
+    }
+
+    /// Adds a field with a value of the `len`.
+    #[inline]
+    pub const fn add_field_len(&mut self, len: usize) {
+        self.count += 1;
+        self.values = self.values.saturating_add(len);
+    }
+}
+
+impl MessageLen {
+    //! Length
+
+    /// Gets the length of the encoded message, which is 0 for a message without fields.
+    ///
+    /// # Errors
+    /// - The message would have more than `u16::MAX` fields.
+    /// - The message would be more than `u32::MAX` bytes.
+    #[inline]
+    pub fn encoded_len(&self) -> Result<usize, DecodeError> {
+        if self.count == 0 {
+            return Ok(0);
+        }
+        if self.count > u16::MAX as usize {
+            return Err(DecodeError::TooLarge);
+        }
+        let len: u64 = (MessageRef::header_size(self.count) as u64)
+            .saturating_add(self.fixed)
+            .saturating_add(self.values as u64);
+        if len <= u64::from(u32::MAX) {
+            Ok(len as usize)
+        } else {
+            Err(DecodeError::TooLarge)
+        }
+    }
+}
