@@ -32,8 +32,11 @@ if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
 fi
 rm -r "$target"
 
-# Rust: Format, Lint, Document & Test
+# Rust: Format, Lint, Document & Test, which records the test vectors
 cargo fmt --manifest-path "$RUST_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$RUST_DIR/Cargo.toml" --all-targets -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$RUST_DIR/Cargo.toml" --no-deps
-cargo test --manifest-path "$RUST_DIR/Cargo.toml"
+vectors="$(mktemp)"
+PACKET_VECTORS="$vectors" cargo test --manifest-path "$RUST_DIR/Cargo.toml"
+LC_ALL=C sort -u "$vectors" > "$TEST_DIR/vectors/encodings.jsonl"
+rm "$vectors"

@@ -16,12 +16,19 @@ fn renamed_structs() {
     // a renamed type has its forms & its module by its name in Rust, & so does a renamed field
     let value: Vec3 = Vec3::new(1, 2, 3).with_first(4).with_y_setter(5);
     assert_eq!((value.first(), value.y(), value.y_setter()), (4, 2, 5));
-    check_forms!(&value, Vec3, Vec3Ref, Vec3Buf, Vec3View);
+    check_forms!(&value, Vec3, Vec3Ref, Vec3Buf, Vec3View, "renames.Coords");
 
     // a struct named like a form of another type is fine when it is renamed
     let link: NodeLink = NodeLink::new(Node::new(7));
     assert_eq!(link.node().value(), 7);
-    check_forms!(&link, NodeLink, NodeLinkRef, NodeLinkBuf, NodeLinkView);
+    check_forms!(
+        &link,
+        NodeLink,
+        NodeLinkRef,
+        NodeLinkBuf,
+        NodeLinkView,
+        "renames.NodeRef"
+    );
 }
 
 #[test]

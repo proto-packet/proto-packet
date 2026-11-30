@@ -13,8 +13,20 @@
 /// - The forms are the native type, the ref, the buf & the view.
 /// - Every form encodes to the same bytes, & every one of them writes every byte of it.
 /// - The encoding of the `value` is also checked to be its only one.
+/// - The `value` & its bytes are a test vector, of the type with the schema name of the
+///   `native` type, or the `schema_name` of a type renamed in Rust. (see [record_vector])
 macro_rules! check_forms {
-    ($value:expr, $native:ident, $ref:ident, $buf:ident, $view:ident) => {{
+    ($value:expr, $native:ident, $ref:ident, $buf:ident, $view:ident) => {
+        check_forms!(
+            $value,
+            $native,
+            $ref,
+            $buf,
+            $view,
+            crate::support::schema_name::<$native>().as_str()
+        )
+    };
+    ($value:expr, $native:ident, $ref:ident, $buf:ident, $view:ident, $schema_name:expr) => {{
         let value: &$native = $value;
         let bytes: Vec<u8> = encode!(value);
         assert_eq!(
@@ -52,6 +64,7 @@ macro_rules! check_forms {
         check_every_byte_written!(&encoded, &bytes);
         check_every_byte_written!(&buf, &bytes);
         check_one_encoding!($native, &bytes);
+        crate::support::record_vector($schema_name, value, &bytes);
         bytes
     }};
 }
@@ -201,4 +214,64 @@ where
     T: proto_packet::serde::de::DeserializeOwned,
 {
     serde_json::from_str(json)
+}
+
+/// Records the `value` of the type with the `schema_name` & its `bytes` as a test vector, which
+/// the tests of every language check against, after checking that the JSON of the `value` reads
+/// back to it.
+///
+/// # Note
+/// - A vector is a line of JSON with the schema name of the type, the JSON of the value & the hex
+///   of its bytes. (ex: `{"type":"a.Point","json":"{\"x\":1}","hex":"01"}`)
+/// - Nothing is recorded unless `PACKET_VECTORS` names the file to add the vectors to.
+pub fn record_vector<T>(schema_name: &str, value: &T, bytes: &[u8])
+where
+    T: proto_packet::serde::Serialize
+        + proto_packet::serde::de::DeserializeOwned
+        + PartialEq
+        + std::fmt::Debug,
+{
+    static FILE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    let json: String = serde_json::to_string(value).unwrap();
+    assert_eq!(&serde_json::from_str::<T>(&json).unwrap(), value, "{json}");
+    let Some(path) = std::env::var_os("PACKET_VECTORS") else {
+        return;
+    };
+    let hex: String = bytes
+        .iter()
+        .map(|byte: &u8| format!("{byte:02x}"))
+        .collect();
+    let line: String = format!(
+        "{{\"type\":{},\"json\":{},\"hex\":{}}}\n",
+        serde_json::to_string(schema_name).unwrap(),
+        serde_json::to_string(&json).unwrap(),
+        serde_json::to_string(&hex).unwrap(),
+    );
+    let _guard: std::sync::MutexGuard<'_, ()> = FILE.lock().unwrap();
+    let mut file: std::fs::File = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(path)
+        .unwrap();
+    std::io::Write::write_all(&mut file, line.as_bytes()).unwrap();
+}
+
+/// Gets the name of the generated struct, message or variant `T` in the schema, with its mod path.
+/// (ex: `structs.fields.GeneralFields`)
+///
+/// # Note
+/// - The generated type is in a folder & a file of its own, which aren't in its mod path.
+/// - A type renamed in Rust has its Rust name.
+pub fn schema_name<T>() -> String {
+    let path: &str = std::any::type_name::<T>();
+    let mut names: Vec<&str> = path
+        .split("::")
+        .skip(1)
+        .map(|name: &str| name.trim_start_matches("r#"))
+        .collect();
+    let type_name: &str = names.pop().unwrap();
+    names.truncate(names.len() - 2);
+    names.push(type_name);
+    names.join(".")
 }
