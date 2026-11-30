@@ -24,3 +24,5 @@ The project:
 - `[compile/{feature}/{lang}]`: the compiler, when working on a language specific feature.
 - `[dep]`: the runtime libraries, when working on the runtime libraries a whole.
 - `[dep/{language}]`: the runtime libraries, when working on a specific language.
+- `[test]`: the tests, when working on the tests as a whole or the shared test schema.
+- `[test/{language}]`: the tests, when working on a specific language.

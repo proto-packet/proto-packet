@@ -1,0 +1,18 @@
+// A message with fields named like the functions of its forms.
+message FunctionNames {
+
+    // A field named like the function that creates a native message.
+    default: u8 = 1;
+
+    // A field named like a constructor.
+    new: u8 = 2;
+
+    // A field named like the function that validates an encoded message.
+    validate: u8 = 3;
+
+    // A field named like the function that gets the bytes of an encoded message.
+    as_bytes: u8 = 4;
+
+    // A field named like the function that gets the unknown fields of a native message.
+    unknown_fields: u8 = 5;
+}

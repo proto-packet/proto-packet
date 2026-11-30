@@ -1,0 +1,16 @@
+// A variant with cases named like the forms of a type, or with getters named like their functions.
+variant FunctionNames {
+
+    // A case whose getter is named like the function that gets the bytes of an encoded variant.
+    Bytes: u8 = 1;
+
+    // A case named like the ref of a type, whose getter is named like the function that borrows an
+    // owned encoded variant.
+    Ref: u8 = 2;
+
+    // A case whose getter is named like the function that gets the variant of a ref.
+    Variant: u8 = 3;
+
+    // A case named like the view of a type.
+    View: u8 = 4;
+}

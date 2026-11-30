@@ -1,0 +1,40 @@
+import structs.nested.Point;
+
+// A variant without cases.
+variant Empty {}
+
+// A shape, with the tag number & the name of a removed case reserved.
+variant Shape {
+    reserved 9, Triangle;
+
+    // A circle with its radius.
+    Circle: u32 = 1;
+
+    // A square with its corner.
+    Square: Point = 2;
+
+    // A text.
+    Text: string = 3;
+
+    // A flag.
+    Flag: bool = 4;
+}
+
+// A later version of the shape, with one more case.
+variant ShapeTwo {
+
+    // A circle with its radius.
+    Circle: u32 = 1;
+
+    // A square with its corner.
+    Square: Point = 2;
+
+    // A text.
+    Text: string = 3;
+
+    // A flag.
+    Flag: bool = 4;
+
+    // A polygon with the lengths of its sides.
+    Polygon: []u32 = 5;
+}

@@ -1,0 +1,29 @@
+import structs.nested.Point;
+
+// A struct with array fields of each kind of element.
+struct ArrayFields {
+
+    // An array of fixed-size elements.
+    one: [3]f32;
+
+    // An array of `bool` elements.
+    two: [2]bool;
+
+    // An array of structs.
+    three: [2]Point;
+
+    // An array of arrays.
+    four: [2][3]u8;
+
+    // An optional array.
+    five: option<[4]u16>;
+
+    // A list of arrays.
+    six: [][2]u32;
+
+    // An array of variable-size elements.
+    seven: [2]string;
+
+    // An optional array of variable-size elements.
+    eight: option<[2][]u8>;
+}

@@ -1,0 +1,28 @@
+import structs.empty.Empty;
+import structs.types.SpecialTypes;
+import structs.nested.Point;
+
+// A struct with map fields of each kind of key & value.
+struct MapFields {
+
+    // A map of fixed-size keys & values.
+    one: map<u32, u64>;
+
+    // A map of variable-size keys & values.
+    two: map<string, string>;
+
+    // A map of struct keys & values.
+    three: map<Point, SpecialTypes>;
+
+    // A map of lists.
+    four: map<[]u8, []string>;
+
+    // A map of maps.
+    five: map<u8, map<u8, bool>>;
+
+    // An optional map.
+    six: option<map<uuid, [2]f32>>;
+
+    // A map of values of no size.
+    seven: map<u32, Empty>;
+}

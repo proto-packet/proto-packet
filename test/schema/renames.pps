@@ -1,0 +1,71 @@
+// A struct held by a renamed struct.
+struct Node {
+
+    // The value.
+    value: u8;
+}
+
+// A struct that has the name of the `Ref` form of `Node`, renamed in Rust.
+struct NodeRef {
+    config rust.name = "NodeLink";
+
+    // The node.
+    node: Node;
+}
+
+// A struct renamed in Rust, with renamed fields.
+struct Coords {
+    config rust.name = "Vec3";
+
+    // A field renamed in Rust.
+    x: u32 {
+        config rust.name = "first";
+    };
+
+    // A field whose setter another field has the name of.
+    y: u32;
+
+    // A field named like the setter of `y`, renamed in Rust.
+    set_y: u32 {
+        config rust.name = "y_setter";
+    };
+}
+
+// A message with a renamed field & a field of a renamed type.
+message Labeled {
+
+    // A field renamed in Rust.
+    name: string = 1 {
+        config rust.name = "title";
+    };
+
+    // A field of a renamed type.
+    link: NodeRef = 2;
+}
+
+// An enum renamed in Rust, with a renamed case.
+enum Shade {
+    config rust.name = "Tone";
+
+    // A case.
+    Light = 1;
+
+    // A case renamed in Rust.
+    Dark = 2 {
+        config rust.name = "Deep";
+    };
+}
+
+// A variant with renamed cases.
+variant Value {
+
+    // A case renamed in Rust.
+    Number: u32 = 1 {
+        config rust.name = "Int";
+    };
+
+    // A case named like the case of unrecognized tag numbers, renamed in Rust.
+    Unrecognized: u8 = 2 {
+        config rust.name = "Unknown";
+    };
+}

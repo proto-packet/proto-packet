@@ -1,0 +1,98 @@
+// A struct with general fields.
+struct GeneralFields {
+
+    // A `bool` field.
+    one: bool;
+
+    // A `uuid` field.
+    two: uuid;
+
+    // A `char` field.
+    three: char;
+
+    // A `string` field.
+    four: string;
+}
+
+// A struct with integer fields.
+struct IntegerFields {
+
+    // A `u8` field.
+    one: u8;
+
+    // A `u16` field.
+    two: u16;
+
+    // A `u32` field.
+    three: u32;
+
+    // A `u64` field.
+    four: u64;
+
+    // A `u128` field.
+    five: u128;
+
+    // An `i8` field.
+    six: i8;
+
+    // An `i16` field.
+    seven: i16;
+
+    // An `i32` field.
+    eight: i32;
+
+    // An `i64` field.
+    nine: i64;
+
+    // An `i128` field.
+    ten: i128;
+}
+
+// A struct with float fields.
+struct FloatFields {
+
+    // An `f32` field.
+    one: f32;
+
+    // An `f64` field.
+    two: f64;
+}
+
+// A struct with time fields.
+struct TimeFields {
+
+    // A `nanotime` field.
+    one: nanotime;
+
+    // A `microtime` field.
+    two: microtime;
+
+    // A `millitime` field.
+    three: millitime;
+
+    // A `date` field.
+    four: date;
+
+    // A `duration` field.
+    five: duration;
+}
+
+// A struct with list fields.
+struct ListFields {
+
+    // An array field.
+    one: [3]u8;
+
+    // A list field.
+    two: []u8;
+
+    // A map field.
+    three: map<string, u8>;
+}
+
+// A struct with named fields.
+struct NamedFields {
+
+    // A same-file field.
+    one: GeneralFields;
+}

@@ -1,0 +1,47 @@
+import enums.colors.Color;
+import enums.colors.Level;
+
+// A struct with enum fields.
+struct EnumFields {
+
+    // An enum field.
+    one: Color;
+
+    // An optional enum field.
+    two: option<Color>;
+
+    // A field after the enum fields.
+    three: u8;
+
+    // A boxed enum field of a type named with its mod path.
+    four: box enums.colors.Level;
+}
+
+// A struct with collections of enums.
+struct EnumCollections {
+
+    // A list of enums.
+    one: []Color;
+
+    // An array of enums.
+    two: [3]Color;
+
+    // A map of enum keys & values.
+    three: map<Level, Color>;
+
+    // An optional array of enums.
+    four: option<[2]Level>;
+}
+
+// A message with enum fields.
+message EnumMessage {
+
+    // An enum field.
+    one: Color = 1;
+
+    // A list of enums.
+    two: []Color = 2;
+
+    // A map of enum keys & values.
+    three: map<Color, Level> = 3;
+}

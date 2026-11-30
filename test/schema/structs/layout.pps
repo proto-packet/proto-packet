@@ -1,0 +1,97 @@
+import structs.empty.Empty;
+
+// A struct with more bits than fit in one byte.
+struct ManyBits {
+
+    // The first `bool` field.
+    one: bool;
+
+    // The second `bool` field.
+    two: bool;
+
+    // The third `bool` field.
+    three: bool;
+
+    // The fourth `bool` field.
+    four: bool;
+
+    // The fifth `bool` field.
+    five: bool;
+
+    // The sixth `bool` field.
+    six: bool;
+
+    // The seventh `bool` field.
+    seven: bool;
+
+    // The eighth `bool` field.
+    eight: bool;
+
+    // The ninth `bool` field, the first bit of the second byte.
+    nine: bool;
+
+    // An optional `bool` field, with its presence bit & its value bit.
+    ten: option<bool>;
+}
+
+// A fixed-size struct with bits of its own, & a presence bit.
+struct Flags {
+
+    // A `bool` field.
+    set: bool;
+
+    // An optional field, which keeps the struct fixed-size.
+    count: option<u8>;
+}
+
+// A struct that holds a fixed-size struct with bits in its header.
+struct FlagHolder {
+
+    // A field before the struct.
+    first: u8;
+
+    // The struct, with its own bits inside it.
+    flags: Flags;
+
+    // A `bool` field, in the bits of this struct.
+    last: bool;
+}
+
+// A struct with three entries in its tail.
+struct Texts {
+
+    // The first entry.
+    one: string;
+
+    // The second entry.
+    two: string;
+
+    // The third entry.
+    three: string;
+}
+
+// A struct that holds a struct with ends in its tail.
+struct TextHolder {
+
+    // A fixed-size field.
+    id: u8;
+
+    // The struct, whose ends count from its own start.
+    texts: Texts;
+
+    // An entry after the struct.
+    note: string;
+}
+
+// A struct with arrays of `bool` & of elements of no size.
+struct OddArrays {
+
+    // An array of arrays of `bool`, which is a byte for each inner array.
+    flags: [2][3]bool;
+
+    // An array of elements of no size, which is no bytes.
+    empties: [2]Empty;
+
+    // A `bool` field, in the bits of the struct.
+    last: bool;
+}

@@ -1,0 +1,19 @@
+// A struct with fields named like the functions of its forms.
+struct FunctionNames {
+
+    // A field named like a constructor.
+    new: u8;
+
+    // A field named like the function that decodes an encoded struct.
+    decode: u8;
+
+    // A field named like the function that gets the bytes of an encoded struct.
+    as_bytes: u8;
+}
+
+// A struct with a field named like the keyword of an option.
+struct KeywordNames {
+
+    // A field named like the keyword of an option.
+    option: u8;
+}

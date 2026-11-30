@@ -1,0 +1,20 @@
+import boxing.Point as BoxingPoint;
+import messages.empty.Empty as EmptyMessage;
+import structs.empty.Empty;
+import structs.nested.Point;
+
+// A message of imported types with the same names, from different schema files.
+message Aliases {
+
+    // An imported struct.
+    empty_struct: Empty = 1;
+
+    // An imported message, by its alias.
+    empty_message: EmptyMessage = 2;
+
+    // An imported struct.
+    point: Point = 3;
+
+    // An imported struct with the name of another, by its alias.
+    boxing_point: BoxingPoint = 4;
+}

@@ -1,0 +1,98 @@
+// A variant with general cases.
+variant GeneralCases {
+
+    // A `bool` case.
+    One: bool = 1;
+
+    // A `uuid` case.
+    Two: uuid = 2;
+
+    // A `char` case.
+    Three: char = 3;
+
+    // A `string` case.
+    Four: string = 4;
+}
+
+// A variant with integer cases.
+variant IntegerCases {
+
+    // A `u8` case.
+    One: u8 = 1;
+
+    // A `u16` case.
+    Two: u16 = 2;
+
+    // A `u32` case.
+    Three: u32 = 3;
+
+    // A `u64` case.
+    Four: u64 = 4;
+
+    // A `u128` case.
+    Five: u128 = 5;
+
+    // An `i8` case.
+    Six: i8 = 6;
+
+    // An `i16` case.
+    Seven: i16 = 7;
+
+    // An `i32` case.
+    Eight: i32 = 8;
+
+    // An `i64` case.
+    Nine: i64 = 9;
+
+    // An `i128` case.
+    Ten: i128 = 10;
+}
+
+// A variant with float cases.
+variant FloatCases {
+
+    // An `f32` case.
+    One: f32 = 1;
+
+    // An `f64` case.
+    Two: f64 = 2;
+}
+
+// A variant with time cases.
+variant TimeCases {
+
+    // A `nanotime` case.
+    One: nanotime = 1;
+
+    // A `microtime` case.
+    Two: microtime = 2;
+
+    // A `millitime` case.
+    Three: millitime = 3;
+
+    // A `date` case.
+    Four: date = 4;
+
+    // A `duration` case.
+    Five: duration = 5;
+}
+
+// A variant with list cases.
+variant ListCases {
+
+    // An array case.
+    One: [3]u8 = 1;
+
+    // A list case.
+    Two: []u8 = 2;
+
+    // A map case.
+    Three: map<string, u8> = 3;
+}
+
+// A variant with named cases.
+variant NamedCases {
+
+    // A same-file case.
+    One: GeneralCases = 1;
+}

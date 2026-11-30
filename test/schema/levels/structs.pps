@@ -1,0 +1,55 @@
+// A struct of one level.
+struct Leaf {
+
+    // The value.
+    value: u32;
+}
+
+// A struct whose values all have two levels.
+struct Twig {
+
+    // The leaf.
+    leaf: Leaf;
+}
+
+// A struct whose values have one or two levels.
+struct Bud {
+
+    // The leaf.
+    leaf: option<Leaf>;
+}
+
+// A struct that doesn't hold itself, with structs of one or two levels.
+struct Pot {
+
+    // A struct of one or two levels.
+    bud: Bud;
+
+    // A list of structs of one or two levels.
+    buds: []Bud;
+}
+
+// A struct that holds itself, with a field of each kind that is a level below it.
+struct Branch {
+
+    // A struct of one level, in the header.
+    leaf: option<Leaf>;
+
+    // A struct of two levels, in the header.
+    twig: option<Twig>;
+
+    // A struct of one or two levels, in the header.
+    bud: option<Bud>;
+
+    // An array of structs of one or two levels, in the header.
+    pair: option<[2]Bud>;
+
+    // A list of structs of one or two levels.
+    buds: []Bud;
+
+    // A map of structs of one or two levels.
+    labels: map<u8, Bud>;
+
+    // The next branch.
+    next: box option<Branch>;
+}

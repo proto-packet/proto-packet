@@ -1,0 +1,21 @@
+import levels.structs.Bud;
+import levels.structs.Leaf;
+
+// A variant that holds itself, with a case of each kind that is a level below it.
+variant Fruit {
+
+    // A number, which has no levels.
+    Seed: u32 = 1;
+
+    // A struct of one level.
+    Leaf: Leaf = 2;
+
+    // A struct of one or two levels.
+    Bud: Bud = 3;
+
+    // A list of structs of one or two levels.
+    Buds: []Bud = 4;
+
+    // The fruit in this one.
+    Inner: box Fruit = 5;
+}

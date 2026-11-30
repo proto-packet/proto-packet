@@ -1,0 +1,29 @@
+// A struct with bitset fields of each kind.
+struct BitSetFields {
+
+    // A bitset field.
+    one: bitset;
+
+    // An optional bitset field.
+    two: option<bitset>;
+
+    // A list of bitsets.
+    three: []bitset;
+
+    // A map of bitset keys & values.
+    four: map<bitset, bitset>;
+}
+
+// A message with a bitset field.
+message BitSetMessage {
+
+    // A bitset field.
+    one: bitset = 1;
+}
+
+// A variant with a bitset case.
+variant BitSetVariant {
+
+    // A bitset case.
+    Bits: bitset = 1;
+}

@@ -1,0 +1,98 @@
+// A message with optional general fields.
+message GeneralFields {
+
+    // An optional `bool` field.
+    one: option<bool> = 1;
+
+    // An optional `uuid` field.
+    two: option<uuid> = 2;
+
+    // An optional `char` field.
+    three: option<char> = 3;
+
+    // An optional `string` field.
+    four: option<string> = 4;
+}
+
+// A message with optional integer fields.
+message IntegerFields {
+
+    // An optional `u8` field.
+    one: option<u8> = 1;
+
+    // An optional `u16` field.
+    two: option<u16> = 2;
+
+    // An optional `u32` field.
+    three: option<u32> = 3;
+
+    // An optional `u64` field.
+    four: option<u64> = 4;
+
+    // An optional `u128` field.
+    five: option<u128> = 5;
+
+    // An optional `i8` field.
+    six: option<i8> = 6;
+
+    // An optional `i16` field.
+    seven: option<i16> = 7;
+
+    // An optional `i32` field.
+    eight: option<i32> = 8;
+
+    // An optional `i64` field.
+    nine: option<i64> = 9;
+
+    // An optional `i128` field.
+    ten: option<i128> = 10;
+}
+
+// A message with optional float fields.
+message FloatFields {
+
+    // An optional `f32` field.
+    one: option<f32> = 1;
+
+    // An optional `f64` field.
+    two: option<f64> = 2;
+}
+
+// A message with optional time fields.
+message TimeFields {
+
+    // An optional `nanotime` field.
+    one: option<nanotime> = 1;
+
+    // An optional `microtime` field.
+    two: option<microtime> = 2;
+
+    // An optional `millitime` field.
+    three: option<millitime> = 3;
+
+    // An optional `date` field.
+    four: option<date> = 4;
+
+    // An optional `duration` field.
+    five: option<duration> = 5;
+}
+
+// A message with optional list fields.
+message ListFields {
+
+    // An optional array field.
+    one: option<[3]u8> = 1;
+
+    // An optional list field.
+    two: option<[]u8> = 2;
+
+    // An optional map field.
+    three: option<map<string, u8>> = 3;
+}
+
+// A message with optional named fields.
+message NamedFields {
+
+    // An optional same-file field.
+    one: option<GeneralFields> = 1;
+}

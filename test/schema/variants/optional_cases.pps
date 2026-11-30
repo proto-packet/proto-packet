@@ -1,0 +1,98 @@
+// A variant with optional general cases.
+variant GeneralCases {
+
+    // An optional `bool` case.
+    One: option<bool> = 1;
+
+    // An optional `uuid` case.
+    Two: option<uuid> = 2;
+
+    // An optional `char` case.
+    Three: option<char> = 3;
+
+    // An optional `string` case.
+    Four: option<string> = 4;
+}
+
+// A variant with optional integer cases.
+variant IntegerCases {
+
+    // An optional `u8` case.
+    One: option<u8> = 1;
+
+    // An optional `u16` case.
+    Two: option<u16> = 2;
+
+    // An optional `u32` case.
+    Three: option<u32> = 3;
+
+    // An optional `u64` case.
+    Four: option<u64> = 4;
+
+    // An optional `u128` case.
+    Five: option<u128> = 5;
+
+    // An optional `i8` case.
+    Six: option<i8> = 6;
+
+    // An optional `i16` case.
+    Seven: option<i16> = 7;
+
+    // An optional `i32` case.
+    Eight: option<i32> = 8;
+
+    // An optional `i64` case.
+    Nine: option<i64> = 9;
+
+    // An optional `i128` case.
+    Ten: option<i128> = 10;
+}
+
+// A variant with optional float cases.
+variant FloatCases {
+
+    // An optional `f32` case.
+    One: option<f32> = 1;
+
+    // An optional `f64` case.
+    Two: option<f64> = 2;
+}
+
+// A variant with optional time cases.
+variant TimeCases {
+
+    // An optional `nanotime` case.
+    One: option<nanotime> = 1;
+
+    // An optional `microtime` case.
+    Two: option<microtime> = 2;
+
+    // An optional `millitime` case.
+    Three: option<millitime> = 3;
+
+    // An optional `date` case.
+    Four: option<date> = 4;
+
+    // An optional `duration` case.
+    Five: option<duration> = 5;
+}
+
+// A variant with optional list cases.
+variant ListCases {
+
+    // An optional array case.
+    One: option<[3]u8> = 1;
+
+    // An optional list case.
+    Two: option<[]u8> = 2;
+
+    // An optional map case.
+    Three: option<map<string, u8>> = 3;
+}
+
+// A variant with optional named cases.
+variant NamedCases {
+
+    // An optional same-file case.
+    One: option<GeneralCases> = 1;
+}

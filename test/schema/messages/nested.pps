@@ -1,0 +1,41 @@
+import structs.empty.Empty;
+import structs.nested.Point;
+
+// A message with one field.
+message Label {
+
+    // The text.
+    text: string = 1;
+}
+
+// A message with fields of named types.
+message NamedFields {
+
+    // A fixed-size struct field.
+    one: Point = 1;
+
+    // A variable-size struct field of a type named with its mod path.
+    two: structs.types.SpecialTypes = 2;
+
+    // A message field.
+    three: Label = 3;
+
+    // A struct field of no size.
+    four: Empty = 4;
+
+    // A boxed field of the message itself.
+    five: box NamedFields = 5;
+}
+
+// A struct with message fields.
+struct MessageFields {
+
+    // A message field.
+    one: Label;
+
+    // An optional message field.
+    two: option<Label>;
+
+    // A fixed-size field, after the message fields.
+    three: u32;
+}

@@ -1,0 +1,40 @@
+// A message with two fields.
+message Entry {
+
+    // The key.
+    key: string = 1;
+
+    // The value.
+    value: u32 = 2;
+}
+
+// A message with list, array & map fields.
+message Collections {
+
+    // A list of fixed-size elements.
+    one: []u32 = 1;
+
+    // A list of variable-size elements.
+    two: []string = 2;
+
+    // A list of messages.
+    three: []Entry = 3;
+
+    // An array of fixed-size elements.
+    four: [3]u16 = 4;
+
+    // An array of `bool` elements.
+    five: [10]bool = 5;
+
+    // An array of variable-size elements.
+    six: [2]string = 6;
+
+    // A map.
+    seven: map<string, u32> = 7;
+
+    // A map of message keys & values.
+    eight: map<Entry, Entry> = 8;
+
+    // A boxed array of messages.
+    nine: box [2]Entry = 9;
+}

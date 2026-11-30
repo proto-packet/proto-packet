@@ -1,0 +1,28 @@
+// The first version of a message.
+message VersionOne {
+
+    // The id.
+    id: u32 = 2;
+
+    // The name.
+    name: string = 4;
+}
+
+// A later version of the message, with fields before, between & after the first ones.
+message VersionTwo {
+
+    // If the message is new.
+    is_new: bool = 1;
+
+    // The id.
+    id: u32 = 2;
+
+    // The score.
+    score: f32 = 3;
+
+    // The name.
+    name: string = 4;
+
+    // The notes.
+    notes: []string = 5;
+}

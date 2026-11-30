@@ -1,0 +1,47 @@
+// An enum for the optional values.
+enum Color {
+
+    // The first case.
+    Red = 1;
+
+    // The second case.
+    Green = 2;
+}
+
+// A variant for the optional values.
+variant Shape {
+
+    // A circle of a radius.
+    Circle: u32 = 1;
+
+    // A named shape.
+    Name: string = 2;
+}
+
+// A struct with optional values that aren't its own fields.
+struct OptionalValues {
+
+    // A list of optional fixed-size values.
+    one: []option<u32>;
+
+    // An array of optional variable-size values.
+    two: [3]option<string>;
+
+    // A map of optional keys to optional values.
+    three: map<option<u8>, option<string>>;
+
+    // An optional field of an optional fixed-size value.
+    four: option<option<u8>>;
+
+    // An optional field of an optional variable-size value.
+    five: option<option<string>>;
+
+    // A list of optional enums.
+    six: []option<Color>;
+
+    // A list of optional variants.
+    seven: []option<Shape>;
+
+    // An array of optional `bool` values.
+    eight: [2]option<bool>;
+}

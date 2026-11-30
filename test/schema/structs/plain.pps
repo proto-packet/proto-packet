@@ -1,0 +1,88 @@
+import structs.nested.Point;
+
+// A struct of only `f32` fields, which is its bytes in memory.
+struct Vector {
+
+    // The `x` coordinate.
+    x: f32;
+
+    // The `y` coordinate.
+    y: f32;
+
+    // The `z` coordinate.
+    z: f32;
+}
+
+// A struct of plain structs & an array of them.
+struct Triangle {
+
+    // The corners.
+    corners: [3]Vector;
+
+    // The normal.
+    normal: Vector;
+}
+
+// A struct with a number that is checked & one that isn't.
+struct Weighted {
+
+    // The id.
+    id: u32;
+
+    // The weight.
+    weight: f32;
+}
+
+// A struct with fields that are checked in different ways.
+struct Glyph {
+
+    // The character.
+    character: char;
+
+    // The width.
+    width: f64;
+
+    // The id.
+    id: uuid;
+}
+
+// A struct that isn't its bytes in memory, since a `u32` doesn't start at an odd byte.
+struct Padded {
+
+    // The small field.
+    small: u8;
+
+    // The large field.
+    large: u32;
+}
+
+// A struct with lists of structs that are decoded together.
+struct PlainLists {
+
+    // A list of structs of numbers that are always valid.
+    one: []Point;
+
+    // A list of structs of only `f32` fields.
+    two: []Vector;
+
+    // A list of structs of structs.
+    three: []Triangle;
+
+    // A list of structs that are checked field by field.
+    four: []Weighted;
+
+    // A list of structs with more than one check.
+    five: []Glyph;
+
+    // A list of structs with padding in memory.
+    six: []Padded;
+
+    // A list of `f64` values.
+    seven: []f64;
+
+    // A list of `char` values.
+    eight: []char;
+
+    // A list of `bool` values.
+    nine: []bool;
+}

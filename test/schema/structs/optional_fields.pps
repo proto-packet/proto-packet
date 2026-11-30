@@ -1,0 +1,98 @@
+// A struct with optional general fields.
+struct GeneralFields {
+
+    // An optional `bool` field.
+    one: option<bool>;
+
+    // An optional `uuid` field.
+    two: option<uuid>;
+
+    // An optional `char` field.
+    three: option<char>;
+
+    // An optional `string` field.
+    four: option<string>;
+}
+
+// A struct with optional integer fields.
+struct IntegerFields {
+
+    // An optional `u8` field.
+    one: option<u8>;
+
+    // An optional `u16` field.
+    two: option<u16>;
+
+    // An optional `u32` field.
+    three: option<u32>;
+
+    // An optional `u64` field.
+    four: option<u64>;
+
+    // An optional `u128` field.
+    five: option<u128>;
+
+    // An optional `i8` field.
+    six: option<i8>;
+
+    // An optional `i16` field.
+    seven: option<i16>;
+
+    // An optional `i32` field.
+    eight: option<i32>;
+
+    // An optional `i64` field.
+    nine: option<i64>;
+
+    // An optional `i128` field.
+    ten: option<i128>;
+}
+
+// A struct with optional float fields.
+struct FloatFields {
+
+    // An optional `f32` field.
+    one: option<f32>;
+
+    // An optional `f64` field.
+    two: option<f64>;
+}
+
+// A struct with optional time fields.
+struct TimeFields {
+
+    // An optional `nanotime` field.
+    one: option<nanotime>;
+
+    // An optional `microtime` field.
+    two: option<microtime>;
+
+    // An optional `millitime` field.
+    three: option<millitime>;
+
+    // An optional `date` field.
+    four: option<date>;
+
+    // An optional `duration` field.
+    five: option<duration>;
+}
+
+// A struct with optional list fields.
+struct ListFields {
+
+    // An optional array field.
+    one: option<[3]u8>;
+
+    // An optional list field.
+    two: option<[]u8>;
+
+    // An optional map field.
+    three: option<map<string, u8>>;
+}
+
+// A struct with optional named fields.
+struct NamedFields {
+
+    // An optional same-file field.
+    one: option<GeneralFields>;
+}

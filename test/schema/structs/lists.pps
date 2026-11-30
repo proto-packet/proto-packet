@@ -1,0 +1,41 @@
+import structs.empty.Empty;
+import structs.types.SpecialTypes;
+import structs.nested.Point;
+
+// A struct with list fields of each kind of element.
+struct ListFields {
+
+    // A list of fixed-size elements.
+    one: []u32;
+
+    // A list of `bool` elements.
+    two: []bool;
+
+    // A list of variable-size elements.
+    three: []string;
+
+    // A list of fixed-size structs.
+    four: []Point;
+
+    // A list of variable-size structs.
+    five: []SpecialTypes;
+
+    // A list of lists.
+    six: [][]u8;
+
+    // An optional list.
+    seven: option<[]u16>;
+
+    // A list of elements of no size.
+    eight: []Empty;
+}
+
+// A struct that holds itself through a list.
+struct Tree {
+
+    // The value.
+    value: u32;
+
+    // The child trees.
+    children: []Tree;
+}

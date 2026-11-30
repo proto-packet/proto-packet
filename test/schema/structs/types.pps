@@ -1,0 +1,9 @@
+// A variable-size struct for the other schema files.
+struct SpecialTypes {
+
+    // A `uuid` field.
+    one: uuid;
+
+    // A `string` field.
+    two: string;
+}

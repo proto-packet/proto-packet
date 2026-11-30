@@ -1,0 +1,145 @@
+// An enum, which is never held in a box.
+enum Color {
+
+    // The first case.
+    Red = 1;
+}
+
+// A fixed-size struct to box.
+struct Point {
+
+    // The x coordinate.
+    x: i32;
+
+    // The y coordinate.
+    y: i32;
+}
+
+// A struct with boxed fields.
+struct BoxedFields {
+
+    // A boxed struct field.
+    one: box Point;
+
+    // An optional boxed struct field.
+    two: box option<Point>;
+
+    // A boxed array field.
+    three: box [3]u16;
+
+    // An optional boxed array field.
+    four: box option<[2]string>;
+
+    // A boxed enum field.
+    five: box Color;
+}
+
+// A struct of a fixed size that isn't `Copy`, since its field is boxed.
+struct BoxedPoint {
+
+    // The boxed point.
+    point: box Point;
+}
+
+// A struct with a list of fixed-size structs that aren't `Copy`.
+struct BoxedPoints {
+
+    // The points.
+    points: []BoxedPoint;
+}
+
+// A struct that holds itself.
+struct Node {
+
+    // The value.
+    value: u32;
+
+    // The next node.
+    next: box option<Node>;
+}
+
+// A struct that holds an array of itself.
+struct Fork {
+
+    // The value.
+    value: u32;
+
+    // The two branches.
+    branches: box option<[2]Fork>;
+}
+
+// A message with boxed fields.
+message BoxedMessage {
+
+    // A boxed struct field.
+    one: box Point = 1;
+
+    // A boxed array field.
+    two: box [2]u8 = 2;
+
+    // A boxed optional field.
+    three: box option<Point> = 3;
+}
+
+// A message that holds itself.
+message Tree {
+
+    // The value.
+    value: u32 = 1;
+
+    // The left branch.
+    left: box Tree = 2;
+
+    // The right branch.
+    right: box Tree = 3;
+}
+
+// A variant with boxed cases.
+variant BoxedVariant {
+
+    // A boxed struct case.
+    One: box Point = 1;
+
+    // A boxed array case.
+    Two: box [2]u8 = 2;
+
+    // A boxed optional case.
+    Three: box option<Point> = 3;
+}
+
+// A variant that holds itself.
+variant Expression {
+
+    // A number.
+    Number: i64 = 1;
+
+    // The negation of an expression.
+    Negate: box Expression = 2;
+
+    // A pair of expressions.
+    Pair: box [2]Expression = 3;
+
+    // The expressions of a list, which needs no box.
+    All: []Expression = 4;
+}
+
+// A struct with a boxed array larger than the stack of a test thread.
+struct LargeStruct {
+
+    // An array of 4 MiB.
+    large: box [4194304]u8;
+}
+
+// A message with a boxed array larger than the stack of a test thread.
+message LargeMessage {
+
+    // An array of 4 MiB.
+    large: box [4194304]u8 = 1;
+}
+
+// A variant with a boxed array larger than the stack of a test thread.
+variant LargeVariant {
+
+    // An array of 4 MiB.
+    Large: box [4194304]u8 = 1;
+}

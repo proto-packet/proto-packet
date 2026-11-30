@@ -1,0 +1,55 @@
+import messages.nested.Label;
+
+// A key with an optional field, where an absent field comes before a present one.
+struct Pair {
+
+    // The optional field.
+    first: option<u8>;
+
+    // The field after it.
+    second: u16;
+}
+
+// A key with a message field, which is ordered by its fields & not by its bytes.
+struct Labeled {
+
+    // The message field, which is in the tail.
+    label: Label;
+
+    // The field in the header, which comes first in the bytes.
+    number: u8;
+}
+
+// A struct with maps of the keys whose order isn't the order of their bytes.
+struct KeyOrder {
+
+    // Signed integers, by number.
+    signed: map<i32, u8>;
+
+    // Chars, by number.
+    chars: map<char, u8>;
+
+    // Floats, by number with the NaN last.
+    floats: map<f32, u8>;
+
+    // Dates, by number.
+    dates: map<date, u8>;
+
+    // UUIDs, by bytes.
+    ids: map<uuid, u8>;
+
+    // Lists, by the elements, with a list after the lists it extends.
+    lists: map<[]u8, u8>;
+
+    // Arrays, by the elements.
+    arrays: map<[2]u16, u8>;
+
+    // Maps, by the entries, with a map after the maps it extends.
+    maps: map<map<u8, u8>, u8>;
+
+    // Structs with an optional field.
+    pairs: map<Pair, u8>;
+
+    // Structs with a message field.
+    labeled: map<Labeled, u8>;
+}

@@ -1,0 +1,27 @@
+import variants.shapes.Shape;
+
+// A struct with variant fields.
+struct VariantFields {
+
+    // A variant field.
+    one: Shape;
+
+    // An optional variant field.
+    two: option<Shape>;
+
+    // A field after the variant fields.
+    three: u8;
+}
+
+// A message with variant fields.
+message VariantMessage {
+
+    // A variant field.
+    one: Shape = 1;
+
+    // A list of variants.
+    two: []Shape = 2;
+
+    // A map of variant keys & values.
+    three: map<Shape, Shape> = 3;
+}

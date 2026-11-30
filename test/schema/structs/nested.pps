@@ -1,0 +1,27 @@
+import structs.types.SpecialTypes;
+
+// A fixed-size struct.
+struct Point {
+
+    // The `x` coordinate.
+    x: u32;
+
+    // The `y` coordinate.
+    y: u32;
+}
+
+// A struct with struct fields of each kind.
+struct StructFields {
+
+    // A fixed-size struct field.
+    one: Point;
+
+    // An optional fixed-size struct field.
+    two: option<Point>;
+
+    // A variable-size struct field of an imported type.
+    three: SpecialTypes;
+
+    // An optional variable-size struct field of a type named with its mod path.
+    four: option<structs.types.SpecialTypes>;
+}
