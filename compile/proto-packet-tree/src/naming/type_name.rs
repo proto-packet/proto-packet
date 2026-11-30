@@ -1,4 +1,4 @@
-use crate::naming::validate_name;
+use crate::naming::{validate_name, validate_uppercase_start};
 use custom_string::custom_string;
 
 custom_string!(
@@ -10,9 +10,5 @@ custom_string!(
 /// Validates the `type_name`.
 fn validate_type_name(type_name: &str) -> Result<(), &'static str> {
     validate_name(type_name)?;
-    if !type_name.starts_with(|c: char| c.is_ascii_uppercase()) {
-        Err("type names must start with an uppercase letter")
-    } else {
-        Ok(())
-    }
+    validate_uppercase_start(type_name, "type names must start with an uppercase letter")
 }

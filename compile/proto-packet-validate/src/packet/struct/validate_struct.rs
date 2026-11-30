@@ -15,11 +15,9 @@ impl SchemaFileValidator<'_> {
             self.validate_new_type(tree.type_name, Struct::new, &mut errors);
         let config: Config = self.validate_type_config(&tree.config, &mut errors);
         if let Some(first) = tree.reserved.first() {
-            let reason: &str =
-                "a struct can't reserve anything, since its fields are found by their place";
             errors.push(ValidateError::new(
                 first.keyword,
-                ValidateErrorReason::InvalidReserved { reason },
+                ValidateErrorReason::InvalidReserved,
             ));
         }
         self.add_struct_fields(tree, structure.as_mut(), &mut errors);

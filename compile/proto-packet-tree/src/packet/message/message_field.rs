@@ -1,4 +1,6 @@
-use crate::{Config, FieldName, FieldNameRef, TypeTag, WithFieldName};
+use crate::{
+    Config, FieldName, FieldNameRef, TaggedMember, TreeError, TypeName, TypeTag, WithFieldName,
+};
 use std::num::NonZeroU16;
 
 /// A field of a message.
@@ -42,5 +44,22 @@ impl MessageField {
 impl WithFieldName for MessageField {
     fn field_name(&self) -> FieldNameRef<'_> {
         self.field_name.to_ref()
+    }
+}
+
+impl TaggedMember for MessageField {
+    fn member_name(&self) -> &str {
+        self.field_name.value()
+    }
+
+    fn member_tag_number(&self) -> NonZeroU16 {
+        self.tag_number
+    }
+
+    fn duplicate_name_error(&self, type_name: TypeName) -> TreeError {
+        TreeError::DuplicateFieldName {
+            type_name,
+            field_name: self.field_name.clone(),
+        }
     }
 }

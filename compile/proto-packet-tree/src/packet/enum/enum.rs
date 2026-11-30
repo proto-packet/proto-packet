@@ -1,5 +1,6 @@
 use crate::{
     Config, EnumCase, Reserved, TreeError, TypeName, TypeNameRef, WithCaseName, WithTypeName,
+    can_add_member,
 };
 use std::num::NonZeroU16;
 
@@ -44,39 +45,23 @@ impl Enum {
 
     /// Gets the case with the `name`.
     pub fn case_with_name(&self, name: &str) -> Option<&EnumCase> {
-        self.cases.iter().find(|case| case.case_name() == name)
+        self.cases
+            .iter()
+            .find(|case: &&EnumCase| case.case_name() == name)
     }
 
     /// Gets the case with the `tag_number`.
     pub fn case_with_tag_number(&self, tag_number: NonZeroU16) -> Option<&EnumCase> {
         self.cases
             .iter()
-            .find(|case| case.tag_number() == tag_number)
+            .find(|case: &&EnumCase| case.tag_number() == tag_number)
     }
 
     /// Adds the `case`.
     pub fn add_case(&mut self, case: EnumCase) -> Result<(), TreeError> {
-        self.can_add_case(&case)?;
+        can_add_member(&self.type_name, &self.reserved, &self.cases, &case)?;
         self.cases.push(case);
         Ok(())
-    }
-
-    /// Checks if the `case` can be added.
-    fn can_add_case(&self, case: &EnumCase) -> Result<(), TreeError> {
-        if self.case_with_name(&case.case_name()).is_some() {
-            return Err(TreeError::DuplicateCaseName {
-                type_name: self.type_name.clone(),
-                case_name: case.case_name().into_owned(),
-            });
-        }
-        if self.case_with_tag_number(case.tag_number()).is_some() {
-            return Err(TreeError::DuplicateTagNumber {
-                type_name: self.type_name.clone(),
-                tag_number: case.tag_number(),
-            });
-        }
-        self.reserved
-            .allows_member(&self.type_name, case.tag_number(), &case.case_name())
     }
 }
 

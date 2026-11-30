@@ -9,3 +9,24 @@
 - Add a set value.
 - Add a time of day value.
 - Add variant cases without a value.
+
+## Compiler
+
+- Add deprecated types, fields, cases and calls.
+- Add warnings and a `check` command.
+- Add a schema formatter and a `fmt` command.
+- Add breaking change checks and a `breaking` command.
+- Add a language server.
+
+## Tests
+
+- Add the error tests.
+- Add the benchmarks.
+
+## Editors
+
+- Add the JetBrains and TextMate plugins.
+
+## Docs
+
+- Add the binary format docs.

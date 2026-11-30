@@ -1,4 +1,4 @@
-use crate::naming::validate_name;
+use crate::naming::{validate_lowercase_start, validate_name};
 use custom_string::custom_string;
 
 custom_string!(
@@ -10,9 +10,5 @@ custom_string!(
 /// Validates the `field_name`.
 fn validate_field_name(field_name: &str) -> Result<(), &'static str> {
     validate_name(field_name)?;
-    if !field_name.starts_with(|c: char| c.is_ascii_lowercase()) {
-        Err("field names must start with a lowercase letter")
-    } else {
-        Ok(())
-    }
+    validate_lowercase_start(field_name, "field names must start with a lowercase letter")
 }

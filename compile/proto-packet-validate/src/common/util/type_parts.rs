@@ -1,4 +1,4 @@
-use crate::{SchemaFileValidator, ValidateError, ValidateErrorReason};
+use crate::{SchemaFileValidator, ValidateError};
 use custom_string::ValidationError;
 use lex::lexer::Span;
 use proto_packet_parse::{ConfigTree, ReservedTree};
@@ -56,10 +56,7 @@ impl SchemaFileValidator<'_> {
                 if let Some(element) = element
                     && let Err(error) = element.set_reserved(reserved)
                 {
-                    errors.push(ValidateError::new(
-                        type_name,
-                        ValidateErrorReason::Tree(error),
-                    ));
+                    errors.push(self.set_reserved_error(error, type_name, trees));
                 }
             }
             Err(found) => errors.extend(found),

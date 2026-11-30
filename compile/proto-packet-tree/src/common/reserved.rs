@@ -1,15 +1,14 @@
-use crate::{TreeError, TypeName};
+use crate::{TagRange, TreeError, TypeName};
 use std::num::NonZeroU16;
 
 /// The tag numbers & the names that the members of a type can't use.
 ///
 /// # Contract
-/// - Each range of tag numbers starts at or before its end.
 /// - No two ranges share a tag number, & no two names are the same.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug, Default)]
 pub struct Reserved {
-    tag_ranges: Vec<(NonZeroU16, NonZeroU16)>,
+    tag_ranges: Vec<TagRange>,
     names: Vec<String>,
 }
 
@@ -26,8 +25,8 @@ impl Reserved {
 impl Reserved {
     //! Tag Numbers
 
-    /// Gets the ranges of tag numbers, each from its first tag number to its last.
-    pub fn tag_ranges(&self) -> &[(NonZeroU16, NonZeroU16)] {
+    /// Gets the ranges of tag numbers.
+    pub fn tag_ranges(&self) -> &[TagRange] {
         self.tag_ranges.as_slice()
     }
 
@@ -36,27 +35,20 @@ impl Reserved {
     pub fn is_tag_reserved(&self, tag_number: NonZeroU16) -> bool {
         self.tag_ranges
             .iter()
-            .any(|(start, end): &(NonZeroU16, NonZeroU16)| (*start..=*end).contains(&tag_number))
+            .any(|tag_range: &TagRange| tag_range.contains(tag_number))
     }
 
-    /// Adds the tag numbers from the `start` to the `end`, with both.
-    pub fn add_tags(&mut self, start: NonZeroU16, end: NonZeroU16) -> Result<(), TreeError> {
-        if start > end {
-            return Err(TreeError::InvalidTagRange { start, end });
-        }
+    /// Adds the `tag_range`.
+    pub fn add_tag_range(&mut self, tag_range: TagRange) -> Result<(), TreeError> {
         if self
             .tag_ranges
             .iter()
-            .any(|(first, last): &(NonZeroU16, NonZeroU16)| *first <= end && start <= *last)
+            .any(|other: &TagRange| other.overlaps(tag_range))
         {
-            let item: String = if start == end {
-                start.to_string()
-            } else {
-                format!("{start} to {end}")
-            };
+            let item: String = tag_range.to_string();
             return Err(TreeError::DuplicateReserved { item });
         }
-        self.tag_ranges.push((start, end));
+        self.tag_ranges.push(tag_range);
         Ok(())
     }
 }

@@ -1,4 +1,4 @@
-use crate::naming::validate_name;
+use crate::naming::{validate_lowercase_start, validate_name};
 use custom_string::custom_string;
 
 custom_string!(
@@ -10,9 +10,5 @@ custom_string!(
 /// Validates the `mod_name`.
 fn validate_mod_name(mod_name: &str) -> Result<(), &'static str> {
     validate_name(mod_name)?;
-    if !mod_name.starts_with(|c: char| c.is_ascii_lowercase()) {
-        Err("mod names must start with a lowercase letter")
-    } else {
-        Ok(())
-    }
+    validate_lowercase_start(mod_name, "mod names must start with a lowercase letter")
 }

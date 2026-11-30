@@ -1,7 +1,7 @@
 use proto_packet_tree::{
     Config, ConfigName, ConfigValue, Enum, EnumCase, Message, MessageField, Reserved, Service,
-    ServiceCall, Struct, StructField, TypeTag, Variant, VariantCase, WithCallName, WithCaseName,
-    WithComments, WithConfig, WithFieldName, WithReserved, WithTypeName, WithTypeTag,
+    ServiceCall, Struct, StructField, TagRange, TypeTag, Variant, VariantCase, WithCallName,
+    WithCaseName, WithComments, WithConfig, WithFieldName, WithReserved, WithTypeName, WithTypeTag,
 };
 use std::num::NonZeroU16;
 
@@ -225,7 +225,7 @@ impl SchemaWriter {
             let tags: Vec<String> = reserved
                 .tag_ranges()
                 .iter()
-                .map(|(start, end): &(NonZeroU16, NonZeroU16)| self.tag_range_text(*start, *end))
+                .map(TagRange::to_string)
                 .collect();
             text.push_str(format!("    reserved {};\n", tags.join(", ")).as_str());
         }
@@ -233,15 +233,6 @@ impl SchemaWriter {
             text.push_str(format!("    reserved {};\n", reserved.names().join(", ")).as_str());
         }
         text
-    }
-
-    /// Gets the schema text of the tag numbers from the `start` to the `end`. (ex: `7 to 9`)
-    fn tag_range_text(&self, start: NonZeroU16, end: NonZeroU16) -> String {
-        if start == end {
-            start.to_string()
-        } else {
-            format!("{start} to {end}")
-        }
     }
 }
 
