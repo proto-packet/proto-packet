@@ -8,7 +8,7 @@ custom_string!(
     validate_config_name
 );
 
-/// Validates the `config_name`, which has the rules of a mod path.
+/// Validates the `config_name`.
 fn validate_config_name(config_name: &str) -> Result<(), &'static str> {
     validate_dotted_name(
         config_name,

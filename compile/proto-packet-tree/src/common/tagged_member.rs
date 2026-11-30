@@ -9,7 +9,7 @@ pub(crate) trait TaggedMember: Sized {
     /// Gets the tag number.
     fn member_tag_number(&self) -> NonZeroU16;
 
-    /// Creates the error of a member of the type with the `type_name` with this member's name.
+    /// Creates the error of a duplicate of this member's name in the type with the `type_name`.
     fn duplicate_name_error(&self, type_name: TypeName) -> TreeError;
 
     /// Checks if the member can be added to the `members` of the type with the `type_name`.

@@ -4,7 +4,7 @@ use code_gen::{Block, WithStatements};
 impl RustGenerator {
     //! Constants
 
-    /// The path of the serde crate, which the runtime exports.
+    /// The path of the serde crate in the runtime.
     pub(crate) const SERDE: &str = "proto_packet::serde";
 
     /// The path of the module of the runtime with the serde forms.

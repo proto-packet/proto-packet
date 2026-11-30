@@ -105,7 +105,7 @@ pub enum TreeError {
         name: String,
     },
 
-    /// A service reserved tag numbers, which its calls don't have.
+    /// A service reserved tag numbers.
     ReservedTagInService {
         /// The name of the service.
         type_name: TypeName,

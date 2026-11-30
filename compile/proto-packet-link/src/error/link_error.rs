@@ -14,7 +14,7 @@ pub enum LinkError {
         qualified_name: QualifiedName,
     },
 
-    /// An import names a service, which isn't a type of values.
+    /// An import names a service.
     ImportedService {
         /// The mod path of the schema file with the import.
         mod_path: ModPath,

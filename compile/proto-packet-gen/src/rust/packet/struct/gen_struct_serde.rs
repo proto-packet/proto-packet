@@ -88,7 +88,7 @@ impl RustGenerator {
         self.gen_visit_map(lines.join("\n").as_str())
     }
 
-    /// Gets the loop over the keys of a struct's map, which sets the variables of the `fields`.
+    /// Gets the loop that sets the variables of the `fields` from the keys of a struct's map.
     ///
     /// # Note
     /// - A field the reader doesn't know is skipped.

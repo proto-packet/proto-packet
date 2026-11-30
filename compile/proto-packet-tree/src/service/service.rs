@@ -3,7 +3,7 @@ use crate::{
     WithReserved, WithTypeName,
 };
 
-/// A service, which is a set of calls.
+/// A service.
 ///
 /// # Contract
 /// - No two calls have the same name.

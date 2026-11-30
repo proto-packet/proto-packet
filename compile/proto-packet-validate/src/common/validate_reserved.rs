@@ -83,7 +83,7 @@ impl SchemaFileValidator<'_> {
             })
     }
 
-    /// Validates the tag numbers of the `item`, which is a tag number or a range of them.
+    /// Validates the tag number or the range of tag numbers of the `item`.
     fn validate_tag_range(&self, item: &ReservedItemTree) -> Result<TagRange, ValidateError> {
         match *item {
             ReservedItemTree::Range { start, end } => {

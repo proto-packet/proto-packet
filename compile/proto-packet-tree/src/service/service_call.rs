@@ -1,6 +1,6 @@
 use crate::{CallName, CallNameRef, Config, TypeTag, WithCallName};
 
-/// A call of a service, which takes a request & gives a response.
+/// A call of a service.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub struct ServiceCall {

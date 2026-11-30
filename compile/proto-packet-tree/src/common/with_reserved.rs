@@ -16,9 +16,6 @@ pub trait WithReserved: Sized {
 }
 
 /// Implements [WithReserved] for a type with `type_name`, `reserved` & `$members` fields.
-///
-/// # Note
-/// - The members are tagged members.
 macro_rules! impl_with_reserved {
     ($type:ty, $members:ident) => {
         impl $crate::WithReserved for $type {
