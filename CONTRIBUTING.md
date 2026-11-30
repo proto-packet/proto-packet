@@ -21,3 +21,6 @@ The project:
 - `[cargo]`: the project, typically anything outside the main folders.
 - `[compile]`: the compiler, when working on the compiler as a whole.
 - `[compile/{feature}]`: the compiler, when working on a specific feature.
+- `[compile/{feature}/{lang}]`: the compiler, when working on a language specific feature.
+- `[dep]`: the runtime libraries, when working on the runtime libraries a whole.
+- `[dep/{language}]`: the runtime libraries, when working on a specific language.
