@@ -5,8 +5,8 @@ use crate::types::time::impl_time::impl_time;
 /// The number of days since the epoch, `1970-01-01`.
 ///
 /// # Note
-/// - It has no time zone.
-/// - It is in the proleptic Gregorian calendar.
+/// - A date has no time zone.
+/// - A date is in the proleptic Gregorian calendar.
 #[must_use]
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug, Default)]
 #[repr(transparent)]

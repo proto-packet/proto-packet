@@ -1,0 +1,362 @@
+use crate::DecodeError;
+use crate::build::{Source, encode_entries_unchecked, entries_len_nested};
+use crate::io::{
+    ArrayElements, Element, EncodedList, EncodedMap, FIELD_LEVELS, array_elements_len_nested,
+    elements_len_nested, encode_array_elements_unchecked, encode_bool_bit_unchecked,
+    encode_elements_unchecked,
+};
+use std::cmp::Ordering;
+use std::marker::PhantomData;
+
+/// An element of a list, an array or a map that is written again.
+///
+/// # Note
+/// - The element is its encoding or a new value of the type `T`.
+enum Edited<'a, T, S> {
+    /// The encoded element, as it is in a list.
+    Encoded(&'a [u8], PhantomData<T>),
+
+    /// A new value.
+    Value(&'a S),
+}
+
+impl<'a, T, S> Edited<'a, T, S> {
+    //! Construction
+
+    /// Creates the element of the `bytes`.
+    const fn encoded(bytes: &'a [u8]) -> Self {
+        Self::Encoded(bytes, PhantomData)
+    }
+}
+
+impl<T, S> Source for Edited<'_, T, S>
+where
+    T: Element,
+    S: Source,
+{
+    const SIZE: Option<usize> = T::SIZE;
+
+    // the levels of a new value are checked before it is written, & an encoded element fits
+    const LEVELS: Option<usize> = Some(0);
+
+    const IS_BIT: bool = T::IS_BIT;
+
+    const IS_NEVER_ZERO: bool = T::IS_NEVER_ZERO;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, DecodeError> {
+        match self {
+            Self::Encoded(bytes, _) => Ok(bytes.len()),
+            Self::Value(value) => value.source_len(),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        match self {
+            Self::Encoded(bytes, _) => {
+                unsafe { target.get_unchecked_mut(..bytes.len()) }.copy_from_slice(bytes);
+                bytes.len()
+            }
+            Self::Value(value) => unsafe { value.encode_source_unchecked(target) },
+        }
+    }
+}
+
+/// Checks that the `value` of a field of a value that nothing holds can be encoded.
+///
+/// # Note
+/// - A value that nothing holds is a level, so its fields have one level less.
+fn check_value<S>(value: &S) -> Result<(), DecodeError>
+where
+    S: Source,
+{
+    value.source_len_nested(FIELD_LEVELS).map(|_: usize| ())
+}
+
+/// Encodes the elements of a list, each of the `count` from its encoding or the new value.
+fn encode_list<'a, T, S, F>(count: usize, element: F) -> Result<Vec<u8>, DecodeError>
+where
+    T: Element,
+    S: Source + 'a,
+    F: Fn(usize) -> Edited<'a, T, S>,
+{
+    let len: usize =
+        elements_len_nested::<Edited<'a, T, S>, _>((0..count).map(&element), FIELD_LEVELS)?;
+    let mut bytes: Vec<u8> = vec![0; len];
+    let end: usize = unsafe {
+        encode_elements_unchecked::<Edited<'a, T, S>, _>((0..count).map(&element), &mut bytes, 0)
+    };
+    debug_assert_eq!(end, len);
+    Ok(bytes)
+}
+
+/// Encodes the elements of an array, each of the `count` from its encoding or the new value.
+fn encode_array<'a, T, S, F>(count: usize, element: F) -> Result<Vec<u8>, DecodeError>
+where
+    T: Element,
+    S: Source + 'a,
+    F: Fn(usize) -> Edited<'a, T, S>,
+{
+    let elements: Vec<Edited<'a, T, S>> = (0..count).map(element).collect();
+    let len: usize =
+        array_elements_len_nested::<Edited<'a, T, S>, _>(elements.iter(), FIELD_LEVELS)?;
+    let mut bytes: Vec<u8> = vec![0; len];
+    let end: usize = unsafe {
+        encode_array_elements_unchecked::<Edited<'a, T, S>, _>(elements.iter(), &mut bytes, 0)
+    };
+    debug_assert_eq!(end, len);
+    Ok(bytes)
+}
+
+/// Gets the encoded `list` with the element at the `index` set to the `value`.
+///
+/// # Note
+/// - The `list` of the elements `T` is a field of a value that nothing holds.
+///
+/// # Errors
+/// - The `index` is past the last element.
+/// - The `value` can't be encoded or needs too many levels.
+/// - The list would be too large.
+///
+/// # Safety
+/// The `list` must be valid.
+pub unsafe fn list_with_element_unchecked<T, S>(
+    list: &[u8],
+    index: usize,
+    value: &S,
+) -> Result<Vec<u8>, DecodeError>
+where
+    T: Element,
+    S: Source,
+{
+    let list: EncodedList<'_, T> = unsafe { EncodedList::new_unchecked(list) };
+    if index >= list.len() {
+        return Err(DecodeError::IndexOutOfRange);
+    }
+    check_value(value)?;
+    encode_list::<T, S, _>(list.len(), |element: usize| {
+        if element == index {
+            Edited::Value(value)
+        } else {
+            Edited::encoded(unsafe { list.element_bytes_unchecked(element) })
+        }
+    })
+}
+
+/// Gets the encoded `array` with the element at the `index` set to the `value`.
+///
+/// # Note
+/// - The `array` of the `N` elements `T` is a field of a value that nothing holds.
+///
+/// # Errors
+/// - The `index` is past the last element.
+/// - The `value` can't be encoded or needs too many levels.
+/// - The array would be too large.
+///
+/// # Safety
+/// The `array` must be valid.
+pub unsafe fn array_with_element_unchecked<T, const N: usize, S>(
+    array: &[u8],
+    index: usize,
+    value: &S,
+) -> Result<Vec<u8>, DecodeError>
+where
+    T: Element,
+    S: Source,
+{
+    if index >= N {
+        return Err(DecodeError::IndexOutOfRange);
+    }
+    check_value(value)?;
+    let elements: ArrayElements<'_, T> = ArrayElements::new(array, N);
+    encode_array::<T, S, _>(N, |element: usize| {
+        if element == index {
+            Edited::Value(value)
+        } else {
+            Edited::encoded(unsafe { elements.element_bytes_unchecked(element) })
+        }
+    })
+}
+
+/// Sets the element at the `index` of the fixed-size array at the `offset` to the `value`.
+///
+/// # Note
+/// - The array of the `N` elements `T` is in the `bytes`.
+/// - The array is set in place, & its other elements are left as they are.
+///
+/// # Errors
+/// Returns an error if the `index` is past the last element.
+///
+/// # Safety
+/// The array must be within the `bytes`, & the elements must be of a fixed size.
+pub unsafe fn set_array_element_unchecked<T, const N: usize>(
+    bytes: &mut [u8],
+    offset: usize,
+    index: usize,
+    value: T,
+) -> Result<(), DecodeError>
+where
+    T: Element,
+{
+    debug_assert!(T::SIZE.is_some());
+
+    if index >= N {
+        return Err(DecodeError::IndexOutOfRange);
+    }
+    if T::IS_BIT {
+        let mut byte: [u8; 1] = [0];
+        unsafe { value.encode_element_unchecked(byte.as_mut_slice()) };
+        let (byte_index, bit): (usize, u8) = (offset + index / 8, (index % 8) as u8);
+        unsafe { encode_bool_bit_unchecked(byte[0] != 0, bytes, byte_index, bit) };
+    } else {
+        let size: usize = T::SIZE.unwrap_or(0);
+        let start: usize = offset + index * size;
+        let target: &mut [u8] = unsafe { bytes.get_unchecked_mut(start..start + size) };
+        unsafe { value.encode_element_unchecked(target) };
+    }
+    Ok(())
+}
+
+/// Finds the `key` in the `map`. Gets its index, or the index where it would be.
+fn find_key<K, V>(map: EncodedMap<'_, K, V>, key: &K) -> Result<usize, usize>
+where
+    K: Element,
+    V: Element,
+{
+    let keys: EncodedList<'_, K> = map.keys();
+    let (mut low, mut high): (usize, usize) = (0, keys.len());
+    while low < high {
+        let middle: usize = low + (high - low) / 2;
+        match key.cmp_element(unsafe { keys.get_unchecked(middle) }) {
+            Ordering::Greater => low = middle + 1,
+            Ordering::Less => high = middle,
+            Ordering::Equal => return Ok(middle),
+        }
+    }
+    Err(low)
+}
+
+/// Encodes the `map` with its entry at the `index` changed.
+///
+/// # Note
+/// - The `map` is a field of a value that nothing holds.
+/// - The entry is set to the `entry` when it `is_new` or not, & removed without an entry.
+fn encode_map<K, V, S>(
+    map: EncodedMap<'_, K, V>,
+    index: usize,
+    entry: Option<(&K, &S)>,
+    is_new: bool,
+) -> Result<Vec<u8>, DecodeError>
+where
+    K: Element,
+    V: Element,
+    S: Source,
+{
+    let keys: EncodedList<'_, K> = map.keys();
+    let values: ArrayElements<'_, V> = map.values();
+    let mut entries: Vec<(Edited<'_, K, K>, Edited<'_, V, S>)> = Vec::with_capacity(keys.len() + 1);
+    for old in 0..keys.len() {
+        if old == index {
+            if let Some((key, value)) = entry {
+                entries.push((Edited::Value(key), Edited::Value(value)));
+            }
+            if !is_new {
+                continue;
+            }
+        }
+        entries.push(unsafe {
+            (
+                Edited::encoded(keys.element_bytes_unchecked(old)),
+                Edited::encoded(values.element_bytes_unchecked(old)),
+            )
+        });
+    }
+    if let (true, Some((key, value))) = (index == keys.len(), entry) {
+        entries.push((Edited::Value(key), Edited::Value(value)));
+    }
+    let keys = || {
+        entries
+            .iter()
+            .map(|(key, _): &(Edited<'_, K, K>, Edited<'_, V, S>)| key)
+    };
+    let values = || {
+        entries
+            .iter()
+            .map(|(_, value): &(Edited<'_, K, K>, Edited<'_, V, S>)| value)
+    };
+    let len: usize = entries_len_nested::<Edited<'_, K, K>, Edited<'_, V, S>, _, _>(
+        keys(),
+        values(),
+        FIELD_LEVELS,
+    )?;
+    let mut bytes: Vec<u8> = vec![0; len];
+    let end: usize = unsafe {
+        encode_entries_unchecked::<Edited<'_, K, K>, Edited<'_, V, S>, _, _>(
+            keys(),
+            values(),
+            &mut bytes,
+            0,
+        )
+    };
+    debug_assert_eq!(end, len);
+    Ok(bytes)
+}
+
+/// Gets the encoded `map` with the `key` set to the `value`.
+///
+/// # Note
+/// - The `map` of the keys `K` & the values `V` is a field of a value that nothing holds.
+/// - A key that isn't in the map is added in the order of the keys.
+///
+/// # Errors
+/// - The `key` or the `value` can't be encoded or needs too many levels.
+/// - The map would be too large.
+///
+/// # Safety
+/// The `map` must be valid.
+pub unsafe fn map_with_entry_unchecked<K, V, S>(
+    map: &[u8],
+    key: &K,
+    value: &S,
+) -> Result<Vec<u8>, DecodeError>
+where
+    K: Element,
+    V: Element,
+    S: Source,
+{
+    check_value(key)?;
+    check_value(value)?;
+    let map: EncodedMap<'_, K, V> = unsafe { EncodedMap::new_unchecked(map) };
+    match find_key(map, key) {
+        Ok(index) => encode_map(map, index, Some((key, value)), false),
+        Err(index) => encode_map(map, index, Some((key, value)), true),
+    }
+}
+
+/// Gets the encoded `map` without the entry of the `key`.
+///
+/// Gets `None` if the `key` isn't in the map.
+///
+/// # Note
+/// - The `map` of the keys `K` & the values `V` is a field of a value that nothing holds.
+///
+/// # Errors
+/// Returns an error if the map can't be encoded again.
+///
+/// # Safety
+/// The `map` must be valid.
+pub unsafe fn map_without_entry_unchecked<K, V>(
+    map: &[u8],
+    key: &K,
+) -> Result<Option<Vec<u8>>, DecodeError>
+where
+    K: Element,
+    V: Element,
+{
+    let map: EncodedMap<'_, K, V> = unsafe { EncodedMap::new_unchecked(map) };
+    match find_key(map, key) {
+        Ok(index) => encode_map::<K, V, V>(map, index, None, false).map(Some),
+        Err(_) => Ok(None),
+    }
+}
