@@ -19,10 +19,10 @@ impl RustGenerator {
 impl RustGenerator {
     //! Services
 
-    /// Generates the code of the `service` with the `name`, which has only its native form.
+    /// Generates the code of the `service` with the `name`.
     ///
     /// # Note
-    /// - The service is a trait with an async function for each call, which a program implements.
+    /// - The service is a trait with an async function for each call.
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
     pub(crate) fn gen_service(
         &self,
@@ -74,7 +74,10 @@ impl RustGenerator {
 impl RustGenerator {
     //! Trait
 
-    /// Generates the start of the file of the `service`, which allows the lints its names break.
+    /// Generates the start of the file of the `service`.
+    ///
+    /// # Note
+    /// - The start allows the lints that the names of the service break.
     fn gen_service_lints(&self, service: &Service) -> Block {
         let mut lints: Vec<&str> = Vec::default();
         if !self.is_camel_case(self.rust_name(service, service.type_name().value())) {
@@ -132,7 +135,7 @@ impl RustGenerator {
 impl RustGenerator {
     //! Wrapper
 
-    /// Generates the declaration of the wrapper, which holds an implementation of the trait.
+    /// Generates the declaration of the wrapper of an implementation of the trait.
     fn gen_service_wrapper_dec(&self, service: &Service) -> RustStruct {
         let ident: String = self.service_ident(service);
         let mut dec: RustStruct =

@@ -1,4 +1,4 @@
-use crate::{CallName, CaseName, ConfigName, FieldName, ModPath, TypeName};
+use crate::{CallName, CaseName, ConfigName, FieldName, ModPath, TagRange, TypeName};
 use std::fmt::{Display, Formatter};
 use std::num::NonZeroU16;
 
@@ -104,6 +104,15 @@ pub enum TreeError {
         /// The name.
         name: String,
     },
+
+    /// A service reserved tag numbers.
+    ReservedTagInService {
+        /// The name of the service.
+        type_name: TypeName,
+
+        /// The reserved tag numbers.
+        tag_range: TagRange,
+    },
 }
 
 impl std::error::Error for TreeError {}
@@ -156,6 +165,13 @@ impl Display for TreeError {
             Self::ReservedName { type_name, name } => {
                 write!(f, "the name `{name}` is reserved in `{type_name}`")
             }
+            Self::ReservedTagInService {
+                type_name,
+                tag_range,
+            } => write!(
+                f,
+                "the service `{type_name}` reserves `{tag_range}`, but its calls have no tag numbers"
+            ),
         }
     }
 }

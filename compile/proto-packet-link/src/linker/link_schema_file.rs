@@ -1,8 +1,7 @@
 use crate::{LinkError, ProjectLinker};
 use proto_packet_tree::{
-    Import, MessageField, ModPath, QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec,
-    TypeName, TypeTag, VariantCase, WithCallName, WithCaseName, WithFieldName, WithQualifiedName,
-    WithTypeName, WithTypeTag,
+    Import, ModPath, QualifiedName, SchemaFile, TypeDec, TypeName, TypeNameRef, TypeTag,
+    WithQualifiedName, WithTypeName,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -35,12 +34,14 @@ impl ProjectLinker {
         self.check_imports(declared, services, mod_path, &imports)?;
         let names: BTreeMap<TypeName, QualifiedName> =
             self.local_names(mod_path, schema_file, &imports);
-        let linked: Vec<TypeTag> =
-            self.linked_type_tags(declared, services, &names, mod_path, schema_file)?;
-        for (type_tag, linked) in schema_file.type_tags_mut().zip(linked) {
-            *type_tag = linked;
-        }
-        Ok(())
+        schema_file.try_map_type_tags(
+            |type_name: TypeNameRef<'_>, member_name: &str, type_tag: &TypeTag| {
+                self.link_type_tag(declared, services, &names, type_tag)
+                    .map_err(|unlinked: Unlinked| {
+                        self.unlinked_error(mod_path, type_name, member_name, unlinked)
+                    })
+            },
+        )
     }
 
     /// Checks that each of the `imports` names a `declared` type that isn't one of the `services`.
@@ -100,42 +101,19 @@ impl ProjectLinker {
             .collect()
     }
 
-    /// Gets the linked type tag of each field, each case & each call of the `schema_file`.
+    /// Creates the error of the member with the `member_name` of the type with the `type_name`.
     ///
     /// # Note
-    /// - The type tags are in the order of [SchemaFile::type_tags_mut].
-    fn linked_type_tags(
-        &self,
-        declared: &BTreeSet<QualifiedName>,
-        services: &BTreeSet<QualifiedName>,
-        names: &BTreeMap<TypeName, QualifiedName>,
-        mod_path: &ModPath,
-        schema_file: &SchemaFile,
-    ) -> Result<Vec<TypeTag>, LinkError> {
-        let mut linked: Vec<TypeTag> = Vec::default();
-        for type_dec in schema_file.type_decs() {
-            for (member_name, type_tag) in self.typed_members(type_dec) {
-                let type_tag: TypeTag = self
-                    .link_type_tag(declared, services, names, type_tag)
-                    .map_err(|unlinked: Unlinked| {
-                        self.unlinked_error(mod_path, type_dec, member_name, unlinked)
-                    })?;
-                linked.push(type_tag);
-            }
-        }
-        Ok(linked)
-    }
-
-    /// Creates the error of the `member_name` of the `type_dec` with a type that is `unlinked`.
+    /// - The type of the member is `unlinked`.
     fn unlinked_error(
         &self,
         mod_path: &ModPath,
-        type_dec: &TypeDec,
+        type_name: TypeNameRef<'_>,
         member_name: &str,
         unlinked: Unlinked,
     ) -> LinkError {
         let mod_path: ModPath = mod_path.clone();
-        let type_name: TypeName = type_dec.type_name().into_owned();
+        let type_name: TypeName = type_name.into_owned();
         let member_name: String = member_name.to_string();
         match unlinked {
             Unlinked::Unresolved(qualified_name) => LinkError::UnresolvedType {
@@ -150,39 +128,6 @@ impl ProjectLinker {
                 member_name,
                 qualified_name,
             },
-        }
-    }
-
-    /// Gets the name & the type tag of each field, each case or each call of the `type_dec`.
-    ///
-    /// # Note
-    /// - A call has its request & then its response.
-    fn typed_members<'a>(&self, type_dec: &'a TypeDec) -> Vec<(&'a str, &'a TypeTag)> {
-        match type_dec {
-            TypeDec::Struct(structure) => structure
-                .fields()
-                .iter()
-                .map(|field: &StructField| (field.field_name().value(), field.type_tag()))
-                .collect(),
-            TypeDec::Message(message) => message
-                .fields()
-                .iter()
-                .map(|field: &MessageField| (field.field_name().value(), field.type_tag()))
-                .collect(),
-            TypeDec::Enum(_) => Vec::default(),
-            TypeDec::Variant(variant) => variant
-                .cases()
-                .iter()
-                .map(|case: &VariantCase| (case.case_name().value(), case.type_tag()))
-                .collect(),
-            TypeDec::Service(service) => service
-                .calls()
-                .iter()
-                .flat_map(|call: &ServiceCall| {
-                    let call_name: &str = call.call_name().value();
-                    [(call_name, call.request()), (call_name, call.response())]
-                })
-                .collect(),
         }
     }
 

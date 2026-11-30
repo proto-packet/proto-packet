@@ -41,11 +41,8 @@ pub enum ValidateErrorReason {
     /// - A string can only escape a `"` or a `\`.
     InvalidConfigValue,
 
-    /// A reserved statement can't reserve an item. (ex: a tag number of a service)
-    InvalidReserved {
-        /// Why it can't.
-        reason: &'static str,
-    },
+    /// A struct has a reserved statement.
+    InvalidReserved,
 
     /// The tree rejects an element. (ex: a duplicate field name)
     Tree(TreeError),
@@ -64,7 +61,7 @@ impl ValidateErrorReason {
             Self::InvalidBox => "V_INVALID_BOX",
             Self::UnknownConfig { .. } => "V_UNKNOWN_CONFIG",
             Self::InvalidConfigValue => "V_INVALID_CONFIG_VALUE",
-            Self::InvalidReserved { .. } => "V_INVALID_RESERVED",
+            Self::InvalidReserved => "V_INVALID_RESERVED",
             Self::Tree(error) => Self::tree_code(error),
         }
     }
@@ -85,6 +82,7 @@ impl ValidateErrorReason {
             TreeError::InvalidTagRange { .. } => "V_INVALID_TAG_RANGE",
             TreeError::ReservedTagNumber { .. } => "V_RESERVED_TAG_NUMBER",
             TreeError::ReservedName { .. } => "V_RESERVED_NAME",
+            TreeError::ReservedTagInService { .. } => "V_INVALID_RESERVED",
         }
     }
 }
@@ -109,7 +107,9 @@ impl Display for ValidateErrorReason {
             Self::InvalidConfigValue => f.write_str(
                 "a config value is `true`, `false` or a string, with `\\\"` & `\\\\` escapes",
             ),
-            Self::InvalidReserved { reason } => f.write_str(reason),
+            Self::InvalidReserved => f.write_str(
+                "a struct can't reserve anything, since its fields are found by their place",
+            ),
             Self::Tree(error) => Display::fmt(error, f),
         }
     }

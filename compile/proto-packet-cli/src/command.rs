@@ -74,7 +74,7 @@ impl Command {
         Compiler::new(Box::new(self.generator()))
     }
 
-    /// Creates the generator of Rust code, which implements serde with the `--serde` flag.
+    /// Creates the generator of Rust code, with serde when the `--serde` flag is set.
     pub(crate) fn generator(&self) -> RustGenerator {
         let serde: bool = matches!(
             self,

@@ -5,6 +5,7 @@ pub use error::*;
 pub use naming::*;
 pub use packet::*;
 pub use schema::*;
+pub use service::*;
 pub use var::*;
 
 mod common;
@@ -12,6 +13,7 @@ mod error;
 mod naming;
 mod packet;
 mod schema;
+mod service;
 mod var;
 
 impl_with_comments!(Enum);
@@ -36,9 +38,9 @@ impl_with_config!(StructField);
 impl_with_config!(Variant);
 impl_with_config!(VariantCase);
 
-impl_with_reserved!(Enum, cases, case_name);
-impl_with_reserved!(Message, fields, field_name);
-impl_with_reserved!(Variant, cases, case_name);
+impl_with_reserved!(Enum, cases);
+impl_with_reserved!(Message, fields);
+impl_with_reserved!(Variant, cases);
 
 impl_with_type_tag!(MessageField);
 impl_with_type_tag!(StructField);

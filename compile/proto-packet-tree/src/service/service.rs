@@ -3,7 +3,7 @@ use crate::{
     WithReserved, WithTypeName,
 };
 
-/// A service, which is a set of calls.
+/// A service.
 ///
 /// # Contract
 /// - No two calls have the same name.
@@ -44,14 +44,30 @@ impl Service {
 
     /// Gets the call with the `name`.
     pub fn call_with_name(&self, name: &str) -> Option<&ServiceCall> {
-        self.calls.iter().find(|call| call.call_name() == name)
+        self.calls
+            .iter()
+            .find(|call: &&ServiceCall| call.call_name() == name)
     }
 
-    /// Gets the mutable type tags of the requests & the responses.
-    pub fn type_tags_mut(&mut self) -> impl Iterator<Item = &mut TypeTag> {
-        self.calls
-            .iter_mut()
-            .flat_map(|call: &mut ServiceCall| [&mut call.request, &mut call.response])
+    /// Maps the type tags of the request & the response of each call with the `map` function.
+    ///
+    /// # Note
+    /// - The `map` function gets the name of the service, the name of the call & a type tag.
+    ///
+    /// # Errors
+    /// Returns the first error of the `map` function.
+    pub fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
+    {
+        for call in &mut self.calls {
+            let request: TypeTag = map(self.type_name.to_ref(), &call.call_name(), &call.request)?;
+            let response: TypeTag =
+                map(self.type_name.to_ref(), &call.call_name(), &call.response)?;
+            call.request = request;
+            call.response = response;
+        }
+        Ok(())
     }
 
     /// Adds the `call`.
@@ -81,8 +97,12 @@ impl WithReserved for Service {
     }
 
     fn set_reserved(&mut self, reserved: Reserved) -> Result<(), TreeError> {
-        debug_assert!(reserved.tag_ranges().is_empty());
-
+        if let Some(tag_range) = reserved.tag_ranges().first() {
+            return Err(TreeError::ReservedTagInService {
+                type_name: self.type_name.clone(),
+                tag_range: *tag_range,
+            });
+        }
         for call in &self.calls {
             reserved.allows_name(&self.type_name, &call.call_name())?;
         }

@@ -2,7 +2,7 @@ use crate::{SchemaFileValidator, ValidateError, ValidateErrorReason};
 use custom_string::ValidationError;
 use lex::lexer::Span;
 use proto_packet_parse::{ReservedItemTree, ReservedTree};
-use proto_packet_tree::{Reserved, TreeError};
+use proto_packet_tree::{Reserved, TagRange, TreeError};
 use std::num::NonZeroU16;
 
 impl SchemaFileValidator<'_> {
@@ -74,54 +74,51 @@ impl SchemaFileValidator<'_> {
         earlier: &[ReservedItemTree],
         reserved: &mut Reserved,
     ) -> Result<(), ValidateError> {
-        let (start, end): (NonZeroU16, NonZeroU16) = match *item {
-            ReservedItemTree::Range { start, end } => (
-                self.validate_tag_number(start)?,
-                self.validate_tag_number(end)?,
-            ),
-            _ => {
-                let tag: NonZeroU16 = self.validate_tag_number(item.span())?;
-                (tag, tag)
-            }
-        };
-        reserved.add_tags(start, end).map_err(|error: TreeError| {
-            let first: Option<Span> = match error {
-                TreeError::DuplicateReserved { .. } => self.reserving_item(earlier, start, end),
-                _ => None,
-            };
-            ValidateError::new(item.span(), ValidateErrorReason::Tree(error)).with_first(first)
-        })
+        let tag_range: TagRange = self.validate_tag_range(item)?;
+        reserved
+            .add_tag_range(tag_range)
+            .map_err(|error: TreeError| {
+                let first: Option<Span> = self.reserving_item(earlier, tag_range);
+                ValidateError::new(item.span(), ValidateErrorReason::Tree(error)).with_first(first)
+            })
     }
 
-    /// Gets the span of the first of the `items` that reserves a tag from the `start` to the `end`.
-    fn reserving_item<'a, I>(&self, items: I, start: NonZeroU16, end: NonZeroU16) -> Option<Span>
+    /// Validates the tag number or the range of tag numbers of the `item`.
+    fn validate_tag_range(&self, item: &ReservedItemTree) -> Result<TagRange, ValidateError> {
+        match *item {
+            ReservedItemTree::Range { start, end } => {
+                let start: NonZeroU16 = self.validate_tag_number(start)?;
+                let end: NonZeroU16 = self.validate_tag_number(end)?;
+                TagRange::new(start, end).map_err(|error: TreeError| {
+                    ValidateError::new(item.span(), ValidateErrorReason::Tree(error))
+                })
+            }
+            _ => Ok(TagRange::from(self.validate_tag_number(item.span())?)),
+        }
+    }
+
+    /// Gets the span of the first of the `items` that reserves a tag number of the `tag_range`.
+    fn reserving_item<'a, I>(&self, items: I, tag_range: TagRange) -> Option<Span>
     where
         I: IntoIterator<Item = &'a ReservedItemTree>,
     {
         items
             .into_iter()
             .find(|item: &&ReservedItemTree| {
-                self.reserved_tags(item)
-                    .is_some_and(|(first, last)| first <= end && start <= last)
+                self.reserved_tag_range(item)
+                    .is_some_and(|reserved: TagRange| reserved.overlaps(tag_range))
             })
             .map(|item: &ReservedItemTree| item.span())
     }
 
-    /// Gets the first & the last tag number of the `item`.
+    /// Gets the tag numbers of the `item`.
     ///
     /// # Note
     /// - A name or an invalid tag number has none.
-    fn reserved_tags(&self, item: &ReservedItemTree) -> Option<(NonZeroU16, NonZeroU16)> {
-        match *item {
-            ReservedItemTree::Tag(tag) => {
-                let tag: NonZeroU16 = self.validate_tag_number(tag).ok()?;
-                Some((tag, tag))
-            }
-            ReservedItemTree::Range { start, end } => Some((
-                self.validate_tag_number(start).ok()?,
-                self.validate_tag_number(end).ok()?,
-            )),
+    fn reserved_tag_range(&self, item: &ReservedItemTree) -> Option<TagRange> {
+        match item {
             ReservedItemTree::Name(_) => None,
+            _ => self.validate_tag_range(item).ok(),
         }
     }
 
@@ -141,7 +138,7 @@ impl SchemaFileValidator<'_> {
             .collect();
         let first: Option<Span> = match &error {
             TreeError::ReservedTagNumber { tag_number, .. } => {
-                self.reserving_item(items, *tag_number, *tag_number)
+                self.reserving_item(items, TagRange::from(*tag_number))
             }
             TreeError::ReservedName { name, .. } => items
                 .into_iter()
@@ -152,5 +149,27 @@ impl SchemaFileValidator<'_> {
             _ => None,
         };
         ValidateError::new(span, ValidateErrorReason::Tree(error)).with_first(first)
+    }
+
+    /// Creates the error of the tree `error` of setting the reserved `trees` of a type.
+    ///
+    /// # Note
+    /// - A tag number a service can't reserve is at its item, & any other error at the `type_name`.
+    pub(crate) fn set_reserved_error(
+        &self,
+        error: TreeError,
+        type_name: Span,
+        trees: &[ReservedTree],
+    ) -> ValidateError {
+        let span: Option<Span> = match &error {
+            TreeError::ReservedTagInService { tag_range, .. } => self.reserving_item(
+                trees
+                    .iter()
+                    .flat_map(|tree: &ReservedTree| tree.items.iter()),
+                *tag_range,
+            ),
+            _ => None,
+        };
+        ValidateError::new(span.unwrap_or(type_name), ValidateErrorReason::Tree(error))
     }
 }

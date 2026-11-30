@@ -56,16 +56,25 @@ impl From<Service> for TypeDec {
 impl TypeDec {
     //! Type Tags
 
-    /// Gets the mutable type tags of the members.
-    pub fn type_tags_mut(&mut self) -> impl Iterator<Item = &mut TypeTag> {
-        let type_tags: Box<dyn Iterator<Item = &mut TypeTag>> = match self {
-            Self::Struct(structure) => Box::new(structure.type_tags_mut()),
-            Self::Message(message) => Box::new(message.type_tags_mut()),
-            Self::Enum(_) => Box::new(std::iter::empty()),
-            Self::Variant(variant) => Box::new(variant.type_tags_mut()),
-            Self::Service(service) => Box::new(service.type_tags_mut()),
-        };
-        type_tags
+    /// Maps the type tag of each member with the `map` function.
+    ///
+    /// # Note
+    /// - A member is a field, a case, or the request or the response of a call.
+    /// - The `map` function gets the name of the type, the name of the member & its type tag.
+    ///
+    /// # Errors
+    /// Returns the first error of the `map` function.
+    pub fn try_map_type_tags<E, F>(&mut self, map: F) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
+    {
+        match self {
+            Self::Struct(structure) => structure.try_map_type_tags(map),
+            Self::Message(message) => message.try_map_type_tags(map),
+            Self::Enum(_) => Ok(()),
+            Self::Variant(variant) => variant.try_map_type_tags(map),
+            Self::Service(service) => service.try_map_type_tags(map),
+        }
     }
 }
 

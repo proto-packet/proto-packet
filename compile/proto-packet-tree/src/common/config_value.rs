@@ -2,10 +2,10 @@
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
 pub enum ConfigValue {
-    /// A bool. (ex: `true`)
+    /// A boolean value. (ex: `true`)
     Bool(bool),
 
-    /// A string. (ex: `"Vec3"`)
+    /// A string value. (ex: `"Vec3"`)
     String(String),
 }
 

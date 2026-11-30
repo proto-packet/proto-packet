@@ -39,14 +39,31 @@ impl Struct {
 
     /// Gets the field with the `name`.
     pub fn field_with_name(&self, name: &str) -> Option<&StructField> {
-        self.fields.iter().find(|field| field.field_name() == name)
+        self.fields
+            .iter()
+            .find(|field: &&StructField| field.field_name() == name)
     }
 
-    /// Gets the mutable type tags of the fields.
-    pub fn type_tags_mut(&mut self) -> impl Iterator<Item = &mut TypeTag> {
-        self.fields
-            .iter_mut()
-            .map(|field: &mut StructField| &mut field.type_tag)
+    /// Maps the type tag of each field with the `map` function.
+    ///
+    /// # Note
+    /// - The `map` function gets the name of the type, the name of the field & its type tag.
+    ///
+    /// # Errors
+    /// Returns the first error of the `map` function.
+    pub fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
+    {
+        for field in &mut self.fields {
+            let type_tag: TypeTag = map(
+                self.type_name.to_ref(),
+                &field.field_name(),
+                &field.type_tag,
+            )?;
+            field.type_tag = type_tag;
+        }
+        Ok(())
     }
 
     /// Adds the `field`.

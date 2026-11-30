@@ -1,4 +1,4 @@
-use crate::{CaseName, CaseNameRef, Config, WithCaseName};
+use crate::{CaseName, CaseNameRef, Config, TaggedMember, TreeError, TypeName, WithCaseName};
 use std::num::NonZeroU16;
 
 /// A case of an enum.
@@ -38,5 +38,22 @@ impl EnumCase {
 impl WithCaseName for EnumCase {
     fn case_name(&self) -> CaseNameRef<'_> {
         self.case_name.to_ref()
+    }
+}
+
+impl TaggedMember for EnumCase {
+    fn member_name(&self) -> &str {
+        self.case_name.value()
+    }
+
+    fn member_tag_number(&self) -> NonZeroU16 {
+        self.tag_number
+    }
+
+    fn duplicate_name_error(&self, type_name: TypeName) -> TreeError {
+        TreeError::DuplicateCaseName {
+            type_name,
+            case_name: self.case_name.clone(),
+        }
     }
 }

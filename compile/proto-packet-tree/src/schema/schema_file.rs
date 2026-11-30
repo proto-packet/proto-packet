@@ -1,4 +1,4 @@
-use crate::{Import, TreeError, TypeDec, TypeTag, WithTypeName};
+use crate::{Import, TreeError, TypeDec, TypeNameRef, TypeTag, WithTypeName};
 
 /// A schema file.
 ///
@@ -68,14 +68,25 @@ impl SchemaFile {
     pub fn type_dec_with_name(&self, name: &str) -> Option<&TypeDec> {
         self.type_decs
             .iter()
-            .find(|type_dec| type_dec.type_name() == name)
+            .find(|type_dec: &&TypeDec| type_dec.type_name() == name)
     }
 
-    /// Gets the mutable type tags of the members of the type declarations.
-    pub fn type_tags_mut(&mut self) -> impl Iterator<Item = &mut TypeTag> {
-        self.type_decs
-            .iter_mut()
-            .flat_map(|type_dec: &mut TypeDec| type_dec.type_tags_mut())
+    /// Maps the type tag of each member of the type declarations with the `map` function.
+    ///
+    /// # Note
+    /// - A member is a field, a case, or the request or the response of a call.
+    /// - The `map` function gets the name of the type, the name of the member & its type tag.
+    ///
+    /// # Errors
+    /// Returns the first error of the `map` function.
+    pub fn try_map_type_tags<E, F>(&mut self, mut map: F) -> Result<(), E>
+    where
+        F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
+    {
+        for type_dec in &mut self.type_decs {
+            type_dec.try_map_type_tags(&mut map)?;
+        }
+        Ok(())
     }
 
     /// Adds the `type_dec`.

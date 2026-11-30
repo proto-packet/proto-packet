@@ -17,7 +17,7 @@ pub trait WithReserved: Sized {
 
 /// Implements [WithReserved] for a type with `type_name`, `reserved` & `$members` fields.
 macro_rules! impl_with_reserved {
-    ($type:ty, $members:ident, $member_name:ident) => {
+    ($type:ty, $members:ident) => {
         impl $crate::WithReserved for $type {
             fn reserved(&self) -> &$crate::Reserved {
                 &self.reserved
@@ -30,8 +30,8 @@ macro_rules! impl_with_reserved {
                 for member in &self.$members {
                     reserved.allows_member(
                         &self.type_name,
-                        member.tag_number(),
-                        &member.$member_name(),
+                        $crate::TaggedMember::member_tag_number(member),
+                        $crate::TaggedMember::member_name(member),
                     )?;
                 }
                 self.reserved = reserved;

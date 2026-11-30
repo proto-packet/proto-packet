@@ -20,13 +20,13 @@ pub enum TypeTag {
     /// A named type.
     Named(QualifiedName),
 
-    /// A dynamic sized list of the `base` type.
+    /// A dynamically sized list of the `base` type.
     List {
         /// The base type.
         base: Box<TypeTag>,
     },
 
-    /// A fixed sized list of the `base` type.
+    /// A fixed-size list of the `base` type.
     Array {
         /// The number of elements.
         len: NonZeroU32,

@@ -22,7 +22,7 @@ impl Config {
 
     /// Gets the value with the `name`.
     #[must_use]
-    pub fn value(&self, name: &str) -> Option<&ConfigValue> {
+    pub fn value_with_name(&self, name: &str) -> Option<&ConfigValue> {
         self.iter()
             .find(|(value_name, _): &(&ConfigName, &ConfigValue)| *value_name == name)
             .map(|(_, value): (&ConfigName, &ConfigValue)| value)
@@ -36,7 +36,7 @@ impl Config {
 
     /// Adds the `value` with the `name`.
     pub fn add_value(&mut self, name: ConfigName, value: ConfigValue) -> Result<(), TreeError> {
-        if self.value(&name).is_some() {
+        if self.value_with_name(&name).is_some() {
             return Err(TreeError::DuplicateConfig { config_name: name });
         }
         self.values.push((name, value));

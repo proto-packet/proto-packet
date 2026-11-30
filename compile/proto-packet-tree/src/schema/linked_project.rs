@@ -5,7 +5,8 @@ use std::ops::Deref;
 ///
 /// # Contract
 /// - No schema file has imports.
-/// - Every named type has its mod path, & the project declares it.
+/// - Every named type has its mod path.
+/// - The project declares all named types.
 /// - No named type is a service.
 /// - No type holds itself without a `box`.
 /// - Every type has at least one finite value.

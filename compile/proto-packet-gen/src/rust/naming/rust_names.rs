@@ -17,7 +17,7 @@ impl RustGenerator {
     {
         element
             .config()
-            .value(Self::NAME_CONFIG)
+            .value_with_name(Self::NAME_CONFIG)
             .and_then(ConfigValue::as_str)
             .unwrap_or(name)
     }

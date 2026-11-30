@@ -1,6 +1,6 @@
-use crate::{SchemaFileValidator, ValidateError, ValidateErrorReason};
+use crate::{SchemaFileValidator, ValidateError};
 use lex::lexer::Span;
-use proto_packet_parse::{ReservedItemTree, ReservedTree, ServiceCallTree, ServiceTree};
+use proto_packet_parse::{ServiceCallTree, ServiceTree};
 use proto_packet_tree::{CallName, Config, Service, ServiceCall, TreeError};
 
 impl SchemaFileValidator<'_> {
@@ -15,45 +15,14 @@ impl SchemaFileValidator<'_> {
         let mut service: Option<Service> =
             self.validate_new_type(tree.type_name, Service::new, &mut errors);
         let config: Config = self.validate_type_config(&tree.config, &mut errors);
-        self.validate_service_reserved(tree, service.as_mut(), &mut errors);
+        self.validate_type_reserved::<CallName, Service>(
+            service.as_mut(),
+            tree.type_name,
+            &tree.reserved,
+            &mut errors,
+        );
         self.add_service_calls(tree, service.as_mut(), &mut errors);
         self.finish_type(service, config, &tree.comments, errors)
-    }
-
-    /// Validates the reserved statements of the service `tree` & sets them on the `service`.
-    ///
-    /// # Note
-    /// - A call has no tag number, so a reserved tag number is an error.
-    fn validate_service_reserved(
-        &self,
-        tree: &ServiceTree,
-        service: Option<&mut Service>,
-        errors: &mut Vec<ValidateError>,
-    ) {
-        let tags: Vec<ValidateError> = tree
-            .reserved
-            .iter()
-            .flat_map(|reserved: &ReservedTree| reserved.items.iter())
-            .filter(|item: &&ReservedItemTree| !matches!(item, ReservedItemTree::Name(_)))
-            .map(|item: &ReservedItemTree| {
-                ValidateError::new(
-                    item.span(),
-                    ValidateErrorReason::InvalidReserved {
-                        reason: "a service can't reserve a tag number, since its calls have none",
-                    },
-                )
-            })
-            .collect();
-        if tags.is_empty() {
-            self.validate_type_reserved::<CallName, Service>(
-                service,
-                tree.type_name,
-                &tree.reserved,
-                errors,
-            );
-        } else {
-            errors.extend(tags);
-        }
     }
 
     /// Validates the calls of the service `tree` & adds them to the `service`.
