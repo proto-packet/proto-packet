@@ -1,7 +1,7 @@
 use crate::ValidateErrorReason;
 use clerr::{Report, Severity};
 use lex::lexer::Span;
-use proto_packet_parse::{span_info, span_report};
+use proto_packet_parse::SpanReport;
 use proto_packet_tree::TreeError;
 use std::fmt::{Display, Formatter};
 
@@ -95,8 +95,7 @@ impl ValidateError {
     /// # Panics
     /// Panics if the error isn't from the `source`.
     pub fn report(&self, file_name: &str, source: &str) -> Report {
-        let report: Report = span_report(
-            self.span,
+        let report: Report = self.span.to_report(
             self.reason.code(),
             self.reason.to_string().as_str(),
             self.label().as_str(),
@@ -104,9 +103,8 @@ impl ValidateError {
             source,
         );
         match self.first {
-            Some(first) => report.with_entry(span_info(
+            Some(first) => report.with_entry(first.to_token_info(
                 Severity::Info,
-                first,
                 self.first_label(),
                 file_name,
                 source,

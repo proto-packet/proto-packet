@@ -31,7 +31,7 @@ impl SchemaFileValidator<'_> {
         mut message: Option<&mut Message>,
         errors: &mut Vec<ValidateError>,
     ) {
-        for (index, field_tree) in tree.fields.iter().enumerate() {
+        for (index, field_tree) in tree.members.iter().enumerate() {
             let field: MessageField = match self.validate_message_field(field_tree) {
                 Ok(field) => field,
                 Err(error) => {
@@ -47,7 +47,7 @@ impl SchemaFileValidator<'_> {
                         error,
                         field_tree.field_name,
                         field_tree.tag_number,
-                        tree.fields[..index]
+                        tree.members[..index]
                             .iter()
                             .map(|earlier: &MessageFieldTree| {
                                 (earlier.field_name, earlier.tag_number)

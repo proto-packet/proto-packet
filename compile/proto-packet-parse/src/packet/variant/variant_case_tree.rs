@@ -1,5 +1,5 @@
 use crate::{
-    ConfigTree, Kind, ParseError, ParseErrorReason, TypeTagTree, expect, parse_box,
+    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, TypeTagTree, expect, parse_box,
     parse_tag_number,
 };
 use lex::lexer::Span;
@@ -28,14 +28,13 @@ pub struct VariantCaseTree {
     pub config: Vec<ConfigTree>,
 }
 
-impl VariantCaseTree {
-    //! Parse
+impl MemberTree for VariantCaseTree {
+    //! # Note
+    //! - A missing type gets its own error, clearer than expecting a `:`.
 
-    /// Parses a variant case.
-    ///
-    /// # Note
-    /// - A missing type gets its own error, clearer than expecting a `:`.
-    pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+    const TYPE_KEYWORD: &'static str = "variant";
+
+    fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();
         let case_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedCaseName)?;
         if p.check(Kind::Equals) {

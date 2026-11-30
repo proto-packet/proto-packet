@@ -23,6 +23,13 @@ pub enum ReservedItemTree {
 }
 
 impl ReservedItemTree {
+    //! Constants
+
+    /// The keyword between the start & the end of a range.
+    pub const TO_KEYWORD: &'static str = "to";
+}
+
+impl ReservedItemTree {
     //! Properties
 
     /// Gets the span from the start of the item to its end.
@@ -45,7 +52,7 @@ impl ReservedItemTree {
         let Some(start) = p.accept(Kind::Digits) else {
             return Err(expected(p, ParseErrorReason::ExpectedReservedItem));
         };
-        if !is_keyword_next(p, "to") {
+        if !is_keyword_next(p, Self::TO_KEYWORD) {
             return Ok(Self::Tag(start.span()));
         }
         p.accept(Kind::Ident);

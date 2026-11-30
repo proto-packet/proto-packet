@@ -31,7 +31,7 @@ impl SchemaFileValidator<'_> {
         mut structure: Option<&mut Struct>,
         errors: &mut Vec<ValidateError>,
     ) {
-        for (index, field_tree) in tree.fields.iter().enumerate() {
+        for (index, field_tree) in tree.members.iter().enumerate() {
             let field: StructField = match self.validate_struct_field(field_tree) {
                 Ok(field) => field,
                 Err(error) => {
@@ -46,7 +46,7 @@ impl SchemaFileValidator<'_> {
                     self.duplicate_error(
                         error,
                         field_tree.field_name,
-                        tree.fields[..index]
+                        tree.members[..index]
                             .iter()
                             .map(|earlier: &StructFieldTree| earlier.field_name),
                     ),

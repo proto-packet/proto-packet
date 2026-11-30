@@ -29,6 +29,7 @@ lexer! {
 ///
 /// # Note
 /// - A string ends on its line, so a string without its end quote isn't a token.
+/// - A `\\` can't escape the end of the line.
 fn string(source: &str) -> Option<usize> {
     let bytes: &[u8] = source.as_bytes();
     if bytes.first() != Some(&b'"') {
@@ -38,8 +39,9 @@ fn string(source: &str) -> Option<usize> {
     while let Some(byte) = bytes.get(index) {
         match byte {
             b'"' => return Some(index + 1),
-            b'\\' => index += 2,
             b'\n' => return None,
+            b'\\' if bytes.get(index + 1) == Some(&b'\n') => return None,
+            b'\\' => index += 2,
             _ => index += 1,
         }
     }

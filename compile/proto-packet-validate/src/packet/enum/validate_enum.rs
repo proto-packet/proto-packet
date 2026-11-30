@@ -31,7 +31,7 @@ impl SchemaFileValidator<'_> {
         mut enumeration: Option<&mut Enum>,
         errors: &mut Vec<ValidateError>,
     ) {
-        for (index, case_tree) in tree.cases.iter().enumerate() {
+        for (index, case_tree) in tree.members.iter().enumerate() {
             let case: EnumCase = match self.validate_enum_case(case_tree) {
                 Ok(case) => case,
                 Err(error) => {
@@ -47,7 +47,7 @@ impl SchemaFileValidator<'_> {
                         error,
                         case_tree.case_name,
                         case_tree.tag_number,
-                        tree.cases[..index]
+                        tree.members[..index]
                             .iter()
                             .map(|earlier: &EnumCaseTree| (earlier.case_name, earlier.tag_number)),
                         &tree.reserved,

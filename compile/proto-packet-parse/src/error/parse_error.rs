@@ -1,4 +1,4 @@
-use crate::{Kind, ParseErrorReason, span_report};
+use crate::{Kind, ParseErrorReason, SpanReport};
 use clerr::Report;
 use lex::lexer::{Span, Token};
 use std::fmt::{Display, Formatter};
@@ -81,8 +81,7 @@ impl ParseError {
             Some(found) if found.span() != self.span => "expected after this",
             _ => "",
         };
-        span_report(
-            self.span,
+        self.span.to_report(
             self.reason.code(),
             self.message(source).as_str(),
             label,

@@ -5,24 +5,28 @@ use lex::lexer::Span;
 use lex::parser::Parser;
 
 /// A parsed name, with or without a mod path. (ex: `the.mod.path.TypeName`)
+///
+/// # Contract
+/// - There is at least one identifier.
+/// - The span is from the first identifier to the last.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Debug)]
 pub struct NameTree {
-    /// The identifiers between the dots. A parsed name has at least one.
-    pub idents: Vec<Span>,
+    idents: Vec<Span>,
+    span: Span,
 }
 
 impl NameTree {
     //! Properties
 
-    /// Gets the span from the first identifier to the last.
-    pub fn span(&self) -> Span {
-        debug_assert!(!self.idents.is_empty());
+    /// Gets the identifiers between the dots.
+    pub fn idents(&self) -> &[Span] {
+        self.idents.as_slice()
+    }
 
-        match (self.idents.first(), self.idents.last()) {
-            (Some(first), Some(last)) => first.combine(*last),
-            _ => Span::new(0, 0),
-        }
+    /// Gets the span from the first identifier to the last.
+    pub const fn span(&self) -> Span {
+        self.span
     }
 }
 
@@ -46,11 +50,15 @@ impl NameTree {
 
     /// Parses a name, or fails with the `reason` if there is no first identifier.
     pub fn parse(p: &mut Parser<'_, Kind>, reason: ParseErrorReason) -> Result<Self, ParseError> {
-        let mut idents: Vec<Span> = vec![Self::parse_ident(p, reason)?];
+        let first: Span = Self::parse_ident(p, reason)?;
+        let mut idents: Vec<Span> = vec![first];
+        let mut span: Span = first;
         while p.accept(Kind::Dot).is_some() {
-            idents.push(Self::parse_ident(p, ParseErrorReason::ExpectedName)?);
+            let ident: Span = Self::parse_ident(p, ParseErrorReason::ExpectedName)?;
+            idents.push(ident);
+            span = span.combine(ident);
         }
-        Ok(Self { idents })
+        Ok(Self { idents, span })
     }
 
     /// Parses an identifier of a name, or fails with the `reason`.

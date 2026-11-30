@@ -1,0 +1,72 @@
+use crate::{
+    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ReservedTree, expect,
+    expect_keyword, parse_leading, parse_members,
+};
+use lex::lexer::Span;
+use lex::parser::Parser;
+
+/// A parsed type declaration with a body of members. (ex: a struct & its fields)
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Debug)]
+pub struct TypeBodyTree<M> {
+    /// The comments above the type declaration.
+    pub comments: Vec<Span>,
+
+    /// The span from the keyword to the closing brace.
+    pub span: Span,
+
+    /// The name of the type.
+    pub type_name: Span,
+
+    /// The config.
+    pub config: Vec<ConfigTree>,
+
+    /// The reserved statements.
+    pub reserved: Vec<ReservedTree>,
+
+    /// The members.
+    pub members: Vec<M>,
+}
+
+impl<M> TypeBodyTree<M>
+where
+    M: MemberTree,
+{
+    //! Constants
+
+    /// The keyword that starts the type declaration.
+    pub const KEYWORD: &'static str = M::TYPE_KEYWORD;
+}
+
+impl<M> TypeBodyTree<M>
+where
+    M: MemberTree,
+{
+    //! Parse
+
+    /// Parses a type declaration.
+    ///
+    /// # Note
+    /// - An error in a member is added to the `errors`, & the parser goes on after the member.
+    pub fn parse(
+        p: &mut Parser<'_, Kind>,
+        errors: &mut Vec<ParseError>,
+    ) -> Result<Self, ParseError> {
+        let comments: Vec<Span> = p.leading_comments();
+        let start: Span =
+            expect_keyword(p, Self::KEYWORD, ParseErrorReason::ExpectedTypeDeclaration)?;
+        let type_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedTypeName)?;
+        expect(p, Kind::LBrace, ParseErrorReason::ExpectedOpenBrace)?;
+        let (config, reserved): (Vec<ConfigTree>, Vec<ReservedTree>) = parse_leading(p)?;
+        let members: Vec<M> = parse_members(p, errors, M::parse);
+        let end: Span = expect(p, Kind::RBrace, ParseErrorReason::ExpectedCloseBrace)?;
+        Ok(Self {
+            comments,
+            span: start.combine(end),
+            type_name,
+            config,
+            reserved,
+            members,
+        })
+    }
+}
