@@ -1,5 +1,6 @@
-use crate::{ModName, ModNameRef};
-use custom_string::{ValidationError, custom_string};
+use crate::ModNameRef;
+use crate::naming::validate_dotted_name;
+use custom_string::custom_string;
 
 custom_string!(
     #[doc = "A module path. (ex: `the.mod.path`)"],
@@ -9,14 +10,11 @@ custom_string!(
 
 /// Validates the `mod_path`.
 fn validate_mod_path(mod_path: &str) -> Result<(), &'static str> {
-    if mod_path.is_empty() {
-        Err("mod paths cannot be empty")
-    } else {
-        for mod_name in mod_path.split('.') {
-            ModName::validate(mod_name).map_err(ValidationError::message)?;
-        }
-        Ok(())
-    }
+    validate_dotted_name(
+        mod_path,
+        "mod paths cannot be empty",
+        "mod names must start with a lowercase letter",
+    )
 }
 
 impl ModPath {

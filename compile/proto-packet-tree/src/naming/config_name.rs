@@ -1,18 +1,20 @@
-use crate::{ModName, ModNameRef};
-use custom_string::{ValidationError, custom_string};
+use crate::ModNameRef;
+use crate::naming::validate_dotted_name;
+use custom_string::custom_string;
 
 custom_string!(
-    #[doc = "The name of a config value. (ex: `deprecated` or `rust.name`)"],
+    #[doc = "The name of a config value. (ex: `rust.name`)"],
     ConfigName,
     validate_config_name
 );
 
-/// Validates the `config_name`.
+/// Validates the `config_name`, which has the rules of a mod path.
 fn validate_config_name(config_name: &str) -> Result<(), &'static str> {
-    for name in config_name.split('.') {
-        ModName::validate(name).map_err(ValidationError::message)?;
-    }
-    Ok(())
+    validate_dotted_name(
+        config_name,
+        "config names cannot be empty",
+        "config name parts must start with a lowercase letter",
+    )
 }
 
 impl ConfigName {

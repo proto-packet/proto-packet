@@ -39,3 +39,23 @@ pub(crate) fn validate_uppercase_start(
         Err(message)
     }
 }
+
+/// Validates a name of parts separated by `.`, where each part is a name with a lowercase start.
+///
+/// # Note
+/// - An empty name fails with the `empty` message.
+/// - A part that doesn't start with a lowercase letter fails with the `lowercase` message.
+pub(crate) fn validate_dotted_name(
+    name: &str,
+    empty: &'static str,
+    lowercase: &'static str,
+) -> Result<(), &'static str> {
+    if name.is_empty() {
+        return Err(empty);
+    }
+    for part in name.split('.') {
+        validate_name(part)?;
+        validate_lowercase_start(part, lowercase)?;
+    }
+    Ok(())
+}
