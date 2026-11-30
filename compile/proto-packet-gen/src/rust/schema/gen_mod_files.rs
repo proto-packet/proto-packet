@@ -13,7 +13,7 @@ impl RustGenerator {
     /// # Note
     /// - Every module is a folder with a `mod.rs` file, starting with the root as `lib.rs`.
     /// - Every type declaration is a folder with a `mod.rs` file, in the folder of its module.
-    /// - An enum is one file, so it has no `mod.rs` file.
+    /// - An enum & a service are one file, so they have no `mod.rs` file.
     pub(crate) fn gen_mod_files(&self, project: &Project, queue: &GeneratedFileQueue) {
         for (folder, mod_file) in self.mod_files(project) {
             let path: PathBuf = self.mod_file_path(folder.as_path());

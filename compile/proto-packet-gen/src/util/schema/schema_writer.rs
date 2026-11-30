@@ -1,7 +1,7 @@
 use proto_packet_tree::{
-    Config, ConfigName, ConfigValue, Enum, EnumCase, Message, MessageField, Reserved, Struct,
-    StructField, TypeTag, Variant, VariantCase, WithCaseName, WithComments, WithConfig,
-    WithFieldName, WithReserved, WithTypeName, WithTypeTag,
+    Config, ConfigName, ConfigValue, Enum, EnumCase, Message, MessageField, Reserved, Service,
+    ServiceCall, Struct, StructField, TypeTag, Variant, VariantCase, WithCallName, WithCaseName,
+    WithComments, WithConfig, WithFieldName, WithReserved, WithTypeName, WithTypeTag,
 };
 use std::num::NonZeroU16;
 
@@ -72,6 +72,20 @@ impl SchemaWriter {
         text
     }
 
+    /// Gets the schema text of the `service`.
+    pub fn service_text(&self, service: &Service) -> String {
+        let mut text: String = self.comments_text(service.comments());
+        text.push_str(format!("service {} ", service.type_name()).as_str());
+        let members: Vec<String> = service
+            .calls()
+            .iter()
+            .map(|call: &ServiceCall| self.call_text(call))
+            .collect();
+        let body: String = self.body_text(service.config(), Some(service.reserved()), &members);
+        text.push_str(body.as_str());
+        text
+    }
+
     /// Gets the schema text of the struct `field`.
     fn field_text(&self, field: &StructField) -> String {
         let mut text: String = self.comments_text(field.comments());
@@ -100,6 +114,17 @@ impl SchemaWriter {
         let tag_number: NonZeroU16 = case.tag_number();
         text.push_str(format!("{}: {boxed}{type_tag} = {tag_number}", case.case_name()).as_str());
         text.push_str(self.config_block_text(case.config()).as_str());
+        text.push(';');
+        text
+    }
+
+    /// Gets the schema text of the service `call`.
+    fn call_text(&self, call: &ServiceCall) -> String {
+        let mut text: String = self.comments_text(call.comments());
+        let request: String = self.type_tag_text(call.request());
+        let response: String = self.type_tag_text(call.response());
+        text.push_str(format!("{}: {request} returns {response}", call.call_name()).as_str());
+        text.push_str(self.config_block_text(call.config()).as_str());
         text.push(';');
         text
     }

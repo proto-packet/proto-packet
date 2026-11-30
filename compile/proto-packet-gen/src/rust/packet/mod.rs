@@ -7,3 +7,4 @@ mod r#struct;
 mod variant;
 
 mod r#enum;
+mod service;

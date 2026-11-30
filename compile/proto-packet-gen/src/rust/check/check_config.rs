@@ -2,8 +2,8 @@ use crate::GenError;
 use crate::rust::RustGenerator;
 use custom_string::ValidationError;
 use proto_packet_tree::{
-    CaseName, Config, ConfigName, FieldName, ModNameRef, ModPath, Project, TypeDec, TypeName,
-    WithCaseName, WithConfig, WithFieldName, WithTypeName,
+    CallName, CaseName, Config, ConfigName, FieldName, ModNameRef, ModPath, Project, ServiceCall,
+    TypeDec, TypeName, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
 };
 
 /// Validates a name of a kind. (ex: a type name)
@@ -41,6 +41,13 @@ impl RustGenerator {
             .map(|_| ())
             .map_err(ValidationError::message)
     };
+
+    /// Validates a call name.
+    const CALL_NAME: NameValidator = |name: &str| {
+        CallName::validate(name)
+            .map(|_| ())
+            .map_err(ValidationError::message)
+    };
 }
 
 impl RustGenerator {
@@ -74,7 +81,7 @@ impl RustGenerator {
             TypeDec::Message(message) => config.extend(self.fields_config(message.fields())),
             TypeDec::Enum(enumeration) => config.extend(self.cases_config(enumeration.cases())),
             TypeDec::Variant(variant) => config.extend(self.cases_config(variant.cases())),
-            TypeDec::Service(_) => {}
+            TypeDec::Service(service) => config.extend(self.calls_config(service.calls())),
         }
         config
     }
@@ -108,6 +115,20 @@ impl RustGenerator {
                     Some(case.case_name().to_string()),
                     case.config(),
                     Self::CASE_NAME,
+                )
+            })
+            .collect()
+    }
+
+    /// Gets the config of each of the `calls`.
+    fn calls_config<'a>(&self, calls: &'a [ServiceCall]) -> Vec<ElementConfig<'a>> {
+        calls
+            .iter()
+            .map(|call: &ServiceCall| {
+                (
+                    Some(call.call_name().to_string()),
+                    call.config(),
+                    Self::CALL_NAME,
                 )
             })
             .collect()

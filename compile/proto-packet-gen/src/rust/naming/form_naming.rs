@@ -11,7 +11,7 @@ impl RustGenerator {
             TypeDec::Message(_) => &Form::MESSAGE,
             TypeDec::Enum(_) => &Form::ENUM,
             TypeDec::Variant(_) => &Form::VARIANT,
-            TypeDec::Service(_) => &[],
+            TypeDec::Service(_) => &Form::SERVICE,
         }
     }
 

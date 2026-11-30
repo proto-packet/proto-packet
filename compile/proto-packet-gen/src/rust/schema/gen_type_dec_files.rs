@@ -16,7 +16,7 @@ impl RustGenerator {
     /// # Note
     /// - Every type declaration is a folder in the folder of its schema file's module.
     /// - The folder of a type declaration has a file for each of its forms.
-    /// - An enum is one file, in the folder of its schema file's module.
+    /// - An enum & a service are one file, in the folder of its schema file's module.
     pub(crate) fn gen_type_dec_files(&self, project: &LinkedProject, queue: &GeneratedFileQueue) {
         let project_context: ProjectContext = self.project_context(project);
         for (mod_path, schema_file) in project.schema_files() {
@@ -48,7 +48,7 @@ impl RustGenerator {
             TypeDec::Message(message) => self.gen_message(project_context, name, message),
             TypeDec::Enum(enumeration) => self.gen_enum(enumeration),
             TypeDec::Variant(variant) => self.gen_variant(project_context, name, variant),
-            TypeDec::Service(_) => Vec::default(),
+            TypeDec::Service(service) => self.gen_service(name, service),
         };
         forms
             .into_iter()

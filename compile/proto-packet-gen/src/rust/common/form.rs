@@ -67,6 +67,12 @@ impl Form {
     /// # Note
     /// - An enum is a `Copy` value that is read & written whole, so it has no encoded forms.
     pub(crate) const ENUM: [Self; 1] = [Self::Native];
+
+    /// The form of a service.
+    ///
+    /// # Note
+    /// - A service holds no values, so it is only its trait & the wrapper of the runtime.
+    pub(crate) const SERVICE: [Self; 1] = [Self::Native];
 }
 
 impl Form {
