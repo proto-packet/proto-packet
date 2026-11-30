@@ -1,6 +1,8 @@
 use crate::CliError;
 use clap::Subcommand;
 use clerr::Report;
+use proto_packet_compile::Compiler;
+use proto_packet_gen::rust::RustGenerator;
 use std::io::{Error, ErrorKind, StdoutLock, Write};
 use std::path::{Path, PathBuf};
 
@@ -19,6 +21,25 @@ pub enum Command {
         /// The schema file.
         file: PathBuf,
     },
+
+    /// Generates the Rust code of a schema file & prints its files.
+    Gen {
+        /// The schema file.
+        file: PathBuf,
+
+        /// The root folder of the project. Without it the schema file is a project of its own.
+        #[arg(long)]
+        root: Option<PathBuf>,
+    },
+
+    /// Compiles the project in a source folder to Rust code in a target folder.
+    Compile {
+        /// The source folder.
+        source: PathBuf,
+
+        /// The target folder.
+        target: PathBuf,
+    },
 }
 
 impl Command {
@@ -29,7 +50,18 @@ impl Command {
         match self {
             Self::Parse { file } => self.parse(file.as_path()),
             Self::Validate { file } => self.validate(file.as_path()),
+            Self::Gen { file, root } => self.generate(file.as_path(), root.as_deref()),
+            Self::Compile { source, target } => self.compile(source.as_path(), target.as_path()),
         }
+    }
+}
+
+impl Command {
+    //! Compiler
+
+    /// Creates the compiler of Rust code.
+    pub(crate) fn compiler(&self) -> Compiler {
+        Compiler::new(Box::new(RustGenerator::default()))
     }
 }
 

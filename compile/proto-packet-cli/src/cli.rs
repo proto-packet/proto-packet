@@ -1,7 +1,7 @@
 use crate::Command;
 use clap::Parser;
 use clerr::{Report, colored};
-use std::io::{IsTerminal, StderrLock, Write};
+use std::io::{Error, IsTerminal, StderrLock, Write};
 
 /// The ProtoPacket compiler.
 #[must_use]
@@ -29,7 +29,7 @@ impl Cli {
         colored::control::set_override(std::io::stderr().is_terminal());
         let mut stderr: StderrLock<'_> = std::io::stderr().lock();
         for report in reports {
-            let _ = writeln!(stderr, "{report}\n");
+            let _: Result<(), Error> = writeln!(stderr, "{report}\n");
         }
     }
 }
