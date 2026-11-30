@@ -8,3 +8,4 @@ pub mod build;
 pub mod io;
 pub mod message;
 pub mod types;
+pub mod variant;
