@@ -29,4 +29,6 @@ The project:
 
 ## Builds
 
-`./build.sh` formats, lints, documents & tests everything.
+`./build.sh` formats, lints, documents & tests everything. The CI runs it on each pull request & on
+`master`, & fails if it changes a file, such as unformatted code or generated code that wasn't
+regenerated.

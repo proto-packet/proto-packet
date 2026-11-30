@@ -1,0 +1,29 @@
+# Runs the build on each pull request & on `master`. The build formats the code & regenerates the
+# generated code, so it fails if it changes a file.
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            compile
+            dep/dep-rust
+            test/test-rust
+      - name: Build
+        run: ./build.sh
+      - name: Check Changed Files
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
