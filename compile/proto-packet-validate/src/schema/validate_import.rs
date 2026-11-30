@@ -32,7 +32,7 @@ impl SchemaFileValidator<'_> {
     pub(crate) fn import_type_name(&self, tree: &ImportTree) -> Span {
         tree.alias.unwrap_or_else(|| {
             tree.name
-                .idents
+                .idents()
                 .last()
                 .copied()
                 .unwrap_or_else(|| tree.name.span())

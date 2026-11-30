@@ -18,6 +18,9 @@ impl ImportTree {
 
     /// The keyword that starts an import.
     pub const KEYWORD: &'static str = "import";
+
+    /// The keyword in front of the alias.
+    pub const AS_KEYWORD: &'static str = "as";
 }
 
 impl ImportTree {
@@ -30,7 +33,7 @@ impl ImportTree {
     pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         expect_keyword(p, Self::KEYWORD, ParseErrorReason::ExpectedImport)?;
         let name: NameTree = NameTree::parse(p, ParseErrorReason::ExpectedName)?;
-        let alias: Option<Span> = match p.accept_text(Kind::Ident, "as") {
+        let alias: Option<Span> = match p.accept_text(Kind::Ident, Self::AS_KEYWORD) {
             Some(_) => Some(expect(p, Kind::Ident, ParseErrorReason::ExpectedTypeName)?),
             None => None,
         };

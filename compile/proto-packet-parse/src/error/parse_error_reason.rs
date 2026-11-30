@@ -92,6 +92,9 @@ pub enum ParseErrorReason {
     /// A config statement of a type is after a member.
     MisplacedConfig,
 
+    /// Expected a reserved statement.
+    ExpectedReserved,
+
     /// Expected a tag number or a name to reserve.
     ExpectedReservedItem,
 
@@ -141,6 +144,7 @@ impl ParseErrorReason {
             Self::ExpectedConfigName => "P_EXPECTED_CONFIG_NAME",
             Self::ExpectedConfigValue => "P_EXPECTED_CONFIG_VALUE",
             Self::MisplacedConfig => "P_MISPLACED_CONFIG",
+            Self::ExpectedReserved => "P_EXPECTED_RESERVED",
             Self::ExpectedReservedItem => "P_EXPECTED_RESERVED_ITEM",
             Self::MisplacedReserved => "P_MISPLACED_RESERVED",
             Self::ImportAfterTypeDeclaration => "P_IMPORT_AFTER_TYPE_DECLARATION",
@@ -183,6 +187,7 @@ impl ParseErrorReason {
             Self::ExpectedConfigName => "expected a config name",
             Self::ExpectedConfigValue => "expected `true`, `false` or a string",
             Self::MisplacedConfig => "the config of a type goes before its members",
+            Self::ExpectedReserved => "expected a reserved statement",
             Self::ExpectedReservedItem => "expected a tag number or a name",
             Self::MisplacedReserved => "the reserved statements of a type go before its members",
             Self::ImportAfterTypeDeclaration => "imports must come before the type declarations",
@@ -201,6 +206,7 @@ impl ParseErrorReason {
                 | Self::ExpectedCallName
                 | Self::ExpectedImport
                 | Self::ExpectedConfig
+                | Self::ExpectedReserved
         )
     }
 }

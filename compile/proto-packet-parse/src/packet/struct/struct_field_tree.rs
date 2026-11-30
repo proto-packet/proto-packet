@@ -1,4 +1,6 @@
-use crate::{ConfigTree, Kind, ParseError, ParseErrorReason, TypeTagTree, expect, parse_box};
+use crate::{
+    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, TypeTagTree, expect, parse_box,
+};
 use lex::lexer::Span;
 use lex::parser::Parser;
 
@@ -22,14 +24,13 @@ pub struct StructFieldTree {
     pub config: Vec<ConfigTree>,
 }
 
-impl StructFieldTree {
-    //! Parse
+impl MemberTree for StructFieldTree {
+    //! # Note
+    //! - A tag number gets its own error, clearer than expecting a `;`.
 
-    /// Parses a struct field.
-    ///
-    /// # Note
-    /// - A tag number gets its own error, clearer than expecting a `;`.
-    pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+    const TYPE_KEYWORD: &'static str = "struct";
+
+    fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();
         let field_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedFieldName)?;
         expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
@@ -51,6 +52,10 @@ impl StructFieldTree {
             config,
         })
     }
+}
+
+impl StructFieldTree {
+    //! Parse
 
     /// Gets the span of the `=` the parser is on, with the tag number after it.
     fn equals_span(p: &Parser<'_, Kind>) -> Span {

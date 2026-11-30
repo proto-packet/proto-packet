@@ -33,7 +33,7 @@ impl SchemaFileValidator<'_> {
     fn validate_type_name(&self, name: &NameTree) -> Result<TypeTag, ValidateError> {
         let text: String = name.to_text(self.source());
         let is_named: bool =
-            name.idents.len() > 1 || text.starts_with(|first: char| first.is_ascii_uppercase());
+            name.idents().len() > 1 || text.starts_with(|first: char| first.is_ascii_uppercase());
         if is_named {
             return QualifiedName::new(text).map(TypeTag::from).map_err(
                 |error: ValidationError| ValidateError::invalid_name(name.span(), error.message()),

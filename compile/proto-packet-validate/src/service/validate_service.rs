@@ -32,7 +32,7 @@ impl SchemaFileValidator<'_> {
         mut service: Option<&mut Service>,
         errors: &mut Vec<ValidateError>,
     ) {
-        for (index, call_tree) in tree.calls.iter().enumerate() {
+        for (index, call_tree) in tree.members.iter().enumerate() {
             let call: ServiceCall = match self.validate_service_call(call_tree) {
                 Ok(call) => call,
                 Err(error) => {
@@ -53,13 +53,13 @@ impl SchemaFileValidator<'_> {
     /// # Note
     /// - The error also points at the earlier call or the reserved name it conflicts with.
     fn call_error(&self, error: TreeError, tree: &ServiceTree, index: usize) -> ValidateError {
-        let call_name: Span = tree.calls[index].call_name;
+        let call_name: Span = tree.members[index].call_name;
         match error {
             TreeError::ReservedName { .. } => self.reserved_error(error, call_name, &tree.reserved),
             _ => self.duplicate_error(
                 error,
                 call_name,
-                tree.calls[..index]
+                tree.members[..index]
                     .iter()
                     .map(|earlier: &ServiceCallTree| earlier.call_name),
             ),

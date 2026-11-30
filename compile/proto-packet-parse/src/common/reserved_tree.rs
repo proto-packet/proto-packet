@@ -36,8 +36,7 @@ impl ReservedTree {
 
     /// Parses a reserved statement.
     pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
-        let keyword: Span =
-            expect_keyword(p, Self::KEYWORD, ParseErrorReason::ExpectedReservedItem)?;
+        let keyword: Span = expect_keyword(p, Self::KEYWORD, ParseErrorReason::ExpectedReserved)?;
         let mut items: Vec<ReservedItemTree> = vec![ReservedItemTree::parse(p)?];
         while p.accept(Kind::Comma).is_some() {
             items.push(ReservedItemTree::parse(p)?);
