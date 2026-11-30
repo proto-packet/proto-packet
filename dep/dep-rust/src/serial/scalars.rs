@@ -1,0 +1,269 @@
+use crate::serial::Serial;
+use crate::types::{Float32, Float64};
+use serde::de::{Error, Unexpected, Visitor};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use std::fmt::Formatter;
+
+/// Implements [Serial] for each type that serde writes as it is.
+macro_rules! impl_plain {
+    ($($type:ty),*) => {
+        $(
+            impl Serial for $type {
+                const IS_TEXT_KEY: bool = true;
+
+                fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+                where
+                    S: Serializer,
+                {
+                    self.serialize(serializer)
+                }
+
+                fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+                where
+                    D: Deserializer<'de>,
+                {
+                    <$type>::deserialize(deserializer)
+                }
+            }
+        )*
+    };
+}
+
+impl_plain!(u16, u32, i8, i16, i32, char, String);
+
+impl Serial for u8 {
+    const IS_TEXT_KEY: bool = true;
+
+    const IS_BYTE: bool = true;
+
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_u8(*self)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        u8::deserialize(deserializer)
+    }
+
+    fn serial_byte(&self) -> u8 {
+        *self
+    }
+
+    fn from_serial_byte(byte: u8) -> Option<Self> {
+        Some(byte)
+    }
+}
+
+/// A `bool` isn't the key of a map in a text format, since a JSON key is text.
+impl Serial for bool {
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serializer.serialize_bool(*self)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        bool::deserialize(deserializer)
+    }
+}
+
+/// Implements [Serial] for each integer that a parser could read as a float, which is text in a
+/// text format & a number in a binary one.
+macro_rules! impl_quoted {
+    ($($type:ty),*) => {
+        $(
+            impl Serial for $type {
+                const IS_TEXT_KEY: bool = true;
+
+                fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+                where
+                    S: Serializer,
+                {
+                    if serializer.is_human_readable() {
+                        serializer.collect_str(self)
+                    } else {
+                        self.serialize(serializer)
+                    }
+                }
+
+                fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+                where
+                    D: Deserializer<'de>,
+                {
+                    if deserializer.is_human_readable() {
+                        deserializer.deserialize_any(QuotedVisitor::<$type>::default())
+                    } else {
+                        <$type>::deserialize(deserializer)
+                    }
+                }
+            }
+
+            impl<'de> Visitor<'de> for QuotedVisitor<$type> {
+                type Value = $type;
+
+                fn expecting(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+                    write!(f, "a `{}` as text or as a number", stringify!($type))
+                }
+
+                fn visit_str<E>(self, text: &str) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    text.parse::<$type>()
+                        .map_err(|_| E::invalid_value(Unexpected::Str(text), &self))
+                }
+
+                fn visit_u64<E>(self, value: u64) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    <$type>::try_from(value)
+                        .map_err(|_| E::invalid_value(Unexpected::Unsigned(value), &self))
+                }
+
+                fn visit_i64<E>(self, value: i64) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    <$type>::try_from(value)
+                        .map_err(|_| E::invalid_value(Unexpected::Signed(value), &self))
+                }
+
+                fn visit_u128<E>(self, value: u128) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    <$type>::try_from(value).map_err(|_| E::custom("an integer out of range"))
+                }
+
+                fn visit_i128<E>(self, value: i128) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    <$type>::try_from(value).map_err(|_| E::custom("an integer out of range"))
+                }
+            }
+        )*
+    };
+}
+
+/// The visitor of an integer that is text or a number.
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct QuotedVisitor<T> {
+    marker: std::marker::PhantomData<T>,
+}
+
+impl<T> Default for QuotedVisitor<T> {
+    fn default() -> Self {
+        Self {
+            marker: std::marker::PhantomData,
+        }
+    }
+}
+
+impl_quoted!(u64, i64, u128, i128);
+
+/// Implements [Serial] for each float, which is a number, or the text of its name in a text
+/// format if it isn't finite.
+macro_rules! impl_float {
+    ($($type:ty => $float:ty),*) => {
+        $(
+            impl Serial for $type {
+                fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+                where
+                    S: Serializer,
+                {
+                    let value: $float = self.value();
+                    if !serializer.is_human_readable() || value.is_finite() {
+                        value.serialize(serializer)
+                    } else if value.is_nan() {
+                        serializer.serialize_str("NaN")
+                    } else if value > 0.0 {
+                        serializer.serialize_str("Infinity")
+                    } else {
+                        serializer.serialize_str("-Infinity")
+                    }
+                }
+
+                fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+                where
+                    D: Deserializer<'de>,
+                {
+                    if deserializer.is_human_readable() {
+                        deserializer.deserialize_any(FloatVisitor::<$type>::default())
+                    } else {
+                        <$float>::deserialize(deserializer).map(<$type>::new)
+                    }
+                }
+            }
+
+            impl<'de> Visitor<'de> for FloatVisitor<$type> {
+                type Value = $type;
+
+                fn expecting(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+                    f.write_str("a number, `NaN`, `Infinity` or `-Infinity`")
+                }
+
+                fn visit_str<E>(self, text: &str) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    match text {
+                        "NaN" => Ok(<$type>::new(<$float>::NAN)),
+                        "Infinity" => Ok(<$type>::new(<$float>::INFINITY)),
+                        "-Infinity" => Ok(<$type>::new(<$float>::NEG_INFINITY)),
+                        _ => Err(E::invalid_value(Unexpected::Str(text), &self)),
+                    }
+                }
+
+                fn visit_f64<E>(self, value: f64) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    Ok(<$type>::new(value as $float))
+                }
+
+                fn visit_u64<E>(self, value: u64) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    Ok(<$type>::new(value as $float))
+                }
+
+                fn visit_i64<E>(self, value: i64) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    Ok(<$type>::new(value as $float))
+                }
+            }
+        )*
+    };
+}
+
+/// The visitor of a float that is a number or the text of its name.
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct FloatVisitor<T> {
+    marker: std::marker::PhantomData<T>,
+}
+
+impl<T> Default for FloatVisitor<T> {
+    fn default() -> Self {
+        Self {
+            marker: std::marker::PhantomData,
+        }
+    }
+}
+
+impl_float!(Float32 => f32, Float64 => f64);

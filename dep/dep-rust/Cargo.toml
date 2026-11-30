@@ -13,7 +13,11 @@ module_inception = "allow"
 
 [features]
 axum = ["dep:axum"]
+json = ["serde", "dep:serde_json"]
+serde = ["dep:serde", "uuid/serde"]
 
 [dependencies]
 axum = { version = "0.8.9", optional = true, default-features = false }
+serde = { version = "1.0.229", optional = true }
+serde_json = { version = "1.0.154", optional = true }
 uuid = "1.29.2"

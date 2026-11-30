@@ -6,7 +6,7 @@ pub enum Format {
     #[default]
     Binary,
 
-    /// JSON, in the serde forms of the types.
+    /// JSON, in the serde forms of the types. (see the `json` feature)
     Json,
 }
 
