@@ -8,8 +8,8 @@ COMPILE_DIR="$ROOT_DIR/compile"
 
 # Rust Runtime: Format, Lint & Document
 cargo fmt --manifest-path "$DEP_RUST_DIR/Cargo.toml" --all
-cargo clippy --manifest-path "$DEP_RUST_DIR/Cargo.toml" --all-targets -- -D warnings
-RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$DEP_RUST_DIR/Cargo.toml" --no-deps
+cargo clippy --manifest-path "$DEP_RUST_DIR/Cargo.toml" --all-targets --all-features -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$DEP_RUST_DIR/Cargo.toml" --all-features --no-deps
 
 # Compiler: Format, Lint & Document
 cargo fmt --manifest-path "$COMPILE_DIR/Cargo.toml" --all

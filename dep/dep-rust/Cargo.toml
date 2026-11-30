@@ -8,5 +8,12 @@ homepage = "https://github.com/proto-packet/proto-packet/tree/master/dep/dep-rus
 edition = "2024"
 license = "MIT"
 
+[lints.clippy]
+module_inception = "allow"
+
+[features]
+axum = ["dep:axum"]
+
 [dependencies]
+axum = { version = "0.8.9", optional = true, default-features = false }
 uuid = "1.29.2"
