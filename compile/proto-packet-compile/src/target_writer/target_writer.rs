@@ -1,0 +1,117 @@
+use crate::CompileError;
+use proto_packet_gen::{GeneratedFile, GeneratedFileQueue};
+use std::fs::{DirEntry, ReadDir};
+use std::io::{Error, ErrorKind};
+use std::path::{Path, PathBuf};
+
+/// A writer of generated files to a target folder.
+#[must_use]
+#[non_exhaustive]
+#[derive(Debug, Default)]
+pub struct TargetWriter;
+
+impl TargetWriter {
+    //! Write
+
+    /// Writes each generated file of the `queue` to the `target` folder.
+    ///
+    /// # Note
+    /// - The files replace the files of an earlier compile.
+    /// - The `target` folder must not exist, or must hold only generated files.
+    /// - A file or a folder in the `target` folder with a name that starts with a `.` is kept.
+    /// - The files are written to a staging folder next to the `target` folder first.
+    /// - The staging folder then takes the place of the `target` folder.
+    /// - So a failed write leaves the `target` folder as it was.
+    /// - A file that didn't change keeps its modified time, so Cargo doesn't build it again.
+    pub fn write(&self, target: &Path, queue: &GeneratedFileQueue) -> Result<(), CompileError> {
+        let target: PathBuf =
+            std::fs::canonicalize(target).unwrap_or_else(|_: Error| target.to_path_buf());
+        let exists: bool = self.check_target(target.as_path())?;
+        let files: Vec<GeneratedFile> = std::iter::from_fn(|| queue.pop()).collect();
+        let staging: PathBuf = self.sibling(target.as_path(), "new")?;
+        if let Err(error) = self.stage_files(target.as_path(), staging.as_path(), &files) {
+            // the error of the write is the one to report
+            let _: Result<(), Error> = std::fs::remove_dir_all(staging.as_path());
+            return Err(error);
+        }
+        if exists {
+            self.swap(target.as_path(), staging.as_path())
+        } else {
+            self.move_path(staging.as_path(), target.as_path())
+        }
+    }
+
+    /// Gets the path of the folder next to the `target` folder for the `purpose`.
+    ///
+    /// # Note
+    /// - The folder of the target `src` for the purpose `new` is `.src.packet-new`.
+    fn sibling(&self, target: &Path, purpose: &str) -> Result<PathBuf, CompileError> {
+        match target.file_name() {
+            Some(name) => {
+                Ok(target.with_file_name(format!(".{}.packet-{purpose}", name.to_string_lossy())))
+            }
+            None => Err(CompileError::WriteFile {
+                path: target.to_path_buf(),
+                error: Error::new(ErrorKind::InvalidInput, "the target folder has no name"),
+            }),
+        }
+    }
+}
+
+impl TargetWriter {
+    //! Swap
+
+    /// Swaps the `staging` folder in for the `target` folder, & removes the `target` folder.
+    ///
+    /// # Note
+    /// - The entries of the `target` folder with a name that starts with a `.` are kept.
+    /// - The `target` folder is moved back if the `staging` folder can't take its place.
+    fn swap(&self, target: &Path, staging: &Path) -> Result<(), CompileError> {
+        let old: PathBuf = self.sibling(target, "old")?;
+        self.remove_folder(old.as_path())?;
+        self.move_path(target, old.as_path())?;
+        if let Err(error) = self.move_path(staging, target) {
+            // the error of the swap is the one to report
+            let _: Result<(), Error> = std::fs::rename(old.as_path(), target);
+            return Err(error);
+        }
+        self.move_dot_entries(old.as_path(), target)?;
+        self.remove_folder(old.as_path())
+    }
+
+    /// Moves each entry of the `from` folder with a name that starts with a `.` to the `to` folder.
+    fn move_dot_entries(&self, from: &Path, to: &Path) -> Result<(), CompileError> {
+        let read_folder = |error: Error| CompileError::ReadFolder {
+            path: from.to_path_buf(),
+            error,
+        };
+        let entries: ReadDir = std::fs::read_dir(from).map_err(read_folder)?;
+        for entry in entries {
+            let entry: DirEntry = entry.map_err(read_folder)?;
+            if entry.file_name().to_string_lossy().starts_with('.') {
+                self.move_path(entry.path().as_path(), to.join(entry.file_name()).as_path())?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Moves the file or the folder at the `from` path to the `to` path.
+    fn move_path(&self, from: &Path, to: &Path) -> Result<(), CompileError> {
+        std::fs::rename(from, to).map_err(|error: Error| CompileError::Move {
+            path: from.to_path_buf(),
+            error,
+        })
+    }
+
+    /// Removes the `folder`, which doesn't have to exist.
+    pub(crate) fn remove_folder(&self, folder: &Path) -> Result<(), CompileError> {
+        match std::fs::remove_dir_all(folder) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(CompileError::RemoveFile {
+                path: folder.to_path_buf(),
+                error,
+            }),
+        }
+    }
+}

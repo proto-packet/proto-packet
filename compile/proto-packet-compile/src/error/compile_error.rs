@@ -1,0 +1,362 @@
+use clerr::{Code, Properties, Report};
+use proto_packet_gen::{GenError, ProjectLevels};
+use proto_packet_link::LinkError;
+use proto_packet_parse::ParseError;
+use proto_packet_tree::{TreeError, TypeName};
+use proto_packet_validate::ValidateError;
+use std::fmt::{Display, Formatter};
+use std::io;
+use std::path::{Path, PathBuf};
+
+/// An error compiling a project.
+#[must_use]
+#[derive(Debug)]
+pub enum CompileError {
+    /// A folder could not be read.
+    ReadFolder {
+        /// The path of the folder.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+
+    /// A schema file could not be read.
+    ReadSchemaFile {
+        /// The path of the schema file.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+
+    /// The source folder has a symbolic link to a folder, which could make a loop.
+    LinkedFolder {
+        /// The path of the link.
+        path: PathBuf,
+    },
+
+    /// The source folder has no schema files.
+    NoSchemaFiles {
+        /// The path of the source folder.
+        path: PathBuf,
+    },
+
+    /// The path of a schema file is not a mod path.
+    InvalidModPath {
+        /// The path of the schema file.
+        path: PathBuf,
+
+        /// The rule the path breaks.
+        message: &'static str,
+    },
+
+    /// A schema file could not be parsed.
+    Parse {
+        /// The path of the schema file.
+        path: PathBuf,
+
+        /// The source of the schema file.
+        source: String,
+
+        /// The causes, which are never empty.
+        errors: Vec<ParseError>,
+    },
+
+    /// A schema file is not valid.
+    Validate {
+        /// The path of the schema file.
+        path: PathBuf,
+
+        /// The source of the schema file.
+        source: String,
+
+        /// The causes, which are never empty.
+        errors: Vec<ValidateError>,
+    },
+
+    /// The project rejects a schema file. (ex: a duplicate mod path)
+    Tree {
+        /// The cause.
+        error: TreeError,
+    },
+
+    /// The project could not be linked.
+    Link {
+        /// The path of the schema file with the error.
+        path: PathBuf,
+
+        /// The cause, which is boxed since it is large.
+        error: Box<LinkError>,
+    },
+
+    /// The code of the project could not be generated. (ex: two names that conflict in Rust)
+    Gen {
+        /// The path of the schema file with the error.
+        path: PathBuf,
+
+        /// The cause, which is boxed since it is large.
+        error: Box<GenError>,
+    },
+
+    /// A struct is more than `u32::MAX` bytes.
+    StructTooLarge {
+        /// The path of the schema file with the struct.
+        path: PathBuf,
+
+        /// The name of the struct.
+        type_name: TypeName,
+    },
+
+    /// A field of a struct that a mut sets in place can be too deep for a writer.
+    StructTooDeep {
+        /// The path of the schema file with the struct.
+        path: PathBuf,
+
+        /// The name of the struct.
+        type_name: TypeName,
+    },
+
+    /// The source folder is in the target folder, which loses its files when it is written.
+    SourceInTarget {
+        /// The path of the target folder.
+        path: PathBuf,
+    },
+
+    /// The target folder has a file the compiler didn't write.
+    TargetNotGenerated {
+        /// The path of the file.
+        path: PathBuf,
+    },
+
+    /// A file of the target folder could not be read.
+    ReadFile {
+        /// The path of the file.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+
+    /// A file or a folder could not be moved.
+    Move {
+        /// The path of the file or the folder.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+
+    /// A file of the target folder could not be removed.
+    RemoveFile {
+        /// The path of the file.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+
+    /// A generated file could not be written.
+    WriteFile {
+        /// The path of the generated file.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+}
+
+impl CompileError {
+    //! Properties
+
+    /// Gets the code.
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::ReadFolder { .. } => "C_READ_FOLDER",
+            Self::ReadSchemaFile { .. } => "C_READ_SCHEMA_FILE",
+            Self::LinkedFolder { .. } => "C_LINKED_FOLDER",
+            Self::NoSchemaFiles { .. } => "C_NO_SCHEMA_FILES",
+            Self::InvalidModPath { .. } => "C_INVALID_MOD_PATH",
+            Self::Parse { errors, .. } => errors
+                .first()
+                .map_or("C_PARSE", |error: &ParseError| error.reason().code()),
+            Self::Validate { errors, .. } => errors
+                .first()
+                .map_or("C_VALIDATE", |error: &ValidateError| error.reason().code()),
+            Self::Tree { .. } => "C_INVALID_PROJECT",
+            Self::Link { error, .. } => error.code(),
+            Self::Gen { error, .. } => error.code(),
+            Self::StructTooLarge { .. } => "C_STRUCT_TOO_LARGE",
+            Self::StructTooDeep { .. } => "C_STRUCT_TOO_DEEP",
+            Self::SourceInTarget { .. } => "C_SOURCE_IN_TARGET",
+            Self::TargetNotGenerated { .. } => "C_TARGET_NOT_GENERATED",
+            Self::ReadFile { .. } => "C_READ_FILE",
+            Self::Move { .. } => "C_MOVE",
+            Self::RemoveFile { .. } => "C_REMOVE_FILE",
+            Self::WriteFile { .. } => "C_WRITE_FILE",
+        }
+    }
+
+    /// Gets the path of the file or the folder with the error, which a tree error doesn't have.
+    pub fn path(&self) -> Option<&Path> {
+        match self {
+            Self::ReadFolder { path, .. }
+            | Self::ReadSchemaFile { path, .. }
+            | Self::LinkedFolder { path }
+            | Self::NoSchemaFiles { path }
+            | Self::InvalidModPath { path, .. }
+            | Self::Parse { path, .. }
+            | Self::Validate { path, .. }
+            | Self::Link { path, .. }
+            | Self::Gen { path, .. }
+            | Self::StructTooLarge { path, .. }
+            | Self::StructTooDeep { path, .. }
+            | Self::SourceInTarget { path }
+            | Self::TargetNotGenerated { path }
+            | Self::ReadFile { path, .. }
+            | Self::Move { path, .. }
+            | Self::RemoveFile { path, .. }
+            | Self::WriteFile { path, .. } => Some(path.as_path()),
+            Self::Tree { .. } => None,
+        }
+    }
+}
+
+impl CompileError {
+    //! Reports
+
+    /// Creates the reports of the error, which are one for each cause of a parse or validate error.
+    ///
+    /// # Panics
+    /// Panics if a parse or validate error isn't from its source.
+    pub fn reports(&self) -> Vec<Report> {
+        match self {
+            Self::Parse {
+                path,
+                source,
+                errors,
+            } => {
+                let file_name: String = path.display().to_string();
+                errors
+                    .iter()
+                    .map(|error: &ParseError| error.report(file_name.as_str(), source.as_str()))
+                    .collect()
+            }
+            Self::Validate {
+                path,
+                source,
+                errors,
+            } => {
+                let file_name: String = path.display().to_string();
+                errors
+                    .iter()
+                    .map(|error: &ValidateError| error.report(file_name.as_str(), source.as_str()))
+                    .collect()
+            }
+            _ => vec![self.report()],
+        }
+    }
+
+    /// Creates the report of the error, which is of the first cause of a parse or validate error.
+    ///
+    /// # Panics
+    /// Panics if a parse or validate error isn't from its source.
+    pub fn report(&self) -> Report {
+        match self {
+            Self::ReadFolder { path, error }
+            | Self::ReadSchemaFile { path, error }
+            | Self::ReadFile { path, error }
+            | Self::Move { path, error }
+            | Self::RemoveFile { path, error }
+            | Self::WriteFile { path, error } => self.path_report(path, Some(error.to_string())),
+            Self::InvalidModPath { path, message } => {
+                self.path_report(path, Some(message.to_string()))
+            }
+            Self::Parse { path, .. } | Self::Validate { path, .. } => {
+                match self.reports().into_iter().next() {
+                    Some(report) => report,
+                    None => self.path_report(path, None),
+                }
+            }
+            Self::Tree { .. } => Report::from(Code::error(self.code(), self.to_string())),
+            Self::LinkedFolder { path }
+            | Self::NoSchemaFiles { path }
+            | Self::Link { path, .. }
+            | Self::Gen { path, .. }
+            | Self::StructTooLarge { path, .. }
+            | Self::StructTooDeep { path, .. }
+            | Self::SourceInTarget { path }
+            | Self::TargetNotGenerated { path } => self.path_report(path, None),
+        }
+    }
+
+    /// Creates the report of the error with the `path` & the `cause`, if there is one.
+    fn path_report(&self, path: &Path, cause: Option<String>) -> Report {
+        let mut properties: Properties =
+            Properties::default().with_property("path", path.display().to_string());
+        if let Some(cause) = cause {
+            properties.add_property("error", cause);
+        }
+        Report::from(Code::error(self.code(), self.to_string())).with_entry(properties)
+    }
+}
+
+impl std::error::Error for CompileError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::ReadFolder { error, .. }
+            | Self::ReadSchemaFile { error, .. }
+            | Self::ReadFile { error, .. }
+            | Self::Move { error, .. }
+            | Self::RemoveFile { error, .. }
+            | Self::WriteFile { error, .. } => Some(error),
+            Self::Tree { error } => Some(error),
+            _ => None,
+        }
+    }
+}
+
+impl Display for CompileError {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::ReadFolder { .. } => f.write_str("could not read the folder"),
+            Self::ReadSchemaFile { .. } => f.write_str("could not read the schema file"),
+            Self::LinkedFolder { .. } => {
+                f.write_str("the source folder has a symbolic link to a folder")
+            }
+            Self::NoSchemaFiles { .. } => f.write_str("the source folder has no schema files"),
+            Self::InvalidModPath { .. } => f.write_str("invalid schema file path"),
+            Self::Parse { errors, .. } => match errors.first() {
+                Some(error) => Display::fmt(error, f),
+                None => f.write_str("could not parse the schema file"),
+            },
+            Self::Validate { errors, .. } => match errors.first() {
+                Some(error) => Display::fmt(error, f),
+                None => f.write_str("the schema file is not valid"),
+            },
+            Self::Tree { error } => Display::fmt(error, f),
+            Self::Link { error, .. } => Display::fmt(error, f),
+            Self::Gen { error, .. } => Display::fmt(error, f),
+            Self::StructTooLarge { type_name, .. } => {
+                write!(
+                    f,
+                    "the struct `{type_name}` is more than {} bytes",
+                    u32::MAX
+                )
+            }
+            Self::StructTooDeep { type_name, .. } => write!(
+                f,
+                "a field of the struct `{type_name}` can be more than {} levels deep",
+                ProjectLevels::MAX_NESTED_LEVELS
+            ),
+            Self::SourceInTarget { .. } => f.write_str("the source folder is in the target folder"),
+            Self::TargetNotGenerated { .. } => {
+                f.write_str("the target folder has a file the compiler didn't write")
+            }
+            Self::ReadFile { .. } => f.write_str("could not read the file"),
+            Self::Move { .. } => f.write_str("could not move the file or the folder"),
+            Self::RemoveFile { .. } => f.write_str("could not remove the file"),
+            Self::WriteFile { .. } => f.write_str("could not write the generated file"),
+        }
+    }
+}
