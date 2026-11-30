@@ -1,6 +1,6 @@
 use crate::DecodeError;
 use crate::io::{ArrayView, EncodedArray};
-use crate::io::{Element, EncodedBitSet, EncodedList, ListView};
+use crate::io::{Element, EncodedBitset, EncodedList, ListView};
 use crate::io::{EncodedMap, MapView};
 use crate::io::{
     array_len, array_len_nested, check_bool, check_char, check_enum, check_exact_len, check_f32,
@@ -23,7 +23,7 @@ use crate::io::{
 };
 use crate::io::{cmp_packed_bytes, cmp_variable_bytes, cmp_written_bytes};
 use crate::types::{
-    BitSet, Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, RawFloat32,
+    Bitset, Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, RawFloat32,
     RawFloat64, Uuid,
 };
 use std::cmp::Ordering;
@@ -538,11 +538,11 @@ impl Element for String {
     }
 }
 
-/// A bitset is the count of unused bits in its last byte, then its bits. (see [EncodedBitSet])
-impl Element for BitSet {
-    type Ref<'a> = EncodedBitSet<'a>;
+/// A bitset is the count of unused bits in its last byte, then its bits. (see [EncodedBitset])
+impl Element for Bitset {
+    type Ref<'a> = EncodedBitset<'a>;
 
-    type View<'a> = EncodedBitSet<'a>;
+    type View<'a> = EncodedBitset<'a>;
 
     const SIZE: Option<usize> = None;
 
@@ -550,12 +550,12 @@ impl Element for BitSet {
 
     #[inline]
     fn validate_element(bytes: &[u8]) -> Result<(), DecodeError> {
-        EncodedBitSet::validate(bytes)
+        EncodedBitset::validate(bytes)
     }
 
     #[inline]
     unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {
-        unsafe { EncodedBitSet::new_unchecked(bytes) }
+        unsafe { EncodedBitset::new_unchecked(bytes) }
     }
 
     #[inline]

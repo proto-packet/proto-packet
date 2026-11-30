@@ -5,7 +5,7 @@ use crate::io::{
     array_len, array_len_nested, encode_map_unchecked, encode_tail_array_unchecked, map_len,
     map_len_nested, most_levels,
 };
-use crate::types::BitSet;
+use crate::types::Bitset;
 use std::collections::BTreeMap;
 
 impl<T> Source for T
@@ -64,7 +64,7 @@ impl Source for &str {
 }
 
 /// A bitset is written from a borrow of it.
-impl Source for &BitSet {
+impl Source for &Bitset {
     const SIZE: Option<usize> = None;
 
     const LEVELS: Option<usize> = Some(0);

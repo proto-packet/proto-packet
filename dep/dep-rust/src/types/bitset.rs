@@ -1,4 +1,4 @@
-use crate::io::EncodedBitSet;
+use crate::io::EncodedBitset;
 use std::cmp::Ordering;
 use std::fmt::{Debug, Formatter};
 
@@ -9,15 +9,15 @@ use std::fmt::{Debug, Formatter};
 /// - So a bitset is ordered by its first bit that differs, & then by its length.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Default)]
-pub struct BitSet {
+pub struct Bitset {
     bits: Vec<u8>,
     len: usize,
 }
 
-impl BitSet {
+impl Bitset {
     //! Construction
 
-    /// Creates a new empty [BitSet].
+    /// Creates a new empty [Bitset].
     pub const fn new() -> Self {
         Self {
             bits: Vec::new(),
@@ -25,7 +25,7 @@ impl BitSet {
         }
     }
 
-    /// Creates the [BitSet] of the `len` bits in the `bits`, whose unused bits are 0.
+    /// Creates the [Bitset] of the `len` bits in the `bits`, whose unused bits are 0.
     pub(crate) fn from_parts(bits: Vec<u8>, len: usize) -> Self {
         debug_assert_eq!(bits.len(), len.div_ceil(8));
 
@@ -33,38 +33,38 @@ impl BitSet {
     }
 }
 
-impl From<&[bool]> for BitSet {
+impl From<&[bool]> for Bitset {
     fn from(bits: &[bool]) -> Self {
         bits.iter().copied().collect()
     }
 }
 
-impl FromIterator<bool> for BitSet {
+impl FromIterator<bool> for Bitset {
     fn from_iter<I>(bits: I) -> Self
     where
         I: IntoIterator<Item = bool>,
     {
-        let mut bit_set: Self = Self::new();
+        let mut bitset: Self = Self::new();
         for bit in bits {
-            bit_set.push(bit);
+            bitset.push(bit);
         }
-        bit_set
+        bitset
     }
 }
 
-impl Ord for BitSet {
+impl Ord for Bitset {
     fn cmp(&self, other: &Self) -> Ordering {
         self.as_encoded().cmp(&other.as_encoded())
     }
 }
 
-impl PartialOrd for BitSet {
+impl PartialOrd for Bitset {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl BitSet {
+impl Bitset {
     //! Bits
 
     /// Gets the number of bits.
@@ -122,12 +122,12 @@ impl BitSet {
     }
 
     /// Gets the bitset as an encoded bitset, which borrows its bits.
-    pub fn as_encoded(&self) -> EncodedBitSet<'_> {
-        EncodedBitSet::from_bits(self.bits.as_slice(), self.len)
+    pub fn as_encoded(&self) -> EncodedBitset<'_> {
+        EncodedBitset::from_bits(self.bits.as_slice(), self.len)
     }
 }
 
-impl Debug for BitSet {
+impl Debug for Bitset {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         f.debug_list().entries(self.iter()).finish()
     }

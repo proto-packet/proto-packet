@@ -48,7 +48,7 @@ impl RustGenerator {
             GeneralType::Uuid => RustType::from(format!("{}::Uuid", Self::TYPES)),
             GeneralType::Character => RustPrimitive::Character.into(),
             GeneralType::String => RustType::from("String"),
-            GeneralType::Bitset => RustType::from(format!("{}::BitSet", Self::TYPES)),
+            GeneralType::Bitset => RustType::from(format!("{}::Bitset", Self::TYPES)),
         }
     }
 

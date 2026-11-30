@@ -1,5 +1,5 @@
 use crate::DecodeError;
-use crate::types::BitSet;
+use crate::types::Bitset;
 use std::cmp::Ordering;
 use std::fmt::{Debug, Formatter};
 
@@ -12,12 +12,12 @@ use std::fmt::{Debug, Formatter};
 /// - A bitset without bits has no bytes.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash)]
-pub struct EncodedBitSet<'a> {
+pub struct EncodedBitset<'a> {
     bits: &'a [u8],
     len: usize,
 }
 
-impl EncodedBitSet<'_> {
+impl EncodedBitset<'_> {
     //! Validation
 
     /// The size of the count of unused bits.
@@ -43,7 +43,7 @@ impl EncodedBitSet<'_> {
     }
 }
 
-impl<'a> EncodedBitSet<'a> {
+impl<'a> EncodedBitset<'a> {
     //! Construction
 
     /// Creates a new encoded bitset with the `bytes`.
@@ -75,7 +75,7 @@ impl<'a> EncodedBitSet<'a> {
     }
 }
 
-impl<'a> EncodedBitSet<'a> {
+impl<'a> EncodedBitset<'a> {
     //! Bits
 
     /// Gets the number of bits.
@@ -134,24 +134,24 @@ impl<'a> EncodedBitSet<'a> {
     }
 
     /// Decodes the bitset.
-    pub fn decode(&self) -> BitSet {
-        BitSet::from_parts(self.bits.to_vec(), self.len)
+    pub fn decode(&self) -> Bitset {
+        Bitset::from_parts(self.bits.to_vec(), self.len)
     }
 }
 
-impl Ord for EncodedBitSet<'_> {
+impl Ord for EncodedBitset<'_> {
     fn cmp(&self, other: &Self) -> Ordering {
         self.iter().cmp(other.iter())
     }
 }
 
-impl PartialOrd for EncodedBitSet<'_> {
+impl PartialOrd for EncodedBitset<'_> {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Debug for EncodedBitSet<'_> {
+impl Debug for EncodedBitset<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         f.debug_list().entries(self.iter()).finish()
     }
