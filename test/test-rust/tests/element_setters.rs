@@ -1,0 +1,167 @@
+#[macro_use]
+mod support;
+
+use proto_packet::DecodeError;
+use proto_packet::types::Float32;
+use proto_packet_test::messages::collections::{Collections, CollectionsBuf, Entry};
+use proto_packet_test::structs::arrays::{
+    ArrayFields, ArrayFieldsBuf, ArrayFieldsMut, ArrayFieldsViewMut,
+};
+use proto_packet_test::structs::empty::Empty;
+use proto_packet_test::structs::maps::{MapFields, MapFieldsBuf};
+use proto_packet_test::structs::nested::Point;
+use proto_packet_test::structs::types::SpecialTypes;
+use std::collections::BTreeMap;
+use support::uuid;
+
+/// Converts the `text` to a `String`.
+fn s(text: &str) -> String {
+    text.to_string()
+}
+
+/// The `ArrayFields` the tests set the elements of.
+fn arrays() -> ArrayFields {
+    ArrayFields::new(
+        [1.0, 2.0, 3.0].map(Float32::new),
+        [true, false],
+        [Point::new(1, 2), Point::new(3, 4)],
+        [[1, 2, 3], [4, 5, 6]],
+        None,
+        vec![[1, 2], [3, 4]],
+        [s("a"), s("bc")],
+        None,
+    )
+}
+
+#[test]
+fn array_elements() {
+    // a native element is set in place, & an index past the last element changes nothing
+    let mut expected: ArrayFields = arrays();
+    assert_eq!(
+        expected.set_one_at(1, Float32::new(9.0)),
+        Some(Float32::new(2.0))
+    );
+    assert_eq!(expected.set_two_at(1, true), Some(false));
+    assert_eq!(
+        expected.set_three_at(0, Point::new(7, 7)),
+        Some(Point::new(1, 2))
+    );
+    assert_eq!(expected.set_four_at(1, [0, 0, 0]), Some([4, 5, 6]));
+    assert_eq!(expected.set_one_at(3, Float32::new(0.0)), None);
+    assert_eq!(expected.set_six_at(2, [0, 0]), None);
+
+    // an element of an array in the header is set in place by a mut, a view mut & a buf
+    let mut bytes: Vec<u8> = encode!(&arrays());
+    let mut encoded: ArrayFieldsMut<'_> = ArrayFieldsMut::new(bytes.as_mut_slice()).unwrap();
+    encoded.set_one_at(1, Float32::new(9.0)).unwrap();
+    encoded.set_two_at(1, true).unwrap();
+    encoded.set_three_at(0, Point::new(7, 7)).unwrap();
+    encoded.set_four_at(1, [0, 0, 0]).unwrap();
+    assert_eq!(
+        encoded.set_one_at(3, Float32::new(0.0)),
+        Err(DecodeError::IndexOutOfRange)
+    );
+    assert_eq!(bytes, encode!(&expected));
+
+    let mut native: ArrayFields = arrays();
+    let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&arrays()).unwrap();
+    let views: [ArrayFieldsViewMut<'_>; 2] = [
+        ArrayFieldsViewMut::from(&mut native),
+        ArrayFieldsViewMut::from(&mut buf),
+    ];
+    for mut view in views {
+        view.set_one_at(1, Float32::new(9.0)).unwrap();
+        view.set_two_at(1, true).unwrap();
+        view.set_three_at(0, Point::new(7, 7)).unwrap();
+        view.set_four_at(1, [0, 0, 0]).unwrap();
+        assert_eq!(view.set_two_at(2, true), Err(DecodeError::IndexOutOfRange));
+    }
+    assert_eq!(native, expected);
+    assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
+
+    // an element of a list or an array in the tail is set by writing the field again
+    let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&arrays()).unwrap();
+    buf.set_six_at(1, &[9, 9]).unwrap();
+    buf.set_seven_at(0, "long text").unwrap();
+    assert_eq!(
+        buf.set_six_at(2, &[0, 0]),
+        Err(DecodeError::IndexOutOfRange)
+    );
+    assert_eq!(buf.set_seven_at(2, ""), Err(DecodeError::IndexOutOfRange));
+    let mut expected: ArrayFields = arrays();
+    expected.set_six_at(1, [9, 9]);
+    expected.set_seven_at(0, s("long text"));
+    assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
+    ArrayFieldsBuf::new(buf.into_bytes()).unwrap();
+}
+
+#[test]
+fn map_entries() {
+    let native: MapFields = MapFields::new(
+        BTreeMap::from([(1, 10), (3, 30)]),
+        BTreeMap::from([(s("b"), s("x"))]),
+        BTreeMap::default(),
+        BTreeMap::default(),
+        BTreeMap::default(),
+        None,
+        BTreeMap::from([(4, Empty::new())]),
+    );
+    let mut buf: MapFieldsBuf = MapFieldsBuf::try_from(&native).unwrap();
+    let mut expected: MapFields = native.clone();
+
+    // a key is added in order, & a key that is there gets the new value
+    for (key, value) in [(2, 20), (3, 33), (0, 0), (9, u64::MAX)] {
+        buf.set_one_entry(&key, &value).unwrap();
+        expected.set_one_entry(key, value);
+    }
+    buf.set_two_entry(&s("a"), "y").unwrap();
+    expected.set_two_entry(s("a"), s("y"));
+    let special: SpecialTypes = SpecialTypes::new(uuid(), s("v"));
+    buf.set_three_entry(&Point::new(1, 2), &special).unwrap();
+    expected.set_three_entry(Point::new(1, 2), special);
+    buf.set_seven_entry(&2, &Empty::new()).unwrap();
+    expected.set_seven_entry(2, Empty::new());
+    assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
+
+    // a removed key is gone, & a key that isn't there changes nothing
+    assert_eq!(buf.remove_one_entry(&1), Ok(true));
+    assert_eq!(expected.remove_one_entry(&1), Some(10));
+    assert_eq!(buf.remove_one_entry(&5), Ok(false));
+    for key in ["a", "b"] {
+        assert_eq!(buf.remove_two_entry(&s(key)), Ok(true), "key: {key}");
+        expected.remove_two_entry(&s(key));
+    }
+    assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
+    MapFieldsBuf::new(buf.into_bytes()).unwrap();
+}
+
+#[test]
+fn message_elements() {
+    let mut buf: CollectionsBuf = CollectionsBuf::try_from(&Collections::default()).unwrap();
+
+    // an absent field has no elements, & an absent map gets its first entry
+    assert_eq!(buf.set_one_at(0, &1), Err(DecodeError::IndexOutOfRange));
+    buf.set_seven_entry(&s("k"), &5).unwrap();
+
+    buf.set_one(Some(&[1, 2, 3])).unwrap();
+    buf.set_one_at(2, &9).unwrap();
+    buf.set_two(Some(&[s("a"), s("b")])).unwrap();
+    buf.set_two_at(0, "long").unwrap();
+    buf.set_three(Some(&[Entry::default()])).unwrap();
+    let entry: Entry = Entry::default().with_key(Some(s("e"))).with_value(Some(4));
+    buf.set_three_at(0, &entry).unwrap();
+    buf.set_four(Some(&[1, 2, 3])).unwrap();
+    buf.set_four_at(1, &7).unwrap();
+    let expected: Collections = Collections::default()
+        .with_one(Some(vec![1, 2, 9]))
+        .with_two(Some(vec![s("long"), s("b")]))
+        .with_three(Some(vec![entry]))
+        .with_four(Some([1, 7, 3]))
+        .with_seven(Some(BTreeMap::from([(s("k"), 5)])));
+    assert_eq!(buf, expected);
+
+    // removing the last entry leaves an empty map
+    assert_eq!(buf.remove_seven_entry(&s("k")), Ok(true));
+    assert_eq!(buf, expected.with_seven(Some(BTreeMap::default())));
+    CollectionsBuf::new(buf.into_bytes()).unwrap();
+}
