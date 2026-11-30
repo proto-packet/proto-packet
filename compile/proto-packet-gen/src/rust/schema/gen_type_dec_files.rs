@@ -48,6 +48,7 @@ impl RustGenerator {
             TypeDec::Message(message) => self.gen_message(project_context, name, message),
             TypeDec::Enum(enumeration) => self.gen_enum(enumeration),
             TypeDec::Variant(variant) => self.gen_variant(project_context, name, variant),
+            TypeDec::Service(_) => Vec::default(),
         };
         forms
             .into_iter()
@@ -141,7 +142,7 @@ impl RustGenerator {
                             .iter()
                             .map(|case: &VariantCase| (case.type_tag(), case.is_boxed()))
                             .collect(),
-                        TypeDec::Enum(_) => Vec::default(),
+                        TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
                     };
                     let is_borrowed: bool =
                         members
@@ -181,7 +182,7 @@ impl RustGenerator {
                             self.rust_name(field, field.field_name().value()) == Self::FROM
                         })
                     }
-                    TypeDec::Enum(_) | TypeDec::Variant(_) => false,
+                    TypeDec::Enum(_) | TypeDec::Variant(_) | TypeDec::Service(_) => false,
                 };
                 if has_from {
                     from_types.insert(QualifiedName::from_parts(

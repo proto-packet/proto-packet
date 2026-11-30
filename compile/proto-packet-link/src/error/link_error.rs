@@ -14,6 +14,15 @@ pub enum LinkError {
         qualified_name: QualifiedName,
     },
 
+    /// An import names a service, which isn't a type of values.
+    ImportedService {
+        /// The mod path of the schema file with the import.
+        mod_path: ModPath,
+
+        /// The name of the imported service.
+        qualified_name: QualifiedName,
+    },
+
     /// A field or a case names a type the project doesn't declare.
     UnresolvedType {
         /// The mod path of the schema file with the field or the case.
@@ -26,6 +35,21 @@ pub enum LinkError {
         member_name: String,
 
         /// The name of the type the field or the case names.
+        qualified_name: QualifiedName,
+    },
+
+    /// A field, a case or a call names a service as its type.
+    ServiceAsType {
+        /// The mod path of the schema file with the field, the case or the call.
+        mod_path: ModPath,
+
+        /// The name of the type declaration with the field, the case or the call.
+        type_name: TypeName,
+
+        /// The name of the field, the case or the call.
+        member_name: String,
+
+        /// The name of the service.
         qualified_name: QualifiedName,
     },
 
@@ -60,6 +84,8 @@ impl LinkError {
         match self {
             Self::UnresolvedImport { .. } => "L_UNRESOLVED_IMPORT",
             Self::UnresolvedType { .. } => "L_UNRESOLVED_TYPE",
+            Self::ImportedService { .. } => "L_IMPORTED_SERVICE",
+            Self::ServiceAsType { .. } => "L_SERVICE_AS_TYPE",
             Self::TypeLoop { .. } => "L_TYPE_LOOP",
             Self::RequiredLoop { .. } => "L_REQUIRED_LOOP",
         }
@@ -70,6 +96,8 @@ impl LinkError {
         match self {
             Self::UnresolvedImport { mod_path, .. }
             | Self::UnresolvedType { mod_path, .. }
+            | Self::ImportedService { mod_path, .. }
+            | Self::ServiceAsType { mod_path, .. }
             | Self::TypeLoop { mod_path, .. }
             | Self::RequiredLoop { mod_path, .. } => mod_path,
         }
@@ -111,6 +139,19 @@ impl Display for LinkError {
             } => write!(
                 f,
                 "unresolved type `{qualified_name}` of `{type_name}.{member_name}`"
+            ),
+            Self::ImportedService { qualified_name, .. } => write!(
+                f,
+                "the service `{qualified_name}` is imported, which isn't a type"
+            ),
+            Self::ServiceAsType {
+                type_name,
+                member_name,
+                qualified_name,
+                ..
+            } => write!(
+                f,
+                "the service `{qualified_name}` is the type of `{type_name}.{member_name}`"
             ),
             Self::TypeLoop {
                 qualified_names, ..

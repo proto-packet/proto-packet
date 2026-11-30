@@ -41,8 +41,11 @@ pub enum ValidateErrorReason {
     /// - A string can only escape a `"` or a `\`.
     InvalidConfigValue,
 
-    /// A struct has a reserved statement.
-    InvalidReserved,
+    /// A reserved statement can't reserve an item. (ex: a tag number of a service)
+    InvalidReserved {
+        /// Why it can't.
+        reason: &'static str,
+    },
 
     /// The tree rejects an element. (ex: a duplicate field name)
     Tree(TreeError),
@@ -61,7 +64,7 @@ impl ValidateErrorReason {
             Self::InvalidBox => "V_INVALID_BOX",
             Self::UnknownConfig { .. } => "V_UNKNOWN_CONFIG",
             Self::InvalidConfigValue => "V_INVALID_CONFIG_VALUE",
-            Self::InvalidReserved => "V_INVALID_RESERVED",
+            Self::InvalidReserved { .. } => "V_INVALID_RESERVED",
             Self::Tree(error) => Self::tree_code(error),
         }
     }
@@ -72,6 +75,7 @@ impl ValidateErrorReason {
             TreeError::DuplicateFieldName { .. } => "V_DUPLICATE_FIELD_NAME",
             TreeError::DuplicateTagNumber { .. } => "V_DUPLICATE_TAG_NUMBER",
             TreeError::DuplicateCaseName { .. } => "V_DUPLICATE_CASE_NAME",
+            TreeError::DuplicateCallName { .. } => "V_DUPLICATE_CALL_NAME",
             TreeError::DuplicateTypeName { .. } => "V_DUPLICATE_TYPE_NAME",
             TreeError::DuplicateImportName { .. } => "V_DUPLICATE_IMPORT_NAME",
             TreeError::ImportNameConflict { .. } => "V_IMPORT_NAME_CONFLICT",
@@ -105,9 +109,7 @@ impl Display for ValidateErrorReason {
             Self::InvalidConfigValue => f.write_str(
                 "a config value is `true`, `false` or a string, with `\\\"` & `\\\\` escapes",
             ),
-            Self::InvalidReserved => f.write_str(
-                "a struct can't reserve anything, since its fields are found by their place",
-            ),
+            Self::InvalidReserved { reason } => f.write_str(reason),
             Self::Tree(error) => Display::fmt(error, f),
         }
     }

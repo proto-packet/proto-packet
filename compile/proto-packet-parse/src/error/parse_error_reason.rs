@@ -14,6 +14,9 @@ pub enum ParseErrorReason {
     /// Expected the case's name.
     ExpectedCaseName,
 
+    /// Expected the call's name.
+    ExpectedCallName,
+
     /// Expected a type tag.
     ExpectedTypeTag,
 
@@ -49,6 +52,9 @@ pub enum ParseErrorReason {
 
     /// Expected a `;`.
     ExpectedSemicolon,
+
+    /// Expected the `returns` of a call.
+    ExpectedReturns,
 
     /// A struct field has a tag number.
     UnexpectedTagNumber,
@@ -109,6 +115,7 @@ impl ParseErrorReason {
             Self::ExpectedTypeName => "P_EXPECTED_TYPE_NAME",
             Self::ExpectedFieldName => "P_EXPECTED_FIELD_NAME",
             Self::ExpectedCaseName => "P_EXPECTED_CASE_NAME",
+            Self::ExpectedCallName => "P_EXPECTED_CALL_NAME",
             Self::ExpectedTypeTag => "P_EXPECTED_TYPE_TAG",
             Self::ExpectedTagNumber => "P_EXPECTED_TAG_NUMBER",
             Self::ExpectedName => "P_EXPECTED_NAME",
@@ -121,6 +128,7 @@ impl ParseErrorReason {
             Self::ExpectedColon => "P_EXPECTED_COLON",
             Self::ExpectedEquals => "P_EXPECTED_EQUALS",
             Self::ExpectedSemicolon => "P_EXPECTED_SEMICOLON",
+            Self::ExpectedReturns => "P_EXPECTED_RETURNS",
             Self::UnexpectedTagNumber => "P_UNEXPECTED_TAG_NUMBER",
             Self::UnexpectedCaseType => "P_UNEXPECTED_CASE_TYPE",
             Self::MissingFieldTagNumber => "P_MISSING_FIELD_TAG_NUMBER",
@@ -143,10 +151,13 @@ impl ParseErrorReason {
     /// Gets the message.
     pub const fn message(self) -> &'static str {
         match self {
-            Self::ExpectedTypeDeclaration => "expected `struct`, `message`, `enum` or `variant`",
+            Self::ExpectedTypeDeclaration => {
+                "expected `struct`, `message`, `enum`, `variant` or `service`"
+            }
             Self::ExpectedTypeName => "expected the type's name",
             Self::ExpectedFieldName => "expected the field's name",
             Self::ExpectedCaseName => "expected the case's name",
+            Self::ExpectedCallName => "expected the call's name",
             Self::ExpectedTypeTag => "expected a type",
             Self::ExpectedTagNumber => "expected a tag number",
             Self::ExpectedName => "expected a name",
@@ -159,6 +170,7 @@ impl ParseErrorReason {
             Self::ExpectedColon => "expected a `:`",
             Self::ExpectedEquals => "expected a `=`",
             Self::ExpectedSemicolon => "expected a `;`",
+            Self::ExpectedReturns => "expected `returns`",
             Self::UnexpectedTagNumber => "struct fields have no tag numbers",
             Self::UnexpectedCaseType => "enum cases have no types",
             Self::MissingFieldTagNumber => "message fields need a tag number",
@@ -186,6 +198,7 @@ impl ParseErrorReason {
             Self::ExpectedTypeDeclaration
                 | Self::ExpectedFieldName
                 | Self::ExpectedCaseName
+                | Self::ExpectedCallName
                 | Self::ExpectedImport
                 | Self::ExpectedConfig
         )

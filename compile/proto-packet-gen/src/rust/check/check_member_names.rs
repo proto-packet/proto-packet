@@ -42,6 +42,7 @@ impl RustGenerator {
                 let cases: Vec<CaseNames<'_>> = self.case_names(variant.cases());
                 self.check_case_names(mod_path, type_name, &cases, true)
             }
+            TypeDec::Service(_) => Ok(()),
         }
     }
 

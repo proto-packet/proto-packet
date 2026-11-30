@@ -12,6 +12,7 @@ impl SchemaFileValidator<'_> {
             TypeDecTree::Message(message) => Ok(self.validate_message(message)?.into()),
             TypeDecTree::Enum(enumeration) => Ok(self.validate_enum(enumeration)?.into()),
             TypeDecTree::Variant(variant) => Ok(self.validate_variant(variant)?.into()),
+            TypeDecTree::Service(service) => Ok(self.validate_service(service)?.into()),
         }
     }
 }

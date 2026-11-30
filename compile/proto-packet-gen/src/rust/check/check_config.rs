@@ -74,6 +74,7 @@ impl RustGenerator {
             TypeDec::Message(message) => config.extend(self.fields_config(message.fields())),
             TypeDec::Enum(enumeration) => config.extend(self.cases_config(enumeration.cases())),
             TypeDec::Variant(variant) => config.extend(self.cases_config(variant.cases())),
+            TypeDec::Service(_) => {}
         }
         config
     }

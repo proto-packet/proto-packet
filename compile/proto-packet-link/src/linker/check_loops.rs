@@ -61,11 +61,14 @@ impl ProjectLinker {
     }
 
     /// Gets the type tag of each field or each case of the `type_dec` that isn't boxed.
+    ///
+    /// # Note
+    /// - A service holds no values, so it holds no types.
     fn unboxed_type_tags<'a>(&self, type_dec: &'a TypeDec) -> Vec<&'a TypeTag> {
         match type_dec {
             TypeDec::Struct(structure) => self.unboxed(structure.fields()),
             TypeDec::Message(message) => self.unboxed(message.fields()),
-            TypeDec::Enum(_) => Vec::default(),
+            TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
             TypeDec::Variant(variant) => self.unboxed(variant.cases()),
         }
     }
@@ -85,7 +88,7 @@ impl ProjectLinker {
     /// Gets the type tag of each field or each case of the `type_dec` that a value of it has.
     ///
     /// # Note
-    /// - Every field of a message is optional, & an enum has no fields.
+    /// - Every field of a message is optional, & an enum & a service have no fields.
     /// - A variant has one of its cases, so all of them are here.
     fn required_type_tags<'a>(&self, type_dec: &'a TypeDec) -> Vec<&'a TypeTag> {
         match type_dec {
@@ -94,7 +97,7 @@ impl ProjectLinker {
                 .iter()
                 .map(WithTypeTag::type_tag)
                 .collect(),
-            TypeDec::Message(_) | TypeDec::Enum(_) => Vec::default(),
+            TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
             TypeDec::Variant(variant) => {
                 variant.cases().iter().map(WithTypeTag::type_tag).collect()
             }
@@ -166,11 +169,11 @@ impl ProjectLinker {
     /// - A variant ends when one of its cases does.
     /// - A variant waits for one type when each of its cases holds a type of the project.
     /// - A variant without cases ends.
-    /// - A message & an enum always end.
+    /// - A message, an enum & a service always end.
     fn waiting_count(&self, type_dec: &TypeDec, held_count: usize) -> usize {
         match type_dec {
             TypeDec::Struct(_) => held_count,
-            TypeDec::Message(_) | TypeDec::Enum(_) => 0,
+            TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Service(_) => 0,
             TypeDec::Variant(variant) => {
                 let case_count: usize = variant.cases().len();
                 usize::from(case_count > 0 && held_count == case_count)

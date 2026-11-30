@@ -87,6 +87,9 @@ impl ProjectLevels {
     }
 
     /// Gets the type tag of each field or each case of the `type_dec`.
+    ///
+    /// # Note
+    /// - A service holds no values, so it has none.
     fn type_tags(type_dec: &TypeDec) -> Vec<&TypeTag> {
         match type_dec {
             TypeDec::Struct(structure) => structure
@@ -99,7 +102,7 @@ impl ProjectLevels {
                 .iter()
                 .map(MessageField::type_tag)
                 .collect(),
-            TypeDec::Enum(_) => Vec::default(),
+            TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
             TypeDec::Variant(variant) => {
                 variant.cases().iter().map(VariantCase::type_tag).collect()
             }
@@ -203,7 +206,7 @@ impl ProjectLevels {
                     add(field.type_tag(), false);
                 }
             }
-            TypeDec::Enum(_) => return Self::NO_LEVELS,
+            TypeDec::Enum(_) | TypeDec::Service(_) => return Self::NO_LEVELS,
             TypeDec::Variant(variant) => {
                 for case in variant.cases() {
                     add(case.type_tag(), false);

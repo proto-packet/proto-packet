@@ -53,6 +53,9 @@ impl ProjectLayout {
     }
 
     /// Adds the `type_dec` with the `name`, with the size of an enum.
+    ///
+    /// # Note
+    /// - A service holds no values, so it has no size.
     fn add_type_dec(&mut self, name: QualifiedName, type_dec: &TypeDec) {
         match type_dec {
             TypeDec::Struct(_) | TypeDec::Message(_) => {
@@ -66,6 +69,7 @@ impl ProjectLayout {
                 self.sizes.insert(name.clone(), Some(Self::ENUM_SIZE));
                 self.enums.insert(name);
             }
+            TypeDec::Service(_) => {}
         }
     }
 

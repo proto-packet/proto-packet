@@ -1,4 +1,4 @@
-use crate::{CaseName, ConfigName, FieldName, ModPath, TypeName};
+use crate::{CallName, CaseName, ConfigName, FieldName, ModPath, TypeName};
 use std::fmt::{Display, Formatter};
 use std::num::NonZeroU16;
 
@@ -31,6 +31,15 @@ pub enum TreeError {
 
         /// The name of the case.
         case_name: CaseName,
+    },
+
+    /// There was a duplicate call name.
+    DuplicateCallName {
+        /// The name of the service.
+        type_name: TypeName,
+
+        /// The name of the call.
+        call_name: CallName,
     },
 
     /// There was a duplicate type name.
@@ -114,6 +123,10 @@ impl Display for TreeError {
                 type_name,
                 case_name,
             } => write!(f, "duplicate case name `{case_name}` in `{type_name}`"),
+            Self::DuplicateCallName {
+                type_name,
+                call_name,
+            } => write!(f, "duplicate call name `{call_name}` in `{type_name}`"),
             Self::DuplicateTypeName { type_name } => {
                 write!(f, "duplicate type name `{type_name}`")
             }

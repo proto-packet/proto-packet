@@ -1,6 +1,6 @@
 use crate::{
-    Config, Enum, Message, Struct, TypeNameRef, TypeTag, Variant, WithComments, WithConfig,
-    WithTypeName,
+    Config, Enum, Message, Service, Struct, TypeNameRef, TypeTag, Variant, WithComments,
+    WithConfig, WithTypeName,
 };
 
 /// A type declaration.
@@ -18,6 +18,9 @@ pub enum TypeDec {
 
     /// A variant.
     Variant(Variant),
+
+    /// A service.
+    Service(Service),
 }
 
 impl From<Struct> for TypeDec {
@@ -44,6 +47,12 @@ impl From<Variant> for TypeDec {
     }
 }
 
+impl From<Service> for TypeDec {
+    fn from(service: Service) -> Self {
+        Self::Service(service)
+    }
+}
+
 impl TypeDec {
     //! Type Tags
 
@@ -54,6 +63,7 @@ impl TypeDec {
             Self::Message(message) => Box::new(message.type_tags_mut()),
             Self::Enum(_) => Box::new(std::iter::empty()),
             Self::Variant(variant) => Box::new(variant.type_tags_mut()),
+            Self::Service(service) => Box::new(service.type_tags_mut()),
         };
         type_tags
     }
@@ -66,6 +76,7 @@ impl WithTypeName for TypeDec {
             Self::Message(message) => message.type_name(),
             Self::Enum(enumeration) => enumeration.type_name(),
             Self::Variant(variant) => variant.type_name(),
+            Self::Service(service) => service.type_name(),
         }
     }
 }
@@ -77,6 +88,7 @@ impl WithComments for TypeDec {
             Self::Message(message) => message.comments(),
             Self::Enum(enumeration) => enumeration.comments(),
             Self::Variant(variant) => variant.comments(),
+            Self::Service(service) => service.comments(),
         }
     }
 
@@ -89,6 +101,7 @@ impl WithComments for TypeDec {
             Self::Message(message) => message.add_comment(comment),
             Self::Enum(enumeration) => enumeration.add_comment(comment),
             Self::Variant(variant) => variant.add_comment(comment),
+            Self::Service(service) => service.add_comment(comment),
         }
     }
 }
@@ -100,6 +113,7 @@ impl WithConfig for TypeDec {
             Self::Message(message) => message.config(),
             Self::Enum(enumeration) => enumeration.config(),
             Self::Variant(variant) => variant.config(),
+            Self::Service(service) => service.config(),
         }
     }
 
@@ -109,6 +123,7 @@ impl WithConfig for TypeDec {
             Self::Message(message) => message.set_config(config),
             Self::Enum(enumeration) => enumeration.set_config(config),
             Self::Variant(variant) => variant.set_config(config),
+            Self::Service(service) => service.set_config(config),
         }
     }
 }

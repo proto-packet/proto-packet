@@ -101,6 +101,11 @@ impl Reserved {
                 tag_number,
             });
         }
+        self.allows_name(type_name, name)
+    }
+
+    /// Checks if a member of the type with the `type_name` can use the `name`.
+    pub fn allows_name(&self, type_name: &TypeName, name: &str) -> Result<(), TreeError> {
         if self.is_name_reserved(name) {
             return Err(TreeError::ReservedName {
                 type_name: type_name.clone(),

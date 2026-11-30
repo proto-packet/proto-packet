@@ -1,5 +1,5 @@
 use crate::LinkError;
-use proto_packet_tree::{LinkedProject, Project, QualifiedName, WithTypeName};
+use proto_packet_tree::{LinkedProject, Project, QualifiedName, TypeDec, WithTypeName};
 use std::collections::BTreeSet;
 
 /// A linker of projects.
@@ -14,8 +14,9 @@ impl ProjectLinker {
     /// Links the `project`.
     pub fn link(&self, mut project: Project) -> Result<LinkedProject, LinkError> {
         let declared: BTreeSet<QualifiedName> = self.declared_names(&project);
+        let services: BTreeSet<QualifiedName> = self.service_names(&project);
         for (mod_path, schema_file) in project.schema_files_mut() {
-            self.link_schema_file(&declared, mod_path, schema_file)?;
+            self.link_schema_file(&declared, &services, mod_path, schema_file)?;
         }
         self.check_loops(&project)?;
         Ok(unsafe { LinkedProject::new_unchecked(project) })
@@ -33,5 +34,21 @@ impl ProjectLinker {
             }
         }
         declared
+    }
+
+    /// Gets the name of each service the `project` declares.
+    fn service_names(&self, project: &Project) -> BTreeSet<QualifiedName> {
+        let mut services: BTreeSet<QualifiedName> = BTreeSet::default();
+        for (mod_path, schema_file) in project.schema_files() {
+            for type_dec in schema_file.type_decs() {
+                if let TypeDec::Service(service) = type_dec {
+                    services.insert(QualifiedName::from_parts(
+                        mod_path.to_ref(),
+                        service.type_name(),
+                    ));
+                }
+            }
+        }
+        services
     }
 }

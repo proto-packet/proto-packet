@@ -1,5 +1,6 @@
 use crate::{
-    EnumTree, Kind, MessageTree, ParseError, ParseErrorReason, StructTree, VariantTree, expected,
+    EnumTree, Kind, MessageTree, ParseError, ParseErrorReason, ServiceTree, StructTree,
+    VariantTree, expected,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -19,17 +20,21 @@ pub enum TypeDecTree {
 
     /// A variant.
     Variant(VariantTree),
+
+    /// A service.
+    Service(ServiceTree),
 }
 
 impl TypeDecTree {
     //! Constants
 
     /// The keywords that start a type declaration.
-    pub const KEYWORDS: [&'static str; 4] = [
+    pub const KEYWORDS: [&'static str; 5] = [
         StructTree::KEYWORD,
         MessageTree::KEYWORD,
         EnumTree::KEYWORD,
         VariantTree::KEYWORD,
+        ServiceTree::KEYWORD,
     ];
 }
 
@@ -43,6 +48,7 @@ impl TypeDecTree {
             Self::Message(message) => message.type_name,
             Self::Enum(enumeration) => enumeration.type_name,
             Self::Variant(variant) => variant.type_name,
+            Self::Service(service) => service.type_name,
         }
     }
 }
@@ -74,6 +80,8 @@ impl TypeDecTree {
             Ok(Self::Enum(EnumTree::parse(p, errors)?))
         } else if p.check_text(Kind::Ident, VariantTree::KEYWORD) {
             Ok(Self::Variant(VariantTree::parse(p, errors)?))
+        } else if p.check_text(Kind::Ident, ServiceTree::KEYWORD) {
+            Ok(Self::Service(ServiceTree::parse(p, errors)?))
         } else {
             Err(expected(p, ParseErrorReason::ExpectedTypeDeclaration))
         }
