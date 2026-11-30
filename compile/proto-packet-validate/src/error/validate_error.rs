@@ -61,10 +61,11 @@ impl ValidateError {
 impl ValidateError {
     //! Report
 
-    /// Gets the label under the span, which is empty without one.
+    /// Gets the label under the span.
     ///
     /// # Note
     /// - An unknown type is labeled with its suggestion.
+    /// - Any other error has an empty label.
     pub fn label(&self) -> String {
         match &self.reason {
             ValidateErrorReason::UnknownType {

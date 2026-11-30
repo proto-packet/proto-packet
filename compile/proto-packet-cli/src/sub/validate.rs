@@ -1,5 +1,6 @@
 use crate::Command;
 use clerr::Report;
+use proto_packet_gen::Generator;
 use proto_packet_parse::SchemaFileTree;
 use proto_packet_tree::SchemaFile;
 use proto_packet_validate::{SchemaFileValidator, ValidateError};
@@ -23,7 +24,8 @@ impl Command {
         source: &str,
     ) -> Result<SchemaFile, Vec<Report>> {
         let tree: SchemaFileTree = self.parse_tree(file_name, source)?;
-        SchemaFileValidator::new(source)
+        let config_mods: [&str; 1] = [self.generator().config_mod()];
+        SchemaFileValidator::new(source, &config_mods)
             .validate(&tree)
             .map_err(|errors: Vec<ValidateError>| {
                 errors

@@ -24,6 +24,11 @@ impl NameTree {
         self.idents.as_slice()
     }
 
+    /// Gets the last identifier. (ex: `TypeName` in `the.mod.path.TypeName`)
+    pub fn last_ident(&self) -> Span {
+        self.idents.last().copied().unwrap_or(self.span)
+    }
+
     /// Gets the span from the first identifier to the last.
     pub const fn span(&self) -> Span {
         self.span

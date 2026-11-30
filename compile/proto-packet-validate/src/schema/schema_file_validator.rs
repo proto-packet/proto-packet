@@ -8,14 +8,21 @@ use proto_packet_tree::{Import, SchemaFile, TreeError, TypeDec};
 #[derive(Copy, Clone, Debug)]
 pub struct SchemaFileValidator<'a> {
     source: &'a str,
+    config_mods: &'a [&'a str],
 }
 
 impl<'a> SchemaFileValidator<'a> {
     //! Construction
 
     /// Creates a new [SchemaFileValidator] for the `source`.
-    pub const fn new(source: &'a str) -> Self {
-        Self { source }
+    ///
+    /// # Note
+    /// - The `config_mods` are the mods of the config names that the generators read.
+    pub const fn new(source: &'a str, config_mods: &'a [&'a str]) -> Self {
+        Self {
+            source,
+            config_mods,
+        }
     }
 }
 
@@ -25,6 +32,11 @@ impl<'a> SchemaFileValidator<'a> {
     /// Gets the source.
     pub const fn source(&self) -> &'a str {
         self.source
+    }
+
+    /// Gets the mods of the config names that the generators read.
+    pub const fn config_mods(&self) -> &'a [&'a str] {
+        self.config_mods
     }
 }
 

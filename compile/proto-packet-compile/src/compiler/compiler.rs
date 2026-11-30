@@ -20,7 +20,7 @@ impl Compiler {
     /// Creates a new [Compiler] with the `generator`.
     pub fn new(generator: Box<dyn Generator>) -> Self {
         Self {
-            project_reader: ProjectReader,
+            project_reader: ProjectReader::new(vec![generator.config_mod()]),
             project_linker: ProjectLinker::default(),
             generator,
             target_writer: TargetWriter,

@@ -1,57 +1,52 @@
-use crate::{SchemaFileValidator, ValidateError, ValidateErrorReason};
+use crate::{SchemaFileValidator, ValidateError, ValidateErrorReason, ValidateMember};
 use proto_packet_parse::{StructFieldTree, StructTree};
-use proto_packet_tree::{Config, Struct, StructField};
+use proto_packet_tree::{Struct, StructField, TreeError, TypeName};
 
-impl SchemaFileValidator<'_> {
-    //! Structs
+impl ValidateMember for StructFieldTree {
+    //! # Note
+    //! - A struct can't reserve anything, since its fields are found by their place.
 
-    /// Validates a struct.
-    ///
-    /// # Note
-    /// - The errors of every part & every field are returned.
-    pub fn validate_struct(&self, tree: &StructTree) -> Result<Struct, Vec<ValidateError>> {
-        let mut errors: Vec<ValidateError> = Vec::default();
-        let mut structure: Option<Struct> =
-            self.validate_new_type(tree.type_name, Struct::new, &mut errors);
-        let config: Config = self.validate_type_config(&tree.config, &mut errors);
+    type TypeDec = Struct;
+    type Member = StructField;
+
+    fn new_type_dec(type_name: TypeName) -> Struct {
+        Struct::new(type_name)
+    }
+
+    fn validate(&self, validator: &SchemaFileValidator<'_>) -> Result<StructField, ValidateError> {
+        validator.validate_struct_field(self)
+    }
+
+    fn add_member(structure: &mut Struct, field: StructField) -> Result<(), TreeError> {
+        structure.add_field(field)
+    }
+
+    fn validate_reserved(
+        _validator: &SchemaFileValidator<'_>,
+        _structure: Option<&mut Struct>,
+        tree: &StructTree,
+        errors: &mut Vec<ValidateError>,
+    ) {
         if let Some(first) = tree.reserved.first() {
             errors.push(ValidateError::new(
                 first.keyword,
                 ValidateErrorReason::InvalidReserved,
             ));
         }
-        self.add_struct_fields(tree, structure.as_mut(), &mut errors);
-        self.finish_type(structure, config, &tree.comments, errors)
     }
 
-    /// Validates the fields of the struct `tree` & adds them to the `structure`.
-    fn add_struct_fields(
-        &self,
+    fn member_error(
+        validator: &SchemaFileValidator<'_>,
+        error: TreeError,
         tree: &StructTree,
-        mut structure: Option<&mut Struct>,
-        errors: &mut Vec<ValidateError>,
-    ) {
-        for (index, field_tree) in tree.members.iter().enumerate() {
-            let field: StructField = match self.validate_struct_field(field_tree) {
-                Ok(field) => field,
-                Err(error) => {
-                    errors.push(error);
-                    continue;
-                }
-            };
-            if let Some(structure) = structure.as_deref_mut()
-                && let Err(error) = structure.add_field(field)
-            {
-                errors.push(
-                    self.duplicate_error(
-                        error,
-                        field_tree.field_name,
-                        tree.members[..index]
-                            .iter()
-                            .map(|earlier: &StructFieldTree| earlier.field_name),
-                    ),
-                );
-            }
-        }
+        index: usize,
+    ) -> ValidateError {
+        validator.duplicate_error(
+            error,
+            tree.members[index].field_name,
+            tree.members[..index]
+                .iter()
+                .map(|earlier: &StructFieldTree| earlier.field_name),
+        )
     }
 }

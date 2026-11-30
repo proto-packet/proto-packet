@@ -2,7 +2,7 @@ use crate::{CliError, Command};
 use clerr::Report;
 use clerr::colored;
 use clerr::colored::Colorize;
-use proto_packet_compile::{CompileError, ProjectReader, SchemaSource};
+use proto_packet_compile::{CompileError, SchemaSource};
 use proto_packet_gen::rust::RustGenerator;
 use proto_packet_gen::{GeneratedFile, GeneratedFileQueue};
 use proto_packet_tree::TypeDec;
@@ -63,7 +63,8 @@ impl Command {
         file: &Path,
     ) -> Result<Vec<GeneratedFile>, Vec<Report>> {
         let path: PathBuf = self.path_in_root(root, file)?;
-        let schema_source: SchemaSource = ProjectReader::default()
+        let schema_source: SchemaSource = self
+            .project_reader()
             .read_schema_source(root, path)
             .map_err(|error: CompileError| error.reports())?;
         let type_paths: Vec<PathBuf> = self.type_paths(&self.generator(), &schema_source);
@@ -140,7 +141,8 @@ impl Command {
     /// - An import of another schema file doesn't link.
     fn generate_alone(&self, file: &Path) -> Result<Vec<GeneratedFile>, Vec<Report>> {
         let root: &Path = file.parent().unwrap_or(file);
-        let schema_source: SchemaSource = ProjectReader::default()
+        let schema_source: SchemaSource = self
+            .project_reader()
             .read_schema_source(root, file.to_path_buf())
             .map_err(|error: CompileError| error.reports())?;
         let queue: GeneratedFileQueue = self

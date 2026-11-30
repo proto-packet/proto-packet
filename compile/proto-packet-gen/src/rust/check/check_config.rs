@@ -15,9 +15,6 @@ type ElementConfig<'a> = (Option<String>, &'a Config, NameValidator);
 impl RustGenerator {
     //! Constants
 
-    /// The mod of the config names of the generator.
-    const CONFIG_MOD: &str = "rust";
-
     /// The config names of the generator.
     const CONFIG_NAMES: [&str; 1] = [Self::NAME_CONFIG];
 
