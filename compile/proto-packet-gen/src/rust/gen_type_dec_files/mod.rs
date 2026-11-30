@@ -1,10 +1,12 @@
 pub(crate) use form::*;
+pub(crate) use gen_message::*;
 pub(crate) use gen_struct::*;
 pub(crate) use project_context::*;
 pub(crate) use type_dec_context::*;
 pub(crate) use typed_field::*;
 
 mod form;
+mod gen_message;
 mod gen_struct;
 mod project_context;
 mod type_dec_context;

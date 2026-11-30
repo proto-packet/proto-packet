@@ -184,7 +184,8 @@ impl RustGenerator {
         let type_name: &str = self.type_dec_rust_name(type_dec);
         let forms: Vec<(Form, Block)> = match type_dec {
             TypeDec::Struct(structure) => self.gen_struct(project_context, name, structure),
-            TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Variant(_) => Vec::default(),
+            TypeDec::Message(message) => self.gen_message(project_context, name, message),
+            TypeDec::Enum(_) | TypeDec::Variant(_) => Vec::default(),
         };
         forms
             .into_iter()

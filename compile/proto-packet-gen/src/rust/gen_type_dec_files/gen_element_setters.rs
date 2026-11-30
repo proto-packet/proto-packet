@@ -1,5 +1,8 @@
 use crate::FieldLayout;
-use crate::rust::{FieldContext, FieldKind, RustGenerator, StructContext, TypedField};
+use crate::rust::{
+    FieldContext, FieldKind, MessageContext, RustGenerator, StructContext, TypeDecContext,
+    TypedField,
+};
 use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Function, Receiver, Signature, Var, WithAccess, WithComments, WithReceiver, WithResult,
@@ -158,6 +161,37 @@ impl RustGenerator {
             );
             let rewrite: Rewrite<'_> = Rewrite {
                 noun: "struct",
+                bytes: &bytes,
+                set: &set,
+            };
+            setters.extend(self.rewritten_element_setters(field, &rewrite));
+        }
+        setters
+    }
+
+    /// Generates the element setters of the list, array & map fields of a message buf.
+    ///
+    /// # Note
+    /// - An element is set by writing the field again, from the encodings of its other elements.
+    /// - A buf is a message that nothing holds, so the element is a level below the first.
+    /// - An absent field has no elements, & a map that is absent gets its first entry.
+    pub(crate) fn gen_message_buf_element_setters(
+        &self,
+        context: &MessageContext,
+    ) -> Vec<Function> {
+        let mut setters: Vec<Function> = Vec::default();
+        for field in context.fields() {
+            let bytes: String = format!(
+                "self.as_ref().{}().map(|value| value.as_bytes()).unwrap_or_default()",
+                self.getter_ident(field)
+            );
+            let set: String = format!(
+                "unsafe {{ {}::set_field_value_unchecked(&mut self.bytes, {}, Some(&encoded)) }}",
+                Self::MESSAGE,
+                field.tag_number()
+            );
+            let rewrite: Rewrite<'_> = Rewrite {
+                noun: "message",
                 bytes: &bytes,
                 set: &set,
             };

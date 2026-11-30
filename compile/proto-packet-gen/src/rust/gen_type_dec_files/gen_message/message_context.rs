@@ -1,0 +1,75 @@
+use crate::TypeLevels;
+use crate::rust::{Form, MessageFieldContext, TypeDecContext};
+
+/// What the generator knows about a message.
+#[must_use]
+#[derive(Clone, Debug)]
+pub(crate) struct MessageContext {
+    rust_name: String,
+    schema: String,
+    fields: Vec<MessageFieldContext>,
+    levels: TypeLevels,
+}
+
+impl MessageContext {
+    //! Construction
+
+    /// Creates the [MessageContext].
+    pub(crate) const fn new(
+        rust_name: String,
+        schema: String,
+        fields: Vec<MessageFieldContext>,
+        levels: TypeLevels,
+    ) -> Self {
+        Self {
+            rust_name,
+            schema,
+            fields,
+            levels,
+        }
+    }
+}
+
+impl MessageContext {
+    //! Properties
+
+    /// Gets the declaration of the message in the schema.
+    pub(crate) fn schema(&self) -> &str {
+        self.schema.as_str()
+    }
+
+    /// Gets the fields in the order of their tag numbers, which is the order they are stored.
+    pub(crate) fn fields_by_tag(&self) -> Vec<&MessageFieldContext> {
+        let mut fields: Vec<&MessageFieldContext> = self.fields.iter().collect();
+        fields.sort_by_key(|field: &&MessageFieldContext| field.tag_number());
+        fields
+    }
+}
+
+impl TypeDecContext for MessageContext {
+    type Field = MessageFieldContext;
+
+    fn rust_name(&self) -> &str {
+        self.rust_name.as_str()
+    }
+
+    fn noun(&self) -> &'static str {
+        "message"
+    }
+
+    fn forms(&self) -> &'static [Form] {
+        &Form::MESSAGE
+    }
+
+    fn fixed_size(&self) -> Option<usize> {
+        None
+    }
+
+    fn levels(&self) -> TypeLevels {
+        self.levels
+    }
+
+    fn fields(&self) -> &[MessageFieldContext] {
+        self.fields.as_slice()
+    }
+}

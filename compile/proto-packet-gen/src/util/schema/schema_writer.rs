@@ -1,7 +1,8 @@
 use proto_packet_tree::{
-    Config, ConfigName, ConfigValue, Struct, StructField, TypeTag, WithComments, WithConfig,
-    WithFieldName, WithTypeName, WithTypeTag,
+    Config, ConfigName, ConfigValue, Message, MessageField, Reserved, Struct, StructField, TypeTag,
+    WithComments, WithConfig, WithFieldName, WithReserved, WithTypeName, WithTypeTag,
 };
+use std::num::NonZeroU16;
 
 /// A writer of the schema text of the elements of a project.
 ///
@@ -23,7 +24,21 @@ impl SchemaWriter {
             .iter()
             .map(|field: &StructField| self.field_text(field))
             .collect();
-        text.push_str(self.body_text(structure.config(), &members).as_str());
+        text.push_str(self.body_text(structure.config(), None, &members).as_str());
+        text
+    }
+
+    /// Gets the schema text of the `message`.
+    pub fn message_text(&self, message: &Message) -> String {
+        let mut text: String = self.comments_text(message.comments());
+        text.push_str(format!("message {} ", message.type_name()).as_str());
+        let members: Vec<String> = message
+            .fields()
+            .iter()
+            .map(|field: &MessageField| self.message_field_text(field))
+            .collect();
+        let body: String = self.body_text(message.config(), Some(message.reserved()), &members);
+        text.push_str(body.as_str());
         text
     }
 
@@ -33,6 +48,18 @@ impl SchemaWriter {
         let boxed: &str = if field.is_boxed() { "box " } else { "" };
         let type_tag: String = self.type_tag_text(field.type_tag());
         text.push_str(format!("{}: {boxed}{type_tag}", field.field_name()).as_str());
+        text.push_str(self.config_block_text(field.config()).as_str());
+        text.push(';');
+        text
+    }
+
+    /// Gets the schema text of the message `field`.
+    fn message_field_text(&self, field: &MessageField) -> String {
+        let mut text: String = self.comments_text(field.comments());
+        let boxed: &str = if field.is_boxed() { "box " } else { "" };
+        let type_tag: String = self.type_tag_text(field.type_tag());
+        let tag_number: NonZeroU16 = field.tag_number();
+        text.push_str(format!("{}: {boxed}{type_tag} = {tag_number}", field.field_name()).as_str());
         text.push_str(self.config_block_text(field.config()).as_str());
         text.push(';');
         text
@@ -68,15 +95,24 @@ impl SchemaWriter {
     /// Gets the schema text of the body of a type, from its `{` to its `}`.
     ///
     /// # Note
-    /// - The `config` goes first, with a blank line after it when there are `members`.
+    /// - The `config` & the `reserved` items go first, with a blank line before the `members`.
     /// - A blank line goes before each commented member after the first.
-    fn body_text(&self, config: &Config, members: &[String]) -> String {
-        if members.is_empty() && config.is_empty() {
+    fn body_text(
+        &self,
+        config: &Config,
+        reserved: Option<&Reserved>,
+        members: &[String],
+    ) -> String {
+        let reserved: String = reserved
+            .map(|reserved: &Reserved| self.reserved_text(reserved))
+            .unwrap_or_default();
+        if members.is_empty() && config.is_empty() && reserved.is_empty() {
             return "{}".to_string();
         }
         let mut text: String = "{\n".to_string();
         text.push_str(self.config_leading_text(config).as_str());
-        if !members.is_empty() && !config.is_empty() {
+        text.push_str(reserved.as_str());
+        if !members.is_empty() && (!config.is_empty() || !reserved.is_empty()) {
             text.push('\n');
         }
         for (index, member) in members.iter().enumerate() {
@@ -97,6 +133,39 @@ impl SchemaWriter {
             .iter()
             .map(|comment: &String| format!("//{comment}\n"))
             .collect()
+    }
+}
+
+impl SchemaWriter {
+    //! Reserved
+
+    /// Gets the schema text of the `reserved` statements at the start of the body of a type.
+    ///
+    /// # Note
+    /// - The tag numbers are one statement & the names are another.
+    fn reserved_text(&self, reserved: &Reserved) -> String {
+        let mut text: String = String::default();
+        if !reserved.tag_ranges().is_empty() {
+            let tags: Vec<String> = reserved
+                .tag_ranges()
+                .iter()
+                .map(|(start, end): &(NonZeroU16, NonZeroU16)| self.tag_range_text(*start, *end))
+                .collect();
+            text.push_str(format!("    reserved {};\n", tags.join(", ")).as_str());
+        }
+        if !reserved.names().is_empty() {
+            text.push_str(format!("    reserved {};\n", reserved.names().join(", ")).as_str());
+        }
+        text
+    }
+
+    /// Gets the schema text of the tag numbers from the `start` to the `end`. (ex: `7 to 9`)
+    fn tag_range_text(&self, start: NonZeroU16, end: NonZeroU16) -> String {
+        if start == end {
+            start.to_string()
+        } else {
+            format!("{start} to {end}")
+        }
     }
 }
 
