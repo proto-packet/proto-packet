@@ -1,0 +1,17 @@
+[package]
+name = "proto-packet-test"
+version = "0.0.0"
+description = "This library tests the generated ProtoPacket Rust code."
+readme = "README.md"
+repository = "https://github.com/proto-packet/proto-packet"
+homepage = "https://github.com/proto-packet/proto-packet/tree/master/test/test-rust"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lints.clippy]
+module_inception = "allow"
+too_many_arguments = "allow"
+
+[dependencies]
+proto-packet = { path = "../../dep/dep-rust" }
