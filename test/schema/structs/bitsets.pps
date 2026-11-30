@@ -1,5 +1,5 @@
 // A struct with bitset fields of each kind.
-struct BitSetFields {
+struct BitsetFields {
 
     // A bitset field.
     one: bitset;
@@ -15,14 +15,14 @@ struct BitSetFields {
 }
 
 // A message with a bitset field.
-message BitSetMessage {
+message BitsetMessage {
 
     // A bitset field.
     one: bitset = 1;
 }
 
 // A variant with a bitset case.
-variant BitSetVariant {
+variant BitsetVariant {
 
     // A bitset case.
     Bits: bitset = 1;

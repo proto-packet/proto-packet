@@ -2,7 +2,7 @@
 
 /// ```pps
 /// // A struct with bitset fields of each kind.
-/// struct BitSetFields {
+/// struct BitsetFields {
 ///     // A bitset field.
 ///     one: bitset;
 ///
@@ -18,17 +18,17 @@
 /// ```
 #[must_use]
 #[derive(Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
-pub struct BitSetFields {
+pub struct BitsetFields {
     one: proto_packet::types::Bitset,
     two: Option<proto_packet::types::Bitset>,
     three: Vec<proto_packet::types::Bitset>,
     four: std::collections::BTreeMap<proto_packet::types::Bitset, proto_packet::types::Bitset>,
 }
 
-impl BitSetFields {
+impl BitsetFields {
     //! Construction
 
-    /// Creates a new [BitSetFields].
+    /// Creates a new [BitsetFields].
     pub const fn new(
         one: proto_packet::types::Bitset,
         two: Option<proto_packet::types::Bitset>,
@@ -44,8 +44,8 @@ impl BitSetFields {
     }
 }
 
-impl PartialEq<super::BitSetFieldsRef<'_>> for BitSetFields {
-    fn eq(&self, other: &super::BitSetFieldsRef<'_>) -> bool {
+impl PartialEq<super::BitsetFieldsRef<'_>> for BitsetFields {
+    fn eq(&self, other: &super::BitsetFieldsRef<'_>) -> bool {
         <proto_packet::types::Bitset as proto_packet::io::Element>::element_view(self.one())
             == <proto_packet::types::Bitset as proto_packet::io::Element>::ref_view(other.one())
             && self
@@ -61,13 +61,13 @@ impl PartialEq<super::BitSetFieldsRef<'_>> for BitSetFields {
     }
 }
 
-impl PartialEq<super::BitSetFieldsBuf> for BitSetFields {
-    fn eq(&self, other: &super::BitSetFieldsBuf) -> bool {
+impl PartialEq<super::BitsetFieldsBuf> for BitsetFields {
+    fn eq(&self, other: &super::BitsetFieldsBuf) -> bool {
         *self == other.as_ref()
     }
 }
 
-impl BitSetFields {
+impl BitsetFields {
     //! Field: `one`
 
     /// Gets the `one` field.
@@ -87,7 +87,7 @@ impl BitSetFields {
     }
 }
 
-impl BitSetFields {
+impl BitsetFields {
     //! Field: `two`
 
     /// Gets the `two` field.
@@ -111,7 +111,7 @@ impl BitSetFields {
     }
 }
 
-impl BitSetFields {
+impl BitsetFields {
     //! Field: `three`
 
     /// Gets the `three` field.
@@ -146,7 +146,7 @@ impl BitSetFields {
     }
 }
 
-impl BitSetFields {
+impl BitsetFields {
     //! Field: `four`
 
     /// Gets the `four` field.
@@ -192,7 +192,7 @@ impl BitSetFields {
     }
 }
 
-impl BitSetFields {
+impl BitsetFields {
     //! Encoding
 
     /// Gets the encoded length.
@@ -242,7 +242,7 @@ impl BitSetFields {
     }
 }
 
-impl BitSetFields {
+impl BitsetFields {
     //! Decoding
 
     /// Decodes the struct from the `bytes`.
@@ -250,7 +250,7 @@ impl BitSetFields {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
-        Ok(super::BitSetFieldsRef::new(bytes)?.decode())
+        Ok(super::BitsetFieldsRef::new(bytes)?.decode())
     }
 
     /// Decodes the struct from the `bytes`, without validating them.
@@ -258,8 +258,8 @@ impl BitSetFields {
     /// # Safety
     /// The `bytes` must be a valid encoding.
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
-        let encoded: super::BitSetFieldsRef<'_> =
-            unsafe { super::BitSetFieldsRef::new_unchecked(bytes) };
+        let encoded: super::BitsetFieldsRef<'_> =
+            unsafe { super::BitsetFieldsRef::new_unchecked(bytes) };
         Self {
             one: <proto_packet::types::Bitset as proto_packet::io::Element>::decode_element(
                 encoded.one(),
@@ -273,20 +273,20 @@ impl BitSetFields {
     }
 }
 
-impl proto_packet::io::Element for BitSetFields {
-    type Ref<'a> = super::BitSetFieldsRef<'a>;
-    type View<'a> = super::BitSetFieldsView<'a>;
+impl proto_packet::io::Element for BitsetFields {
+    type Ref<'a> = super::BitsetFieldsRef<'a>;
+    type View<'a> = super::BitsetFieldsView<'a>;
 
     const SIZE: Option<usize> = None;
 
     const LEVELS: Option<usize> = Some(1);
 
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
-        super::BitSetFieldsRef::validate(bytes)
+        super::BitsetFieldsRef::validate(bytes)
     }
 
     unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {
-        unsafe { super::BitSetFieldsRef::new_unchecked(bytes) }
+        unsafe { super::BitsetFieldsRef::new_unchecked(bytes) }
     }
 
     fn decode_element(element: Self::Ref<'_>) -> Self {
@@ -294,11 +294,11 @@ impl proto_packet::io::Element for BitSetFields {
     }
 
     fn element_view(&self) -> Self::View<'_> {
-        super::BitSetFieldsView::from(self)
+        super::BitsetFieldsView::from(self)
     }
 
     fn ref_view(element: Self::Ref<'_>) -> Self::View<'_> {
-        super::BitSetFieldsView::from(element)
+        super::BitsetFieldsView::from(element)
     }
 
     fn eq_element(&self, element: Self::Ref<'_>) -> bool {

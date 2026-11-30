@@ -6,9 +6,9 @@ use proto_packet::build::{List, Map};
 use proto_packet::io::{Element, EncodedBitset};
 use proto_packet::types::Bitset;
 use proto_packet_test::structs::bitsets::{
-    BitSetFields, BitSetFieldsBuf, BitSetFieldsBuilder, BitSetFieldsRef, BitSetFieldsView,
-    BitSetMessage, BitSetMessageBuf, BitSetMessageRef, BitSetMessageView, BitSetVariant,
-    BitSetVariantBuf, BitSetVariantRef, BitSetVariantView,
+    BitsetFields, BitsetFieldsBuf, BitsetFieldsBuilder, BitsetFieldsRef, BitsetFieldsView,
+    BitsetMessage, BitsetMessageBuf, BitsetMessageRef, BitsetMessageView, BitsetVariant,
+    BitsetVariantBuf, BitsetVariantRef, BitsetVariantView,
 };
 use std::collections::BTreeMap;
 
@@ -89,9 +89,9 @@ fn encoding() {
 
 #[test]
 fn forms() {
-    let values: [BitSetFields; 2] = [
-        BitSetFields::new(Bitset::new(), None, Vec::default(), BTreeMap::default()),
-        BitSetFields::new(
+    let values: [BitsetFields; 2] = [
+        BitsetFields::new(Bitset::new(), None, Vec::default(), BTreeMap::default()),
+        BitsetFields::new(
             bits(&[true, false, true]),
             Some(bits(&[false; 9])),
             vec![bits(&[true]), Bitset::new()],
@@ -104,28 +104,28 @@ fn forms() {
     for value in &values {
         check_forms!(
             value,
-            BitSetFields,
-            BitSetFieldsRef,
-            BitSetFieldsBuf,
-            BitSetFieldsView
+            BitsetFields,
+            BitsetFieldsRef,
+            BitsetFieldsBuf,
+            BitsetFieldsView
         );
     }
 
-    let message: BitSetMessage = BitSetMessage::default().with_one(Some(bits(&[true; 3])));
+    let message: BitsetMessage = BitsetMessage::default().with_one(Some(bits(&[true; 3])));
     check_forms!(
         &message,
-        BitSetMessage,
-        BitSetMessageRef,
-        BitSetMessageBuf,
-        BitSetMessageView
+        BitsetMessage,
+        BitsetMessageRef,
+        BitsetMessageBuf,
+        BitsetMessageView
     );
-    let variant: BitSetVariant = BitSetVariant::Bits(bits(&[false, true]));
+    let variant: BitsetVariant = BitsetVariant::Bits(bits(&[false, true]));
     check_forms!(
         &variant,
-        BitSetVariant,
-        BitSetVariantRef,
-        BitSetVariantBuf,
-        BitSetVariantView
+        BitsetVariant,
+        BitsetVariantRef,
+        BitsetVariantBuf,
+        BitsetVariantView
     );
 }
 
@@ -135,13 +135,13 @@ fn builders() {
     let one: Bitset = bits(&[true, false, true]);
     let three: [&Bitset; 2] = [&one, &one];
     let four: [(Bitset, &Bitset); 1] = [(Bitset::new(), &one)];
-    let builder: BitSetFieldsBuilder<'_> = BitSetFieldsBuilder {
+    let builder: BitsetFieldsBuilder<'_> = BitsetFieldsBuilder {
         one: &one,
         two: Some(&one),
         three: List::from(&three),
         four: Map::from(&four),
     };
-    let native: BitSetFields = BitSetFields::new(
+    let native: BitsetFields = BitsetFields::new(
         one.clone(),
         Some(one.clone()),
         vec![one.clone(), one.clone()],

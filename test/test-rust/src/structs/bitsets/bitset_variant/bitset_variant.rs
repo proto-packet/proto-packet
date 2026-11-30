@@ -2,14 +2,14 @@
 
 /// ```pps
 /// // A variant with a bitset case.
-/// variant BitSetVariant {
+/// variant BitsetVariant {
 ///     // A bitset case.
 ///     Bits: bitset = 1;
 /// }
 /// ```
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
-pub enum BitSetVariant {
+pub enum BitsetVariant {
     /// An unrecognized case.
     Unrecognized(unrecognized::UnrecognizedCase),
 
@@ -43,7 +43,7 @@ mod unrecognized {
     }
 }
 
-impl Ord for BitSetVariant {
+impl Ord for BitsetVariant {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
@@ -58,14 +58,14 @@ impl Ord for BitSetVariant {
     }
 }
 
-impl PartialOrd for BitSetVariant {
+impl PartialOrd for BitsetVariant {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(Ord::cmp(self, other))
     }
 }
 
-impl PartialEq<super::BitSetVariantRef<'_>> for BitSetVariant {
-    fn eq(&self, other: &super::BitSetVariantRef<'_>) -> bool {
+impl PartialEq<super::BitsetVariantRef<'_>> for BitsetVariant {
+    fn eq(&self, other: &super::BitsetVariantRef<'_>) -> bool {
         match self {
             Self::Unrecognized(unrecognized) => {
                 other.as_variant().tag() == unrecognized.tag_number
@@ -85,13 +85,13 @@ impl PartialEq<super::BitSetVariantRef<'_>> for BitSetVariant {
     }
 }
 
-impl PartialEq<super::BitSetVariantBuf> for BitSetVariant {
-    fn eq(&self, other: &super::BitSetVariantBuf) -> bool {
+impl PartialEq<super::BitsetVariantBuf> for BitsetVariant {
+    fn eq(&self, other: &super::BitsetVariantBuf) -> bool {
         *self == other.as_ref()
     }
 }
 
-impl BitSetVariant {
+impl BitsetVariant {
     //! Cases
 
     /// Gets the tag number of the case.
@@ -113,7 +113,7 @@ impl BitSetVariant {
     }
 }
 
-impl BitSetVariant {
+impl BitsetVariant {
     //! Encoding
 
     /// Gets the encoded length.
@@ -162,7 +162,7 @@ impl BitSetVariant {
     }
 }
 
-impl BitSetVariant {
+impl BitsetVariant {
     //! Decoding
 
     /// Decodes the variant from the `bytes`.
@@ -170,7 +170,7 @@ impl BitSetVariant {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
-        Ok(super::BitSetVariantRef::new(bytes)?.decode())
+        Ok(super::BitsetVariantRef::new(bytes)?.decode())
     }
 
     /// Decodes the variant from the `bytes`, without validating them.
@@ -190,9 +190,9 @@ impl BitSetVariant {
     }
 }
 
-impl proto_packet::io::Element for BitSetVariant {
-    type Ref<'a> = super::BitSetVariantRef<'a>;
-    type View<'a> = super::BitSetVariantView<'a>;
+impl proto_packet::io::Element for BitsetVariant {
+    type Ref<'a> = super::BitsetVariantRef<'a>;
+    type View<'a> = super::BitsetVariantView<'a>;
 
     const SIZE: Option<usize> = None;
 
@@ -203,11 +203,11 @@ impl proto_packet::io::Element for BitSetVariant {
     const IS_NEVER_ZERO: bool = true;
 
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
-        super::BitSetVariantRef::validate(bytes)
+        super::BitsetVariantRef::validate(bytes)
     }
 
     unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {
-        unsafe { super::BitSetVariantRef::new_unchecked(bytes) }
+        unsafe { super::BitsetVariantRef::new_unchecked(bytes) }
     }
 
     fn decode_element(element: Self::Ref<'_>) -> Self {
@@ -215,11 +215,11 @@ impl proto_packet::io::Element for BitSetVariant {
     }
 
     fn element_view(&self) -> Self::View<'_> {
-        super::BitSetVariantView::from(self)
+        super::BitsetVariantView::from(self)
     }
 
     fn ref_view(element: Self::Ref<'_>) -> Self::View<'_> {
-        super::BitSetVariantView::from(element)
+        super::BitsetVariantView::from(element)
     }
 
     fn eq_element(&self, element: Self::Ref<'_>) -> bool {

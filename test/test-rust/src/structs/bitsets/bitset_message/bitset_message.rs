@@ -2,19 +2,19 @@
 
 /// ```pps
 /// // A message with a bitset field.
-/// message BitSetMessage {
+/// message BitsetMessage {
 ///     // A bitset field.
 ///     one: bitset = 1;
 /// }
 /// ```
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug, Default)]
-pub struct BitSetMessage {
+pub struct BitsetMessage {
     one: Option<proto_packet::types::Bitset>,
     unknown_fields_: proto_packet::message::UnknownFields,
 }
 
-impl Ord for BitSetMessage {
+impl Ord for BitsetMessage {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let lens = |message: &Self| -> Result<[Option<usize>; 1], proto_packet::DecodeError> {
             Ok([proto_packet::message::field_len(message.one.as_ref())?])
@@ -40,14 +40,14 @@ impl Ord for BitSetMessage {
     }
 }
 
-impl PartialOrd for BitSetMessage {
+impl PartialOrd for BitsetMessage {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
         Some(Ord::cmp(self, other))
     }
 }
 
-impl PartialEq<super::BitSetMessageRef<'_>> for BitSetMessage {
-    fn eq(&self, other: &super::BitSetMessageRef<'_>) -> bool {
+impl PartialEq<super::BitsetMessageRef<'_>> for BitsetMessage {
+    fn eq(&self, other: &super::BitsetMessageRef<'_>) -> bool {
         self.one()
             .map(<proto_packet::types::Bitset as proto_packet::io::Element>::element_view)
             == other
@@ -57,13 +57,13 @@ impl PartialEq<super::BitSetMessageRef<'_>> for BitSetMessage {
     }
 }
 
-impl PartialEq<super::BitSetMessageBuf> for BitSetMessage {
-    fn eq(&self, other: &super::BitSetMessageBuf) -> bool {
+impl PartialEq<super::BitsetMessageBuf> for BitsetMessage {
+    fn eq(&self, other: &super::BitsetMessageBuf) -> bool {
         *self == other.as_ref()
     }
 }
 
-impl BitSetMessage {
+impl BitsetMessage {
     //! Field: `one`
 
     /// Gets the `one` field.
@@ -87,7 +87,7 @@ impl BitSetMessage {
     }
 }
 
-impl BitSetMessage {
+impl BitsetMessage {
     //! Unknown Fields
 
     /// Gets the fields the message type doesn't have, by their tag numbers.
@@ -96,7 +96,7 @@ impl BitSetMessage {
     }
 }
 
-impl BitSetMessage {
+impl BitsetMessage {
     //! Encoding
 
     /// Gets the encoded length.
@@ -140,7 +140,7 @@ impl BitSetMessage {
     }
 }
 
-impl BitSetMessage {
+impl BitsetMessage {
     //! Field Encoding
 
     /// Encodes the fields with the `encoder`. Returns the length of the message.
@@ -178,7 +178,7 @@ impl BitSetMessage {
     }
 }
 
-impl BitSetMessage {
+impl BitsetMessage {
     //! Decoding
 
     /// Decodes the message from the `bytes`.
@@ -186,7 +186,7 @@ impl BitSetMessage {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
-        Ok(super::BitSetMessageRef::new(bytes)?.decode())
+        Ok(super::BitsetMessageRef::new(bytes)?.decode())
     }
 
     /// Decodes the message from the `bytes`, without validating them.
@@ -230,9 +230,9 @@ impl BitSetMessage {
     }
 }
 
-impl proto_packet::io::Element for BitSetMessage {
-    type Ref<'a> = super::BitSetMessageRef<'a>;
-    type View<'a> = super::BitSetMessageView<'a>;
+impl proto_packet::io::Element for BitsetMessage {
+    type Ref<'a> = super::BitsetMessageRef<'a>;
+    type View<'a> = super::BitsetMessageView<'a>;
 
     const SIZE: Option<usize> = None;
 
@@ -241,11 +241,11 @@ impl proto_packet::io::Element for BitSetMessage {
     const IS_ORDERED_BY_BYTES: bool = true;
 
     fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
-        super::BitSetMessageRef::validate(bytes)
+        super::BitsetMessageRef::validate(bytes)
     }
 
     unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {
-        unsafe { super::BitSetMessageRef::new_unchecked(bytes) }
+        unsafe { super::BitsetMessageRef::new_unchecked(bytes) }
     }
 
     fn decode_element(element: Self::Ref<'_>) -> Self {
@@ -253,11 +253,11 @@ impl proto_packet::io::Element for BitSetMessage {
     }
 
     fn element_view(&self) -> Self::View<'_> {
-        super::BitSetMessageView::from(self)
+        super::BitsetMessageView::from(self)
     }
 
     fn ref_view(element: Self::Ref<'_>) -> Self::View<'_> {
-        super::BitSetMessageView::from(element)
+        super::BitsetMessageView::from(element)
     }
 
     fn eq_element(&self, element: Self::Ref<'_>) -> bool {
