@@ -15,6 +15,8 @@ mod typed_field;
 mod form_naming;
 mod gen_builder;
 mod gen_element_setters;
+mod gen_enum;
 mod gen_levels;
 mod gen_order;
 mod gen_type_dec_files;
+mod gen_unrecognized;

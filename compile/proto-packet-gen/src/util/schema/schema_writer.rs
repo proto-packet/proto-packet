@@ -1,6 +1,7 @@
 use proto_packet_tree::{
-    Config, ConfigName, ConfigValue, Message, MessageField, Reserved, Struct, StructField, TypeTag,
-    WithComments, WithConfig, WithFieldName, WithReserved, WithTypeName, WithTypeTag,
+    Config, ConfigName, ConfigValue, Enum, EnumCase, Message, MessageField, Reserved, Struct,
+    StructField, TypeTag, WithCaseName, WithComments, WithConfig, WithFieldName, WithReserved,
+    WithTypeName, WithTypeTag,
 };
 use std::num::NonZeroU16;
 
@@ -42,6 +43,21 @@ impl SchemaWriter {
         text
     }
 
+    /// Gets the schema text of the `enumeration`.
+    pub fn enum_text(&self, enumeration: &Enum) -> String {
+        let mut text: String = self.comments_text(enumeration.comments());
+        text.push_str(format!("enum {} ", enumeration.type_name()).as_str());
+        let members: Vec<String> = enumeration
+            .cases()
+            .iter()
+            .map(|case: &EnumCase| self.enum_case_text(case))
+            .collect();
+        let body: String =
+            self.body_text(enumeration.config(), Some(enumeration.reserved()), &members);
+        text.push_str(body.as_str());
+        text
+    }
+
     /// Gets the schema text of the struct `field`.
     fn field_text(&self, field: &StructField) -> String {
         let mut text: String = self.comments_text(field.comments());
@@ -49,6 +65,15 @@ impl SchemaWriter {
         let type_tag: String = self.type_tag_text(field.type_tag());
         text.push_str(format!("{}: {boxed}{type_tag}", field.field_name()).as_str());
         text.push_str(self.config_block_text(field.config()).as_str());
+        text.push(';');
+        text
+    }
+
+    /// Gets the schema text of the enum `case`.
+    fn enum_case_text(&self, case: &EnumCase) -> String {
+        let mut text: String = self.comments_text(case.comments());
+        text.push_str(format!("{} = {}", case.case_name(), case.tag_number()).as_str());
+        text.push_str(self.config_block_text(case.config()).as_str());
         text.push(';');
         text
     }

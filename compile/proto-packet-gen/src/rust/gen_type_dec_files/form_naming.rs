@@ -2,13 +2,6 @@ use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
 use proto_packet_tree::{TypeDec, TypeTag};
 
 impl RustGenerator {
-    //! Constants
-
-    /// The name of the case for a tag number an enum or a variant has no case for.
-    pub(crate) const UNRECOGNIZED: &str = "Unrecognized";
-}
-
-impl RustGenerator {
     //! Forms
 
     /// Gets the forms of the `type_dec`.
