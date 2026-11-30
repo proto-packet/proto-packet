@@ -7,6 +7,7 @@ pub use naming::*;
 pub use packet::*;
 pub use parser::*;
 pub use schema::*;
+pub use service::*;
 pub use var::*;
 
 mod common;
@@ -16,4 +17,5 @@ mod naming;
 mod packet;
 mod parser;
 mod schema;
+mod service;
 mod var;

@@ -11,4 +11,5 @@ pub(crate) use common::*;
 mod common;
 
 mod packet;
+mod service;
 mod var;
