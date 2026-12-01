@@ -449,47 +449,33 @@ impl proto_packet::io::Element for IntegerFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_optional_element(self.one.as_ref(), element.one())
-            .then_with(|| proto_packet::io::cmp_optional_element(self.two.as_ref(), element.two()))
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.three.as_ref(), element.three())
-            })
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.four.as_ref(), element.four())
-            })
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.five.as_ref(), element.five())
-            })
-            .then_with(|| proto_packet::io::cmp_optional_element(self.six.as_ref(), element.six()))
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.seven.as_ref(), element.seven())
-            })
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.eight.as_ref(), element.eight())
-            })
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.nine.as_ref(), element.nine())
-            })
-            .then_with(|| proto_packet::io::cmp_optional_element(self.ten.as_ref(), element.ten()))
+        use proto_packet::io;
+
+        io::cmp_optional_element(self.one.as_ref(), element.one())
+            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| io::cmp_optional_element(self.three.as_ref(), element.three()))
+            .then_with(|| io::cmp_optional_element(self.four.as_ref(), element.four()))
+            .then_with(|| io::cmp_optional_element(self.five.as_ref(), element.five()))
+            .then_with(|| io::cmp_optional_element(self.six.as_ref(), element.six()))
+            .then_with(|| io::cmp_optional_element(self.seven.as_ref(), element.seven()))
+            .then_with(|| io::cmp_optional_element(self.eight.as_ref(), element.eight()))
+            .then_with(|| io::cmp_optional_element(self.nine.as_ref(), element.nine()))
+            .then_with(|| io::cmp_optional_element(self.ten.as_ref(), element.ten()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Option<u8> as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| <Option<u16> as proto_packet::io::Element>::cmp_refs(a.two(), b.two()))
-            .then_with(|| {
-                <Option<u32> as proto_packet::io::Element>::cmp_refs(a.three(), b.three())
-            })
-            .then_with(|| <Option<u64> as proto_packet::io::Element>::cmp_refs(a.four(), b.four()))
-            .then_with(|| <Option<u128> as proto_packet::io::Element>::cmp_refs(a.five(), b.five()))
-            .then_with(|| <Option<i8> as proto_packet::io::Element>::cmp_refs(a.six(), b.six()))
-            .then_with(|| {
-                <Option<i16> as proto_packet::io::Element>::cmp_refs(a.seven(), b.seven())
-            })
-            .then_with(|| {
-                <Option<i32> as proto_packet::io::Element>::cmp_refs(a.eight(), b.eight())
-            })
-            .then_with(|| <Option<i64> as proto_packet::io::Element>::cmp_refs(a.nine(), b.nine()))
-            .then_with(|| <Option<i128> as proto_packet::io::Element>::cmp_refs(a.ten(), b.ten()))
+        use proto_packet::io;
+
+        io::cmp_refs::<Option<u8>>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<Option<u16>>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<Option<u32>>(a.three(), b.three()))
+            .then_with(|| io::cmp_refs::<Option<u64>>(a.four(), b.four()))
+            .then_with(|| io::cmp_refs::<Option<u128>>(a.five(), b.five()))
+            .then_with(|| io::cmp_refs::<Option<i8>>(a.six(), b.six()))
+            .then_with(|| io::cmp_refs::<Option<i16>>(a.seven(), b.seven()))
+            .then_with(|| io::cmp_refs::<Option<i32>>(a.eight(), b.eight()))
+            .then_with(|| io::cmp_refs::<Option<i64>>(a.nine(), b.nine()))
+            .then_with(|| io::cmp_refs::<Option<i128>>(a.ten(), b.ten()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -507,7 +493,21 @@ impl proto_packet::serde::Serialize for IntegerFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "IntegerFields", 10)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "IntegerFields",
+                10,
+                usize::from(self.one.is_none())
+                    + usize::from(self.two.is_none())
+                    + usize::from(self.three.is_none())
+                    + usize::from(self.four.is_none())
+                    + usize::from(self.five.is_none())
+                    + usize::from(self.six.is_none())
+                    + usize::from(self.seven.is_none())
+                    + usize::from(self.eight.is_none())
+                    + usize::from(self.nine.is_none())
+                    + usize::from(self.ten.is_none()),
+            )?;
         fields.serialize_optional_field("one", &self.one)?;
         fields.serialize_optional_field("two", &self.two)?;
         fields.serialize_optional_field("three", &self.three)?;

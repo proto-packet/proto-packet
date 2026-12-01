@@ -184,14 +184,17 @@ impl proto_packet::io::Element for Padded {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_element(&self.small, element.small()).then_with(
-            || <u32 as proto_packet::io::Element>::cmp_element(&self.large, element.large()),
-        )
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.small, element.small())
+            .then_with(|| io::Element::cmp_element(&self.large, element.large()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_refs(a.small(), b.small())
-            .then_with(|| <u32 as proto_packet::io::Element>::cmp_refs(a.large(), b.large()))
+        use proto_packet::io;
+
+        io::cmp_refs::<u8>(a.small(), b.small())
+            .then_with(|| io::cmp_refs::<u32>(a.large(), b.large()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -209,7 +212,7 @@ impl proto_packet::serde::Serialize for Padded {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Padded", 2)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Padded", 2, 0)?;
         fields.serialize_field("small", &self.small)?;
         fields.serialize_field("large", &self.large)?;
         fields.end()

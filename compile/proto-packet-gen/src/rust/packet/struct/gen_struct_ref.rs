@@ -35,12 +35,12 @@ impl RustGenerator {
         block.add_statement(self.gen_struct_ref_decoding(context));
     }
 
-    /// Generates the impl block with the validation, which the other encoded forms also use.
+    /// Generates the impl block with the validation, for the other encoded forms too.
     ///
     /// # Note
     /// - A fixed-size struct is exactly its size.
     /// - A variable-size struct is at least its header, with a valid end list.
-    /// - The unused bits are in the last byte of the bits, which is before the end list.
+    /// - The unused bits are in the last byte of the bits, right before the end list.
     fn gen_ref_validation(&self, context: &StructContext) -> ImplBlock {
         let io: &str = Self::IO_LOCAL;
         let size: usize = context.layout().size();
@@ -129,10 +129,10 @@ impl RustGenerator {
             (TypeTag::General(GeneralType::Character), FieldLayout::Bytes { offset, .. }) => {
                 Some(format!("{io}::check_char(bytes, {offset})?"))
             }
-            (TypeTag::General(GeneralType::String), layout @ FieldLayout::Tail { .. }) => {
+            (TypeTag::General(GeneralType::String), FieldLayout::Tail { ends, count, index }) => {
                 Some(format!(
                     "{io}::check_utf8(unsafe {{ {} }})?",
-                    self.tail_entry_expression(layout, "bytes", io)
+                    self.tail_entry_expression("bytes", io, ends, count, index)
                 ))
             }
             _ => None,
@@ -146,32 +146,29 @@ impl RustGenerator {
     /// - A value & a string have no ref, so they have no such function.
     /// - The ref of a type that doesn't count its levels has no function that takes levels.
     /// - The `Element` impl checks the levels of a type that doesn't count its levels.
+    /// - The `io` module is imported in the validation.
     fn validate_path(&self, field: &StructFieldContext, is_nested: bool) -> Option<String> {
+        let io: &str = Self::IO_LOCAL;
         let validate: &str = if is_nested {
             "validate_nested"
         } else {
             "validate"
         };
         match field.kind() {
-            FieldKind::Struct { path, .. } if is_nested && !field.levels().is_counted() => Some(
-                format!("<{path} as {}::Element>::validate_nested_element", Self::IO),
+            FieldKind::TypeDec { path, .. } if is_nested && !field.levels().is_counted() => Some(
+                format!("<{path} as {io}::Element>::validate_nested_element"),
             ),
-            FieldKind::Struct { ref_path, .. } => Some(format!("{ref_path}::{validate}")),
-            FieldKind::List { base } => {
-                Some(format!("{}::EncodedList::<{base}>::{validate}", Self::IO))
+            FieldKind::TypeDec { ref_path, .. } => Some(format!("{ref_path}::{validate}")),
+            FieldKind::List { base } => Some(format!("{io}::EncodedList::<{base}>::{validate}")),
+            FieldKind::Array { base, len, .. } => {
+                Some(format!("{io}::EncodedArray::<{base}, {len}>::{validate}"))
             }
-            FieldKind::Array { base, len, .. } => Some(format!(
-                "{}::EncodedArray::<{base}, {len}>::{validate}",
-                Self::IO
-            )),
-            FieldKind::Map { key, value, .. } => Some(format!(
-                "{}::EncodedMap::<{key}, {value}>::{validate}",
-                Self::IO
-            )),
-            FieldKind::Element { element } => Some(format!(
-                "<{element} as {}::Element>::{validate}_element",
-                Self::IO
-            )),
+            FieldKind::Map { key, value, .. } => {
+                Some(format!("{io}::EncodedMap::<{key}, {value}>::{validate}"))
+            }
+            FieldKind::Element { element } => {
+                Some(format!("<{element} as {io}::Element>::{validate}_element"))
+            }
             FieldKind::Value | FieldKind::String | FieldKind::Enum => None,
         }
     }
@@ -207,9 +204,9 @@ impl RustGenerator {
                 "{validate}(&bytes[{offset}..{}]{levels})?",
                 offset + size
             )),
-            layout @ FieldLayout::Tail { .. } => Some(format!(
+            FieldLayout::Tail { ends, count, index } => Some(format!(
                 "{validate}(unsafe {{ {} }}{levels})?",
-                self.tail_entry_expression(layout, "bytes", Self::IO_LOCAL)
+                self.tail_entry_expression("bytes", Self::IO_LOCAL, ends, count, index)
             )),
             FieldLayout::Bit { .. } => None,
         }
@@ -232,7 +229,7 @@ impl RustGenerator {
         fields
     }
 
-    /// Gets the expression that reads the `field`, which is `None` if its presence bit is 0.
+    /// Gets the expression that reads the `field`, as `None` when its presence bit is 0.
     ///
     /// # Note
     /// - A field that is absent when it is zeros or when its entry is empty is read as an `Option`.
@@ -247,7 +244,7 @@ impl RustGenerator {
         }
     }
 
-    /// Generates the impl block with the decoding, which the native type decodes.
+    /// Generates the impl block with the decoding, through the `decode_unchecked` of the native type.
     fn gen_struct_ref_decoding(&self, context: &StructContext) -> ImplBlock {
         let native: String = self.form_ident(context, Form::Native);
         self.gen_ref_decoding(

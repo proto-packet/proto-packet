@@ -143,6 +143,18 @@ where
     Some(cmp_packed_bytes(a, b))
 }
 
+/// Compares the read elements `a` & `b` of the `T` type, in the order of the type.
+///
+/// # Note
+/// - The type is named in the call, since it can't be inferred from its read elements.
+#[inline]
+pub fn cmp_refs<T>(a: T::Ref<'_>, b: T::Ref<'_>) -> Ordering
+where
+    T: Element,
+{
+    T::cmp_refs(a, b)
+}
+
 /// Compares the optional element `a` to the optional read element `b`, in the order of the type.
 ///
 /// # Note

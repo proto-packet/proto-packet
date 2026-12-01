@@ -1,5 +1,5 @@
 use crate::{FieldLayout, FieldPresence, ProjectLayout, TypeLayout};
-use proto_packet_tree::{Struct, StructField, TypeTag, WithTypeTag};
+use proto_packet_tree::{Struct, StructField, TypeTag};
 
 /// The layout of a struct.
 #[must_use]
@@ -19,7 +19,7 @@ impl StructLayout {
     /// The size of an end of the end table.
     pub const END_SIZE: usize = 4;
 
-    /// The most bytes a struct can have, which its header alone can't pass.
+    /// The most bytes a struct can have.
     pub const MAX_SIZE: usize = u32::MAX as usize;
 }
 
@@ -66,9 +66,7 @@ impl StructLayout {
         structure
             .fields()
             .iter()
-            .map(|field: &StructField| {
-                TypeLayout::new(project_layout, Self::field_type(field.type_tag()).0)
-            })
+            .map(|field: &StructField| TypeLayout::new(project_layout, field.base_type_tag()))
             .collect()
     }
 
@@ -124,41 +122,24 @@ impl StructLayout {
         ends_offset: usize,
         fields: &mut Vec<(usize, FieldLayout)>,
     ) -> usize {
-        let tail_count: usize = types
-            .iter()
-            .filter(|layout: &&TypeLayout| **layout == TypeLayout::Tail)
-            .count();
-        let mut tail_index: usize = 0;
-        for (index, layout) in types.iter().enumerate() {
-            if *layout == TypeLayout::Tail {
-                let count: usize = tail_count.saturating_sub(1);
-                let field: FieldLayout = FieldLayout::Tail {
-                    ends: ends_offset,
-                    count,
-                    index: tail_index,
-                };
-                fields.push((index, field));
-                tail_index += 1;
-            }
+        let tail: Vec<usize> = (0..types.len())
+            .filter(|index: &usize| types[*index] == TypeLayout::Tail)
+            .collect();
+        let count: usize = tail.len().saturating_sub(1);
+        for (tail_index, index) in tail.iter().enumerate() {
+            let field: FieldLayout = FieldLayout::Tail {
+                ends: ends_offset,
+                count,
+                index: tail_index,
+            };
+            fields.push((*index, field));
         }
-        tail_count
+        tail.len()
     }
 }
 
 impl StructLayout {
     //! Optional Fields
-
-    /// Gets the base type of a field of the `type_tag`, & if the field is optional.
-    ///
-    /// # Note
-    /// - Only the outer `option` makes the field optional.
-    /// - An `option<option<u8>>` field is an optional field of an `option<u8>`.
-    pub fn field_type(type_tag: &TypeTag) -> (&TypeTag, bool) {
-        match type_tag {
-            TypeTag::Option { base } => (base, true),
-            _ => (type_tag, false),
-        }
-    }
 
     /// Gets how the `field` tells that it is present, in the project with the `project_layout`.
     ///
@@ -173,8 +154,8 @@ impl StructLayout {
         offset: usize,
         index: usize,
     ) -> FieldPresence {
-        let (base, is_optional): (&TypeTag, bool) = Self::field_type(field.type_tag());
-        if !is_optional {
+        let base: &TypeTag = field.base_type_tag();
+        if !field.is_optional() {
             FieldPresence::Required
         } else if project_layout.is_enum(base) {
             FieldPresence::Zero
@@ -213,36 +194,37 @@ impl StructLayout {
     ///
     /// # Note
     /// - A struct without a tail is exactly this size.
+    #[must_use]
     pub fn size(&self) -> usize {
         self.size
     }
 
     /// Gets the number of bits the struct uses.
+    #[must_use]
     pub fn bit_count(&self) -> usize {
         self.bit_count
     }
 
-    /// Gets the offset of the first byte of the bits, which are right before the end list.
+    /// Gets the offset of the first byte of the bits, right before the end list.
+    #[must_use]
     pub fn bits_offset(&self) -> usize {
         self.ends_offset - self.bit_count.div_ceil(8)
     }
 
-    /// Gets the number of entries of the tail.
-    pub fn tail_count(&self) -> usize {
-        self.tail_count
-    }
-
     /// Gets the offset of the end list.
+    #[must_use]
     pub fn ends_offset(&self) -> usize {
         self.ends_offset
     }
 
-    /// Gets the number of ends in the end list, which is one less than the number of entries.
+    /// Gets the number of ends in the end list, one less than the number of entries.
+    #[must_use]
     pub fn ends_count(&self) -> usize {
         self.tail_count.saturating_sub(1)
     }
 
     /// Checks if the struct has no tail.
+    #[must_use]
     pub fn is_fixed_size(&self) -> bool {
         self.tail_count == 0
     }

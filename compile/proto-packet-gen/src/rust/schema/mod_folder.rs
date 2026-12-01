@@ -24,8 +24,7 @@ impl RustGenerator {
         if matches!(type_dec, TypeDec::Enum(_) | TypeDec::Service(_)) {
             return None;
         }
-        let ident: String = self.type_dec_mod_ident(self.type_dec_rust_name(type_dec));
-        Some(mod_folder.join(self.mod_file_name(ident.as_str())))
+        Some(mod_folder.join(self.type_dec_file_name(type_dec)))
     }
 
     /// Gets the path of the files of the `type_dec` in the `mod_folder`.
@@ -36,10 +35,13 @@ impl RustGenerator {
     pub fn type_dec_path(&self, mod_folder: &Path, type_dec: &TypeDec) -> PathBuf {
         match self.type_dec_folder(mod_folder, type_dec) {
             Some(folder) => folder,
-            None => {
-                let ident: String = self.type_dec_mod_ident(self.type_dec_rust_name(type_dec));
-                mod_folder.join(format!("{}.rs", self.mod_file_name(ident.as_str())))
-            }
+            None => mod_folder.join(format!("{}.rs", self.type_dec_file_name(type_dec))),
         }
+    }
+
+    /// Gets the name of the folder of the `type_dec`, or of its file without the extension.
+    fn type_dec_file_name(&self, type_dec: &TypeDec) -> String {
+        let ident: String = self.type_dec_mod_ident(self.type_dec_rust_name(type_dec));
+        self.mod_file_name(ident.as_str()).to_string()
     }
 }

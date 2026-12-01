@@ -119,7 +119,8 @@ impl Tree {
 
     /// Sets the `left` field. Returns the previous value.
     pub fn set_left(&mut self, left: Option<crate::boxing::Tree>) -> Option<crate::boxing::Tree> {
-        std::mem::replace(&mut self.left, left.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.left, left.map(Box::new))
+            .map(|value: Box<crate::boxing::Tree>| *value)
     }
 
     /// Sets the `left` field. Returns the message itself.
@@ -140,7 +141,8 @@ impl Tree {
 
     /// Sets the `right` field. Returns the previous value.
     pub fn set_right(&mut self, right: Option<crate::boxing::Tree>) -> Option<crate::boxing::Tree> {
-        std::mem::replace(&mut self.right, right.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.right, right.map(Box::new))
+            .map(|value: Box<crate::boxing::Tree>| *value)
     }
 
     /// Sets the `right` field. Returns the message itself.
@@ -222,11 +224,11 @@ impl Tree {
         encoder.finish()
     }
 
-    /// Encodes the message with its unknown fields to the `target`, where the
-    /// `count` is of the fields it knows. Returns the length of the message.
+    /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
+    /// The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {

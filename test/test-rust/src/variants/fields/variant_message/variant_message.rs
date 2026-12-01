@@ -136,6 +136,18 @@ impl VariantMessage {
         self.two = two;
         self
     }
+
+    /// Sets the element at the `index` of the `two` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_two_at(
+        &mut self,
+        index: usize,
+        value: crate::variants::shapes::Shape,
+    ) -> Option<crate::variants::shapes::Shape> {
+        let element: &mut crate::variants::shapes::Shape = self.two.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl VariantMessage {
@@ -178,6 +190,23 @@ impl VariantMessage {
     ) -> Self {
         self.three = three;
         self
+    }
+
+    /// Sets the value of the `key` of the `three` field. Returns the previous value.
+    pub fn set_three_entry(
+        &mut self,
+        key: crate::variants::shapes::Shape,
+        value: crate::variants::shapes::Shape,
+    ) -> Option<crate::variants::shapes::Shape> {
+        self.three.get_or_insert_default().insert(key, value)
+    }
+
+    /// Removes the entry of the `key` from the `three` field. Returns its value.
+    pub fn remove_three_entry(
+        &mut self,
+        key: &crate::variants::shapes::Shape,
+    ) -> Option<crate::variants::shapes::Shape> {
+        self.three.as_mut()?.remove(key)
     }
 }
 
@@ -259,11 +288,11 @@ impl VariantMessage {
         encoder.finish()
     }
 
-    /// Encodes the message with its unknown fields to the `target`, where the
-    /// `count` is of the fields it knows. Returns the length of the message.
+    /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
+    /// The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {

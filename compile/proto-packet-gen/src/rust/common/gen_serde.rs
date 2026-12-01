@@ -2,16 +2,6 @@ use crate::rust::RustGenerator;
 use code_gen::{Block, WithStatements};
 
 impl RustGenerator {
-    //! Constants
-
-    /// The path of the serde crate in the runtime.
-    pub(crate) const SERDE: &str = "proto_packet::serde";
-
-    /// The path of the module of the runtime with the serde forms.
-    pub(crate) const SERIAL: &str = "proto_packet::serial";
-}
-
-impl RustGenerator {
     //! Serde Impls
 
     /// Adds the impls of `Serialize`, `Deserialize` & the `Serial` trait of the runtime.

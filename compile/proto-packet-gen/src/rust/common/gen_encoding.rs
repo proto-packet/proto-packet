@@ -8,7 +8,7 @@ use code_gen::rust::{
 impl RustGenerator {
     //! Encoding
 
-    /// Generates the `Encoding` impl block of the `target` type, which is a `noun`.
+    /// Generates the impl block with the encoding of the `target` type of a `noun`.
     ///
     /// # Note
     /// - The block has the `encoded_len` & the `unchecked` encoding functions.
@@ -23,11 +23,20 @@ impl RustGenerator {
     where
         T: Into<RustType>,
     {
+        ImplBlock::from(target)
+            .with_comment(" Encoding")
+            .with_function(encoded_len)
+            .with_function(self.gen_encode_to_slice(noun))
+            .with_function(unchecked)
+    }
+
+    /// Generates the function that encodes a `noun` to a slice after checking its length.
+    pub(crate) fn gen_encode_to_slice(&self, noun: &str) -> Function {
         let signature: Signature = Signature::from("encode_to_slice")
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("target", "&mut [u8]")))
             .with_result(format!("Result<usize, {}>", Self::DECODE_ERROR));
-        let encode_to_slice: Function = Function::from(signature)
+        Function::from(signature)
             .with_comment(format!(" Encodes the {noun} to the `target` slice."))
             .with_comment("")
             .with_comment(" Returns the encoded length.")
@@ -41,13 +50,7 @@ impl RustGenerator {
                 "{}::check_len(target, self.encoded_len()?)?",
                 Self::IO
             ))
-            .with_literal("Ok(unsafe { self.encode_to_slice_unchecked(target) })");
-
-        ImplBlock::from(target)
-            .with_comment(" Encoding")
-            .with_function(encoded_len)
-            .with_function(encode_to_slice)
-            .with_function(unchecked)
+            .with_literal("Ok(unsafe { self.encode_to_slice_unchecked(target) })")
     }
 
     /// Generates the start of the function that gets the encoded length of a `noun`.
@@ -112,20 +115,14 @@ impl RustGenerator {
     /// # Note
     /// - The `io` module is imported before the block when the statements use it.
     pub(crate) fn add_unsafe_statements(&self, function: &mut Function, statements: Vec<String>) {
-        let prefix: String = format!("{}::", Self::IO_LOCAL);
-        if statements
-            .iter()
-            .any(|statement: &String| statement.contains(prefix.as_str()))
-        {
-            self.add_io_import(function);
-        }
+        self.add_io_import_if_used(function, &statements);
         if let Some(block) = self.unsafe_block(statements) {
             function.add_statement(block);
             function.add_empty_line();
         }
     }
 
-    /// Generates the `Encoding` impl block of the encoded `target` type, which copies its bytes.
+    /// Generates the impl block with the encoding of the encoded `target` type, by copying its bytes.
     pub(crate) fn gen_encoded_form_encoding<C, T>(&self, context: &C, target: T) -> ImplBlock
     where
         C: TypeDecContext,
@@ -154,6 +151,40 @@ impl RustGenerator {
                     .with_literal("bytes.len()");
                 self.gen_encoding(target, noun, encoded_len, unchecked)
             }
+        }
+    }
+
+    /// Adds the unsafe statements to the `function`, as one unsafe block.
+    ///
+    /// # Note
+    /// - The `statements` fn makes the statements with the path of the `io` module it is given.
+    /// - A single statement is one line with the full path of the `io` module.
+    /// - A run of statements is a block, & the `io` module is imported when they use it.
+    pub(crate) fn add_unsafe_run<S>(&self, function: &mut Function, statements: S)
+    where
+        S: Fn(&str) -> Vec<String>,
+    {
+        let run: Vec<String> = statements(Self::IO_LOCAL);
+        if run.len() == 1 {
+            for statement in statements(Self::IO) {
+                function.add_semi(format!("unsafe {{ {statement} }}"));
+            }
+        } else {
+            self.add_io_import_if_used(function, &run);
+            if let Some(block) = self.unsafe_block(run) {
+                function.add_statement(block);
+            }
+        }
+    }
+
+    /// Adds the import of the `io` module to the `function` if one of the `statements` uses it.
+    pub(crate) fn add_io_import_if_used(&self, function: &mut Function, statements: &[String]) {
+        let prefix: String = format!("{}::", Self::IO_LOCAL);
+        if statements
+            .iter()
+            .any(|statement: &String| statement.contains(prefix.as_str()))
+        {
+            self.add_io_import(function);
         }
     }
 
@@ -194,5 +225,14 @@ impl RustGenerator {
             .with_comment(" Returns an error if the `bytes` are not a valid encoding.")
             .with_access(Access::Public)
             .with_literal(expression)
+    }
+
+    /// Gets the name of the function of the runtime that decodes a value, in a box if `is_boxed`.
+    pub(crate) fn decode_function(&self, is_boxed: bool) -> &'static str {
+        if is_boxed {
+            "decode_boxed_unchecked"
+        } else {
+            "decode_unchecked"
+        }
     }
 }

@@ -5,8 +5,8 @@
 /// struct Empty {}
 /// ```
 #[must_use]
-#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug, Default)]
 #[non_exhaustive]
+#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug, Default)]
 pub struct Empty {}
 
 impl Empty {
@@ -138,7 +138,7 @@ impl proto_packet::serde::Serialize for Empty {
         S: proto_packet::serde::Serializer,
     {
         let fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Empty", 0)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Empty", 0, 0)?;
         fields.end()
     }
 }

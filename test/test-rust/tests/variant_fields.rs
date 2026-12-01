@@ -314,7 +314,7 @@ fn buf_setters() {
     for value in values {
         match &value {
             Shape::Circle(radius) => buf.set_circle(*radius),
-            Shape::Square(corner) => buf.set_square(*corner),
+            Shape::Square(corner) => buf.set_square(corner),
             Shape::Text(text) => buf.set_text(text.as_str()),
             Shape::Flag(flag) => buf.set_flag(*flag),
             Shape::Unrecognized(_) => unreachable!(),

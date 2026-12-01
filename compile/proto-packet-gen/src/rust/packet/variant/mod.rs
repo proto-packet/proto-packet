@@ -5,6 +5,7 @@ mod variant_case_context;
 mod variant_context;
 
 mod gen_variant;
+mod gen_variant_buf;
 mod gen_variant_builder;
 mod gen_variant_cases;
 mod gen_variant_native;

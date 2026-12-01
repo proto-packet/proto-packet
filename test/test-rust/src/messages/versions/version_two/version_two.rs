@@ -213,6 +213,14 @@ impl VersionTwo {
         self.notes = notes;
         self
     }
+
+    /// Sets the element at the `index` of the `notes` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_notes_at(&mut self, index: usize, value: String) -> Option<String> {
+        let element: &mut String = self.notes.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl VersionTwo {
@@ -299,11 +307,11 @@ impl VersionTwo {
         encoder.finish()
     }
 
-    /// Encodes the message with its unknown fields to the `target`, where the
-    /// `count` is of the fields it knows. Returns the length of the message.
+    /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
+    /// The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {

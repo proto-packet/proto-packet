@@ -167,14 +167,15 @@ impl proto_packet::io::Element for Twig {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::levels::structs::Leaf as proto_packet::io::Element>::cmp_element(
-            &self.leaf,
-            element.leaf(),
-        )
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.leaf, element.leaf())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::levels::structs::Leaf as proto_packet::io::Element>::cmp_refs(a.leaf(), b.leaf())
+        use proto_packet::io;
+
+        io::cmp_refs::<crate::levels::structs::Leaf>(a.leaf(), b.leaf())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -196,7 +197,7 @@ impl proto_packet::serde::Serialize for Twig {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Twig", 1)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Twig", 1, 0)?;
         fields.serialize_field("leaf", &self.leaf)?;
         fields.end()
     }

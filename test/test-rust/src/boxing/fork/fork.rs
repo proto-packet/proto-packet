@@ -78,13 +78,26 @@ impl Fork {
         &mut self,
         branches: Option<[crate::boxing::Fork; 2]>,
     ) -> Option<[crate::boxing::Fork; 2]> {
-        std::mem::replace(&mut self.branches, branches.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.branches, branches.map(Box::new))
+            .map(|value: Box<[crate::boxing::Fork; 2]>| *value)
     }
 
     /// Sets the `branches` field. Returns the struct itself.
     pub fn with_branches(mut self, branches: Option<[crate::boxing::Fork; 2]>) -> Self {
         self.branches = branches.map(Box::new);
         self
+    }
+
+    /// Sets the element at the `index` of the `branches` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_branches_at(
+        &mut self,
+        index: usize,
+        value: crate::boxing::Fork,
+    ) -> Option<crate::boxing::Fork> {
+        let element: &mut crate::boxing::Fork = self.branches.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -194,17 +207,17 @@ impl proto_packet::io::Element for Fork {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_element(&self.value, element.value()).then_with(
-            || proto_packet::io::cmp_optional_element(self.branches.as_deref(), element.branches()),
-        )
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.value, element.value())
+            .then_with(|| io::cmp_optional_element(self.branches.as_deref(), element.branches()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_refs(a.value(), b.value()).then_with(|| {
-            <Option<[crate::boxing::Fork; 2]> as proto_packet::io::Element>::cmp_refs(
-                a.branches(),
-                b.branches(),
-            )
+        use proto_packet::io;
+
+        io::cmp_refs::<u32>(a.value(), b.value()).then_with(|| {
+            io::cmp_refs::<Option<[crate::boxing::Fork; 2]>>(a.branches(), b.branches())
         })
     }
 
@@ -214,9 +227,10 @@ impl proto_packet::io::Element for Fork {
 
     fn element_len_nested(&self, levels: usize) -> Result<usize, proto_packet::DecodeError> {
         proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::check_struct_len(
-            5 + proto_packet::io::array_len_nested(self.branches(), levels - 1)?,
-        )
+        proto_packet::io::check_struct_lens([
+            5,
+            proto_packet::io::array_len_nested(self.branches(), levels - 1)?,
+        ])
     }
 
     unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
@@ -230,7 +244,12 @@ impl proto_packet::serde::Serialize for Fork {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Fork", 2)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "Fork",
+                2,
+                usize::from(self.branches.is_none()),
+            )?;
         fields.serialize_field("value", &self.value)?;
         fields.serialize_optional_field("branches", &self.branches)?;
         fields.end()

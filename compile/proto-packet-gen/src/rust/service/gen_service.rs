@@ -10,13 +10,6 @@ use code_gen::{Block, Literal, WithStatements};
 use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, WithCallName, WithTypeName};
 
 impl RustGenerator {
-    //! Constants
-
-    /// The path of the `service` module of the runtime.
-    const SERVICE: &str = "proto_packet::service";
-}
-
-impl RustGenerator {
     //! Services
 
     /// Generates the code of the `service` with the `name`.
@@ -42,14 +35,19 @@ impl RustGenerator {
         vec![(Form::Native, block)]
     }
 
+    /// Gets the name in Rust of the `service`.
+    fn service_rust_name<'a>(&self, service: &'a Service) -> &'a str {
+        self.rust_name(service, service.type_name().value())
+    }
+
     /// Gets the Rust identifier of the trait of the `service`.
     fn service_ident(&self, service: &Service) -> String {
-        self.ident(self.rust_name(service, service.type_name().value()))
+        self.ident(self.service_rust_name(service))
     }
 
     /// Gets the Rust identifier of the wrapper of the `service`. (ex: `GreeterService`)
     fn service_wrapper_ident(&self, service: &Service) -> String {
-        self.service_wrapper_type_ident(self.rust_name(service, service.type_name().value()))
+        self.service_wrapper_type_ident(self.service_rust_name(service))
     }
 
     /// Gets the Rust identifier of the wrapper of the service with the `type_name`.
@@ -77,25 +75,14 @@ impl RustGenerator {
     /// Generates the start of the file of the `service`.
     ///
     /// # Note
-    /// - The start allows the lints that the names of the service break.
+    /// - The calls are linted as snake case, since they are functions.
     fn gen_service_lints(&self, service: &Service) -> Block {
-        let mut lints: Vec<&str> = Vec::default();
-        if !self.is_camel_case(self.rust_name(service, service.type_name().value())) {
-            lints.push("non_camel_case_types");
-        }
-        if service.calls().iter().any(|call: &ServiceCall| {
-            self.rust_name(call, call.call_name().value())
-                .bytes()
-                .any(|c: u8| c.is_ascii_uppercase())
-        }) {
-            lints.push("non_snake_case");
-        }
-        let mut block: Block = Block::default();
-        if !lints.is_empty() {
-            block.add_literal(format!("#![allow({})]", lints.join(", ")));
-            block.add_empty_line();
-        }
-        block
+        let calls: Vec<&str> = service
+            .calls()
+            .iter()
+            .map(|call: &ServiceCall| self.rust_name(call, call.call_name().value()))
+            .collect();
+        self.gen_lints(&[self.service_rust_name(service)], &calls)
     }
 
     /// Generates the trait, with a function for each call.
@@ -256,7 +243,7 @@ impl RustGenerator {
             .with_result(format!("Result<Vec<u8>, {}::ServiceError>", Self::SERVICE))
     }
 
-    /// Generates the match case that handles the `call`, whose trait has the `trait_path`.
+    /// Generates the match case that handles the `call` through the trait at the `trait_path`.
     ///
     /// # Note
     /// - The call goes through the `trait_path`, since a method of the wrapper is found first.

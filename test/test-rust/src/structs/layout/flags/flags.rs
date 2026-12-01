@@ -188,14 +188,17 @@ impl proto_packet::io::Element for Flags {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <bool as proto_packet::io::Element>::cmp_element(&self.set, element.set()).then_with(|| {
-            proto_packet::io::cmp_optional_element(self.count.as_ref(), element.count())
-        })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.set, element.set())
+            .then_with(|| io::cmp_optional_element(self.count.as_ref(), element.count()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <bool as proto_packet::io::Element>::cmp_refs(a.set(), b.set())
-            .then_with(|| <Option<u8> as proto_packet::io::Element>::cmp_refs(a.count(), b.count()))
+        use proto_packet::io;
+
+        io::cmp_refs::<bool>(a.set(), b.set())
+            .then_with(|| io::cmp_refs::<Option<u8>>(a.count(), b.count()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -213,7 +216,12 @@ impl proto_packet::serde::Serialize for Flags {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Flags", 2)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "Flags",
+                2,
+                usize::from(self.count.is_none()),
+            )?;
         fields.serialize_field("set", &self.set)?;
         fields.serialize_optional_field("count", &self.count)?;
         fields.end()

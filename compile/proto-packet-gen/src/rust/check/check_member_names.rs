@@ -1,8 +1,8 @@
 use crate::GenError;
 use crate::rust::RustGenerator;
 use proto_packet_tree::{
-    CaseNameRef, FieldNameRef, ModPath, TypeDec, TypeNameRef, TypeTag, WithCaseName, WithConfig,
-    WithFieldName, WithTypeName, WithTypeTag,
+    CaseNameRef, FieldNameRef, MessageField, ModPath, StructField, TypeDec, TypeNameRef, TypeTag,
+    WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -29,10 +29,14 @@ impl RustGenerator {
         let type_name: TypeNameRef<'_> = type_dec.type_name();
         match type_dec {
             TypeDec::Struct(structure) => {
-                self.check_field_names(mod_path, type_name, &self.field_names(structure.fields()))
+                let fields: Vec<FieldNames<'_>> =
+                    self.field_names(structure.fields(), StructField::base_type_tag);
+                self.check_field_names(mod_path, type_name, &fields)
             }
             TypeDec::Message(message) => {
-                self.check_field_names(mod_path, type_name, &self.field_names(message.fields()))
+                let fields: Vec<FieldNames<'_>> =
+                    self.field_names(message.fields(), MessageField::type_tag);
+                self.check_field_names(mod_path, type_name, &fields)
             }
             TypeDec::Enum(enumeration) => {
                 let cases: Vec<CaseNames<'_>> = self.case_names(enumeration.cases());
@@ -46,17 +50,24 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the names of each of the `fields`.
-    fn field_names<'a, F>(&self, fields: &'a [F]) -> Vec<FieldNames<'a>>
+    /// Gets the names of each of the `fields`, with the type tag the `type_tag` fn gets of it.
+    ///
+    /// # Note
+    /// - The type tag is the one the element setters of the field are made from.
+    fn field_names<'a, F>(
+        &self,
+        fields: &'a [F],
+        type_tag: fn(&F) -> &TypeTag,
+    ) -> Vec<FieldNames<'a>>
     where
-        F: WithConfig + WithFieldName + WithTypeTag,
+        F: WithConfig + WithFieldName,
     {
         fields
             .iter()
             .map(|field: &F| {
                 let field_name: FieldNameRef<'_> = field.field_name();
                 let rust_name: &str = self.rust_name(field, field_name.value());
-                (field_name, rust_name, field.type_tag())
+                (field_name, rust_name, type_tag(field))
             })
             .collect()
     }
@@ -90,8 +101,8 @@ impl RustGenerator {
         for (field_name, name, type_tag) in fields {
             let mut generated: Vec<String> = vec![
                 self.field_getter_ident(name),
-                format!("set_{name}"),
-                format!("with_{name}"),
+                self.field_setter_ident(name),
+                self.field_builder_ident(name),
             ];
             generated.extend(self.element_setter_idents(name, type_tag));
             for function in generated {
@@ -115,7 +126,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - No case can be named like the case of unrecognized tag numbers.
-    /// - The cases of a variant, which `has_getters`, can't make the same getter.
+    /// - With `has_getters`, two cases can't make the same getter.
     /// - Two cases can make the same getter. (ex: `FooBar` & `Foo_Bar` make `as_foo_bar`)
     fn check_case_names(
         &self,

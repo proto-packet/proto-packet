@@ -64,12 +64,12 @@ impl LargeStruct {
         self
     }
 
-    /// Sets the element at the `index` of the `large` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `large` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_large_at(&mut self, index: usize, value: u8) -> Option<u8> {
-        self.large
-            .get_mut(index)
-            .map(|element: &mut u8| std::mem::replace(element, value))
+        let element: &mut u8 = self.large.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -171,11 +171,15 @@ impl proto_packet::io::Element for LargeStruct {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[u8; 4194304] as proto_packet::io::Element>::cmp_element(&self.large, element.large())
+        use proto_packet::io;
+
+        io::Element::cmp_element(&*self.large, element.large())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[u8; 4194304] as proto_packet::io::Element>::cmp_refs(a.large(), b.large())
+        use proto_packet::io;
+
+        io::cmp_refs::<[u8; 4194304]>(a.large(), b.large())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -193,7 +197,7 @@ impl proto_packet::serde::Serialize for LargeStruct {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "LargeStruct", 1)?;
+            proto_packet::serial::StructSerializer::new(serializer, "LargeStruct", 1, 0)?;
         fields.serialize_field("large", &self.large)?;
         fields.end()
     }

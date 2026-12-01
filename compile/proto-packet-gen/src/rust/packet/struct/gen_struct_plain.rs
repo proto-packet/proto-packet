@@ -3,7 +3,7 @@ use crate::{ProjectLayout, StructLayout, StructOrder, TypeLayout};
 use code_gen::WithStatements;
 use code_gen::rust::{Function, Signature, Var, WithResult, WithUnsafeFlag, WithVarParams};
 use proto_packet_tree::{
-    FloatType, GeneralType, Project, QualifiedName, Struct, TypeTag, WithTypeTag,
+    FloatType, GeneralType, LinkedProject, QualifiedName, Struct, TypeTag, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -14,11 +14,11 @@ impl RustGenerator {
     ///
     /// # Note
     /// - Each struct is checked once, after the structs it holds.
-    /// - A struct in a loop holds a struct that isn't checked yet, which isn't plain.
+    /// - A struct in a loop holds a struct that isn't checked yet, so it isn't plain.
     /// - A loop has a boxed field, & a boxed field isn't plain.
     pub(crate) fn plain_structs(
         &self,
-        project: &Project,
+        project: &LinkedProject,
         layout: &ProjectLayout,
     ) -> BTreeMap<QualifiedName, PlainStruct> {
         let mut plain_structs: BTreeMap<QualifiedName, PlainStruct> = BTreeMap::default();
@@ -30,7 +30,7 @@ impl RustGenerator {
         plain_structs
     }
 
-    /// Checks if the `structure` is plain.
+    /// Gets the [PlainStruct] of the `structure`, if it is plain.
     ///
     /// # Note
     /// - The `plain_structs` are the plain structs the `structure` can hold.
@@ -74,7 +74,7 @@ impl RustGenerator {
     /// Gets the size, the alignment & the check of the `type_tag` if it is plain.
     ///
     /// # Note
-    /// - The alignment of a number is its size, which is the largest any target gives it.
+    /// - The alignment of a number is its size, the largest any target gives it.
     /// - A struct with no padding at the largest alignment has none at a smaller one.
     /// - A `bool` isn't plain, since it is a bit in a struct & in an array.
     fn plain_type(
@@ -84,19 +84,26 @@ impl RustGenerator {
         type_tag: &TypeTag,
     ) -> Option<(usize, usize, PlainCheck)> {
         match type_tag {
-            TypeTag::General(general) => match general {
-                GeneralType::Boolean | GeneralType::String | GeneralType::Bitset => None,
-                GeneralType::Uuid => Some((16, 1, PlainCheck::None)),
-                GeneralType::Character => Some((4, 4, PlainCheck::Char)),
-            },
+            TypeTag::General(general) => {
+                let size: usize = TypeLayout::general_size(*general)?;
+                match general {
+                    GeneralType::Uuid => Some((size, 1, PlainCheck::None)),
+                    GeneralType::Character => Some((size, size, PlainCheck::Char)),
+                    GeneralType::Boolean | GeneralType::String | GeneralType::Bitset => None,
+                }
+            }
             TypeTag::Integer(integer) => {
                 let size: usize = TypeLayout::integer_size(*integer);
                 Some((size, size, PlainCheck::None))
             }
-            TypeTag::Float(float) => Some(match float {
-                FloatType::Float32 => (4, 4, PlainCheck::Float32),
-                FloatType::Float64 => (8, 8, PlainCheck::Float64),
-            }),
+            TypeTag::Float(float) => {
+                let size: usize = TypeLayout::float_size(*float);
+                let check: PlainCheck = match float {
+                    FloatType::Float32 => PlainCheck::Float32,
+                    FloatType::Float64 => PlainCheck::Float64,
+                };
+                Some((size, size, check))
+            }
             TypeTag::Time(time) => {
                 let size: usize = TypeLayout::time_size(*time);
                 Some((size, size, PlainCheck::None))

@@ -7,7 +7,7 @@ use proto_packet_tree::{
 };
 
 /// Validates a name of a kind. (ex: a type name)
-type NameValidator = fn(&str) -> Result<(), &'static str>;
+type NameValidator = fn(&str) -> Result<&str, ValidationError>;
 
 /// The config of an element, with the name of its member & the validator of its name.
 type ElementConfig<'a> = (Option<String>, &'a Config, NameValidator);
@@ -19,32 +19,16 @@ impl RustGenerator {
     const CONFIG_NAMES: [&str; 1] = [Self::NAME_CONFIG];
 
     /// Validates a type name.
-    const TYPE_NAME: NameValidator = |name: &str| {
-        TypeName::validate(name)
-            .map(|_| ())
-            .map_err(ValidationError::message)
-    };
+    const TYPE_NAME: NameValidator = TypeName::validate;
 
     /// Validates a field name.
-    const FIELD_NAME: NameValidator = |name: &str| {
-        FieldName::validate(name)
-            .map(|_| ())
-            .map_err(ValidationError::message)
-    };
+    const FIELD_NAME: NameValidator = FieldName::validate;
 
     /// Validates a case name.
-    const CASE_NAME: NameValidator = |name: &str| {
-        CaseName::validate(name)
-            .map(|_| ())
-            .map_err(ValidationError::message)
-    };
+    const CASE_NAME: NameValidator = CaseName::validate;
 
     /// Validates a call name.
-    const CALL_NAME: NameValidator = |name: &str| {
-        CallName::validate(name)
-            .map(|_| ())
-            .map_err(ValidationError::message)
-    };
+    const CALL_NAME: NameValidator = CallName::validate;
 }
 
 impl RustGenerator {
@@ -154,7 +138,8 @@ impl RustGenerator {
             let rust_name: &str = value
                 .as_str()
                 .ok_or((name.clone(), Some("the value must be a string")))?;
-            validator(rust_name).map_err(|message: &'static str| (name.clone(), Some(message)))?;
+            validator(rust_name)
+                .map_err(|error: ValidationError| (name.clone(), Some(error.message())))?;
         }
         Ok(())
     }
@@ -163,7 +148,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The config is of the member with the `member_name`, or of the type itself without one.
-    /// - The `message` is the rule the value breaks, which an unknown config name doesn't have.
+    /// - The `message` is the rule the value breaks. (an unknown config name has none)
     fn config_error(
         &self,
         mod_path: &ModPath,

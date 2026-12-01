@@ -1,5 +1,5 @@
 use crate::{
-    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ReservedTree, expect,
+    ConfigTree, Kind, ParseError, ParseErrorReason, ParseMember, ReservedTree, expect,
     expect_keyword, parse_leading, parse_members,
 };
 use lex::lexer::Span;
@@ -30,7 +30,7 @@ pub struct TypeBodyTree<M> {
 
 impl<M> TypeBodyTree<M>
 where
-    M: MemberTree,
+    M: ParseMember,
 {
     //! Constants
 
@@ -40,7 +40,7 @@ where
 
 impl<M> TypeBodyTree<M>
 where
-    M: MemberTree,
+    M: ParseMember,
 {
     //! Members
 
@@ -54,7 +54,7 @@ where
 
 impl<M> TypeBodyTree<M>
 where
-    M: MemberTree,
+    M: ParseMember,
 {
     //! Parse
 

@@ -25,49 +25,76 @@ impl RustGenerator {
     }
 
     /// Generates the impl block with the getter & the setters of the `field`.
-    ///
-    /// # Note
-    /// - The getter of an optional string, list or boxed field calls `as_deref`.
-    /// - A getter that calls `as_deref` isn't `const`.
-    /// - A setter takes & returns the value of a boxed field, not its `Box`.
     pub(crate) fn gen_native_field<C>(&self, context: &C, field: &C::Field) -> ImplBlock
     where
         C: TypeDecContext,
     {
-        let type_ident: String = self.form_ident(context, Form::Native);
-        let name: &str = field.name();
-        let ident: &str = field.ident();
+        let mut block: ImplBlock = ImplBlock::from(self.form_ident(context, Form::Native))
+            .with_comment(format!(" Field: `{}`", field.name()))
+            .with_function(self.native_getter(field))
+            .with_function(self.native_setter(field))
+            .with_function(self.native_builder_setter(context, field));
+        for setter in self.gen_native_element_setters(field) {
+            block.add_function(setter);
+        }
+        block
+    }
 
+    /// Generates the getter of the `field` of the native type.
+    ///
+    /// # Note
+    /// - The getter of an optional string, list or boxed field calls `as_deref`.
+    /// - A getter that calls `as_deref` isn't `const`.
+    fn native_getter<F>(&self, field: &F) -> Function
+    where
+        F: TypedField,
+    {
         let signature: Signature = Signature::from(self.getter_ident(field))
             .with_receiver(Receiver::Borrowed)
             .with_result(self.field_getter_type(field, Form::Native, ""));
         let is_deref: bool =
             field.is_boxed() || matches!(field.kind(), FieldKind::String | FieldKind::List { .. });
-        let is_const: bool = !(field.is_optional() && is_deref);
-        let getter: Function = self
-            .gen_field_getter(field, Form::Native, signature)
-            .with_const(is_const)
-            .with_literal(self.field_borrowed_expression(field, format!("self.{ident}").as_str()));
+        let value: String = format!("self.{}", field.ident());
+        self.gen_field_getter(field, Form::Native, signature)
+            .with_const(!(field.is_optional() && is_deref))
+            .with_literal(self.field_borrowed_expression(field, value.as_str()))
+    }
 
+    /// Generates the setter of the `field` of the native type.
+    ///
+    /// # Note
+    /// - A setter takes & returns the value of a boxed field, not its `Box`.
+    fn native_setter<F>(&self, field: &F) -> Function
+    where
+        F: TypedField,
+    {
         let signature: Signature = Signature::from(self.setter_ident(field))
             .with_receiver(Receiver::BorrowedMut)
-            .with_param(Var::from((ident, field.rust_type().clone())))
+            .with_param(Var::from((field.ident(), field.rust_type().clone())))
             .with_result(field.rust_type().clone());
-        let setter: Function = Function::from(signature)
+        Function::from(signature)
             .with_comment(format!(
-                " Sets the `{name}` field. Returns the previous value."
+                " Sets the `{}` field. Returns the previous value.",
+                field.name()
             ))
             .with_access(Access::Public)
-            .with_literal(self.native_replace_expression(field));
-        let setter: Function = setter;
+            .with_literal(self.native_replace_expression(field))
+    }
 
+    /// Generates the builder setter of the `field` of the native type.
+    fn native_builder_setter<C>(&self, context: &C, field: &C::Field) -> Function
+    where
+        C: TypeDecContext,
+    {
+        let ident: &str = field.ident();
         let signature: Signature = Signature::from(self.builder_ident(field))
             .with_receiver(Receiver::OwnedMut)
             .with_param(Var::from((ident, field.rust_type().clone())))
             .with_result("Self");
-        let builder: Function = Function::from(signature)
+        Function::from(signature)
             .with_comment(format!(
-                " Sets the `{name}` field. Returns the {} itself.",
+                " Sets the `{}` field. Returns the {} itself.",
+                field.name(),
                 context.noun()
             ))
             .with_access(Access::Public)
@@ -75,18 +102,7 @@ impl RustGenerator {
                 "self.{ident} = {}",
                 self.native_stored_expression(field, ident)
             ))
-            .with_literal("self");
-        let builder: Function = builder;
-
-        let mut block: ImplBlock = ImplBlock::from(type_ident)
-            .with_comment(format!(" Field: `{name}`"))
-            .with_function(getter)
-            .with_function(setter)
-            .with_function(builder);
-        for setter in self.gen_native_element_setters(field) {
-            block.add_function(setter);
-        }
-        block
+            .with_literal("self")
     }
 
     /// Gets the Rust type the native type holds the `field` as.
@@ -138,7 +154,7 @@ impl RustGenerator {
         match (field.is_boxed(), field.is_optional()) {
             (false, _) => replace,
             (true, false) => format!("*{replace}"),
-            (true, true) => format!("{replace}.map(|value| *value)"),
+            (true, true) => format!("{replace}.map(|value: Box<{}>| *value)", field.value_type()),
         }
     }
 
@@ -151,9 +167,7 @@ impl RustGenerator {
         F: TypedField,
     {
         let getter: String = self.getter_ident(field);
-        let from: Option<(String, String)> = self
-            .view_from(field.kind(), true)
-            .zip(self.view_from(field.kind(), false));
+        let from: Option<(String, String)> = self.view_froms(field.kind());
         match (from, field.is_optional()) {
             (Some((native, encoded)), false) => {
                 format!("{native}(self.{getter}()) == {encoded}(other.{getter}())")

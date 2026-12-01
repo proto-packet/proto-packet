@@ -195,13 +195,16 @@ impl proto_packet::io::Element for Point {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <i32 as proto_packet::io::Element>::cmp_element(&self.x, element.x())
-            .then_with(|| <i32 as proto_packet::io::Element>::cmp_element(&self.y, element.y()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.x, element.x())
+            .then_with(|| io::Element::cmp_element(&self.y, element.y()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <i32 as proto_packet::io::Element>::cmp_refs(a.x(), b.x())
-            .then_with(|| <i32 as proto_packet::io::Element>::cmp_refs(a.y(), b.y()))
+        use proto_packet::io;
+
+        io::cmp_refs::<i32>(a.x(), b.x()).then_with(|| io::cmp_refs::<i32>(a.y(), b.y()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -223,7 +226,7 @@ impl proto_packet::serde::Serialize for Point {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Point", 2)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Point", 2, 0)?;
         fields.serialize_field("x", &self.x)?;
         fields.serialize_field("y", &self.y)?;
         fields.end()

@@ -2,8 +2,8 @@ use crate::rust::{
     FieldKind, Form, MessageContext, MessageFieldContext, RustGenerator, TypeDecContext, TypedField,
 };
 use code_gen::rust::{
-    Access, Function, ImplBlock, Receiver, Signature, Var, WithAccess, WithComments, WithFunctions,
-    WithReceiver, WithResult, WithVarParams,
+    Function, ImplBlock, Receiver, Signature, Var, WithComments, WithFunctions, WithReceiver,
+    WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
@@ -38,12 +38,10 @@ impl RustGenerator {
     /// Generates the impl block with the setters of the fields.
     ///
     /// # Note
-    /// - A setter writes the message again.
+    /// - A setter sets the field in place, & moves the bytes after it when its size changes.
     /// - A field that is added or removed changes the size of the tags & the ends.
-    /// - A setter takes a borrowed value & can fail.
+    /// - A setter takes what the getter of the native message gives, & can fail.
     /// - An absent value removes the field.
-    /// - A buf is a message that nothing holds, so a value that is set is a level below the first.
-    /// - Only a value of a message that counts its levels can be too deep in a buf.
     fn gen_message_buf_fields(&self, context: &MessageContext) -> ImplBlock {
         let mut fields: ImplBlock =
             ImplBlock::from(self.form_ident(context, Form::Buf)).with_comment(" Fields");
@@ -53,18 +51,9 @@ impl RustGenerator {
                 .with_param(Var::from((
                     "value",
                     self.field_getter_type(field, Form::Native, ""),
-                )))
-                .with_result(format!("Result<(), {}>", Self::DECODE_ERROR));
-            let setter: Function = Function::from(signature)
-                .with_comment(format!(" Sets the `{}` field.", field.name()))
-                .with_comment("")
-                .with_comment(" # Errors")
-                .with_comment(if self.is_nested_field(context, field) {
-                    " Returns an error if the message would be too large or have too many levels."
-                } else {
-                    " Returns an error if the message would be too large."
-                })
-                .with_access(Access::Public)
+                )));
+            let setter: Function = self
+                .gen_fallible_setter(context, field, signature)
                 .with_literal(self.message_set_expression(field));
             fields.add_function(setter);
         }
@@ -77,14 +66,14 @@ impl RustGenerator {
     /// Gets the expression that sets the `field` of the buf to the `value` of its setter.
     ///
     /// # Note
-    /// - A string & a list are borrowed as a `str` & a slice, which have functions of their own.
+    /// - A string & a list are borrowed as a `str` & a slice, & each has a function of its own.
     /// - A value is `Copy`, so it is borrowed here.
     fn message_set_expression(&self, field: &MessageFieldContext) -> String {
         let (function, value): (&str, &str) = match field.kind() {
             FieldKind::String => ("set_string_field_unchecked", "value"),
             FieldKind::List { .. } => ("set_list_field_unchecked", "value"),
             FieldKind::Value | FieldKind::Enum => ("set_field_unchecked", "value.as_ref()"),
-            FieldKind::Struct { .. }
+            FieldKind::TypeDec { .. }
             | FieldKind::Array { .. }
             | FieldKind::Map { .. }
             | FieldKind::Element { .. } => ("set_field_unchecked", "value"),

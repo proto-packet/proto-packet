@@ -66,7 +66,7 @@ impl NamedFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(self.one().encoded_len()?)
+        proto_packet::io::check_struct_lens([self.one().encoded_len()?])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -151,17 +151,15 @@ impl proto_packet::io::Element for NamedFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::structs::fields::GeneralFields as proto_packet::io::Element>::cmp_element(
-            &self.one,
-            element.one(),
-        )
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::structs::fields::GeneralFields as proto_packet::io::Element>::cmp_refs(
-            a.one(),
-            b.one(),
-        )
+        use proto_packet::io;
+
+        io::cmp_refs::<crate::structs::fields::GeneralFields>(a.one(), b.one())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -179,7 +177,7 @@ impl proto_packet::serde::Serialize for NamedFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "NamedFields", 1)?;
+            proto_packet::serial::StructSerializer::new(serializer, "NamedFields", 1, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.end()
     }

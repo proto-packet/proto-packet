@@ -124,7 +124,9 @@ impl Bud {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let encoded: super::BudRef<'_> = unsafe { super::BudRef::new_unchecked(bytes) };
         Self {
-            leaf: encoded.leaf().map(|value| value.decode()),
+            leaf: encoded
+                .leaf()
+                .map(|value: crate::levels::structs::LeafRef<'_>| value.decode()),
         }
     }
 }
@@ -169,14 +171,15 @@ impl proto_packet::io::Element for Bud {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_optional_element(self.leaf.as_ref(), element.leaf())
+        use proto_packet::io;
+
+        io::cmp_optional_element(self.leaf.as_ref(), element.leaf())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Option<crate::levels::structs::Leaf> as proto_packet::io::Element>::cmp_refs(
-            a.leaf(),
-            b.leaf(),
-        )
+        use proto_packet::io;
+
+        io::cmp_refs::<Option<crate::levels::structs::Leaf>>(a.leaf(), b.leaf())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -200,7 +203,12 @@ impl proto_packet::serde::Serialize for Bud {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Bud", 1)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "Bud",
+                1,
+                usize::from(self.leaf.is_none()),
+            )?;
         fields.serialize_optional_field("leaf", &self.leaf)?;
         fields.end()
     }

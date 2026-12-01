@@ -32,12 +32,7 @@ fn unrecognized_cases() {
     assert_ne!(case, ManyCases::One);
     assert_eq!(NoCases::from_tag_number(tag(1)).tag_number().get(), 1);
 
-    assert_eq!(ManyCases::from_tag_number_optional(0), None);
-    assert_eq!(
-        ManyCases::from_tag_number_optional(u32::from(u16::MAX) + 1),
-        None
-    );
-    assert_eq!(ManyCases::from_tag_number_optional(2), Some(ManyCases::Two));
+    assert_eq!(ManyCases::from_tag_number(tag(2)), ManyCases::Two);
 }
 
 #[test]

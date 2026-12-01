@@ -20,6 +20,13 @@ pub enum TypeLayout {
 }
 
 impl TypeLayout {
+    //! Constants
+
+    /// The size of an enum, as the `u16` of its tag number.
+    pub const ENUM_SIZE: usize = 2;
+}
+
+impl TypeLayout {
     //! Construction
 
     /// Creates the layout of the `type_tag` in the project with the `project_layout`.
@@ -29,7 +36,6 @@ impl TypeLayout {
     /// - A list or a map is in the tail.
     /// - An array is in the header when its elements are fixed-size, & in the tail otherwise.
     /// - An option is in the header when its base type is fixed-size, & in the tail otherwise.
-    /// - An optional field of a struct is laid out as its base type.
     pub fn new(project_layout: &ProjectLayout, type_tag: &TypeTag) -> Self {
         match type_tag {
             TypeTag::Named(name) => match project_layout.fixed_size(name.to_ref()) {
@@ -64,15 +70,16 @@ impl TypeLayout {
     ///
     /// # Note
     /// - An option of an enum or a variant is stored as its base type.
-    /// - An absent enum is zeros & an absent variant is no bytes, which a present one never is.
+    /// - An absent enum is zeros & an absent variant is no bytes, & a present one never is.
     /// - Any other option has a presence byte before its base type.
     /// - An absent value is the presence byte & then zeros, or only the presence byte.
     /// - A `bool` is a byte here, as in a list.
     fn option(project_layout: &ProjectLayout, base: &TypeTag) -> Self {
-        if project_layout.is_enum(base) || project_layout.is_variant(base) {
-            return Self::new(project_layout, base);
+        let layout: Self = Self::new(project_layout, base);
+        if project_layout.is_never_zero(base) {
+            return layout;
         }
-        match Self::new(project_layout, base) {
+        match layout {
             Self::Bytes { size } => Self::bytes(size.saturating_add(1)),
             Self::Bit => Self::bytes(2),
             Self::Tail => Self::Tail,
@@ -81,11 +88,32 @@ impl TypeLayout {
 
     /// Creates the layout of the `general` type.
     const fn general(general: GeneralType) -> Self {
+        match (general, Self::general_size(general)) {
+            (GeneralType::Boolean, _) => Self::Bit,
+            (_, Some(size)) => Self::bytes(size),
+            (_, None) => Self::Tail,
+        }
+    }
+
+    /// Creates the layout of a fixed-size type with the `size`.
+    const fn bytes(size: usize) -> Self {
+        Self::Bytes { size }
+    }
+}
+
+impl TypeLayout {
+    //! Sizes
+
+    /// Gets the size of the `general` type in whole bytes.
+    ///
+    /// # Note
+    /// - A `bool` is a bit, & a string or a bitset is variable-size, so they have none.
+    #[must_use]
+    pub const fn general_size(general: GeneralType) -> Option<usize> {
         match general {
-            GeneralType::Boolean => Self::Bit,
-            GeneralType::Uuid => Self::bytes(16),
-            GeneralType::Character => Self::bytes(4),
-            GeneralType::String | GeneralType::Bitset => Self::Tail,
+            GeneralType::Uuid => Some(16),
+            GeneralType::Character => Some(4),
+            GeneralType::Boolean | GeneralType::String | GeneralType::Bitset => None,
         }
     }
 
@@ -122,10 +150,5 @@ impl TypeLayout {
                 8
             }
         }
-    }
-
-    /// Creates the layout of a fixed-size type with the `size`.
-    const fn bytes(size: usize) -> Self {
-        Self::Bytes { size }
     }
 }

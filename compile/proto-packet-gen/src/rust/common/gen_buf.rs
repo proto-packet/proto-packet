@@ -1,4 +1,4 @@
-use crate::rust::{Form, RustGenerator, TypeDecContext};
+use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
 use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, Signature, Struct as RustStruct,
@@ -25,6 +25,7 @@ impl RustGenerator {
         let mut dec: RustStruct = RustStruct::from(self.form_ident(context, Form::Buf))
             .with_comment(format!(" An owned encoded [{native}](super::{native})."))
             .with_field(RustField::from(("bytes", Self::BUF_BYTES)));
+        dec.add_attribute("must_use");
         for derive in ["Clone", "Eq", "PartialEq", "Hash", "Debug"] {
             dec.add_derive(derive);
         }
@@ -111,7 +112,6 @@ impl RustGenerator {
             .with_result(format!("super::{ref_ident}<'_>"));
         let as_ref: Function = Function::from(signature)
             .with_comment(" Gets the ref of the bytes.")
-            .with_attribute("must_use")
             .with_access(Access::Public)
             .with_literal(format!(
                 "unsafe {{ super::{ref_ident}::new_unchecked(&self.bytes) }}"
@@ -126,7 +126,6 @@ impl RustGenerator {
             conversions.add_function(
                 Function::from(signature)
                     .with_comment(" Gets the mut of the bytes.")
-                    .with_attribute("must_use")
                     .with_access(Access::Public)
                     .with_literal(format!(
                         "unsafe {{ super::{mut_ident}::new_unchecked(&mut self.bytes) }}"
@@ -176,5 +175,33 @@ impl RustGenerator {
                 self.gen_decode_from_slice("buf", "Self::new(bytes.to_vec())".to_string()),
             )
             .with_function(decode)
+    }
+
+    /// Generates the start of the setter of the `field` of a buf that can fail, with the `signature`.
+    ///
+    /// # Note
+    /// - A buf is a type that nothing holds, so a value that is set is a level below the first.
+    /// - Only a value of a type that counts its levels can be too deep in a buf.
+    pub(crate) fn gen_fallible_setter<C>(
+        &self,
+        context: &C,
+        field: &C::Field,
+        signature: Signature,
+    ) -> Function
+    where
+        C: TypeDecContext,
+    {
+        let noun: &str = context.noun();
+        let error: String = if self.is_nested_field(context, field) {
+            format!(" Returns an error if the {noun} would be too large or have too many levels.")
+        } else {
+            format!(" Returns an error if the {noun} would be too large.")
+        };
+        Function::from(signature.with_result(format!("Result<(), {}>", Self::DECODE_ERROR)))
+            .with_comment(format!(" Sets the `{}` {}.", field.name(), field.noun()))
+            .with_comment("")
+            .with_comment(" # Errors")
+            .with_comment(error)
+            .with_access(Access::Public)
     }
 }

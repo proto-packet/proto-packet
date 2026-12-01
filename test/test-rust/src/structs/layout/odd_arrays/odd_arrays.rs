@@ -81,12 +81,12 @@ impl OddArrays {
         self
     }
 
-    /// Sets the element at the `index` of the `flags` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `flags` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_flags_at(&mut self, index: usize, value: [bool; 3]) -> Option<[bool; 3]> {
-        self.flags
-            .get_mut(index)
-            .map(|element: &mut [bool; 3]| std::mem::replace(element, value))
+        let element: &mut [bool; 3] = self.flags.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -112,16 +112,16 @@ impl OddArrays {
         self
     }
 
-    /// Sets the element at the `index` of the `empties` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `empties` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_empties_at(
         &mut self,
         index: usize,
         value: crate::structs::empty::Empty,
     ) -> Option<crate::structs::empty::Empty> {
-        self.empties
-            .get_mut(index)
-            .map(|element: &mut crate::structs::empty::Empty| std::mem::replace(element, value))
+        let element: &mut crate::structs::empty::Empty = self.empties.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -245,27 +245,21 @@ impl proto_packet::io::Element for OddArrays {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[[bool; 3]; 2] as proto_packet::io::Element>::cmp_element(&self.flags, element.flags())
-            .then_with(|| {
-                <[crate::structs::empty::Empty; 2] as proto_packet::io::Element>::cmp_element(
-                    &self.empties,
-                    element.empties(),
-                )
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.last, element.last())
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.flags, element.flags())
+            .then_with(|| io::Element::cmp_element(&self.empties, element.empties()))
+            .then_with(|| io::Element::cmp_element(&self.last, element.last()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[[bool; 3]; 2] as proto_packet::io::Element>::cmp_refs(a.flags(), b.flags())
+        use proto_packet::io;
+
+        io::cmp_refs::<[[bool; 3]; 2]>(a.flags(), b.flags())
             .then_with(|| {
-                <[crate::structs::empty::Empty; 2] as proto_packet::io::Element>::cmp_refs(
-                    a.empties(),
-                    b.empties(),
-                )
+                io::cmp_refs::<[crate::structs::empty::Empty; 2]>(a.empties(), b.empties())
             })
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.last(), b.last()))
+            .then_with(|| io::cmp_refs::<bool>(a.last(), b.last()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -283,7 +277,7 @@ impl proto_packet::serde::Serialize for OddArrays {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "OddArrays", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "OddArrays", 3, 0)?;
         fields.serialize_field("flags", &self.flags)?;
         fields.serialize_field("empties", &self.empties)?;
         fields.serialize_field("last", &self.last)?;

@@ -29,11 +29,21 @@ where
 
     /// Creates the [StructSerializer] of the struct with the `name` & the number of fields `len`.
     ///
+    /// # Note
+    /// - A text format leaves out the `absent` optional fields, so it writes `len - absent` fields.
+    ///
     /// # Errors
     /// Returns the error of the `serializer`.
-    pub fn new(serializer: S, name: &'static str, len: usize) -> Result<Self, S::Error> {
+    pub fn new(
+        serializer: S,
+        name: &'static str,
+        len: usize,
+        absent: usize,
+    ) -> Result<Self, S::Error> {
         if serializer.is_human_readable() {
-            serializer.serialize_struct(name, len).map(Self::Text)
+            serializer
+                .serialize_struct(name, len.saturating_sub(absent))
+                .map(Self::Text)
         } else {
             serializer.serialize_tuple(len).map(Self::Binary)
         }

@@ -154,7 +154,7 @@ impl GeneralFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(21 + self.four().unwrap_or_default().len())
+        proto_packet::io::check_struct_lens([21, self.four().unwrap_or_default().len()])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -256,30 +256,21 @@ impl proto_packet::io::Element for GeneralFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_optional_element(self.one.as_ref(), element.one())
-            .then_with(|| proto_packet::io::cmp_optional_element(self.two.as_ref(), element.two()))
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.three.as_ref(), element.three())
-            })
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.four.as_ref(), element.four())
-            })
+        use proto_packet::io;
+
+        io::cmp_optional_element(self.one.as_ref(), element.one())
+            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| io::cmp_optional_element(self.three.as_ref(), element.three()))
+            .then_with(|| io::cmp_optional_element(self.four.as_ref(), element.four()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Option<bool> as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| {
-                <Option<proto_packet::types::Uuid> as proto_packet::io::Element>::cmp_refs(
-                    a.two(),
-                    b.two(),
-                )
-            })
-            .then_with(|| {
-                <Option<char> as proto_packet::io::Element>::cmp_refs(a.three(), b.three())
-            })
-            .then_with(|| {
-                <Option<String> as proto_packet::io::Element>::cmp_refs(a.four(), b.four())
-            })
+        use proto_packet::io;
+
+        io::cmp_refs::<Option<bool>>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<Option<proto_packet::types::Uuid>>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<Option<char>>(a.three(), b.three()))
+            .then_with(|| io::cmp_refs::<Option<String>>(a.four(), b.four()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -297,7 +288,15 @@ impl proto_packet::serde::Serialize for GeneralFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "GeneralFields", 4)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "GeneralFields",
+                4,
+                usize::from(self.one.is_none())
+                    + usize::from(self.two.is_none())
+                    + usize::from(self.three.is_none())
+                    + usize::from(self.four.is_none()),
+            )?;
         fields.serialize_optional_field("one", &self.one)?;
         fields.serialize_optional_field("two", &self.two)?;
         fields.serialize_optional_field("three", &self.three)?;

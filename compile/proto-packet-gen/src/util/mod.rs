@@ -1,7 +1,11 @@
 pub use layout::*;
 pub use levels::*;
-pub use schema::*;
 
 mod layout;
 mod levels;
+
+pub(crate) use post_order::*;
+pub(crate) use schema::*;
+
+mod post_order;
 mod schema;

@@ -1,4 +1,6 @@
-use crate::rust::{Form, MessageContext, MessageFieldContext, RustGenerator, TypeDecContext};
+use crate::rust::{
+    Form, MessageContext, MessageFieldContext, RustGenerator, TypeDecContext, TypedField,
+};
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, Signature, WithAccess, WithComments, WithFunctions,
     WithGenerics, WithReceiver, WithResult,
@@ -39,7 +41,7 @@ impl RustGenerator {
         ));
     }
 
-    /// Generates the impl block with the validation, which the buf also uses.
+    /// Generates the impl block with the validation, for the buf too.
     ///
     /// # Note
     /// - The tag, the end & the value of a field are checked together, in one pass.
@@ -114,7 +116,7 @@ impl RustGenerator {
             .with_receiver(Receiver::Borrowed)
             .with_result(format!("{}::MessageRef<'a>", Self::MESSAGE));
         Function::from(signature)
-            .with_comment(" Gets the encoded message, which has each field by its tag number.")
+            .with_comment(" Gets the encoded message, with each field by its tag number.")
             .with_access(Access::Public)
             .with_const(true)
             .with_literal(format!(

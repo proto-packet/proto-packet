@@ -88,7 +88,7 @@ impl RustGenerator {
     /// Generates the code of the `mod_file`.
     ///
     /// # Note
-    /// - A child module can have an uppercase letter, which the compiler lints.
+    /// - The compiler lints a child module with an uppercase letter.
     fn gen_mod_file(&self, mod_file: &ModFile) -> Block {
         let mut block: Block = Block::default();
         for ident in mod_file.type_dec_mods() {
@@ -104,7 +104,7 @@ impl RustGenerator {
             block.add_empty_line();
         }
         for ident in mod_file.child_mods() {
-            if ident.bytes().any(|c: u8| c.is_ascii_uppercase()) {
+            if !self.is_snake_case(ident) {
                 block.add_literal("#[allow(non_snake_case)]");
             }
             block.add_semi(format!("pub mod {ident}"));

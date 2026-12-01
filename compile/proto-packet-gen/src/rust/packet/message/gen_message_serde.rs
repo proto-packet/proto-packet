@@ -14,7 +14,7 @@ impl RustGenerator {
     /// - A field the message doesn't know is the text of its tag number & its encoded bytes.
     /// - Such a field is written back unchanged, & a reader that knows the field decodes it.
     /// - A field with a name the reader doesn't know is skipped.
-    /// - A `null` field is absent, unless its type is optional.
+    /// - A `null` optional field is absent, unless its base type is optional.
     pub(crate) fn add_message_serde(&self, context: &MessageContext, block: &mut Block) {
         let type_ident: String = self.form_ident(context, Form::Native);
         let serialize: String = self.message_serialize(context);
@@ -44,7 +44,7 @@ impl RustGenerator {
             context
                 .fields()
                 .iter()
-                .map(|field| self.message_field_entry(field)),
+                .map(|field: &MessageFieldContext| self.message_field_entry(field)),
         );
         lines.push(format!(
             "{}::serialize_unknown_fields(&mut map, &self.{})?;",

@@ -1,4 +1,6 @@
-use crate::{ModPath, QualifiedNameRef, SchemaFile, TreeError, TypeDec};
+use crate::{
+    ModPath, QualifiedName, QualifiedNameRef, SchemaFile, TreeError, TypeDec, WithTypeName,
+};
 use std::collections::BTreeMap;
 
 /// A project.
@@ -45,6 +47,18 @@ impl Project {
 
 impl Project {
     //! Type Declarations
+
+    /// Gets each type declaration with its qualified name.
+    pub fn type_decs(&self) -> impl Iterator<Item = (QualifiedName, &TypeDec)> {
+        self.schema_files()
+            .flat_map(|(mod_path, schema_file): (&ModPath, &SchemaFile)| {
+                schema_file.type_decs().iter().map(|type_dec: &TypeDec| {
+                    let name: QualifiedName =
+                        QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                    (name, type_dec)
+                })
+            })
+    }
 
     /// Gets the type declaration with the qualified `name`.
     pub fn type_dec_with_name(&self, name: QualifiedNameRef<'_>) -> Option<&TypeDec> {

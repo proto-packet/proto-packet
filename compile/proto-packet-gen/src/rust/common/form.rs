@@ -1,4 +1,4 @@
-/// A form of a generated type, which is one of its files.
+/// A form of a generated type, with a file of its own.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 pub(crate) enum Form {
@@ -14,20 +14,20 @@ pub(crate) enum Form {
     /// The owned encoded type.
     Buf,
 
-    /// The enum of every form, which gets the fields.
+    /// The enum of every form, to get the fields.
     View,
 
     /// The enum of every form that can set its fields.
     ViewMut,
 
-    /// The fields as borrowed data, which are encoded without the native type.
+    /// The fields as borrowed data, to encode without the native type.
     Builder,
 }
 
 impl Form {
     //! Constants
 
-    /// The forms of a struct, which are every form.
+    /// The forms of a struct, all of them.
     pub(crate) const STRUCT: [Self; 7] = [
         Self::Native,
         Self::Ref,
@@ -71,7 +71,7 @@ impl Form {
     /// The form of a service.
     ///
     /// # Note
-    /// - A service holds no values, so it is only its trait & the wrapper of the runtime.
+    /// - A service holds no values, so it is one file with its trait & its wrapper.
     pub(crate) const SERVICE: [Self; 1] = [Self::Native];
 }
 

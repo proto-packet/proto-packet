@@ -9,39 +9,38 @@ use proto_packet_tree::{GeneralType, TypeTag};
 impl RustGenerator {
     //! Form Construction
 
-    /// Generates the start of the validating constructor of the encoded `form`.
+    /// Generates the start of the validating constructor of an encoded form of a `noun`.
     ///
     /// # Note
-    /// - The constructor takes bytes of the `bytes` type.
-    pub(crate) fn gen_form_new(&self, form: &str, bytes: &str) -> Function {
+    /// - The constructor takes bytes of the `bytes_type`.
+    pub(crate) fn gen_form_new(&self, noun: &str, bytes_type: &str) -> Function {
         let signature: Signature = Signature::from(Self::CONSTRUCTOR)
-            .with_param(Var::from(("bytes", bytes)))
+            .with_param(Var::from(("bytes", bytes_type)))
             .with_result(format!("Result<Self, {}>", Self::DECODE_ERROR));
         Function::from(signature)
-            .with_comment(format!(" Creates a new {form} with the `bytes`."))
+            .with_comment(format!(" Creates a new {noun} with the `bytes`."))
             .with_comment("")
             .with_comment(" # Errors")
             .with_comment(" Returns an error if the `bytes` are not a valid encoding.")
             .with_access(Access::Public)
     }
 
-    /// Generates the constructor of the encoded `form` that skips validation.
+    /// Generates the constructor of an encoded form of a `noun` that skips validation.
     ///
     /// # Note
-    /// - The constructor takes bytes of the `bytes` type.
-    pub(crate) fn gen_form_new_unchecked(&self, form: &str, bytes: &str) -> Function {
+    /// - The constructor takes bytes of the `bytes_type`.
+    pub(crate) fn gen_form_new_unchecked(&self, noun: &str, bytes_type: &str) -> Function {
         let signature: Signature = Signature::from("new_unchecked")
             .with_unsafe(true)
-            .with_param(Var::from(("bytes", bytes)))
+            .with_param(Var::from(("bytes", bytes_type)))
             .with_result("Self");
         Function::from(signature)
             .with_comment(format!(
-                " Creates a new {form} with the `bytes`, without validating them."
+                " Creates a new {noun} with the `bytes`, without validating them."
             ))
             .with_comment("")
             .with_comment(" # Safety")
             .with_comment(" The `bytes` must be a valid encoding.")
-            .with_attribute("must_use")
             .with_access(Access::Public)
             .with_const(true)
             .with_literal("Self { bytes }")
@@ -79,8 +78,10 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A float, a time type or an enum is returned whole from every form.
+    /// - A bitset getter returns a `Bitset` or an `EncodedBitset`, & both are `#[must_use]`.
     /// - A struct, a slice or an array is borrowed from a native type.
-    /// - An encoded form returns a ref or a view, which isn't `#[must_use]`.
+    /// - Every form of a struct, a message or a variant is `#[must_use]`.
+    /// - An encoded list, array or map of the runtime isn't `#[must_use]`.
     /// - An `Option` isn't `#[must_use]`.
     fn is_getter_type_must_use<F>(&self, field: &F, form: Form) -> bool
     where
@@ -98,7 +99,8 @@ impl RustGenerator {
             | TypeTag::Float(_)
             | TypeTag::Time(_)) => self.is_type_must_use(type_tag),
             TypeTag::List { base } => form == Form::Native && self.is_type_must_use(base),
-            type_tag @ (TypeTag::Named(_) | TypeTag::Array { .. }) => {
+            TypeTag::Named(_) => true,
+            type_tag @ TypeTag::Array { .. } => {
                 form == Form::Native && self.is_type_must_use(type_tag)
             }
             TypeTag::Map { .. } | TypeTag::Option { .. } => false,
@@ -108,7 +110,7 @@ impl RustGenerator {
     /// Checks if the native Rust type of the `type_tag` is `#[must_use]`.
     ///
     /// # Note
-    /// - A struct, a float & a time type are. An array is when its base type is.
+    /// - A struct, a float, a time type & a bitset are. An array is when its base type is.
     fn is_type_must_use(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::Named(_)
@@ -127,7 +129,7 @@ impl RustGenerator {
     /// Gets the Rust type the getter of the `field` returns in the `form`.
     ///
     /// # Note
-    /// - A value is returned whole, & a string is borrowed for the `lifetime`, which can be empty.
+    /// - A value is returned whole, & a string is borrowed for the `lifetime`. (an empty one is elided)
     /// - A struct, a message, an array or a map is borrowed from a native type.
     /// - A list is a slice from a native type.
     /// - An encoded form returns the ref of a struct, a message, a list, an array or a map.
@@ -160,63 +162,65 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        let (reference, generic): (String, String) = if lifetime.is_empty() {
-            ("&".to_string(), "<'_>".to_string())
+        let reference: String = if lifetime.is_empty() {
+            "&".to_string()
         } else {
-            (format!("&{lifetime} "), format!("<{lifetime}>"))
+            format!("&{lifetime} ")
         };
         let life: &str = if lifetime.is_empty() { "'_" } else { lifetime };
-        match field.kind() {
-            FieldKind::Map { map, key, value } => match form {
-                Form::Native | Form::Builder => RustType::from(format!("{reference}{map}")),
-                Form::Ref | Form::Mut | Form::Buf => {
-                    RustType::from(format!("{}::EncodedMap<{life}, {key}, {value}>", Self::IO))
-                }
-                Form::View | Form::ViewMut => {
-                    RustType::from(format!("{}::MapView<{life}, {key}, {value}>", Self::IO))
-                }
-            },
-            FieldKind::Array { array, base, len } => match form {
-                Form::Native | Form::Builder => RustType::from(format!("{reference}{array}")),
-                Form::Ref | Form::Mut | Form::Buf => {
-                    RustType::from(format!("{}::EncodedArray<{life}, {base}, {len}>", Self::IO))
-                }
-                Form::View | Form::ViewMut => {
-                    RustType::from(format!("{}::ArrayView<{life}, {base}, {len}>", Self::IO))
-                }
-            },
-            FieldKind::List { base } => match form {
-                Form::Native | Form::Builder => RustType::from(format!("{reference}[{base}]")),
-                Form::Ref | Form::Mut | Form::Buf => {
-                    RustType::from(format!("{}::EncodedList<{life}, {base}>", Self::IO))
-                }
-                Form::View | Form::ViewMut => {
-                    RustType::from(format!("{}::ListView<{life}, {base}>", Self::IO))
-                }
-            },
-            FieldKind::Element { element } => match form {
-                Form::Native | Form::Builder => RustType::from(format!("{reference}{element}")),
-                Form::Ref | Form::Mut | Form::Buf => {
-                    RustType::from(format!("<{element} as {}::Element>::Ref<{life}>", Self::IO))
-                }
-                Form::View | Form::ViewMut => RustType::from(format!(
-                    "<{element} as {}::Element>::View<{life}>",
-                    Self::IO
-                )),
-            },
-            FieldKind::Value | FieldKind::Enum => self.rust_type(field.type_tag()),
-            FieldKind::String => RustType::from(format!("{reference}str")),
-            FieldKind::Struct {
+        let Some([native, encoded, view]) = self.getter_form_types(field.kind(), life) else {
+            return match field.kind() {
+                FieldKind::String => RustType::from(format!("{reference}str")),
+                _ => self.rust_type(field.type_tag()),
+            };
+        };
+        RustType::from(match form {
+            Form::Native | Form::Builder => format!("{reference}{native}"),
+            Form::Ref | Form::Mut | Form::Buf => encoded,
+            Form::View | Form::ViewMut => view,
+        })
+    }
+
+    /// Gets the types a getter of a field of the `kind` gives in a native, an encoded & a view form.
+    ///
+    /// # Note
+    /// - The native type is borrowed, & the encoded & the view types have the `life` lifetime.
+    /// - A value, an enum & a string have no such types.
+    fn getter_form_types(&self, kind: &FieldKind, life: &str) -> Option<[String; 3]> {
+        let io: &str = Self::IO;
+        Some(match kind {
+            FieldKind::Map { map, key, value } => [
+                map.clone(),
+                format!("{io}::EncodedMap<{life}, {key}, {value}>"),
+                format!("{io}::MapView<{life}, {key}, {value}>"),
+            ],
+            FieldKind::Array { array, base, len } => [
+                array.clone(),
+                format!("{io}::EncodedArray<{life}, {base}, {len}>"),
+                format!("{io}::ArrayView<{life}, {base}, {len}>"),
+            ],
+            FieldKind::List { base } => [
+                format!("[{base}]"),
+                format!("{io}::EncodedList<{life}, {base}>"),
+                format!("{io}::ListView<{life}, {base}>"),
+            ],
+            FieldKind::Element { element } => [
+                element.clone(),
+                format!("<{element} as {io}::Element>::Ref<{life}>"),
+                format!("<{element} as {io}::Element>::View<{life}>"),
+            ],
+            FieldKind::TypeDec {
                 path,
                 ref_path,
                 view_path,
                 ..
-            } => match form {
-                Form::Native | Form::Builder => RustType::from(format!("{reference}{path}")),
-                Form::Ref | Form::Mut | Form::Buf => RustType::from(format!("{ref_path}{generic}")),
-                Form::View | Form::ViewMut => RustType::from(format!("{view_path}{generic}")),
-            },
-        }
+            } => [
+                path.clone(),
+                format!("{ref_path}<{life}>"),
+                format!("{view_path}<{life}>"),
+            ],
+            FieldKind::Value | FieldKind::Enum | FieldKind::String => return None,
+        })
     }
 
     /// Gets the expression the getter of a native type returns for the `field`.
@@ -236,14 +240,14 @@ impl RustGenerator {
             (FieldKind::String, false) => format!("{value}.as_str()"),
             (FieldKind::String, true) => format!("{value}.as_deref()"),
             (
-                FieldKind::Struct { .. }
+                FieldKind::TypeDec { .. }
                 | FieldKind::Array { .. }
                 | FieldKind::Map { .. }
                 | FieldKind::Element { .. },
                 false,
             ) => format!("&{value}"),
             (
-                FieldKind::Struct { .. }
+                FieldKind::TypeDec { .. }
                 | FieldKind::Array { .. }
                 | FieldKind::Map { .. }
                 | FieldKind::Element { .. },
@@ -252,6 +256,11 @@ impl RustGenerator {
             (FieldKind::List { .. }, false) => format!("{value}.as_slice()"),
             (FieldKind::List { .. }, true) => format!("{value}.as_deref()"),
         }
+    }
+
+    /// Gets the functions that make a view of a value of the `kind`, from a native & an encoded one.
+    pub(crate) fn view_froms(&self, kind: &FieldKind) -> Option<(String, String)> {
+        self.view_from(kind, true).zip(self.view_from(kind, false))
     }
 
     /// Gets the path of the function that converts a field of the `kind` to its view.
@@ -264,7 +273,7 @@ impl RustGenerator {
     /// - An optional value has its view from its `Element` impl, with a function for each form.
     pub(crate) fn view_from(&self, kind: &FieldKind, is_native: bool) -> Option<String> {
         match kind {
-            FieldKind::Struct { view_from, .. } => Some(view_from.clone()),
+            FieldKind::TypeDec { view_from, .. } => Some(view_from.clone()),
             FieldKind::Map { .. } => Some(format!("{}::MapView::from", Self::IO)),
             FieldKind::Array { .. } => Some(format!("{}::ArrayView::from", Self::IO)),
             FieldKind::List { .. } => Some(format!("{}::ListView::from", Self::IO)),

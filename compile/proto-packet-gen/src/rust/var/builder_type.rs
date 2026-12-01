@@ -3,10 +3,14 @@ use proto_packet_tree::{GeneralType, QualifiedName, TypeTag};
 use std::collections::BTreeSet;
 
 impl RustGenerator {
-    //! Builder Types
+    //! Constants
 
     /// The lifetime of the data that a builder borrows.
     pub(crate) const BUILDER_LIFETIME: &str = "'a";
+}
+
+impl RustGenerator {
+    //! Builder Types
 
     /// Gets the type of a field or a case of the `type_tag` in a builder.
     ///

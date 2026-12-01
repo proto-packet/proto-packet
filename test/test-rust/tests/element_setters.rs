@@ -92,7 +92,59 @@ fn array_elements() {
     expected.set_six_at(1, [9, 9]);
     expected.set_seven_at(0, s("long text"));
     assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
-    ArrayFieldsBuf::new(buf.into_bytes()).unwrap();
+    assert!(ArrayFieldsBuf::new(buf.into_bytes()).is_ok());
+}
+
+#[test]
+fn optional_elements() {
+    // an absent array has no elements in any form
+    let mut native: ArrayFields = arrays();
+    assert_eq!(native.set_five_at(0, 1), None);
+    assert_eq!(native.set_eight_at(0, vec![1]), None);
+    let mut bytes: Vec<u8> = encode!(&arrays());
+    let mut encoded: ArrayFieldsMut<'_> = ArrayFieldsMut::new(bytes.as_mut_slice()).unwrap();
+    assert_eq!(encoded.set_five_at(0, 1), Err(DecodeError::IndexOutOfRange));
+    let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&arrays()).unwrap();
+    assert_eq!(buf.set_five_at(0, 1), Err(DecodeError::IndexOutOfRange));
+    assert_eq!(
+        buf.set_eight_at(0, &vec![1]),
+        Err(DecodeError::IndexOutOfRange)
+    );
+    assert_eq!(buf.as_bytes(), encode!(&arrays()).as_slice());
+
+    // an element of a present array is set in every form
+    let present: ArrayFields = arrays()
+        .with_five(Some([1, 2, 3, 4]))
+        .with_eight(Some([vec![1], vec![2]]));
+    let mut expected: ArrayFields = present.clone();
+    assert_eq!(expected.set_five_at(1, 9), Some(2));
+    assert_eq!(expected.set_eight_at(0, vec![7, 7]), Some(vec![1]));
+    let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&present).unwrap();
+    buf.set_five_at(1, 9).unwrap();
+    buf.set_eight_at(0, &vec![7, 7]).unwrap();
+    assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
+
+    // an absent map gets its first entry, & a key is never removed from it
+    let absent: MapFields = MapFields::new(
+        BTreeMap::default(),
+        BTreeMap::default(),
+        BTreeMap::default(),
+        BTreeMap::default(),
+        BTreeMap::default(),
+        None,
+        BTreeMap::default(),
+    );
+    let key: proto_packet::types::Uuid = uuid();
+    let value: [Float32; 2] = [Float32::new(1.0), Float32::new(2.0)];
+    let mut native: MapFields = absent.clone();
+    let mut buf: MapFieldsBuf = MapFieldsBuf::try_from(&absent).unwrap();
+    assert_eq!(native.remove_six_entry(&key), None);
+    assert_eq!(buf.remove_six_entry(&key), Ok(false));
+    assert_eq!(native.set_six_entry(key, value), None);
+    buf.set_six_entry(&key, &value).unwrap();
+    assert_eq!(native.six(), Some(&BTreeMap::from([(key, value)])));
+    assert_eq!(buf.as_bytes(), encode!(&native).as_slice());
+    assert!(MapFieldsBuf::new(buf.into_bytes()).is_ok());
 }
 
 #[test]
@@ -132,7 +184,7 @@ fn map_entries() {
         expected.remove_two_entry(&s(key));
     }
     assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
-    MapFieldsBuf::new(buf.into_bytes()).unwrap();
+    assert!(MapFieldsBuf::new(buf.into_bytes()).is_ok());
 }
 
 #[test]
@@ -141,6 +193,7 @@ fn message_elements() {
 
     // an absent field has no elements, & an absent map gets its first entry
     assert_eq!(buf.set_one_at(0, &1), Err(DecodeError::IndexOutOfRange));
+    assert_eq!(buf.set_four_at(0, &1), Err(DecodeError::IndexOutOfRange));
     buf.set_seven_entry(&s("k"), &5).unwrap();
 
     buf.set_one(Some(&[1, 2, 3])).unwrap();
@@ -163,5 +216,5 @@ fn message_elements() {
     // removing the last entry leaves an empty map
     assert_eq!(buf.remove_seven_entry(&s("k")), Ok(true));
     assert_eq!(buf, expected.with_seven(Some(BTreeMap::default())));
-    CollectionsBuf::new(buf.into_bytes()).unwrap();
+    assert!(CollectionsBuf::new(buf.into_bytes()).is_ok());
 }

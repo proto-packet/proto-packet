@@ -70,7 +70,7 @@ impl NamedFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(1 + proto_packet::io::struct_len(self.one())?)
+        proto_packet::io::check_struct_lens([1, proto_packet::io::struct_len(self.one())?])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -120,7 +120,9 @@ impl NamedFields {
         let encoded: super::NamedFieldsRef<'_> =
             unsafe { super::NamedFieldsRef::new_unchecked(bytes) };
         Self {
-            one: encoded.one().map(|value| value.decode()),
+            one: encoded
+                .one()
+                .map(|value: crate::structs::optional_fields::GeneralFieldsRef<'_>| value.decode()),
         }
     }
 }
@@ -158,11 +160,15 @@ impl proto_packet::io::Element for NamedFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_optional_element(self.one.as_ref(), element.one())
+        use proto_packet::io;
+
+        io::cmp_optional_element(self.one.as_ref(), element.one())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Option<crate::structs::optional_fields::GeneralFields> as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
+        use proto_packet::io;
+
+        io::cmp_refs::<Option<crate::structs::optional_fields::GeneralFields>>(a.one(), b.one())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -180,7 +186,12 @@ impl proto_packet::serde::Serialize for NamedFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "NamedFields", 1)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "NamedFields",
+                1,
+                usize::from(self.one.is_none()),
+            )?;
         fields.serialize_optional_field("one", &self.one)?;
         fields.end()
     }

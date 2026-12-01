@@ -166,9 +166,11 @@ impl StructFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            21 + self.three().encoded_len()? + proto_packet::io::struct_len(self.four())?,
-        )
+        proto_packet::io::check_struct_lens([
+            21,
+            self.three().encoded_len()?,
+            proto_packet::io::struct_len(self.four())?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -231,9 +233,13 @@ impl StructFields {
             unsafe { super::StructFieldsRef::new_unchecked(bytes) };
         Self {
             one: encoded.one().decode(),
-            two: encoded.two().map(|value| value.decode()),
+            two: encoded
+                .two()
+                .map(|value: crate::structs::nested::PointRef<'_>| value.decode()),
             three: encoded.three().decode(),
-            four: encoded.four().map(|value| value.decode()),
+            four: encoded
+                .four()
+                .map(|value: crate::structs::types::SpecialTypesRef<'_>| value.decode()),
         }
     }
 }
@@ -271,22 +277,23 @@ impl proto_packet::io::Element for StructFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::structs::nested::Point as proto_packet::io::Element>::cmp_element(
-            &self.one,
-            element.one(),
-        )
-        .then_with(|| proto_packet::io::cmp_optional_element(self.two.as_ref(), element.two()))
-        .then_with(|| {
-            <crate::structs::types::SpecialTypes as proto_packet::io::Element>::cmp_element(
-                &self.three,
-                element.three(),
-            )
-        })
-        .then_with(|| proto_packet::io::cmp_optional_element(self.four.as_ref(), element.four()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| io::cmp_optional_element(self.four.as_ref(), element.four()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::structs::nested::Point as proto_packet::io::Element>::cmp_refs(a.one(), b.one()).then_with(|| <Option<crate::structs::nested::Point> as proto_packet::io::Element>::cmp_refs(a.two(), b.two())).then_with(|| <crate::structs::types::SpecialTypes as proto_packet::io::Element>::cmp_refs(a.three(), b.three())).then_with(|| <Option<crate::structs::types::SpecialTypes> as proto_packet::io::Element>::cmp_refs(a.four(), b.four()))
+        use proto_packet::io;
+
+        io::cmp_refs::<crate::structs::nested::Point>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<Option<crate::structs::nested::Point>>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<crate::structs::types::SpecialTypes>(a.three(), b.three()))
+            .then_with(|| {
+                io::cmp_refs::<Option<crate::structs::types::SpecialTypes>>(a.four(), b.four())
+            })
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -304,7 +311,12 @@ impl proto_packet::serde::Serialize for StructFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "StructFields", 4)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "StructFields",
+                4,
+                usize::from(self.two.is_none()) + usize::from(self.four.is_none()),
+            )?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_optional_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

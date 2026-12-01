@@ -11,7 +11,7 @@ use proto_packet_tree::{Enum, EnumCase, WithCaseName, WithTypeName};
 impl RustGenerator {
     //! Enums
 
-    /// Generates the code of the `enumeration`, which has only its native form.
+    /// Generates the code of the native form of the `enumeration`, its only form.
     ///
     /// # Note
     /// - An enum has a case for the tag numbers it has no case for.
@@ -48,19 +48,20 @@ impl RustGenerator {
         self.ident(self.rust_name(case, case.case_name().value()))
     }
 
-    /// Generates the start of the file of the `enumeration`, which allows the lint its names break.
+    /// Generates the start of the file of the `enumeration`.
+    ///
+    /// # Note
+    /// - The cases are linted as camel case, since they are cases of a Rust enum.
     fn gen_enum_lints(&self, enumeration: &Enum) -> Block {
-        let is_camel_case: bool = self
-            .is_camel_case(self.rust_name(enumeration, enumeration.type_name().value()))
-            && enumeration.cases().iter().all(|case: &EnumCase| {
-                self.is_camel_case(self.rust_name(case, case.case_name().value()))
-            });
-        let mut block: Block = Block::default();
-        if !is_camel_case {
-            block.add_literal("#![allow(non_camel_case_types)]");
-            block.add_empty_line();
-        }
-        block
+        let mut names: Vec<&str> =
+            vec![self.rust_name(enumeration, enumeration.type_name().value())];
+        names.extend(
+            enumeration
+                .cases()
+                .iter()
+                .map(|case: &EnumCase| self.rust_name(case, case.case_name().value())),
+        );
+        self.gen_lints(&names, &[])
     }
 
     /// Generates the declaration.
@@ -93,7 +94,7 @@ impl RustGenerator {
 
     /// Generates the private module with the tag number an unrecognized case holds.
     fn gen_enum_unrecognized_mod(&self) -> String {
-        let lines: [String; 6] = [
+        let lines: Vec<String> = vec![
             "/// The tag number of an unrecognized case.".to_string(),
             "#[must_use]".to_string(),
             "#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]".to_string(),
@@ -104,8 +105,8 @@ impl RustGenerator {
         self.gen_unrecognized_mod(lines.as_slice())
     }
 
-    /// Gets the expression of the unrecognized case with the `tag_number`.
-    fn unrecognized_expression(&self) -> String {
+    /// Gets the expression of the unrecognized case, from a local `tag_number`.
+    fn enum_unrecognized_expression(&self) -> String {
         format!(
             "Self::{}({}::UnrecognizedTagNumber {{ tag_number }})",
             Self::UNRECOGNIZED,
@@ -122,7 +123,6 @@ impl RustGenerator {
         ImplBlock::from(self.enum_ident(enumeration))
             .with_comment(" Construction")
             .with_function(self.gen_from_tag_number(enumeration))
-            .with_function(self.gen_from_tag_number_optional())
     }
 
     /// Generates the function that gets the case with a tag number.
@@ -138,7 +138,7 @@ impl RustGenerator {
             .with_access(Access::Public)
             .with_const(true);
         if enumeration.cases().is_empty() {
-            return from_tag_number.with_literal(self.unrecognized_expression());
+            return from_tag_number.with_literal(self.enum_unrecognized_expression());
         }
         let mut cases: MatchStatement = MatchStatement::from("tag_number.get()");
         for case in enumeration.cases() {
@@ -147,41 +147,16 @@ impl RustGenerator {
                     .with_literal(format!("Self::{}", self.case_ident(case))),
             );
         }
-        cases.add_match_case(MatchCase::from("_").with_literal(self.unrecognized_expression()));
+        cases
+            .add_match_case(MatchCase::from("_").with_literal(self.enum_unrecognized_expression()));
         from_tag_number.with_statement(cases)
-    }
-
-    /// Generates the function that gets the case with a tag number of a `u32`.
-    ///
-    /// # Note
-    /// - The function is `const`, so it has no `map`.
-    fn gen_from_tag_number_optional(&self) -> Function {
-        let signature: Signature = Signature::from("from_tag_number_optional")
-            .with_param(Var::from(("tag_number", "u32")))
-            .with_result("Option<Self>");
-        Function::from(signature)
-            .with_comment(" Gets the case with the `tag_number`.")
-            .with_comment("")
-            .with_comment(" Returns `None` when the `tag_number` is invalid.")
-            .with_attribute("must_use")
-            .with_access(Access::Public)
-            .with_const(true)
-            .with_literal("if tag_number > u16::MAX as u32 { return None; }")
-            .with_statement(
-                MatchStatement::from(format!("{}::new(tag_number as u16)", Self::TAG_NUMBER))
-                    .with_match_case(
-                        MatchCase::from("Some(tag_number)")
-                            .with_literal("Some(Self::from_tag_number(tag_number))"),
-                    )
-                    .with_match_case(MatchCase::from("None").with_literal("None")),
-            )
     }
 }
 
 impl RustGenerator {
     //! Enum Properties
 
-    /// Generates the `Ord` impl, which compares the tag numbers of two cases.
+    /// Generates the `Ord` impl, by the tag numbers of the cases.
     fn gen_enum_ord(&self, enumeration: &Enum) -> ImplBlock {
         let signature: Signature = Signature::from("cmp")
             .with_receiver(Receiver::Borrowed)
@@ -224,7 +199,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The trait reads & writes the enum, & makes it an element of a list.
-    /// - The functions call the functions of the enum itself, which come first by their path.
+    /// - The functions call the functions of the enum itself by their path, so they are found first.
     fn gen_enum_trait(&self, enumeration: &Enum) -> ImplBlock {
         let from_tag_number: Function = Function::from(
             Signature::from("from_tag_number")

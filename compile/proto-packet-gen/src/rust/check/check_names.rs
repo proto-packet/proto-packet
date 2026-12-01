@@ -6,8 +6,12 @@ use std::collections::BTreeMap;
 impl RustGenerator {
     //! Constants
 
-    /// The name of the module of the root of a library crate, which is the `lib.rs` file.
-    const LIB_MOD: &str = "lib";
+    /// The names a schema file at the root can't have.
+    ///
+    /// # Note
+    /// - The module `lib` would be a second file of the root `lib.rs` module.
+    /// - Cargo builds each file in the `bin` folder as a binary.
+    const RESERVED_ROOT_MODS: [&str; 2] = ["bin", "lib"];
 }
 
 impl RustGenerator {
@@ -16,12 +20,11 @@ impl RustGenerator {
     /// Checks that the names of the linked `project` don't conflict in the generated code.
     ///
     /// # Note
-    /// - A name that only conflicts with a function of a generated type is renamed instead.
-    ///   (ex: the getter `new_`)
+    /// - A name that only conflicts with a function of a generated type is renamed. (ex: `new_`)
     pub(crate) fn check_names(&self, project: &Project) -> Result<(), GenError> {
         let child_mods: BTreeMap<String, BTreeMap<&str, &ModPath>> = self.child_mods(project);
         for (mod_path, schema_file) in project.schema_files() {
-            if mod_path.value() == Self::LIB_MOD {
+            if Self::RESERVED_ROOT_MODS.contains(&mod_path.value()) {
                 return Err(GenError::ReservedModName {
                     language: Self::LANGUAGE,
                     mod_path: mod_path.clone(),

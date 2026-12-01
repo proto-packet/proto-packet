@@ -1,34 +1,17 @@
 use crate::CompileError;
-use clerr::Report;
 use lex::lexer::Span;
 use proto_packet_link::LinkError;
-use proto_packet_parse::{NameTree, SchemaFileTree, SpanReport, TypeTagTree};
+use proto_packet_parse::{NameTree, SchemaFileTree, TypeTagTree};
 use proto_packet_tree::{QualifiedName, TypeName};
-use std::path::Path;
 
 impl CompileError {
-    //! Link Reports
+    //! Link Spans
     //!
     //! # Note
     //! - The linked tree has no spans, so the span of a link error is found in its parsed source.
 
-    /// Creates the report of the link `error`, at its span in the `source` of the file with the `path`.
-    ///
-    /// # Note
-    /// - The report has the path instead when the span isn't found. (ex: the file changed)
-    pub(crate) fn link_report(&self, path: &Path, source: &str, error: &LinkError) -> Report {
-        match self.link_span(source, error) {
-            Some(span) => {
-                let file_name: String = path.display().to_string();
-                let message: String = self.to_string();
-                span.to_report(self.code(), &message, "", &file_name, source)
-            }
-            None => self.path_report(path, None),
-        }
-    }
-
     /// Finds the span of the link `error` in the `source`.
-    fn link_span(&self, source: &str, error: &LinkError) -> Option<Span> {
+    pub(crate) fn link_span(&self, source: &str, error: &LinkError) -> Option<Span> {
         let tree: SchemaFileTree = SchemaFileTree::parse_source(source).ok()?;
         match error {
             LinkError::UnresolvedImport { qualified_name, .. }
@@ -76,7 +59,8 @@ impl CompileError {
     ) -> Option<Span> {
         let type_tags: Vec<&TypeTagTree> = tree
             .type_dec_with_name(source, type_name.value())?
-            .member_type_tags(source, member_name)?;
+            .member_with_name(source, member_name)?
+            .type_tags();
         let names: Vec<&NameTree> = type_tags.into_iter().flat_map(TypeTagTree::names).collect();
         let short_name: &str = qualified_name.to_ref().type_name().value();
         self.name_span(&names, source, qualified_name.value())

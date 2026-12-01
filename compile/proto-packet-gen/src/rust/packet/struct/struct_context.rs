@@ -11,6 +11,8 @@ pub(crate) struct StructContext {
     fields: Vec<StructFieldContext>,
     layout: StructLayout,
     levels: TypeLevels,
+    is_builder_borrowed: bool,
+    is_copy: bool,
     plain: Option<PlainStruct>,
 }
 
@@ -33,13 +35,27 @@ impl StructContext {
             fields,
             layout,
             levels,
+            is_builder_borrowed: false,
+            is_copy: false,
             plain: None,
         }
     }
 
-    /// Sets the plain struct, which only a plain struct has. Returns the context itself.
+    /// Sets if the native struct is `Copy`. Returns the context itself.
+    pub(crate) const fn with_copy(mut self, is_copy: bool) -> Self {
+        self.is_copy = is_copy;
+        self
+    }
+
+    /// Sets the plain struct. Returns the context itself.
     pub(crate) const fn with_plain(mut self, plain: Option<PlainStruct>) -> Self {
         self.plain = plain;
+        self
+    }
+
+    /// Sets if the builder borrows data. Returns the context itself.
+    pub(crate) const fn with_builder_borrowed(mut self, is_builder_borrowed: bool) -> Self {
+        self.is_builder_borrowed = is_builder_borrowed;
         self
     }
 }
@@ -50,6 +66,11 @@ impl StructContext {
     /// Gets the declaration of the struct in the schema.
     pub(crate) fn schema(&self) -> &str {
         self.schema.as_str()
+    }
+
+    /// Checks if the native struct is `Copy`.
+    pub(crate) fn is_copy(&self) -> bool {
+        self.is_copy
     }
 
     /// Gets the layout.
@@ -93,6 +114,10 @@ impl TypeDecContext for StructContext {
     fn fields(&self) -> &[StructFieldContext] {
         self.fields.as_slice()
     }
+
+    fn is_builder_borrowed(&self) -> bool {
+        self.is_builder_borrowed
+    }
 }
 
 impl StructContext {
@@ -118,24 +143,20 @@ impl StructContext {
             .collect()
     }
 
-    /// Gets the fields stored in whole bytes, in the order they are stored.
+    /// Gets the fields stored in whole bytes.
+    ///
+    /// # Note
+    /// - The fields are stored in the declared order.
     pub(crate) fn byte_fields(&self) -> Vec<&StructFieldContext> {
-        let mut fields: Vec<(usize, &StructFieldContext)> = self
-            .fields
+        self.fields
             .iter()
-            .filter_map(|field: &StructFieldContext| match field.layout() {
-                FieldLayout::Bytes { offset, .. } => Some((offset, field)),
-                FieldLayout::Bit { .. } | FieldLayout::Tail { .. } => None,
+            .filter(|field: &&StructFieldContext| {
+                matches!(field.layout(), FieldLayout::Bytes { .. })
             })
-            .collect();
-        fields.sort_by_key(|(offset, _): &(usize, &StructFieldContext)| *offset);
-        fields
-            .into_iter()
-            .map(|(_, field): (usize, &StructFieldContext)| field)
             .collect()
     }
 
-    /// Gets the bits, for each byte of the bits, with the bit of each one.
+    /// Gets the bits in each byte of the bits, with their bit numbers.
     ///
     /// # Note
     /// - An optional field can have a presence bit, & a `bool` field has a value bit.

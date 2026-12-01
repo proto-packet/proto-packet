@@ -96,15 +96,15 @@ impl RustGenerator {
         dec
     }
 
-    /// Generates the `Ord` impl, which compares the encoded bytes of two messages.
+    /// Generates the `Ord` impl, by the encoded bytes of the messages.
     ///
     /// # Note
     /// - The messages aren't written to compare them.
     /// - Readers with different versions of a message can't agree on an order of its fields.
     /// - So the order of a message is the order of its bytes.
     /// - The bytes are compared from the lengths & the values of the fields.
-    /// - Messages with a field that can't be encoded are compared by writing them.
-    /// - Messages that can't be written are compared by their fields.
+    /// - A message with a field that can't be encoded can't be written, & comes after one that can.
+    /// - Two messages that can't be written are compared by their fields.
     /// - A field is compared through `Ord`, since a getter of the message can be named `cmp`.
     fn gen_message_ord(&self, context: &MessageContext) -> ImplBlock {
         let fields: Vec<&MessageFieldContext> = context.fields_by_tag();
@@ -155,11 +155,7 @@ impl RustGenerator {
         context: &MessageContext,
         fields: &[&MessageFieldContext],
     ) -> MatchStatement {
-        let tags: String = fields
-            .iter()
-            .map(|field: &&MessageFieldContext| field.tag_number().to_string())
-            .collect::<Vec<String>>()
-            .join(", ");
+        let tags: String = self.tag_numbers(context).join(", ");
         let values: String = fields
             .iter()
             .enumerate()
@@ -194,21 +190,14 @@ impl RustGenerator {
             .map(|field: &MessageFieldContext| field.ident())
             .collect();
         idents.push(Self::UNKNOWN_FIELDS);
-        idents
+        let terms: Vec<String> = idents
             .into_iter()
-            .enumerate()
-            .map(|(index, ident): (usize, &str)| {
-                let term: String = format!("Ord::cmp(&self.{ident}, &other.{ident})");
-                if index == 0 {
-                    term
-                } else {
-                    format!(".then_with(|| {term})")
-                }
-            })
-            .collect()
+            .map(|ident: &str| format!("Ord::cmp(&self.{ident}, &other.{ident})"))
+            .collect();
+        self.order_chain(terms)
     }
 
-    /// Gets the expression of the value of the `field` of the `message`, as an `Option` of a ref.
+    /// Gets the expression of the value of the `field` of the `message`, as an `Option` of a borrow.
     fn message_field_value(&self, field: &MessageFieldContext, message: &str) -> String {
         let borrow: &str = if field.is_boxed() {
             "as_deref"
@@ -218,7 +207,7 @@ impl RustGenerator {
         format!("{message}.{}.{borrow}()", field.ident())
     }
 
-    /// Generates the equality of the native message & the ref, which compares each field.
+    /// Generates the equality of the native message & the ref, field by field.
     ///
     /// # Note
     /// - The unknown fields are compared to the fields of the ref that the type doesn't have.
@@ -253,15 +242,6 @@ impl RustGenerator {
             .collect()
     }
 
-    /// Gets the expression of the `field` of the native message, as an `Option` of a borrow.
-    fn message_value_expression(&self, field: &MessageFieldContext) -> String {
-        if field.is_boxed() {
-            format!("self.{}.as_deref()", field.ident())
-        } else {
-            format!("self.{}.as_ref()", field.ident())
-        }
-    }
-
     /// Gets the expression of the count of the fields of the type that the message has.
     pub(crate) fn message_count_expression(&self, context: &MessageContext) -> String {
         let count: Vec<String> = context
@@ -278,7 +258,7 @@ impl RustGenerator {
         }
     }
 
-    /// Generates the function that gets the encoded length, which adds up the present fields.
+    /// Generates the function that gets the encoded length from the present fields.
     ///
     /// # Note
     /// - A message that counts its levels adds up its fields where it has the levels left for it.
@@ -308,7 +288,7 @@ impl RustGenerator {
             Self::MESSAGE
         ));
         for field in context.fields_by_tag() {
-            let value: String = self.message_value_expression(field);
+            let value: String = self.message_field_value(field, "self");
             len.add_semi(if self.is_nested_field(context, field) {
                 format!("len.add_field_nested({value}, {})?", Self::LEVELS_BELOW)
             } else {
@@ -328,7 +308,7 @@ impl RustGenerator {
     /// - The function that encodes the message calls the functions of the block.
     /// - One function encodes the fields with an encoder.
     /// - The encoder function is always inlined, for an encoder with or without unknown fields.
-    /// - A message without unknown fields, which most are, has no test for them.
+    /// - A message without unknown fields has no test for them.
     /// - The encoder puts each field the message doesn't know where its tag number goes.
     /// - The encoder of a message without fields isn't changed before it is finished.
     fn gen_message_writes(&self, context: &MessageContext) -> ImplBlock {
@@ -367,7 +347,7 @@ impl RustGenerator {
                 format!(
                     "encoder.encode_field({}, {})",
                     field.tag_number(),
-                    self.message_value_expression(field)
+                    self.message_field_value(field, "self")
                 )
             })
             .collect();
@@ -385,11 +365,11 @@ impl RustGenerator {
                 .with_param(Var::from(("count", "usize")))
                 .with_result("usize"),
         )
-        .with_comment(" Encodes the message with its unknown fields to the `target`, where the")
-        .with_comment(" `count` is of the fields it knows. Returns the length of the message.")
+        .with_comment(" Encodes the message with its unknown fields to the `target`. Returns its length.")
         .with_comment("")
         .with_comment(" # Safety")
         .with_comment(" The encoded message must be within the `target`.")
+        .with_comment(" The `count` must be the number of fields the message type has that are present.")
         .with_attribute("cold")
         .with_attribute("inline(never)")
         .with_semi(format!(
@@ -409,7 +389,7 @@ impl RustGenerator {
     /// # Note
     /// - The fields are encoded in the order of their tag numbers.
     /// - The count of the fields is added up first, since it is encoded before the fields.
-    /// - A message with unknown fields is encoded by a function of its own, which isn't inlined.
+    /// - A message with unknown fields is encoded by a function of its own that isn't inlined.
     fn gen_message_encode_to_slice(&self, context: &MessageContext) -> Function {
         self.gen_encode_to_slice_unchecked(context.noun(), "target")
             .with_semi(format!(
@@ -436,7 +416,7 @@ impl RustGenerator {
     /// - A lookup that finds its field where it looks first is faster than the pass.
     /// - A message with half of its fields is already faster by the pass.
     /// - A field with a tag number the message doesn't have is kept as its bytes.
-    /// - The pass creates its message through `Default`, since a getter can be named `default`.
+    /// - The pass creates its message through `Default`.
     /// - The test for a message with one field is that it isn't empty.
     /// - Clippy lints a length that is compared to one.
     fn gen_message_decoding(&self, context: &MessageContext) -> ImplBlock {
@@ -501,11 +481,7 @@ impl RustGenerator {
             .fields_by_tag()
             .into_iter()
             .map(|field: &MessageFieldContext| {
-                let decode: &str = if field.is_boxed() {
-                    "decode_boxed_unchecked"
-                } else {
-                    "decode_unchecked"
-                };
+                let decode: &str = self.decode_function(field.is_boxed());
                 let value: String =
                     format!("unsafe {{ field.{decode}::<{}>() }}", field.value_type());
                 format!(
@@ -531,11 +507,7 @@ impl RustGenerator {
             .fields_by_tag()
             .into_iter()
             .map(|field: &MessageFieldContext| {
-                let decode: &str = if field.is_boxed() {
-                    "decode_boxed_unchecked"
-                } else {
-                    "decode_unchecked"
-                };
+                let decode: &str = self.decode_function(field.is_boxed());
                 let value: String = format!(
                     "unsafe {{ fields.{decode}::<{}>({}, {}) }}",
                     field.value_type(),

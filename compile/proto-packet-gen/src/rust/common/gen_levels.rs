@@ -3,14 +3,7 @@ use code_gen::WithStatements;
 use code_gen::rust::{Function, Receiver, Signature, Var, WithReceiver, WithResult, WithVarParams};
 
 impl RustGenerator {
-    //! Levels
-    //!
-    //! # Note
-    //! - Only a type that counts its levels has code for them.
-    //! - A value of any other type fits wherever its type does.
-    //! - The runtime checks the most levels of a type that doesn't count them.
-    //! - A value is validated when it is read & gets its length before it is written.
-    //! - The levels of a value are counted in its validation & in its length.
+    //! Constants
 
     /// The levels that are left for a value in a struct, a message or a variant.
     ///
@@ -23,6 +16,17 @@ impl RustGenerator {
 
     /// The name of the `Source` function that gets its length with the levels left for it.
     pub(crate) const SOURCE_LEN_NESTED: &str = "source_len_nested";
+}
+
+impl RustGenerator {
+    //! Levels
+    //!
+    //! # Note
+    //! - Only a type that counts its levels has code for them.
+    //! - A value of any other type fits wherever its type does.
+    //! - The runtime checks the most levels of a type that doesn't count them.
+    //! - A value is validated when it is read & gets its length before it is written.
+    //! - The levels of a value are counted in its validation & in its length.
 
     /// Checks if the `field` of the type is read & written with the levels that are left for it.
     ///

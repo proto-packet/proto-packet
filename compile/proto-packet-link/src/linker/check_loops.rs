@@ -1,12 +1,9 @@
 use crate::{LinkError, ProjectLinker};
-use proto_packet_tree::{
-    ModPath, Project, QualifiedName, TypeDec, TypeTag, WithTypeName, WithTypeTag,
-};
+use proto_packet_tree::{ModPath, Project, QualifiedName, TypeDec, TypeTag, WithTypeTag};
 use std::collections::BTreeMap;
 
-/// A type declaration of a project, with the mod path of its schema file & its name.
+/// A type declaration of a project, with its name.
 struct ProjectType<'a> {
-    mod_path: &'a ModPath,
     name: QualifiedName,
     type_dec: &'a TypeDec,
 }
@@ -59,19 +56,10 @@ impl ProjectLinker {
 
     /// Gets each type declaration of the `project`.
     fn project_types<'a>(&self, project: &'a Project) -> Vec<ProjectType<'a>> {
-        let mut types: Vec<ProjectType<'a>> = Vec::default();
-        for (mod_path, schema_file) in project.schema_files() {
-            for type_dec in schema_file.type_decs() {
-                let name: QualifiedName =
-                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                types.push(ProjectType {
-                    mod_path,
-                    name,
-                    type_dec,
-                });
-            }
-        }
-        types
+        project
+            .type_decs()
+            .map(|(name, type_dec): (QualifiedName, &TypeDec)| ProjectType { name, type_dec })
+            .collect()
     }
 
     /// Gets the type tag of each field or each case of the `type_dec` that isn't boxed.
@@ -184,7 +172,8 @@ impl ProjectLinker {
             .filter_map(|index: &usize| types.get(*index))
             .map(|project_type: &ProjectType<'_>| project_type.name.clone())
             .collect();
-        Some((first.mod_path.clone(), qualified_names))
+        let mod_path: ModPath = first.name.to_ref().mod_path()?.into_owned();
+        Some((mod_path, qualified_names))
     }
 
     /// Gets the indexes of the types each of the `types` holds.

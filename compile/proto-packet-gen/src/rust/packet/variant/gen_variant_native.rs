@@ -48,7 +48,7 @@ impl RustGenerator {
         }
     }
 
-    /// Generates the declaration, which is an enum with a case for each case of the variant.
+    /// Generates the declaration, as an enum with a case for each case of the variant.
     ///
     /// # Note
     /// - The first case is for the cases the variant doesn't have.
@@ -86,10 +86,10 @@ impl RustGenerator {
     /// # Note
     /// - An unrecognized case holds its tag number & the bytes of its value.
     fn gen_variant_unrecognized_mod(&self) -> String {
-        let lines: [String; 23] = [
+        let lines: Vec<String> = vec![
             "/// The tag number & the bytes of the value of an unrecognized case.".to_string(),
             "#[must_use]".to_string(),
-            "#[derive(Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]".to_string(),
+            "#[derive(Clone, Eq, PartialEq, Hash, Debug)]".to_string(),
             "pub struct UnrecognizedCase {".to_string(),
             format!("pub(super) tag_number: {},", Self::TAG_NUMBER),
             "pub(super) value: Vec<u8>,".to_string(),
@@ -161,14 +161,14 @@ impl RustGenerator {
             FieldKind::Value | FieldKind::Enum => format!("*{value}"),
             FieldKind::String => format!("{value}.as_str()"),
             FieldKind::List { .. } => format!("{value}.as_slice()"),
-            FieldKind::Struct { .. }
+            FieldKind::TypeDec { .. }
             | FieldKind::Array { .. }
             | FieldKind::Map { .. }
             | FieldKind::Element { .. } => value.to_string(),
         }
     }
 
-    /// Generates the `Ord` impl, which compares the encoded bytes of two variants.
+    /// Generates the `Ord` impl, by the encoded bytes of the variants.
     ///
     /// # Note
     /// - The variants aren't written to compare their bytes.
@@ -236,9 +236,7 @@ impl RustGenerator {
         for case in context.fields() {
             let getter: String = self.getter_ident(case);
             let value: String = self.case_borrowed_expression(case, "value");
-            let from: Option<(String, String)> = self
-                .view_from(case.kind(), true)
-                .zip(self.view_from(case.kind(), false));
+            let from: Option<(String, String)> = self.view_froms(case.kind());
             let equal: String = match from {
                 Some((native, encoded)) => {
                     format!("other.{getter}().map({encoded}) == Some({native}({value}))")
@@ -381,13 +379,11 @@ impl RustGenerator {
     /// - A case with a tag number the variant doesn't have is unrecognized.
     /// - An unrecognized case is kept as its tag number & the bytes of its value.
     fn gen_variant_decoding(&self, context: &VariantContext) -> ImplBlock {
-        let unrecognized = |tag_number: &str| -> String {
-            format!(
-                "Self::{}({}::UnrecognizedCase {{ {tag_number}, value: variant.value().to_vec() }})",
-                Self::UNRECOGNIZED,
-                Self::UNRECOGNIZED_MOD
-            )
-        };
+        let unrecognized: String = format!(
+            "Self::{}({}::UnrecognizedCase {{ tag_number: variant.tag(), value: variant.value().to_vec() }})",
+            Self::UNRECOGNIZED,
+            Self::UNRECOGNIZED_MOD
+        );
         let signature: Signature = Signature::from("decode_unchecked")
             .with_unsafe(true)
             .with_param(Var::from(("bytes", "&[u8]")))
@@ -408,15 +404,11 @@ impl RustGenerator {
                 Self::VARIANT
             ));
         if context.fields().is_empty() {
-            decode_unchecked.add_literal(unrecognized("tag_number: variant.tag()"));
+            decode_unchecked.add_literal(unrecognized);
         } else {
             let mut cases: MatchStatement = MatchStatement::from("variant.tag().get()");
             for case in context.fields() {
-                let decode: &str = if case.is_boxed() {
-                    "decode_boxed_unchecked"
-                } else {
-                    "decode_unchecked"
-                };
+                let decode: &str = self.decode_function(case.is_boxed());
                 let value: String =
                     format!("unsafe {{ variant.{decode}::<{}>() }}", case.value_type());
                 cases.add_match_case(
@@ -424,9 +416,7 @@ impl RustGenerator {
                         .with_literal(format!("Self::{}({value})", case.case_ident())),
                 );
             }
-            cases.add_match_case(
-                MatchCase::from("_").with_literal(unrecognized("tag_number: variant.tag()")),
-            );
+            cases.add_match_case(MatchCase::from("_").with_literal(unrecognized));
             decode_unchecked.add_statement(cases);
         }
         ImplBlock::from(self.form_ident(context, Form::Native))

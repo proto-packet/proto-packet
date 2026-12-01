@@ -1,7 +1,7 @@
-use crate::TypeLevels;
+use crate::{TypeLevels, post_order};
 use proto_packet_tree::{
     LinkedProject, MessageField, QualifiedName, QualifiedNameRef, StructField, TypeDec, TypeTag,
-    VariantCase, WithTypeName, WithTypeTag,
+    VariantCase, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -39,17 +39,12 @@ impl ProjectLevels {
 
     /// Creates the levels of the types of the linked `project`.
     pub fn new(project: &LinkedProject) -> Self {
-        let mut type_decs: Vec<(QualifiedName, &TypeDec)> = Vec::default();
-        for (mod_path, schema_file) in project.schema_files() {
-            for type_dec in schema_file.type_decs() {
-                let name: QualifiedName =
-                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                type_decs.push((name, type_dec));
-            }
-        }
-        let held: Vec<Vec<usize>> = Self::held_indexes(type_decs.as_slice());
-        let mut levels: Vec<TypeLevels> = Self::ranges(type_decs.as_slice(), held.as_slice());
-        Self::count(held.as_slice(), levels.as_mut_slice());
+        let type_decs: Vec<(QualifiedName, &TypeDec)> = project.type_decs().collect();
+        let index_of: BTreeMap<&str, usize> = Self::index_of(type_decs.as_slice());
+        let held: Vec<Vec<usize>> = Self::held_indexes(type_decs.as_slice(), &index_of);
+        let mut levels: Vec<TypeLevels> =
+            Self::uncounted_levels(type_decs.as_slice(), held.as_slice(), &index_of);
+        Self::set_counted(held.as_slice(), levels.as_mut_slice());
         Self {
             levels: type_decs
                 .into_iter()
@@ -59,9 +54,20 @@ impl ProjectLevels {
         }
     }
 
-    /// Gets the indexes of the types each of the `type_decs` holds.
-    fn held_indexes(type_decs: &[(QualifiedName, &TypeDec)]) -> Vec<Vec<usize>> {
-        let index_of: BTreeMap<&str, usize> = Self::index_of(type_decs);
+    /// Gets the index of each of the `type_decs` by its name.
+    fn index_of<'a>(type_decs: &'a [(QualifiedName, &TypeDec)]) -> BTreeMap<&'a str, usize> {
+        type_decs
+            .iter()
+            .enumerate()
+            .map(|(index, (name, _)): (usize, &(QualifiedName, &TypeDec))| (name.value(), index))
+            .collect()
+    }
+
+    /// Gets the indexes of the types each of the `type_decs` holds, from their `index_of` names.
+    fn held_indexes(
+        type_decs: &[(QualifiedName, &TypeDec)],
+        index_of: &BTreeMap<&str, usize>,
+    ) -> Vec<Vec<usize>> {
         type_decs
             .iter()
             .map(|(_, type_dec): &(QualifiedName, &TypeDec)| {
@@ -74,15 +80,6 @@ impl ProjectLevels {
                     .filter_map(|name: &QualifiedName| index_of.get(name.value()).copied())
                     .collect()
             })
-            .collect()
-    }
-
-    /// Gets the index of each of the `type_decs` by its name.
-    fn index_of<'a>(type_decs: &'a [(QualifiedName, &TypeDec)]) -> BTreeMap<&'a str, usize> {
-        type_decs
-            .iter()
-            .enumerate()
-            .map(|(index, (name, _)): (usize, &(QualifiedName, &TypeDec))| (name.value(), index))
             .collect()
     }
 
@@ -124,93 +121,54 @@ impl ProjectLevels {
         }
     }
 
-    /// Gets the least & the most levels of each of the `type_decs`.
+    /// Gets the least & the most levels of each of the `type_decs`, without counting them.
     ///
     /// # Note
-    /// - The `held` indexes of a type are the types it holds.
-    /// - This is a depth-first search, where a type gets its levels after the types it holds.
-    /// - A type that holds a type the search is still in is in a loop with it.
-    /// - The search isn't recursive, so a long chain of types can't overflow the stack.
-    fn ranges(type_decs: &[(QualifiedName, &TypeDec)], held: &[Vec<usize>]) -> Vec<TypeLevels> {
-        let index_of: BTreeMap<&str, usize> = Self::index_of(type_decs);
-        let mut levels: Vec<Option<TypeLevels>> = vec![None; type_decs.len()];
-        let mut is_seen: Vec<bool> = vec![false; type_decs.len()];
-        let mut next: Vec<usize> = vec![0; type_decs.len()];
-        let mut path: Vec<usize> = Vec::default();
-        for root in 0..type_decs.len() {
-            if is_seen[root] {
-                continue;
-            }
-            is_seen[root] = true;
-            path.push(root);
-            while let Some(index) = path.last().copied() {
-                match held[index].get(next[index]).copied() {
-                    Some(held_index) => {
-                        next[index] += 1;
-                        if !is_seen[held_index] {
-                            is_seen[held_index] = true;
-                            path.push(held_index);
-                        }
-                    }
-                    None => {
-                        let named = |name: &QualifiedName| -> TypeLevels {
-                            index_of
-                                .get(name.value())
-                                .and_then(|held_index: &usize| levels[*held_index])
-                                .unwrap_or(Self::NO_MOST)
-                        };
-                        let type_levels: TypeLevels =
-                            Self::type_dec_levels(type_decs[index].1, &named);
-                        levels[index] = Some(type_levels);
-                        path.pop();
-                    }
-                }
-            }
+    /// - The `held` indexes of a type are the types it holds, by the `index_of` names.
+    /// - A type gets its levels after the types it holds.
+    /// - A held type without its levels yet is in a loop with the type, so it has no most levels.
+    fn uncounted_levels(
+        type_decs: &[(QualifiedName, &TypeDec)],
+        held: &[Vec<usize>],
+        index_of: &BTreeMap<&str, usize>,
+    ) -> Vec<TypeLevels> {
+        let mut levels: Vec<TypeLevels> = vec![Self::NO_MOST; type_decs.len()];
+        for index in post_order(held) {
+            let named = |name: &QualifiedName| -> TypeLevels {
+                index_of
+                    .get(name.value())
+                    .map_or(Self::NO_MOST, |held_index: &usize| levels[*held_index])
+            };
+            let type_levels: TypeLevels = Self::type_dec_levels(type_decs[index].1, &named);
+            levels[index] = type_levels;
         }
         levels
-            .into_iter()
-            .map(|levels: Option<TypeLevels>| levels.unwrap_or(Self::NO_MOST))
-            .collect()
     }
 
     /// Gets the least & the most levels of the `type_dec`.
     ///
     /// # Note
     /// - The `named` fn gets the levels of a type by its name.
-    /// - A struct has the levels of the fields it always has, & an optional field can be absent.
+    /// - The least levels of a struct come from its required fields.
     /// - A message can have no fields, & a variant can hold an unrecognized case.
     /// - A value of a message or a variant can be one level.
     fn type_dec_levels<F>(type_dec: &TypeDec, named: &F) -> TypeLevels
     where
         F: Fn(&QualifiedName) -> TypeLevels,
     {
+        if matches!(type_dec, TypeDec::Enum(_) | TypeDec::Service(_)) {
+            return Self::NO_LEVELS;
+        }
+        let is_required: bool = matches!(type_dec, TypeDec::Struct(_));
         let mut most: Option<usize> = Some(0);
         let mut least: usize = 0;
-        let mut add = |type_tag: &TypeTag, is_required: bool| {
+        for type_tag in Self::type_tags(type_dec) {
             let levels: TypeLevels = Self::type_tag_levels(type_tag, named);
             most = most
                 .zip(levels.most())
                 .map(|(a, b): (usize, usize)| a.max(b));
             if is_required {
                 least = least.max(levels.least());
-            }
-        };
-        match type_dec {
-            TypeDec::Struct(structure) => {
-                for field in structure.fields() {
-                    add(field.type_tag(), true);
-                }
-            }
-            TypeDec::Message(message) => {
-                for field in message.fields() {
-                    add(field.type_tag(), false);
-                }
-            }
-            TypeDec::Enum(_) | TypeDec::Service(_) => return Self::NO_LEVELS,
-            TypeDec::Variant(variant) => {
-                for case in variant.cases() {
-                    add(case.type_tag(), false);
-                }
             }
         }
         TypeLevels::new(most.map(|most: usize| most + 1), least + 1)
@@ -222,7 +180,7 @@ impl ProjectLevels {
     /// - The `named` fn gets the levels of a type by its name.
     /// - An array always has elements.
     /// - A list or a map can be empty & an option can be absent, so it can have no levels.
-    /// - A list, an array or a map counts its levels when one of its elements does.
+    /// - A type tag counts its levels when a type it holds does.
     fn type_tag_levels<F>(type_tag: &TypeTag, named: &F) -> TypeLevels
     where
         F: Fn(&QualifiedName) -> TypeLevels,
@@ -256,7 +214,7 @@ impl ProjectLevels {
     /// - A type with no most levels, or with more than a value nests, counts them.
     /// - A value held by a type that counts can be left with any number of levels.
     /// - So its type counts them too, unless every value of it has the same levels.
-    fn count(held: &[Vec<usize>], levels: &mut [TypeLevels]) {
+    fn set_counted(held: &[Vec<usize>], levels: &mut [TypeLevels]) {
         let mut counted: Vec<usize> = Vec::default();
         for (index, type_levels) in levels.iter_mut().enumerate() {
             if type_levels

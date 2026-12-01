@@ -15,7 +15,7 @@ impl RustGenerator {
     /// - The generated code uses them without a path.
     const PRELUDE_TYPES: &str = include_str!("prelude_types.txt");
 
-    /// The names of the functions of the generated types, which a getter can't have.
+    /// The names of the functions of the generated types that a getter can't have.
     ///
     /// # Note
     /// - A native message is created through `default`.
@@ -36,13 +36,12 @@ impl RustGenerator {
         "encode_to_slice_unchecked",
         "encoded_len",
         "from_tag_number",
-        "from_tag_number_optional",
         "into_bytes",
         "new",
         "new_unchecked",
         "tag_number",
         "to_buf",
-        "unknown_fields",
+        Self::UNKNOWN_FIELDS_GETTER,
         "validate",
         "validate_nested",
     ];
@@ -50,7 +49,7 @@ impl RustGenerator {
     /// The name of the constructor.
     pub(crate) const CONSTRUCTOR: &str = "new";
 
-    /// The name of the function that converts a value to another type, which a field can have.
+    /// The name of the function of the `From` trait.
     pub(crate) const FROM: &str = "from";
 }
 
@@ -63,23 +62,23 @@ impl RustGenerator {
     /// - A keyword is a raw identifier, like `r#type`.
     /// - A keyword that can't be raw gets a trailing underscore, like `self_`.
     pub(crate) fn ident(&self, name: &str) -> String {
-        if self.is_keyword(Self::KEYWORDS_RAW, name) {
+        if self.is_listed(Self::KEYWORDS_RAW, name) {
             format!("r#{name}")
-        } else if self.is_keyword(Self::KEYWORDS_NON_RAW, name) {
+        } else if self.is_listed(Self::KEYWORDS_NON_RAW, name) {
             format!("{name}_")
         } else {
             name.to_string()
         }
     }
 
-    /// Checks if the `name` is one of the `keywords`.
-    fn is_keyword(&self, keywords: &str, name: &str) -> bool {
-        keywords.lines().any(|keyword: &str| keyword == name)
+    /// Checks if the `name` is a line of the `list`.
+    fn is_listed(&self, list: &str, name: &str) -> bool {
+        list.lines().any(|line: &str| line == name)
     }
 
     /// Checks if the `name` is the name of a type or a trait of the Rust prelude.
     pub(crate) fn is_prelude_type(&self, name: &str) -> bool {
-        self.is_keyword(Self::PRELUDE_TYPES, name)
+        self.is_listed(Self::PRELUDE_TYPES, name)
     }
 
     /// Checks if the `name` is the name of a function of the generated types.
@@ -119,6 +118,14 @@ impl RustGenerator {
     /// - A name starts with an uppercase letter, so only an underscore breaks the lint.
     pub(crate) fn is_camel_case(&self, name: &str) -> bool {
         !name.contains('_')
+    }
+
+    /// Checks if the `name` of a module or a function is snake case for the compiler's lint.
+    ///
+    /// # Note
+    /// - A name starts with a lowercase letter, so only an uppercase letter breaks the lint.
+    pub(crate) fn is_snake_case(&self, name: &str) -> bool {
+        !name.bytes().any(|c: u8| c.is_ascii_uppercase())
     }
 }
 

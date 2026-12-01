@@ -1,12 +1,11 @@
-use crate::rust::{Form, ProjectContext, RustGenerator, StructContext, StructFieldContext};
+use crate::rust::{
+    Form, MemberContext, ProjectContext, RustGenerator, StructContext, StructFieldContext,
+};
 use crate::{FieldLayout, FieldPresence, SchemaWriter, StructLayout};
 use code_gen::Block;
-use code_gen::rust::RustType;
 use proto_packet_tree::{
-    QualifiedName, QualifiedNameRef, Struct, StructField, TypeTag, WithFieldName, WithTypeName,
-    WithTypeTag,
+    QualifiedNameRef, Struct, StructField, TypeTag, WithFieldName, WithTypeName, WithTypeTag,
 };
-use std::collections::BTreeSet;
 
 impl RustGenerator {
     //! Structs
@@ -29,7 +28,7 @@ impl RustGenerator {
 
     /// Generates the code of the `form` of the struct.
     fn gen_struct_form(&self, context: &StructContext, form: Form) -> Block {
-        let mut block: Block = self.gen_lints(context);
+        let mut block: Block = self.gen_field_lints(context);
         match form {
             Form::Native => self.gen_struct_native(context, &mut block),
             Form::Ref => self.gen_struct_ref(context, &mut block),
@@ -50,44 +49,19 @@ impl RustGenerator {
         structure: &Struct,
     ) -> StructContext {
         let layout: StructLayout = StructLayout::new(project_context.layout(), structure);
-        let copy_types: &BTreeSet<QualifiedName> = project_context.copy_types();
-        let fields: Vec<StructFieldContext> =
-            structure
-                .fields()
-                .iter()
-                .zip(layout.fields().iter().zip(layout.presences()))
-                .map(
-                    |(field, (field_layout, presence)): (
-                        &StructField,
-                        (&FieldLayout, &FieldPresence),
-                    )| {
-                        let (type_tag, _): (&TypeTag, bool) =
-                            StructLayout::field_type(field.type_tag());
-                        let rust_type: RustType = self.rust_type(type_tag);
-                        let is_boxed: bool =
-                            self.is_field_boxed(project_context, field.is_boxed(), type_tag);
-                        let rust_name: &str = self.rust_name(field, field.field_name().value());
-                        StructFieldContext::new(
-                            field.field_name().to_string(),
-                            rust_name.to_string(),
-                            self.ident(rust_name),
-                            type_tag.clone(),
-                            self.field_kind(project_context, type_tag),
-                            project_context.levels().type_levels(type_tag),
-                            if presence.is_optional() {
-                                rust_type.to_option()
-                            } else {
-                                rust_type
-                            },
-                            !is_boxed && self.is_type_copy(copy_types, type_tag),
-                            *field_layout,
-                            *presence,
-                        )
-                        .with_boxed(is_boxed)
-                        .with_builder_type(self.builder_type(project_context, type_tag, is_boxed))
-                    },
-                )
-                .collect();
+        let fields: Vec<StructFieldContext> = structure
+            .fields()
+            .iter()
+            .zip(layout.fields().iter().zip(layout.presences()))
+            .map(
+                |(field, (field_layout, presence)): (
+                    &StructField,
+                    (&FieldLayout, &FieldPresence),
+                )| {
+                    self.struct_field_context(project_context, field, *field_layout, *presence)
+                },
+            )
+            .collect();
         StructContext::new(
             structure.type_name().to_string(),
             self.rust_name(structure, structure.type_name().value())
@@ -97,5 +71,30 @@ impl RustGenerator {
             layout,
             project_context.levels().named_levels(name),
         )
+        .with_copy(project_context.copy_types().contains(name.value()))
+        .with_builder_borrowed(project_context.is_builder_borrowed(name))
+    }
+
+    /// Creates the context of the struct `field` with its `layout` & its `presence`.
+    ///
+    /// # Note
+    /// - An optional field is the type of its base, in an `Option`.
+    fn struct_field_context(
+        &self,
+        project_context: &ProjectContext,
+        field: &StructField,
+        layout: FieldLayout,
+        presence: FieldPresence,
+    ) -> StructFieldContext {
+        let type_tag: &TypeTag = field.base_type_tag();
+        let member: MemberContext = self.member_context(
+            project_context,
+            field,
+            field.field_name().value(),
+            type_tag,
+            field.is_boxed(),
+            presence.is_optional(),
+        );
+        StructFieldContext::new(member, layout, presence)
     }
 }

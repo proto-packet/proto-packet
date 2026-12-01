@@ -117,16 +117,16 @@ impl ArrayFields {
         self
     }
 
-    /// Sets the element at the `index` of the `one` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `one` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_one_at(
         &mut self,
         index: usize,
         value: proto_packet::types::Float32,
     ) -> Option<proto_packet::types::Float32> {
-        self.one
-            .get_mut(index)
-            .map(|element: &mut proto_packet::types::Float32| std::mem::replace(element, value))
+        let element: &mut proto_packet::types::Float32 = self.one.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -150,12 +150,12 @@ impl ArrayFields {
         self
     }
 
-    /// Sets the element at the `index` of the `two` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `two` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_two_at(&mut self, index: usize, value: bool) -> Option<bool> {
-        self.two
-            .get_mut(index)
-            .map(|element: &mut bool| std::mem::replace(element, value))
+        let element: &mut bool = self.two.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -181,16 +181,16 @@ impl ArrayFields {
         self
     }
 
-    /// Sets the element at the `index` of the `three` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `three` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_three_at(
         &mut self,
         index: usize,
         value: crate::structs::nested::Point,
     ) -> Option<crate::structs::nested::Point> {
-        self.three
-            .get_mut(index)
-            .map(|element: &mut crate::structs::nested::Point| std::mem::replace(element, value))
+        let element: &mut crate::structs::nested::Point = self.three.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -214,12 +214,12 @@ impl ArrayFields {
         self
     }
 
-    /// Sets the element at the `index` of the `four` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `four` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_four_at(&mut self, index: usize, value: [u8; 3]) -> Option<[u8; 3]> {
-        self.four
-            .get_mut(index)
-            .map(|element: &mut [u8; 3]| std::mem::replace(element, value))
+        let element: &mut [u8; 3] = self.four.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -241,6 +241,14 @@ impl ArrayFields {
     pub fn with_five(mut self, five: Option<[u16; 4]>) -> Self {
         self.five = five;
         self
+    }
+
+    /// Sets the element at the `index` of the `five` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_five_at(&mut self, index: usize, value: u16) -> Option<u16> {
+        let element: &mut u16 = self.five.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -264,12 +272,12 @@ impl ArrayFields {
         self
     }
 
-    /// Sets the element at the `index` of the `six` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `six` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_six_at(&mut self, index: usize, value: [u32; 2]) -> Option<[u32; 2]> {
-        self.six
-            .get_mut(index)
-            .map(|element: &mut [u32; 2]| std::mem::replace(element, value))
+        let element: &mut [u32; 2] = self.six.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -293,12 +301,12 @@ impl ArrayFields {
         self
     }
 
-    /// Sets the element at the `index` of the `seven` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `seven` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_seven_at(&mut self, index: usize, value: String) -> Option<String> {
-        self.seven
-            .get_mut(index)
-            .map(|element: &mut String| std::mem::replace(element, value))
+        let element: &mut String = self.seven.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -321,6 +329,14 @@ impl ArrayFields {
         self.eight = eight;
         self
     }
+
+    /// Sets the element at the `index` of the `eight` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_eight_at(&mut self, index: usize, value: Vec<u8>) -> Option<Vec<u8>> {
+        let element: &mut Vec<u8> = self.eight.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl ArrayFields {
@@ -331,11 +347,12 @@ impl ArrayFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            52 + proto_packet::io::list_len(self.six())?
-                + proto_packet::io::array_len(Some(self.seven()))?
-                + proto_packet::io::array_len(self.eight())?,
-        )
+        proto_packet::io::check_struct_lens([
+            52,
+            proto_packet::io::list_len(self.six())?,
+            proto_packet::io::array_len(Some(self.seven()))?,
+            proto_packet::io::array_len(self.eight())?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -402,10 +419,14 @@ impl ArrayFields {
             two: encoded.two().decode(),
             three: encoded.three().decode(),
             four: encoded.four().decode(),
-            five: encoded.five().map(|value| value.decode()),
+            five: encoded
+                .five()
+                .map(|value: proto_packet::io::EncodedArray<'_, u16, 4>| value.decode()),
             six: encoded.six().decode(),
             seven: encoded.seven().decode(),
-            eight: encoded.eight().map(|value| value.decode()),
+            eight: encoded
+                .eight()
+                .map(|value: proto_packet::io::EncodedArray<'_, Vec<u8>, 2>| value.decode()),
         }
     }
 }
@@ -443,52 +464,29 @@ impl proto_packet::io::Element for ArrayFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[proto_packet::types::Float32; 3] as proto_packet::io::Element>::cmp_element(
-            &self.one,
-            element.one(),
-        )
-        .then_with(|| {
-            <[bool; 2] as proto_packet::io::Element>::cmp_element(&self.two, element.two())
-        })
-        .then_with(|| {
-            <[crate::structs::nested::Point; 2] as proto_packet::io::Element>::cmp_element(
-                &self.three,
-                element.three(),
-            )
-        })
-        .then_with(|| {
-            <[[u8; 3]; 2] as proto_packet::io::Element>::cmp_element(&self.four, element.four())
-        })
-        .then_with(|| proto_packet::io::cmp_optional_element(self.five.as_ref(), element.five()))
-        .then_with(|| {
-            <Vec<[u32; 2]> as proto_packet::io::Element>::cmp_element(&self.six, element.six())
-        })
-        .then_with(|| {
-            <[String; 2] as proto_packet::io::Element>::cmp_element(&self.seven, element.seven())
-        })
-        .then_with(|| proto_packet::io::cmp_optional_element(self.eight.as_ref(), element.eight()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
+            .then_with(|| io::cmp_optional_element(self.five.as_ref(), element.five()))
+            .then_with(|| io::Element::cmp_element(&self.six, element.six()))
+            .then_with(|| io::Element::cmp_element(&self.seven, element.seven()))
+            .then_with(|| io::cmp_optional_element(self.eight.as_ref(), element.eight()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[proto_packet::types::Float32; 3] as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| <[bool; 2] as proto_packet::io::Element>::cmp_refs(a.two(), b.two()))
-            .then_with(|| {
-                <[crate::structs::nested::Point; 2] as proto_packet::io::Element>::cmp_refs(
-                    a.three(),
-                    b.three(),
-                )
-            })
-            .then_with(|| <[[u8; 3]; 2] as proto_packet::io::Element>::cmp_refs(a.four(), b.four()))
-            .then_with(|| {
-                <Option<[u16; 4]> as proto_packet::io::Element>::cmp_refs(a.five(), b.five())
-            })
-            .then_with(|| <Vec<[u32; 2]> as proto_packet::io::Element>::cmp_refs(a.six(), b.six()))
-            .then_with(|| {
-                <[String; 2] as proto_packet::io::Element>::cmp_refs(a.seven(), b.seven())
-            })
-            .then_with(|| {
-                <Option<[Vec<u8>; 2]> as proto_packet::io::Element>::cmp_refs(a.eight(), b.eight())
-            })
+        use proto_packet::io;
+
+        io::cmp_refs::<[proto_packet::types::Float32; 3]>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<[bool; 2]>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<[crate::structs::nested::Point; 2]>(a.three(), b.three()))
+            .then_with(|| io::cmp_refs::<[[u8; 3]; 2]>(a.four(), b.four()))
+            .then_with(|| io::cmp_refs::<Option<[u16; 4]>>(a.five(), b.five()))
+            .then_with(|| io::cmp_refs::<Vec<[u32; 2]>>(a.six(), b.six()))
+            .then_with(|| io::cmp_refs::<[String; 2]>(a.seven(), b.seven()))
+            .then_with(|| io::cmp_refs::<Option<[Vec<u8>; 2]>>(a.eight(), b.eight()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -506,7 +504,12 @@ impl proto_packet::serde::Serialize for ArrayFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "ArrayFields", 8)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "ArrayFields",
+                8,
+                usize::from(self.five.is_none()) + usize::from(self.eight.is_none()),
+            )?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

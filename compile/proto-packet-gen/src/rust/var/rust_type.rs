@@ -29,7 +29,7 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the Rust type of the `time` type, which is its type definition in the runtime.
+    /// Gets the Rust type of the `time` type, from the runtime.
     fn rust_time(&self, time: TimeType) -> RustType {
         let name: &str = match time {
             TimeType::Nanotime => "Nanotime",
@@ -68,7 +68,7 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the Rust type of the `float` type, which is its type in the runtime.
+    /// Gets the Rust type of the `float` type, from the runtime.
     ///
     /// # Note
     /// - A float of the runtime is normalized, so it has one NaN & one zero.
@@ -97,9 +97,8 @@ impl RustGenerator {
                 path.push_str(self.mod_ident(mod_name.value()).as_str());
             }
         }
-        let type_name: String = format!("{}{}", self.named_rust_name(name), form.type_suffix());
         path.push_str("::");
-        path.push_str(self.ident(type_name.as_str()).as_str());
+        path.push_str(&self.form_type_ident(self.named_rust_name(name), form));
         path
     }
 
@@ -131,7 +130,7 @@ impl RustGenerator {
             TypeTag::Named(name) => {
                 let view_path: String = self.rust_form_path(name.to_ref(), Form::View);
                 let is_from_type: bool = project_context.is_from_type(name.to_ref());
-                FieldKind::Struct {
+                FieldKind::TypeDec {
                     path: self.rust_named_path(name.to_ref()),
                     ref_path: self.rust_form_path(name.to_ref(), Form::Ref),
                     view_from: self.view_from_path(view_path.as_str(), is_from_type),
@@ -188,9 +187,10 @@ impl RustGenerator {
         type_tag: &TypeTag,
     ) -> bool {
         match type_tag {
-            TypeTag::General(general) => {
-                !matches!(general, GeneralType::String | GeneralType::Bitset)
+            TypeTag::General(GeneralType::Boolean | GeneralType::Uuid | GeneralType::Character) => {
+                true
             }
+            TypeTag::General(GeneralType::String | GeneralType::Bitset) => false,
             TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => true,
             TypeTag::Named(name) => copy_types.contains(name.value()),
             TypeTag::List { .. } | TypeTag::Map { .. } => false,

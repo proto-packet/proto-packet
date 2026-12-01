@@ -168,11 +168,15 @@ impl proto_packet::io::Element for NodeLink {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::renames::Node as proto_packet::io::Element>::cmp_element(&self.node, element.node())
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.node, element.node())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::renames::Node as proto_packet::io::Element>::cmp_refs(a.node(), b.node())
+        use proto_packet::io;
+
+        io::cmp_refs::<crate::renames::Node>(a.node(), b.node())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -194,7 +198,7 @@ impl proto_packet::serde::Serialize for NodeLink {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "NodeRef", 1)?;
+            proto_packet::serial::StructSerializer::new(serializer, "NodeRef", 1, 0)?;
         fields.serialize_field("node", &self.node)?;
         fields.end()
     }

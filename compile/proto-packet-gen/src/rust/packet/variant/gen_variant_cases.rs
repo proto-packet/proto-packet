@@ -5,7 +5,7 @@ use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Enum, EnumCase, EnumFields, Function, ImplBlock, MatchCase, MatchStatement, Receiver,
     Signature, Var, WithAccess, WithAttributes, WithComments, WithDerives, WithFunctions,
-    WithGenerics, WithReceiver, WithResult, WithVarParams,
+    WithGenerics, WithReceiver, WithResult,
 };
 
 impl RustGenerator {
@@ -36,6 +36,7 @@ impl RustGenerator {
             );
             dec.add_case(view_case);
         }
+        dec.add_attribute("must_use");
         for derive in ["Copy", "Clone", "Debug"] {
             dec.add_derive(derive);
         }
@@ -132,55 +133,18 @@ impl RustGenerator {
             .with_function(function)
     }
 
-    /// Generates the function that gets the case of a ref or a view, as the `case` type.
-    fn gen_case_function(&self, case: String) -> Function {
+    /// Generates the function that gets the case of a ref or a view, as the `case_type`.
+    fn gen_case_function(&self, case_type: String) -> Function {
         let signature: Signature = Signature::from("case")
             .with_receiver(Receiver::Borrowed)
-            .with_result(case);
+            .with_result(case_type);
         Function::from(signature)
             .with_comment(" Gets the case, to match on.")
-            .with_attribute("must_use")
             .with_access(Access::Public)
     }
 
     /// Gets the path of the `Element` impl of the value of the `case`.
     fn case_element(&self, case: &VariantCaseContext) -> String {
         format!("<{} as {}::Element>", case.value_type(), Self::IO)
-    }
-
-    /// Generates the impl block of the buf with the setter of each case.
-    ///
-    /// # Note
-    /// - A setter writes the case with the builder of the variant.
-    /// - A setter takes the value the builder holds.
-    pub(crate) fn gen_variant_buf_cases(&self, context: &VariantContext) -> ImplBlock {
-        let builder: String = self.form_ident(context, Form::Builder);
-        let mut cases: ImplBlock = ImplBlock::from(self.form_ident(context, Form::Buf))
-            .with_comment(format!(" {}", context.fields_title()));
-        for case in context.fields() {
-            let value_type: String = case
-                .builder_type()
-                .replace(Self::BUILDER_LIFETIME, "'_")
-                .replace("&'_ ", "&");
-            let signature: Signature =
-                Signature::from(format!("set_{}", self.snake_case(case.rust_name())))
-                    .with_receiver(Receiver::BorrowedMut)
-                    .with_param(Var::from(("value", value_type.as_str())))
-                    .with_result(format!("Result<(), {}>", Self::DECODE_ERROR));
-            cases.add_function(
-                Function::from(signature)
-                    .with_comment(format!(" Sets the `{}` case.", case.name()))
-                    .with_comment("")
-                    .with_comment(" # Errors")
-                    .with_comment(" Returns an error if the case can't be encoded.")
-                    .with_access(Access::Public)
-                    .with_literal(format!(
-                        "{}::set_variant(&mut self.bytes, &super::{builder}::{}(value))",
-                        Self::VARIANT,
-                        case.case_ident()
-                    )),
-            );
-        }
-        cases
     }
 }

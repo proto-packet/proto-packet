@@ -440,45 +440,33 @@ impl proto_packet::io::Element for ManyBits {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <bool as proto_packet::io::Element>::cmp_element(&self.one, element.one())
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.two, element.two())
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.three, element.three())
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.four, element.four())
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.five, element.five())
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.six, element.six())
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.seven, element.seven())
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.eight, element.eight())
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.nine, element.nine())
-            })
-            .then_with(|| proto_packet::io::cmp_optional_element(self.ten.as_ref(), element.ten()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
+            .then_with(|| io::Element::cmp_element(&self.five, element.five()))
+            .then_with(|| io::Element::cmp_element(&self.six, element.six()))
+            .then_with(|| io::Element::cmp_element(&self.seven, element.seven()))
+            .then_with(|| io::Element::cmp_element(&self.eight, element.eight()))
+            .then_with(|| io::Element::cmp_element(&self.nine, element.nine()))
+            .then_with(|| io::cmp_optional_element(self.ten.as_ref(), element.ten()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <bool as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.two(), b.two()))
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.three(), b.three()))
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.four(), b.four()))
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.five(), b.five()))
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.six(), b.six()))
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.seven(), b.seven()))
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.eight(), b.eight()))
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.nine(), b.nine()))
-            .then_with(|| <Option<bool> as proto_packet::io::Element>::cmp_refs(a.ten(), b.ten()))
+        use proto_packet::io;
+
+        io::cmp_refs::<bool>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<bool>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<bool>(a.three(), b.three()))
+            .then_with(|| io::cmp_refs::<bool>(a.four(), b.four()))
+            .then_with(|| io::cmp_refs::<bool>(a.five(), b.five()))
+            .then_with(|| io::cmp_refs::<bool>(a.six(), b.six()))
+            .then_with(|| io::cmp_refs::<bool>(a.seven(), b.seven()))
+            .then_with(|| io::cmp_refs::<bool>(a.eight(), b.eight()))
+            .then_with(|| io::cmp_refs::<bool>(a.nine(), b.nine()))
+            .then_with(|| io::cmp_refs::<Option<bool>>(a.ten(), b.ten()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -496,7 +484,12 @@ impl proto_packet::serde::Serialize for ManyBits {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "ManyBits", 10)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "ManyBits",
+                10,
+                usize::from(self.ten.is_none()),
+            )?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

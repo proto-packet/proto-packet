@@ -71,13 +71,22 @@ impl LargeMessage {
 
     /// Sets the `large` field. Returns the previous value.
     pub fn set_large(&mut self, large: Option<[u8; 4194304]>) -> Option<[u8; 4194304]> {
-        std::mem::replace(&mut self.large, large.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.large, large.map(Box::new))
+            .map(|value: Box<[u8; 4194304]>| *value)
     }
 
     /// Sets the `large` field. Returns the message itself.
     pub fn with_large(mut self, large: Option<[u8; 4194304]>) -> Self {
         self.large = large.map(Box::new);
         self
+    }
+
+    /// Sets the element at the `index` of the `large` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_large_at(&mut self, index: usize, value: u8) -> Option<u8> {
+        let element: &mut u8 = self.large.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -153,11 +162,11 @@ impl LargeMessage {
         encoder.finish()
     }
 
-    /// Encodes the message with its unknown fields to the `target`, where the
-    /// `count` is of the fields it knows. Returns the length of the message.
+    /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
+    /// The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {

@@ -9,12 +9,13 @@ impl RustGenerator {
     //! Constants
 
     /// The functions of the `Element` trait of the runtime, in the order the trait declares them.
-    const ELEMENT_FUNCTIONS: [&str; 16] = [
+    const ELEMENT_FUNCTIONS: [&str; 17] = [
         "validate_element",
         "validate_nested_element",
         "validate_elements",
         "read_element_unchecked",
         "decode_element",
+        "decode_element_boxed",
         "decode_elements_unchecked",
         "element_view",
         "ref_view",

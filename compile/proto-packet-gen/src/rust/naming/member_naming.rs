@@ -24,7 +24,7 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        format!("set_{}", field.rust_name())
+        self.field_setter_ident(field.rust_name())
     }
 
     /// Gets the Rust identifier of the builder setter of the `field`.
@@ -32,7 +32,7 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        format!("with_{}", field.rust_name())
+        self.field_builder_ident(field.rust_name())
     }
 
     /// Gets the Rust identifier of the getter of the field with the `field_name`.
@@ -45,6 +45,21 @@ impl RustGenerator {
         } else {
             self.ident(field_name)
         }
+    }
+
+    /// Gets the Rust identifier of the setter of the field with the `rust_name`.
+    pub(crate) fn field_setter_ident(&self, rust_name: &str) -> String {
+        format!("set_{rust_name}")
+    }
+
+    /// Gets the Rust identifier of the builder setter of the field with the `rust_name`.
+    pub(crate) fn field_builder_ident(&self, rust_name: &str) -> String {
+        format!("with_{rust_name}")
+    }
+
+    /// Gets the Rust identifier of the setter of the case with the `case_name` in a buf.
+    pub(crate) fn case_setter_ident(&self, case_name: &str) -> String {
+        format!("set_{}", self.snake_case(case_name))
     }
 
     /// Gets the Rust identifier of the getter of the case with the `case_name`. (ex: `as_one`)
@@ -60,18 +75,53 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the names of the element setters of a field with the `rust_name` & the `type_tag`.
+    /// Gets the Rust identifier of the element setter of the list, array or map `field`.
+    pub(crate) fn element_setter_ident<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        self.field_element_setter_ident(field.rust_name(), field.type_tag())
+    }
+
+    /// Gets the Rust identifier of the entry remover of the map `field`.
+    pub(crate) fn entry_remover_ident<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        self.field_entry_remover_ident(field.rust_name())
+    }
+
+    /// Gets the Rust identifiers of the element setters of a field with the `rust_name` & the `type_tag`.
     ///
     /// # Note
-    /// - The element setter of a list named `names` is `set_names_at`.
+    /// - A list or an array has an element setter, & a map has an entry setter & an entry remover.
     pub(crate) fn element_setter_idents(&self, rust_name: &str, type_tag: &TypeTag) -> Vec<String> {
         match type_tag {
-            TypeTag::List { .. } | TypeTag::Array { .. } => vec![format!("set_{rust_name}_at")],
+            TypeTag::List { .. } | TypeTag::Array { .. } => {
+                vec![self.field_element_setter_ident(rust_name, type_tag)]
+            }
             TypeTag::Map { .. } => vec![
-                format!("set_{rust_name}_entry"),
-                format!("remove_{rust_name}_entry"),
+                self.field_element_setter_ident(rust_name, type_tag),
+                self.field_entry_remover_ident(rust_name),
             ],
             _ => Vec::default(),
         }
+    }
+
+    /// Gets the Rust identifier of the element setter of a field with the `rust_name` & the `type_tag`.
+    ///
+    /// # Note
+    /// - The element setter of a list named `names` is `set_names_at`.
+    /// - The entry setter of a map named `names` is `set_names_entry`.
+    fn field_element_setter_ident(&self, rust_name: &str, type_tag: &TypeTag) -> String {
+        match type_tag {
+            TypeTag::Map { .. } => format!("set_{rust_name}_entry"),
+            _ => format!("set_{rust_name}_at"),
+        }
+    }
+
+    /// Gets the Rust identifier of the entry remover of a map field with the `rust_name`.
+    fn field_entry_remover_ident(&self, rust_name: &str) -> String {
+        format!("remove_{rust_name}_entry")
     }
 }

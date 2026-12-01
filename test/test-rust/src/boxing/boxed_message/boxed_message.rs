@@ -103,7 +103,8 @@ impl BoxedMessage {
 
     /// Sets the `one` field. Returns the previous value.
     pub fn set_one(&mut self, one: Option<crate::boxing::Point>) -> Option<crate::boxing::Point> {
-        std::mem::replace(&mut self.one, one.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.one, one.map(Box::new))
+            .map(|value: Box<crate::boxing::Point>| *value)
     }
 
     /// Sets the `one` field. Returns the message itself.
@@ -124,13 +125,21 @@ impl BoxedMessage {
 
     /// Sets the `two` field. Returns the previous value.
     pub fn set_two(&mut self, two: Option<[u8; 2]>) -> Option<[u8; 2]> {
-        std::mem::replace(&mut self.two, two.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.two, two.map(Box::new)).map(|value: Box<[u8; 2]>| *value)
     }
 
     /// Sets the `two` field. Returns the message itself.
     pub fn with_two(mut self, two: Option<[u8; 2]>) -> Self {
         self.two = two.map(Box::new);
         self
+    }
+
+    /// Sets the element at the `index` of the `two` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_two_at(&mut self, index: usize, value: u8) -> Option<u8> {
+        let element: &mut u8 = self.two.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -148,7 +157,8 @@ impl BoxedMessage {
         &mut self,
         three: Option<Option<crate::boxing::Point>>,
     ) -> Option<Option<crate::boxing::Point>> {
-        std::mem::replace(&mut self.three, three.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.three, three.map(Box::new))
+            .map(|value: Box<Option<crate::boxing::Point>>| *value)
     }
 
     /// Sets the `three` field. Returns the message itself.
@@ -236,11 +246,11 @@ impl BoxedMessage {
         encoder.finish()
     }
 
-    /// Encodes the message with its unknown fields to the `target`, where the
-    /// `count` is of the fields it knows. Returns the length of the message.
+    /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
+    /// The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {

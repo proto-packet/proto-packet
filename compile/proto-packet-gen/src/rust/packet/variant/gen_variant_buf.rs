@@ -1,0 +1,85 @@
+use crate::rust::{
+    FieldKind, Form, RustGenerator, TypeDecContext, TypedField, VariantCaseContext, VariantContext,
+};
+use code_gen::rust::{
+    Function, ImplBlock, Receiver, Signature, Var, WithComments, WithFunctions, WithReceiver,
+    WithVarParams,
+};
+use code_gen::{Block, WithStatements};
+
+impl RustGenerator {
+    //! Variant Bufs
+
+    /// Generates the code of the buf form of the variant into the `block`.
+    ///
+    /// # Note
+    /// - A setter writes the variant again, as the builder of its case.
+    pub(crate) fn gen_variant_buf(&self, context: &VariantContext, block: &mut Block) {
+        let buf: String = self.form_ident(context, Form::Buf);
+
+        block.add_statement(self.gen_buf_dec(context));
+        block.add_empty_line();
+        block.add_statement(self.gen_buf_construction(context));
+        block.add_empty_line();
+        block.add_statement(self.gen_buf_try_from(context));
+        block.add_empty_line();
+        block.add_statement(self.gen_buf_eq_native(context));
+        block.add_empty_line();
+        block.add_statement(self.gen_buf_eq_ref(context));
+        block.add_empty_line();
+        block.add_statement(self.gen_buf_conversions(context));
+        if !context.fields().is_empty() {
+            block.add_empty_line();
+            block.add_statement(self.gen_variant_buf_cases(context));
+        }
+        block.add_empty_line();
+        block.add_statement(self.gen_encoded_form_encoding(context, buf.as_str()));
+        block.add_empty_line();
+        block.add_statement(self.gen_buf_decoding(context));
+    }
+
+    /// Generates the impl block of the buf with the setter of each case.
+    ///
+    /// # Note
+    /// - A setter writes the variant again, with the case.
+    fn gen_variant_buf_cases(&self, context: &VariantContext) -> ImplBlock {
+        let mut cases: ImplBlock = ImplBlock::from(self.form_ident(context, Form::Buf))
+            .with_comment(format!(" {}", context.fields_title()));
+        for case in context.fields() {
+            cases.add_function(self.gen_variant_buf_setter(context, case));
+        }
+        cases
+    }
+
+    /// Generates the setter of the `case` of the buf.
+    ///
+    /// # Note
+    /// - A setter takes what the getter of the native variant gives, as the setters of other bufs.
+    /// - A list is written from a slice of its native elements.
+    fn gen_variant_buf_setter(
+        &self,
+        context: &VariantContext,
+        case: &VariantCaseContext,
+    ) -> Function {
+        let signature: Signature = Signature::from(self.case_setter_ident(case.rust_name()))
+            .with_receiver(Receiver::BorrowedMut)
+            .with_param(Var::from((
+                "value",
+                self.field_value_getter_type(case, Form::Native, ""),
+            )));
+        let value: String = match case.kind() {
+            FieldKind::List { .. } => format!("&{}::List::from(value)", Self::BUILD),
+            FieldKind::Value | FieldKind::String | FieldKind::Enum => "&value".to_string(),
+            FieldKind::TypeDec { .. }
+            | FieldKind::Array { .. }
+            | FieldKind::Map { .. }
+            | FieldKind::Element { .. } => "value".to_string(),
+        };
+        self.gen_fallible_setter(context, case, signature)
+            .with_literal(format!(
+                "{}::set_case(&mut self.bytes, {}, {value})",
+                Self::VARIANT,
+                case.tag_number()
+            ))
+    }
+}

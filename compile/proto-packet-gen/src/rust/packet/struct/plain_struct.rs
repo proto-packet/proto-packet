@@ -1,6 +1,6 @@
 use crate::rust::PlainCheck;
 
-/// What the generator knows about a plain struct, whose value in memory is its encoded bytes.
+/// What the generator knows about a struct whose value in memory is its encoded bytes.
 ///
 /// # Note
 /// - A plain struct holds numbers, `char`s, `uuid`s, time types, plain structs & their arrays.
@@ -26,7 +26,7 @@ impl PlainStruct {
 impl PlainStruct {
     //! Properties
 
-    /// Gets the alignment of the native struct, which is the largest any target gives it.
+    /// Gets the alignment of the native struct, the largest any target gives it.
     #[must_use]
     pub(crate) const fn align(self) -> usize {
         self.align

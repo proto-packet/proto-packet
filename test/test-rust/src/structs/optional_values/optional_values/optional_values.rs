@@ -123,12 +123,12 @@ impl OptionalValues {
         self
     }
 
-    /// Sets the element at the `index` of the `one` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `one` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_one_at(&mut self, index: usize, value: Option<u32>) -> Option<Option<u32>> {
-        self.one
-            .get_mut(index)
-            .map(|element: &mut Option<u32>| std::mem::replace(element, value))
+        let element: &mut Option<u32> = self.one.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -152,12 +152,12 @@ impl OptionalValues {
         self
     }
 
-    /// Sets the element at the `index` of the `two` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `two` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_two_at(&mut self, index: usize, value: Option<String>) -> Option<Option<String>> {
-        self.two
-            .get_mut(index)
-            .map(|element: &mut Option<String>| std::mem::replace(element, value))
+        let element: &mut Option<String> = self.two.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -267,18 +267,17 @@ impl OptionalValues {
         self
     }
 
-    /// Sets the element at the `index` of the `six` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `six` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_six_at(
         &mut self,
         index: usize,
         value: Option<crate::structs::optional_values::Color>,
     ) -> Option<Option<crate::structs::optional_values::Color>> {
-        self.six.get_mut(index).map(
-            |element: &mut Option<crate::structs::optional_values::Color>| {
-                std::mem::replace(element, value)
-            },
-        )
+        let element: &mut Option<crate::structs::optional_values::Color> =
+            self.six.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -308,18 +307,17 @@ impl OptionalValues {
         self
     }
 
-    /// Sets the element at the `index` of the `seven` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `seven` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_seven_at(
         &mut self,
         index: usize,
         value: Option<crate::structs::optional_values::Shape>,
     ) -> Option<Option<crate::structs::optional_values::Shape>> {
-        self.seven.get_mut(index).map(
-            |element: &mut Option<crate::structs::optional_values::Shape>| {
-                std::mem::replace(element, value)
-            },
-        )
+        let element: &mut Option<crate::structs::optional_values::Shape> =
+            self.seven.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -343,12 +341,12 @@ impl OptionalValues {
         self
     }
 
-    /// Sets the element at the `index` of the `eight` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `eight` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_eight_at(&mut self, index: usize, value: Option<bool>) -> Option<Option<bool>> {
-        self.eight
-            .get_mut(index)
-            .map(|element: &mut Option<bool>| std::mem::replace(element, value))
+        let element: &mut Option<bool> = self.eight.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -360,14 +358,15 @@ impl OptionalValues {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            27 + proto_packet::io::list_len(self.one())?
-                + proto_packet::io::array_len(Some(self.two()))?
-                + proto_packet::io::map_len(Some(self.three()))?
-                + proto_packet::io::struct_len(self.five())?
-                + proto_packet::io::list_len(self.six())?
-                + proto_packet::io::list_len(self.seven())?,
-        )
+        proto_packet::io::check_struct_lens([
+            27,
+            proto_packet::io::list_len(self.one())?,
+            proto_packet::io::array_len(Some(self.two()))?,
+            proto_packet::io::map_len(Some(self.three()))?,
+            proto_packet::io::struct_len(self.five())?,
+            proto_packet::io::list_len(self.six())?,
+            proto_packet::io::list_len(self.seven())?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -482,11 +481,44 @@ impl proto_packet::io::Element for OptionalValues {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Vec<Option<u32>> as proto_packet::io::Element>::cmp_element(&self.one, element.one()).then_with(|| <[Option<String>; 3] as proto_packet::io::Element>::cmp_element(&self.two, element.two())).then_with(|| <std::collections::BTreeMap<Option<u8>, Option<String>> as proto_packet::io::Element>::cmp_element(&self.three, element.three())).then_with(|| proto_packet::io::cmp_optional_element(self.four.as_ref(), element.four())).then_with(|| proto_packet::io::cmp_optional_element(self.five.as_ref(), element.five())).then_with(|| <Vec<Option<crate::structs::optional_values::Color>> as proto_packet::io::Element>::cmp_element(&self.six, element.six())).then_with(|| <Vec<Option<crate::structs::optional_values::Shape>> as proto_packet::io::Element>::cmp_element(&self.seven, element.seven())).then_with(|| <[Option<bool>; 2] as proto_packet::io::Element>::cmp_element(&self.eight, element.eight()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| io::cmp_optional_element(self.four.as_ref(), element.four()))
+            .then_with(|| io::cmp_optional_element(self.five.as_ref(), element.five()))
+            .then_with(|| io::Element::cmp_element(&self.six, element.six()))
+            .then_with(|| io::Element::cmp_element(&self.seven, element.seven()))
+            .then_with(|| io::Element::cmp_element(&self.eight, element.eight()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Vec<Option<u32>> as proto_packet::io::Element>::cmp_refs(a.one(), b.one()).then_with(|| <[Option<String>; 3] as proto_packet::io::Element>::cmp_refs(a.two(), b.two())).then_with(|| <std::collections::BTreeMap<Option<u8>, Option<String>> as proto_packet::io::Element>::cmp_refs(a.three(), b.three())).then_with(|| <Option<Option<u8>> as proto_packet::io::Element>::cmp_refs(a.four(), b.four())).then_with(|| <Option<Option<String>> as proto_packet::io::Element>::cmp_refs(a.five(), b.five())).then_with(|| <Vec<Option<crate::structs::optional_values::Color>> as proto_packet::io::Element>::cmp_refs(a.six(), b.six())).then_with(|| <Vec<Option<crate::structs::optional_values::Shape>> as proto_packet::io::Element>::cmp_refs(a.seven(), b.seven())).then_with(|| <[Option<bool>; 2] as proto_packet::io::Element>::cmp_refs(a.eight(), b.eight()))
+        use proto_packet::io;
+
+        io::cmp_refs::<Vec<Option<u32>>>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<[Option<String>; 3]>(a.two(), b.two()))
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<Option<u8>, Option<String>>>(
+                    a.three(),
+                    b.three(),
+                )
+            })
+            .then_with(|| io::cmp_refs::<Option<Option<u8>>>(a.four(), b.four()))
+            .then_with(|| io::cmp_refs::<Option<Option<String>>>(a.five(), b.five()))
+            .then_with(|| {
+                io::cmp_refs::<Vec<Option<crate::structs::optional_values::Color>>>(
+                    a.six(),
+                    b.six(),
+                )
+            })
+            .then_with(|| {
+                io::cmp_refs::<Vec<Option<crate::structs::optional_values::Shape>>>(
+                    a.seven(),
+                    b.seven(),
+                )
+            })
+            .then_with(|| io::cmp_refs::<[Option<bool>; 2]>(a.eight(), b.eight()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -504,7 +536,12 @@ impl proto_packet::serde::Serialize for OptionalValues {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "OptionalValues", 8)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "OptionalValues",
+                8,
+                usize::from(self.four.is_none()) + usize::from(self.five.is_none()),
+            )?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

@@ -223,32 +223,19 @@ impl proto_packet::io::Element for Vector {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_element(
-            &self.x,
-            element.x(),
-        )
-        .then_with(|| {
-            <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_element(
-                &self.y,
-                element.y(),
-            )
-        })
-        .then_with(|| {
-            <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_element(
-                &self.z,
-                element.z(),
-            )
-        })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.x, element.x())
+            .then_with(|| io::Element::cmp_element(&self.y, element.y()))
+            .then_with(|| io::Element::cmp_element(&self.z, element.z()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_refs(a.x(), b.x())
-            .then_with(|| {
-                <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_refs(a.y(), b.y())
-            })
-            .then_with(|| {
-                <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_refs(a.z(), b.z())
-            })
+        use proto_packet::io;
+
+        io::cmp_refs::<proto_packet::types::Float32>(a.x(), b.x())
+            .then_with(|| io::cmp_refs::<proto_packet::types::Float32>(a.y(), b.y()))
+            .then_with(|| io::cmp_refs::<proto_packet::types::Float32>(a.z(), b.z()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -270,7 +257,7 @@ impl proto_packet::serde::Serialize for Vector {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Vector", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Vector", 3, 0)?;
         fields.serialize_field("x", &self.x)?;
         fields.serialize_field("y", &self.y)?;
         fields.serialize_field("z", &self.z)?;

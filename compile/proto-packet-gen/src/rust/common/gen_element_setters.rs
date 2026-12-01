@@ -1,8 +1,8 @@
-use crate::FieldLayout;
 use crate::rust::{
     FieldKind, MessageContext, RustGenerator, StructContext, StructFieldContext, TypeDecContext,
     TypedField,
 };
+use crate::{FieldLayout, FieldPresence};
 use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Function, Receiver, Signature, Var, WithAccess, WithComments, WithReceiver, WithResult,
@@ -11,6 +11,8 @@ use code_gen::rust::{
 use proto_packet_tree::{GeneralType, TypeTag};
 
 /// How an element setter writes its whole field again.
+#[must_use]
+#[derive(Copy, Clone, Debug)]
 struct Rewrite<'a> {
     /// The word for the type of the field in a comment. (ex: `struct`)
     noun: &'a str,
@@ -22,6 +24,16 @@ struct Rewrite<'a> {
     set: &'a str,
 }
 
+/// A fixed-size array of the header of a struct.
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct HeaderArray<'a> {
+    field: &'a StructFieldContext,
+    base: &'a str,
+    len: u32,
+    offset: usize,
+}
+
 impl RustGenerator {
     //! Element Setters
 
@@ -29,65 +41,123 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The setters set the elements in place.
-    /// - An optional field has no element setters.
+    /// - An absent field has no elements, & a map that is absent gets its first entry.
     pub(crate) fn gen_native_element_setters<F>(&self, field: &F) -> Vec<Function>
     where
         F: TypedField,
     {
-        if field.is_optional() {
-            return Vec::default();
-        }
-        let idents: Vec<String> = self.element_setter_idents(field.rust_name(), field.type_tag());
-        let ident: &str = field.ident();
-        let setters: Vec<Function> = match field.kind() {
-            FieldKind::List { base } | FieldKind::Array { base, .. } => vec![
-                Function::from(
-                    Signature::from(idents[0].as_str())
-                        .with_receiver(Receiver::BorrowedMut)
-                        .with_param(Var::from(("index", "usize")))
-                        .with_param(Var::from(("value", base.as_str())))
-                        .with_result(format!("Option<{base}>")),
-                )
-                .with_comment(format!(
-                    " Sets the element at the `index` of the `{}` field. Returns the previous element, or",
-                    field.name()
-                ))
-                .with_comment(" `None` if the `index` is past the last element, which leaves the field as it is.")
-                .with_access(Access::Public)
-                .with_literal(format!(
-                    "self.{ident}.get_mut(index).map(|element: &mut {base}| std::mem::replace(element, value))"
-                )),
-            ],
+        match field.kind() {
+            FieldKind::List { base } | FieldKind::Array { base, .. } => {
+                vec![self.native_element_setter(field, base)]
+            }
             FieldKind::Map { key, value, .. } => vec![
-                Function::from(
-                    Signature::from(idents[0].as_str())
-                        .with_receiver(Receiver::BorrowedMut)
-                        .with_param(Var::from(("key", key.as_str())))
-                        .with_param(Var::from(("value", value.as_str())))
-                        .with_result(format!("Option<{value}>")),
-                )
-                .with_comment(format!(
-                    " Sets the value of the `key` of the `{}` field. Returns the previous value.",
-                    field.name()
-                ))
-                .with_access(Access::Public)
-                .with_literal(format!("self.{ident}.insert(key, value)")),
-                Function::from(
-                    Signature::from(idents[1].as_str())
-                        .with_receiver(Receiver::BorrowedMut)
-                        .with_param(Var::from(("key", format!("&{key}"))))
-                        .with_result(format!("Option<{value}>")),
-                )
-                .with_comment(format!(
-                    " Removes the entry of the `key` from the `{}` field. Returns its value.",
-                    field.name()
-                ))
-                .with_access(Access::Public)
-                .with_literal(format!("self.{ident}.remove(key)")),
+                self.native_entry_setter(field, key, value),
+                self.native_entry_remover(field, key, value),
             ],
-            _ => Vec::default(),
-        };
-        setters
+            FieldKind::Value
+            | FieldKind::String
+            | FieldKind::Enum
+            | FieldKind::TypeDec { .. }
+            | FieldKind::Element { .. } => Vec::default(),
+        }
+    }
+
+    /// Generates the setter of an element of the list or the array `field` of a native type.
+    ///
+    /// # Note
+    /// - The elements have the `base` Rust type.
+    fn native_element_setter<F>(&self, field: &F, base: &str) -> Function
+    where
+        F: TypedField,
+    {
+        let elements: String = self.native_mut_expression(field);
+        Function::from(
+            Signature::from(self.element_setter_ident(field))
+                .with_receiver(Receiver::BorrowedMut)
+                .with_param(Var::from(("index", "usize")))
+                .with_param(Var::from(("value", base)))
+                .with_result(format!("Option<{base}>")),
+        )
+        .with_comment(format!(
+            " Sets the element at the `index` of the `{}` field. Returns the previous element.",
+            field.name()
+        ))
+        .with_comment("")
+        .with_comment(
+            " An `index` past the last element returns `None` & leaves the field as it is.",
+        )
+        .with_access(Access::Public)
+        .with_semi(format!(
+            "let element: &mut {base} = {elements}.get_mut(index)?"
+        ))
+        .with_literal("Some(std::mem::replace(element, value))")
+    }
+
+    /// Gets the expression of the `field` of a native type, borrowed to change it.
+    ///
+    /// # Note
+    /// - The expression is in a function that returns an `Option`, so an absent field returns.
+    fn native_mut_expression<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        if field.is_optional() {
+            format!("self.{}.as_mut()?", field.ident())
+        } else {
+            format!("self.{}", field.ident())
+        }
+    }
+
+    /// Generates the setter of an entry of the map `field` of a native type.
+    ///
+    /// # Note
+    /// - The `key` & the `value` are the Rust types of the map.
+    fn native_entry_setter<F>(&self, field: &F, key: &str, value: &str) -> Function
+    where
+        F: TypedField,
+    {
+        Function::from(
+            Signature::from(self.element_setter_ident(field))
+                .with_receiver(Receiver::BorrowedMut)
+                .with_param(Var::from(("key", key)))
+                .with_param(Var::from(("value", value)))
+                .with_result(format!("Option<{value}>")),
+        )
+        .with_comment(format!(
+            " Sets the value of the `key` of the `{}` field. Returns the previous value.",
+            field.name()
+        ))
+        .with_access(Access::Public)
+        .with_literal(if field.is_optional() {
+            format!(
+                "self.{}.get_or_insert_default().insert(key, value)",
+                field.ident()
+            )
+        } else {
+            format!("self.{}.insert(key, value)", field.ident())
+        })
+    }
+
+    /// Generates the remover of an entry of the map `field` of a native type.
+    ///
+    /// # Note
+    /// - The `key` & the `value` are the Rust types of the map.
+    fn native_entry_remover<F>(&self, field: &F, key: &str, value: &str) -> Function
+    where
+        F: TypedField,
+    {
+        Function::from(
+            Signature::from(self.entry_remover_ident(field))
+                .with_receiver(Receiver::BorrowedMut)
+                .with_param(Var::from(("key", format!("&{key}"))))
+                .with_result(format!("Option<{value}>")),
+        )
+        .with_comment(format!(
+            " Removes the entry of the `key` from the `{}` field. Returns its value.",
+            field.name()
+        ))
+        .with_access(Access::Public)
+        .with_literal(format!("{}.remove(key)", self.native_mut_expression(field)))
     }
 
     /// Generates the setters of the elements of the fixed-size arrays of a struct mut.
@@ -99,13 +169,20 @@ impl RustGenerator {
     pub(crate) fn gen_mut_element_setters(&self, context: &StructContext) -> Vec<Function> {
         self.header_arrays(context)
             .into_iter()
-            .map(|(field, base, len, offset): (&StructFieldContext, &str, u32, usize)| {
-                self.array_element_setter(field, base)
-                    .with_comment(" The element is set in place.")
-                    .with_literal(format!(
-                        "unsafe {{ {}::set_array_element_unchecked::<{base}, {len}>(self.bytes, {offset}, index, value) }}",
-                        Self::IO
-                    ))
+            .map(|array: HeaderArray<'_>| {
+                let (base, len, offset): (&str, u32, usize) = (array.base, array.len, array.offset);
+                let mut setter: Function = self.array_element_setter(array);
+                if let FieldPresence::Bit { offset, bit } = array.field.presence() {
+                    setter.add_literal(format!(
+                        "if !unsafe {{ {}::decode_bool_bit_unchecked(self.bytes, {offset}, {bit}) }} {{ return Err({}::IndexOutOfRange); }}",
+                        Self::IO,
+                        Self::DECODE_ERROR
+                    ));
+                }
+                setter.with_literal(format!(
+                    "unsafe {{ {}::set_array_element_unchecked::<{base}, {len}>(self.bytes, {offset}, index, value) }}",
+                    Self::IO
+                ))
             })
             .collect()
     }
@@ -114,12 +191,10 @@ impl RustGenerator {
     pub(crate) fn gen_view_mut_element_setters(&self, context: &StructContext) -> Vec<Function> {
         self.header_arrays(context)
             .into_iter()
-            .map(|(field, base, _, _): (&StructFieldContext, &str, u32, usize)| {
-                let setter: String = self.element_setter_idents(field.rust_name(), field.type_tag())
-                    [0]
-                .clone();
-                self.array_element_setter(field, base).with_literal(format!(
-                    "match self {{ Self::{}(native) => native.{setter}(index, value).map(|_| ()).ok_or({}::IndexOutOfRange), Self::{}(encoded) => encoded.{setter}(index, value), }}",
+            .map(|array: HeaderArray<'_>| {
+                let setter: String = self.element_setter_ident(array.field);
+                self.array_element_setter(array).with_literal(format!(
+                    "match self {{ Self::{}(native) => native.{setter}(index, value).map(drop).ok_or({}::IndexOutOfRange), Self::{}(encoded) => encoded.{setter}(index, value), }}",
                     Self::VIEW_NATIVE,
                     Self::DECODE_ERROR,
                     Self::VIEW_ENCODED,
@@ -134,33 +209,37 @@ impl RustGenerator {
     /// - An element of a fixed-size array of the header is set in place, through the mut.
     /// - An element of a tail field is set by writing the field again, with its other elements.
     /// - A buf is a struct that nothing holds, so the element is a level below the first.
-    /// - An optional field has no element setters.
+    /// - An absent field has no elements, & a map that is absent gets its first entry.
     pub(crate) fn gen_buf_element_setters(&self, context: &StructContext) -> Vec<Function> {
         let mut setters: Vec<Function> = self
             .header_arrays(context)
             .into_iter()
-            .map(
-                |(field, base, _, _): (&StructFieldContext, &str, u32, usize)| {
-                    let setter: String =
-                        self.element_setter_idents(field.rust_name(), field.type_tag())[0].clone();
-                    self.array_element_setter(field, base)
-                        .with_comment(" The element is set in place.")
-                        .with_literal(format!("self.as_mut().{setter}(index, value)"))
-                },
-            )
+            .map(|array: HeaderArray<'_>| {
+                let setter: String = self.element_setter_ident(array.field);
+                self.array_element_setter(array)
+                    .with_literal(format!("self.as_mut().{setter}(index, value)"))
+            })
             .collect();
         for field in context.tail_fields() {
             let FieldLayout::Tail { ends, count, index } = field.layout() else {
                 continue;
             };
-            if field.is_optional() {
-                continue;
-            }
-            let bytes: String = format!("self.as_ref().{}().as_bytes()", self.getter_ident(field));
-            let set: String = format!(
-                "unsafe {{ {}::set_tail_unchecked(&mut self.bytes, {ends}, {count}, {index}, &encoded) }}",
-                Self::IO
-            );
+            let (bytes, set): (String, String) = match field.presence() {
+                FieldPresence::Bit { offset, bit } => (
+                    self.optional_field_bytes(field),
+                    format!(
+                        "unsafe {{ {}::set_present_tail_unchecked(&mut self.bytes, {ends}, {count}, {index}, {offset}, {bit}, &encoded) }}",
+                        Self::IO
+                    ),
+                ),
+                FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => (
+                    format!("self.as_ref().{}().as_bytes()", self.getter_ident(field)),
+                    format!(
+                        "unsafe {{ {}::set_tail_unchecked(&mut self.bytes, {ends}, {count}, {index}, &encoded) }}",
+                        Self::IO
+                    ),
+                ),
+            };
             let rewrite: Rewrite<'_> = Rewrite {
                 noun: "struct",
                 bytes: &bytes,
@@ -183,10 +262,7 @@ impl RustGenerator {
     ) -> Vec<Function> {
         let mut setters: Vec<Function> = Vec::default();
         for field in context.fields() {
-            let bytes: String = format!(
-                "self.as_ref().{}().map(|value| value.as_bytes()).unwrap_or_default()",
-                self.getter_ident(field)
-            );
+            let bytes: String = self.optional_field_bytes(field);
             let set: String = format!(
                 "unsafe {{ {}::set_field_value_unchecked(&mut self.bytes, {}, Some(&encoded)) }}",
                 Self::MESSAGE,
@@ -202,22 +278,39 @@ impl RustGenerator {
         setters
     }
 
-    /// Gets the non-optional fixed-size arrays of the header of the struct.
+    /// Gets the expression that gets the encoding of the optional `field` of a buf.
     ///
     /// # Note
-    /// - Each array comes with the Rust type of an element, its length & its offset.
-    fn header_arrays<'a>(
-        &self,
-        context: &'a StructContext,
-    ) -> Vec<(&'a StructFieldContext, &'a str, u32, usize)> {
+    /// - An absent list or map is encoded as empty.
+    /// - An absent array has no encoding, so setting one of its elements fails.
+    fn optional_field_bytes<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        let getter: String = format!("self.as_ref().{}()", self.getter_ident(field));
+        match field.kind() {
+            FieldKind::Array { .. } => format!(
+                "{getter}.ok_or({}::IndexOutOfRange)?.as_bytes()",
+                Self::DECODE_ERROR
+            ),
+            _ => format!("match {getter} {{ Some(value) => value.as_bytes(), None => &[] }}"),
+        }
+    }
+
+    /// Gets the fixed-size arrays of the header of the struct.
+    fn header_arrays<'a>(&self, context: &'a StructContext) -> Vec<HeaderArray<'a>> {
         context
             .header_fields()
             .into_iter()
-            .filter(|field: &&StructFieldContext| !field.is_optional())
             .filter_map(
                 |field: &StructFieldContext| match (field.layout(), field.kind()) {
                     (FieldLayout::Bytes { offset, .. }, FieldKind::Array { base, len, .. }) => {
-                        Some((field, base.as_str(), *len, offset))
+                        Some(HeaderArray {
+                            field,
+                            base: base.as_str(),
+                            len: *len,
+                            offset,
+                        })
                     }
                     _ => None,
                 },
@@ -225,23 +318,21 @@ impl RustGenerator {
             .collect()
     }
 
-    /// Creates the setter of an element of the array `field`.
+    /// Creates the setter of an element of the header `array`.
     ///
     /// # Note
-    /// - The setter takes the element by value, as the `base` Rust type.
-    fn array_element_setter(&self, field: &StructFieldContext, base: &str) -> Function {
-        let ident: String =
-            self.element_setter_idents(field.rust_name(), field.type_tag())[0].clone();
+    /// - The setter takes the element by value, as the base Rust type.
+    fn array_element_setter(&self, array: HeaderArray<'_>) -> Function {
         Function::from(
-            Signature::from(ident)
+            Signature::from(self.element_setter_ident(array.field))
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("index", "usize")))
-                .with_param(Var::from(("value", base)))
+                .with_param(Var::from(("value", array.base)))
                 .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
         )
         .with_comment(format!(
-            " Sets the element at the `index` of the `{}` field.",
-            field.name()
+            " Sets the element at the `index` of the `{}` field, in place.",
+            array.field.name()
         ))
         .with_comment("")
         .with_comment(" # Errors")
@@ -284,8 +375,6 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        let ident: String =
-            self.element_setter_idents(field.rust_name(), field.type_tag())[0].clone();
         let (param, value): (String, &str) = self.element_param(tag, base);
         let function: String = match field.type_tag() {
             TypeTag::Array { len, .. } => {
@@ -295,18 +384,22 @@ impl RustGenerator {
         };
         let (io, bytes, noun): (&str, &str, &str) = (Self::IO, rewrite.bytes, rewrite.noun);
         Function::from(
-            Signature::from(ident)
+            Signature::from(self.element_setter_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("index", "usize")))
                 .with_param(Var::from(("value", param)))
                 .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
         )
-        .with_comment(format!(" Sets the element at the `index` of the `{}` field.", field.name()))
+        .with_comment(format!(
+            " Sets the element at the `index` of the `{}` field.",
+            field.name()
+        ))
         .with_comment("")
         .with_comment(" # Errors")
         .with_comment(" Returns an error if the `index` is past the last element.")
+        .with_comment(" Returns an error if the element can't be encoded or has too many levels.")
         .with_comment(format!(
-            " Returns an error if the element can't be encoded or has too many levels, or if the {noun} would be too large."
+            " Returns an error if the {noun} would be too large."
         ))
         .with_access(Access::Public)
         .with_semi(format!(
@@ -330,12 +423,10 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        let ident: String =
-            self.element_setter_idents(field.rust_name(), field.type_tag())[0].clone();
         let (param, argument): (String, &str) = self.element_param(tag, value);
         let (io, bytes, noun): (&str, &str, &str) = (Self::IO, rewrite.bytes, rewrite.noun);
         Function::from(
-            Signature::from(ident)
+            Signature::from(self.element_setter_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("key", format!("&{key}"))))
                 .with_param(Var::from(("value", param)))
@@ -344,8 +435,8 @@ impl RustGenerator {
         .with_comment(format!(" Sets the value of the `key` of the `{}` field.", field.name()))
         .with_comment("")
         .with_comment(" # Errors")
-        .with_comment(" Returns an error if the key or the value can't be encoded or has too many levels,")
-        .with_comment(format!(" or if the {noun} would be too large."))
+        .with_comment(" Returns an error if the key or the value can't be encoded or has too many levels.")
+        .with_comment(format!(" Returns an error if the {noun} would be too large."))
         .with_access(Access::Public)
         .with_semi(format!(
             "let encoded: Vec<u8> = unsafe {{ {io}::map_with_entry_unchecked::<{key}, {value}, _>({bytes}, key, {argument}) }}?"
@@ -367,12 +458,10 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        let ident: String =
-            self.element_setter_idents(field.rust_name(), field.type_tag())[1].clone();
         let (io, bytes, noun, set): (&str, &str, &str, &str) =
             (Self::IO, rewrite.bytes, rewrite.noun, rewrite.set);
         Function::from(
-            Signature::from(ident)
+            Signature::from(self.entry_remover_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("key", format!("&{key}"))))
                 .with_result(format!("Result<bool, {}>", Self::DECODE_ERROR)),

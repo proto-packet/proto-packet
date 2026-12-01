@@ -1,13 +1,11 @@
-use crate::{StructLayout, StructOrder};
-use proto_packet_tree::{
-    LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, TypeTag, WithTypeName,
-};
+use crate::{StructLayout, StructOrder, TypeLayout};
+use proto_packet_tree::{LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, TypeTag};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The layout of a linked project, which is the size of each of its types.
+/// The size of each type of a linked project.
 ///
 /// # Note
-/// - Each struct is laid out once, so the layout of a struct never lays out another struct.
+/// - A struct is laid out from the sizes of the structs it holds.
 /// - A message & a variant are always variable-size.
 /// - An enum is the `u16` of its tag number.
 #[must_use]
@@ -19,13 +17,6 @@ pub struct ProjectLayout {
 }
 
 impl ProjectLayout {
-    //! Constants
-
-    /// The size of an enum.
-    pub const ENUM_SIZE: usize = 2;
-}
-
-impl ProjectLayout {
     //! Construction
 
     /// Creates the layout of the linked `project`.
@@ -33,28 +24,24 @@ impl ProjectLayout {
     /// # Note
     /// - An enum has its size, & a message or a variant has none, before any struct is laid out.
     /// - A struct is laid out after the structs it holds, so their sizes are known.
-    /// - A struct in a loop holds a struct that isn't laid out yet, which is variable-size.
-    /// - A struct that holds itself is variable-size.
+    /// - Every struct of a loop is variable-size, since one holds a struct not laid out yet.
     pub fn new(project: &LinkedProject) -> Self {
         let mut layout: Self = Self {
             sizes: BTreeMap::default(),
             enums: BTreeSet::default(),
             variants: BTreeSet::default(),
         };
-        for (mod_path, schema_file) in project.schema_files() {
-            for type_dec in schema_file.type_decs() {
-                let name: QualifiedName =
-                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                layout.add_type_dec(name, type_dec);
-            }
+        for (name, type_dec) in project.type_decs() {
+            layout.add_type_dec(name, type_dec);
         }
         layout.add_struct_sizes(project);
         layout
     }
 
-    /// Adds the `type_dec` with the `name`, with the size of an enum.
+    /// Adds the `type_dec` with the `name`.
     ///
     /// # Note
+    /// - Only an enum gets its size here, since a struct is laid out later.
     /// - A service holds no values, so it has no size.
     fn add_type_dec(&mut self, name: QualifiedName, type_dec: &TypeDec) {
         match type_dec {
@@ -66,7 +53,7 @@ impl ProjectLayout {
                 self.variants.insert(name);
             }
             TypeDec::Enum(_) => {
-                self.sizes.insert(name.clone(), Some(Self::ENUM_SIZE));
+                self.sizes.insert(name.clone(), Some(TypeLayout::ENUM_SIZE));
                 self.enums.insert(name);
             }
             TypeDec::Service(_) => {}
@@ -88,7 +75,8 @@ impl ProjectLayout {
 impl ProjectLayout {
     //! Sizes
 
-    /// Gets the size of the type with the `name`, which a variable-size type doesn't have.
+    /// Gets the fixed size of the type with the `name`.
+    #[must_use]
     pub fn fixed_size(&self, name: QualifiedNameRef<'_>) -> Option<usize> {
         let size: Option<&Option<usize>> = self.sizes.get(name.value());
         debug_assert!(size.is_some(), "the project must be linked");
@@ -101,7 +89,6 @@ impl ProjectLayout {
     //! Kinds
 
     /// Gets the names of the enums of the project.
-    #[must_use]
     pub fn enums(&self) -> &BTreeSet<QualifiedName> {
         &self.enums
     }
@@ -110,6 +97,12 @@ impl ProjectLayout {
     #[must_use]
     pub fn is_enum(&self, type_tag: &TypeTag) -> bool {
         matches!(type_tag, TypeTag::Named(name) if self.enums.contains(name.value()))
+    }
+
+    /// Checks if no value of the `type_tag` is zeros or no bytes, since it is an enum or a variant.
+    #[must_use]
+    pub fn is_never_zero(&self, type_tag: &TypeTag) -> bool {
+        self.is_enum(type_tag) || self.is_variant(type_tag)
     }
 
     /// Checks if the `type_tag` is a variant of the project.

@@ -14,7 +14,7 @@ pub struct TypeLevels {
 impl TypeLevels {
     //! Construction
 
-    /// Creates the levels of a type whose values have from the `least` to the `most` levels.
+    /// Creates the levels of a type whose values have at most the `most` & at least the `least`.
     ///
     /// # Note
     /// - The type doesn't count its levels.

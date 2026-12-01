@@ -1,6 +1,6 @@
 use crate::DecodeError;
 use crate::build::Source;
-use crate::io::{cmp_le_bytes, encode_u16_unchecked};
+use crate::io::{FIELD_LEVELS, cmp_le_bytes, encode_u16_unchecked};
 use crate::variant::VariantRef;
 use std::cmp::Ordering;
 
@@ -98,6 +98,29 @@ where
     bytes.clear();
     bytes.resize(len, 0);
     unsafe { case.encode_source_unchecked(bytes.as_mut_slice()) };
+    Ok(())
+}
+
+/// Replaces the `bytes` of a variant with the case with the `tag` & the `value`.
+///
+/// # Note
+/// - The variant is one that nothing holds, so the `value` is a level below the first.
+/// - The allocation of the `bytes` is kept.
+///
+/// # Errors
+/// - The `value` can't be encoded or needs too many levels, & then the `bytes` are left as they were.
+/// - The variant would be more than `u32::MAX` bytes.
+///
+/// # Panics
+/// Panics in a debug build if the `tag` is 0.
+pub fn set_case<S>(bytes: &mut Vec<u8>, tag: u16, value: &S) -> Result<(), DecodeError>
+where
+    S: Source,
+{
+    let len: usize = variant_len_nested(value, FIELD_LEVELS)?;
+    bytes.clear();
+    bytes.resize(len, 0);
+    unsafe { encode_variant_unchecked(tag, value, bytes.as_mut_slice()) };
     Ok(())
 }
 

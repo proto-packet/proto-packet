@@ -267,6 +267,31 @@ pub unsafe fn set_tail_unchecked(
     Ok(())
 }
 
+/// Sets the entry of the optional field at the `index` of the tail to the `value`, & marks it present.
+///
+/// # Note
+/// - The presence bit of the field is the `bit` of the byte at the `offset`.
+/// - The entry is set as [set_tail_unchecked] sets it.
+///
+/// # Errors
+/// Returns an error if the struct would be more than `u32::MAX` bytes.
+///
+/// # Safety
+/// The tail must be valid, the `index` must be at most the `count`, & the presence bit must be valid.
+pub unsafe fn set_present_tail_unchecked(
+    bytes: &mut Vec<u8>,
+    ends: usize,
+    count: usize,
+    index: usize,
+    offset: usize,
+    bit: u8,
+    value: &[u8],
+) -> Result<(), DecodeError> {
+    unsafe { set_tail_unchecked(bytes, ends, count, index, value)? };
+    unsafe { encode_bool_bit_unchecked(true, bytes, offset, bit) };
+    Ok(())
+}
+
 /// Writes a value of the `len` with the `write` function, & gives its bytes to the `set` function.
 ///
 /// # Note

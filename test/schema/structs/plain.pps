@@ -46,6 +46,26 @@ struct Glyph {
     id: uuid;
 }
 
+// A struct of only `char` fields, which is its bytes in memory.
+struct Letters {
+
+    // The first letter.
+    first: char;
+
+    // The second letter.
+    second: char;
+}
+
+// A struct of only `f64` fields, which is its bytes in memory.
+struct Wide {
+
+    // The `x` coordinate.
+    x: f64;
+
+    // The `y` coordinate.
+    y: f64;
+}
+
 // A struct that isn't its bytes in memory, since a `u32` doesn't start at an odd byte.
 struct Padded {
 

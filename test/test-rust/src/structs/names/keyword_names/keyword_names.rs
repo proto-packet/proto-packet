@@ -169,11 +169,15 @@ impl proto_packet::io::Element for KeywordNames {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_element(&self.option, element.option())
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.option, element.option())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_refs(a.option(), b.option())
+        use proto_packet::io;
+
+        io::cmp_refs::<u8>(a.option(), b.option())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -195,7 +199,7 @@ impl proto_packet::serde::Serialize for KeywordNames {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "KeywordNames", 1)?;
+            proto_packet::serial::StructSerializer::new(serializer, "KeywordNames", 1, 0)?;
         fields.serialize_field("option", &self.option)?;
         fields.end()
     }
