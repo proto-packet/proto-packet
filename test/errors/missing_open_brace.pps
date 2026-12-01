@@ -1,0 +1,6 @@
+// error: P_EXPECTED_OPEN_BRACE
+
+// A struct without its `{`.
+struct Bad
+    one: u8;
+}

@@ -1,0 +1,8 @@
+// error: P_MISPLACED_CONFIG
+
+// A config of a type after its fields.
+message Bad {
+    one: u8 = 1;
+
+    config rust.name = "Other";
+}

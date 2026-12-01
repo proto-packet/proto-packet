@@ -1,0 +1,6 @@
+// error: P_MISSING_CASE_TYPE
+
+// A variant case without its type.
+variant Bad {
+    One = 1;
+}

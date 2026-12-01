@@ -1,0 +1,6 @@
+// error: V_INVALID_BOX
+
+// A `box` on a type that isn't named or an array.
+struct Bad {
+    one: box u8;
+}

@@ -1,0 +1,6 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// Two types with the same snake case, which make the same module.
+struct FooBar {}
+
+struct Foo_Bar {}

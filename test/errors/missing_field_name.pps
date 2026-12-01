@@ -1,0 +1,6 @@
+// error: P_EXPECTED_FIELD_NAME
+
+// A field without its name.
+struct Bad {
+    : u8;
+}

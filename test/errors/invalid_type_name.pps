@@ -1,0 +1,4 @@
+// error: V_INVALID_NAME
+
+// A type name that is not in pascal case.
+struct bad_name {}

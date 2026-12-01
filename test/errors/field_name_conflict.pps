@@ -1,0 +1,7 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A field named like the setter of another field.
+struct Bad {
+    name: u8;
+    set_name: u8;
+}

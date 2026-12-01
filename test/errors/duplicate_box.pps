@@ -1,0 +1,6 @@
+// error: P_DUPLICATE_BOX
+
+// A field with two boxes.
+struct Bad {
+    next: box box option<Bad>;
+}

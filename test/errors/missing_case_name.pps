@@ -1,0 +1,6 @@
+// error: P_EXPECTED_CASE_NAME
+
+// An enum case without its name.
+enum Bad {
+    = 1;
+}

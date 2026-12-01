@@ -1,0 +1,7 @@
+// error: V_DUPLICATE_CALL_NAME
+
+// A service with two calls of the same name.
+service Bad {
+    call: u8 returns u8;
+    call: u16 returns u16;
+}

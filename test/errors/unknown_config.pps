@@ -1,0 +1,8 @@
+// error: V_UNKNOWN_CONFIG
+
+// A config of a mod that no generator reads.
+struct Bad {
+    config java.name = "Other";
+
+    one: u8;
+}

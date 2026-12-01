@@ -1,0 +1,8 @@
+// error: V_IMPORT_NAME_CONFLICT
+
+// An import with the alias of a declared type.
+import other.Node as Bad;
+
+struct Bad {
+    one: u8;
+}

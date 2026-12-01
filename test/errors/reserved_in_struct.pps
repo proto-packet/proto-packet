@@ -1,0 +1,6 @@
+// error: V_INVALID_RESERVED
+
+// A reserved statement in a struct, whose fields are found by their place.
+struct Bad {
+    reserved 4;
+}

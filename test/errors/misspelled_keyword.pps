@@ -1,0 +1,4 @@
+// error: P_EXPECTED_TYPE_DECLARATION
+
+// A type declaration with a misspelled keyword.
+strut Bad {}

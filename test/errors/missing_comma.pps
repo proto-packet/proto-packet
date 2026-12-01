@@ -1,0 +1,6 @@
+// error: P_EXPECTED_COMMA
+
+// A map type without the `,` between its key & its value.
+struct Bad {
+    one: map<u8 u8>;
+}

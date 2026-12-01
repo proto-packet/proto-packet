@@ -1,0 +1,6 @@
+// error: V_INVALID_TAG_RANGE
+
+// A reserved range that ends before it starts.
+message Bad {
+    reserved 9 to 4;
+}

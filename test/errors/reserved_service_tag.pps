@@ -1,0 +1,6 @@
+// error: V_INVALID_RESERVED
+
+// A reserved tag number in a service, whose calls have none.
+service Bad {
+    reserved 4;
+}

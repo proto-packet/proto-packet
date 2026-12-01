@@ -1,0 +1,4 @@
+// error: G_MOD_NAME_CONFLICT
+
+// A type that makes the module of the schema file `a/b.pps`.
+struct B {}

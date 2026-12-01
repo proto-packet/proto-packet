@@ -1,0 +1,8 @@
+// error: V_RESERVED_NAME
+
+// A case with a reserved name.
+enum Bad {
+    reserved Old;
+
+    Old = 1;
+}

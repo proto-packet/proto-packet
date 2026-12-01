@@ -1,0 +1,2 @@
+// A struct in the module that the type `B` of `a.pps` makes.
+struct C {}

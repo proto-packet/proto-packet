@@ -1,0 +1,6 @@
+// error: P_UNEXPECTED_TAG_NUMBER
+
+// A struct field with a tag number, since its fields are found by their place.
+struct Bad {
+    one: u8 = 1;
+}

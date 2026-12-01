@@ -1,0 +1,6 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A type named like the ref of another type.
+struct Node {}
+
+struct NodeRef {}

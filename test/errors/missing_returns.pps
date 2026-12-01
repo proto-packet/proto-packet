@@ -1,0 +1,6 @@
+// error: P_EXPECTED_RETURNS
+
+// A call without its `returns`.
+service Bad {
+    call: u8 u8;
+}

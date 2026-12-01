@@ -20,7 +20,6 @@
 
 ## Tests
 
-- Add the error tests.
 - Add the benchmarks.
 
 ## Editors

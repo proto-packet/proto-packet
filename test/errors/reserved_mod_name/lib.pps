@@ -1,0 +1,4 @@
+// error: G_RESERVED_MOD_NAME
+
+// A schema file at the root that makes the `lib.rs` file of the crate.
+struct Bad {}

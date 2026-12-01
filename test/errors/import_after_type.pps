@@ -1,0 +1,6 @@
+// error: P_IMPORT_AFTER_TYPE_DECLARATION
+
+// An import after a type declaration.
+struct Bad {}
+
+import other.Thing;

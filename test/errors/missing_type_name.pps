@@ -1,0 +1,4 @@
+// error: P_EXPECTED_TYPE_NAME
+
+// A struct without its name.
+struct {}

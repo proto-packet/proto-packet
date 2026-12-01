@@ -1,0 +1,6 @@
+// error: P_EXPECTED_CLOSE_ANGLE
+
+// An optional type without its `>`.
+struct Bad {
+    one: option<u8;
+}

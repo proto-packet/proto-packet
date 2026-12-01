@@ -1,0 +1,8 @@
+// error: P_MISPLACED_RESERVED
+
+// A reserved statement after the fields of a message.
+message Bad {
+    one: u8 = 1;
+
+    reserved 4;
+}

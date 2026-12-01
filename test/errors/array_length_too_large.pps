@@ -1,0 +1,6 @@
+// error: V_INVALID_ARRAY_LENGTH
+
+// An array of more than `u32::MAX` elements.
+struct Bad {
+    one: [4294967296]u8;
+}

@@ -1,0 +1,7 @@
+// error: V_DUPLICATE_RESERVED
+
+// A tag number in two reserved ranges.
+message Bad {
+    reserved 2 to 4;
+    reserved 4 to 6;
+}

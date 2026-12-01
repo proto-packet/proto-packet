@@ -1,0 +1,6 @@
+// error: P_MISSING_FIELD_TAG_NUMBER
+
+// A message field without its tag number.
+message Bad {
+    one: u8;
+}

@@ -1,0 +1,8 @@
+// error: P_EXPECTED_CONFIG_NAME
+
+// A config of a field without its name.
+struct Bad {
+    one: u8 {
+        config = "first";
+    };
+}

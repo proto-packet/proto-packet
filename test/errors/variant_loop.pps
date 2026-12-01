@@ -1,0 +1,6 @@
+// error: L_REQUIRED_LOOP
+
+// A variant whose only case holds itself.
+variant Bad {
+    Negate: box Bad = 1;
+}

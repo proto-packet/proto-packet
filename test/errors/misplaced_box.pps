@@ -1,0 +1,6 @@
+// error: P_MISPLACED_BOX
+
+// A `box` inside the type of a field.
+struct Bad {
+    next: option<box Bad>;
+}

@@ -1,0 +1,6 @@
+// error: V_UNKNOWN_TYPE
+
+// A field of a misspelled built-in type.
+struct Bad {
+    one: strng;
+}

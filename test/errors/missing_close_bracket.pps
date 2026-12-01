@@ -1,0 +1,6 @@
+// error: P_EXPECTED_CLOSE_BRACKET
+
+// An array without its `]`.
+struct Bad {
+    one: [2 u8;
+}

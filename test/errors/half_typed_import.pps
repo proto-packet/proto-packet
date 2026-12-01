@@ -1,0 +1,5 @@
+// error: P_EXPECTED_NAME
+
+// A half-typed import above another import.
+import
+import other.Thing;

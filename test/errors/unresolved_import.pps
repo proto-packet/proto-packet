@@ -1,0 +1,8 @@
+// error: L_UNRESOLVED_IMPORT
+
+// An import of a type that isn't declared.
+import other.Missing;
+
+struct Bad {
+    one: u8;
+}

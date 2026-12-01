@@ -1,0 +1,2 @@
+// A service to import.
+service Greeter {}
