@@ -311,11 +311,11 @@ impl TimeFields {
         encoder.finish()
     }
 
-    /// Encodes the message with its unknown fields to the `target`, where the
-    /// `count` is of the fields it knows. Returns the length of the message.
+    /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
+    /// The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {

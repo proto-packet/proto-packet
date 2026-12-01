@@ -18,7 +18,7 @@ pub(crate) struct ProjectContext {
 impl ProjectContext {
     //! Construction
 
-    /// Creates the [ProjectContext].
+    /// Creates a new [ProjectContext].
     pub(crate) const fn new(
         layout: ProjectLayout,
         levels: ProjectLevels,
@@ -51,7 +51,7 @@ impl ProjectContext {
         &self.levels
     }
 
-    /// Gets the names of the structs & the enums, whose Rust type is `Copy`.
+    /// Gets the names of the structs & the enums with a `Copy` Rust type.
     pub(crate) fn copy_types(&self) -> &BTreeSet<QualifiedName> {
         &self.copy_types
     }
@@ -61,7 +61,7 @@ impl ProjectContext {
         self.from_types.contains(name.value())
     }
 
-    /// Gets the plain struct with the `name`, if the struct with the `name` is plain.
+    /// Gets the plain struct with the `name`.
     pub(crate) fn plain_struct(&self, name: QualifiedNameRef<'_>) -> Option<PlainStruct> {
         self.plain_structs.get(name.value()).copied()
     }

@@ -10,6 +10,7 @@ pub(crate) struct MessageContext {
     schema: String,
     fields: Vec<MessageFieldContext>,
     levels: TypeLevels,
+    is_builder_borrowed: bool,
 }
 
 impl MessageContext {
@@ -29,7 +30,14 @@ impl MessageContext {
             schema,
             fields,
             levels,
+            is_builder_borrowed: false,
         }
+    }
+
+    /// Sets if the builder borrows data. Returns the context itself.
+    pub(crate) const fn with_builder_borrowed(mut self, is_builder_borrowed: bool) -> Self {
+        self.is_builder_borrowed = is_builder_borrowed;
+        self
     }
 }
 
@@ -41,7 +49,7 @@ impl MessageContext {
         self.schema.as_str()
     }
 
-    /// Gets the fields in the order of their tag numbers, which is the order they are stored.
+    /// Gets the fields in the order of their tag numbers, as they are stored.
     pub(crate) fn fields_by_tag(&self) -> Vec<&MessageFieldContext> {
         let mut fields: Vec<&MessageFieldContext> = self.fields.iter().collect();
         fields.sort_by_key(|field: &&MessageFieldContext| field.tag_number());
@@ -78,5 +86,9 @@ impl TypeDecContext for MessageContext {
 
     fn fields(&self) -> &[MessageFieldContext] {
         self.fields.as_slice()
+    }
+
+    fn is_builder_borrowed(&self) -> bool {
+        self.is_builder_borrowed
     }
 }

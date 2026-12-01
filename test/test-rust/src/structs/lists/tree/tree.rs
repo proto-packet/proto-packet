@@ -83,16 +83,16 @@ impl Tree {
         self
     }
 
-    /// Sets the element at the `index` of the `children` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `children` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_children_at(
         &mut self,
         index: usize,
         value: crate::structs::lists::Tree,
     ) -> Option<crate::structs::lists::Tree> {
-        self.children
-            .get_mut(index)
-            .map(|element: &mut crate::structs::lists::Tree| std::mem::replace(element, value))
+        let element: &mut crate::structs::lists::Tree = self.children.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -199,22 +199,17 @@ impl proto_packet::io::Element for Tree {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_element(&self.value, element.value()).then_with(
-            || {
-                <Vec<crate::structs::lists::Tree> as proto_packet::io::Element>::cmp_element(
-                    &self.children,
-                    element.children(),
-                )
-            },
-        )
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.value, element.value())
+            .then_with(|| io::Element::cmp_element(&self.children, element.children()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_refs(a.value(), b.value()).then_with(|| {
-            <Vec<crate::structs::lists::Tree> as proto_packet::io::Element>::cmp_refs(
-                a.children(),
-                b.children(),
-            )
+        use proto_packet::io;
+
+        io::cmp_refs::<u32>(a.value(), b.value()).then_with(|| {
+            io::cmp_refs::<Vec<crate::structs::lists::Tree>>(a.children(), b.children())
         })
     }
 
@@ -224,9 +219,10 @@ impl proto_packet::io::Element for Tree {
 
     fn element_len_nested(&self, levels: usize) -> Result<usize, proto_packet::DecodeError> {
         proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::check_struct_len(
-            4 + proto_packet::io::list_len_nested(self.children(), levels - 1)?,
-        )
+        proto_packet::io::check_struct_lens([
+            4,
+            proto_packet::io::list_len_nested(self.children(), levels - 1)?,
+        ])
     }
 
     unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
@@ -240,7 +236,7 @@ impl proto_packet::serde::Serialize for Tree {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Tree", 2)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Tree", 2, 0)?;
         fields.serialize_field("value", &self.value)?;
         fields.serialize_field("children", &self.children)?;
         fields.end()

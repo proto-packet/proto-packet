@@ -1,6 +1,6 @@
 use crate::{
-    EnumTree, Kind, MemberTree, MessageTree, ParseError, ParseErrorReason, ServiceTree, StructTree,
-    TypeTagTree, VariantTree, expected,
+    ConfigTree, EnumTree, Kind, MemberTree, MessageTree, ParseError, ParseErrorReason, ServiceTree,
+    StructTree, VariantTree, expected,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -52,24 +52,25 @@ impl TypeDecTree {
         }
     }
 
-    /// Gets the type tags of the member with the `member_name` in the `source`.
-    pub fn member_type_tags(&self, source: &str, member_name: &str) -> Option<Vec<&TypeTagTree>> {
+    /// Gets the config.
+    pub fn config(&self) -> &[ConfigTree] {
         match self {
-            Self::Struct(structure) => structure
-                .member_with_name(source, member_name)
-                .map(MemberTree::type_tags),
-            Self::Message(message) => message
-                .member_with_name(source, member_name)
-                .map(MemberTree::type_tags),
-            Self::Enum(enumeration) => enumeration
-                .member_with_name(source, member_name)
-                .map(MemberTree::type_tags),
-            Self::Variant(variant) => variant
-                .member_with_name(source, member_name)
-                .map(MemberTree::type_tags),
-            Self::Service(service) => service
-                .member_with_name(source, member_name)
-                .map(MemberTree::type_tags),
+            Self::Struct(structure) => structure.config.as_slice(),
+            Self::Message(message) => message.config.as_slice(),
+            Self::Enum(enumeration) => enumeration.config.as_slice(),
+            Self::Variant(variant) => variant.config.as_slice(),
+            Self::Service(service) => service.config.as_slice(),
+        }
+    }
+
+    /// Gets the member with the `member_name` in the `source`.
+    pub fn member_with_name(&self, source: &str, member_name: &str) -> Option<&dyn MemberTree> {
+        match self {
+            Self::Struct(structure) => Some(structure.member_with_name(source, member_name)?),
+            Self::Message(message) => Some(message.member_with_name(source, member_name)?),
+            Self::Enum(enumeration) => Some(enumeration.member_with_name(source, member_name)?),
+            Self::Variant(variant) => Some(variant.member_with_name(source, member_name)?),
+            Self::Service(service) => Some(service.member_with_name(source, member_name)?),
         }
     }
 }

@@ -133,16 +133,16 @@ impl BitsetFields {
         self
     }
 
-    /// Sets the element at the `index` of the `three` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `three` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_three_at(
         &mut self,
         index: usize,
         value: proto_packet::types::Bitset,
     ) -> Option<proto_packet::types::Bitset> {
-        self.three
-            .get_mut(index)
-            .map(|element: &mut proto_packet::types::Bitset| std::mem::replace(element, value))
+        let element: &mut proto_packet::types::Bitset = self.three.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -200,12 +200,13 @@ impl BitsetFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            13 + proto_packet::io::struct_len(Some(self.one()))?
-                + proto_packet::io::struct_len(self.two())?
-                + proto_packet::io::list_len(self.three())?
-                + proto_packet::io::map_len(Some(self.four()))?,
-        )
+        proto_packet::io::check_struct_lens([
+            13,
+            proto_packet::io::struct_len(Some(self.one()))?,
+            proto_packet::io::struct_len(self.two())?,
+            proto_packet::io::list_len(self.three())?,
+            proto_packet::io::map_len(Some(self.four()))?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -306,11 +307,28 @@ impl proto_packet::io::Element for BitsetFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <proto_packet::types::Bitset as proto_packet::io::Element>::cmp_element(&self.one, element.one()).then_with(|| proto_packet::io::cmp_optional_element(self.two.as_ref(), element.two())).then_with(|| <Vec<proto_packet::types::Bitset> as proto_packet::io::Element>::cmp_element(&self.three, element.three())).then_with(|| <std::collections::BTreeMap<proto_packet::types::Bitset, proto_packet::types::Bitset> as proto_packet::io::Element>::cmp_element(&self.four, element.four()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <proto_packet::types::Bitset as proto_packet::io::Element>::cmp_refs(a.one(), b.one()).then_with(|| <Option<proto_packet::types::Bitset> as proto_packet::io::Element>::cmp_refs(a.two(), b.two())).then_with(|| <Vec<proto_packet::types::Bitset> as proto_packet::io::Element>::cmp_refs(a.three(), b.three())).then_with(|| <std::collections::BTreeMap<proto_packet::types::Bitset, proto_packet::types::Bitset> as proto_packet::io::Element>::cmp_refs(a.four(), b.four()))
+        use proto_packet::io;
+
+        io::cmp_refs::<proto_packet::types::Bitset>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<Option<proto_packet::types::Bitset>>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<Vec<proto_packet::types::Bitset>>(a.three(), b.three()))
+            .then_with(|| {
+                io::cmp_refs::<
+                    std::collections::BTreeMap<
+                        proto_packet::types::Bitset,
+                        proto_packet::types::Bitset,
+                    >,
+                >(a.four(), b.four())
+            })
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -328,7 +346,12 @@ impl proto_packet::serde::Serialize for BitsetFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "BitsetFields", 4)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "BitsetFields",
+                4,
+                usize::from(self.two.is_none()),
+            )?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_optional_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

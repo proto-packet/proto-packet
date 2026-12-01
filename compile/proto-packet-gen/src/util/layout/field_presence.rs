@@ -5,7 +5,7 @@ pub enum FieldPresence {
     /// The field isn't optional, so it is always present.
     Required,
 
-    /// The field has a presence bit, which is 1 when the field is present.
+    /// The field has a presence bit, set to 1 when the field is present.
     Bit {
         /// The offset of the byte.
         offset: usize,

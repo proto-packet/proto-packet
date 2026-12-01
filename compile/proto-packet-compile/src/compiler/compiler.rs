@@ -169,10 +169,16 @@ impl Compiler {
         }
     }
 
-    /// Creates the compile error of the gen `error`, with the path of its schema file.
+    /// Creates the compile error of the gen `error`, with the path & the source of its schema file.
+    ///
+    /// # Note
+    /// - The source is read again to find the span of the error.
     fn gen_error(&self, file_paths: &BTreeMap<ModPath, PathBuf>, error: GenError) -> CompileError {
+        let path: PathBuf = self.file_path(file_paths, error.mod_path());
+        let source: String = std::fs::read_to_string(&path).unwrap_or_default();
         CompileError::Gen {
-            path: self.file_path(file_paths, error.mod_path()),
+            path,
+            source,
             error: Box::new(error),
         }
     }

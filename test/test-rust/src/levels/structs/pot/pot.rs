@@ -86,16 +86,16 @@ impl Pot {
         self
     }
 
-    /// Sets the element at the `index` of the `buds` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `buds` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_buds_at(
         &mut self,
         index: usize,
         value: crate::levels::structs::Bud,
     ) -> Option<crate::levels::structs::Bud> {
-        self.buds
-            .get_mut(index)
-            .map(|element: &mut crate::levels::structs::Bud| std::mem::replace(element, value))
+        let element: &mut crate::levels::structs::Bud = self.buds.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -107,7 +107,7 @@ impl Pot {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(5 + proto_packet::io::list_len(self.buds())?)
+        proto_packet::io::check_struct_lens([5, proto_packet::io::list_len(self.buds())?])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -196,26 +196,17 @@ impl proto_packet::io::Element for Pot {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::levels::structs::Bud as proto_packet::io::Element>::cmp_element(
-            &self.bud,
-            element.bud(),
-        )
-        .then_with(|| {
-            <Vec<crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_element(
-                &self.buds,
-                element.buds(),
-            )
-        })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.bud, element.bud())
+            .then_with(|| io::Element::cmp_element(&self.buds, element.buds()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::levels::structs::Bud as proto_packet::io::Element>::cmp_refs(a.bud(), b.bud())
-            .then_with(|| {
-                <Vec<crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_refs(
-                    a.buds(),
-                    b.buds(),
-                )
-            })
+        use proto_packet::io;
+
+        io::cmp_refs::<crate::levels::structs::Bud>(a.bud(), b.bud())
+            .then_with(|| io::cmp_refs::<Vec<crate::levels::structs::Bud>>(a.buds(), b.buds()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -233,7 +224,7 @@ impl proto_packet::serde::Serialize for Pot {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Pot", 2)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Pot", 2, 0)?;
         fields.serialize_field("bud", &self.bud)?;
         fields.serialize_field("buds", &self.buds)?;
         fields.end()

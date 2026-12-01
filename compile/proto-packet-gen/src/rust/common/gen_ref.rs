@@ -36,6 +36,7 @@ impl RustGenerator {
             ))
             .with_generic("'a")
             .with_field(RustField::from(("bytes", Self::REF_BYTES)));
+        dec.add_attribute("must_use");
         for derive in ["Copy", "Clone", "Eq", "PartialEq", "Hash", "Debug"] {
             dec.add_derive(derive);
         }
@@ -54,36 +55,40 @@ impl RustGenerator {
     where
         C: TypeDecContext,
     {
-        let noun: &str = context.noun();
         let io: &str = if uses_io { Self::IO_LOCAL } else { Self::IO };
-        if context.levels().is_counted() {
-            let mut validate: Function = Function::from(
-                Signature::from("validate_nested")
-                    .with_param(Var::from(("bytes", "&[u8]")))
-                    .with_param(Var::from(("levels", "usize")))
-                    .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
-            )
-            .with_comment(format!(
-                " Validates the `bytes`, with the `levels` that are left for the {noun}."
-            ))
-            .with_comment("")
-            .with_comment(" # Errors")
-            .with_comment(format!(
-                " Returns an error if the `bytes` are not a valid encoding, or if the {noun} needs"
-            ))
-            .with_comment(" more than the `levels`.")
-            .with_access(Access::Public);
-            if uses_io {
-                self.add_io_import(&mut validate);
-            }
-            validate.with_semi(format!("{io}::check_nested_levels(levels, 1)?"))
+        let is_counted: bool = context.levels().is_counted();
+        let mut validate: Function = if is_counted {
+            self.gen_ref_validate_nested_start(context.noun())
         } else {
-            let mut validate: Function = self.gen_ref_validate_start();
-            if uses_io {
-                self.add_io_import(&mut validate);
-            }
-            validate
+            self.gen_ref_validate_start()
+        };
+        if uses_io {
+            self.add_io_import(&mut validate);
         }
+        if is_counted {
+            validate.add_semi(format!("{io}::check_nested_levels(levels, 1)?"));
+        }
+        validate
+    }
+
+    /// Generates the start of the `validate_nested` function of a ref of a `noun`.
+    fn gen_ref_validate_nested_start(&self, noun: &str) -> Function {
+        Function::from(
+            Signature::from("validate_nested")
+                .with_param(Var::from(("bytes", "&[u8]")))
+                .with_param(Var::from(("levels", "usize")))
+                .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
+        )
+        .with_comment(format!(
+            " Validates the `bytes`, with the `levels` that are left for the {noun}."
+        ))
+        .with_comment("")
+        .with_comment(" # Errors")
+        .with_comment(" Returns an error if the `bytes` are not a valid encoding.")
+        .with_comment(format!(
+            " Returns an error if the {noun} needs more than the `levels`."
+        ))
+        .with_access(Access::Public)
     }
 
     /// Generates the start of the `validate` function of a ref.
@@ -185,6 +190,24 @@ impl RustGenerator {
             .with_generic("'a")
             .with_comment(" Conversions")
             .with_function(as_bytes)
+            .with_function(self.gen_ref_to_buf(context))
+    }
+
+    /// Generates the function that copies the bytes of a ref into an owned buf.
+    fn gen_ref_to_buf<C>(&self, context: &C) -> Function
+    where
+        C: TypeDecContext,
+    {
+        let buf: String = self.form_ident(context, Form::Buf);
+        let signature: Signature = Signature::from("to_buf")
+            .with_receiver(Receiver::Borrowed)
+            .with_result(format!("super::{buf}"));
+        Function::from(signature)
+            .with_comment(" Copies the bytes into an owned buf.")
+            .with_access(Access::Public)
+            .with_literal(format!(
+                "unsafe {{ super::{buf}::new_unchecked(self.bytes.to_vec()) }}"
+            ))
     }
 
     /// Generates the impl block with the decoding.
@@ -203,22 +226,9 @@ impl RustGenerator {
             .with_comment(format!(" Decodes the [{native}](super::{native})."))
             .with_access(Access::Public)
             .with_literal(decode);
-        let buf: String = self.form_ident(context, Form::Buf);
-        let signature: Signature = Signature::from("to_buf")
-            .with_receiver(Receiver::Borrowed)
-            .with_result(format!("super::{buf}"));
-        let to_buf: Function = Function::from(signature)
-            .with_comment(" Copies the bytes into an owned buf.")
-            .with_attribute("must_use")
-            .with_access(Access::Public)
-            .with_literal(format!(
-                "unsafe {{ super::{buf}::new_unchecked(self.bytes.to_vec()) }}"
-            ));
-
         ImplBlock::from(self.ref_type(context, "'a"))
             .with_generic("'a")
             .with_comment(" Decoding")
             .with_function(decode)
-            .with_function(to_buf)
     }
 }

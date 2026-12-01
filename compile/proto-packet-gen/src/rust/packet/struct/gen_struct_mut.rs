@@ -45,6 +45,7 @@ impl RustGenerator {
             ))
             .with_generic("'a")
             .with_field(RustField::from(("bytes", Self::MUT_BYTES)));
+        dec.add_attribute("must_use");
         dec.add_derive("Debug");
         dec.set_access(Access::Public);
         dec
@@ -73,7 +74,6 @@ impl RustGenerator {
             .with_result(format!("super::{ref_ident}<'_>"));
         let as_ref: Function = Function::from(signature)
             .with_comment(" Gets the ref of the bytes.")
-            .with_attribute("must_use")
             .with_access(Access::Public)
             .with_literal(format!(
                 "unsafe {{ super::{ref_ident}::new_unchecked(self.bytes) }}"
@@ -108,9 +108,9 @@ impl RustGenerator {
             let mut setter: Function = Function::from(signature)
                 .with_comment(format!(" Sets the `{}` field.", field.name()))
                 .with_access(Access::Public);
-            for statement in self.setter_statements(field, "self.bytes", "value", Self::IO) {
-                setter.add_semi(format!("unsafe {{ {statement} }}"));
-            }
+            self.add_unsafe_run(&mut setter, |io: &str| {
+                self.setter_statements(field, "self.bytes", "value", io)
+            });
             fields.add_function(setter);
         }
         for setter in self.gen_mut_element_setters(context) {

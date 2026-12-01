@@ -8,7 +8,7 @@ use code_gen::{Literal, WithStatements};
 impl RustGenerator {
     //! Order
 
-    /// Generates the `PartialOrd` impl of the type with the `type_ident`, which is its `Ord` impl.
+    /// Generates the `PartialOrd` impl of the type with the `type_ident`, through its `Ord` impl.
     ///
     /// # Note
     /// - The `Ord` impl is called through the trait, since a getter of the type can be named `cmp`.
@@ -91,5 +91,17 @@ impl RustGenerator {
             ("cmp_refs", cmp_refs),
             ("cmp_bytes", cmp_bytes),
         ]
+    }
+
+    /// Gets the expression that compares by each of the `terms` in turn.
+    pub(crate) fn order_chain(&self, terms: Vec<String>) -> String {
+        let Some((first, rest)) = terms.split_first() else {
+            return format!("{}::Equal", Self::ORDERING);
+        };
+        let mut chain: String = first.clone();
+        for term in rest {
+            chain.push_str(format!(".then_with(|| {term})").as_str());
+        }
+        chain
     }
 }

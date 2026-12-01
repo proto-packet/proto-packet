@@ -6,8 +6,9 @@ use proto_packet::io::encode_list_unchecked;
 use proto_packet::types::{Float32, Float64};
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::plain::{
-    Glyph, GlyphBuf, GlyphRef, GlyphView, Padded, PlainLists, PlainListsBuf, PlainListsRef,
-    PlainListsView, Triangle, TriangleBuf, TriangleRef, TriangleView, Vector, Weighted,
+    Glyph, GlyphBuf, GlyphRef, GlyphView, Letters, Padded, PlainLists, PlainListsBuf,
+    PlainListsRef, PlainListsView, Triangle, TriangleBuf, TriangleRef, TriangleView, Vector,
+    Weighted, Wide,
 };
 use support::{join, le32, uuid};
 
@@ -202,6 +203,46 @@ fn validation() {
     for (bytes, is_valid) in test_cases {
         assert_eq!(
             EncodedList::<Weighted>::new(bytes.as_slice()).is_ok(),
+            is_valid,
+            "bytes: {bytes:?}"
+        );
+    }
+
+    // a char of a list of structs of chars is checked
+    let test_cases: Vec<(Vec<u8>, bool)> = vec![
+        (join(&[&le32('a' as u32), &le32(0x10FFFF)]), true),
+        (join(&[&le32('a' as u32), &le32(0xD800)]), false),
+        (join(&[&le32(0x110000), &le32('a' as u32)]), false),
+    ];
+    for (bytes, is_valid) in test_cases {
+        assert_eq!(
+            EncodedList::<Letters>::new(bytes.as_slice()).is_ok(),
+            is_valid,
+            "bytes: {bytes:?}"
+        );
+    }
+
+    // a float of a list of structs of `f64` fields is checked
+    let test_cases: Vec<(Vec<u8>, bool)> = vec![
+        (
+            join(&[&1.5f64.to_le_bytes(), &Float64::NAN_BITS.to_le_bytes()]),
+            true,
+        ),
+        (
+            join(&[&1.5f64.to_le_bytes(), &(-0.0f64).to_le_bytes()]),
+            false,
+        ),
+        (
+            join(&[
+                &(Float64::NAN_BITS | 1).to_le_bytes(),
+                &1.5f64.to_le_bytes(),
+            ]),
+            false,
+        ),
+    ];
+    for (bytes, is_valid) in test_cases {
+        assert_eq!(
+            EncodedList::<Wide>::new(bytes.as_slice()).is_ok(),
             is_valid,
             "bytes: {bytes:?}"
         );

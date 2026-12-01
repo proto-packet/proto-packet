@@ -161,14 +161,15 @@ impl proto_packet::io::Element for BoxedPoint {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::boxing::Point as proto_packet::io::Element>::cmp_element(
-            &self.point,
-            element.point(),
-        )
+        use proto_packet::io;
+
+        io::Element::cmp_element(&*self.point, element.point())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::boxing::Point as proto_packet::io::Element>::cmp_refs(a.point(), b.point())
+        use proto_packet::io;
+
+        io::cmp_refs::<crate::boxing::Point>(a.point(), b.point())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -186,7 +187,7 @@ impl proto_packet::serde::Serialize for BoxedPoint {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "BoxedPoint", 1)?;
+            proto_packet::serial::StructSerializer::new(serializer, "BoxedPoint", 1, 0)?;
         fields.serialize_field("point", &self.point)?;
         fields.end()
     }

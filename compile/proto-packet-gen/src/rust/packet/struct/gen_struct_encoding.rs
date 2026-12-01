@@ -1,5 +1,5 @@
 use crate::rust::{
-    FieldKind, RustGenerator, StructBit, StructContext, StructFieldContext, TypedField,
+    FieldKind, Form, RustGenerator, StructBit, StructContext, StructFieldContext, TypedField,
 };
 use crate::{FieldLayout, FieldPresence};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
@@ -64,22 +64,11 @@ impl RustGenerator {
     /// # Note
     /// - A struct, a list, an array or a map is read as a ref of its header bytes or tail entry.
     /// - An optional value is read through its `Element` impl.
-    /// - A field that is absent when it is zeros is an optional enum, which is read as an `Option`.
+    /// - A field that is absent when it is zeros is an optional enum, read as an `Option`.
     /// - A field that is absent when its entry is empty is read as an `Option` of its ref.
-    /// - A field with a presence bit is read as its value, which the caller makes an `Option`.
+    /// - A field with a presence bit is read as its value, & the caller makes it an `Option`.
     pub(crate) fn read_expression(&self, field: &StructFieldContext, bytes: &str) -> String {
-        let new_unchecked: Option<String> = match field.kind() {
-            FieldKind::Struct { ref_path, .. } => Some(format!("{ref_path}::new_unchecked")),
-            FieldKind::Array { .. } => Some(format!("{}::EncodedArray::new_unchecked", Self::IO)),
-            FieldKind::List { .. } => Some(format!("{}::EncodedList::new_unchecked", Self::IO)),
-            FieldKind::Map { .. } => Some(format!("{}::EncodedMap::new_unchecked", Self::IO)),
-            FieldKind::Element { element } => Some(format!(
-                "<{element} as {}::Element>::read_element_unchecked",
-                Self::IO
-            )),
-            FieldKind::Value | FieldKind::String | FieldKind::Enum => None,
-        };
-        match (field.layout(), new_unchecked) {
+        match (field.layout(), self.ref_constructor(field)) {
             (FieldLayout::Bytes { offset, .. }, None)
                 if field.presence() == FieldPresence::Zero =>
             {
@@ -109,9 +98,9 @@ impl RustGenerator {
                 "unsafe {{ {}::decode_bool_bit_unchecked({bytes}, {offset}, {bit}) }}",
                 Self::IO
             ),
-            (layout @ FieldLayout::Tail { .. }, Some(new_unchecked)) => format!(
+            (FieldLayout::Tail { ends, count, index }, Some(new_unchecked)) => format!(
                 "unsafe {{ {new_unchecked}({}) }}",
-                self.tail_entry_expression(layout, bytes, Self::IO)
+                self.tail_entry_expression(bytes, Self::IO, ends, count, index)
             ),
             (FieldLayout::Tail { ends, count, index }, None) => format!(
                 "unsafe {{ {}::read_{}_unchecked({bytes}, {ends}, {count}, {index}) }}",
@@ -121,23 +110,38 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the expression of the entry of the tail with the `layout` in the `bytes`.
+    /// Gets the path of the function that makes the ref of the `field` from its bytes.
+    ///
+    /// # Note
+    /// - A value, a string & an enum have no ref.
+    fn ref_constructor(&self, field: &StructFieldContext) -> Option<String> {
+        let io: &str = Self::IO;
+        match field.kind() {
+            FieldKind::TypeDec { ref_path, .. } => Some(format!("{ref_path}::new_unchecked")),
+            FieldKind::Array { .. } => Some(format!("{io}::EncodedArray::new_unchecked")),
+            FieldKind::List { .. } => Some(format!("{io}::EncodedList::new_unchecked")),
+            FieldKind::Map { .. } => Some(format!("{io}::EncodedMap::new_unchecked")),
+            FieldKind::Element { element } => Some(format!(
+                "<{element} as {io}::Element>::read_element_unchecked"
+            )),
+            FieldKind::Value | FieldKind::String | FieldKind::Enum => None,
+        }
+    }
+
+    /// Gets the expression of the entry at the `index` of the tail in the `bytes`.
     ///
     /// # Note
     /// - The `io` is the path of the `io` module of the runtime.
-    /// - A field in the header has no entry, so its expression is the `bytes`.
+    /// - The `count` of ends of the tail are at the `ends` offset.
     pub(crate) fn tail_entry_expression(
         &self,
-        layout: FieldLayout,
         bytes: &str,
         io: &str,
+        ends: usize,
+        count: usize,
+        index: usize,
     ) -> String {
-        match layout {
-            FieldLayout::Tail { ends, count, index } => {
-                format!("{io}::read_tail_unchecked({bytes}, {ends}, {count}, {index})")
-            }
-            FieldLayout::Bytes { .. } | FieldLayout::Bit { .. } => bytes.to_string(),
-        }
+        format!("{io}::read_tail_unchecked({bytes}, {ends}, {count}, {index})")
     }
 
     /// Gets the unsafe call that encodes the `value` of the `field` to the `bytes`.
@@ -156,7 +160,7 @@ impl RustGenerator {
         io: &str,
     ) -> Option<String> {
         match (field.layout(), field.kind()) {
-            (FieldLayout::Bytes { offset, size }, FieldKind::Struct { .. })
+            (FieldLayout::Bytes { offset, size }, FieldKind::TypeDec { .. })
                 if !field.is_optional() =>
             {
                 Some(format!(
@@ -167,7 +171,7 @@ impl RustGenerator {
             }
             (
                 FieldLayout::Bytes { offset, size },
-                FieldKind::Struct { .. } | FieldKind::Element { .. },
+                FieldKind::TypeDec { .. } | FieldKind::Element { .. },
             ) => Some(format!(
                 "{io}::encode_value_unchecked({}, {bytes}, {offset}, {size})",
                 self.field_some_expression(field, value)
@@ -210,18 +214,31 @@ impl RustGenerator {
         if let Some(encode) = self.encode_field_statement(field, bytes, value, io) {
             statements.push(encode);
             if let FieldPresence::Bit { offset, bit } = field.presence() {
-                statements.push(format!(
-                    "{io}::encode_bool_bit_unchecked({value}.is_some(), {bytes}, {offset}, {bit})"
-                ));
+                statements.push(self.presence_bit_write(bytes, value, io, offset, bit));
             }
         }
         statements
     }
 
+    /// Gets the unsafe call that sets the presence bit at the `offset` & the `bit` of the `bytes`.
+    ///
+    /// # Note
+    /// - The `value` is the optional value of the field, & the `io` is the path of the module.
+    pub(crate) fn presence_bit_write(
+        &self,
+        bytes: &str,
+        value: &str,
+        io: &str,
+        offset: usize,
+        bit: u8,
+    ) -> String {
+        format!("{io}::encode_bool_bit_unchecked({value}.is_some(), {bytes}, {offset}, {bit})")
+    }
+
     /// Gets the expression of the `value` a getter of the `field` returned, as it is stored.
     ///
     /// # Note
-    /// - An absent value is stored as its default, which is zeros.
+    /// - An absent value is stored as zeros, its default.
     pub(crate) fn field_stored_expression(
         &self,
         field: &StructFieldContext,
@@ -243,7 +260,7 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the receiver of a method call on the `value`, which a method call borrows itself.
+    /// Gets the receiver of a method call on the `value`, without its borrow.
     ///
     /// # Note
     /// - A borrowed value would be the borrow of the call, since a method call binds tighter.
@@ -261,19 +278,22 @@ impl RustGenerator {
             (FieldKind::String, false) => format!("{value}.to_string()"),
             (FieldKind::String, true) => format!("{value}.map(str::to_string)"),
             (
-                FieldKind::Struct { .. }
+                FieldKind::TypeDec { .. }
                 | FieldKind::List { .. }
                 | FieldKind::Map { .. }
                 | FieldKind::Array { .. },
                 false,
             ) => format!("{value}.decode()"),
             (
-                FieldKind::Struct { .. }
+                FieldKind::TypeDec { .. }
                 | FieldKind::List { .. }
                 | FieldKind::Map { .. }
                 | FieldKind::Array { .. },
                 true,
-            ) => format!("{value}.map(|value| value.decode())"),
+            ) => format!(
+                "{value}.map(|value: {}| value.decode())",
+                self.field_value_getter_type(field, Form::Ref, "'_")
+            ),
             (FieldKind::Element { element }, false) => {
                 format!(
                     "<{element} as {}::Element>::decode_element({value})",
@@ -292,7 +312,7 @@ impl RustGenerator {
     /// Gets the name of the type of the `field` in the names of the runtime's functions.
     ///
     /// # Note
-    /// - A struct has functions of its own, which take more than a value does.
+    /// - A struct has functions of its own, & they take more than a value does.
     /// - An enum & a struct are both named types, so an enum is told apart by its kind.
     pub(crate) fn io_name(&self, field: &StructFieldContext) -> &'static str {
         if *field.kind() == FieldKind::Enum {

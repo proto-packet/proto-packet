@@ -1,4 +1,4 @@
-use crate::rust::{FieldKind, Form, RustGenerator, StructContext, TypedField};
+use crate::rust::{FieldKind, Form, RustGenerator, StructContext, StructFieldContext, TypedField};
 use code_gen::rust::{
     Access, Enum, Function, ImplBlock, MatchCase, MatchStatement, Receiver, Signature, Var,
     WithAccess, WithAttributes, WithComments, WithDerives, WithFunctions, WithGenerics,
@@ -64,12 +64,13 @@ impl RustGenerator {
                 Self::VIEW_ENCODED,
                 format!("super::{mut_ident}<'a>"),
             ));
+        dec.add_attribute("must_use");
         dec.add_derive("Debug");
         dec.set_access(Access::Public);
         dec
     }
 
-    /// Generates the conversion from the `source` type, which is the `expression` of the `value`.
+    /// Generates the conversion from the `source` type, as the `expression` of the `value`.
     fn gen_view_mut_from(
         &self,
         context: &StructContext,
@@ -94,7 +95,6 @@ impl RustGenerator {
             .with_result(format!("super::{view}<'_>"));
         let as_view: Function = Function::from(signature)
             .with_comment(" Gets the view.")
-            .with_attribute("must_use")
             .with_access(Access::Public)
             .with_statement(self.view_match(
                 format!("super::{view}::{}(native)", Self::VIEW_NATIVE),
@@ -109,56 +109,49 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A field in the tail has no setter, since an encoded struct can't change its size.
-    /// - A struct, an array or an optional value is set by value.
+    /// - The mut takes a borrow of a struct, an array or an optional value.
     /// - A native struct takes the value, & an encoded struct copies the value.
-    /// - The setter of a native struct returns the previous value, which the view mut drops.
+    /// - The view mut drops the previous value that the setter of a native struct returns.
     fn gen_view_mut_fields(&self, context: &StructContext) -> ImplBlock {
         let mut fields: ImplBlock =
             ImplBlock::from(self.view_mut_type(context)).with_comment(" Fields");
         for field in context.header_fields() {
-            let setter: String = self.setter_ident(field);
-            let signature: Signature = Signature::from(setter.as_str())
-                .with_receiver(Receiver::BorrowedMut)
-                .with_param(Var::from(("value", field.rust_type().clone())));
-            let (native, encoded): (String, String) = match (field.kind(), field.is_optional()) {
-                (
-                    FieldKind::Struct { .. } | FieldKind::Array { .. } | FieldKind::Element { .. },
-                    false,
-                ) => (
-                    format!("let _ = native.{setter}(value)"),
-                    format!("encoded.{setter}(&value)"),
-                ),
-                (
-                    FieldKind::Struct { .. } | FieldKind::Array { .. } | FieldKind::Element { .. },
-                    true,
-                ) => (
-                    format!("let _ = native.{setter}(value)"),
-                    format!("encoded.{setter}(value.as_ref())"),
-                ),
-                _ => (
-                    format!("let _ = native.{setter}(value)"),
-                    format!("encoded.{setter}(value)"),
-                ),
-            };
-            let set: MatchStatement = MatchStatement::from("self")
-                .with_match_case(
-                    MatchCase::from(format!("Self::{}(native)", Self::VIEW_NATIVE))
-                        .with_semi(native),
-                )
-                .with_match_case(
-                    MatchCase::from(format!("Self::{}(encoded)", Self::VIEW_ENCODED))
-                        .with_semi(encoded),
-                );
-            let setter: Function = Function::from(signature)
-                .with_comment(format!(" Sets the `{}` field.", field.name()))
-                .with_access(Access::Public)
-                .with_statement(set);
-            fields.add_function(setter);
+            fields.add_function(self.gen_view_mut_setter(field));
         }
         for setter in self.gen_view_mut_element_setters(context) {
             fields.add_function(setter);
         }
         fields
+    }
+
+    /// Generates the setter of the `field` in the header.
+    fn gen_view_mut_setter(&self, field: &StructFieldContext) -> Function {
+        let setter: String = self.setter_ident(field);
+        let signature: Signature = Signature::from(setter.as_str())
+            .with_receiver(Receiver::BorrowedMut)
+            .with_param(Var::from(("value", field.rust_type().clone())));
+        let is_borrowed: bool = matches!(
+            field.kind(),
+            FieldKind::TypeDec { .. } | FieldKind::Array { .. } | FieldKind::Element { .. }
+        );
+        let argument: &str = match (is_borrowed, field.is_optional()) {
+            (true, false) => "&value",
+            (true, true) => "value.as_ref()",
+            (false, _) => "value",
+        };
+        let set: MatchStatement = MatchStatement::from("self")
+            .with_match_case(
+                MatchCase::from(format!("Self::{}(native)", Self::VIEW_NATIVE))
+                    .with_semi(format!("let _ = native.{setter}(value)")),
+            )
+            .with_match_case(
+                MatchCase::from(format!("Self::{}(encoded)", Self::VIEW_ENCODED))
+                    .with_semi(format!("encoded.{setter}({argument})")),
+            );
+        Function::from(signature)
+            .with_comment(format!(" Sets the `{}` field.", field.name()))
+            .with_access(Access::Public)
+            .with_statement(set)
     }
 
     /// Gets the type of the view mut with an anonymous lifetime.

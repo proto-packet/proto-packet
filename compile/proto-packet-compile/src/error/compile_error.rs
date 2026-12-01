@@ -1,7 +1,8 @@
 use clerr::{Code, Properties, Report};
+use lex::lexer::Span;
 use proto_packet_gen::{GenError, ProjectLevels};
 use proto_packet_link::LinkError;
-use proto_packet_parse::ParseError;
+use proto_packet_parse::{ParseError, SpanReport};
 use proto_packet_tree::{TreeError, TypeName};
 use proto_packet_validate::ValidateError;
 use std::fmt::{Display, Formatter};
@@ -97,6 +98,9 @@ pub enum CompileError {
     Gen {
         /// The path of the schema file with the error.
         path: PathBuf,
+
+        /// The source of the schema file, or an empty string if it can't be read again.
+        source: String,
 
         /// The cause, which is boxed since it is large.
         error: Box<GenError>,
@@ -286,10 +290,14 @@ impl CompileError {
                 path,
                 source,
                 error,
-            } => self.link_report(path, source, error),
+            } => self.source_report(path, source, self.link_span(source, error)),
+            Self::Gen {
+                path,
+                source,
+                error,
+            } => self.source_report(path, source, self.gen_span(source, error)),
             Self::LinkedFolder { path }
             | Self::NoSchemaFiles { path }
-            | Self::Gen { path, .. }
             | Self::StructTooLarge { path, .. }
             | Self::StructTooDeep { path, .. }
             | Self::SourceInTarget { path }
@@ -297,8 +305,23 @@ impl CompileError {
         }
     }
 
+    /// Creates the report of the error at the `span` in the `source` of the file with the `path`.
+    ///
+    /// # Note
+    /// - Without a span the report has the path. (ex: the file changed after it was read)
+    fn source_report(&self, path: &Path, source: &str, span: Option<Span>) -> Report {
+        match span {
+            Some(span) => {
+                let file_name: String = path.display().to_string();
+                let message: String = self.to_string();
+                span.to_report(self.code(), &message, "", &file_name, source)
+            }
+            None => self.path_report(path, None),
+        }
+    }
+
     /// Creates the report of the error with the `path` & the `cause`, if there is one.
-    pub(crate) fn path_report(&self, path: &Path, cause: Option<String>) -> Report {
+    fn path_report(&self, path: &Path, cause: Option<String>) -> Report {
         let mut properties: Properties =
             Properties::default().with_property("path", path.display().to_string());
         if let Some(cause) = cause {

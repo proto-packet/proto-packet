@@ -40,15 +40,14 @@ impl RustGenerator {
     ///
     /// # Note
     /// - Every field is an `Option`, since every field of a message is optional.
-    /// - The default has no fields, which the `message` macro of the runtime fills in.
+    /// - The default has no fields, & the `message` macro of the runtime fills them in.
     /// - The fields are public, so the builder is written as a struct with the fields it has.
     fn gen_message_builder_dec(&self, context: &MessageContext) -> RustStruct {
         let native: String = self.form_ident(context, Form::Native);
         let mut dec: RustStruct = RustStruct::from(self.form_ident(context, Form::Builder))
             .with_comment(format!(
-                " The fields of a [{native}](super::{native}) as borrowed data, which are encoded"
+                " The fields of a [{native}](super::{native}) as borrowed data, to encode without the native message."
             ))
-            .with_comment(" without the native message.")
             .with_comment("")
             .with_comment(" # Note")
             .with_comment(" - A field that is `None` is absent.");
@@ -107,7 +106,7 @@ impl RustGenerator {
         len.add_literal("len.encoded_len()");
     }
 
-    /// Generates the `encode_to_slice_unchecked` function, which encodes the present fields.
+    /// Generates the `encode_to_slice_unchecked` function, to encode the present fields.
     ///
     /// # Note
     /// - The fields are encoded in the order of their tag numbers.

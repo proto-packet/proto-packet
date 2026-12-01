@@ -273,3 +273,15 @@ pub const fn check_struct_len(len: usize) -> Result<usize, DecodeError> {
         Ok(len)
     }
 }
+
+/// Checks the `lens` of the header & of the tail entries of a variable-size struct. Returns their sum.
+///
+/// # Note
+/// - The sum can't wrap, since a list of zero-size elements can have a length but no bytes.
+///
+/// # Errors
+/// Returns an error if the sum is more than `u32::MAX`.
+#[inline]
+pub fn check_struct_lens<const N: usize>(lens: [usize; N]) -> Result<usize, DecodeError> {
+    check_struct_len(lens.into_iter().fold(0, usize::saturating_add))
+}

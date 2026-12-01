@@ -185,14 +185,17 @@ impl proto_packet::io::Element for Pair {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_optional_element(self.first.as_ref(), element.first()).then_with(
-            || <u16 as proto_packet::io::Element>::cmp_element(&self.second, element.second()),
-        )
+        use proto_packet::io;
+
+        io::cmp_optional_element(self.first.as_ref(), element.first())
+            .then_with(|| io::Element::cmp_element(&self.second, element.second()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Option<u8> as proto_packet::io::Element>::cmp_refs(a.first(), b.first())
-            .then_with(|| <u16 as proto_packet::io::Element>::cmp_refs(a.second(), b.second()))
+        use proto_packet::io;
+
+        io::cmp_refs::<Option<u8>>(a.first(), b.first())
+            .then_with(|| io::cmp_refs::<u16>(a.second(), b.second()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -210,7 +213,12 @@ impl proto_packet::serde::Serialize for Pair {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Pair", 2)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "Pair",
+                2,
+                usize::from(self.first.is_none()),
+            )?;
         fields.serialize_optional_field("first", &self.first)?;
         fields.serialize_field("second", &self.second)?;
         fields.end()

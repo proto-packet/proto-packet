@@ -18,21 +18,10 @@ impl RustGenerator {
     /// # Note
     /// - The module is private, so only the file of the type can create the case.
     pub(crate) fn gen_unrecognized_mod(&self, lines: &[String]) -> String {
-        let mut module: Vec<String> = Vec::default();
-        module.push(format!("mod {} {{", Self::UNRECOGNIZED_MOD));
-        module.extend(lines.iter().cloned());
-        module.push("}".to_string());
-        module.join("\n")
-    }
-
-    /// Gets the expression of the `tag_number` of a case.
-    ///
-    /// # Note
-    /// - The tag number is made when the code is compiled, so it can't panic.
-    pub(crate) fn tag_number_expression(&self, tag_number: u16) -> String {
         format!(
-            "const {{ {}::new({tag_number}).unwrap() }}",
-            Self::TAG_NUMBER
+            "mod {} {{\n{}\n}}",
+            Self::UNRECOGNIZED_MOD,
+            lines.join("\n")
         )
     }
 }

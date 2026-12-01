@@ -36,20 +36,6 @@ impl OneCase {
             _ => Self::Unrecognized(unrecognized::UnrecognizedTagNumber { tag_number }),
         }
     }
-
-    /// Gets the case with the `tag_number`.
-    ///
-    /// Returns `None` when the `tag_number` is invalid.
-    #[must_use]
-    pub const fn from_tag_number_optional(tag_number: u32) -> Option<Self> {
-        if tag_number > u16::MAX as u32 {
-            return None;
-        }
-        match std::num::NonZeroU16::new(tag_number as u16) {
-            Some(tag_number) => Some(Self::from_tag_number(tag_number)),
-            None => None,
-        }
-    }
 }
 
 impl Ord for OneCase {

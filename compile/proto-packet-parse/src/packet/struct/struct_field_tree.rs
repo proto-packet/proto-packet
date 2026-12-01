@@ -1,5 +1,6 @@
 use crate::{
-    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, TypeTagTree, expect, parse_box,
+    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ParseMember, TypeTagTree, expect,
+    parse_box,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -25,11 +26,6 @@ pub struct StructFieldTree {
 }
 
 impl MemberTree for StructFieldTree {
-    //! # Note
-    //! - A tag number gets its own error, clearer than expecting a `;`.
-
-    const TYPE_KEYWORD: &'static str = "struct";
-
     fn member_name(&self) -> Span {
         self.field_name
     }
@@ -37,6 +33,17 @@ impl MemberTree for StructFieldTree {
     fn type_tags(&self) -> Vec<&TypeTagTree> {
         vec![&self.type_tag]
     }
+
+    fn config(&self) -> &[ConfigTree] {
+        self.config.as_slice()
+    }
+}
+
+impl ParseMember for StructFieldTree {
+    //! # Note
+    //! - A tag number gets its own error, clearer than expecting a `;`.
+
+    const TYPE_KEYWORD: &'static str = "struct";
 
     fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();

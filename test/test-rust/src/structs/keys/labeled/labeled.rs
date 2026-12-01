@@ -92,7 +92,7 @@ impl Labeled {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(1 + self.label().encoded_len()?)
+        proto_packet::io::check_struct_lens([1, self.label().encoded_len()?])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -182,21 +182,17 @@ impl proto_packet::io::Element for Labeled {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::messages::nested::Label as proto_packet::io::Element>::cmp_element(
-            &self.label,
-            element.label(),
-        )
-        .then_with(|| {
-            <u8 as proto_packet::io::Element>::cmp_element(&self.number, element.number())
-        })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.label, element.label())
+            .then_with(|| io::Element::cmp_element(&self.number, element.number()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::messages::nested::Label as proto_packet::io::Element>::cmp_refs(
-            a.label(),
-            b.label(),
-        )
-        .then_with(|| <u8 as proto_packet::io::Element>::cmp_refs(a.number(), b.number()))
+        use proto_packet::io;
+
+        io::cmp_refs::<crate::messages::nested::Label>(a.label(), b.label())
+            .then_with(|| io::cmp_refs::<u8>(a.number(), b.number()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -214,7 +210,7 @@ impl proto_packet::serde::Serialize for Labeled {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Labeled", 2)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Labeled", 2, 0)?;
         fields.serialize_field("label", &self.label)?;
         fields.serialize_field("number", &self.number)?;
         fields.end()

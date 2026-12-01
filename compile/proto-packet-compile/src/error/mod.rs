@@ -2,4 +2,5 @@ pub use compile_error::*;
 
 mod compile_error;
 
-mod link_report;
+mod gen_span;
+mod link_span;

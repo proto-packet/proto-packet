@@ -1,5 +1,6 @@
 use crate::{
-    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, TypeTagTree, expect, expect_keyword,
+    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ParseMember, TypeTagTree, expect,
+    expect_keyword,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -32,8 +33,6 @@ impl ServiceCallTree {
 }
 
 impl MemberTree for ServiceCallTree {
-    const TYPE_KEYWORD: &'static str = "service";
-
     fn member_name(&self) -> Span {
         self.call_name
     }
@@ -41,6 +40,14 @@ impl MemberTree for ServiceCallTree {
     fn type_tags(&self) -> Vec<&TypeTagTree> {
         vec![&self.request, &self.response]
     }
+
+    fn config(&self) -> &[ConfigTree] {
+        self.config.as_slice()
+    }
+}
+
+impl ParseMember for ServiceCallTree {
+    const TYPE_KEYWORD: &'static str = "service";
 
     fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();

@@ -234,8 +234,8 @@ fn getters() {
 
     // a later version of the enum reads the case
     assert_eq!(
-        ColorTwo::from_tag_number_optional(u32::from(encoded.one().tag_number().get())),
-        Some(ColorTwo::Alpha)
+        ColorTwo::from_tag_number(encoded.one().tag_number()),
+        ColorTwo::Alpha
     );
     // a tag number without a case is written back unchanged
     assert_eq!(

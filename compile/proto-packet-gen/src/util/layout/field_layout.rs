@@ -20,12 +20,12 @@ pub enum FieldLayout {
         bit: u8,
     },
 
-    /// A field stored as an entry of the tail, which starts after the end list.
+    /// A field stored as an entry of the tail, after the end list.
     Tail {
         /// The offset of the end list.
         ends: usize,
 
-        /// The number of ends in the end list, which is one less than the number of entries.
+        /// The number of ends in the end list, one less than the number of entries.
         count: usize,
 
         /// The index of the entry.

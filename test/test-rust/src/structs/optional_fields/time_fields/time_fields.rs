@@ -306,48 +306,25 @@ impl proto_packet::io::Element for TimeFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_optional_element(self.one.as_ref(), element.one())
-            .then_with(|| proto_packet::io::cmp_optional_element(self.two.as_ref(), element.two()))
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.three.as_ref(), element.three())
-            })
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.four.as_ref(), element.four())
-            })
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.five.as_ref(), element.five())
-            })
+        use proto_packet::io;
+
+        io::cmp_optional_element(self.one.as_ref(), element.one())
+            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| io::cmp_optional_element(self.three.as_ref(), element.three()))
+            .then_with(|| io::cmp_optional_element(self.four.as_ref(), element.four()))
+            .then_with(|| io::cmp_optional_element(self.five.as_ref(), element.five()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Option<proto_packet::types::Nanotime> as proto_packet::io::Element>::cmp_refs(
-            a.one(),
-            b.one(),
-        )
-        .then_with(|| {
-            <Option<proto_packet::types::Microtime> as proto_packet::io::Element>::cmp_refs(
-                a.two(),
-                b.two(),
-            )
-        })
-        .then_with(|| {
-            <Option<proto_packet::types::Millitime> as proto_packet::io::Element>::cmp_refs(
-                a.three(),
-                b.three(),
-            )
-        })
-        .then_with(|| {
-            <Option<proto_packet::types::Date> as proto_packet::io::Element>::cmp_refs(
-                a.four(),
-                b.four(),
-            )
-        })
-        .then_with(|| {
-            <Option<proto_packet::types::Duration> as proto_packet::io::Element>::cmp_refs(
-                a.five(),
-                b.five(),
-            )
-        })
+        use proto_packet::io;
+
+        io::cmp_refs::<Option<proto_packet::types::Nanotime>>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<Option<proto_packet::types::Microtime>>(a.two(), b.two()))
+            .then_with(|| {
+                io::cmp_refs::<Option<proto_packet::types::Millitime>>(a.three(), b.three())
+            })
+            .then_with(|| io::cmp_refs::<Option<proto_packet::types::Date>>(a.four(), b.four()))
+            .then_with(|| io::cmp_refs::<Option<proto_packet::types::Duration>>(a.five(), b.five()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -365,7 +342,16 @@ impl proto_packet::serde::Serialize for TimeFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "TimeFields", 5)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "TimeFields",
+                5,
+                usize::from(self.one.is_none())
+                    + usize::from(self.two.is_none())
+                    + usize::from(self.three.is_none())
+                    + usize::from(self.four.is_none())
+                    + usize::from(self.five.is_none()),
+            )?;
         fields.serialize_optional_field("one", &self.one)?;
         fields.serialize_optional_field("two", &self.two)?;
         fields.serialize_optional_field("three", &self.three)?;

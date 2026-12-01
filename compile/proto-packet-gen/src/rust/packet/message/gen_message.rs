@@ -1,7 +1,8 @@
 use crate::SchemaWriter;
-use crate::rust::{Form, MessageContext, MessageFieldContext, ProjectContext, RustGenerator};
+use crate::rust::{
+    Form, MemberContext, MessageContext, MessageFieldContext, ProjectContext, RustGenerator,
+};
 use code_gen::Block;
-use code_gen::rust::RustType;
 use proto_packet_tree::{
     Message, MessageField, QualifiedNameRef, WithFieldName, WithTypeName, WithTypeTag,
 };
@@ -21,7 +22,7 @@ impl RustGenerator {
     /// The name of the function of a native message that encodes its fields with an encoder.
     ///
     /// # Note
-    /// - The name ends with `_` like [RustGenerator::UNKNOWN_FIELDS], so no getter has it.
+    /// - Only a field named like a function has a getter that ends with `_`, & `encode_fields` isn't.
     pub(crate) const ENCODE_FIELDS: &str = "encode_fields_";
 
     /// The name of the function of a native message that encodes it with its unknown fields.
@@ -56,7 +57,7 @@ impl RustGenerator {
     /// # Note
     /// - A message has no mut, so those forms have no code.
     fn gen_message_form(&self, context: &MessageContext, form: Form) -> Block {
-        let mut block: Block = self.gen_lints(context);
+        let mut block: Block = self.gen_field_lints(context);
         match form {
             Form::Native => self.gen_message_native(context, &mut block),
             Form::Ref => self.gen_message_ref(context, &mut block),
@@ -85,29 +86,17 @@ impl RustGenerator {
             .fields()
             .iter()
             .map(|field: &MessageField| {
-                let rust_type: RustType = self.rust_type(field.type_tag());
-                let value_type: String = rust_type.to_string();
-                let is_boxed: bool =
-                    self.is_field_boxed(project_context, field.is_boxed(), field.type_tag());
-                let rust_name: &str = self.rust_name(field, field.field_name().value());
-                MessageFieldContext::new(
-                    field.field_name().to_string(),
-                    rust_name.to_string(),
-                    self.ident(rust_name),
-                    field.type_tag().clone(),
-                    self.field_kind(project_context, field.type_tag()),
-                    project_context.levels().type_levels(field.type_tag()),
-                    rust_type.to_option(),
-                    value_type,
-                    field.tag_number().get(),
-                    tag_numbers.partition_point(|tag: &u16| *tag < field.tag_number().get()),
-                )
-                .with_boxed(is_boxed)
-                .with_builder_type(self.builder_type(
+                let member: MemberContext = self.member_context(
                     project_context,
+                    field,
+                    field.field_name().value(),
                     field.type_tag(),
-                    is_boxed,
-                ))
+                    field.is_boxed(),
+                    true,
+                );
+                let tag_number: u16 = field.tag_number().get();
+                let tag_index: usize = tag_numbers.partition_point(|tag: &u16| *tag < tag_number);
+                MessageFieldContext::new(member, tag_number, tag_index)
             })
             .collect();
         MessageContext::new(
@@ -118,5 +107,6 @@ impl RustGenerator {
             fields,
             project_context.levels().named_levels(name),
         )
+        .with_builder_borrowed(project_context.is_builder_borrowed(name))
     }
 }

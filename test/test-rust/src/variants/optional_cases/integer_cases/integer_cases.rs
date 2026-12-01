@@ -74,7 +74,7 @@ pub enum IntegerCases {
 mod unrecognized {
     /// The tag number & the bytes of the value of an unrecognized case.
     #[must_use]
-    #[derive(Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
+    #[derive(Clone, Eq, PartialEq, Hash, Debug)]
     pub struct UnrecognizedCase {
         pub(super) tag_number: std::num::NonZeroU16,
         pub(super) value: Vec<u8>,

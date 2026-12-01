@@ -168,11 +168,15 @@ impl proto_packet::io::Element for Node {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_element(&self.value, element.value())
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.value, element.value())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_refs(a.value(), b.value())
+        use proto_packet::io;
+
+        io::cmp_refs::<u8>(a.value(), b.value())
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -194,7 +198,7 @@ impl proto_packet::serde::Serialize for Node {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Node", 1)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Node", 1, 0)?;
         fields.serialize_field("value", &self.value)?;
         fields.end()
     }

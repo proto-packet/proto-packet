@@ -107,6 +107,14 @@ impl ListFields {
         self.one = one;
         self
     }
+
+    /// Sets the element at the `index` of the `one` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_one_at(&mut self, index: usize, value: u8) -> Option<u8> {
+        let element: &mut u8 = self.one.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl ListFields {
@@ -127,6 +135,14 @@ impl ListFields {
     pub fn with_two(mut self, two: Option<Vec<u8>>) -> Self {
         self.two = two;
         self
+    }
+
+    /// Sets the element at the `index` of the `two` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_two_at(&mut self, index: usize, value: u8) -> Option<u8> {
+        let element: &mut u8 = self.two.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -151,6 +167,16 @@ impl ListFields {
     pub fn with_three(mut self, three: Option<std::collections::BTreeMap<String, u8>>) -> Self {
         self.three = three;
         self
+    }
+
+    /// Sets the value of the `key` of the `three` field. Returns the previous value.
+    pub fn set_three_entry(&mut self, key: String, value: u8) -> Option<u8> {
+        self.three.get_or_insert_default().insert(key, value)
+    }
+
+    /// Removes the entry of the `key` from the `three` field. Returns its value.
+    pub fn remove_three_entry(&mut self, key: &String) -> Option<u8> {
+        self.three.as_mut()?.remove(key)
     }
 }
 
@@ -232,11 +258,11 @@ impl ListFields {
         encoder.finish()
     }
 
-    /// Encodes the message with its unknown fields to the `target`, where the
-    /// `count` is of the fields it knows. Returns the length of the message.
+    /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
+    /// The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {

@@ -1,6 +1,7 @@
 use crate::{GenError, GeneratedFileQueue, Generator, Language};
-use proto_packet_tree::{LinkedProject, Project, QualifiedName, WithTypeName};
+use proto_packet_tree::{LinkedProject, Project, WithTypeName};
 use std::collections::BTreeMap;
+use std::thread::Scope;
 
 /// A generator of Rust code.
 #[must_use]
@@ -53,14 +54,10 @@ impl RustGenerator {
     /// - The generator knows the names in Rust of the renamed types of the project.
     fn for_project(&self, project: &Project) -> Self {
         let mut type_names: BTreeMap<String, String> = BTreeMap::default();
-        for (mod_path, schema_file) in project.schema_files() {
-            for type_dec in schema_file.type_decs() {
-                let rust_name: &str = self.type_dec_rust_name(type_dec);
-                if rust_name != type_dec.type_name().value() {
-                    let name: QualifiedName =
-                        QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                    type_names.insert(name.to_string(), rust_name.to_string());
-                }
+        for (name, type_dec) in project.type_decs() {
+            let rust_name: &str = self.type_dec_rust_name(type_dec);
+            if rust_name != type_dec.type_name().value() {
+                type_names.insert(name.to_string(), rust_name.to_string());
             }
         }
         Self {
@@ -92,7 +89,7 @@ impl Generator for RustGenerator {
     ) -> Result<(), GenError> {
         self.check(project)?;
         let generator: Self = self.for_project(project);
-        std::thread::scope(|scope| {
+        std::thread::scope(|scope: &Scope<'_, '_>| {
             scope.spawn(|| generator.gen_mod_files(project, queue));
             scope.spawn(|| generator.gen_type_dec_files(project, queue));
         });

@@ -230,17 +230,19 @@ impl proto_packet::io::Element for Vec3 {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_element(&self.first, element.first())
-            .then_with(|| <u32 as proto_packet::io::Element>::cmp_element(&self.y, element.y()))
-            .then_with(|| {
-                <u32 as proto_packet::io::Element>::cmp_element(&self.y_setter, element.y_setter())
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.first, element.first())
+            .then_with(|| io::Element::cmp_element(&self.y, element.y()))
+            .then_with(|| io::Element::cmp_element(&self.y_setter, element.y_setter()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_refs(a.first(), b.first())
-            .then_with(|| <u32 as proto_packet::io::Element>::cmp_refs(a.y(), b.y()))
-            .then_with(|| <u32 as proto_packet::io::Element>::cmp_refs(a.y_setter(), b.y_setter()))
+        use proto_packet::io;
+
+        io::cmp_refs::<u32>(a.first(), b.first())
+            .then_with(|| io::cmp_refs::<u32>(a.y(), b.y()))
+            .then_with(|| io::cmp_refs::<u32>(a.y_setter(), b.y_setter()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -262,7 +264,7 @@ impl proto_packet::serde::Serialize for Vec3 {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Coords", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Coords", 3, 0)?;
         fields.serialize_field("x", &self.first)?;
         fields.serialize_field("y", &self.y)?;
         fields.serialize_field("set_y", &self.y_setter)?;

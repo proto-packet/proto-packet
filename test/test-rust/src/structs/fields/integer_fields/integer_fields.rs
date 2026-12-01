@@ -432,43 +432,33 @@ impl proto_packet::io::Element for IntegerFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_element(&self.one, element.one())
-            .then_with(|| <u16 as proto_packet::io::Element>::cmp_element(&self.two, element.two()))
-            .then_with(|| {
-                <u32 as proto_packet::io::Element>::cmp_element(&self.three, element.three())
-            })
-            .then_with(|| {
-                <u64 as proto_packet::io::Element>::cmp_element(&self.four, element.four())
-            })
-            .then_with(|| {
-                <u128 as proto_packet::io::Element>::cmp_element(&self.five, element.five())
-            })
-            .then_with(|| <i8 as proto_packet::io::Element>::cmp_element(&self.six, element.six()))
-            .then_with(|| {
-                <i16 as proto_packet::io::Element>::cmp_element(&self.seven, element.seven())
-            })
-            .then_with(|| {
-                <i32 as proto_packet::io::Element>::cmp_element(&self.eight, element.eight())
-            })
-            .then_with(|| {
-                <i64 as proto_packet::io::Element>::cmp_element(&self.nine, element.nine())
-            })
-            .then_with(|| {
-                <i128 as proto_packet::io::Element>::cmp_element(&self.ten, element.ten())
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
+            .then_with(|| io::Element::cmp_element(&self.five, element.five()))
+            .then_with(|| io::Element::cmp_element(&self.six, element.six()))
+            .then_with(|| io::Element::cmp_element(&self.seven, element.seven()))
+            .then_with(|| io::Element::cmp_element(&self.eight, element.eight()))
+            .then_with(|| io::Element::cmp_element(&self.nine, element.nine()))
+            .then_with(|| io::Element::cmp_element(&self.ten, element.ten()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| <u16 as proto_packet::io::Element>::cmp_refs(a.two(), b.two()))
-            .then_with(|| <u32 as proto_packet::io::Element>::cmp_refs(a.three(), b.three()))
-            .then_with(|| <u64 as proto_packet::io::Element>::cmp_refs(a.four(), b.four()))
-            .then_with(|| <u128 as proto_packet::io::Element>::cmp_refs(a.five(), b.five()))
-            .then_with(|| <i8 as proto_packet::io::Element>::cmp_refs(a.six(), b.six()))
-            .then_with(|| <i16 as proto_packet::io::Element>::cmp_refs(a.seven(), b.seven()))
-            .then_with(|| <i32 as proto_packet::io::Element>::cmp_refs(a.eight(), b.eight()))
-            .then_with(|| <i64 as proto_packet::io::Element>::cmp_refs(a.nine(), b.nine()))
-            .then_with(|| <i128 as proto_packet::io::Element>::cmp_refs(a.ten(), b.ten()))
+        use proto_packet::io;
+
+        io::cmp_refs::<u8>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<u16>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<u32>(a.three(), b.three()))
+            .then_with(|| io::cmp_refs::<u64>(a.four(), b.four()))
+            .then_with(|| io::cmp_refs::<u128>(a.five(), b.five()))
+            .then_with(|| io::cmp_refs::<i8>(a.six(), b.six()))
+            .then_with(|| io::cmp_refs::<i16>(a.seven(), b.seven()))
+            .then_with(|| io::cmp_refs::<i32>(a.eight(), b.eight()))
+            .then_with(|| io::cmp_refs::<i64>(a.nine(), b.nine()))
+            .then_with(|| io::cmp_refs::<i128>(a.ten(), b.ten()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -486,7 +476,7 @@ impl proto_packet::serde::Serialize for IntegerFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "IntegerFields", 10)?;
+            proto_packet::serial::StructSerializer::new(serializer, "IntegerFields", 10, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

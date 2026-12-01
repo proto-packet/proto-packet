@@ -218,27 +218,19 @@ impl proto_packet::io::Element for FlagHolder {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_element(&self.first, element.first())
-            .then_with(|| {
-                <crate::structs::layout::Flags as proto_packet::io::Element>::cmp_element(
-                    &self.flags,
-                    element.flags(),
-                )
-            })
-            .then_with(|| {
-                <bool as proto_packet::io::Element>::cmp_element(&self.last, element.last())
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.first, element.first())
+            .then_with(|| io::Element::cmp_element(&self.flags, element.flags()))
+            .then_with(|| io::Element::cmp_element(&self.last, element.last()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_refs(a.first(), b.first())
-            .then_with(|| {
-                <crate::structs::layout::Flags as proto_packet::io::Element>::cmp_refs(
-                    a.flags(),
-                    b.flags(),
-                )
-            })
-            .then_with(|| <bool as proto_packet::io::Element>::cmp_refs(a.last(), b.last()))
+        use proto_packet::io;
+
+        io::cmp_refs::<u8>(a.first(), b.first())
+            .then_with(|| io::cmp_refs::<crate::structs::layout::Flags>(a.flags(), b.flags()))
+            .then_with(|| io::cmp_refs::<bool>(a.last(), b.last()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -256,7 +248,7 @@ impl proto_packet::serde::Serialize for FlagHolder {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "FlagHolder", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "FlagHolder", 3, 0)?;
         fields.serialize_field("first", &self.first)?;
         fields.serialize_field("flags", &self.flags)?;
         fields.serialize_field("last", &self.last)?;

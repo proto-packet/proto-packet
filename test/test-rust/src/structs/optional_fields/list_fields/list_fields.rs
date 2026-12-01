@@ -70,6 +70,14 @@ impl ListFields {
         self.one = one;
         self
     }
+
+    /// Sets the element at the `index` of the `one` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_one_at(&mut self, index: usize, value: u8) -> Option<u8> {
+        let element: &mut u8 = self.one.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl ListFields {
@@ -90,6 +98,14 @@ impl ListFields {
     pub fn with_two(mut self, two: Option<Vec<u8>>) -> Self {
         self.two = two;
         self
+    }
+
+    /// Sets the element at the `index` of the `two` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_two_at(&mut self, index: usize, value: u8) -> Option<u8> {
+        let element: &mut u8 = self.two.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -115,6 +131,16 @@ impl ListFields {
         self.three = three;
         self
     }
+
+    /// Sets the value of the `key` of the `three` field. Returns the previous value.
+    pub fn set_three_entry(&mut self, key: String, value: u8) -> Option<u8> {
+        self.three.get_or_insert_default().insert(key, value)
+    }
+
+    /// Removes the entry of the `key` from the `three` field. Returns its value.
+    pub fn remove_three_entry(&mut self, key: &String) -> Option<u8> {
+        self.three.as_mut()?.remove(key)
+    }
 }
 
 impl ListFields {
@@ -125,10 +151,11 @@ impl ListFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            8 + proto_packet::io::list_len(self.two().unwrap_or_default())?
-                + proto_packet::io::map_len(self.three())?,
-        )
+        proto_packet::io::check_struct_lens([
+            8,
+            proto_packet::io::list_len(self.two().unwrap_or_default())?,
+            proto_packet::io::map_len(self.three())?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -187,9 +214,15 @@ impl ListFields {
         let encoded: super::ListFieldsRef<'_> =
             unsafe { super::ListFieldsRef::new_unchecked(bytes) };
         Self {
-            one: encoded.one().map(|value| value.decode()),
-            two: encoded.two().map(|value| value.decode()),
-            three: encoded.three().map(|value| value.decode()),
+            one: encoded
+                .one()
+                .map(|value: proto_packet::io::EncodedArray<'_, u8, 3>| value.decode()),
+            two: encoded
+                .two()
+                .map(|value: proto_packet::io::EncodedList<'_, u8>| value.decode()),
+            three: encoded
+                .three()
+                .map(|value: proto_packet::io::EncodedMap<'_, String, u8>| value.decode()),
         }
     }
 }
@@ -227,15 +260,21 @@ impl proto_packet::io::Element for ListFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_optional_element(self.one.as_ref(), element.one())
-            .then_with(|| proto_packet::io::cmp_optional_element(self.two.as_ref(), element.two()))
-            .then_with(|| {
-                proto_packet::io::cmp_optional_element(self.three.as_ref(), element.three())
-            })
+        use proto_packet::io;
+
+        io::cmp_optional_element(self.one.as_ref(), element.one())
+            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| io::cmp_optional_element(self.three.as_ref(), element.three()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Option<[u8; 3]> as proto_packet::io::Element>::cmp_refs(a.one(), b.one()).then_with(|| <Option<Vec<u8>> as proto_packet::io::Element>::cmp_refs(a.two(), b.two())).then_with(|| <Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::cmp_refs(a.three(), b.three()))
+        use proto_packet::io;
+
+        io::cmp_refs::<Option<[u8; 3]>>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<Option<Vec<u8>>>(a.two(), b.two()))
+            .then_with(|| {
+                io::cmp_refs::<Option<std::collections::BTreeMap<String, u8>>>(a.three(), b.three())
+            })
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -253,7 +292,14 @@ impl proto_packet::serde::Serialize for ListFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "ListFields", 3)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "ListFields",
+                3,
+                usize::from(self.one.is_none())
+                    + usize::from(self.two.is_none())
+                    + usize::from(self.three.is_none()),
+            )?;
         fields.serialize_optional_field("one", &self.one)?;
         fields.serialize_optional_field("two", &self.two)?;
         fields.serialize_optional_field("three", &self.three)?;

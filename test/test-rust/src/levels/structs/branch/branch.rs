@@ -181,6 +181,18 @@ impl Branch {
         self.pair = pair;
         self
     }
+
+    /// Sets the element at the `index` of the `pair` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_pair_at(
+        &mut self,
+        index: usize,
+        value: crate::levels::structs::Bud,
+    ) -> Option<crate::levels::structs::Bud> {
+        let element: &mut crate::levels::structs::Bud = self.pair.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl Branch {
@@ -205,16 +217,16 @@ impl Branch {
         self
     }
 
-    /// Sets the element at the `index` of the `buds` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `buds` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_buds_at(
         &mut self,
         index: usize,
         value: crate::levels::structs::Bud,
     ) -> Option<crate::levels::structs::Bud> {
-        self.buds
-            .get_mut(index)
-            .map(|element: &mut crate::levels::structs::Bud| std::mem::replace(element, value))
+        let element: &mut crate::levels::structs::Bud = self.buds.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -273,7 +285,8 @@ impl Branch {
         &mut self,
         next: Option<crate::levels::structs::Branch>,
     ) -> Option<crate::levels::structs::Branch> {
-        std::mem::replace(&mut self.next, next.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.next, next.map(Box::new))
+            .map(|value: Box<crate::levels::structs::Branch>| *value)
     }
 
     /// Sets the `next` field. Returns the struct itself.
@@ -356,10 +369,20 @@ impl Branch {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let encoded: super::BranchRef<'_> = unsafe { super::BranchRef::new_unchecked(bytes) };
         Self {
-            leaf: encoded.leaf().map(|value| value.decode()),
-            twig: encoded.twig().map(|value| value.decode()),
-            bud: encoded.bud().map(|value| value.decode()),
-            pair: encoded.pair().map(|value| value.decode()),
+            leaf: encoded
+                .leaf()
+                .map(|value: crate::levels::structs::LeafRef<'_>| value.decode()),
+            twig: encoded
+                .twig()
+                .map(|value: crate::levels::structs::TwigRef<'_>| value.decode()),
+            bud: encoded
+                .bud()
+                .map(|value: crate::levels::structs::BudRef<'_>| value.decode()),
+            pair: encoded.pair().map(
+                |value: proto_packet::io::EncodedArray<'_, crate::levels::structs::Bud, 2>| {
+                    value.decode()
+                },
+            ),
             buds: encoded.buds().decode(),
             labels: encoded.labels().decode(),
             next: encoded.next().map(
@@ -409,11 +432,36 @@ impl proto_packet::io::Element for Branch {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_optional_element(self.leaf.as_ref(), element.leaf()).then_with(|| proto_packet::io::cmp_optional_element(self.twig.as_ref(), element.twig())).then_with(|| proto_packet::io::cmp_optional_element(self.bud.as_ref(), element.bud())).then_with(|| proto_packet::io::cmp_optional_element(self.pair.as_ref(), element.pair())).then_with(|| <Vec<crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_element(&self.buds, element.buds())).then_with(|| <std::collections::BTreeMap<u8, crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_element(&self.labels, element.labels())).then_with(|| proto_packet::io::cmp_optional_element(self.next.as_deref(), element.next()))
+        use proto_packet::io;
+
+        io::cmp_optional_element(self.leaf.as_ref(), element.leaf())
+            .then_with(|| io::cmp_optional_element(self.twig.as_ref(), element.twig()))
+            .then_with(|| io::cmp_optional_element(self.bud.as_ref(), element.bud()))
+            .then_with(|| io::cmp_optional_element(self.pair.as_ref(), element.pair()))
+            .then_with(|| io::Element::cmp_element(&self.buds, element.buds()))
+            .then_with(|| io::Element::cmp_element(&self.labels, element.labels()))
+            .then_with(|| io::cmp_optional_element(self.next.as_deref(), element.next()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <Option<crate::levels::structs::Leaf> as proto_packet::io::Element>::cmp_refs(a.leaf(), b.leaf()).then_with(|| <Option<crate::levels::structs::Twig> as proto_packet::io::Element>::cmp_refs(a.twig(), b.twig())).then_with(|| <Option<crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_refs(a.bud(), b.bud())).then_with(|| <Option<[crate::levels::structs::Bud; 2]> as proto_packet::io::Element>::cmp_refs(a.pair(), b.pair())).then_with(|| <Vec<crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_refs(a.buds(), b.buds())).then_with(|| <std::collections::BTreeMap<u8, crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_refs(a.labels(), b.labels())).then_with(|| <Option<crate::levels::structs::Branch> as proto_packet::io::Element>::cmp_refs(a.next(), b.next()))
+        use proto_packet::io;
+
+        io::cmp_refs::<Option<crate::levels::structs::Leaf>>(a.leaf(), b.leaf())
+            .then_with(|| io::cmp_refs::<Option<crate::levels::structs::Twig>>(a.twig(), b.twig()))
+            .then_with(|| io::cmp_refs::<Option<crate::levels::structs::Bud>>(a.bud(), b.bud()))
+            .then_with(|| {
+                io::cmp_refs::<Option<[crate::levels::structs::Bud; 2]>>(a.pair(), b.pair())
+            })
+            .then_with(|| io::cmp_refs::<Vec<crate::levels::structs::Bud>>(a.buds(), b.buds()))
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<u8, crate::levels::structs::Bud>>(
+                    a.labels(),
+                    b.labels(),
+                )
+            })
+            .then_with(|| {
+                io::cmp_refs::<Option<crate::levels::structs::Branch>>(a.next(), b.next())
+            })
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -426,11 +474,12 @@ impl proto_packet::io::Element for Branch {
         proto_packet::io::struct_len_nested(self.twig(), levels - 1)?;
         proto_packet::io::struct_len_nested(self.bud(), levels - 1)?;
         proto_packet::io::array_len_nested(self.pair(), levels - 1)?;
-        proto_packet::io::check_struct_len(
-            32 + proto_packet::io::list_len_nested(self.buds(), levels - 1)?
-                + proto_packet::io::map_len_nested(Some(self.labels()), levels - 1)?
-                + proto_packet::io::struct_len_nested(self.next(), levels - 1)?,
-        )
+        proto_packet::io::check_struct_lens([
+            32,
+            proto_packet::io::list_len_nested(self.buds(), levels - 1)?,
+            proto_packet::io::map_len_nested(Some(self.labels()), levels - 1)?,
+            proto_packet::io::struct_len_nested(self.next(), levels - 1)?,
+        ])
     }
 
     unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
@@ -444,7 +493,16 @@ impl proto_packet::serde::Serialize for Branch {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Branch", 7)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "Branch",
+                7,
+                usize::from(self.leaf.is_none())
+                    + usize::from(self.twig.is_none())
+                    + usize::from(self.bud.is_none())
+                    + usize::from(self.pair.is_none())
+                    + usize::from(self.next.is_none()),
+            )?;
         fields.serialize_optional_field("leaf", &self.leaf)?;
         fields.serialize_optional_field("twig", &self.twig)?;
         fields.serialize_optional_field("bud", &self.bud)?;

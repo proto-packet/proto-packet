@@ -193,21 +193,17 @@ impl proto_packet::io::Element for Weighted {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_element(&self.id, element.id()).then_with(|| {
-            <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_element(
-                &self.weight,
-                element.weight(),
-            )
-        })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.id, element.id())
+            .then_with(|| io::Element::cmp_element(&self.weight, element.weight()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_refs(a.id(), b.id()).then_with(|| {
-            <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_refs(
-                a.weight(),
-                b.weight(),
-            )
-        })
+        use proto_packet::io;
+
+        io::cmp_refs::<u32>(a.id(), b.id())
+            .then_with(|| io::cmp_refs::<proto_packet::types::Float32>(a.weight(), b.weight()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -229,7 +225,7 @@ impl proto_packet::serde::Serialize for Weighted {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Weighted", 2)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Weighted", 2, 0)?;
         fields.serialize_field("id", &self.id)?;
         fields.serialize_field("weight", &self.weight)?;
         fields.end()

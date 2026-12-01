@@ -26,6 +26,27 @@ impl StructField {
     }
 }
 
+impl StructField {
+    //! Optional
+
+    /// Checks if the field is optional.
+    ///
+    /// # Note
+    /// - Only the outer `option` makes the field optional. (ex: `option<option<u8>>`)
+    #[must_use]
+    pub fn is_optional(&self) -> bool {
+        matches!(self.type_tag, TypeTag::Option { .. })
+    }
+
+    /// Gets the type tag of the field without its outer `option`.
+    pub fn base_type_tag(&self) -> &TypeTag {
+        match &self.type_tag {
+            TypeTag::Option { base } => base,
+            type_tag => type_tag,
+        }
+    }
+}
+
 impl WithFieldName for StructField {
     fn field_name(&self) -> FieldNameRef<'_> {
         self.field_name.to_ref()

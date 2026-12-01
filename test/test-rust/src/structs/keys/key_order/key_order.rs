@@ -487,18 +487,19 @@ impl KeyOrder {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            36 + proto_packet::io::map_len(Some(self.signed()))?
-                + proto_packet::io::map_len(Some(self.chars()))?
-                + proto_packet::io::map_len(Some(self.floats()))?
-                + proto_packet::io::map_len(Some(self.dates()))?
-                + proto_packet::io::map_len(Some(self.ids()))?
-                + proto_packet::io::map_len(Some(self.lists()))?
-                + proto_packet::io::map_len(Some(self.arrays()))?
-                + proto_packet::io::map_len(Some(self.maps()))?
-                + proto_packet::io::map_len(Some(self.pairs()))?
-                + proto_packet::io::map_len(Some(self.labeled()))?,
-        )
+        proto_packet::io::check_struct_lens([
+            36,
+            proto_packet::io::map_len(Some(self.signed()))?,
+            proto_packet::io::map_len(Some(self.chars()))?,
+            proto_packet::io::map_len(Some(self.floats()))?,
+            proto_packet::io::map_len(Some(self.dates()))?,
+            proto_packet::io::map_len(Some(self.ids()))?,
+            proto_packet::io::map_len(Some(self.lists()))?,
+            proto_packet::io::map_len(Some(self.arrays()))?,
+            proto_packet::io::map_len(Some(self.maps()))?,
+            proto_packet::io::map_len(Some(self.pairs()))?,
+            proto_packet::io::map_len(Some(self.labeled()))?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -611,11 +612,69 @@ impl proto_packet::io::Element for KeyOrder {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <std::collections::BTreeMap<i32, u8> as proto_packet::io::Element>::cmp_element(&self.signed, element.signed()).then_with(|| <std::collections::BTreeMap<char, u8> as proto_packet::io::Element>::cmp_element(&self.chars, element.chars())).then_with(|| <std::collections::BTreeMap<proto_packet::types::Float32, u8> as proto_packet::io::Element>::cmp_element(&self.floats, element.floats())).then_with(|| <std::collections::BTreeMap<proto_packet::types::Date, u8> as proto_packet::io::Element>::cmp_element(&self.dates, element.dates())).then_with(|| <std::collections::BTreeMap<proto_packet::types::Uuid, u8> as proto_packet::io::Element>::cmp_element(&self.ids, element.ids())).then_with(|| <std::collections::BTreeMap<Vec<u8>, u8> as proto_packet::io::Element>::cmp_element(&self.lists, element.lists())).then_with(|| <std::collections::BTreeMap<[u16; 2], u8> as proto_packet::io::Element>::cmp_element(&self.arrays, element.arrays())).then_with(|| <std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8> as proto_packet::io::Element>::cmp_element(&self.maps, element.maps())).then_with(|| <std::collections::BTreeMap<crate::structs::keys::Pair, u8> as proto_packet::io::Element>::cmp_element(&self.pairs, element.pairs())).then_with(|| <std::collections::BTreeMap<crate::structs::keys::Labeled, u8> as proto_packet::io::Element>::cmp_element(&self.labeled, element.labeled()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.signed, element.signed())
+            .then_with(|| io::Element::cmp_element(&self.chars, element.chars()))
+            .then_with(|| io::Element::cmp_element(&self.floats, element.floats()))
+            .then_with(|| io::Element::cmp_element(&self.dates, element.dates()))
+            .then_with(|| io::Element::cmp_element(&self.ids, element.ids()))
+            .then_with(|| io::Element::cmp_element(&self.lists, element.lists()))
+            .then_with(|| io::Element::cmp_element(&self.arrays, element.arrays()))
+            .then_with(|| io::Element::cmp_element(&self.maps, element.maps()))
+            .then_with(|| io::Element::cmp_element(&self.pairs, element.pairs()))
+            .then_with(|| io::Element::cmp_element(&self.labeled, element.labeled()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <std::collections::BTreeMap<i32, u8> as proto_packet::io::Element>::cmp_refs(a.signed(), b.signed()).then_with(|| <std::collections::BTreeMap<char, u8> as proto_packet::io::Element>::cmp_refs(a.chars(), b.chars())).then_with(|| <std::collections::BTreeMap<proto_packet::types::Float32, u8> as proto_packet::io::Element>::cmp_refs(a.floats(), b.floats())).then_with(|| <std::collections::BTreeMap<proto_packet::types::Date, u8> as proto_packet::io::Element>::cmp_refs(a.dates(), b.dates())).then_with(|| <std::collections::BTreeMap<proto_packet::types::Uuid, u8> as proto_packet::io::Element>::cmp_refs(a.ids(), b.ids())).then_with(|| <std::collections::BTreeMap<Vec<u8>, u8> as proto_packet::io::Element>::cmp_refs(a.lists(), b.lists())).then_with(|| <std::collections::BTreeMap<[u16; 2], u8> as proto_packet::io::Element>::cmp_refs(a.arrays(), b.arrays())).then_with(|| <std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8> as proto_packet::io::Element>::cmp_refs(a.maps(), b.maps())).then_with(|| <std::collections::BTreeMap<crate::structs::keys::Pair, u8> as proto_packet::io::Element>::cmp_refs(a.pairs(), b.pairs())).then_with(|| <std::collections::BTreeMap<crate::structs::keys::Labeled, u8> as proto_packet::io::Element>::cmp_refs(a.labeled(), b.labeled()))
+        use proto_packet::io;
+
+        io::cmp_refs::<std::collections::BTreeMap<i32, u8>>(a.signed(), b.signed())
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<char, u8>>(a.chars(), b.chars())
+            })
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Float32, u8>>(
+                    a.floats(),
+                    b.floats(),
+                )
+            })
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Date, u8>>(
+                    a.dates(),
+                    b.dates(),
+                )
+            })
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Uuid, u8>>(
+                    a.ids(),
+                    b.ids(),
+                )
+            })
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<Vec<u8>, u8>>(a.lists(), b.lists())
+            })
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<[u16; 2], u8>>(a.arrays(), b.arrays())
+            })
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>>(
+                    a.maps(),
+                    b.maps(),
+                )
+            })
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<crate::structs::keys::Pair, u8>>(
+                    a.pairs(),
+                    b.pairs(),
+                )
+            })
+            .then_with(|| {
+                io::cmp_refs::<std::collections::BTreeMap<crate::structs::keys::Labeled, u8>>(
+                    a.labeled(),
+                    b.labeled(),
+                )
+            })
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -633,7 +692,7 @@ impl proto_packet::serde::Serialize for KeyOrder {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "KeyOrder", 10)?;
+            proto_packet::serial::StructSerializer::new(serializer, "KeyOrder", 10, 0)?;
         fields.serialize_field("signed", &self.signed)?;
         fields.serialize_field("chars", &self.chars)?;
         fields.serialize_field("floats", &self.floats)?;

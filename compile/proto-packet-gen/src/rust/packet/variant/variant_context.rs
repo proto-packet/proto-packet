@@ -10,6 +10,7 @@ pub(crate) struct VariantContext {
     schema: String,
     cases: Vec<VariantCaseContext>,
     levels: TypeLevels,
+    is_builder_borrowed: bool,
 }
 
 impl VariantContext {
@@ -29,7 +30,14 @@ impl VariantContext {
             schema,
             cases,
             levels,
+            is_builder_borrowed: false,
         }
+    }
+
+    /// Sets if the builder borrows data. Returns the context itself.
+    pub(crate) const fn with_builder_borrowed(mut self, is_builder_borrowed: bool) -> Self {
+        self.is_builder_borrowed = is_builder_borrowed;
+        self
     }
 }
 
@@ -75,5 +83,9 @@ impl TypeDecContext for VariantContext {
 
     fn fields(&self) -> &[VariantCaseContext] {
         self.cases.as_slice()
+    }
+
+    fn is_builder_borrowed(&self) -> bool {
+        self.is_builder_borrowed
     }
 }

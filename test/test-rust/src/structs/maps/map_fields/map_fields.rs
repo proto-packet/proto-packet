@@ -343,6 +343,23 @@ impl MapFields {
         self.six = six;
         self
     }
+
+    /// Sets the value of the `key` of the `six` field. Returns the previous value.
+    pub fn set_six_entry(
+        &mut self,
+        key: proto_packet::types::Uuid,
+        value: [proto_packet::types::Float32; 2],
+    ) -> Option<[proto_packet::types::Float32; 2]> {
+        self.six.get_or_insert_default().insert(key, value)
+    }
+
+    /// Removes the entry of the `key` from the `six` field. Returns its value.
+    pub fn remove_six_entry(
+        &mut self,
+        key: &proto_packet::types::Uuid,
+    ) -> Option<[proto_packet::types::Float32; 2]> {
+        self.six.as_mut()?.remove(key)
+    }
 }
 
 impl MapFields {
@@ -394,15 +411,16 @@ impl MapFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            25 + proto_packet::io::map_len(Some(self.one()))?
-                + proto_packet::io::map_len(Some(self.two()))?
-                + proto_packet::io::map_len(Some(self.three()))?
-                + proto_packet::io::map_len(Some(self.four()))?
-                + proto_packet::io::map_len(Some(self.five()))?
-                + proto_packet::io::map_len(self.six())?
-                + proto_packet::io::map_len(Some(self.seven()))?,
-        )
+        proto_packet::io::check_struct_lens([
+            25,
+            proto_packet::io::map_len(Some(self.one()))?,
+            proto_packet::io::map_len(Some(self.two()))?,
+            proto_packet::io::map_len(Some(self.three()))?,
+            proto_packet::io::map_len(Some(self.four()))?,
+            proto_packet::io::map_len(Some(self.five()))?,
+            proto_packet::io::map_len(self.six())?,
+            proto_packet::io::map_len(Some(self.seven()))?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -468,7 +486,13 @@ impl MapFields {
             three: encoded.three().decode(),
             four: encoded.four().decode(),
             five: encoded.five().decode(),
-            six: encoded.six().map(|value| value.decode()),
+            six: encoded.six().map(
+                |value: proto_packet::io::EncodedMap<
+                    '_,
+                    proto_packet::types::Uuid,
+                    [proto_packet::types::Float32; 2],
+                >| value.decode(),
+            ),
             seven: encoded.seven().decode(),
         }
     }
@@ -507,11 +531,21 @@ impl proto_packet::io::Element for MapFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <std::collections::BTreeMap<u32, u64> as proto_packet::io::Element>::cmp_element(&self.one, element.one()).then_with(|| <std::collections::BTreeMap<String, String> as proto_packet::io::Element>::cmp_element(&self.two, element.two())).then_with(|| <std::collections::BTreeMap<crate::structs::nested::Point, crate::structs::types::SpecialTypes> as proto_packet::io::Element>::cmp_element(&self.three, element.three())).then_with(|| <std::collections::BTreeMap<Vec<u8>, Vec<String>> as proto_packet::io::Element>::cmp_element(&self.four, element.four())).then_with(|| <std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>> as proto_packet::io::Element>::cmp_element(&self.five, element.five())).then_with(|| proto_packet::io::cmp_optional_element(self.six.as_ref(), element.six())).then_with(|| <std::collections::BTreeMap<u32, crate::structs::empty::Empty> as proto_packet::io::Element>::cmp_element(&self.seven, element.seven()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
+            .then_with(|| io::Element::cmp_element(&self.five, element.five()))
+            .then_with(|| io::cmp_optional_element(self.six.as_ref(), element.six()))
+            .then_with(|| io::Element::cmp_element(&self.seven, element.seven()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <std::collections::BTreeMap<u32, u64> as proto_packet::io::Element>::cmp_refs(a.one(), b.one()).then_with(|| <std::collections::BTreeMap<String, String> as proto_packet::io::Element>::cmp_refs(a.two(), b.two())).then_with(|| <std::collections::BTreeMap<crate::structs::nested::Point, crate::structs::types::SpecialTypes> as proto_packet::io::Element>::cmp_refs(a.three(), b.three())).then_with(|| <std::collections::BTreeMap<Vec<u8>, Vec<String>> as proto_packet::io::Element>::cmp_refs(a.four(), b.four())).then_with(|| <std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>> as proto_packet::io::Element>::cmp_refs(a.five(), b.five())).then_with(|| <Option<std::collections::BTreeMap<proto_packet::types::Uuid, [proto_packet::types::Float32; 2]>> as proto_packet::io::Element>::cmp_refs(a.six(), b.six())).then_with(|| <std::collections::BTreeMap<u32, crate::structs::empty::Empty> as proto_packet::io::Element>::cmp_refs(a.seven(), b.seven()))
+        use proto_packet::io;
+
+        io::cmp_refs::<std::collections::BTreeMap<u32, u64>>(a.one(), b.one()).then_with(|| io::cmp_refs::<std::collections::BTreeMap<String, String>>(a.two(), b.two())).then_with(|| io::cmp_refs::<std::collections::BTreeMap<crate::structs::nested::Point, crate::structs::types::SpecialTypes>>(a.three(), b.three())).then_with(|| io::cmp_refs::<std::collections::BTreeMap<Vec<u8>, Vec<String>>>(a.four(), b.four())).then_with(|| io::cmp_refs::<std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>>>(a.five(), b.five())).then_with(|| io::cmp_refs::<Option<std::collections::BTreeMap<proto_packet::types::Uuid, [proto_packet::types::Float32; 2]>>>(a.six(), b.six())).then_with(|| io::cmp_refs::<std::collections::BTreeMap<u32, crate::structs::empty::Empty>>(a.seven(), b.seven()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -529,7 +563,12 @@ impl proto_packet::serde::Serialize for MapFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "MapFields", 7)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "MapFields",
+                7,
+                usize::from(self.six.is_none()),
+            )?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

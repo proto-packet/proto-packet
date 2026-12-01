@@ -1,18 +1,18 @@
 use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
 use code_gen::rust::{
     Access, Enum, EnumCase, EnumFields, Function, ImplBlock, MatchCase, MatchStatement, Receiver,
-    RustType, Signature, Var, WithAccess, WithComments, WithDerives, WithFunctions, WithGenerics,
-    WithReceiver, WithResult, WithVarParams,
+    RustType, Signature, Var, WithAccess, WithAttributes, WithComments, WithDerives, WithFunctions,
+    WithGenerics, WithReceiver, WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
 impl RustGenerator {
     //! Constants
 
-    /// The name of the variant with a native value.
+    /// The name of the case with a native value.
     pub(crate) const VIEW_NATIVE: &str = "Native";
 
-    /// The name of the variant with an encoded value.
+    /// The name of the case with an encoded value.
     pub(crate) const VIEW_ENCODED: &str = "Encoded";
 }
 
@@ -80,9 +80,7 @@ impl RustGenerator {
         let native: String = self.form_ident(context, Form::Native);
         let ref_ident: String = self.form_ident(context, Form::Ref);
         let mut dec: Enum = Enum::from(self.form_ident(context, Form::View))
-            .with_comment(format!(
-                " The fields of any form of [{native}](super::{native})."
-            ))
+            .with_comment(format!(" Any form of [{native}](super::{native})."))
             .with_generic("'a")
             .with_case(self.view_case(
                 format!(" A native {}.", context.noun()).as_str(),
@@ -94,6 +92,7 @@ impl RustGenerator {
                 Self::VIEW_ENCODED,
                 format!("super::{ref_ident}<'a>"),
             ));
+        dec.add_attribute("must_use");
         for derive in ["Copy", "Clone", "Debug"] {
             dec.add_derive(derive);
         }
@@ -101,7 +100,7 @@ impl RustGenerator {
         dec
     }
 
-    /// Generates the conversion from the `source` type, which is the `expression` of the `value`.
+    /// Generates the conversion from the `source` type, as the `expression` of the `value`.
     fn gen_view_from<C>(&self, context: &C, source: String, expression: &str) -> ImplBlock
     where
         C: TypeDecContext,
@@ -198,12 +197,10 @@ impl RustGenerator {
         }
     }
 
-    /// Generates the `Encoding` impl block, which encodes the value the view holds.
+    /// Generates the impl block with the encoding of the value the view holds.
     ///
     /// # Note
     /// - Every form of a fixed-size type has its size.
-    /// - A native value is encoded through the path of its type.
-    /// - A field named like an encoding function can't be found first through the type path.
     fn gen_view_encoding<C>(&self, context: &C) -> ImplBlock
     where
         C: TypeDecContext,
@@ -231,9 +228,9 @@ impl RustGenerator {
 }
 
 impl RustGenerator {
-    //! View Variants
+    //! View Cases
 
-    /// Generates the variant with the `name`, the `comment` & the `value` type.
+    /// Generates the case with the `name`, the `comment` & the `value` type.
     pub(crate) fn view_case<T>(&self, comment: &str, name: &str, value: T) -> EnumCase
     where
         T: Into<RustType>,

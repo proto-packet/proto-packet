@@ -3,7 +3,6 @@ use proto_packet_tree::{
     ServiceCall, Struct, StructField, TagRange, TypeTag, Variant, VariantCase, WithCallName,
     WithCaseName, WithComments, WithConfig, WithFieldName, WithReserved, WithTypeName, WithTypeTag,
 };
-use std::num::NonZeroU16;
 
 /// A writer of the schema text of the elements of a project.
 ///
@@ -18,127 +17,135 @@ impl SchemaWriter {
 
     /// Gets the schema text of the `structure`.
     pub fn struct_text(&self, structure: &Struct) -> String {
-        let mut text: String = self.comments_text(structure.comments());
-        text.push_str(format!("struct {} ", structure.type_name()).as_str());
         let members: Vec<String> = structure
             .fields()
             .iter()
-            .map(|field: &StructField| self.field_text(field))
+            .map(|field: &StructField| self.struct_field_text(field))
             .collect();
-        text.push_str(self.body_text(structure.config(), None, &members).as_str());
-        text
+        self.type_dec_text("struct", structure, None, &members)
     }
 
     /// Gets the schema text of the `message`.
     pub fn message_text(&self, message: &Message) -> String {
-        let mut text: String = self.comments_text(message.comments());
-        text.push_str(format!("message {} ", message.type_name()).as_str());
         let members: Vec<String> = message
             .fields()
             .iter()
             .map(|field: &MessageField| self.message_field_text(field))
             .collect();
-        let body: String = self.body_text(message.config(), Some(message.reserved()), &members);
-        text.push_str(body.as_str());
-        text
+        self.type_dec_text("message", message, Some(message.reserved()), &members)
     }
 
     /// Gets the schema text of the `enumeration`.
     pub fn enum_text(&self, enumeration: &Enum) -> String {
-        let mut text: String = self.comments_text(enumeration.comments());
-        text.push_str(format!("enum {} ", enumeration.type_name()).as_str());
         let members: Vec<String> = enumeration
             .cases()
             .iter()
             .map(|case: &EnumCase| self.enum_case_text(case))
             .collect();
-        let body: String =
-            self.body_text(enumeration.config(), Some(enumeration.reserved()), &members);
-        text.push_str(body.as_str());
-        text
+        self.type_dec_text("enum", enumeration, Some(enumeration.reserved()), &members)
     }
 
     /// Gets the schema text of the `variant`.
     pub fn variant_text(&self, variant: &Variant) -> String {
-        let mut text: String = self.comments_text(variant.comments());
-        text.push_str(format!("variant {} ", variant.type_name()).as_str());
         let members: Vec<String> = variant
             .cases()
             .iter()
             .map(|case: &VariantCase| self.variant_case_text(case))
             .collect();
-        let body: String = self.body_text(variant.config(), Some(variant.reserved()), &members);
-        text.push_str(body.as_str());
-        text
+        self.type_dec_text("variant", variant, Some(variant.reserved()), &members)
     }
 
     /// Gets the schema text of the `service`.
     pub fn service_text(&self, service: &Service) -> String {
-        let mut text: String = self.comments_text(service.comments());
-        text.push_str(format!("service {} ", service.type_name()).as_str());
         let members: Vec<String> = service
             .calls()
             .iter()
             .map(|call: &ServiceCall| self.call_text(call))
             .collect();
-        let body: String = self.body_text(service.config(), Some(service.reserved()), &members);
-        text.push_str(body.as_str());
+        self.type_dec_text("service", service, Some(service.reserved()), &members)
+    }
+
+    /// Gets the schema text of the `type_dec` with the `keyword`, the `reserved` items & the `members`.
+    fn type_dec_text<T>(
+        &self,
+        keyword: &str,
+        type_dec: &T,
+        reserved: Option<&Reserved>,
+        members: &[String],
+    ) -> String
+    where
+        T: WithComments + WithConfig + WithTypeName,
+    {
+        let mut text: String = self.comments_text(type_dec.comments());
+        text.push_str(format!("{keyword} {} ", type_dec.type_name()).as_str());
+        text.push_str(
+            self.body_text(type_dec.config(), reserved, members)
+                .as_str(),
+        );
         text
     }
+}
+
+impl SchemaWriter {
+    //! Members
 
     /// Gets the schema text of the struct `field`.
-    fn field_text(&self, field: &StructField) -> String {
-        let mut text: String = self.comments_text(field.comments());
-        let boxed: &str = if field.is_boxed() { "box " } else { "" };
-        let type_tag: String = self.type_tag_text(field.type_tag());
-        text.push_str(format!("{}: {boxed}{type_tag}", field.field_name()).as_str());
-        text.push_str(self.config_block_text(field.config()).as_str());
-        text.push(';');
-        text
-    }
-
-    /// Gets the schema text of the enum `case`.
-    fn enum_case_text(&self, case: &EnumCase) -> String {
-        let mut text: String = self.comments_text(case.comments());
-        text.push_str(format!("{} = {}", case.case_name(), case.tag_number()).as_str());
-        text.push_str(self.config_block_text(case.config()).as_str());
-        text.push(';');
-        text
-    }
-
-    /// Gets the schema text of the variant `case`.
-    fn variant_case_text(&self, case: &VariantCase) -> String {
-        let mut text: String = self.comments_text(case.comments());
-        let boxed: &str = if case.is_boxed() { "box " } else { "" };
-        let type_tag: String = self.type_tag_text(case.type_tag());
-        let tag_number: NonZeroU16 = case.tag_number();
-        text.push_str(format!("{}: {boxed}{type_tag} = {tag_number}", case.case_name()).as_str());
-        text.push_str(self.config_block_text(case.config()).as_str());
-        text.push(';');
-        text
-    }
-
-    /// Gets the schema text of the service `call`.
-    fn call_text(&self, call: &ServiceCall) -> String {
-        let mut text: String = self.comments_text(call.comments());
-        let request: String = self.type_tag_text(call.request());
-        let response: String = self.type_tag_text(call.response());
-        text.push_str(format!("{}: {request} returns {response}", call.call_name()).as_str());
-        text.push_str(self.config_block_text(call.config()).as_str());
-        text.push(';');
-        text
+    fn struct_field_text(&self, field: &StructField) -> String {
+        let head: String = format!("{}: {}", field.field_name(), self.member_type_text(field));
+        self.member_text(field, head.as_str())
     }
 
     /// Gets the schema text of the message `field`.
     fn message_field_text(&self, field: &MessageField) -> String {
-        let mut text: String = self.comments_text(field.comments());
-        let boxed: &str = if field.is_boxed() { "box " } else { "" };
-        let type_tag: String = self.type_tag_text(field.type_tag());
-        let tag_number: NonZeroU16 = field.tag_number();
-        text.push_str(format!("{}: {boxed}{type_tag} = {tag_number}", field.field_name()).as_str());
-        text.push_str(self.config_block_text(field.config()).as_str());
+        let type_tag: String = self.member_type_text(field);
+        let head: String = format!(
+            "{}: {type_tag} = {}",
+            field.field_name(),
+            field.tag_number()
+        );
+        self.member_text(field, head.as_str())
+    }
+
+    /// Gets the schema text of the enum `case`.
+    fn enum_case_text(&self, case: &EnumCase) -> String {
+        let head: String = format!("{} = {}", case.case_name(), case.tag_number());
+        self.member_text(case, head.as_str())
+    }
+
+    /// Gets the schema text of the variant `case`.
+    fn variant_case_text(&self, case: &VariantCase) -> String {
+        let type_tag: String = self.member_type_text(case);
+        let head: String = format!("{}: {type_tag} = {}", case.case_name(), case.tag_number());
+        self.member_text(case, head.as_str())
+    }
+
+    /// Gets the schema text of the service `call`.
+    fn call_text(&self, call: &ServiceCall) -> String {
+        let request: String = self.type_tag_text(call.request());
+        let response: String = self.type_tag_text(call.response());
+        let head: String = format!("{}: {request} returns {response}", call.call_name());
+        self.member_text(call, head.as_str())
+    }
+
+    /// Gets the schema text of the `member` with the `head`, between its comments & its config.
+    fn member_text<M>(&self, member: &M, head: &str) -> String
+    where
+        M: WithComments + WithConfig,
+    {
+        let mut text: String = self.comments_text(member.comments());
+        text.push_str(head);
+        text.push_str(self.config_block_text(member.config()).as_str());
         text.push(';');
         text
+    }
+
+    /// Gets the schema text of the type of the `member`, with its `box`.
+    fn member_type_text<M>(&self, member: &M) -> String
+    where
+        M: WithTypeTag,
+    {
+        let boxed: &str = if member.is_boxed() { "box " } else { "" };
+        format!("{boxed}{}", self.type_tag_text(member.type_tag()))
     }
 }
 
@@ -172,7 +179,6 @@ impl SchemaWriter {
     ///
     /// # Note
     /// - The `config` & the `reserved` items go first, with a blank line before the `members`.
-    /// - A blank line goes before each commented member after the first.
     fn body_text(
         &self,
         config: &Config,
@@ -191,6 +197,17 @@ impl SchemaWriter {
         if !members.is_empty() && (!config.is_empty() || !reserved.is_empty()) {
             text.push('\n');
         }
+        text.push_str(self.members_text(members).as_str());
+        text.push('}');
+        text
+    }
+
+    /// Gets the schema text of the `members` in a body, each line indented.
+    ///
+    /// # Note
+    /// - A blank line goes before each commented member after the first.
+    fn members_text(&self, members: &[String]) -> String {
+        let mut text: String = String::default();
         for (index, member) in members.iter().enumerate() {
             if index > 0 && member.starts_with("//") {
                 text.push('\n');
@@ -199,9 +216,12 @@ impl SchemaWriter {
                 text.push_str(format!("    {line}\n").as_str());
             }
         }
-        text.push('}');
         text
     }
+}
+
+impl SchemaWriter {
+    //! Comments
 
     /// Gets the schema text of the `comments` of an element, one line each.
     fn comments_text(&self, comments: &[String]) -> String {
@@ -249,39 +269,36 @@ impl SchemaWriter {
             .collect()
     }
 
-    /// Gets the schema text of the `config` block after a member, which is empty without config.
+    /// Gets the schema text of the `config` block after a member.
     fn config_block_text(&self, config: &Config) -> String {
         if config.is_empty() {
             return String::default();
         }
-        let lines: String = config
-            .iter()
-            .map(|(name, value): (&ConfigName, &ConfigValue)| {
-                format!("    config {name} = {};\n", self.value_text(value))
-            })
-            .collect();
-        format!(" {{\n{lines}}}")
+        format!(" {{\n{}}}", self.config_leading_text(config))
     }
 
     /// Gets the schema text of the config `value`.
-    ///
-    /// # Note
-    /// - A `"` or a `\` in a string is escaped.
     fn value_text(&self, value: &ConfigValue) -> String {
         match value {
             ConfigValue::Bool(value) => value.to_string(),
-            ConfigValue::String(value) => {
-                let mut text: String = String::with_capacity(value.len() + 2);
-                text.push('"');
-                for c in value.chars() {
-                    if matches!(c, '"' | '\\') {
-                        text.push('\\');
-                    }
-                    text.push(c);
-                }
-                text.push('"');
-                text
-            }
+            ConfigValue::String(value) => self.string_text(value),
         }
+    }
+
+    /// Gets the schema text of the string `value`.
+    ///
+    /// # Note
+    /// - A `"` or a `\` is escaped.
+    fn string_text(&self, value: &str) -> String {
+        let mut text: String = String::with_capacity(value.len() + 2);
+        text.push('"');
+        for c in value.chars() {
+            if matches!(c, '"' | '\\') {
+                text.push('\\');
+            }
+            text.push(c);
+        }
+        text.push('"');
+        text
     }
 }

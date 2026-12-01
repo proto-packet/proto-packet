@@ -11,12 +11,12 @@ pub(crate) struct ModFile {
 impl ModFile {
     //! Properties
 
-    /// Gets the modules of the type declaration files, which are private & re-exported.
+    /// Gets the private, re-exported modules of the type declaration files.
     pub(crate) fn type_dec_mods(&self) -> &BTreeSet<String> {
         &self.type_dec_mods
     }
 
-    /// Gets the child modules, which are public.
+    /// Gets the public child modules.
     pub(crate) fn child_mods(&self) -> &BTreeSet<String> {
         &self.child_mods
     }

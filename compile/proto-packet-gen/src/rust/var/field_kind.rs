@@ -8,11 +8,11 @@ pub(crate) enum FieldKind {
     /// A string.
     String,
 
-    /// An enum, which is a `Copy` value that is stored as its tag number.
+    /// An enum, as a `Copy` value stored as its tag number.
     Enum,
 
-    /// A struct, a message or a variant, which has a ref & a view of its own.
-    Struct {
+    /// A struct, a message or a variant, with a ref & a view of its own.
+    TypeDec {
         /// The Rust path of the native type.
         path: String,
 
@@ -56,11 +56,11 @@ pub(crate) enum FieldKind {
         value: String,
     },
 
-    /// An optional value or a bitset, which is read & written through its `Element` impl.
+    /// An optional value or a bitset, read & written through its `Element` impl.
     ///
     /// # Note
     /// - An optional field of a struct is the kind of its base type, with a presence of its own.
-    /// - An `optional<optional<u8>>` field is an `Element`, since its base type is optional.
+    /// - An `option<option<u8>>` field is an `Element`, since its base type is optional.
     Element {
         /// The Rust type of the value.
         element: String,

@@ -183,26 +183,17 @@ impl proto_packet::io::Element for FloatFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_element(
-            &self.one,
-            element.one(),
-        )
-        .then_with(|| {
-            <proto_packet::types::Float64 as proto_packet::io::Element>::cmp_element(
-                &self.two,
-                element.two(),
-            )
-        })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| {
-                <proto_packet::types::Float64 as proto_packet::io::Element>::cmp_refs(
-                    a.two(),
-                    b.two(),
-                )
-            })
+        use proto_packet::io;
+
+        io::cmp_refs::<proto_packet::types::Float32>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<proto_packet::types::Float64>(a.two(), b.two()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -220,7 +211,7 @@ impl proto_packet::serde::Serialize for FloatFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "FloatFields", 2)?;
+            proto_packet::serial::StructSerializer::new(serializer, "FloatFields", 2, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.end()

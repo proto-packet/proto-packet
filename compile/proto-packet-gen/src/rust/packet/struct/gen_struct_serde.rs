@@ -12,7 +12,7 @@ impl RustGenerator {
     /// # Note
     /// - In a text format, a struct is a map by field name.
     /// - An absent optional field is left out.
-    /// - A `null` field is absent, unless its type is optional.
+    /// - A `null` optional field is absent, unless its base type is optional.
     /// - In a binary format, a struct is a tuple of its fields, in the order they are declared.
     pub(crate) fn add_struct_serde(&self, context: &StructContext, block: &mut Block) {
         let type_ident: String = self.form_ident(context, Form::Native);
@@ -32,10 +32,11 @@ impl RustGenerator {
         let fields: &[StructFieldContext] = context.fields();
         let mutable: &str = if fields.is_empty() { "" } else { "mut " };
         let mut lines: Vec<String> = vec![format!(
-            "let {mutable}fields: {0}::StructSerializer<S> = {0}::StructSerializer::new(serializer, \"{1}\", {2})?;",
+            "let {mutable}fields: {0}::StructSerializer<S> = {0}::StructSerializer::new(serializer, \"{1}\", {2}, {3})?;",
             Self::SERIAL,
             context.name(),
-            fields.len()
+            fields.len(),
+            self.struct_absent_count(fields)
         )];
         for field in fields {
             let function: &str = if field.is_optional() {
@@ -48,6 +49,22 @@ impl RustGenerator {
         }
         lines.push("fields.end()".to_string());
         lines.join("\n")
+    }
+
+    /// Gets the expression of the number of absent optional `fields` of the struct.
+    fn struct_absent_count(&self, fields: &[StructFieldContext]) -> String {
+        let terms: Vec<String> = fields
+            .iter()
+            .filter(|field: &&StructFieldContext| field.is_optional())
+            .map(|field: &StructFieldContext| {
+                format!("usize::from(self.{}.is_none())", field.ident())
+            })
+            .collect();
+        if terms.is_empty() {
+            "0".to_string()
+        } else {
+            terms.join(" + ")
+        }
     }
 
     /// Gets the body of the `deserialize` function of the struct with the `type_ident`.

@@ -1,4 +1,4 @@
-use crate::rust::{Form, RustGenerator, TypeDecContext, VariantCaseContext, VariantContext};
+use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField, VariantContext};
 use code_gen::rust::{
     Access, Function, ImplBlock, MatchCase, MatchStatement, Receiver, Signature, WithAccess,
     WithComments, WithFunctions, WithGenerics, WithReceiver, WithResult,
@@ -43,7 +43,7 @@ impl RustGenerator {
         block.add_statement(self.gen_variant_case_enum(context, Form::Ref));
     }
 
-    /// Generates the impl block with the validation, which the buf also uses.
+    /// Generates the impl block with the validation, for the buf too.
     ///
     /// # Note
     /// - The tag is checked first.
@@ -88,7 +88,7 @@ impl RustGenerator {
             .with_result(format!("{}::VariantRef<'a>", Self::VARIANT));
         Function::from(signature)
             .with_comment(
-                " Gets the encoded variant, which has the tag number of its case & the bytes of its value.",
+                " Gets the encoded variant, with the tag number of its case & the bytes of its value.",
             )
             .with_access(Access::Public)
             .with_const(true)
@@ -107,7 +107,6 @@ impl RustGenerator {
             .with_generic("'a")
             .with_comment(format!(" {}", context.fields_title()));
         for case in context.fields() {
-            let case: &VariantCaseContext = case;
             let signature: Signature = Signature::from(self.getter_ident(case))
                 .with_receiver(Receiver::Borrowed)
                 .with_result(self.field_getter_type(case, Form::Ref, "'a"));

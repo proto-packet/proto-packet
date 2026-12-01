@@ -1,5 +1,5 @@
 use crate::LinkError;
-use proto_packet_tree::{LinkedProject, Project, QualifiedName, TypeDec, WithTypeName};
+use proto_packet_tree::{LinkedProject, Project, QualifiedName, TypeDec};
 use std::collections::BTreeMap;
 
 /// A linker of projects.
@@ -23,14 +23,11 @@ impl ProjectLinker {
 
     /// Gets the name of each type the `project` declares, & whether the type is a service.
     fn declared_names(&self, project: &Project) -> BTreeMap<QualifiedName, bool> {
-        let mut declared: BTreeMap<QualifiedName, bool> = BTreeMap::default();
-        for (mod_path, schema_file) in project.schema_files() {
-            for type_dec in schema_file.type_decs() {
-                let name: QualifiedName =
-                    QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                declared.insert(name, matches!(type_dec, TypeDec::Service(_)));
-            }
-        }
-        declared
+        project
+            .type_decs()
+            .map(|(name, type_dec): (QualifiedName, &TypeDec)| {
+                (name, matches!(type_dec, TypeDec::Service(_)))
+            })
+            .collect()
     }
 }

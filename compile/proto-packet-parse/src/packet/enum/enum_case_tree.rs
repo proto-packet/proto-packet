@@ -1,5 +1,5 @@
 use crate::{
-    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, TypeTagTree, expect,
+    ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ParseMember, TypeTagTree, expect,
     parse_tag_number,
 };
 use lex::lexer::Span;
@@ -23,11 +23,6 @@ pub struct EnumCaseTree {
 }
 
 impl MemberTree for EnumCaseTree {
-    //! # Note
-    //! - A type gets its own error, clearer than expecting a `=`.
-
-    const TYPE_KEYWORD: &'static str = "enum";
-
     fn member_name(&self) -> Span {
         self.case_name
     }
@@ -35,6 +30,17 @@ impl MemberTree for EnumCaseTree {
     fn type_tags(&self) -> Vec<&TypeTagTree> {
         Vec::default()
     }
+
+    fn config(&self) -> &[ConfigTree] {
+        self.config.as_slice()
+    }
+}
+
+impl ParseMember for EnumCaseTree {
+    //! # Note
+    //! - A type gets its own error, clearer than expecting a `=`.
+
+    const TYPE_KEYWORD: &'static str = "enum";
 
     fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();

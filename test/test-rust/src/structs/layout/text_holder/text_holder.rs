@@ -118,7 +118,7 @@ impl TextHolder {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(5 + self.texts().encoded_len()? + self.note().len())
+        proto_packet::io::check_struct_lens([5, self.texts().encoded_len()?, self.note().len()])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -212,27 +212,19 @@ impl proto_packet::io::Element for TextHolder {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_element(&self.id, element.id())
-            .then_with(|| {
-                <crate::structs::layout::Texts as proto_packet::io::Element>::cmp_element(
-                    &self.texts,
-                    element.texts(),
-                )
-            })
-            .then_with(|| {
-                <String as proto_packet::io::Element>::cmp_element(&self.note, element.note())
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.id, element.id())
+            .then_with(|| io::Element::cmp_element(&self.texts, element.texts()))
+            .then_with(|| io::Element::cmp_element(&self.note, element.note()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_refs(a.id(), b.id())
-            .then_with(|| {
-                <crate::structs::layout::Texts as proto_packet::io::Element>::cmp_refs(
-                    a.texts(),
-                    b.texts(),
-                )
-            })
-            .then_with(|| <String as proto_packet::io::Element>::cmp_refs(a.note(), b.note()))
+        use proto_packet::io;
+
+        io::cmp_refs::<u8>(a.id(), b.id())
+            .then_with(|| io::cmp_refs::<crate::structs::layout::Texts>(a.texts(), b.texts()))
+            .then_with(|| io::cmp_refs::<String>(a.note(), b.note()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -250,7 +242,7 @@ impl proto_packet::serde::Serialize for TextHolder {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "TextHolder", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "TextHolder", 3, 0)?;
         fields.serialize_field("id", &self.id)?;
         fields.serialize_field("texts", &self.texts)?;
         fields.serialize_field("note", &self.note)?;

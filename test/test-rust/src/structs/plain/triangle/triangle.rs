@@ -76,16 +76,16 @@ impl Triangle {
         self
     }
 
-    /// Sets the element at the `index` of the `corners` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `corners` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_corners_at(
         &mut self,
         index: usize,
         value: crate::structs::plain::Vector,
     ) -> Option<crate::structs::plain::Vector> {
-        self.corners
-            .get_mut(index)
-            .map(|element: &mut crate::structs::plain::Vector| std::mem::replace(element, value))
+        let element: &mut crate::structs::plain::Vector = self.corners.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -218,29 +218,17 @@ impl proto_packet::io::Element for Triangle {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[crate::structs::plain::Vector; 3] as proto_packet::io::Element>::cmp_element(
-            &self.corners,
-            element.corners(),
-        )
-        .then_with(|| {
-            <crate::structs::plain::Vector as proto_packet::io::Element>::cmp_element(
-                &self.normal,
-                element.normal(),
-            )
-        })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.corners, element.corners())
+            .then_with(|| io::Element::cmp_element(&self.normal, element.normal()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[crate::structs::plain::Vector; 3] as proto_packet::io::Element>::cmp_refs(
-            a.corners(),
-            b.corners(),
-        )
-        .then_with(|| {
-            <crate::structs::plain::Vector as proto_packet::io::Element>::cmp_refs(
-                a.normal(),
-                b.normal(),
-            )
-        })
+        use proto_packet::io;
+
+        io::cmp_refs::<[crate::structs::plain::Vector; 3]>(a.corners(), b.corners())
+            .then_with(|| io::cmp_refs::<crate::structs::plain::Vector>(a.normal(), b.normal()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -262,7 +250,7 @@ impl proto_packet::serde::Serialize for Triangle {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Triangle", 2)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Triangle", 2, 0)?;
         fields.serialize_field("corners", &self.corners)?;
         fields.serialize_field("normal", &self.normal)?;
         fields.end()

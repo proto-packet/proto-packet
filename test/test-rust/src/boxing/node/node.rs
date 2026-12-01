@@ -75,7 +75,8 @@ impl Node {
 
     /// Sets the `next` field. Returns the previous value.
     pub fn set_next(&mut self, next: Option<crate::boxing::Node>) -> Option<crate::boxing::Node> {
-        std::mem::replace(&mut self.next, next.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.next, next.map(Box::new))
+            .map(|value: Box<crate::boxing::Node>| *value)
     }
 
     /// Sets the `next` field. Returns the struct itself.
@@ -191,15 +192,17 @@ impl proto_packet::io::Element for Node {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_element(&self.value, element.value()).then_with(
-            || proto_packet::io::cmp_optional_element(self.next.as_deref(), element.next()),
-        )
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.value, element.value())
+            .then_with(|| io::cmp_optional_element(self.next.as_deref(), element.next()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u32 as proto_packet::io::Element>::cmp_refs(a.value(), b.value()).then_with(|| {
-            <Option<crate::boxing::Node> as proto_packet::io::Element>::cmp_refs(a.next(), b.next())
-        })
+        use proto_packet::io;
+
+        io::cmp_refs::<u32>(a.value(), b.value())
+            .then_with(|| io::cmp_refs::<Option<crate::boxing::Node>>(a.next(), b.next()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -208,9 +211,10 @@ impl proto_packet::io::Element for Node {
 
     fn element_len_nested(&self, levels: usize) -> Result<usize, proto_packet::DecodeError> {
         proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::check_struct_len(
-            5 + proto_packet::io::struct_len_nested(self.next(), levels - 1)?,
-        )
+        proto_packet::io::check_struct_lens([
+            5,
+            proto_packet::io::struct_len_nested(self.next(), levels - 1)?,
+        ])
     }
 
     unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
@@ -224,7 +228,12 @@ impl proto_packet::serde::Serialize for Node {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Node", 2)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "Node",
+                2,
+                usize::from(self.next.is_none()),
+            )?;
         fields.serialize_field("value", &self.value)?;
         fields.serialize_optional_field("next", &self.next)?;
         fields.end()

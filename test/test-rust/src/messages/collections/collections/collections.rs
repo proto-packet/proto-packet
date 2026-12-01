@@ -184,6 +184,14 @@ impl Collections {
         self.one = one;
         self
     }
+
+    /// Sets the element at the `index` of the `one` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_one_at(&mut self, index: usize, value: u32) -> Option<u32> {
+        let element: &mut u32 = self.one.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl Collections {
@@ -204,6 +212,14 @@ impl Collections {
     pub fn with_two(mut self, two: Option<Vec<String>>) -> Self {
         self.two = two;
         self
+    }
+
+    /// Sets the element at the `index` of the `two` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_two_at(&mut self, index: usize, value: String) -> Option<String> {
+        let element: &mut String = self.two.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -229,6 +245,19 @@ impl Collections {
         self.three = three;
         self
     }
+
+    /// Sets the element at the `index` of the `three` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_three_at(
+        &mut self,
+        index: usize,
+        value: crate::messages::collections::Entry,
+    ) -> Option<crate::messages::collections::Entry> {
+        let element: &mut crate::messages::collections::Entry =
+            self.three.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl Collections {
@@ -249,6 +278,14 @@ impl Collections {
     pub fn with_four(mut self, four: Option<[u16; 3]>) -> Self {
         self.four = four;
         self
+    }
+
+    /// Sets the element at the `index` of the `four` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_four_at(&mut self, index: usize, value: u16) -> Option<u16> {
+        let element: &mut u16 = self.four.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -271,6 +308,14 @@ impl Collections {
         self.five = five;
         self
     }
+
+    /// Sets the element at the `index` of the `five` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_five_at(&mut self, index: usize, value: bool) -> Option<bool> {
+        let element: &mut bool = self.five.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
+    }
 }
 
 impl Collections {
@@ -291,6 +336,14 @@ impl Collections {
     pub fn with_six(mut self, six: Option<[String; 2]>) -> Self {
         self.six = six;
         self
+    }
+
+    /// Sets the element at the `index` of the `six` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_six_at(&mut self, index: usize, value: String) -> Option<String> {
+        let element: &mut String = self.six.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -315,6 +368,16 @@ impl Collections {
     pub fn with_seven(mut self, seven: Option<std::collections::BTreeMap<String, u32>>) -> Self {
         self.seven = seven;
         self
+    }
+
+    /// Sets the value of the `key` of the `seven` field. Returns the previous value.
+    pub fn set_seven_entry(&mut self, key: String, value: u32) -> Option<u32> {
+        self.seven.get_or_insert_default().insert(key, value)
+    }
+
+    /// Removes the entry of the `key` from the `seven` field. Returns its value.
+    pub fn remove_seven_entry(&mut self, key: &String) -> Option<u32> {
+        self.seven.as_mut()?.remove(key)
     }
 }
 
@@ -365,6 +428,23 @@ impl Collections {
         self.eight = eight;
         self
     }
+
+    /// Sets the value of the `key` of the `eight` field. Returns the previous value.
+    pub fn set_eight_entry(
+        &mut self,
+        key: crate::messages::collections::Entry,
+        value: crate::messages::collections::Entry,
+    ) -> Option<crate::messages::collections::Entry> {
+        self.eight.get_or_insert_default().insert(key, value)
+    }
+
+    /// Removes the entry of the `key` from the `eight` field. Returns its value.
+    pub fn remove_eight_entry(
+        &mut self,
+        key: &crate::messages::collections::Entry,
+    ) -> Option<crate::messages::collections::Entry> {
+        self.eight.as_mut()?.remove(key)
+    }
 }
 
 impl Collections {
@@ -381,13 +461,27 @@ impl Collections {
         &mut self,
         nine: Option<[crate::messages::collections::Entry; 2]>,
     ) -> Option<[crate::messages::collections::Entry; 2]> {
-        std::mem::replace(&mut self.nine, nine.map(Box::new)).map(|value| *value)
+        std::mem::replace(&mut self.nine, nine.map(Box::new))
+            .map(|value: Box<[crate::messages::collections::Entry; 2]>| *value)
     }
 
     /// Sets the `nine` field. Returns the message itself.
     pub fn with_nine(mut self, nine: Option<[crate::messages::collections::Entry; 2]>) -> Self {
         self.nine = nine.map(Box::new);
         self
+    }
+
+    /// Sets the element at the `index` of the `nine` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
+    pub fn set_nine_at(
+        &mut self,
+        index: usize,
+        value: crate::messages::collections::Entry,
+    ) -> Option<crate::messages::collections::Entry> {
+        let element: &mut crate::messages::collections::Entry =
+            self.nine.as_mut()?.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -487,11 +581,11 @@ impl Collections {
         encoder.finish()
     }
 
-    /// Encodes the message with its unknown fields to the `target`, where the
-    /// `count` is of the fields it knows. Returns the length of the message.
+    /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
+    /// The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {

@@ -126,9 +126,11 @@ impl MessageFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            9 + self.one().encoded_len()? + proto_packet::io::struct_len(self.two())?,
-        )
+        proto_packet::io::check_struct_lens([
+            9,
+            self.one().encoded_len()?,
+            proto_packet::io::struct_len(self.two())?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -184,7 +186,9 @@ impl MessageFields {
             unsafe { super::MessageFieldsRef::new_unchecked(bytes) };
         Self {
             one: encoded.one().decode(),
-            two: encoded.two().map(|value| value.decode()),
+            two: encoded
+                .two()
+                .map(|value: crate::messages::nested::LabelRef<'_>| value.decode()),
             three: encoded.three(),
         }
     }
@@ -223,23 +227,19 @@ impl proto_packet::io::Element for MessageFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::messages::nested::Label as proto_packet::io::Element>::cmp_element(
-            &self.one,
-            element.one(),
-        )
-        .then_with(|| proto_packet::io::cmp_optional_element(self.two.as_ref(), element.two()))
-        .then_with(|| <u32 as proto_packet::io::Element>::cmp_element(&self.three, element.three()))
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <crate::messages::nested::Label as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| {
-                <Option<crate::messages::nested::Label> as proto_packet::io::Element>::cmp_refs(
-                    a.two(),
-                    b.two(),
-                )
-            })
-            .then_with(|| <u32 as proto_packet::io::Element>::cmp_refs(a.three(), b.three()))
+        use proto_packet::io;
+
+        io::cmp_refs::<crate::messages::nested::Label>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<Option<crate::messages::nested::Label>>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<u32>(a.three(), b.three()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -257,7 +257,12 @@ impl proto_packet::serde::Serialize for MessageFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "MessageFields", 3)?;
+            proto_packet::serial::StructSerializer::new(
+                serializer,
+                "MessageFields",
+                3,
+                usize::from(self.two.is_none()),
+            )?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_optional_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

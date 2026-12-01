@@ -71,12 +71,12 @@ impl ListFields {
         self
     }
 
-    /// Sets the element at the `index` of the `one` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `one` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_one_at(&mut self, index: usize, value: u8) -> Option<u8> {
-        self.one
-            .get_mut(index)
-            .map(|element: &mut u8| std::mem::replace(element, value))
+        let element: &mut u8 = self.one.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -100,12 +100,12 @@ impl ListFields {
         self
     }
 
-    /// Sets the element at the `index` of the `two` field. Returns the previous element, or
-    /// `None` if the `index` is past the last element, which leaves the field as it is.
+    /// Sets the element at the `index` of the `two` field. Returns the previous element.
+    ///
+    /// An `index` past the last element returns `None` & leaves the field as it is.
     pub fn set_two_at(&mut self, index: usize, value: u8) -> Option<u8> {
-        self.two
-            .get_mut(index)
-            .map(|element: &mut u8| std::mem::replace(element, value))
+        let element: &mut u8 = self.two.get_mut(index)?;
+        Some(std::mem::replace(element, value))
     }
 }
 
@@ -151,10 +151,11 @@ impl ListFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            7 + proto_packet::io::list_len(self.two())?
-                + proto_packet::io::map_len(Some(self.three()))?,
-        )
+        proto_packet::io::check_struct_lens([
+            7,
+            proto_packet::io::list_len(self.two())?,
+            proto_packet::io::map_len(Some(self.three()))?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -246,26 +247,20 @@ impl proto_packet::io::Element for ListFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[u8; 3] as proto_packet::io::Element>::cmp_element(&self.one, element.one())
-            .then_with(|| {
-                <Vec<u8> as proto_packet::io::Element>::cmp_element(&self.two, element.two())
-            })
-            .then_with(|| {
-                <std::collections::BTreeMap<String, u8> as proto_packet::io::Element>::cmp_element(
-                    &self.three,
-                    element.three(),
-                )
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <[u8; 3] as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| <Vec<u8> as proto_packet::io::Element>::cmp_refs(a.two(), b.two()))
+        use proto_packet::io;
+
+        io::cmp_refs::<[u8; 3]>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<Vec<u8>>(a.two(), b.two()))
             .then_with(|| {
-                <std::collections::BTreeMap<String, u8> as proto_packet::io::Element>::cmp_refs(
-                    a.three(),
-                    b.three(),
-                )
+                io::cmp_refs::<std::collections::BTreeMap<String, u8>>(a.three(), b.three())
             })
     }
 
@@ -284,7 +279,7 @@ impl proto_packet::serde::Serialize for ListFields {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "ListFields", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "ListFields", 3, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

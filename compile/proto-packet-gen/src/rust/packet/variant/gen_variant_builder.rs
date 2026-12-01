@@ -42,9 +42,8 @@ impl RustGenerator {
         let native: String = self.form_ident(context, Form::Native);
         let mut dec: RustEnum = RustEnum::from(self.form_ident(context, Form::Builder))
             .with_comment(format!(
-                " A case of a [{native}](super::{native}) as borrowed data, which is encoded"
-            ))
-            .with_comment(" without the native variant.");
+                " A case of a [{native}](super::{native}) as borrowed data, to encode without the native variant."
+            ));
         if context.is_builder_borrowed() {
             dec.add_generic(Self::BUILDER_LIFETIME);
         }

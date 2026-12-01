@@ -3,6 +3,9 @@ use crate::rust::RustGenerator;
 impl RustGenerator {
     //! Paths
 
+    /// The path of the `build` module of the runtime.
+    pub(crate) const BUILD: &str = "proto_packet::build";
+
     /// The path of the `io` module of the runtime.
     pub(crate) const IO: &str = "proto_packet::io";
 
@@ -15,6 +18,15 @@ impl RustGenerator {
     /// The path of the `variant` module of the runtime.
     pub(crate) const VARIANT: &str = "proto_packet::variant";
 
+    /// The path of the `service` module of the runtime.
+    pub(crate) const SERVICE: &str = "proto_packet::service";
+
+    /// The path of the serde crate in the runtime.
+    pub(crate) const SERDE: &str = "proto_packet::serde";
+
+    /// The path of the module of the runtime with the serde forms.
+    pub(crate) const SERIAL: &str = "proto_packet::serial";
+
     /// The path of the `types` module of the runtime.
     pub(crate) const TYPES: &str = "proto_packet::types";
 
@@ -26,4 +38,19 @@ impl RustGenerator {
 
     /// The path of the type of a tag number.
     pub(crate) const TAG_NUMBER: &str = "std::num::NonZeroU16";
+}
+
+impl RustGenerator {
+    //! Tag Numbers
+
+    /// Gets the expression of the `tag_number` of a case.
+    ///
+    /// # Note
+    /// - The tag number is made when the code is compiled, so it can't panic.
+    pub(crate) fn tag_number_expression(&self, tag_number: u16) -> String {
+        format!(
+            "const {{ {}::new({tag_number}).unwrap() }}",
+            Self::TAG_NUMBER
+        )
+    }
 }

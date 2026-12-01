@@ -113,9 +113,12 @@ impl Texts {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_len(
-            8 + self.one().len() + self.two().len() + self.three().len(),
-        )
+        proto_packet::io::check_struct_lens([
+            8,
+            self.one().len(),
+            self.two().len(),
+            self.three().len(),
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -207,19 +210,19 @@ impl proto_packet::io::Element for Texts {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <String as proto_packet::io::Element>::cmp_element(&self.one, element.one())
-            .then_with(|| {
-                <String as proto_packet::io::Element>::cmp_element(&self.two, element.two())
-            })
-            .then_with(|| {
-                <String as proto_packet::io::Element>::cmp_element(&self.three, element.three())
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.one, element.one())
+            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <String as proto_packet::io::Element>::cmp_refs(a.one(), b.one())
-            .then_with(|| <String as proto_packet::io::Element>::cmp_refs(a.two(), b.two()))
-            .then_with(|| <String as proto_packet::io::Element>::cmp_refs(a.three(), b.three()))
+        use proto_packet::io;
+
+        io::cmp_refs::<String>(a.one(), b.one())
+            .then_with(|| io::cmp_refs::<String>(a.two(), b.two()))
+            .then_with(|| io::cmp_refs::<String>(a.three(), b.three()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -237,7 +240,7 @@ impl proto_packet::serde::Serialize for Texts {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Texts", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Texts", 3, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;

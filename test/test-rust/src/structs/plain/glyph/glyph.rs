@@ -223,32 +223,19 @@ impl proto_packet::io::Element for Glyph {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <char as proto_packet::io::Element>::cmp_element(&self.character, element.character())
-            .then_with(|| {
-                <proto_packet::types::Float64 as proto_packet::io::Element>::cmp_element(
-                    &self.width,
-                    element.width(),
-                )
-            })
-            .then_with(|| {
-                <proto_packet::types::Uuid as proto_packet::io::Element>::cmp_element(
-                    &self.id,
-                    element.id(),
-                )
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.character, element.character())
+            .then_with(|| io::Element::cmp_element(&self.width, element.width()))
+            .then_with(|| io::Element::cmp_element(&self.id, element.id()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <char as proto_packet::io::Element>::cmp_refs(a.character(), b.character())
-            .then_with(|| {
-                <proto_packet::types::Float64 as proto_packet::io::Element>::cmp_refs(
-                    a.width(),
-                    b.width(),
-                )
-            })
-            .then_with(|| {
-                <proto_packet::types::Uuid as proto_packet::io::Element>::cmp_refs(a.id(), b.id())
-            })
+        use proto_packet::io;
+
+        io::cmp_refs::<char>(a.character(), b.character())
+            .then_with(|| io::cmp_refs::<proto_packet::types::Float64>(a.width(), b.width()))
+            .then_with(|| io::cmp_refs::<proto_packet::types::Uuid>(a.id(), b.id()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -266,7 +253,7 @@ impl proto_packet::serde::Serialize for Glyph {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Glyph", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "Glyph", 3, 0)?;
         fields.serialize_field("character", &self.character)?;
         fields.serialize_field("width", &self.width)?;
         fields.serialize_field("id", &self.id)?;

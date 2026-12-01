@@ -36,7 +36,7 @@ impl RustGenerator {
         block.add_statement(self.gen_buf_decoding(context));
     }
 
-    /// Generates the conversion from the native struct, which encodes it.
+    /// Generates the conversion from the native struct, by encoding it.
     ///
     /// # Note
     /// - A variable-size struct can be too large to encode, so its conversion can fail.
@@ -73,59 +73,26 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A field in the header is set in place, through the mut.
-    /// - A field in the tail replaces its entry, which can change the size of the struct.
-    /// - The setter of a field in the tail takes a borrowed value & can fail.
+    /// - A field in the tail replaces its entry, & can change the size of the struct.
+    /// - The setter of a field in the tail can fail.
     /// - An optional field in the tail has an empty entry when it is absent.
     /// - The presence bit of an optional field in the tail is set after its entry is.
-    /// - A buf is a struct that nothing holds, so a value that is set is a level below the first.
-    /// - Only a value of a struct that counts its levels can be too deep in a buf.
     fn gen_buf_fields(&self, context: &StructContext) -> ImplBlock {
         let mut fields: ImplBlock =
             ImplBlock::from(self.form_ident(context, Form::Buf)).with_comment(" Fields");
         for field in context.fields() {
-            let name: &str = field.name();
-            let setter: String = self.setter_ident(field);
-            let signature: Signature = Signature::from(setter.as_str())
+            let signature: Signature = Signature::from(self.setter_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from((
                     "value",
                     self.field_getter_type(field, Form::Native, ""),
                 )));
-            let function: Function = match self.tail_set_expression(field) {
-                Some(set) => {
-                    let mut function: Function = Function::from(
-                        signature.with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
-                    )
-                    .with_comment(format!(" Sets the `{name}` field."))
-                    .with_comment("")
-                    .with_comment(" # Errors")
-                    .with_comment(if self.is_nested_field(context, field) {
-                        " Returns an error if the struct would be too large or have too many levels."
-                    } else {
-                        " Returns an error if the struct would be too large."
-                    })
-                    .with_access(Access::Public);
-                    match field.presence() {
-                        FieldPresence::Bit { offset, bit } => {
-                            function.add_semi(format!("{set}?"));
-                            function.add_semi(format!(
-                                "unsafe {{ {}::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, {offset}, {bit}) }}",
-                                Self::IO
-                            ));
-                            function.add_literal("Ok(())");
-                        }
-                        FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => {
-                            function.add_literal(set);
-                        }
-                    }
-                    function
+            fields.add_function(match field.layout() {
+                FieldLayout::Tail { .. } => self.gen_buf_tail_setter(context, field, signature),
+                FieldLayout::Bytes { .. } | FieldLayout::Bit { .. } => {
+                    self.gen_buf_header_setter(field, signature)
                 }
-                None => Function::from(signature)
-                    .with_comment(format!(" Sets the `{name}` field."))
-                    .with_access(Access::Public)
-                    .with_semi(format!("self.as_mut().{setter}(value)")),
-            };
-            fields.add_function(function);
+            });
         }
         for setter in self.gen_buf_element_setters(context) {
             fields.add_function(setter);
@@ -133,17 +100,56 @@ impl RustGenerator {
         fields
     }
 
-    /// Gets the expression that sets the tail entry of the `field` to the `value`.
+    /// Generates the setter of the `field` in the header, with the `signature`.
+    fn gen_buf_header_setter(&self, field: &StructFieldContext, signature: Signature) -> Function {
+        Function::from(signature)
+            .with_comment(format!(" Sets the `{}` field.", field.name()))
+            .with_access(Access::Public)
+            .with_semi(format!("self.as_mut().{}(value)", self.setter_ident(field)))
+    }
+
+    /// Generates the setter of the `field` in the tail, with the `signature`.
+    fn gen_buf_tail_setter(
+        &self,
+        context: &StructContext,
+        field: &StructFieldContext,
+        signature: Signature,
+    ) -> Function {
+        let mut function: Function = self.gen_fallible_setter(context, field, signature);
+        match field.presence() {
+            FieldPresence::Bit { offset, bit } => {
+                self.add_unsafe_run(&mut function, |io: &str| {
+                    vec![
+                        format!("{}?", self.tail_set_call(field, io)),
+                        self.presence_bit_write("&mut self.bytes", "value", io, offset, bit),
+                    ]
+                });
+                function.add_empty_line();
+                function.add_literal("Ok(())");
+            }
+            FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => {
+                function.add_literal(format!(
+                    "unsafe {{ {} }}",
+                    self.tail_set_call(field, Self::IO)
+                ));
+            }
+        }
+        function
+    }
+
+    /// Gets the unsafe call that sets the tail entry of the `field` to the `value`.
     ///
     /// # Note
+    /// - The `io` is the path of the `io` module of the runtime.
     /// - An optional value is set like a struct, through its `Element` impl.
     /// - An absent string or list is an empty entry.
-    fn tail_set_expression(&self, field: &StructFieldContext) -> Option<String> {
+    /// - A field in the header has no entry, so its call is empty.
+    fn tail_set_call(&self, field: &StructFieldContext, io: &str) -> String {
         let FieldLayout::Tail { ends, count, index } = field.layout() else {
-            return None;
+            return String::default();
         };
         let value: String = match field.kind() {
-            FieldKind::Struct { .. }
+            FieldKind::TypeDec { .. }
             | FieldKind::Map { .. }
             | FieldKind::Array { .. }
             | FieldKind::Element { .. } => self.field_some_expression(field, "value"),
@@ -153,9 +159,6 @@ impl RustGenerator {
             FieldKind::Element { .. } => "struct",
             _ => self.io_name(field),
         };
-        Some(format!(
-            "unsafe {{ {}::set_{io_name}_unchecked(&mut self.bytes, {ends}, {count}, {index}, {value}) }}",
-            Self::IO
-        ))
+        format!("{io}::set_{io_name}_unchecked(&mut self.bytes, {ends}, {count}, {index}, {value})")
     }
 }

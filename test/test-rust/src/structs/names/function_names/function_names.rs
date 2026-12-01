@@ -229,19 +229,19 @@ impl proto_packet::io::Element for FunctionNames {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_element(&self.new, element.new_())
-            .then_with(|| {
-                <u8 as proto_packet::io::Element>::cmp_element(&self.decode, element.decode_())
-            })
-            .then_with(|| {
-                <u8 as proto_packet::io::Element>::cmp_element(&self.as_bytes, element.as_bytes_())
-            })
+        use proto_packet::io;
+
+        io::Element::cmp_element(&self.new, element.new_())
+            .then_with(|| io::Element::cmp_element(&self.decode, element.decode_()))
+            .then_with(|| io::Element::cmp_element(&self.as_bytes, element.as_bytes_()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        <u8 as proto_packet::io::Element>::cmp_refs(a.new_(), b.new_())
-            .then_with(|| <u8 as proto_packet::io::Element>::cmp_refs(a.decode_(), b.decode_()))
-            .then_with(|| <u8 as proto_packet::io::Element>::cmp_refs(a.as_bytes_(), b.as_bytes_()))
+        use proto_packet::io;
+
+        io::cmp_refs::<u8>(a.new_(), b.new_())
+            .then_with(|| io::cmp_refs::<u8>(a.decode_(), b.decode_()))
+            .then_with(|| io::cmp_refs::<u8>(a.as_bytes_(), b.as_bytes_()))
     }
 
     fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
@@ -263,7 +263,7 @@ impl proto_packet::serde::Serialize for FunctionNames {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "FunctionNames", 3)?;
+            proto_packet::serial::StructSerializer::new(serializer, "FunctionNames", 3, 0)?;
         fields.serialize_field("new", &self.new)?;
         fields.serialize_field("decode", &self.decode)?;
         fields.serialize_field("as_bytes", &self.as_bytes)?;

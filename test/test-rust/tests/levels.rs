@@ -480,6 +480,18 @@ fn setters() {
             .unwrap_err()
     ));
     assert!(VineRef::validate(buf.as_bytes()).is_ok());
+
+    let seed: Fruit = Fruit::Seed(1);
+    let mut buf: FruitBuf = FruitBuf::try_from(&seed).unwrap();
+    buf.set_buds(&[Bud::new(Some(Leaf::new(1)))]).unwrap();
+    buf.set_inner(&fruits(MAX_NESTED_LEVELS - 1, &seed))
+        .unwrap();
+    assert!(FruitRef::validate(buf.as_bytes()).is_ok());
+    assert!(is_too_deep(
+        &buf.set_inner(&fruits(MAX_NESTED_LEVELS, &seed))
+            .unwrap_err()
+    ));
+    assert!(FruitRef::validate(buf.as_bytes()).is_ok());
 }
 
 #[test]

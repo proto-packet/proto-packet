@@ -80,7 +80,7 @@ fn integer_fields() {
                 "run: {run}, step: {step}"
             );
         }
-        IntegerFieldsBuf::new(buf.into_bytes()).unwrap();
+        assert!(IntegerFieldsBuf::new(buf.into_bytes()).is_ok());
     }
 }
 
@@ -123,6 +123,6 @@ fn collection_fields() {
                 "run: {run}, step: {step}"
             );
         }
-        CollectionsBuf::new(buf.into_bytes()).unwrap();
+        assert!(CollectionsBuf::new(buf.into_bytes()).is_ok());
     }
 }
