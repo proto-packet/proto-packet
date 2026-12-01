@@ -86,6 +86,9 @@ pub enum CompileError {
         /// The path of the schema file with the error.
         path: PathBuf,
 
+        /// The source of the schema file, or an empty string if it can't be read again.
+        source: String,
+
         /// The cause, which is boxed since it is large.
         error: Box<LinkError>,
     },
@@ -279,9 +282,13 @@ impl CompileError {
                 }
             }
             Self::Tree { .. } => Report::from(Code::error(self.code(), self.to_string())),
+            Self::Link {
+                path,
+                source,
+                error,
+            } => self.link_report(path, source, error),
             Self::LinkedFolder { path }
             | Self::NoSchemaFiles { path }
-            | Self::Link { path, .. }
             | Self::Gen { path, .. }
             | Self::StructTooLarge { path, .. }
             | Self::StructTooDeep { path, .. }
@@ -291,7 +298,7 @@ impl CompileError {
     }
 
     /// Creates the report of the error with the `path` & the `cause`, if there is one.
-    fn path_report(&self, path: &Path, cause: Option<String>) -> Report {
+    pub(crate) fn path_report(&self, path: &Path, cause: Option<String>) -> Report {
         let mut properties: Properties =
             Properties::default().with_property("path", path.display().to_string());
         if let Some(cause) = cause {

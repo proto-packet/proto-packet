@@ -13,6 +13,24 @@ pub struct SchemaFileTree {
 }
 
 impl SchemaFileTree {
+    //! Properties
+
+    /// Gets the import of the type with the `qualified_name` in the `source`.
+    pub fn import_with_name(&self, source: &str, qualified_name: &str) -> Option<&ImportTree> {
+        self.imports
+            .iter()
+            .find(|import: &&ImportTree| import.name.to_text(source) == qualified_name)
+    }
+
+    /// Gets the type declaration with the `type_name` in the `source`.
+    pub fn type_dec_with_name(&self, source: &str, type_name: &str) -> Option<&TypeDecTree> {
+        self.type_decs
+            .iter()
+            .find(|type_dec: &&TypeDecTree| type_dec.type_name().text(source) == type_name)
+    }
+}
+
+impl SchemaFileTree {
     //! Parse
 
     /// Parses the `source` of a schema file.

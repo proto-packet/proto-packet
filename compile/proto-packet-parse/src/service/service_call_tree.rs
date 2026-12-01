@@ -34,6 +34,14 @@ impl ServiceCallTree {
 impl MemberTree for ServiceCallTree {
     const TYPE_KEYWORD: &'static str = "service";
 
+    fn member_name(&self) -> Span {
+        self.call_name
+    }
+
+    fn type_tags(&self) -> Vec<&TypeTagTree> {
+        vec![&self.request, &self.response]
+    }
+
     fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();
         let call_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedCallName)?;

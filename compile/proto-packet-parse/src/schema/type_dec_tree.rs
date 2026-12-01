@@ -1,6 +1,6 @@
 use crate::{
-    EnumTree, Kind, MessageTree, ParseError, ParseErrorReason, ServiceTree, StructTree,
-    VariantTree, expected,
+    EnumTree, Kind, MemberTree, MessageTree, ParseError, ParseErrorReason, ServiceTree, StructTree,
+    TypeTagTree, VariantTree, expected,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -49,6 +49,27 @@ impl TypeDecTree {
             Self::Enum(enumeration) => enumeration.type_name,
             Self::Variant(variant) => variant.type_name,
             Self::Service(service) => service.type_name,
+        }
+    }
+
+    /// Gets the type tags of the member with the `member_name` in the `source`.
+    pub fn member_type_tags(&self, source: &str, member_name: &str) -> Option<Vec<&TypeTagTree>> {
+        match self {
+            Self::Struct(structure) => structure
+                .member_with_name(source, member_name)
+                .map(MemberTree::type_tags),
+            Self::Message(message) => message
+                .member_with_name(source, member_name)
+                .map(MemberTree::type_tags),
+            Self::Enum(enumeration) => enumeration
+                .member_with_name(source, member_name)
+                .map(MemberTree::type_tags),
+            Self::Variant(variant) => variant
+                .member_with_name(source, member_name)
+                .map(MemberTree::type_tags),
+            Self::Service(service) => service
+                .member_with_name(source, member_name)
+                .map(MemberTree::type_tags),
         }
     }
 }

@@ -118,13 +118,10 @@ impl Compiler {
     ) -> Result<(BTreeMap<ModPath, PathBuf>, LinkedProject), CompileError> {
         let file_paths: BTreeMap<ModPath, PathBuf> = self.file_paths(&schema_sources);
         let project: Project = self.project_reader.create_project(schema_sources)?;
-        let project: LinkedProject =
-            self.project_linker
-                .link(project)
-                .map_err(|error: LinkError| CompileError::Link {
-                    path: self.file_path(&file_paths, error.mod_path()),
-                    error: Box::new(error),
-                })?;
+        let project: LinkedProject = self
+            .project_linker
+            .link(project)
+            .map_err(|error: LinkError| self.link_error(&file_paths, error))?;
         self.check_structs(&file_paths, &project)?;
         Ok((file_paths, project))
     }
@@ -152,6 +149,24 @@ impl Compiler {
         debug_assert!(path.is_some(), "the mod path must be of a schema file");
 
         path.cloned().unwrap_or_default()
+    }
+
+    /// Creates the compile error of the link `error`, with the path & the source of its schema file.
+    ///
+    /// # Note
+    /// - The source is read again to find the span of the error.
+    fn link_error(
+        &self,
+        file_paths: &BTreeMap<ModPath, PathBuf>,
+        error: LinkError,
+    ) -> CompileError {
+        let path: PathBuf = self.file_path(file_paths, error.mod_path());
+        let source: String = std::fs::read_to_string(&path).unwrap_or_default();
+        CompileError::Link {
+            path,
+            source,
+            error: Box::new(error),
+        }
     }
 
     /// Creates the compile error of the gen `error`, with the path of its schema file.
