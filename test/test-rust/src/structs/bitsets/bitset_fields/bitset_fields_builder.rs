@@ -27,12 +27,12 @@ impl BitsetFieldsBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             13,
-            proto_packet::io::Source::source_len(&self.one)?,
-            proto_packet::io::optional_value_len(self.two.as_ref())?,
-            proto_packet::io::Source::source_len(&self.three)?,
-            proto_packet::io::Source::source_len(&self.four)?,
+            proto_packet::support::Source::source_len(&self.one)?,
+            proto_packet::support::optional_value_len(self.two.as_ref())?,
+            proto_packet::support::Source::source_len(&self.three)?,
+            proto_packet::support::Source::source_len(&self.four)?,
         ])
     }
 
@@ -44,7 +44,7 @@ impl BitsetFieldsBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -67,17 +67,18 @@ impl BitsetFieldsBuilder<'_> {
     /// The `target` must be at least the encoded length.
     #[inline(always)]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&u8::from(self.two.as_ref().is_some()), target, 0);
-            let end: usize = io::write_value_unchecked(&self.one, target, 13);
-            io::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = io::write_optional_value_unchecked(self.two.as_ref(), target, end);
-            io::encode_end_unchecked(end - 1, target, 5);
-            let end: usize = io::write_value_unchecked(&self.three, target, end);
-            io::encode_end_unchecked(end - 1, target, 9);
-            let end: usize = io::write_value_unchecked(&self.four, target, end);
+            support::write_value_unchecked(&u8::from(self.two.as_ref().is_some()), target, 0);
+            let end: usize = support::write_value_unchecked(&self.one, target, 13);
+            support::encode_end_unchecked(end - 1, target, 1);
+            let end: usize =
+                support::write_optional_value_unchecked(self.two.as_ref(), target, end);
+            support::encode_end_unchecked(end - 1, target, 5);
+            let end: usize = support::write_value_unchecked(&self.three, target, end);
+            support::encode_end_unchecked(end - 1, target, 9);
+            let end: usize = support::write_value_unchecked(&self.four, target, end);
             end
         }
     }

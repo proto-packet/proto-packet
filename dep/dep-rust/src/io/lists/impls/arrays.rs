@@ -1,7 +1,8 @@
 use crate::Error;
-use crate::io::{
-    ArrayRef, ArrayView, Element, Source, array_len, array_len_nested, cmp_packed_bytes,
-    cmp_variable_bytes, cmp_written_bytes, encode_tail_array_unchecked,
+use crate::io::{ArrayRef, ArrayView, Element, Source};
+use crate::support::{
+    array_len, array_len_nested, cmp_packed_bytes, cmp_variable_bytes, cmp_written_bytes,
+    encode_tail_array_unchecked,
 };
 use std::cmp::Ordering;
 

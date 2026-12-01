@@ -56,7 +56,7 @@ impl RustGenerator {
             fields => {
                 validate.add_literal(format!(
                     "let mut fields: {0}::MessageValidator<'_> = {0}::MessageValidator::new(bytes)?;",
-                    Self::MESSAGE
+                    Self::SUPPORT
                 ));
                 validate.add_literal(format!(
                     "while let Some(field) = fields.next_field()? {{ {} }}",

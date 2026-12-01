@@ -1,8 +1,8 @@
 use crate::Error;
 use crate::io::Element;
-use crate::io::{
-    EncodedEndList, check_exact_len, check_unused_bits, check_utf8, decode_bool_bit_unchecked,
-    is_within_levels,
+use crate::io::EncodedEndList;
+use crate::support::{
+    check_exact_len, check_unused_bits, check_utf8, decode_bool_bit_unchecked, is_within_levels,
 };
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;

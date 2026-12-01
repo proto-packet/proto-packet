@@ -1,5 +1,6 @@
 use crate::Error;
-use crate::io::{Element, Source, check_utf8, encode_string_unchecked};
+use crate::io::{Element, Source};
+use crate::support::{check_utf8, encode_string_unchecked};
 use std::cmp::Ordering;
 
 /// A `string` is written from its text.

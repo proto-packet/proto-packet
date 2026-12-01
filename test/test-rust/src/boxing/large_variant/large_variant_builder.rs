@@ -18,7 +18,7 @@ impl LargeVariantBuilder<'_> {
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         match *self {
-            Self::Large(ref value) => proto_packet::variant::variant_len(value),
+            Self::Large(ref value) => proto_packet::support::variant_len(value),
         }
     }
 
@@ -30,7 +30,7 @@ impl LargeVariantBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -55,7 +55,7 @@ impl LargeVariantBuilder<'_> {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         match *self {
             Self::Large(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(1).unwrap() },
                     value,
                     target,

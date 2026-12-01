@@ -1,5 +1,6 @@
 use crate::Error;
-use crate::io::{Element, check_nested_levels};
+use crate::io::Element;
+use crate::support::check_nested_levels;
 
 /// A value that is written as a value of its native type.
 ///

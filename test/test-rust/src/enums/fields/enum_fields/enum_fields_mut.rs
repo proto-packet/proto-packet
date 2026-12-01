@@ -48,22 +48,24 @@ impl EnumFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: crate::enums::colors::Color) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 0) };
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: Option<crate::enums::colors::Color>) {
-        unsafe { proto_packet::io::write_optional_value_unchecked(value.as_ref(), self.bytes, 2) };
+        unsafe {
+            proto_packet::support::write_optional_value_unchecked(value.as_ref(), self.bytes, 2)
+        };
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: u8) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 4) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 4) };
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: crate::enums::colors::Level) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 5) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 5) };
     }
 }
 
@@ -85,7 +87,7 @@ impl EnumFieldsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

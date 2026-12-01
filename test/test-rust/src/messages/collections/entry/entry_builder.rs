@@ -24,8 +24,8 @@ impl EntryBuilder<'_> {
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let count: usize = usize::from(self.key.is_some()) + usize::from(self.value.is_some());
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::with_count(count);
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::with_count(count);
         len.add_value(self.key.as_ref())?;
         len.add_value(self.value.as_ref())?;
         len.encoded_len()
@@ -39,7 +39,7 @@ impl EntryBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -63,11 +63,17 @@ impl EntryBuilder<'_> {
     #[inline(always)]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         let count: usize = usize::from(self.key.is_some()) + usize::from(self.value.is_some());
-        let mut encoder: proto_packet::message::MessageEncoder<'_> =
-            unsafe { proto_packet::message::MessageEncoder::new(target, count) };
+        let mut encoder: proto_packet::support::MessageEncoder<'_> =
+            unsafe { proto_packet::support::MessageEncoder::new(target, count) };
         unsafe {
-            encoder.encode_field(1, self.key.as_ref());
-            encoder.encode_field(2, self.value.as_ref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.key.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.value.as_ref(),
+            );
         }
 
         encoder.finish()

@@ -33,8 +33,8 @@ impl AliasesBuilder {
             + usize::from(self.empty_message.is_some())
             + usize::from(self.point.is_some())
             + usize::from(self.boxing_point.is_some());
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::with_count(count);
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::with_count(count);
         len.add_value(self.empty_struct.as_ref())?;
         len.add_value(self.empty_message.as_ref())?;
         len.add_value(self.point.as_ref())?;
@@ -50,7 +50,7 @@ impl AliasesBuilder {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -77,13 +77,25 @@ impl AliasesBuilder {
             + usize::from(self.empty_message.is_some())
             + usize::from(self.point.is_some())
             + usize::from(self.boxing_point.is_some());
-        let mut encoder: proto_packet::message::MessageEncoder<'_> =
-            unsafe { proto_packet::message::MessageEncoder::new(target, count) };
+        let mut encoder: proto_packet::support::MessageEncoder<'_> =
+            unsafe { proto_packet::support::MessageEncoder::new(target, count) };
         unsafe {
-            encoder.encode_field(1, self.empty_struct.as_ref());
-            encoder.encode_field(2, self.empty_message.as_ref());
-            encoder.encode_field(3, self.point.as_ref());
-            encoder.encode_field(4, self.boxing_point.as_ref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.empty_struct.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.empty_message.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.point.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                self.boxing_point.as_ref(),
+            );
         }
 
         encoder.finish()

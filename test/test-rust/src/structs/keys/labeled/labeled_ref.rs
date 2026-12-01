@@ -15,11 +15,11 @@ impl LabeledRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 1, 0)?;
+        support::check_tail(bytes, 1, 0)?;
         crate::messages::nested::LabelRef::validate(unsafe {
-            io::read_tail_unchecked(bytes, 1, 0, 0)
+            support::read_tail_unchecked(bytes, 1, 0, 0)
         })?;
         Ok(())
     }
@@ -79,7 +79,7 @@ impl<'a> LabeledRef<'a> {
     /// Gets the `label` field.
     pub fn label(&self) -> crate::messages::nested::LabelRef<'a> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<crate::messages::nested::Label>(
+            proto_packet::support::read_tail_value_unchecked::<crate::messages::nested::Label>(
                 self.bytes, 1, 0, 0,
             )
         }
@@ -88,7 +88,7 @@ impl<'a> LabeledRef<'a> {
     /// Gets the `number` field.
     #[must_use]
     pub fn number(&self) -> u8 {
-        unsafe { proto_packet::io::read_value_unchecked::<u8>(self.bytes, 0) }
+        unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 0) }
     }
 }
 
@@ -110,7 +110,7 @@ impl LabeledRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

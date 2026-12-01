@@ -31,7 +31,7 @@ impl NodeBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -54,12 +54,12 @@ impl NodeBuilder<'_> {
     /// The `target` must be at least the encoded length.
     #[inline(always)]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.value, target, 0);
-            io::write_value_unchecked(&u8::from(self.next.is_some()), target, 4);
-            let end: usize = io::write_optional_value_unchecked(self.next, target, 5);
+            support::write_value_unchecked(&self.value, target, 0);
+            support::write_value_unchecked(&u8::from(self.next.is_some()), target, 4);
+            let end: usize = support::write_optional_value_unchecked(self.next, target, 5);
             end
         }
     }
@@ -75,10 +75,10 @@ unsafe impl proto_packet::io::Source for NodeBuilder<'_> {
 
     #[inline]
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_struct_lens([
             5,
-            proto_packet::io::optional_value_len_nested(self.next, levels - 1)?,
+            proto_packet::support::optional_value_len_nested(self.next, levels - 1)?,
         ])
     }
 

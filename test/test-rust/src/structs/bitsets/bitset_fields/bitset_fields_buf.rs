@@ -87,7 +87,9 @@ impl BitsetFieldsBuf {
         &mut self,
         value: &proto_packet::types::Bitset,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 3, 0, Some(value)) }
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 3, 0, Some(value))
+        }
     }
 
     /// Sets the `two` field.
@@ -98,11 +100,11 @@ impl BitsetFieldsBuf {
         &mut self,
         value: Option<&proto_packet::types::Bitset>,
     ) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::set_tail_value_unchecked(&mut self.bytes, 1, 3, 1, value)?;
-            io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 0, 0);
+            support::set_tail_value_unchecked(&mut self.bytes, 1, 3, 1, value)?;
+            support::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 0, 0);
         }
 
         Ok(())
@@ -112,25 +114,31 @@ impl BitsetFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_three(
-        &mut self,
-        value: &[proto_packet::types::Bitset],
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 3, 2, Some(value)) }
+    pub fn set_three<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<proto_packet::types::Bitset>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 3, 2, Some(value))
+        }
     }
 
     /// Sets the `four` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_four(
-        &mut self,
-        value: &std::collections::BTreeMap<
-            proto_packet::types::Bitset,
-            proto_packet::types::Bitset,
-        >,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 3, 3, Some(value)) }
+    pub fn set_four<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<
+                Native = std::collections::BTreeMap<
+                    proto_packet::types::Bitset,
+                    proto_packet::types::Bitset,
+                >,
+            > + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 3, 3, Some(value))
+        }
     }
 
     /// Sets the element at the `index` of the `three` field.
@@ -145,13 +153,13 @@ impl BitsetFieldsBuf {
         value: &proto_packet::types::Bitset,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<proto_packet::types::Bitset, _>(
+            proto_packet::support::list_with_element_unchecked::<proto_packet::types::Bitset, _>(
                 self.as_ref().three().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 3, 2, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 3, 2, &encoded) }
     }
 
     /// Sets the value of the `key` of the `four` field.
@@ -165,13 +173,13 @@ impl BitsetFieldsBuf {
         value: &proto_packet::types::Bitset,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::map_with_entry_unchecked::<
+            proto_packet::support::map_with_entry_unchecked::<
                 proto_packet::types::Bitset,
                 proto_packet::types::Bitset,
                 _,
             >(self.as_ref().four().as_bytes(), key, value)
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 3, 3, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 3, 3, &encoded) }
     }
 
     /// Removes the entry of the `key` from the `four` field. Returns if the key was in the map.
@@ -183,14 +191,14 @@ impl BitsetFieldsBuf {
         key: &proto_packet::types::Bitset,
     ) -> Result<bool, proto_packet::Error> {
         match unsafe {
-            proto_packet::io::map_without_entry_unchecked::<
+            proto_packet::support::map_without_entry_unchecked::<
                 proto_packet::types::Bitset,
                 proto_packet::types::Bitset,
             >(self.as_ref().four().as_bytes(), key)
         }? {
             Some(encoded) => {
                 unsafe {
-                    proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 3, 3, &encoded)
+                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 3, 3, &encoded)
                 }?;
                 Ok(true)
             }
@@ -217,7 +225,7 @@ impl BitsetFieldsBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

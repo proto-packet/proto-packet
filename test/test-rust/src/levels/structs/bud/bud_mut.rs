@@ -48,11 +48,11 @@ impl BudMut<'_> {
 
     /// Sets the `leaf` field.
     pub fn set_leaf(&mut self, value: Option<&crate::levels::structs::Leaf>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 0);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 4, 0);
+            support::write_optional_value_unchecked(value, self.bytes, 0);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 4, 0);
         }
     }
 }
@@ -75,7 +75,7 @@ impl BudMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

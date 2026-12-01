@@ -1,8 +1,9 @@
 use crate::Error;
-use crate::io::{
-    ArrayElements, Element, FIELD_LEVELS, ListRef, MapRef, Source, array_elements_len_nested,
-    elements_len_nested, encode_array_elements_unchecked, encode_bool_bit_unchecked,
-    encode_entries_unchecked, encode_sources_unchecked, entries_len_nested,
+use crate::io::{ArrayElements, Element, ListRef, MapRef, Source};
+use crate::support::{
+    FIELD_LEVELS, array_elements_len_nested, elements_len_nested, encode_array_elements_unchecked,
+    encode_bool_bit_unchecked, encode_entries_unchecked, encode_sources_unchecked,
+    entries_len_nested,
 };
 use std::cmp::Ordering;
 use std::marker::PhantomData;

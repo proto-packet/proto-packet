@@ -112,10 +112,13 @@ impl RustGenerator {
         if is_optional && !is_base_optional {
             format!(
                 "{}::next_value::<Option<{base}>, _>(&mut map)?",
-                Self::SERIAL
+                Self::SUPPORT
             )
         } else {
-            format!("Some({}::next_value::<{base}, _>(&mut map)?)", Self::SERIAL)
+            format!(
+                "Some({}::next_value::<{base}, _>(&mut map)?)",
+                Self::SUPPORT
+            )
         }
     }
 
@@ -129,6 +132,9 @@ impl RustGenerator {
         } else {
             "next_encoded_value"
         };
-        format!("{}::{function}::<{value_type}, _>(&mut map)?", Self::SERIAL)
+        format!(
+            "{}::{function}::<{value_type}, _>(&mut map)?",
+            Self::SUPPORT
+        )
     }
 }

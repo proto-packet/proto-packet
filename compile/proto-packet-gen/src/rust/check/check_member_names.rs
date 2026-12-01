@@ -89,7 +89,7 @@ impl RustGenerator {
     /// Checks that the `fields` of the type with the `type_name` don't make the same function.
     ///
     /// # Note
-    /// - The functions of a field are its getter, setter, builder setter & element setters.
+    /// - The functions of a field are its getter, its setters & its clear function.
     /// - Two fields can make the same function. (ex: `name` & `set_name` make `set_name`)
     fn check_field_names(
         &self,
@@ -102,6 +102,7 @@ impl RustGenerator {
             let mut generated: Vec<String> = vec![
                 self.field_getter_ident(name),
                 self.field_setter_ident(name),
+                self.field_clear_ident(name),
                 self.field_builder_ident(name),
             ];
             generated.extend(self.element_setter_idents(name, type_tag));

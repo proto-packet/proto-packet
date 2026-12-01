@@ -15,26 +15,26 @@ impl BitsetFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 1, 3)?;
-        io::check_unused_bits(bytes[0], 1)?;
-        <proto_packet::types::Bitset as io::Element>::validate_element(unsafe {
-            io::read_tail_unchecked(bytes, 1, 3, 0)
+        support::check_tail(bytes, 1, 3)?;
+        support::check_unused_bits(bytes[0], 1)?;
+        <proto_packet::types::Bitset as support::Element>::validate_element(unsafe {
+            support::read_tail_unchecked(bytes, 1, 3, 0)
         })?;
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 0, 0) } {
-            <proto_packet::types::Bitset as io::Element>::validate_element(unsafe {
-                io::read_tail_unchecked(bytes, 1, 3, 1)
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 0, 0) } {
+            <proto_packet::types::Bitset as support::Element>::validate_element(unsafe {
+                support::read_tail_unchecked(bytes, 1, 3, 1)
             })?;
         } else {
-            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 1, 3, 1) })?;
+            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 1, 3, 1) })?;
         }
-        io::ListRef::<proto_packet::types::Bitset>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 1, 3, 2)
+        support::ListRef::<proto_packet::types::Bitset>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 1, 3, 2)
         })?;
-        io::MapRef::<proto_packet::types::Bitset, proto_packet::types::Bitset>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 1, 3, 3)
-        })?;
+        support::MapRef::<proto_packet::types::Bitset, proto_packet::types::Bitset>::validate(
+            unsafe { support::read_tail_unchecked(bytes, 1, 3, 3) },
+        )?;
         Ok(())
     }
 }
@@ -93,7 +93,7 @@ impl<'a> BitsetFieldsRef<'a> {
     /// Gets the `one` field.
     pub fn one(&self) -> <proto_packet::types::Bitset as proto_packet::io::Element>::Ref<'a> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<proto_packet::types::Bitset>(
+            proto_packet::support::read_tail_value_unchecked::<proto_packet::types::Bitset>(
                 self.bytes, 1, 3, 0,
             )
         }
@@ -104,9 +104,9 @@ impl<'a> BitsetFieldsRef<'a> {
     pub fn two(
         &self,
     ) -> Option<<proto_packet::types::Bitset as proto_packet::io::Element>::Ref<'a>> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
             Some(unsafe {
-                proto_packet::io::read_tail_value_unchecked::<proto_packet::types::Bitset>(
+                proto_packet::support::read_tail_value_unchecked::<proto_packet::types::Bitset>(
                     self.bytes, 1, 3, 1,
                 )
             })
@@ -118,7 +118,7 @@ impl<'a> BitsetFieldsRef<'a> {
     /// Gets the `three` field.
     pub fn three(&self) -> proto_packet::io::ListRef<'a, proto_packet::types::Bitset> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<Vec<proto_packet::types::Bitset>>(
+            proto_packet::support::read_tail_value_unchecked::<Vec<proto_packet::types::Bitset>>(
                 self.bytes, 1, 3, 2,
             )
         }
@@ -130,7 +130,7 @@ impl<'a> BitsetFieldsRef<'a> {
     ) -> proto_packet::io::MapRef<'a, proto_packet::types::Bitset, proto_packet::types::Bitset>
     {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<
                     proto_packet::types::Bitset,
                     proto_packet::types::Bitset,
@@ -158,7 +158,7 @@ impl BitsetFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

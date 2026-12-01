@@ -84,7 +84,7 @@ impl Bud {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -105,11 +105,11 @@ impl Bud {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(self.leaf(), target, 0);
-            io::write_value_unchecked(&u8::from(self.leaf().is_some()), target, 4);
+            support::write_optional_value_unchecked(self.leaf(), target, 0);
+            support::write_value_unchecked(&u8::from(self.leaf().is_some()), target, 4);
         }
 
         5
@@ -149,8 +149,8 @@ unsafe impl proto_packet::io::Source for Bud {
     }
 
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::optional_value_len_nested(self.leaf(), levels - 1)?;
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        proto_packet::support::optional_value_len_nested(self.leaf(), levels - 1)?;
         Ok(5)
     }
 
@@ -196,15 +196,15 @@ unsafe impl proto_packet::io::Element for Bud {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_optional_element(self.leaf.as_ref(), element.leaf())
+        support::cmp_optional_element(self.leaf.as_ref(), element.leaf())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<Option<crate::levels::structs::Leaf>>(a.leaf(), b.leaf())
+        support::cmp_refs::<Option<crate::levels::structs::Leaf>>(a.leaf(), b.leaf())
     }
 }
 
@@ -213,8 +213,8 @@ impl proto_packet::serde::Serialize for Bud {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "Bud",
                 1,
@@ -230,7 +230,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Bud {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(deserializer, "Bud", &["leaf"], BudVisitor)
+        proto_packet::support::deserialize_struct(deserializer, "Bud", &["leaf"], BudVisitor)
     }
 }
 
@@ -267,16 +267,16 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BudVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut leaf_: Option<crate::levels::structs::Leaf> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "leaf" => proto_packet::serial::set_field(
+                "leaf" => proto_packet::support::set_field(
                     &mut leaf_,
-                    proto_packet::serial::next_value::<Option<crate::levels::structs::Leaf>, _>(
+                    proto_packet::support::next_value::<Option<crate::levels::structs::Leaf>, _>(
                         &mut map,
                     )?,
                     "leaf",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Bud { leaf: leaf_ })
@@ -287,7 +287,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BudVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Bud {
-            leaf: proto_packet::serial::next_element::<Option<crate::levels::structs::Leaf>, _>(
+            leaf: proto_packet::support::next_element::<Option<crate::levels::structs::Leaf>, _>(
                 &mut seq, 0, &self,
             )?,
         })

@@ -24,7 +24,7 @@ impl FruitRef<'_> {
     /// Returns an error if the `bytes` are not a valid encoding.
     /// Returns an error if the variant needs more than the `levels`.
     pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_nested_levels(levels, 1)?;
         let variant: proto_packet::variant::VariantRef<'_> =
             proto_packet::variant::VariantRef::new(bytes)?;
         match variant.tag().get() {
@@ -189,7 +189,7 @@ impl FruitRef<'_> {
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -70,7 +70,7 @@ impl proto_packet::serde::Serialize for NoCases {
     where
         S: proto_packet::serde::Serializer,
     {
-        proto_packet::serial::serialize_enum(*self, None, serializer)
+        proto_packet::support::serialize_enum(*self, None, serializer)
     }
 }
 
@@ -79,7 +79,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for NoCases {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_enum(deserializer, &[])
+        proto_packet::support::deserialize_enum(deserializer, &[])
     }
 }
 

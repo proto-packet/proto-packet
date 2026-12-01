@@ -55,8 +55,10 @@ impl RustGenerator {
     /// - The function takes the levels that are left for the value.
     /// - A struct, a message or a variant needs one of the levels, & each value in it has one less.
     pub(crate) fn gen_len_nested(&self, name: &str) -> Function {
-        Function::from(self.len_nested_signature(name))
-            .with_semi(format!("{}::check_nested_levels(levels, 1)?", Self::IO))
+        Function::from(self.len_nested_signature(name)).with_semi(format!(
+            "{}::check_nested_levels(levels, 1)?",
+            Self::SUPPORT
+        ))
     }
 
     /// Gets the expression of the length of a native value or a builder that nothing holds.

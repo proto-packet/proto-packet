@@ -288,13 +288,16 @@ fn setters() {
     buf.set_four(value.four()).unwrap();
     buf.set_five(value.five()).unwrap();
     buf.set_six(value.six()).unwrap();
-    buf.set_seven(value.seven()).unwrap();
+    match value.seven() {
+        Some(seven) => buf.set_seven(seven).unwrap(),
+        None => buf.clear_seven(),
+    }
     buf.set_eight(value.eight()).unwrap();
     assert_eq!(buf.as_bytes(), encode!(&value));
 
-    buf.set_three(&[]).unwrap();
-    buf.set_seven(None).unwrap();
-    buf.set_eight(&[]).unwrap();
+    buf.set_three(&Vec::<String>::default()).unwrap();
+    buf.clear_seven();
+    buf.set_eight(&Vec::<Empty>::default()).unwrap();
     let expected: ListFields = filled()
         .with_three(Vec::default())
         .with_seven(None)
@@ -303,7 +306,8 @@ fn setters() {
 
     let mut buf: TreeBuf = TreeBuf::try_from(&Tree::new(1, Vec::default())).unwrap();
     buf.set_value(7);
-    buf.set_children(&[Tree::new(2, Vec::default())]).unwrap();
+    buf.set_children(&[Tree::new(2, Vec::default())][..])
+        .unwrap();
     assert_eq!(
         buf.decode(),
         Tree::new(7, vec![Tree::new(2, Vec::default())])

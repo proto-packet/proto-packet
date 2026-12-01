@@ -92,11 +92,11 @@ impl ForkBuf {
         &mut self,
         value: Option<&[crate::boxing::Fork; 2]>,
     ) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::set_tail_value_unchecked(&mut self.bytes, 5, 0, 0, value)?;
-            io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 4, 0);
+            support::set_tail_value_unchecked(&mut self.bytes, 5, 0, 0, value)?;
+            support::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 4, 0);
         }
 
         Ok(())
@@ -114,7 +114,7 @@ impl ForkBuf {
         value: &crate::boxing::Fork,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::array_with_element_unchecked::<crate::boxing::Fork, 2, _>(
+            proto_packet::support::array_with_element_unchecked::<crate::boxing::Fork, 2, _>(
                 self.as_ref()
                     .branches()
                     .ok_or(proto_packet::Error::IndexOutOfRange)?
@@ -124,7 +124,15 @@ impl ForkBuf {
             )
         }?;
         unsafe {
-            proto_packet::io::set_present_tail_unchecked(&mut self.bytes, 5, 0, 0, 4, 0, &encoded)
+            proto_packet::support::set_present_tail_unchecked(
+                &mut self.bytes,
+                5,
+                0,
+                0,
+                4,
+                0,
+                &encoded,
+            )
         }
     }
 }
@@ -147,7 +155,7 @@ impl ForkBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

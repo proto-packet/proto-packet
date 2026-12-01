@@ -79,7 +79,13 @@ impl LargeMessageBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_large(&mut self, value: Option<&[u8; 4194304]>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the element at the `index` of the `large` field.
@@ -90,7 +96,7 @@ impl LargeMessageBuf {
     /// Returns an error if the message would be too large.
     pub fn set_large_at(&mut self, index: usize, value: &u8) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::array_with_element_unchecked::<u8, 4194304, _>(
+            proto_packet::support::array_with_element_unchecked::<u8, 4194304, _>(
                 self.as_ref()
                     .large()
                     .ok_or(proto_packet::Error::IndexOutOfRange)?
@@ -100,7 +106,11 @@ impl LargeMessageBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 1, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 }
@@ -123,7 +133,7 @@ impl LargeMessageBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

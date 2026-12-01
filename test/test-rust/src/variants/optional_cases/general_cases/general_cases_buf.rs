@@ -79,7 +79,7 @@ impl GeneralCasesBuf {
     /// # Errors
     /// Returns an error if the variant would be too large.
     pub fn set_one(&mut self, value: &Option<bool>) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(1).unwrap() },
             value,
@@ -94,7 +94,7 @@ impl GeneralCasesBuf {
         &mut self,
         value: &Option<proto_packet::types::Uuid>,
     ) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(2).unwrap() },
             value,
@@ -106,7 +106,7 @@ impl GeneralCasesBuf {
     /// # Errors
     /// Returns an error if the variant would be too large.
     pub fn set_three(&mut self, value: &Option<char>) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(3).unwrap() },
             value,
@@ -118,7 +118,7 @@ impl GeneralCasesBuf {
     /// # Errors
     /// Returns an error if the variant would be too large.
     pub fn set_four(&mut self, value: &Option<String>) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(4).unwrap() },
             value,
@@ -144,7 +144,7 @@ impl GeneralCasesBuf {
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

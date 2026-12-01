@@ -2,6 +2,7 @@ use std::fmt::{Display, Formatter};
 
 /// An error reading or writing an encoded value.
 #[must_use]
+#[non_exhaustive]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 pub enum Error {
     /// There were not enough bytes.

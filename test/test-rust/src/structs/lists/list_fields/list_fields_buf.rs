@@ -83,80 +83,119 @@ impl ListFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_one(&mut self, value: &[u32]) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 0, Some(value)) }
+    pub fn set_one<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u32>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 7, 0, Some(value))
+        }
     }
 
     /// Sets the `two` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_two(&mut self, value: &[bool]) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 1, Some(value)) }
+    pub fn set_two<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<bool>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 7, 1, Some(value))
+        }
     }
 
     /// Sets the `three` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_three(&mut self, value: &[String]) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 2, Some(value)) }
+    pub fn set_three<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<String>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 7, 2, Some(value))
+        }
     }
 
     /// Sets the `four` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_four(
-        &mut self,
-        value: &[crate::structs::nested::Point],
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 3, Some(value)) }
+    pub fn set_four<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::structs::nested::Point>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 7, 3, Some(value))
+        }
     }
 
     /// Sets the `five` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_five(
-        &mut self,
-        value: &[crate::structs::types::SpecialTypes],
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 4, Some(value)) }
+    pub fn set_five<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::structs::types::SpecialTypes>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 7, 4, Some(value))
+        }
     }
 
     /// Sets the `six` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_six(&mut self, value: &[Vec<u8>]) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 5, Some(value)) }
+    pub fn set_six<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<Vec<u8>>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 7, 5, Some(value))
+        }
     }
 
     /// Sets the `seven` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_seven(&mut self, value: Option<&[u16]>) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+    pub fn set_seven<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u16>> + ?Sized,
+    {
+        use proto_packet::support;
 
         unsafe {
-            io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 6, value)?;
-            io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 0, 0);
+            support::set_tail_value_unchecked(&mut self.bytes, 1, 7, 6, Some(value))?;
+            support::encode_bool_bit_unchecked(true, &mut self.bytes, 0, 0);
         }
 
         Ok(())
+    }
+
+    /// Clears the `seven` field, so it is absent.
+    pub fn clear_seven(&mut self) {
+        use proto_packet::support;
+
+        unsafe {
+            support::clear_tail_unchecked(&mut self.bytes, 1, 7, 6);
+            support::encode_bool_bit_unchecked(false, &mut self.bytes, 0, 0);
+        }
     }
 
     /// Sets the `eight` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_eight(
-        &mut self,
-        value: &[crate::structs::empty::Empty],
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 7, Some(value)) }
+    pub fn set_eight<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::structs::empty::Empty>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 1, 7, 7, Some(value))
+        }
     }
 
     /// Sets the element at the `index` of the `one` field.
@@ -167,13 +206,13 @@ impl ListFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_one_at(&mut self, index: usize, value: &u32) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<u32, _>(
+            proto_packet::support::list_with_element_unchecked::<u32, _>(
                 self.as_ref().one().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 7, 0, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 0, &encoded) }
     }
 
     /// Sets the element at the `index` of the `two` field.
@@ -184,13 +223,13 @@ impl ListFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_two_at(&mut self, index: usize, value: &bool) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<bool, _>(
+            proto_packet::support::list_with_element_unchecked::<bool, _>(
                 self.as_ref().two().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 7, 1, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 1, &encoded) }
     }
 
     /// Sets the element at the `index` of the `three` field.
@@ -201,13 +240,13 @@ impl ListFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_three_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<String, _>(
+            proto_packet::support::list_with_element_unchecked::<String, _>(
                 self.as_ref().three().as_bytes(),
                 index,
                 &value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 7, 2, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 2, &encoded) }
     }
 
     /// Sets the element at the `index` of the `four` field.
@@ -222,13 +261,13 @@ impl ListFieldsBuf {
         value: &crate::structs::nested::Point,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::structs::nested::Point, _>(
+            proto_packet::support::list_with_element_unchecked::<crate::structs::nested::Point, _>(
                 self.as_ref().four().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 7, 3, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 3, &encoded) }
     }
 
     /// Sets the element at the `index` of the `five` field.
@@ -243,13 +282,12 @@ impl ListFieldsBuf {
         value: &crate::structs::types::SpecialTypes,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::structs::types::SpecialTypes, _>(
-                self.as_ref().five().as_bytes(),
-                index,
-                value,
-            )
+            proto_packet::support::list_with_element_unchecked::<
+                crate::structs::types::SpecialTypes,
+                _,
+            >(self.as_ref().five().as_bytes(), index, value)
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 7, 4, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 4, &encoded) }
     }
 
     /// Sets the element at the `index` of the `six` field.
@@ -260,13 +298,13 @@ impl ListFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_six_at(&mut self, index: usize, value: &Vec<u8>) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<Vec<u8>, _>(
+            proto_packet::support::list_with_element_unchecked::<Vec<u8>, _>(
                 self.as_ref().six().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 7, 5, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 5, &encoded) }
     }
 
     /// Sets the element at the `index` of the `seven` field.
@@ -277,7 +315,7 @@ impl ListFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_seven_at(&mut self, index: usize, value: &u16) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<u16, _>(
+            proto_packet::support::list_with_element_unchecked::<u16, _>(
                 match self.as_ref().seven() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -287,7 +325,15 @@ impl ListFieldsBuf {
             )
         }?;
         unsafe {
-            proto_packet::io::set_present_tail_unchecked(&mut self.bytes, 1, 7, 6, 0, 0, &encoded)
+            proto_packet::support::set_present_tail_unchecked(
+                &mut self.bytes,
+                1,
+                7,
+                6,
+                0,
+                0,
+                &encoded,
+            )
         }
     }
 
@@ -303,13 +349,13 @@ impl ListFieldsBuf {
         value: &crate::structs::empty::Empty,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::structs::empty::Empty, _>(
+            proto_packet::support::list_with_element_unchecked::<crate::structs::empty::Empty, _>(
                 self.as_ref().eight().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 1, 7, 7, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 7, &encoded) }
     }
 }
 
@@ -331,7 +377,7 @@ impl ListFieldsBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

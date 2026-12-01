@@ -79,7 +79,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_one(&mut self, value: Option<&Option<u8>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `two` field.
@@ -87,7 +93,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_two(&mut self, value: Option<&Option<u16>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `three` field.
@@ -95,7 +107,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_three(&mut self, value: Option<&Option<u32>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `four` field.
@@ -103,7 +121,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_four(&mut self, value: Option<&Option<u64>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `five` field.
@@ -111,7 +135,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_five(&mut self, value: Option<&Option<u128>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `six` field.
@@ -119,7 +149,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_six(&mut self, value: Option<&Option<i8>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 6, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(6).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `seven` field.
@@ -127,7 +163,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_seven(&mut self, value: Option<&Option<i16>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 7, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(7).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `eight` field.
@@ -135,7 +177,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_eight(&mut self, value: Option<&Option<i32>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 8, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(8).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `nine` field.
@@ -143,7 +191,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_nine(&mut self, value: Option<&Option<i64>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 9, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(9).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `ten` field.
@@ -151,7 +205,13 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_ten(&mut self, value: Option<&Option<i128>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 10, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(10).unwrap() },
+                value,
+            )
+        }
     }
 }
 
@@ -173,7 +233,7 @@ impl IntegerFieldsBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -48,31 +48,31 @@ impl ArrayFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: &[proto_packet::types::Float32; 3]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 0) };
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: &[bool; 2]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 12) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 12) };
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: &[crate::structs::nested::Point; 2]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 13) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 13) };
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: &[[u8; 3]; 2]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 29) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 29) };
     }
 
     /// Sets the `five` field.
     pub fn set_five(&mut self, value: Option<&[u16; 4]>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 35);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 43, 0);
+            support::write_optional_value_unchecked(value, self.bytes, 35);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 43, 0);
         }
     }
 
@@ -86,7 +86,7 @@ impl ArrayFieldsMut<'_> {
         value: proto_packet::types::Float32,
     ) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<proto_packet::types::Float32, 3>(
+            proto_packet::support::set_array_element_unchecked::<proto_packet::types::Float32, 3>(
                 self.bytes, 0, index, value,
             )
         }
@@ -98,7 +98,9 @@ impl ArrayFieldsMut<'_> {
     /// Returns an error if the `index` is past the last element.
     pub fn set_two_at(&mut self, index: usize, value: bool) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<bool, 2>(self.bytes, 12, index, value)
+            proto_packet::support::set_array_element_unchecked::<bool, 2>(
+                self.bytes, 12, index, value,
+            )
         }
     }
 
@@ -112,7 +114,7 @@ impl ArrayFieldsMut<'_> {
         value: crate::structs::nested::Point,
     ) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<crate::structs::nested::Point, 2>(
+            proto_packet::support::set_array_element_unchecked::<crate::structs::nested::Point, 2>(
                 self.bytes, 13, index, value,
             )
         }
@@ -124,7 +126,7 @@ impl ArrayFieldsMut<'_> {
     /// Returns an error if the `index` is past the last element.
     pub fn set_four_at(&mut self, index: usize, value: [u8; 3]) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<[u8; 3], 2>(
+            proto_packet::support::set_array_element_unchecked::<[u8; 3], 2>(
                 self.bytes, 29, index, value,
             )
         }
@@ -135,11 +137,13 @@ impl ArrayFieldsMut<'_> {
     /// # Errors
     /// Returns an error if the `index` is past the last element.
     pub fn set_five_at(&mut self, index: usize, value: u16) -> Result<(), proto_packet::Error> {
-        if !unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 43, 0) } {
+        if !unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 43, 0) } {
             return Err(proto_packet::Error::IndexOutOfRange);
         }
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<u16, 4>(self.bytes, 35, index, value)
+            proto_packet::support::set_array_element_unchecked::<u16, 4>(
+                self.bytes, 35, index, value,
+            )
         }
     }
 }
@@ -162,7 +166,7 @@ impl ArrayFieldsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -83,29 +83,41 @@ impl MessageFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_one(
-        &mut self,
-        value: &crate::messages::nested::Label,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 5, 1, 0, Some(value)) }
+    pub fn set_one<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::messages::nested::Label> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 5, 1, 0, Some(value))
+        }
     }
 
     /// Sets the `two` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_two(
-        &mut self,
-        value: Option<&crate::messages::nested::Label>,
-    ) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+    pub fn set_two<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::messages::nested::Label> + ?Sized,
+    {
+        use proto_packet::support;
 
         unsafe {
-            io::set_tail_value_unchecked(&mut self.bytes, 5, 1, 1, value)?;
-            io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 4, 0);
+            support::set_tail_value_unchecked(&mut self.bytes, 5, 1, 1, Some(value))?;
+            support::encode_bool_bit_unchecked(true, &mut self.bytes, 4, 0);
         }
 
         Ok(())
+    }
+
+    /// Clears the `two` field, so it is absent.
+    pub fn clear_two(&mut self) {
+        use proto_packet::support;
+
+        unsafe {
+            support::clear_tail_unchecked(&mut self.bytes, 5, 1, 1);
+            support::encode_bool_bit_unchecked(false, &mut self.bytes, 4, 0);
+        }
     }
 
     /// Sets the `three` field.
@@ -132,7 +144,7 @@ impl MessageFieldsBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

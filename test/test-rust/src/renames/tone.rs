@@ -97,7 +97,7 @@ impl proto_packet::serde::Serialize for Tone {
             Self::Light => Some("Light"),
             Self::Deep => Some("Dark"),
         };
-        proto_packet::serial::serialize_enum(*self, name, serializer)
+        proto_packet::support::serialize_enum(*self, name, serializer)
     }
 }
 
@@ -106,7 +106,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Tone {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_enum(
+        proto_packet::support::deserialize_enum(
             deserializer,
             &[("Light", Self::Light), ("Dark", Self::Deep)],
         )

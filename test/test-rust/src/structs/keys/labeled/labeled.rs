@@ -92,7 +92,7 @@ impl Labeled {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([1, self.label().encoded_len()?])
+        proto_packet::support::check_struct_lens([1, self.label().encoded_len()?])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -102,7 +102,7 @@ impl Labeled {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -123,11 +123,11 @@ impl Labeled {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.number(), target, 0);
-            let end: usize = io::write_value_unchecked(self.label(), target, 1);
+            support::write_value_unchecked(&self.number(), target, 0);
+            let end: usize = support::write_value_unchecked(self.label(), target, 1);
             end
         }
     }
@@ -202,17 +202,17 @@ unsafe impl proto_packet::io::Element for Labeled {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.label, element.label())
-            .then_with(|| io::Element::cmp_element(&self.number, element.number()))
+        support::Element::cmp_element(&self.label, element.label())
+            .then_with(|| support::Element::cmp_element(&self.number, element.number()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<crate::messages::nested::Label>(a.label(), b.label())
-            .then_with(|| io::cmp_refs::<u8>(a.number(), b.number()))
+        support::cmp_refs::<crate::messages::nested::Label>(a.label(), b.label())
+            .then_with(|| support::cmp_refs::<u8>(a.number(), b.number()))
     }
 }
 
@@ -221,8 +221,8 @@ impl proto_packet::serde::Serialize for Labeled {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Labeled", 2, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Labeled", 2, 0)?;
         fields.serialize_field("label", &self.label)?;
         fields.serialize_field("number", &self.number)?;
         fields.end()
@@ -234,7 +234,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Labeled {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Labeled",
             &["label", "number"],
@@ -277,27 +277,27 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LabeledVisitor {
     {
         let mut label_: Option<crate::messages::nested::Label> = None;
         let mut number_: Option<u8> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "label" => proto_packet::serial::set_field(
+                "label" => proto_packet::support::set_field(
                     &mut label_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         crate::messages::nested::Label,
                         _,
                     >(&mut map)?),
                     "label",
                 )?,
-                "number" => proto_packet::serial::set_field(
+                "number" => proto_packet::support::set_field(
                     &mut number_,
-                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "number",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Labeled {
-            label: proto_packet::serial::required_field(label_, "label")?,
-            number: proto_packet::serial::required_field(number_, "number")?,
+            label: proto_packet::support::required_field(label_, "label")?,
+            number: proto_packet::support::required_field(number_, "number")?,
         })
     }
 
@@ -306,10 +306,10 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LabeledVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Labeled {
-            label: proto_packet::serial::next_element::<crate::messages::nested::Label, _>(
+            label: proto_packet::support::next_element::<crate::messages::nested::Label, _>(
                 &mut seq, 0, &self,
             )?,
-            number: proto_packet::serial::next_element::<u8, _>(&mut seq, 1, &self)?,
+            number: proto_packet::support::next_element::<u8, _>(&mut seq, 1, &self)?,
         })
     }
 }

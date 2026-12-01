@@ -1,6 +1,6 @@
 use crate::Error;
 use crate::io::Source;
-use crate::io::{FIELD_LEVELS, cmp_le_bytes, encode_u16_unchecked};
+use crate::support::{FIELD_LEVELS, cmp_le_bytes, encode_u16_unchecked};
 use crate::variant::VariantRef;
 use std::cmp::Ordering;
 use std::collections::TryReserveError;
@@ -13,7 +13,7 @@ use std::num::NonZeroU16;
 /// - The variant would be more than `u32::MAX` bytes.
 pub fn variant_len<T>(value: &T) -> Result<usize, Error>
 where
-    T: Source,
+    T: Source + ?Sized,
 {
     variant_bytes_len(value.source_len()?)
 }
@@ -28,7 +28,7 @@ where
 /// - The variant would be more than `u32::MAX` bytes.
 pub fn variant_len_nested<T>(value: &T, levels: usize) -> Result<usize, Error>
 where
-    T: Source,
+    T: Source + ?Sized,
 {
     variant_bytes_len(value.source_len_nested(levels)?)
 }
@@ -52,7 +52,7 @@ pub const fn variant_bytes_len(len: usize) -> Result<usize, Error> {
 /// The length of the `value` is `Ok`, & the encoded variant must be within the `target`.
 pub unsafe fn encode_variant_unchecked<T>(tag: NonZeroU16, value: &T, target: &mut [u8]) -> usize
 where
-    T: Source,
+    T: Source + ?Sized,
 {
     unsafe { encode_u16_unchecked(tag.get(), target, 0) };
     let value_target: &mut [u8] = unsafe { target.get_unchecked_mut(VariantRef::TAG_SIZE..) };
@@ -96,7 +96,7 @@ pub unsafe fn encode_variant_bytes_unchecked(
 /// - The `bytes` are left as they were on an error.
 pub fn set_case<S>(bytes: &mut Vec<u8>, tag: NonZeroU16, value: &S) -> Result<(), Error>
 where
-    S: Source,
+    S: Source + ?Sized,
 {
     let len: usize = variant_len_nested(value, FIELD_LEVELS)?;
     bytes

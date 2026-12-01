@@ -1,11 +1,13 @@
 use crate::Error;
-use crate::io::{
-    FIELD_LEVELS, Source, check_struct_len, decode_u32_unchecked, encode_u16_unchecked,
+use crate::io::Source;
+use crate::message::MessageRef;
+use crate::support::{
+    FIELD_LEVELS, check_struct_len, decode_u32_unchecked, encode_u16_unchecked,
     encode_u32_unchecked, set_encoded, set_tail_unchecked,
 };
-use crate::message::MessageRef;
 use std::cmp::Ordering;
 use std::collections::TryReserveError;
+use std::num::NonZeroU16;
 
 /// Sets the field with the `tag` of the encoded message in the `bytes` to the `value`.
 ///
@@ -19,11 +21,10 @@ use std::collections::TryReserveError;
 /// - The message would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
-/// - The `bytes` must be a valid message, & the `value` must be of the type of the field.
-/// - The `tag` must not be 0.
+/// The `bytes` must be a valid message, & the `value` must be of the type of the field.
 pub unsafe fn set_field_unchecked<S>(
     bytes: &mut Vec<u8>,
-    tag: u16,
+    tag: NonZeroU16,
     value: Option<&S>,
 ) -> Result<(), Error>
 where
@@ -53,15 +54,13 @@ where
 /// Returns an error if the message would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
-/// - The `bytes` must be a valid message, & the `value` must be valid for the type of the field.
-/// - The `tag` must not be 0.
+/// The `bytes` must be a valid message, & the `value` must be valid for the type of the field.
 pub unsafe fn set_field_value_unchecked(
     bytes: &mut Vec<u8>,
-    tag: u16,
+    tag: NonZeroU16,
     value: Option<&[u8]>,
 ) -> Result<(), Error> {
-    debug_assert!(tag != 0);
-
+    let tag: u16 = tag.get();
     let message: MessageRef<'_> = unsafe { MessageRef::new_unchecked(bytes.as_slice()) };
     match (message.search(tag), value) {
         (Ok(index), Some(value)) => {
@@ -82,6 +81,20 @@ pub unsafe fn set_field_value_unchecked(
             Ok(())
         }
         (Err(index), Some(value)) => unsafe { add_field_unchecked(bytes, index, tag, value) },
+    }
+}
+
+/// Removes the field with the `tag` from the encoded message in the `bytes`, if it has the field.
+///
+/// # Note
+/// - The bytes after the field move in place, so nothing is allocated.
+///
+/// # Safety
+/// The `bytes` must be a valid message.
+pub unsafe fn clear_field_unchecked(bytes: &mut Vec<u8>, tag: NonZeroU16) {
+    let message: MessageRef<'_> = unsafe { MessageRef::new_unchecked(bytes.as_slice()) };
+    if let Ok(index) = message.search(tag.get()) {
+        unsafe { remove_field_unchecked(bytes, index) };
     }
 }
 

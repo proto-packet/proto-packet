@@ -487,18 +487,18 @@ impl KeyOrder {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             36,
-            proto_packet::io::Source::source_len(self.signed())?,
-            proto_packet::io::Source::source_len(self.chars())?,
-            proto_packet::io::Source::source_len(self.floats())?,
-            proto_packet::io::Source::source_len(self.dates())?,
-            proto_packet::io::Source::source_len(self.ids())?,
-            proto_packet::io::Source::source_len(self.lists())?,
-            proto_packet::io::Source::source_len(self.arrays())?,
-            proto_packet::io::Source::source_len(self.maps())?,
-            proto_packet::io::Source::source_len(self.pairs())?,
-            proto_packet::io::Source::source_len(self.labeled())?,
+            proto_packet::support::Source::source_len(self.signed())?,
+            proto_packet::support::Source::source_len(self.chars())?,
+            proto_packet::support::Source::source_len(self.floats())?,
+            proto_packet::support::Source::source_len(self.dates())?,
+            proto_packet::support::Source::source_len(self.ids())?,
+            proto_packet::support::Source::source_len(self.lists())?,
+            proto_packet::support::Source::source_len(self.arrays())?,
+            proto_packet::support::Source::source_len(self.maps())?,
+            proto_packet::support::Source::source_len(self.pairs())?,
+            proto_packet::support::Source::source_len(self.labeled())?,
         ])
     }
 
@@ -509,7 +509,7 @@ impl KeyOrder {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -530,28 +530,28 @@ impl KeyOrder {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            let end: usize = io::write_value_unchecked(self.signed(), target, 36);
-            io::encode_end_unchecked(end, target, 0);
-            let end: usize = io::write_value_unchecked(self.chars(), target, end);
-            io::encode_end_unchecked(end, target, 4);
-            let end: usize = io::write_value_unchecked(self.floats(), target, end);
-            io::encode_end_unchecked(end, target, 8);
-            let end: usize = io::write_value_unchecked(self.dates(), target, end);
-            io::encode_end_unchecked(end, target, 12);
-            let end: usize = io::write_value_unchecked(self.ids(), target, end);
-            io::encode_end_unchecked(end, target, 16);
-            let end: usize = io::write_value_unchecked(self.lists(), target, end);
-            io::encode_end_unchecked(end, target, 20);
-            let end: usize = io::write_value_unchecked(self.arrays(), target, end);
-            io::encode_end_unchecked(end, target, 24);
-            let end: usize = io::write_value_unchecked(self.maps(), target, end);
-            io::encode_end_unchecked(end, target, 28);
-            let end: usize = io::write_value_unchecked(self.pairs(), target, end);
-            io::encode_end_unchecked(end, target, 32);
-            let end: usize = io::write_value_unchecked(self.labeled(), target, end);
+            let end: usize = support::write_value_unchecked(self.signed(), target, 36);
+            support::encode_end_unchecked(end, target, 0);
+            let end: usize = support::write_value_unchecked(self.chars(), target, end);
+            support::encode_end_unchecked(end, target, 4);
+            let end: usize = support::write_value_unchecked(self.floats(), target, end);
+            support::encode_end_unchecked(end, target, 8);
+            let end: usize = support::write_value_unchecked(self.dates(), target, end);
+            support::encode_end_unchecked(end, target, 12);
+            let end: usize = support::write_value_unchecked(self.ids(), target, end);
+            support::encode_end_unchecked(end, target, 16);
+            let end: usize = support::write_value_unchecked(self.lists(), target, end);
+            support::encode_end_unchecked(end, target, 20);
+            let end: usize = support::write_value_unchecked(self.arrays(), target, end);
+            support::encode_end_unchecked(end, target, 24);
+            let end: usize = support::write_value_unchecked(self.maps(), target, end);
+            support::encode_end_unchecked(end, target, 28);
+            let end: usize = support::write_value_unchecked(self.pairs(), target, end);
+            support::encode_end_unchecked(end, target, 32);
+            let end: usize = support::write_value_unchecked(self.labeled(), target, end);
             end
         }
     }
@@ -634,65 +634,67 @@ unsafe impl proto_packet::io::Element for KeyOrder {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.signed, element.signed())
-            .then_with(|| io::Element::cmp_element(&self.chars, element.chars()))
-            .then_with(|| io::Element::cmp_element(&self.floats, element.floats()))
-            .then_with(|| io::Element::cmp_element(&self.dates, element.dates()))
-            .then_with(|| io::Element::cmp_element(&self.ids, element.ids()))
-            .then_with(|| io::Element::cmp_element(&self.lists, element.lists()))
-            .then_with(|| io::Element::cmp_element(&self.arrays, element.arrays()))
-            .then_with(|| io::Element::cmp_element(&self.maps, element.maps()))
-            .then_with(|| io::Element::cmp_element(&self.pairs, element.pairs()))
-            .then_with(|| io::Element::cmp_element(&self.labeled, element.labeled()))
+        support::Element::cmp_element(&self.signed, element.signed())
+            .then_with(|| support::Element::cmp_element(&self.chars, element.chars()))
+            .then_with(|| support::Element::cmp_element(&self.floats, element.floats()))
+            .then_with(|| support::Element::cmp_element(&self.dates, element.dates()))
+            .then_with(|| support::Element::cmp_element(&self.ids, element.ids()))
+            .then_with(|| support::Element::cmp_element(&self.lists, element.lists()))
+            .then_with(|| support::Element::cmp_element(&self.arrays, element.arrays()))
+            .then_with(|| support::Element::cmp_element(&self.maps, element.maps()))
+            .then_with(|| support::Element::cmp_element(&self.pairs, element.pairs()))
+            .then_with(|| support::Element::cmp_element(&self.labeled, element.labeled()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<std::collections::BTreeMap<i32, u8>>(a.signed(), b.signed())
+        support::cmp_refs::<std::collections::BTreeMap<i32, u8>>(a.signed(), b.signed())
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<char, u8>>(a.chars(), b.chars())
+                support::cmp_refs::<std::collections::BTreeMap<char, u8>>(a.chars(), b.chars())
             })
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Float32, u8>>(
+                support::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Float32, u8>>(
                     a.floats(),
                     b.floats(),
                 )
             })
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Date, u8>>(
+                support::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Date, u8>>(
                     a.dates(),
                     b.dates(),
                 )
             })
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Uuid, u8>>(
+                support::cmp_refs::<std::collections::BTreeMap<proto_packet::types::Uuid, u8>>(
                     a.ids(),
                     b.ids(),
                 )
             })
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<Vec<u8>, u8>>(a.lists(), b.lists())
+                support::cmp_refs::<std::collections::BTreeMap<Vec<u8>, u8>>(a.lists(), b.lists())
             })
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<[u16; 2], u8>>(a.arrays(), b.arrays())
-            })
-            .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>>(
-                    a.maps(),
-                    b.maps(),
+                support::cmp_refs::<std::collections::BTreeMap<[u16; 2], u8>>(
+                    a.arrays(),
+                    b.arrays(),
                 )
             })
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<crate::structs::keys::Pair, u8>>(
+                support::cmp_refs::<
+                    std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>,
+                >(a.maps(), b.maps())
+            })
+            .then_with(|| {
+                support::cmp_refs::<std::collections::BTreeMap<crate::structs::keys::Pair, u8>>(
                     a.pairs(),
                     b.pairs(),
                 )
             })
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<crate::structs::keys::Labeled, u8>>(
+                support::cmp_refs::<std::collections::BTreeMap<crate::structs::keys::Labeled, u8>>(
                     a.labeled(),
                     b.labeled(),
                 )
@@ -705,8 +707,8 @@ impl proto_packet::serde::Serialize for KeyOrder {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "KeyOrder", 10, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "KeyOrder", 10, 0)?;
         fields.serialize_field("signed", &self.signed)?;
         fields.serialize_field("chars", &self.chars)?;
         fields.serialize_field("floats", &self.floats)?;
@@ -726,7 +728,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for KeyOrder {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "KeyOrder",
             &[
@@ -783,102 +785,102 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
         let mut pairs_: Option<std::collections::BTreeMap<crate::structs::keys::Pair, u8>> = None;
         let mut labeled_: Option<std::collections::BTreeMap<crate::structs::keys::Labeled, u8>> =
             None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "signed" => proto_packet::serial::set_field(
+                "signed" => proto_packet::support::set_field(
                     &mut signed_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<i32, u8>,
                         _,
                     >(&mut map)?),
                     "signed",
                 )?,
-                "chars" => proto_packet::serial::set_field(
+                "chars" => proto_packet::support::set_field(
                     &mut chars_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<char, u8>,
                         _,
                     >(&mut map)?),
                     "chars",
                 )?,
-                "floats" => proto_packet::serial::set_field(
+                "floats" => proto_packet::support::set_field(
                     &mut floats_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<proto_packet::types::Float32, u8>,
                         _,
                     >(&mut map)?),
                     "floats",
                 )?,
-                "dates" => proto_packet::serial::set_field(
+                "dates" => proto_packet::support::set_field(
                     &mut dates_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<proto_packet::types::Date, u8>,
                         _,
                     >(&mut map)?),
                     "dates",
                 )?,
-                "ids" => proto_packet::serial::set_field(
+                "ids" => proto_packet::support::set_field(
                     &mut ids_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<proto_packet::types::Uuid, u8>,
                         _,
                     >(&mut map)?),
                     "ids",
                 )?,
-                "lists" => proto_packet::serial::set_field(
+                "lists" => proto_packet::support::set_field(
                     &mut lists_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<Vec<u8>, u8>,
                         _,
                     >(&mut map)?),
                     "lists",
                 )?,
-                "arrays" => proto_packet::serial::set_field(
+                "arrays" => proto_packet::support::set_field(
                     &mut arrays_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<[u16; 2], u8>,
                         _,
                     >(&mut map)?),
                     "arrays",
                 )?,
-                "maps" => proto_packet::serial::set_field(
+                "maps" => proto_packet::support::set_field(
                     &mut maps_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>,
                         _,
                     >(&mut map)?),
                     "maps",
                 )?,
-                "pairs" => proto_packet::serial::set_field(
+                "pairs" => proto_packet::support::set_field(
                     &mut pairs_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<crate::structs::keys::Pair, u8>,
                         _,
                     >(&mut map)?),
                     "pairs",
                 )?,
-                "labeled" => proto_packet::serial::set_field(
+                "labeled" => proto_packet::support::set_field(
                     &mut labeled_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<crate::structs::keys::Labeled, u8>,
                         _,
                     >(&mut map)?),
                     "labeled",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(KeyOrder {
-            signed: proto_packet::serial::required_field(signed_, "signed")?,
-            chars: proto_packet::serial::required_field(chars_, "chars")?,
-            floats: proto_packet::serial::required_field(floats_, "floats")?,
-            dates: proto_packet::serial::required_field(dates_, "dates")?,
-            ids: proto_packet::serial::required_field(ids_, "ids")?,
-            lists: proto_packet::serial::required_field(lists_, "lists")?,
-            arrays: proto_packet::serial::required_field(arrays_, "arrays")?,
-            maps: proto_packet::serial::required_field(maps_, "maps")?,
-            pairs: proto_packet::serial::required_field(pairs_, "pairs")?,
-            labeled: proto_packet::serial::required_field(labeled_, "labeled")?,
+            signed: proto_packet::support::required_field(signed_, "signed")?,
+            chars: proto_packet::support::required_field(chars_, "chars")?,
+            floats: proto_packet::support::required_field(floats_, "floats")?,
+            dates: proto_packet::support::required_field(dates_, "dates")?,
+            ids: proto_packet::support::required_field(ids_, "ids")?,
+            lists: proto_packet::support::required_field(lists_, "lists")?,
+            arrays: proto_packet::support::required_field(arrays_, "arrays")?,
+            maps: proto_packet::support::required_field(maps_, "maps")?,
+            pairs: proto_packet::support::required_field(pairs_, "pairs")?,
+            labeled: proto_packet::support::required_field(labeled_, "labeled")?,
         })
     }
 
@@ -887,40 +889,40 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(KeyOrder {
-            signed: proto_packet::serial::next_element::<std::collections::BTreeMap<i32, u8>, _>(
+            signed: proto_packet::support::next_element::<std::collections::BTreeMap<i32, u8>, _>(
                 &mut seq, 0, &self,
             )?,
-            chars: proto_packet::serial::next_element::<std::collections::BTreeMap<char, u8>, _>(
+            chars: proto_packet::support::next_element::<std::collections::BTreeMap<char, u8>, _>(
                 &mut seq, 1, &self,
             )?,
-            floats: proto_packet::serial::next_element::<
+            floats: proto_packet::support::next_element::<
                 std::collections::BTreeMap<proto_packet::types::Float32, u8>,
                 _,
             >(&mut seq, 2, &self)?,
-            dates: proto_packet::serial::next_element::<
+            dates: proto_packet::support::next_element::<
                 std::collections::BTreeMap<proto_packet::types::Date, u8>,
                 _,
             >(&mut seq, 3, &self)?,
-            ids: proto_packet::serial::next_element::<
+            ids: proto_packet::support::next_element::<
                 std::collections::BTreeMap<proto_packet::types::Uuid, u8>,
                 _,
             >(&mut seq, 4, &self)?,
-            lists: proto_packet::serial::next_element::<std::collections::BTreeMap<Vec<u8>, u8>, _>(
+            lists: proto_packet::support::next_element::<std::collections::BTreeMap<Vec<u8>, u8>, _>(
                 &mut seq, 5, &self,
             )?,
-            arrays: proto_packet::serial::next_element::<
+            arrays: proto_packet::support::next_element::<
                 std::collections::BTreeMap<[u16; 2], u8>,
                 _,
             >(&mut seq, 6, &self)?,
-            maps: proto_packet::serial::next_element::<
+            maps: proto_packet::support::next_element::<
                 std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>,
                 _,
             >(&mut seq, 7, &self)?,
-            pairs: proto_packet::serial::next_element::<
+            pairs: proto_packet::support::next_element::<
                 std::collections::BTreeMap<crate::structs::keys::Pair, u8>,
                 _,
             >(&mut seq, 8, &self)?,
-            labeled: proto_packet::serial::next_element::<
+            labeled: proto_packet::support::next_element::<
                 std::collections::BTreeMap<crate::structs::keys::Labeled, u8>,
                 _,
             >(&mut seq, 9, &self)?,

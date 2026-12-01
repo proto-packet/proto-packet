@@ -354,13 +354,16 @@ fn setters() {
     buf.set_three(value.three()).unwrap();
     buf.set_four(value.four()).unwrap();
     buf.set_five(value.five()).unwrap();
-    buf.set_six(value.six()).unwrap();
+    match value.six() {
+        Some(six) => buf.set_six(six).unwrap(),
+        None => buf.clear_six(),
+    }
     buf.set_seven(value.seven()).unwrap();
     assert_eq!(buf.as_bytes(), encode!(&value));
 
-    buf.set_two(&BTreeMap::default()).unwrap();
-    buf.set_six(None).unwrap();
-    buf.set_seven(&BTreeMap::default()).unwrap();
+    buf.set_two(&BTreeMap::<String, String>::default()).unwrap();
+    buf.clear_six();
+    buf.set_seven(&BTreeMap::<u32, Empty>::default()).unwrap();
     let expected: MapFields = filled()
         .with_two(BTreeMap::default())
         .with_six(None)

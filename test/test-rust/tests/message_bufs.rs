@@ -98,7 +98,10 @@ fn collection_fields() {
                 0 => {
                     let value: Option<Vec<u32>> =
                         is_present.then(|| (0..len as u32).collect::<Vec<u32>>());
-                    buf.set_one(value.as_deref()).unwrap();
+                    match &value {
+                        Some(value) => buf.set_one(value).unwrap(),
+                        None => buf.clear_one(),
+                    }
                     native.set_one(value);
                 }
                 1 => {
@@ -107,7 +110,10 @@ fn collection_fields() {
                             .map(|index: usize| "x".repeat(index))
                             .collect::<Vec<String>>()
                     });
-                    buf.set_two(value.as_deref()).unwrap();
+                    match &value {
+                        Some(value) => buf.set_two(value).unwrap(),
+                        None => buf.clear_two(),
+                    }
                     native.set_two(value);
                 }
                 _ => {

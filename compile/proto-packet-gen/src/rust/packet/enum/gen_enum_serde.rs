@@ -21,7 +21,7 @@ impl RustGenerator {
     /// Gets the body of the `serialize` function of the `enumeration`.
     fn enum_serialize(&self, enumeration: &Enum) -> String {
         if enumeration.cases().is_empty() {
-            return format!("{}::serialize_enum(*self, None, serializer)", Self::SERIAL);
+            return format!("{}::serialize_enum(*self, None, serializer)", Self::SUPPORT);
         }
         let mut arms: Vec<String> = vec![format!("Self::{}(_) => None,", Self::UNRECOGNIZED)];
         for case in enumeration.cases() {
@@ -34,7 +34,7 @@ impl RustGenerator {
         format!(
             "let name: Option<&'static str> = match self {{ {} }};\n{}::serialize_enum(*self, name, serializer)",
             arms.join(" "),
-            Self::SERIAL
+            Self::SUPPORT
         )
     }
 
@@ -53,7 +53,7 @@ impl RustGenerator {
             .collect();
         format!(
             "{}::deserialize_enum(deserializer, &[{}])",
-            Self::SERIAL,
+            Self::SUPPORT,
             cases.join(", ")
         )
     }

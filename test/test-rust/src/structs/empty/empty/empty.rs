@@ -55,7 +55,7 @@ impl Empty {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -151,8 +151,8 @@ impl proto_packet::serde::Serialize for Empty {
     where
         S: proto_packet::serde::Serializer,
     {
-        let fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Empty", 0, 0)?;
+        let fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Empty", 0, 0)?;
         fields.end()
     }
 }
@@ -162,7 +162,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Empty {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(deserializer, "Empty", &[], EmptyVisitor)
+        proto_packet::support::deserialize_struct(deserializer, "Empty", &[], EmptyVisitor)
     }
 }
 
@@ -198,8 +198,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EmptyVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        while proto_packet::serial::next_key(&mut map)?.is_some() {
-            proto_packet::serial::skip_value(&mut map)?;
+        while proto_packet::support::next_key(&mut map)?.is_some() {
+            proto_packet::support::skip_value(&mut map)?;
         }
         Ok(Empty {})
     }

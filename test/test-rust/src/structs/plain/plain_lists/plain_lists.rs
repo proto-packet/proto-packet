@@ -414,17 +414,17 @@ impl PlainLists {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             32,
-            proto_packet::io::Source::source_len(self.one())?,
-            proto_packet::io::Source::source_len(self.two())?,
-            proto_packet::io::Source::source_len(self.three())?,
-            proto_packet::io::Source::source_len(self.four())?,
-            proto_packet::io::Source::source_len(self.five())?,
-            proto_packet::io::Source::source_len(self.six())?,
-            proto_packet::io::Source::source_len(self.seven())?,
-            proto_packet::io::Source::source_len(self.eight())?,
-            proto_packet::io::Source::source_len(self.nine())?,
+            proto_packet::support::Source::source_len(self.one())?,
+            proto_packet::support::Source::source_len(self.two())?,
+            proto_packet::support::Source::source_len(self.three())?,
+            proto_packet::support::Source::source_len(self.four())?,
+            proto_packet::support::Source::source_len(self.five())?,
+            proto_packet::support::Source::source_len(self.six())?,
+            proto_packet::support::Source::source_len(self.seven())?,
+            proto_packet::support::Source::source_len(self.eight())?,
+            proto_packet::support::Source::source_len(self.nine())?,
         ])
     }
 
@@ -435,7 +435,7 @@ impl PlainLists {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -456,26 +456,26 @@ impl PlainLists {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            let end: usize = io::write_value_unchecked(self.one(), target, 32);
-            io::encode_end_unchecked(end, target, 0);
-            let end: usize = io::write_value_unchecked(self.two(), target, end);
-            io::encode_end_unchecked(end, target, 4);
-            let end: usize = io::write_value_unchecked(self.three(), target, end);
-            io::encode_end_unchecked(end, target, 8);
-            let end: usize = io::write_value_unchecked(self.four(), target, end);
-            io::encode_end_unchecked(end, target, 12);
-            let end: usize = io::write_value_unchecked(self.five(), target, end);
-            io::encode_end_unchecked(end, target, 16);
-            let end: usize = io::write_value_unchecked(self.six(), target, end);
-            io::encode_end_unchecked(end, target, 20);
-            let end: usize = io::write_value_unchecked(self.seven(), target, end);
-            io::encode_end_unchecked(end, target, 24);
-            let end: usize = io::write_value_unchecked(self.eight(), target, end);
-            io::encode_end_unchecked(end, target, 28);
-            let end: usize = io::write_value_unchecked(self.nine(), target, end);
+            let end: usize = support::write_value_unchecked(self.one(), target, 32);
+            support::encode_end_unchecked(end, target, 0);
+            let end: usize = support::write_value_unchecked(self.two(), target, end);
+            support::encode_end_unchecked(end, target, 4);
+            let end: usize = support::write_value_unchecked(self.three(), target, end);
+            support::encode_end_unchecked(end, target, 8);
+            let end: usize = support::write_value_unchecked(self.four(), target, end);
+            support::encode_end_unchecked(end, target, 12);
+            let end: usize = support::write_value_unchecked(self.five(), target, end);
+            support::encode_end_unchecked(end, target, 16);
+            let end: usize = support::write_value_unchecked(self.six(), target, end);
+            support::encode_end_unchecked(end, target, 20);
+            let end: usize = support::write_value_unchecked(self.seven(), target, end);
+            support::encode_end_unchecked(end, target, 24);
+            let end: usize = support::write_value_unchecked(self.eight(), target, end);
+            support::encode_end_unchecked(end, target, 28);
+            let end: usize = support::write_value_unchecked(self.nine(), target, end);
             end
         }
     }
@@ -558,33 +558,39 @@ unsafe impl proto_packet::io::Element for PlainLists {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.one, element.one())
-            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
-            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
-            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
-            .then_with(|| io::Element::cmp_element(&self.five, element.five()))
-            .then_with(|| io::Element::cmp_element(&self.six, element.six()))
-            .then_with(|| io::Element::cmp_element(&self.seven, element.seven()))
-            .then_with(|| io::Element::cmp_element(&self.eight, element.eight()))
-            .then_with(|| io::Element::cmp_element(&self.nine, element.nine()))
+        support::Element::cmp_element(&self.one, element.one())
+            .then_with(|| support::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| support::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| support::Element::cmp_element(&self.four, element.four()))
+            .then_with(|| support::Element::cmp_element(&self.five, element.five()))
+            .then_with(|| support::Element::cmp_element(&self.six, element.six()))
+            .then_with(|| support::Element::cmp_element(&self.seven, element.seven()))
+            .then_with(|| support::Element::cmp_element(&self.eight, element.eight()))
+            .then_with(|| support::Element::cmp_element(&self.nine, element.nine()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<Vec<crate::structs::nested::Point>>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<Vec<crate::structs::plain::Vector>>(a.two(), b.two()))
+        support::cmp_refs::<Vec<crate::structs::nested::Point>>(a.one(), b.one())
+            .then_with(|| support::cmp_refs::<Vec<crate::structs::plain::Vector>>(a.two(), b.two()))
             .then_with(|| {
-                io::cmp_refs::<Vec<crate::structs::plain::Triangle>>(a.three(), b.three())
+                support::cmp_refs::<Vec<crate::structs::plain::Triangle>>(a.three(), b.three())
             })
-            .then_with(|| io::cmp_refs::<Vec<crate::structs::plain::Weighted>>(a.four(), b.four()))
-            .then_with(|| io::cmp_refs::<Vec<crate::structs::plain::Glyph>>(a.five(), b.five()))
-            .then_with(|| io::cmp_refs::<Vec<crate::structs::plain::Padded>>(a.six(), b.six()))
-            .then_with(|| io::cmp_refs::<Vec<proto_packet::types::Float64>>(a.seven(), b.seven()))
-            .then_with(|| io::cmp_refs::<Vec<char>>(a.eight(), b.eight()))
-            .then_with(|| io::cmp_refs::<Vec<bool>>(a.nine(), b.nine()))
+            .then_with(|| {
+                support::cmp_refs::<Vec<crate::structs::plain::Weighted>>(a.four(), b.four())
+            })
+            .then_with(|| {
+                support::cmp_refs::<Vec<crate::structs::plain::Glyph>>(a.five(), b.five())
+            })
+            .then_with(|| support::cmp_refs::<Vec<crate::structs::plain::Padded>>(a.six(), b.six()))
+            .then_with(|| {
+                support::cmp_refs::<Vec<proto_packet::types::Float64>>(a.seven(), b.seven())
+            })
+            .then_with(|| support::cmp_refs::<Vec<char>>(a.eight(), b.eight()))
+            .then_with(|| support::cmp_refs::<Vec<bool>>(a.nine(), b.nine()))
     }
 }
 
@@ -593,8 +599,8 @@ impl proto_packet::serde::Serialize for PlainLists {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "PlainLists", 9, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "PlainLists", 9, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;
@@ -613,7 +619,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for PlainLists {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "PlainLists",
             &[
@@ -665,87 +671,87 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
         let mut seven_: Option<Vec<proto_packet::types::Float64>> = None;
         let mut eight_: Option<Vec<char>> = None;
         let mut nine_: Option<Vec<bool>> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::nested::Point>,
                         _,
                     >(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Vector>,
                         _,
                     >(&mut map)?),
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut three_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Triangle>,
                         _,
                     >(&mut map)?),
                     "three",
                 )?,
-                "four" => proto_packet::serial::set_field(
+                "four" => proto_packet::support::set_field(
                     &mut four_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Weighted>,
                         _,
                     >(&mut map)?),
                     "four",
                 )?,
-                "five" => proto_packet::serial::set_field(
+                "five" => proto_packet::support::set_field(
                     &mut five_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Glyph>,
                         _,
                     >(&mut map)?),
                     "five",
                 )?,
-                "six" => proto_packet::serial::set_field(
+                "six" => proto_packet::support::set_field(
                     &mut six_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Padded>,
                         _,
                     >(&mut map)?),
                     "six",
                 )?,
-                "seven" => proto_packet::serial::set_field(
+                "seven" => proto_packet::support::set_field(
                     &mut seven_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::Float64>,
                         _,
                     >(&mut map)?),
                     "seven",
                 )?,
-                "eight" => proto_packet::serial::set_field(
+                "eight" => proto_packet::support::set_field(
                     &mut eight_,
-                    Some(proto_packet::serial::next_value::<Vec<char>, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<Vec<char>, _>(&mut map)?),
                     "eight",
                 )?,
-                "nine" => proto_packet::serial::set_field(
+                "nine" => proto_packet::support::set_field(
                     &mut nine_,
-                    Some(proto_packet::serial::next_value::<Vec<bool>, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<Vec<bool>, _>(&mut map)?),
                     "nine",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(PlainLists {
-            one: proto_packet::serial::required_field(one_, "one")?,
-            two: proto_packet::serial::required_field(two_, "two")?,
-            three: proto_packet::serial::required_field(three_, "three")?,
-            four: proto_packet::serial::required_field(four_, "four")?,
-            five: proto_packet::serial::required_field(five_, "five")?,
-            six: proto_packet::serial::required_field(six_, "six")?,
-            seven: proto_packet::serial::required_field(seven_, "seven")?,
-            eight: proto_packet::serial::required_field(eight_, "eight")?,
-            nine: proto_packet::serial::required_field(nine_, "nine")?,
+            one: proto_packet::support::required_field(one_, "one")?,
+            two: proto_packet::support::required_field(two_, "two")?,
+            three: proto_packet::support::required_field(three_, "three")?,
+            four: proto_packet::support::required_field(four_, "four")?,
+            five: proto_packet::support::required_field(five_, "five")?,
+            six: proto_packet::support::required_field(six_, "six")?,
+            seven: proto_packet::support::required_field(seven_, "seven")?,
+            eight: proto_packet::support::required_field(eight_, "eight")?,
+            nine: proto_packet::support::required_field(nine_, "nine")?,
         })
     }
 
@@ -754,29 +760,29 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(PlainLists {
-            one: proto_packet::serial::next_element::<Vec<crate::structs::nested::Point>, _>(
+            one: proto_packet::support::next_element::<Vec<crate::structs::nested::Point>, _>(
                 &mut seq, 0, &self,
             )?,
-            two: proto_packet::serial::next_element::<Vec<crate::structs::plain::Vector>, _>(
+            two: proto_packet::support::next_element::<Vec<crate::structs::plain::Vector>, _>(
                 &mut seq, 1, &self,
             )?,
-            three: proto_packet::serial::next_element::<Vec<crate::structs::plain::Triangle>, _>(
+            three: proto_packet::support::next_element::<Vec<crate::structs::plain::Triangle>, _>(
                 &mut seq, 2, &self,
             )?,
-            four: proto_packet::serial::next_element::<Vec<crate::structs::plain::Weighted>, _>(
+            four: proto_packet::support::next_element::<Vec<crate::structs::plain::Weighted>, _>(
                 &mut seq, 3, &self,
             )?,
-            five: proto_packet::serial::next_element::<Vec<crate::structs::plain::Glyph>, _>(
+            five: proto_packet::support::next_element::<Vec<crate::structs::plain::Glyph>, _>(
                 &mut seq, 4, &self,
             )?,
-            six: proto_packet::serial::next_element::<Vec<crate::structs::plain::Padded>, _>(
+            six: proto_packet::support::next_element::<Vec<crate::structs::plain::Padded>, _>(
                 &mut seq, 5, &self,
             )?,
-            seven: proto_packet::serial::next_element::<Vec<proto_packet::types::Float64>, _>(
+            seven: proto_packet::support::next_element::<Vec<proto_packet::types::Float64>, _>(
                 &mut seq, 6, &self,
             )?,
-            eight: proto_packet::serial::next_element::<Vec<char>, _>(&mut seq, 7, &self)?,
-            nine: proto_packet::serial::next_element::<Vec<bool>, _>(&mut seq, 8, &self)?,
+            eight: proto_packet::support::next_element::<Vec<char>, _>(&mut seq, 7, &self)?,
+            nine: proto_packet::support::next_element::<Vec<bool>, _>(&mut seq, 8, &self)?,
         })
     }
 }

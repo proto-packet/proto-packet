@@ -20,7 +20,7 @@ impl RustGenerator {
         let serialize: String = self.message_serialize(context);
         let deserialize: String = format!(
             "{}::deserialize_message(deserializer, {type_ident}Visitor)",
-            Self::SERIAL
+            Self::SUPPORT
         );
         self.add_serde_impls(block, &type_ident, &serialize, &deserialize, false);
         block.add_empty_line();
@@ -51,7 +51,7 @@ impl RustGenerator {
         );
         lines.push(format!(
             "{}::serialize_unknown_fields(&mut map, &self.{})?;",
-            Self::SERIAL,
+            Self::SUPPORT,
             Self::UNKNOWN_FIELDS
         ));
         lines.push(format!("{}::ser::SerializeMap::end(map)", Self::SERDE));
@@ -69,14 +69,14 @@ impl RustGenerator {
             format!(
                 "if let Some(value) = &self.{} {{ {}::serialize_entry(&mut map, \"{}\", value)?; }}",
                 field.ident(),
-                Self::SERIAL,
+                Self::SUPPORT,
                 field.name()
             )
         } else {
             format!(
                 "if self.{0}.is_some() {{ {1}::serialize_entry(&mut map, \"{2}\", &self.{0})?; }}",
                 field.ident(),
-                Self::SERIAL,
+                Self::SUPPORT,
                 field.name()
             )
         }
@@ -86,7 +86,7 @@ impl RustGenerator {
     fn message_visit_map_body(&self, context: &MessageContext, type_ident: &str) -> String {
         let unknown: String = format!(
             "{}::add_unknown_field(&mut message.{}, key, &mut map)?",
-            Self::SERIAL,
+            Self::SUPPORT,
             Self::UNKNOWN_FIELDS
         );
         let mut lines: Vec<String> = vec![format!(
@@ -95,7 +95,7 @@ impl RustGenerator {
         if context.fields().is_empty() {
             lines.push(format!(
                 "while let Some(key) = {}::next_key(&mut map)? {{ let key: &str = key.as_str(); {unknown}; }}",
-                Self::SERIAL
+                Self::SUPPORT
             ));
         } else {
             let mut arms: Vec<String> = context
@@ -106,7 +106,7 @@ impl RustGenerator {
             arms.push(format!("key => {unknown},"));
             lines.push(format!(
                 "while let Some(key) = {}::next_key(&mut map)? {{ match key.as_str() {{ {} }} }}",
-                Self::SERIAL,
+                Self::SUPPORT,
                 arms.join(" ")
             ));
         }
@@ -127,13 +127,13 @@ impl RustGenerator {
             format!(
                 "\"{0}\" => {1}::set_field(&mut message.{2}, {value}, \"{0}\")?,",
                 field.name(),
-                Self::SERIAL,
+                Self::SUPPORT,
                 field.ident()
             ),
             format!(
                 "\"{}\" => {}::set_field(&mut message.{}, Some({encoded}), \"{}\")?,",
                 field.tag_number(),
-                Self::SERIAL,
+                Self::SUPPORT,
                 field.ident(),
                 field.name()
             ),

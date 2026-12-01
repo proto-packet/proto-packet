@@ -81,18 +81,26 @@ impl RustGenerator {
         let mut fields: ImplBlock =
             ImplBlock::from(self.form_ident(context, Form::Buf)).with_comment(" Fields");
         for field in context.fields() {
-            let signature: Signature = Signature::from(self.setter_ident(field))
-                .with_receiver(Receiver::BorrowedMut)
-                .with_param(Var::from((
-                    "value",
-                    self.field_getter_type(field, Form::Native, ""),
-                )));
+            let is_source: bool = self.is_buf_source_setter(field);
+            let signature: Signature = if is_source {
+                self.source_setter_signature(self.setter_ident(field), field)
+            } else {
+                Signature::from(self.setter_ident(field))
+                    .with_receiver(Receiver::BorrowedMut)
+                    .with_param(Var::from((
+                        "value",
+                        self.field_getter_type(field, Form::Native, ""),
+                    )))
+            };
             fields.add_function(match field.layout() {
                 FieldLayout::Tail { .. } => self.gen_buf_tail_setter(context, field, signature),
                 FieldLayout::Bytes { .. } | FieldLayout::Bit { .. } => {
                     self.gen_buf_header_setter(field, signature)
                 }
             });
+            if is_source && field.is_optional() {
+                fields.add_function(self.gen_buf_tail_clear(field));
+            }
         }
         for setter in self.gen_buf_element_setters(context) {
             fields.add_function(setter);
@@ -119,10 +127,12 @@ impl RustGenerator {
         match field.presence() {
             FieldPresence::Bit { offset, bit } => {
                 self.add_unsafe_run(&mut function, |io: &str| {
-                    vec![
-                        format!("{}?", self.tail_set_call(field, io)),
-                        self.presence_bit_write("&mut self.bytes", "value", io, offset, bit),
-                    ]
+                    let presence: String = if self.is_buf_source_setter(field) {
+                        format!("{io}::encode_bool_bit_unchecked(true, &mut self.bytes, {offset}, {bit})")
+                    } else {
+                        self.presence_bit_write("&mut self.bytes", "value", io, offset, bit)
+                    };
+                    vec![format!("{}?", self.tail_set_call(field, io)), presence]
                 });
                 function.add_empty_line();
                 function.add_literal("Ok(())");
@@ -130,7 +140,7 @@ impl RustGenerator {
             FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => {
                 function.add_literal(format!(
                     "unsafe {{ {} }}",
-                    self.tail_set_call(field, Self::IO)
+                    self.tail_set_call(field, Self::SUPPORT)
                 ));
             }
         }
@@ -140,7 +150,7 @@ impl RustGenerator {
     /// Gets the unsafe call that sets the tail entry of the `field` to the `value`.
     ///
     /// # Note
-    /// - The `io` is the path of the `io` module of the runtime.
+    /// - The `io` is the path of the `support` module of the runtime.
     /// - An absent value is an empty entry.
     /// - A field in the header has no entry, so its call is empty.
     fn tail_set_call(&self, field: &StructFieldContext, io: &str) -> String {
@@ -148,7 +158,7 @@ impl RustGenerator {
             return String::default();
         };
         let source: String = self.source_expression(field, "value");
-        let value: String = if field.is_optional() {
+        let value: String = if field.is_optional() && !self.is_buf_source_setter(field) {
             source
         } else {
             format!("Some({source})")
@@ -156,5 +166,34 @@ impl RustGenerator {
         format!(
             "{io}::set_tail_value_unchecked(&mut self.bytes, {ends}, {count}, {index}, {value})"
         )
+    }
+
+    /// Checks if the buf setter of the `field` takes any source of its value.
+    ///
+    /// # Note
+    /// - A field in the header is set in place, so it is set from its native value.
+    fn is_buf_source_setter(&self, field: &StructFieldContext) -> bool {
+        self.is_source_setter(field) && matches!(field.layout(), FieldLayout::Tail { .. })
+    }
+
+    /// Generates the function that clears the optional `field` in the tail.
+    ///
+    /// # Note
+    /// - The entry of the field is emptied, & its presence bit is cleared if it has one.
+    fn gen_buf_tail_clear(&self, field: &StructFieldContext) -> Function {
+        self.gen_clear_function(field, |io: &str| {
+            let mut statements: Vec<String> = Vec::default();
+            if let FieldLayout::Tail { ends, count, index } = field.layout() {
+                statements.push(format!(
+                    "{io}::clear_tail_unchecked(&mut self.bytes, {ends}, {count}, {index})"
+                ));
+            }
+            if let FieldPresence::Bit { offset, bit } = field.presence() {
+                statements.push(format!(
+                    "{io}::encode_bool_bit_unchecked(false, &mut self.bytes, {offset}, {bit})"
+                ));
+            }
+            statements
+        })
     }
 }

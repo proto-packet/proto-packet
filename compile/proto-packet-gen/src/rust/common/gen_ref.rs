@@ -50,12 +50,16 @@ impl RustGenerator {
     /// - A type that counts its levels validates in `validate_nested`, with the levels left.
     /// - A struct, a message or a variant needs one of the levels, & each value in it has one less.
     /// - Any other type validates in `validate`, since its values fit wherever its type does.
-    /// - The `io` module is imported when the validation `uses_io` for more than its levels.
+    /// - The `support` module is imported when the validation `uses_io` for more than its levels.
     pub(crate) fn gen_ref_validate<C>(&self, context: &C, uses_io: bool) -> Function
     where
         C: TypeDecContext,
     {
-        let io: &str = if uses_io { Self::IO_LOCAL } else { Self::IO };
+        let io: &str = if uses_io {
+            Self::SUPPORT_LOCAL
+        } else {
+            Self::SUPPORT
+        };
         let is_counted: bool = context.levels().is_counted();
         let mut validate: Function = if is_counted {
             self.gen_ref_validate_nested_start(context.noun())
@@ -63,7 +67,7 @@ impl RustGenerator {
             self.gen_ref_validate_start()
         };
         if uses_io {
-            self.add_io_import(&mut validate);
+            self.add_support_import(&mut validate);
         }
         if is_counted {
             validate.add_semi(format!("{io}::check_nested_levels(levels, 1)?"));

@@ -45,16 +45,16 @@ impl IntegerCasesBuilder {
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         match *self {
-            Self::One(ref value) => proto_packet::variant::variant_len(value),
-            Self::Two(ref value) => proto_packet::variant::variant_len(value),
-            Self::Three(ref value) => proto_packet::variant::variant_len(value),
-            Self::Four(ref value) => proto_packet::variant::variant_len(value),
-            Self::Five(ref value) => proto_packet::variant::variant_len(value),
-            Self::Six(ref value) => proto_packet::variant::variant_len(value),
-            Self::Seven(ref value) => proto_packet::variant::variant_len(value),
-            Self::Eight(ref value) => proto_packet::variant::variant_len(value),
-            Self::Nine(ref value) => proto_packet::variant::variant_len(value),
-            Self::Ten(ref value) => proto_packet::variant::variant_len(value),
+            Self::One(ref value) => proto_packet::support::variant_len(value),
+            Self::Two(ref value) => proto_packet::support::variant_len(value),
+            Self::Three(ref value) => proto_packet::support::variant_len(value),
+            Self::Four(ref value) => proto_packet::support::variant_len(value),
+            Self::Five(ref value) => proto_packet::support::variant_len(value),
+            Self::Six(ref value) => proto_packet::support::variant_len(value),
+            Self::Seven(ref value) => proto_packet::support::variant_len(value),
+            Self::Eight(ref value) => proto_packet::support::variant_len(value),
+            Self::Nine(ref value) => proto_packet::support::variant_len(value),
+            Self::Ten(ref value) => proto_packet::support::variant_len(value),
         }
     }
 
@@ -66,7 +66,7 @@ impl IntegerCasesBuilder {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -91,70 +91,70 @@ impl IntegerCasesBuilder {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         match *self {
             Self::One(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(1).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Two(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(2).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Three(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(3).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Four(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(4).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Five(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(5).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Six(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(6).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Seven(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(7).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Eight(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(8).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Nine(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(9).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Ten(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(10).unwrap() },
                     value,
                     target,

@@ -16,7 +16,7 @@ macro_rules! impl_enum_element {
 
             #[inline]
             unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-                unsafe { $crate::io::encode_enum_unchecked(*self, target, 0) };
+                unsafe { $crate::support::encode_enum_unchecked(*self, target, 0) };
                 2
             }
         }
@@ -34,13 +34,13 @@ macro_rules! impl_enum_element {
 
             #[inline]
             fn validate_element(bytes: &[u8]) -> ::core::result::Result<(), $crate::Error> {
-                $crate::io::check_exact_len(bytes, 2)?;
-                $crate::io::check_enum(bytes, 0)
+                $crate::support::check_exact_len(bytes, 2)?;
+                $crate::support::check_enum(bytes, 0)
             }
 
             #[inline]
             unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {
-                unsafe { $crate::io::decode_enum_unchecked(bytes, 0) }
+                unsafe { $crate::support::decode_enum_unchecked(bytes, 0) }
             }
 
             #[inline]

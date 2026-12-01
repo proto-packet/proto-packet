@@ -15,11 +15,11 @@ impl GlyphRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 28)?;
-        io::check_char(bytes, 0)?;
-        io::check_f64(bytes, 4)?;
+        support::check_exact_len(bytes, 28)?;
+        support::check_char(bytes, 0)?;
+        support::check_f64(bytes, 4)?;
         Ok(())
     }
 }
@@ -78,13 +78,15 @@ impl<'a> GlyphRef<'a> {
     /// Gets the `character` field.
     #[must_use]
     pub fn character(&self) -> char {
-        unsafe { proto_packet::io::read_value_unchecked::<char>(self.bytes, 0) }
+        unsafe { proto_packet::support::read_value_unchecked::<char>(self.bytes, 0) }
     }
 
     /// Gets the `width` field.
     pub fn width(&self) -> proto_packet::types::Float64 {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Float64>(self.bytes, 4)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Float64>(
+                self.bytes, 4,
+            )
         }
     }
 
@@ -92,7 +94,7 @@ impl<'a> GlyphRef<'a> {
     #[must_use]
     pub fn id(&self) -> proto_packet::types::Uuid {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Uuid>(self.bytes, 12)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Uuid>(self.bytes, 12)
         }
     }
 }
@@ -115,7 +117,7 @@ impl GlyphRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

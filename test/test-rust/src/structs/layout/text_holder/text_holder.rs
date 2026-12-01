@@ -118,7 +118,11 @@ impl TextHolder {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([5, self.texts().encoded_len()?, self.note().len()])
+        proto_packet::support::check_struct_lens([
+            5,
+            self.texts().encoded_len()?,
+            self.note().len(),
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -128,7 +132,7 @@ impl TextHolder {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -149,13 +153,13 @@ impl TextHolder {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.id(), target, 0);
-            let end: usize = io::write_value_unchecked(self.texts(), target, 5);
-            io::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = io::write_value_unchecked(self.note(), target, end);
+            support::write_value_unchecked(&self.id(), target, 0);
+            let end: usize = support::write_value_unchecked(self.texts(), target, 5);
+            support::encode_end_unchecked(end - 1, target, 1);
+            let end: usize = support::write_value_unchecked(self.note(), target, end);
             end
         }
     }
@@ -232,19 +236,19 @@ unsafe impl proto_packet::io::Element for TextHolder {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.id, element.id())
-            .then_with(|| io::Element::cmp_element(&self.texts, element.texts()))
-            .then_with(|| io::Element::cmp_element(&self.note, element.note()))
+        support::Element::cmp_element(&self.id, element.id())
+            .then_with(|| support::Element::cmp_element(&self.texts, element.texts()))
+            .then_with(|| support::Element::cmp_element(&self.note, element.note()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<u8>(a.id(), b.id())
-            .then_with(|| io::cmp_refs::<crate::structs::layout::Texts>(a.texts(), b.texts()))
-            .then_with(|| io::cmp_refs::<String>(a.note(), b.note()))
+        support::cmp_refs::<u8>(a.id(), b.id())
+            .then_with(|| support::cmp_refs::<crate::structs::layout::Texts>(a.texts(), b.texts()))
+            .then_with(|| support::cmp_refs::<String>(a.note(), b.note()))
     }
 }
 
@@ -253,8 +257,8 @@ impl proto_packet::serde::Serialize for TextHolder {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "TextHolder", 3, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "TextHolder", 3, 0)?;
         fields.serialize_field("id", &self.id)?;
         fields.serialize_field("texts", &self.texts)?;
         fields.serialize_field("note", &self.note)?;
@@ -267,7 +271,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for TextHolder {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "TextHolder",
             &["id", "texts", "note"],
@@ -311,33 +315,33 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextHolderVisitor {
         let mut id_: Option<u8> = None;
         let mut texts_: Option<crate::structs::layout::Texts> = None;
         let mut note_: Option<String> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "id" => proto_packet::serial::set_field(
+                "id" => proto_packet::support::set_field(
                     &mut id_,
-                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "id",
                 )?,
-                "texts" => proto_packet::serial::set_field(
+                "texts" => proto_packet::support::set_field(
                     &mut texts_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         crate::structs::layout::Texts,
                         _,
                     >(&mut map)?),
                     "texts",
                 )?,
-                "note" => proto_packet::serial::set_field(
+                "note" => proto_packet::support::set_field(
                     &mut note_,
-                    Some(proto_packet::serial::next_value::<String, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<String, _>(&mut map)?),
                     "note",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(TextHolder {
-            id: proto_packet::serial::required_field(id_, "id")?,
-            texts: proto_packet::serial::required_field(texts_, "texts")?,
-            note: proto_packet::serial::required_field(note_, "note")?,
+            id: proto_packet::support::required_field(id_, "id")?,
+            texts: proto_packet::support::required_field(texts_, "texts")?,
+            note: proto_packet::support::required_field(note_, "note")?,
         })
     }
 
@@ -346,11 +350,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextHolderVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(TextHolder {
-            id: proto_packet::serial::next_element::<u8, _>(&mut seq, 0, &self)?,
-            texts: proto_packet::serial::next_element::<crate::structs::layout::Texts, _>(
+            id: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
+            texts: proto_packet::support::next_element::<crate::structs::layout::Texts, _>(
                 &mut seq, 1, &self,
             )?,
-            note: proto_packet::serial::next_element::<String, _>(&mut seq, 2, &self)?,
+            note: proto_packet::support::next_element::<String, _>(&mut seq, 2, &self)?,
         })
     }
 }

@@ -1,6 +1,6 @@
 use crate::Error;
 use crate::io::{ArrayElements, Element, ListIter};
-use crate::io::{check_len, decode_u32_unchecked, is_within_levels};
+use crate::support::{check_len, decode_u32_unchecked, is_within_levels};
 use std::fmt::{Debug, Formatter};
 use std::hash::{Hash, Hasher};
 use std::marker::PhantomData;

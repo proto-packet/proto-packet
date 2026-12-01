@@ -82,31 +82,72 @@ impl EnumMessageBuf {
         &mut self,
         value: Option<crate::enums::colors::Color>,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `two` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_two(
-        &mut self,
-        value: Option<&[crate::enums::colors::Color]>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
+    pub fn set_two<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::enums::colors::Color>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `two` field, so it is absent.
+    pub fn clear_two(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+            )
+        };
     }
 
     /// Sets the `three` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_three(
-        &mut self,
-        value: Option<
-            &std::collections::BTreeMap<crate::enums::colors::Color, crate::enums::colors::Level>,
-        >,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
+    pub fn set_three<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<
+                Native = std::collections::BTreeMap<
+                    crate::enums::colors::Color,
+                    crate::enums::colors::Level,
+                >,
+            > + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `three` field, so it is absent.
+    pub fn clear_three(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+            )
+        };
     }
 
     /// Sets the element at the `index` of the `two` field.
@@ -121,7 +162,7 @@ impl EnumMessageBuf {
         value: &crate::enums::colors::Color,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::enums::colors::Color, _>(
+            proto_packet::support::list_with_element_unchecked::<crate::enums::colors::Color, _>(
                 match self.as_ref().two() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -131,7 +172,11 @@ impl EnumMessageBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 2, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 
@@ -146,7 +191,7 @@ impl EnumMessageBuf {
         value: &crate::enums::colors::Level,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::map_with_entry_unchecked::<
+            proto_packet::support::map_with_entry_unchecked::<
                 crate::enums::colors::Color,
                 crate::enums::colors::Level,
                 _,
@@ -160,7 +205,11 @@ impl EnumMessageBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 3, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 
@@ -173,7 +222,7 @@ impl EnumMessageBuf {
         key: &crate::enums::colors::Color,
     ) -> Result<bool, proto_packet::Error> {
         match unsafe {
-            proto_packet::io::map_without_entry_unchecked::<
+            proto_packet::support::map_without_entry_unchecked::<
                 crate::enums::colors::Color,
                 crate::enums::colors::Level,
             >(
@@ -186,9 +235,9 @@ impl EnumMessageBuf {
         }? {
             Some(encoded) => {
                 unsafe {
-                    proto_packet::message::set_field_value_unchecked(
+                    proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
-                        3,
+                        const { std::num::NonZeroU16::new(3).unwrap() },
                         Some(&encoded),
                     )
                 }?;
@@ -217,7 +266,7 @@ impl EnumMessageBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

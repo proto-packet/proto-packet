@@ -88,7 +88,7 @@ impl RustGenerator {
         ));
         len.add_semi(format!(
             "let mut len: {0}::MessageLen = {0}::MessageLen::with_count(count)",
-            Self::MESSAGE
+            Self::SUPPORT
         ));
         for field in context.fields_by_tag() {
             let ident: &str = field.ident();
@@ -122,7 +122,7 @@ impl RustGenerator {
             ))
             .with_semi(format!(
                 "let mut encoder: {0}::MessageEncoder<'_> = unsafe {{ {0}::MessageEncoder::new(target, count) }}",
-                Self::MESSAGE
+                Self::SUPPORT
             ));
         let statements: Vec<String> = context
             .fields_by_tag()
@@ -130,7 +130,7 @@ impl RustGenerator {
             .map(|field: &MessageFieldContext| {
                 format!(
                     "encoder.encode_field({}, self.{}.as_ref())",
-                    field.tag_number(),
+                    self.tag_number_expression(field.tag_number()),
                     field.ident()
                 )
             })

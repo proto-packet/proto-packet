@@ -15,12 +15,12 @@ impl VectorRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 12)?;
-        io::check_f32(bytes, 0)?;
-        io::check_f32(bytes, 4)?;
-        io::check_f32(bytes, 8)?;
+        support::check_exact_len(bytes, 12)?;
+        support::check_f32(bytes, 0)?;
+        support::check_f32(bytes, 4)?;
+        support::check_f32(bytes, 8)?;
         Ok(())
     }
 }
@@ -79,21 +79,27 @@ impl<'a> VectorRef<'a> {
     /// Gets the `x` field.
     pub fn x(&self) -> proto_packet::types::Float32 {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Float32>(self.bytes, 0)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Float32>(
+                self.bytes, 0,
+            )
         }
     }
 
     /// Gets the `y` field.
     pub fn y(&self) -> proto_packet::types::Float32 {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Float32>(self.bytes, 4)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Float32>(
+                self.bytes, 4,
+            )
         }
     }
 
     /// Gets the `z` field.
     pub fn z(&self) -> proto_packet::types::Float32 {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Float32>(self.bytes, 8)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Float32>(
+                self.bytes, 8,
+            )
         }
     }
 }
@@ -116,7 +122,7 @@ impl VectorRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

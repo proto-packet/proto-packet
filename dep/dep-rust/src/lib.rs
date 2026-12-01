@@ -13,5 +13,7 @@ pub mod message;
 #[cfg(feature = "serde")]
 pub mod serial;
 pub mod service;
+#[doc(hidden)]
+pub mod support;
 pub mod types;
 pub mod variant;

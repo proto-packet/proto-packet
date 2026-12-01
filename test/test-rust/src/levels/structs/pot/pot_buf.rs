@@ -88,11 +88,13 @@ impl PotBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_buds(
-        &mut self,
-        value: &[crate::levels::structs::Bud],
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 5, 0, 0, Some(value)) }
+    pub fn set_buds<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::levels::structs::Bud>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 5, 0, 0, Some(value))
+        }
     }
 
     /// Sets the element at the `index` of the `buds` field.
@@ -107,13 +109,13 @@ impl PotBuf {
         value: &crate::levels::structs::Bud,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::levels::structs::Bud, _>(
+            proto_packet::support::list_with_element_unchecked::<crate::levels::structs::Bud, _>(
                 self.as_ref().buds().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 5, 0, 0, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 5, 0, 0, &encoded) }
     }
 }
 
@@ -135,7 +137,7 @@ impl PotBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

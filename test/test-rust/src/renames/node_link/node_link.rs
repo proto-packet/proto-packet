@@ -84,7 +84,7 @@ impl NodeLink {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -105,10 +105,10 @@ impl NodeLink {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(self.node(), target, 0);
+            support::write_value_unchecked(self.node(), target, 0);
         }
 
         1
@@ -150,7 +150,7 @@ unsafe impl proto_packet::io::Source for NodeLink {
     }
 
     unsafe fn encode_sources_unchecked(sources: &[Self], target: &mut [u8]) -> usize {
-        unsafe { proto_packet::io::encode_plain_elements_unchecked(sources, target) }
+        unsafe { proto_packet::support::encode_plain_elements_unchecked(sources, target) }
     }
 }
 
@@ -179,7 +179,7 @@ unsafe impl proto_packet::io::Element for NodeLink {
     }
 
     unsafe fn decode_elements_unchecked(bytes: &[u8]) -> Vec<Self> {
-        unsafe { proto_packet::io::decode_plain_elements_unchecked(bytes) }
+        unsafe { proto_packet::support::decode_plain_elements_unchecked(bytes) }
     }
 
     fn element_view(&self) -> Self::View<'_> {
@@ -195,15 +195,15 @@ unsafe impl proto_packet::io::Element for NodeLink {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.node, element.node())
+        support::Element::cmp_element(&self.node, element.node())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<crate::renames::Node>(a.node(), b.node())
+        support::cmp_refs::<crate::renames::Node>(a.node(), b.node())
     }
 }
 
@@ -212,8 +212,8 @@ impl proto_packet::serde::Serialize for NodeLink {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "NodeRef", 1, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "NodeRef", 1, 0)?;
         fields.serialize_field("node", &self.node)?;
         fields.end()
     }
@@ -224,7 +224,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for NodeLink {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "NodeRef",
             &["node"],
@@ -266,20 +266,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeLinkVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut node_: Option<crate::renames::Node> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "node" => proto_packet::serial::set_field(
+                "node" => proto_packet::support::set_field(
                     &mut node_,
-                    Some(proto_packet::serial::next_value::<crate::renames::Node, _>(
-                        &mut map,
-                    )?),
+                    Some(proto_packet::support::next_value::<crate::renames::Node, _>(&mut map)?),
                     "node",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(NodeLink {
-            node: proto_packet::serial::required_field(node_, "node")?,
+            node: proto_packet::support::required_field(node_, "node")?,
         })
     }
 
@@ -288,7 +286,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeLinkVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(NodeLink {
-            node: proto_packet::serial::next_element::<crate::renames::Node, _>(
+            node: proto_packet::support::next_element::<crate::renames::Node, _>(
                 &mut seq, 0, &self,
             )?,
         })

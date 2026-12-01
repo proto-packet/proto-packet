@@ -78,8 +78,11 @@ impl BoxedVariantBuf {
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_one(&mut self, value: &crate::boxing::Point) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+    pub fn set_one<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::boxing::Point> + ?Sized,
+    {
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(1).unwrap() },
             value,
@@ -91,7 +94,7 @@ impl BoxedVariantBuf {
     /// # Errors
     /// Returns an error if the variant would be too large.
     pub fn set_two(&mut self, value: &[u8; 2]) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(2).unwrap() },
             value,
@@ -106,7 +109,7 @@ impl BoxedVariantBuf {
         &mut self,
         value: &Option<crate::boxing::Point>,
     ) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(3).unwrap() },
             value,
@@ -132,7 +135,7 @@ impl BoxedVariantBuf {
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

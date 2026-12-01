@@ -33,7 +33,7 @@ impl RustGenerator {
         let mutable: &str = if fields.is_empty() { "" } else { "mut " };
         let mut lines: Vec<String> = vec![format!(
             "let {mutable}fields: {0}::StructSerializer<S> = {0}::StructSerializer::new(serializer, \"{1}\", {2}, {3})?;",
-            Self::SERIAL,
+            Self::SUPPORT,
             context.name(),
             fields.len(),
             self.struct_absent_count(fields)
@@ -76,7 +76,7 @@ impl RustGenerator {
             .collect();
         format!(
             "{}::deserialize_struct(deserializer, \"{}\", &[{}], {type_ident}Visitor)",
-            Self::SERIAL,
+            Self::SUPPORT,
             context.name(),
             names.join(", ")
         )
@@ -113,17 +113,17 @@ impl RustGenerator {
         if fields.is_empty() {
             return format!(
                 "while {0}::next_key(&mut map)?.is_some() {{ {0}::skip_value(&mut map)?; }}",
-                Self::SERIAL
+                Self::SUPPORT
             );
         }
         let mut arms: Vec<String> = fields
             .iter()
             .map(|field: &StructFieldContext| self.struct_serde_field_arm(field))
             .collect();
-        arms.push(format!("_ => {}::skip_value(&mut map)?,", Self::SERIAL));
+        arms.push(format!("_ => {}::skip_value(&mut map)?,", Self::SUPPORT));
         format!(
             "while let Some(key) = {}::next_key(&mut map)? {{ match key.as_str() {{ {} }} }}",
-            Self::SERIAL,
+            Self::SUPPORT,
             arms.join(" ")
         )
     }
@@ -137,7 +137,7 @@ impl RustGenerator {
         format!(
             "\"{0}\" => {1}::set_field(&mut {0}_, {value}, \"{0}\")?,",
             field.name(),
-            Self::SERIAL
+            Self::SUPPORT
         )
     }
 
@@ -152,7 +152,7 @@ impl RustGenerator {
             format!(
                 "{}: {}::required_field({2}_, \"{2}\")?",
                 field.ident(),
-                Self::SERIAL,
+                Self::SUPPORT,
                 field.name()
             )
         }
@@ -170,7 +170,7 @@ impl RustGenerator {
                 format!(
                     "{}: {}::next_element::<{}, _>(&mut seq, {index}, &self)?",
                     field.ident(),
-                    Self::SERIAL,
+                    Self::SUPPORT,
                     self.native_stored_type(field)
                 )
             })

@@ -130,7 +130,7 @@ impl Triangle {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -151,11 +151,11 @@ impl Triangle {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(self.corners(), target, 0);
-            io::write_value_unchecked(self.normal(), target, 36);
+            support::write_value_unchecked(self.corners(), target, 0);
+            support::write_value_unchecked(self.normal(), target, 36);
         }
 
         48
@@ -198,7 +198,7 @@ unsafe impl proto_packet::io::Source for Triangle {
     }
 
     unsafe fn encode_sources_unchecked(sources: &[Self], target: &mut [u8]) -> usize {
-        unsafe { proto_packet::io::encode_plain_elements_unchecked(sources, target) }
+        unsafe { proto_packet::support::encode_plain_elements_unchecked(sources, target) }
     }
 }
 
@@ -227,7 +227,7 @@ unsafe impl proto_packet::io::Element for Triangle {
     }
 
     unsafe fn decode_elements_unchecked(bytes: &[u8]) -> Vec<Self> {
-        unsafe { proto_packet::io::decode_plain_elements_unchecked(bytes) }
+        unsafe { proto_packet::support::decode_plain_elements_unchecked(bytes) }
     }
 
     fn element_view(&self) -> Self::View<'_> {
@@ -243,17 +243,18 @@ unsafe impl proto_packet::io::Element for Triangle {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.corners, element.corners())
-            .then_with(|| io::Element::cmp_element(&self.normal, element.normal()))
+        support::Element::cmp_element(&self.corners, element.corners())
+            .then_with(|| support::Element::cmp_element(&self.normal, element.normal()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<[crate::structs::plain::Vector; 3]>(a.corners(), b.corners())
-            .then_with(|| io::cmp_refs::<crate::structs::plain::Vector>(a.normal(), b.normal()))
+        support::cmp_refs::<[crate::structs::plain::Vector; 3]>(a.corners(), b.corners()).then_with(
+            || support::cmp_refs::<crate::structs::plain::Vector>(a.normal(), b.normal()),
+        )
     }
 }
 
@@ -262,8 +263,8 @@ impl proto_packet::serde::Serialize for Triangle {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Triangle", 2, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Triangle", 2, 0)?;
         fields.serialize_field("corners", &self.corners)?;
         fields.serialize_field("normal", &self.normal)?;
         fields.end()
@@ -275,7 +276,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Triangle {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Triangle",
             &["corners", "normal"],
@@ -318,30 +319,30 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TriangleVisitor {
     {
         let mut corners_: Option<[crate::structs::plain::Vector; 3]> = None;
         let mut normal_: Option<crate::structs::plain::Vector> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "corners" => proto_packet::serial::set_field(
+                "corners" => proto_packet::support::set_field(
                     &mut corners_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         [crate::structs::plain::Vector; 3],
                         _,
                     >(&mut map)?),
                     "corners",
                 )?,
-                "normal" => proto_packet::serial::set_field(
+                "normal" => proto_packet::support::set_field(
                     &mut normal_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         crate::structs::plain::Vector,
                         _,
                     >(&mut map)?),
                     "normal",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Triangle {
-            corners: proto_packet::serial::required_field(corners_, "corners")?,
-            normal: proto_packet::serial::required_field(normal_, "normal")?,
+            corners: proto_packet::support::required_field(corners_, "corners")?,
+            normal: proto_packet::support::required_field(normal_, "normal")?,
         })
     }
 
@@ -350,10 +351,10 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TriangleVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Triangle {
-            corners: proto_packet::serial::next_element::<[crate::structs::plain::Vector; 3], _>(
+            corners: proto_packet::support::next_element::<[crate::structs::plain::Vector; 3], _>(
                 &mut seq, 0, &self,
             )?,
-            normal: proto_packet::serial::next_element::<crate::structs::plain::Vector, _>(
+            normal: proto_packet::support::next_element::<crate::structs::plain::Vector, _>(
                 &mut seq, 1, &self,
             )?,
         })

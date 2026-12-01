@@ -220,19 +220,17 @@ fn getters() {
 #[test]
 fn setters() {
     let mut buf: NamedFieldsBuf = NamedFieldsBuf::try_from(&NamedFields::default()).unwrap();
-    buf.set_three(Some(&label("a"))).unwrap();
-    buf.set_one(Some(&Point::new(1, 2))).unwrap();
-    buf.set_five(Some(
-        &NamedFields::default().with_three(Some(Label::default())),
-    ))
-    .unwrap();
-    buf.set_four(Some(&Empty::new())).unwrap();
-    buf.set_two(Some(&SpecialTypes::new(uuid(), "ab".to_string())))
+    buf.set_three(&label("a")).unwrap();
+    buf.set_one(&Point::new(1, 2)).unwrap();
+    buf.set_five(&NamedFields::default().with_three(Some(Label::default())))
+        .unwrap();
+    buf.set_four(&Empty::new()).unwrap();
+    buf.set_two(&SpecialTypes::new(uuid(), "ab".to_string()))
         .unwrap();
     assert_eq!(buf.as_bytes(), encode!(&present()));
 
-    buf.set_three(Some(&label("a longer text"))).unwrap();
-    buf.set_four(None).unwrap();
+    buf.set_three(&label("a longer text")).unwrap();
+    buf.clear_four();
     assert_eq!(
         buf.decode(),
         present()
@@ -256,7 +254,10 @@ fn setters() {
         let start: MessageFields = MessageFields::new(label("a"), Some(label("bc")), 7);
         let mut buf: MessageFieldsBuf = MessageFieldsBuf::try_from(&start).unwrap();
         buf.set_one(&one).unwrap();
-        buf.set_two(two.as_ref()).unwrap();
+        match &two {
+            Some(two) => buf.set_two(two).unwrap(),
+            None => buf.clear_two(),
+        }
         let expected: MessageFields = start.with_one(one).with_two(two);
         assert_eq!(buf.as_bytes(), encode!(&expected), "{expected:?}");
     }

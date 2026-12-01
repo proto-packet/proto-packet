@@ -4,9 +4,10 @@ mod support;
 use proto_packet::Error;
 use proto_packet::build::{List, Map};
 use proto_packet::io::ArrayRef;
+use proto_packet::io::MAX_NESTED_LEVELS;
 use proto_packet::io::{Element, ListRef, Source};
-use proto_packet::io::{MAX_NESTED_LEVELS, optional_value_len_nested};
 use proto_packet::message;
+use proto_packet::support::optional_value_len_nested;
 use proto_packet_test::boxing::{Expression as Expr, ExpressionRef as ExprRef};
 use proto_packet_test::boxing::{Node, NodeBuf, NodeBuilder, NodeRef};
 use proto_packet_test::levels::messages::{Vine, VineBuf, VineBuilder, VineRef, VineView};
@@ -461,57 +462,58 @@ fn builders() {
 fn setters() {
     // a value that is set in a buf is a level below the first
     let mut buf: NodeBuf = NodeBuf::try_from(&node(1)).unwrap();
-    buf.set_next(Some(&node(MAX_NESTED_LEVELS - 1))).unwrap();
+    buf.set_next(&node(MAX_NESTED_LEVELS - 1)).unwrap();
     assert_eq!(buf.as_bytes(), nodes(MAX_NESTED_LEVELS));
     assert!(is_too_deep(
-        &buf.set_next(Some(&node(MAX_NESTED_LEVELS))).unwrap_err()
+        &buf.set_next(&node(MAX_NESTED_LEVELS)).unwrap_err()
     ));
     assert_eq!(buf.as_bytes(), nodes(MAX_NESTED_LEVELS));
 
     let mut buf: TreeBuf = TreeBuf::try_from(&tree(1)).unwrap();
-    buf.set_children(&[tree(MAX_NESTED_LEVELS - 1)]).unwrap();
+    buf.set_children(&[tree(MAX_NESTED_LEVELS - 1)][..])
+        .unwrap();
     assert_eq!(buf.as_bytes(), trees(MAX_NESTED_LEVELS));
     assert!(is_too_deep(
-        &buf.set_children(&[tree(1), tree(MAX_NESTED_LEVELS)])
+        &buf.set_children(&[tree(1), tree(MAX_NESTED_LEVELS)][..])
             .unwrap_err()
     ));
     assert_eq!(buf.as_bytes(), trees(MAX_NESTED_LEVELS));
 
     let mut buf: NamedFieldsBuf = NamedFieldsBuf::try_from(&named(1)).unwrap();
-    buf.set_five(Some(&named(MAX_NESTED_LEVELS - 1))).unwrap();
+    buf.set_five(&named(MAX_NESTED_LEVELS - 1)).unwrap();
     assert_eq!(buf.as_bytes(), messages(MAX_NESTED_LEVELS));
     assert!(is_too_deep(
-        &buf.set_five(Some(&named(MAX_NESTED_LEVELS))).unwrap_err()
+        &buf.set_five(&named(MAX_NESTED_LEVELS)).unwrap_err()
     ));
     assert_eq!(buf.as_bytes(), messages(MAX_NESTED_LEVELS));
 
     let mut buf: BranchBuf = BranchBuf::try_from(&empty_branch()).unwrap();
-    buf.set_next(Some(&branches(MAX_NESTED_LEVELS - 1, &empty_branch())))
+    buf.set_next(&branches(MAX_NESTED_LEVELS - 1, &empty_branch()))
         .unwrap();
     let labels: BTreeMap<u8, Bud> = BTreeMap::from([(1, Bud::new(Some(Leaf::new(1))))]);
     buf.set_labels(&labels).unwrap();
-    buf.set_buds(&[Bud::new(Some(Leaf::new(1)))]).unwrap();
+    buf.set_buds(&[Bud::new(Some(Leaf::new(1)))][..]).unwrap();
     assert!(BranchRef::validate(buf.as_bytes()).is_ok());
     assert!(is_too_deep(
-        &buf.set_next(Some(&branches(MAX_NESTED_LEVELS, &empty_branch())))
+        &buf.set_next(&branches(MAX_NESTED_LEVELS, &empty_branch()))
             .unwrap_err()
     ));
     assert!(BranchRef::validate(buf.as_bytes()).is_ok());
 
     let mut buf: VineBuf = VineBuf::try_from(&Vine::default()).unwrap();
-    buf.set_buds(Some(&[Bud::new(Some(Leaf::new(1)))])).unwrap();
-    buf.set_next(Some(&vines(MAX_NESTED_LEVELS - 1, &Vine::default())))
+    buf.set_buds(&[Bud::new(Some(Leaf::new(1)))][..]).unwrap();
+    buf.set_next(&vines(MAX_NESTED_LEVELS - 1, &Vine::default()))
         .unwrap();
     assert!(VineRef::validate(buf.as_bytes()).is_ok());
     assert!(is_too_deep(
-        &buf.set_next(Some(&vines(MAX_NESTED_LEVELS, &Vine::default())))
+        &buf.set_next(&vines(MAX_NESTED_LEVELS, &Vine::default()))
             .unwrap_err()
     ));
     assert!(VineRef::validate(buf.as_bytes()).is_ok());
 
     let seed: Fruit = Fruit::Seed(1);
     let mut buf: FruitBuf = FruitBuf::try_from(&seed).unwrap();
-    buf.set_buds(&[Bud::new(Some(Leaf::new(1)))]).unwrap();
+    buf.set_buds(&[Bud::new(Some(Leaf::new(1)))][..]).unwrap();
     buf.set_inner(&fruits(MAX_NESTED_LEVELS - 1, &seed))
         .unwrap();
     assert!(FruitRef::validate(buf.as_bytes()).is_ok());

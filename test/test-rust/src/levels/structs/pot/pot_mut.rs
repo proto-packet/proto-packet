@@ -48,7 +48,7 @@ impl PotMut<'_> {
 
     /// Sets the `bud` field.
     pub fn set_bud(&mut self, value: &crate::levels::structs::Bud) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 0) };
     }
 }
 
@@ -70,7 +70,7 @@ impl PotMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

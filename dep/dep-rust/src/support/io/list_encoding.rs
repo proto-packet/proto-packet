@@ -1,6 +1,7 @@
 use crate::Error;
 use crate::build::List;
-use crate::io::{Element, MAX_NESTED_LEVELS, Source, encode_end_unchecked, is_within_levels};
+use crate::io::{Element, MAX_NESTED_LEVELS, Source};
+use crate::support::{encode_end_unchecked, is_within_levels};
 use std::borrow::Borrow;
 
 /// Gets the encoded length of the `list`.

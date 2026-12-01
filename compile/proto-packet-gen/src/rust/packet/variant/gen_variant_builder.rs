@@ -90,11 +90,11 @@ impl RustGenerator {
             if self.is_nested_field(context, case) {
                 format!(
                     "{}::variant_len_nested(value, {})",
-                    Self::VARIANT,
+                    Self::SUPPORT,
                     Self::LEVELS_BELOW
                 )
             } else {
-                format!("{}::variant_len(value)", Self::VARIANT)
+                format!("{}::variant_len(value)", Self::SUPPORT)
             }
         })
     }
@@ -113,7 +113,7 @@ impl RustGenerator {
             self.variant_builder_match(context, |case: &VariantCaseContext| {
                 format!(
                     "unsafe {{ {}::encode_variant_unchecked({}, value, target) }}",
-                    Self::VARIANT,
+                    Self::SUPPORT,
                     self.tag_number_expression(case.tag_number())
                 )
             });

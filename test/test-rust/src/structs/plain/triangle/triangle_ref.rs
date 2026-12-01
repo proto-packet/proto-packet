@@ -15,10 +15,10 @@ impl TriangleRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 48)?;
-        io::ArrayRef::<crate::structs::plain::Vector, 3>::validate(&bytes[0..36])?;
+        support::check_exact_len(bytes, 48)?;
+        support::ArrayRef::<crate::structs::plain::Vector, 3>::validate(&bytes[0..36])?;
         crate::structs::plain::VectorRef::validate(&bytes[36..48])?;
         Ok(())
     }
@@ -78,7 +78,7 @@ impl<'a> TriangleRef<'a> {
     /// Gets the `corners` field.
     pub fn corners(&self) -> proto_packet::io::ArrayRef<'a, crate::structs::plain::Vector, 3> {
         unsafe {
-            proto_packet::io::read_value_unchecked::<[crate::structs::plain::Vector; 3]>(
+            proto_packet::support::read_value_unchecked::<[crate::structs::plain::Vector; 3]>(
                 self.bytes, 0,
             )
         }
@@ -87,7 +87,9 @@ impl<'a> TriangleRef<'a> {
     /// Gets the `normal` field.
     pub fn normal(&self) -> crate::structs::plain::VectorRef<'a> {
         unsafe {
-            proto_packet::io::read_value_unchecked::<crate::structs::plain::Vector>(self.bytes, 36)
+            proto_packet::support::read_value_unchecked::<crate::structs::plain::Vector>(
+                self.bytes, 36,
+            )
         }
     }
 }
@@ -110,7 +112,7 @@ impl TriangleRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

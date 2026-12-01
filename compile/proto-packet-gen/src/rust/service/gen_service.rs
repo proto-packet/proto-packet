@@ -260,13 +260,13 @@ impl RustGenerator {
             .with_semi(format!(
                 "let request: {} = {}::{decode}(format, request)?",
                 self.rust_type(call.request()),
-                Self::SERVICE
+                Self::SUPPORT
             ))
             .with_semi(format!(
                 "let response: {} = <S as {trait_path}>::{}(&self.service, request).await?",
                 self.rust_type(call.response()),
                 self.call_ident(call)
             ))
-            .with_literal(format!("{}::{encode}(format, &response)", Self::SERVICE))
+            .with_literal(format!("{}::{encode}(format, &response)", Self::SUPPORT))
     }
 }

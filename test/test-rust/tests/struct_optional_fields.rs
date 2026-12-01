@@ -208,7 +208,7 @@ fn list_fields() {
     let mut buf: ListFieldsBuf =
         ListFieldsBuf::try_from(&ListFields::new(None, None, None)).unwrap();
     buf.set_one(Some(&[7, 8, 9]));
-    buf.set_two(Some(&[1])).unwrap();
+    buf.set_two(&[1u8][..]).unwrap();
     assert_eq!(
         buf.decode(),
         ListFields::new(Some([7, 8, 9]), Some(vec![1]), None)

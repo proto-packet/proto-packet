@@ -314,7 +314,7 @@ impl Branch {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -335,14 +335,14 @@ impl Branch {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(self.leaf(), target, 0);
-            io::write_optional_value_unchecked(self.twig(), target, 4);
-            io::write_optional_value_unchecked(self.bud(), target, 8);
-            io::write_optional_value_unchecked(self.pair(), target, 13);
-            io::write_value_unchecked(
+            support::write_optional_value_unchecked(self.leaf(), target, 0);
+            support::write_optional_value_unchecked(self.twig(), target, 4);
+            support::write_optional_value_unchecked(self.bud(), target, 8);
+            support::write_optional_value_unchecked(self.pair(), target, 13);
+            support::write_value_unchecked(
                 &(u8::from(self.leaf().is_some())
                     | (u8::from(self.twig().is_some()) << 1)
                     | (u8::from(self.bud().is_some()) << 2)
@@ -351,11 +351,11 @@ impl Branch {
                 target,
                 23,
             );
-            let end: usize = io::write_value_unchecked(self.buds(), target, 32);
-            io::encode_end_unchecked(end - 24, target, 24);
-            let end: usize = io::write_value_unchecked(self.labels(), target, end);
-            io::encode_end_unchecked(end - 24, target, 28);
-            let end: usize = io::write_optional_value_unchecked(self.next(), target, end);
+            let end: usize = support::write_value_unchecked(self.buds(), target, 32);
+            support::encode_end_unchecked(end - 24, target, 24);
+            let end: usize = support::write_value_unchecked(self.labels(), target, end);
+            support::encode_end_unchecked(end - 24, target, 28);
+            let end: usize = support::write_optional_value_unchecked(self.next(), target, end);
             end
         }
     }
@@ -410,16 +410,16 @@ unsafe impl proto_packet::io::Source for Branch {
     }
 
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::optional_value_len_nested(self.leaf(), levels - 1)?;
-        proto_packet::io::optional_value_len_nested(self.twig(), levels - 1)?;
-        proto_packet::io::optional_value_len_nested(self.bud(), levels - 1)?;
-        proto_packet::io::optional_value_len_nested(self.pair(), levels - 1)?;
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        proto_packet::support::optional_value_len_nested(self.leaf(), levels - 1)?;
+        proto_packet::support::optional_value_len_nested(self.twig(), levels - 1)?;
+        proto_packet::support::optional_value_len_nested(self.bud(), levels - 1)?;
+        proto_packet::support::optional_value_len_nested(self.pair(), levels - 1)?;
+        proto_packet::support::check_struct_lens([
             32,
-            proto_packet::io::Source::source_len_nested(self.buds(), levels - 1)?,
-            proto_packet::io::Source::source_len_nested(self.labels(), levels - 1)?,
-            proto_packet::io::optional_value_len_nested(self.next(), levels - 1)?,
+            proto_packet::support::Source::source_len_nested(self.buds(), levels - 1)?,
+            proto_packet::support::Source::source_len_nested(self.labels(), levels - 1)?,
+            proto_packet::support::optional_value_len_nested(self.next(), levels - 1)?,
         ])
     }
 
@@ -465,35 +465,39 @@ unsafe impl proto_packet::io::Element for Branch {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_optional_element(self.leaf.as_ref(), element.leaf())
-            .then_with(|| io::cmp_optional_element(self.twig.as_ref(), element.twig()))
-            .then_with(|| io::cmp_optional_element(self.bud.as_ref(), element.bud()))
-            .then_with(|| io::cmp_optional_element(self.pair.as_ref(), element.pair()))
-            .then_with(|| io::Element::cmp_element(&self.buds, element.buds()))
-            .then_with(|| io::Element::cmp_element(&self.labels, element.labels()))
-            .then_with(|| io::cmp_optional_element(self.next.as_deref(), element.next()))
+        support::cmp_optional_element(self.leaf.as_ref(), element.leaf())
+            .then_with(|| support::cmp_optional_element(self.twig.as_ref(), element.twig()))
+            .then_with(|| support::cmp_optional_element(self.bud.as_ref(), element.bud()))
+            .then_with(|| support::cmp_optional_element(self.pair.as_ref(), element.pair()))
+            .then_with(|| support::Element::cmp_element(&self.buds, element.buds()))
+            .then_with(|| support::Element::cmp_element(&self.labels, element.labels()))
+            .then_with(|| support::cmp_optional_element(self.next.as_deref(), element.next()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<Option<crate::levels::structs::Leaf>>(a.leaf(), b.leaf())
-            .then_with(|| io::cmp_refs::<Option<crate::levels::structs::Twig>>(a.twig(), b.twig()))
-            .then_with(|| io::cmp_refs::<Option<crate::levels::structs::Bud>>(a.bud(), b.bud()))
+        support::cmp_refs::<Option<crate::levels::structs::Leaf>>(a.leaf(), b.leaf())
             .then_with(|| {
-                io::cmp_refs::<Option<[crate::levels::structs::Bud; 2]>>(a.pair(), b.pair())
+                support::cmp_refs::<Option<crate::levels::structs::Twig>>(a.twig(), b.twig())
             })
-            .then_with(|| io::cmp_refs::<Vec<crate::levels::structs::Bud>>(a.buds(), b.buds()))
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<u8, crate::levels::structs::Bud>>(
+                support::cmp_refs::<Option<crate::levels::structs::Bud>>(a.bud(), b.bud())
+            })
+            .then_with(|| {
+                support::cmp_refs::<Option<[crate::levels::structs::Bud; 2]>>(a.pair(), b.pair())
+            })
+            .then_with(|| support::cmp_refs::<Vec<crate::levels::structs::Bud>>(a.buds(), b.buds()))
+            .then_with(|| {
+                support::cmp_refs::<std::collections::BTreeMap<u8, crate::levels::structs::Bud>>(
                     a.labels(),
                     b.labels(),
                 )
             })
             .then_with(|| {
-                io::cmp_refs::<Option<crate::levels::structs::Branch>>(a.next(), b.next())
+                support::cmp_refs::<Option<crate::levels::structs::Branch>>(a.next(), b.next())
             })
     }
 }
@@ -503,8 +507,8 @@ impl proto_packet::serde::Serialize for Branch {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "Branch",
                 7,
@@ -530,7 +534,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Branch {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Branch",
             &["leaf", "twig", "bud", "pair", "buds", "labels", "next"],
@@ -578,61 +582,61 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
         let mut buds_: Option<Vec<crate::levels::structs::Bud>> = None;
         let mut labels_: Option<std::collections::BTreeMap<u8, crate::levels::structs::Bud>> = None;
         let mut next_: Option<Box<crate::levels::structs::Branch>> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "leaf" => proto_packet::serial::set_field(
+                "leaf" => proto_packet::support::set_field(
                     &mut leaf_,
-                    proto_packet::serial::next_value::<Option<crate::levels::structs::Leaf>, _>(
+                    proto_packet::support::next_value::<Option<crate::levels::structs::Leaf>, _>(
                         &mut map,
                     )?,
                     "leaf",
                 )?,
-                "twig" => proto_packet::serial::set_field(
+                "twig" => proto_packet::support::set_field(
                     &mut twig_,
-                    proto_packet::serial::next_value::<Option<crate::levels::structs::Twig>, _>(
+                    proto_packet::support::next_value::<Option<crate::levels::structs::Twig>, _>(
                         &mut map,
                     )?,
                     "twig",
                 )?,
-                "bud" => proto_packet::serial::set_field(
+                "bud" => proto_packet::support::set_field(
                     &mut bud_,
-                    proto_packet::serial::next_value::<Option<crate::levels::structs::Bud>, _>(
+                    proto_packet::support::next_value::<Option<crate::levels::structs::Bud>, _>(
                         &mut map,
                     )?,
                     "bud",
                 )?,
-                "pair" => proto_packet::serial::set_field(
+                "pair" => proto_packet::support::set_field(
                     &mut pair_,
-                    proto_packet::serial::next_value::<Option<[crate::levels::structs::Bud; 2]>, _>(
+                    proto_packet::support::next_value::<Option<[crate::levels::structs::Bud; 2]>, _>(
                         &mut map,
                     )?,
                     "pair",
                 )?,
-                "buds" => proto_packet::serial::set_field(
+                "buds" => proto_packet::support::set_field(
                     &mut buds_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::levels::structs::Bud>,
                         _,
                     >(&mut map)?),
                     "buds",
                 )?,
-                "labels" => proto_packet::serial::set_field(
+                "labels" => proto_packet::support::set_field(
                     &mut labels_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<u8, crate::levels::structs::Bud>,
                         _,
                     >(&mut map)?),
                     "labels",
                 )?,
-                "next" => proto_packet::serial::set_field(
+                "next" => proto_packet::support::set_field(
                     &mut next_,
-                    proto_packet::serial::next_value::<
+                    proto_packet::support::next_value::<
                         Option<Box<crate::levels::structs::Branch>>,
                         _,
                     >(&mut map)?,
                     "next",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Branch {
@@ -640,8 +644,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
             twig: twig_,
             bud: bud_,
             pair: pair_,
-            buds: proto_packet::serial::required_field(buds_, "buds")?,
-            labels: proto_packet::serial::required_field(labels_, "labels")?,
+            buds: proto_packet::support::required_field(buds_, "buds")?,
+            labels: proto_packet::support::required_field(labels_, "labels")?,
             next: next_,
         })
     }
@@ -651,26 +655,26 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Branch {
-            leaf: proto_packet::serial::next_element::<Option<crate::levels::structs::Leaf>, _>(
+            leaf: proto_packet::support::next_element::<Option<crate::levels::structs::Leaf>, _>(
                 &mut seq, 0, &self,
             )?,
-            twig: proto_packet::serial::next_element::<Option<crate::levels::structs::Twig>, _>(
+            twig: proto_packet::support::next_element::<Option<crate::levels::structs::Twig>, _>(
                 &mut seq, 1, &self,
             )?,
-            bud: proto_packet::serial::next_element::<Option<crate::levels::structs::Bud>, _>(
+            bud: proto_packet::support::next_element::<Option<crate::levels::structs::Bud>, _>(
                 &mut seq, 2, &self,
             )?,
-            pair: proto_packet::serial::next_element::<Option<[crate::levels::structs::Bud; 2]>, _>(
+            pair: proto_packet::support::next_element::<Option<[crate::levels::structs::Bud; 2]>, _>(
                 &mut seq, 3, &self,
             )?,
-            buds: proto_packet::serial::next_element::<Vec<crate::levels::structs::Bud>, _>(
+            buds: proto_packet::support::next_element::<Vec<crate::levels::structs::Bud>, _>(
                 &mut seq, 4, &self,
             )?,
-            labels: proto_packet::serial::next_element::<
+            labels: proto_packet::support::next_element::<
                 std::collections::BTreeMap<u8, crate::levels::structs::Bud>,
                 _,
             >(&mut seq, 5, &self)?,
-            next: proto_packet::serial::next_element::<
+            next: proto_packet::support::next_element::<
                 Option<Box<crate::levels::structs::Branch>>,
                 _,
             >(&mut seq, 6, &self)?,

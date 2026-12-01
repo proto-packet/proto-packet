@@ -15,10 +15,10 @@ impl LargeStructRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 4194304)?;
-        io::ArrayRef::<u8, 4194304>::validate(&bytes[0..4194304])?;
+        support::check_exact_len(bytes, 4194304)?;
+        support::ArrayRef::<u8, 4194304>::validate(&bytes[0..4194304])?;
         Ok(())
     }
 }
@@ -76,7 +76,7 @@ impl<'a> LargeStructRef<'a> {
 
     /// Gets the `large` field.
     pub fn large(&self) -> proto_packet::io::ArrayRef<'a, u8, 4194304> {
-        unsafe { proto_packet::io::read_value_unchecked::<[u8; 4194304]>(self.bytes, 0) }
+        unsafe { proto_packet::support::read_value_unchecked::<[u8; 4194304]>(self.bytes, 0) }
     }
 }
 
@@ -98,7 +98,7 @@ impl LargeStructRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -103,7 +103,7 @@ impl FloatFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -124,11 +124,11 @@ impl FloatFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.one(), target, 0);
-            io::write_value_unchecked(&self.two(), target, 4);
+            support::write_value_unchecked(&self.one(), target, 0);
+            support::write_value_unchecked(&self.two(), target, 4);
         }
 
         12
@@ -205,17 +205,17 @@ unsafe impl proto_packet::io::Element for FloatFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.one, element.one())
-            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+        support::Element::cmp_element(&self.one, element.one())
+            .then_with(|| support::Element::cmp_element(&self.two, element.two()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<proto_packet::types::Float32>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<proto_packet::types::Float64>(a.two(), b.two()))
+        support::cmp_refs::<proto_packet::types::Float32>(a.one(), b.one())
+            .then_with(|| support::cmp_refs::<proto_packet::types::Float64>(a.two(), b.two()))
     }
 }
 
@@ -224,8 +224,8 @@ impl proto_packet::serde::Serialize for FloatFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "FloatFields", 2, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "FloatFields", 2, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.end()
@@ -237,7 +237,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for FloatFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "FloatFields",
             &["one", "two"],
@@ -280,30 +280,30 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
     {
         let mut one_: Option<proto_packet::types::Float32> = None;
         let mut two_: Option<proto_packet::types::Float64> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
                     >(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Float64,
                         _,
                     >(&mut map)?),
                     "two",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(FloatFields {
-            one: proto_packet::serial::required_field(one_, "one")?,
-            two: proto_packet::serial::required_field(two_, "two")?,
+            one: proto_packet::support::required_field(one_, "one")?,
+            two: proto_packet::support::required_field(two_, "two")?,
         })
     }
 
@@ -312,10 +312,10 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(FloatFields {
-            one: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+            one: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 0, &self,
             )?,
-            two: proto_packet::serial::next_element::<proto_packet::types::Float64, _>(
+            two: proto_packet::support::next_element::<proto_packet::types::Float64, _>(
                 &mut seq, 1, &self,
             )?,
         })

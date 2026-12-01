@@ -70,7 +70,10 @@ impl NamedFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([1, proto_packet::io::optional_value_len(self.one())?])
+        proto_packet::support::check_struct_lens([
+            1,
+            proto_packet::support::optional_value_len(self.one())?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -80,7 +83,7 @@ impl NamedFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -101,11 +104,11 @@ impl NamedFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&u8::from(self.one().is_some()), target, 0);
-            let end: usize = io::write_optional_value_unchecked(self.one(), target, 1);
+            support::write_value_unchecked(&u8::from(self.one().is_some()), target, 0);
+            let end: usize = support::write_optional_value_unchecked(self.one(), target, 1);
             end
         }
     }
@@ -182,15 +185,18 @@ unsafe impl proto_packet::io::Element for NamedFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_optional_element(self.one.as_ref(), element.one())
+        support::cmp_optional_element(self.one.as_ref(), element.one())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<Option<crate::structs::optional_fields::GeneralFields>>(a.one(), b.one())
+        support::cmp_refs::<Option<crate::structs::optional_fields::GeneralFields>>(
+            a.one(),
+            b.one(),
+        )
     }
 }
 
@@ -199,8 +205,8 @@ impl proto_packet::serde::Serialize for NamedFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "NamedFields",
                 1,
@@ -216,7 +222,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for NamedFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "NamedFields",
             &["one"],
@@ -258,17 +264,17 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut one_: Option<crate::structs::optional_fields::GeneralFields> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    proto_packet::serial::next_value::<
+                    proto_packet::support::next_value::<
                         Option<crate::structs::optional_fields::GeneralFields>,
                         _,
                     >(&mut map)?,
                     "one",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(NamedFields { one: one_ })
@@ -279,7 +285,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(NamedFields {
-            one: proto_packet::serial::next_element::<
+            one: proto_packet::support::next_element::<
                 Option<crate::structs::optional_fields::GeneralFields>,
                 _,
             >(&mut seq, 0, &self)?,

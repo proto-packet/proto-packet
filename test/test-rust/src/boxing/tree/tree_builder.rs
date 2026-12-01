@@ -37,7 +37,7 @@ impl TreeBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -63,12 +63,21 @@ impl TreeBuilder<'_> {
         let count: usize = usize::from(self.value.is_some())
             + usize::from(self.left.is_some())
             + usize::from(self.right.is_some());
-        let mut encoder: proto_packet::message::MessageEncoder<'_> =
-            unsafe { proto_packet::message::MessageEncoder::new(target, count) };
+        let mut encoder: proto_packet::support::MessageEncoder<'_> =
+            unsafe { proto_packet::support::MessageEncoder::new(target, count) };
         unsafe {
-            encoder.encode_field(1, self.value.as_ref());
-            encoder.encode_field(2, self.left.as_ref());
-            encoder.encode_field(3, self.right.as_ref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.value.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.left.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.right.as_ref(),
+            );
         }
 
         encoder.finish()
@@ -85,12 +94,12 @@ unsafe impl proto_packet::io::Source for TreeBuilder<'_> {
 
     #[inline]
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_nested_levels(levels, 1)?;
         let count: usize = usize::from(self.value.is_some())
             + usize::from(self.left.is_some())
             + usize::from(self.right.is_some());
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::with_count(count);
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::with_count(count);
         len.add_value(self.value.as_ref())?;
         len.add_value_nested(self.left.as_ref(), levels - 1)?;
         len.add_value_nested(self.right.as_ref(), levels - 1)?;

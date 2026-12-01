@@ -30,38 +30,38 @@ impl Ord for Aliases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let lens = |message: &Self| -> Result<[Option<usize>; 4], proto_packet::Error> {
             Ok([
-                proto_packet::message::field_len(message.empty_struct.as_ref())?,
-                proto_packet::message::field_len(message.empty_message.as_ref())?,
-                proto_packet::message::field_len(message.point.as_ref())?,
-                proto_packet::message::field_len(message.boxing_point.as_ref())?,
+                proto_packet::support::field_len(message.empty_struct.as_ref())?,
+                proto_packet::support::field_len(message.empty_message.as_ref())?,
+                proto_packet::support::field_len(message.point.as_ref())?,
+                proto_packet::support::field_len(message.boxing_point.as_ref())?,
             ])
         };
         match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::message::cmp_messages(
+            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
                 &[1, 2, 3, 4],
                 (&a, &self.unknown_fields_),
                 (&b, &other.unknown_fields_),
                 |index: usize| match index {
-                    0 => proto_packet::message::cmp_field_bytes(
+                    0 => proto_packet::support::cmp_field_bytes(
                         self.empty_struct.as_ref(),
                         other.empty_struct.as_ref(),
                     ),
-                    1 => proto_packet::message::cmp_field_bytes(
+                    1 => proto_packet::support::cmp_field_bytes(
                         self.empty_message.as_ref(),
                         other.empty_message.as_ref(),
                     ),
-                    2 => proto_packet::message::cmp_field_bytes(
+                    2 => proto_packet::support::cmp_field_bytes(
                         self.point.as_ref(),
                         other.point.as_ref(),
                     ),
-                    3 => proto_packet::message::cmp_field_bytes(
+                    3 => proto_packet::support::cmp_field_bytes(
                         self.boxing_point.as_ref(),
                         other.boxing_point.as_ref(),
                     ),
                     _ => std::cmp::Ordering::Equal,
                 },
             ),
-            _ => proto_packet::io::cmp_encoded(self, other).unwrap_or_else(|| {
+            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
                 Ord::cmp(&self.empty_struct, &other.empty_struct)
                     .then_with(|| Ord::cmp(&self.empty_message, &other.empty_message))
                     .then_with(|| Ord::cmp(&self.point, &other.point))
@@ -223,8 +223,8 @@ impl Aliases {
     /// # Errors
     /// Returns an error if the message can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::default();
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::default();
         len.add_field(self.empty_struct.as_ref())?;
         len.add_field(self.empty_message.as_ref())?;
         len.add_field(self.point.as_ref())?;
@@ -240,7 +240,7 @@ impl Aliases {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -267,7 +267,7 @@ impl Aliases {
             + usize::from(self.boxing_point.is_some());
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::message::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
             }
         } else {
             unsafe { self.encode_unknown_fields_(target, count) }
@@ -285,13 +285,25 @@ impl Aliases {
     #[inline(always)]
     unsafe fn encode_fields_(
         &self,
-        mut encoder: proto_packet::message::MessageEncoder<'_>,
+        mut encoder: proto_packet::support::MessageEncoder<'_>,
     ) -> usize {
         unsafe {
-            encoder.encode_field(1, self.empty_struct.as_ref());
-            encoder.encode_field(2, self.empty_message.as_ref());
-            encoder.encode_field(3, self.point.as_ref());
-            encoder.encode_field(4, self.boxing_point.as_ref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.empty_struct.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.empty_message.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.point.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                self.boxing_point.as_ref(),
+            );
         }
 
         encoder.finish()
@@ -307,7 +319,7 @@ impl Aliases {
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
         let count: usize = count + self.unknown_fields_.len();
         unsafe {
-            self.encode_fields_(proto_packet::message::MessageEncoder::with_unknown_fields(
+            self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
                 &self.unknown_fields_,
@@ -438,7 +450,7 @@ unsafe impl proto_packet::io::Element for Aliases {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -462,18 +474,18 @@ impl proto_packet::serde::Serialize for Aliases {
             + self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
         if self.empty_struct.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "empty_struct", &self.empty_struct)?;
+            proto_packet::support::serialize_entry(&mut map, "empty_struct", &self.empty_struct)?;
         }
         if self.empty_message.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "empty_message", &self.empty_message)?;
+            proto_packet::support::serialize_entry(&mut map, "empty_message", &self.empty_message)?;
         }
         if self.point.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "point", &self.point)?;
+            proto_packet::support::serialize_entry(&mut map, "point", &self.point)?;
         }
         if self.boxing_point.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "boxing_point", &self.boxing_point)?;
+            proto_packet::support::serialize_entry(&mut map, "boxing_point", &self.boxing_point)?;
         }
-        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::support::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
         proto_packet::serde::ser::SerializeMap::end(map)
     }
 }
@@ -483,7 +495,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Aliases {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_message(deserializer, AliasesVisitor)
+        proto_packet::support::deserialize_message(deserializer, AliasesVisitor)
     }
 }
 
@@ -520,67 +532,67 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: Aliases = <Aliases as Default>::default();
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "empty_struct" => proto_packet::serial::set_field(
+                "empty_struct" => proto_packet::support::set_field(
                     &mut message.empty_struct,
-                    proto_packet::serial::next_value::<Option<crate::structs::empty::Empty>, _>(
+                    proto_packet::support::next_value::<Option<crate::structs::empty::Empty>, _>(
                         &mut map,
                     )?,
                     "empty_struct",
                 )?,
-                "1" => proto_packet::serial::set_field(
+                "1" => proto_packet::support::set_field(
                     &mut message.empty_struct,
-                    Some(proto_packet::serial::next_encoded_value::<
+                    Some(proto_packet::support::next_encoded_value::<
                         crate::structs::empty::Empty,
                         _,
                     >(&mut map)?),
                     "empty_struct",
                 )?,
-                "empty_message" => proto_packet::serial::set_field(
+                "empty_message" => proto_packet::support::set_field(
                     &mut message.empty_message,
-                    proto_packet::serial::next_value::<Option<crate::messages::empty::Empty>, _>(
+                    proto_packet::support::next_value::<Option<crate::messages::empty::Empty>, _>(
                         &mut map,
                     )?,
                     "empty_message",
                 )?,
-                "2" => proto_packet::serial::set_field(
+                "2" => proto_packet::support::set_field(
                     &mut message.empty_message,
-                    Some(proto_packet::serial::next_encoded_value::<
+                    Some(proto_packet::support::next_encoded_value::<
                         crate::messages::empty::Empty,
                         _,
                     >(&mut map)?),
                     "empty_message",
                 )?,
-                "point" => proto_packet::serial::set_field(
+                "point" => proto_packet::support::set_field(
                     &mut message.point,
-                    proto_packet::serial::next_value::<Option<crate::structs::nested::Point>, _>(
+                    proto_packet::support::next_value::<Option<crate::structs::nested::Point>, _>(
                         &mut map,
                     )?,
                     "point",
                 )?,
-                "3" => proto_packet::serial::set_field(
+                "3" => proto_packet::support::set_field(
                     &mut message.point,
-                    Some(proto_packet::serial::next_encoded_value::<
+                    Some(proto_packet::support::next_encoded_value::<
                         crate::structs::nested::Point,
                         _,
                     >(&mut map)?),
                     "point",
                 )?,
-                "boxing_point" => proto_packet::serial::set_field(
+                "boxing_point" => proto_packet::support::set_field(
                     &mut message.boxing_point,
-                    proto_packet::serial::next_value::<Option<crate::boxing::Point>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<crate::boxing::Point>, _>(&mut map)?,
                     "boxing_point",
                 )?,
-                "4" => proto_packet::serial::set_field(
+                "4" => proto_packet::support::set_field(
                     &mut message.boxing_point,
-                    Some(proto_packet::serial::next_encoded_value::<
+                    Some(proto_packet::support::next_encoded_value::<
                         crate::boxing::Point,
                         _,
                     >(&mut map)?),
                     "boxing_point",
                 )?,
-                key => proto_packet::serial::add_unknown_field(
+                key => proto_packet::support::add_unknown_field(
                     &mut message.unknown_fields_,
                     key,
                     &mut map,

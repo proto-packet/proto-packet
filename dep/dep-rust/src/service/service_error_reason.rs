@@ -2,6 +2,7 @@ use std::fmt::{Display, Formatter};
 
 /// The reason for a service error, which is an HTTP status.
 #[must_use]
+#[non_exhaustive]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 pub enum ServiceErrorReason {
     /// 400 Bad Request.

@@ -81,24 +81,24 @@ impl<S: self::Names> proto_packet::service::Service for NamesService<S> {
     ) -> Result<Vec<u8>, proto_packet::service::ServiceError> {
         match call {
             "type" => {
-                let request: u32 = proto_packet::service::decode_serial_request(format, request)?;
+                let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
                 let response: u32 = <S as self::Names>::r#type(&self.service, request).await?;
-                proto_packet::service::encode_serial_response(format, &response)
+                proto_packet::support::encode_serial_response(format, &response)
             }
             "self" => {
-                let request: u32 = proto_packet::service::decode_serial_request(format, request)?;
+                let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
                 let response: u32 = <S as self::Names>::self_(&self.service, request).await?;
-                proto_packet::service::encode_serial_response(format, &response)
+                proto_packet::support::encode_serial_response(format, &response)
             }
             "handle" => {
-                let request: u32 = proto_packet::service::decode_serial_request(format, request)?;
+                let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
                 let response: u32 = <S as self::Names>::handle(&self.service, request).await?;
-                proto_packet::service::encode_serial_response(format, &response)
+                proto_packet::support::encode_serial_response(format, &response)
             }
             "new" => {
-                let request: u32 = proto_packet::service::decode_serial_request(format, request)?;
+                let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
                 let response: u32 = <S as self::Names>::new_(&self.service, request).await?;
-                proto_packet::service::encode_serial_response(format, &response)
+                proto_packet::support::encode_serial_response(format, &response)
             }
             _ => Err(proto_packet::service::ServiceErrorReason::NotFound.into()),
         }

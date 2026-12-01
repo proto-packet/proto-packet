@@ -83,7 +83,7 @@ impl Twig {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -104,10 +104,10 @@ impl Twig {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(self.leaf(), target, 0);
+            support::write_value_unchecked(self.leaf(), target, 0);
         }
 
         4
@@ -149,7 +149,7 @@ unsafe impl proto_packet::io::Source for Twig {
     }
 
     unsafe fn encode_sources_unchecked(sources: &[Self], target: &mut [u8]) -> usize {
-        unsafe { proto_packet::io::encode_plain_elements_unchecked(sources, target) }
+        unsafe { proto_packet::support::encode_plain_elements_unchecked(sources, target) }
     }
 }
 
@@ -178,7 +178,7 @@ unsafe impl proto_packet::io::Element for Twig {
     }
 
     unsafe fn decode_elements_unchecked(bytes: &[u8]) -> Vec<Self> {
-        unsafe { proto_packet::io::decode_plain_elements_unchecked(bytes) }
+        unsafe { proto_packet::support::decode_plain_elements_unchecked(bytes) }
     }
 
     fn element_view(&self) -> Self::View<'_> {
@@ -194,15 +194,15 @@ unsafe impl proto_packet::io::Element for Twig {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.leaf, element.leaf())
+        support::Element::cmp_element(&self.leaf, element.leaf())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<crate::levels::structs::Leaf>(a.leaf(), b.leaf())
+        support::cmp_refs::<crate::levels::structs::Leaf>(a.leaf(), b.leaf())
     }
 }
 
@@ -211,8 +211,8 @@ impl proto_packet::serde::Serialize for Twig {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Twig", 1, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Twig", 1, 0)?;
         fields.serialize_field("leaf", &self.leaf)?;
         fields.end()
     }
@@ -223,7 +223,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Twig {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(deserializer, "Twig", &["leaf"], TwigVisitor)
+        proto_packet::support::deserialize_struct(deserializer, "Twig", &["leaf"], TwigVisitor)
     }
 }
 
@@ -260,21 +260,21 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TwigVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut leaf_: Option<crate::levels::structs::Leaf> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "leaf" => proto_packet::serial::set_field(
+                "leaf" => proto_packet::support::set_field(
                     &mut leaf_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         crate::levels::structs::Leaf,
                         _,
                     >(&mut map)?),
                     "leaf",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Twig {
-            leaf: proto_packet::serial::required_field(leaf_, "leaf")?,
+            leaf: proto_packet::support::required_field(leaf_, "leaf")?,
         })
     }
 
@@ -283,7 +283,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TwigVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Twig {
-            leaf: proto_packet::serial::next_element::<crate::levels::structs::Leaf, _>(
+            leaf: proto_packet::support::next_element::<crate::levels::structs::Leaf, _>(
                 &mut seq, 0, &self,
             )?,
         })

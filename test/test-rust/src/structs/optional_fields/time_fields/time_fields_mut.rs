@@ -48,51 +48,51 @@ impl TimeFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: Option<proto_packet::types::Nanotime>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 0);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 0);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 0);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 0);
         }
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: Option<proto_packet::types::Microtime>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 8);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 1);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 8);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 1);
         }
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: Option<proto_packet::types::Millitime>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 16);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 2);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 16);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 2);
         }
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: Option<proto_packet::types::Date>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 24);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 3);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 24);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 3);
         }
     }
 
     /// Sets the `five` field.
     pub fn set_five(&mut self, value: Option<proto_packet::types::Duration>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 28);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 4);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 28);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 36, 4);
         }
     }
 }
@@ -115,7 +115,7 @@ impl TimeFieldsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

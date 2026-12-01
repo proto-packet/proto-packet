@@ -48,17 +48,17 @@ impl OptionalValuesMut<'_> {
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: Option<&Option<u8>>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 0);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 6, 0);
+            support::write_optional_value_unchecked(value, self.bytes, 0);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 6, 0);
         }
     }
 
     /// Sets the `eight` field.
     pub fn set_eight(&mut self, value: &[Option<bool>; 2]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 2) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 2) };
     }
 
     /// Sets the element at the `index` of the `eight` field, in place.
@@ -71,7 +71,7 @@ impl OptionalValuesMut<'_> {
         value: Option<bool>,
     ) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<Option<bool>, 2>(
+            proto_packet::support::set_array_element_unchecked::<Option<bool>, 2>(
                 self.bytes, 2, index, value,
             )
         }
@@ -96,7 +96,7 @@ impl OptionalValuesMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

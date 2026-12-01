@@ -15,21 +15,21 @@ impl EnumCollectionsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 11, 1)?;
-        io::check_unused_bits(bytes[10], 1)?;
-        io::ListRef::<crate::enums::colors::Color>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 11, 1, 0)
+        support::check_tail(bytes, 11, 1)?;
+        support::check_unused_bits(bytes[10], 1)?;
+        support::ListRef::<crate::enums::colors::Color>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 11, 1, 0)
         })?;
-        io::ArrayRef::<crate::enums::colors::Color, 3>::validate(&bytes[0..6])?;
-        io::MapRef::<crate::enums::colors::Level, crate::enums::colors::Color>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 11, 1, 1)
-        })?;
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 10, 0) } {
-            io::ArrayRef::<crate::enums::colors::Level, 2>::validate(&bytes[6..10])?;
+        support::ArrayRef::<crate::enums::colors::Color, 3>::validate(&bytes[0..6])?;
+        support::MapRef::<crate::enums::colors::Level, crate::enums::colors::Color>::validate(
+            unsafe { support::read_tail_unchecked(bytes, 11, 1, 1) },
+        )?;
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 10, 0) } {
+            support::ArrayRef::<crate::enums::colors::Level, 2>::validate(&bytes[6..10])?;
         } else {
-            io::check_absent(bytes, 6, 4)?;
+            support::check_absent(bytes, 6, 4)?;
         }
         Ok(())
     }
@@ -89,7 +89,7 @@ impl<'a> EnumCollectionsRef<'a> {
     /// Gets the `one` field.
     pub fn one(&self) -> proto_packet::io::ListRef<'a, crate::enums::colors::Color> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<Vec<crate::enums::colors::Color>>(
+            proto_packet::support::read_tail_value_unchecked::<Vec<crate::enums::colors::Color>>(
                 self.bytes, 11, 1, 0,
             )
         }
@@ -98,7 +98,7 @@ impl<'a> EnumCollectionsRef<'a> {
     /// Gets the `two` field.
     pub fn two(&self) -> proto_packet::io::ArrayRef<'a, crate::enums::colors::Color, 3> {
         unsafe {
-            proto_packet::io::read_value_unchecked::<[crate::enums::colors::Color; 3]>(
+            proto_packet::support::read_value_unchecked::<[crate::enums::colors::Color; 3]>(
                 self.bytes, 0,
             )
         }
@@ -110,7 +110,7 @@ impl<'a> EnumCollectionsRef<'a> {
     ) -> proto_packet::io::MapRef<'a, crate::enums::colors::Level, crate::enums::colors::Color>
     {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<
                     crate::enums::colors::Level,
                     crate::enums::colors::Color,
@@ -122,9 +122,9 @@ impl<'a> EnumCollectionsRef<'a> {
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<proto_packet::io::ArrayRef<'a, crate::enums::colors::Level, 2>> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 10, 0) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 10, 0) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<[crate::enums::colors::Level; 2]>(
+                proto_packet::support::read_value_unchecked::<[crate::enums::colors::Level; 2]>(
                     self.bytes, 6,
                 )
             })
@@ -152,7 +152,7 @@ impl EnumCollectionsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -15,25 +15,25 @@ impl BoxedFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 25, 0)?;
-        io::check_unused_bits(bytes[24], 2)?;
+        support::check_tail(bytes, 25, 0)?;
+        support::check_unused_bits(bytes[24], 2)?;
         crate::boxing::PointRef::validate(&bytes[0..8])?;
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 24, 0) } {
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 24, 0) } {
             crate::boxing::PointRef::validate(&bytes[8..16])?;
         } else {
-            io::check_absent(bytes, 8, 8)?;
+            support::check_absent(bytes, 8, 8)?;
         }
-        io::ArrayRef::<u16, 3>::validate(&bytes[16..22])?;
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 24, 1) } {
-            io::ArrayRef::<String, 2>::validate(unsafe {
-                io::read_tail_unchecked(bytes, 25, 0, 0)
+        support::ArrayRef::<u16, 3>::validate(&bytes[16..22])?;
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 24, 1) } {
+            support::ArrayRef::<String, 2>::validate(unsafe {
+                support::read_tail_unchecked(bytes, 25, 0, 0)
             })?;
         } else {
-            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 25, 0, 0) })?;
+            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 25, 0, 0) })?;
         }
-        io::check_enum(bytes, 22)?;
+        support::check_enum(bytes, 22)?;
         Ok(())
     }
 }
@@ -91,15 +91,17 @@ impl<'a> BoxedFieldsRef<'a> {
 
     /// Gets the `one` field.
     pub fn one(&self) -> crate::boxing::PointRef<'a> {
-        unsafe { proto_packet::io::read_value_unchecked::<crate::boxing::Point>(self.bytes, 0) }
+        unsafe {
+            proto_packet::support::read_value_unchecked::<crate::boxing::Point>(self.bytes, 0)
+        }
     }
 
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<crate::boxing::PointRef<'a>> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 24, 0) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 24, 0) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<crate::boxing::Point>(self.bytes, 8)
+                proto_packet::support::read_value_unchecked::<crate::boxing::Point>(self.bytes, 8)
             })
         } else {
             None
@@ -108,15 +110,17 @@ impl<'a> BoxedFieldsRef<'a> {
 
     /// Gets the `three` field.
     pub fn three(&self) -> proto_packet::io::ArrayRef<'a, u16, 3> {
-        unsafe { proto_packet::io::read_value_unchecked::<[u16; 3]>(self.bytes, 16) }
+        unsafe { proto_packet::support::read_value_unchecked::<[u16; 3]>(self.bytes, 16) }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<proto_packet::io::ArrayRef<'a, String, 2>> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 24, 1) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 24, 1) } {
             Some(unsafe {
-                proto_packet::io::read_tail_value_unchecked::<[String; 2]>(self.bytes, 25, 0, 0)
+                proto_packet::support::read_tail_value_unchecked::<[String; 2]>(
+                    self.bytes, 25, 0, 0,
+                )
             })
         } else {
             None
@@ -125,7 +129,9 @@ impl<'a> BoxedFieldsRef<'a> {
 
     /// Gets the `five` field.
     pub fn five(&self) -> crate::boxing::Color {
-        unsafe { proto_packet::io::read_value_unchecked::<crate::boxing::Color>(self.bytes, 22) }
+        unsafe {
+            proto_packet::support::read_value_unchecked::<crate::boxing::Color>(self.bytes, 22)
+        }
     }
 }
 
@@ -147,7 +153,7 @@ impl BoxedFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

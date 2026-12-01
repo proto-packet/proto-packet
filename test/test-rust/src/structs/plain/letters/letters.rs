@@ -108,7 +108,7 @@ impl Letters {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -129,11 +129,11 @@ impl Letters {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.first(), target, 0);
-            io::write_value_unchecked(&self.second(), target, 4);
+            support::write_value_unchecked(&self.first(), target, 0);
+            support::write_value_unchecked(&self.second(), target, 4);
         }
 
         8
@@ -176,7 +176,7 @@ unsafe impl proto_packet::io::Source for Letters {
     }
 
     unsafe fn encode_sources_unchecked(sources: &[Self], target: &mut [u8]) -> usize {
-        unsafe { proto_packet::io::encode_plain_elements_unchecked(sources, target) }
+        unsafe { proto_packet::support::encode_plain_elements_unchecked(sources, target) }
     }
 }
 
@@ -205,7 +205,7 @@ unsafe impl proto_packet::io::Element for Letters {
     }
 
     unsafe fn decode_elements_unchecked(bytes: &[u8]) -> Vec<Self> {
-        unsafe { proto_packet::io::decode_plain_elements_unchecked(bytes) }
+        unsafe { proto_packet::support::decode_plain_elements_unchecked(bytes) }
     }
 
     fn element_view(&self) -> Self::View<'_> {
@@ -221,17 +221,17 @@ unsafe impl proto_packet::io::Element for Letters {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.first, element.first())
-            .then_with(|| io::Element::cmp_element(&self.second, element.second()))
+        support::Element::cmp_element(&self.first, element.first())
+            .then_with(|| support::Element::cmp_element(&self.second, element.second()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<char>(a.first(), b.first())
-            .then_with(|| io::cmp_refs::<char>(a.second(), b.second()))
+        support::cmp_refs::<char>(a.first(), b.first())
+            .then_with(|| support::cmp_refs::<char>(a.second(), b.second()))
     }
 }
 
@@ -240,8 +240,8 @@ impl proto_packet::serde::Serialize for Letters {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Letters", 2, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Letters", 2, 0)?;
         fields.serialize_field("first", &self.first)?;
         fields.serialize_field("second", &self.second)?;
         fields.end()
@@ -253,7 +253,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Letters {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Letters",
             &["first", "second"],
@@ -296,24 +296,24 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LettersVisitor {
     {
         let mut first_: Option<char> = None;
         let mut second_: Option<char> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "first" => proto_packet::serial::set_field(
+                "first" => proto_packet::support::set_field(
                     &mut first_,
-                    Some(proto_packet::serial::next_value::<char, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<char, _>(&mut map)?),
                     "first",
                 )?,
-                "second" => proto_packet::serial::set_field(
+                "second" => proto_packet::support::set_field(
                     &mut second_,
-                    Some(proto_packet::serial::next_value::<char, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<char, _>(&mut map)?),
                     "second",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Letters {
-            first: proto_packet::serial::required_field(first_, "first")?,
-            second: proto_packet::serial::required_field(second_, "second")?,
+            first: proto_packet::support::required_field(first_, "first")?,
+            second: proto_packet::support::required_field(second_, "second")?,
         })
     }
 
@@ -322,8 +322,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LettersVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Letters {
-            first: proto_packet::serial::next_element::<char, _>(&mut seq, 0, &self)?,
-            second: proto_packet::serial::next_element::<char, _>(&mut seq, 1, &self)?,
+            first: proto_packet::support::next_element::<char, _>(&mut seq, 0, &self)?,
+            second: proto_packet::support::next_element::<char, _>(&mut seq, 1, &self)?,
         })
     }
 }

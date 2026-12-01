@@ -12,9 +12,9 @@ where
     T: Element,
 {
     match format {
-        Format::Binary => {
-            decode(request).map_err(|_: Error| ServiceError::from(ServiceErrorReason::BadRequest))
-        }
+        Format::Binary => decode(request).map_err(|error: Error| {
+            ServiceError::from(ServiceErrorReason::BadRequest).with_message(error.to_string())
+        }),
         Format::Json => Err(ServiceErrorReason::UnsupportedMediaType.into()),
     }
 }
@@ -50,7 +50,9 @@ where
         #[cfg(feature = "json")]
         Format::Json => serde_json::from_slice(request)
             .map(crate::serial::De::into_value)
-            .map_err(|_: serde_json::Error| ServiceErrorReason::BadRequest.into()),
+            .map_err(|error: serde_json::Error| {
+                ServiceError::from(ServiceErrorReason::BadRequest).with_message(error.to_string())
+            }),
         #[cfg(not(feature = "json"))]
         Format::Json => Err(ServiceErrorReason::UnsupportedMediaType.into()),
     }

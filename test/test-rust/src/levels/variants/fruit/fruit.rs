@@ -71,7 +71,7 @@ impl Ord for Fruit {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::variant::cmp_tags(a.tag_number, b.tag_number)
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Seed(a), Self::Seed(b)) => <u32 as proto_packet::io::Element>::cmp_bytes(a, b),
@@ -87,7 +87,7 @@ impl Ord for Fruit {
             (Self::Inner(a), Self::Inner(b)) => {
                 <crate::levels::variants::Fruit as proto_packet::io::Element>::cmp_bytes(a, b)
             }
-            _ => proto_packet::variant::cmp_tags(self.tag_number(), other.tag_number()),
+            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }
@@ -214,7 +214,7 @@ impl Fruit {
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -237,42 +237,42 @@ impl Fruit {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         match self {
             Self::Unrecognized(unrecognized) => unsafe {
-                proto_packet::variant::encode_variant_bytes_unchecked(
+                proto_packet::support::encode_variant_bytes_unchecked(
                     unrecognized.tag_number,
                     unrecognized.value.as_slice(),
                     target,
                 )
             },
             Self::Seed(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(1).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Leaf(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(2).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Bud(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(3).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Buds(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(4).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Inner(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(5).unwrap() },
                     &**value,
                     target,
@@ -326,16 +326,16 @@ unsafe impl proto_packet::io::Source for Fruit {
     }
 
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_nested_levels(levels, 1)?;
         match self {
             Self::Unrecognized(unrecognized) => {
-                proto_packet::variant::variant_bytes_len(unrecognized.value.len())
+                proto_packet::support::variant_bytes_len(unrecognized.value.len())
             }
-            Self::Seed(value) => proto_packet::variant::variant_len(value),
-            Self::Leaf(value) => proto_packet::variant::variant_len_nested(value, levels - 1),
-            Self::Bud(value) => proto_packet::variant::variant_len_nested(value, levels - 1),
-            Self::Buds(value) => proto_packet::variant::variant_len_nested(value, levels - 1),
-            Self::Inner(value) => proto_packet::variant::variant_len_nested(&**value, levels - 1),
+            Self::Seed(value) => proto_packet::support::variant_len(value),
+            Self::Leaf(value) => proto_packet::support::variant_len_nested(value, levels - 1),
+            Self::Bud(value) => proto_packet::support::variant_len_nested(value, levels - 1),
+            Self::Buds(value) => proto_packet::support::variant_len_nested(value, levels - 1),
+            Self::Inner(value) => proto_packet::support::variant_len_nested(&**value, levels - 1),
         }
     }
 
@@ -385,7 +385,7 @@ unsafe impl proto_packet::io::Element for Fruit {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -403,16 +403,16 @@ impl proto_packet::serde::Serialize for Fruit {
         S: proto_packet::serde::Serializer,
     {
         match self {
-            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+            Self::Unrecognized(unrecognized) => proto_packet::support::serialize_unrecognized_case(
                 unrecognized.tag_number,
                 unrecognized.value.as_slice(),
                 serializer,
             ),
-            Self::Seed(value) => proto_packet::serial::serialize_case("Seed", value, serializer),
-            Self::Leaf(value) => proto_packet::serial::serialize_case("Leaf", value, serializer),
-            Self::Bud(value) => proto_packet::serial::serialize_case("Bud", value, serializer),
-            Self::Buds(value) => proto_packet::serial::serialize_case("Buds", value, serializer),
-            Self::Inner(value) => proto_packet::serial::serialize_case("Inner", value, serializer),
+            Self::Seed(value) => proto_packet::support::serialize_case("Seed", value, serializer),
+            Self::Leaf(value) => proto_packet::support::serialize_case("Leaf", value, serializer),
+            Self::Bud(value) => proto_packet::support::serialize_case("Bud", value, serializer),
+            Self::Buds(value) => proto_packet::support::serialize_case("Buds", value, serializer),
+            Self::Inner(value) => proto_packet::support::serialize_case("Inner", value, serializer),
         }
     }
 }
@@ -422,7 +422,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Fruit {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_variant(deserializer, FruitVisitor)
+        proto_packet::support::deserialize_variant(deserializer, FruitVisitor)
     }
 }
 
@@ -458,51 +458,51 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FruitVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
         let value: Fruit = match key.as_str() {
-            "Seed" => Fruit::Seed(proto_packet::serial::next_value::<u32, _>(&mut map)?),
-            "1" => Fruit::Seed(proto_packet::serial::next_encoded_value::<u32, _>(
+            "Seed" => Fruit::Seed(proto_packet::support::next_value::<u32, _>(&mut map)?),
+            "1" => Fruit::Seed(proto_packet::support::next_encoded_value::<u32, _>(
                 &mut map,
             )?),
-            "Leaf" => Fruit::Leaf(proto_packet::serial::next_value::<
+            "Leaf" => Fruit::Leaf(proto_packet::support::next_value::<
                 crate::levels::structs::Leaf,
                 _,
             >(&mut map)?),
-            "2" => Fruit::Leaf(proto_packet::serial::next_encoded_value::<
+            "2" => Fruit::Leaf(proto_packet::support::next_encoded_value::<
                 crate::levels::structs::Leaf,
                 _,
             >(&mut map)?),
-            "Bud" => Fruit::Bud(proto_packet::serial::next_value::<
+            "Bud" => Fruit::Bud(proto_packet::support::next_value::<
                 crate::levels::structs::Bud,
                 _,
             >(&mut map)?),
-            "3" => Fruit::Bud(proto_packet::serial::next_encoded_value::<
+            "3" => Fruit::Bud(proto_packet::support::next_encoded_value::<
                 crate::levels::structs::Bud,
                 _,
             >(&mut map)?),
-            "Buds" => Fruit::Buds(proto_packet::serial::next_value::<
+            "Buds" => Fruit::Buds(proto_packet::support::next_value::<
                 Vec<crate::levels::structs::Bud>,
                 _,
             >(&mut map)?),
-            "4" => Fruit::Buds(proto_packet::serial::next_encoded_value::<
+            "4" => Fruit::Buds(proto_packet::support::next_encoded_value::<
                 Vec<crate::levels::structs::Bud>,
                 _,
             >(&mut map)?),
-            "Inner" => Fruit::Inner(proto_packet::serial::next_value::<
+            "Inner" => Fruit::Inner(proto_packet::support::next_value::<
                 Box<crate::levels::variants::Fruit>,
                 _,
             >(&mut map)?),
-            "5" => Fruit::Inner(proto_packet::serial::next_encoded_boxed_value::<
+            "5" => Fruit::Inner(proto_packet::support::next_encoded_boxed_value::<
                 crate::levels::variants::Fruit,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
-                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                    proto_packet::support::next_unrecognized_case(key, &mut map)?;
                 Fruit::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
-        proto_packet::serial::end_case(&mut map)?;
+        proto_packet::support::end_case(&mut map)?;
         Ok(value)
     }
 }

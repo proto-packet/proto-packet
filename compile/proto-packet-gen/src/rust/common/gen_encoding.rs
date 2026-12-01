@@ -65,7 +65,7 @@ impl RustGenerator {
             .with_access(Access::Public)
             .with_semi(format!(
                 "{}::check_len(target, self.encoded_len()?)?",
-                Self::IO
+                Self::SUPPORT
             ))
             .with_literal("Ok(unsafe { self.encode_to_slice_unchecked(target) })")
     }
@@ -109,7 +109,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The function runs the unsafe `statements` on the `target` slice & ends with the `result`.
-    /// - The statements are one unsafe block, & the `io` module is imported when they use it.
+    /// - The statements are one unsafe block, & the `support` module is imported when they use it.
     pub(crate) fn gen_encode_to_slice_unchecked_with(
         &self,
         noun: &str,
@@ -130,9 +130,9 @@ impl RustGenerator {
     /// Adds the unsafe `statements` to the `function`, as one unsafe block & an empty line.
     ///
     /// # Note
-    /// - The `io` module is imported before the block when the statements use it.
+    /// - The `support` module is imported before the block when the statements use it.
     pub(crate) fn add_unsafe_statements(&self, function: &mut Function, statements: Vec<String>) {
-        self.add_io_import_if_used(function, &statements);
+        self.add_support_import_if_used(function, &statements);
         if let Some(block) = self.unsafe_block(statements) {
             function.add_statement(block);
             function.add_empty_line();
@@ -174,43 +174,47 @@ impl RustGenerator {
     /// Adds the unsafe statements to the `function`, as one unsafe block.
     ///
     /// # Note
-    /// - The `statements` fn makes the statements with the path of the `io` module it is given.
-    /// - A single statement is one line with the full path of the `io` module.
-    /// - A run of statements is a block, & the `io` module is imported when they use it.
+    /// - The `statements` fn makes the statements with the path of the `support` module it is given.
+    /// - A single statement is one line with the full path of the `support` module.
+    /// - A run of statements is a block, & the `support` module is imported when they use it.
     pub(crate) fn add_unsafe_run<S>(&self, function: &mut Function, statements: S)
     where
         S: Fn(&str) -> Vec<String>,
     {
-        let run: Vec<String> = statements(Self::IO_LOCAL);
+        let run: Vec<String> = statements(Self::SUPPORT_LOCAL);
         if run.len() == 1 {
-            for statement in statements(Self::IO) {
+            for statement in statements(Self::SUPPORT) {
                 function.add_semi(format!("unsafe {{ {statement} }}"));
             }
         } else {
-            self.add_io_import_if_used(function, &run);
+            self.add_support_import_if_used(function, &run);
             if let Some(block) = self.unsafe_block(run) {
                 function.add_statement(block);
             }
         }
     }
 
-    /// Adds the import of the `io` module to the `function` if one of the `statements` uses it.
-    pub(crate) fn add_io_import_if_used(&self, function: &mut Function, statements: &[String]) {
-        let prefix: String = format!("{}::", Self::IO_LOCAL);
+    /// Adds the import of the `support` module to the `function` if one of the `statements` uses it.
+    pub(crate) fn add_support_import_if_used(
+        &self,
+        function: &mut Function,
+        statements: &[String],
+    ) {
+        let prefix: String = format!("{}::", Self::SUPPORT_LOCAL);
         if statements
             .iter()
             .any(|statement: &String| statement.contains(prefix.as_str()))
         {
-            self.add_io_import(function);
+            self.add_support_import(function);
         }
     }
 
-    /// Adds the import of the `io` module of the runtime to the start of the `function`.
+    /// Adds the import of the `support` module of the runtime to the start of the `function`.
     ///
     /// # Note
     /// - The import is in the function, since the name could be taken in the file.
-    pub(crate) fn add_io_import(&self, function: &mut Function) {
-        function.add_semi(format!("use {}", Self::IO));
+    pub(crate) fn add_support_import(&self, function: &mut Function) {
+        function.add_semi(format!("use {}", Self::SUPPORT));
         function.add_empty_line();
     }
 

@@ -2,7 +2,7 @@
 mod support;
 
 use proto_packet::io::ListRef;
-use proto_packet::io::write_value_unchecked;
+use proto_packet::support::write_value_unchecked;
 use proto_packet::types::{Float32, Float64};
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::plain::{

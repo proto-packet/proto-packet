@@ -15,12 +15,12 @@ impl PotRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 5, 0)?;
+        support::check_tail(bytes, 5, 0)?;
         crate::levels::structs::BudRef::validate(&bytes[0..5])?;
-        io::ListRef::<crate::levels::structs::Bud>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 5, 0, 0)
+        support::ListRef::<crate::levels::structs::Bud>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 5, 0, 0)
         })?;
         Ok(())
     }
@@ -80,14 +80,16 @@ impl<'a> PotRef<'a> {
     /// Gets the `bud` field.
     pub fn bud(&self) -> crate::levels::structs::BudRef<'a> {
         unsafe {
-            proto_packet::io::read_value_unchecked::<crate::levels::structs::Bud>(self.bytes, 0)
+            proto_packet::support::read_value_unchecked::<crate::levels::structs::Bud>(
+                self.bytes, 0,
+            )
         }
     }
 
     /// Gets the `buds` field.
     pub fn buds(&self) -> proto_packet::io::ListRef<'a, crate::levels::structs::Bud> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<Vec<crate::levels::structs::Bud>>(
+            proto_packet::support::read_tail_value_unchecked::<Vec<crate::levels::structs::Bud>>(
                 self.bytes, 5, 0, 0,
             )
         }
@@ -112,7 +114,7 @@ impl PotRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

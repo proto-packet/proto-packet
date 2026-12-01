@@ -43,7 +43,7 @@ impl VineBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -71,14 +71,29 @@ impl VineBuilder<'_> {
             + usize::from(self.bud.is_some())
             + usize::from(self.buds.is_some())
             + usize::from(self.next.is_some());
-        let mut encoder: proto_packet::message::MessageEncoder<'_> =
-            unsafe { proto_packet::message::MessageEncoder::new(target, count) };
+        let mut encoder: proto_packet::support::MessageEncoder<'_> =
+            unsafe { proto_packet::support::MessageEncoder::new(target, count) };
         unsafe {
-            encoder.encode_field(1, self.length.as_ref());
-            encoder.encode_field(2, self.leaf.as_ref());
-            encoder.encode_field(3, self.bud.as_ref());
-            encoder.encode_field(4, self.buds.as_ref());
-            encoder.encode_field(5, self.next.as_ref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.length.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.leaf.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.bud.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                self.buds.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                self.next.as_ref(),
+            );
         }
 
         encoder.finish()
@@ -95,14 +110,14 @@ unsafe impl proto_packet::io::Source for VineBuilder<'_> {
 
     #[inline]
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_nested_levels(levels, 1)?;
         let count: usize = usize::from(self.length.is_some())
             + usize::from(self.leaf.is_some())
             + usize::from(self.bud.is_some())
             + usize::from(self.buds.is_some())
             + usize::from(self.next.is_some());
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::with_count(count);
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::with_count(count);
         len.add_value(self.length.as_ref())?;
         len.add_value_nested(self.leaf.as_ref(), levels - 1)?;
         len.add_value_nested(self.bud.as_ref(), levels - 1)?;

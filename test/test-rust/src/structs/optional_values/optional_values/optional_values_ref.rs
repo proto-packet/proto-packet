@@ -15,36 +15,38 @@ impl OptionalValuesRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 7, 5)?;
-        io::check_unused_bits(bytes[6], 2)?;
-        io::ListRef::<Option<u32>>::validate(unsafe { io::read_tail_unchecked(bytes, 7, 5, 0) })?;
-        io::ArrayRef::<Option<String>, 3>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 7, 5, 1)
+        support::check_tail(bytes, 7, 5)?;
+        support::check_unused_bits(bytes[6], 2)?;
+        support::ListRef::<Option<u32>>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 7, 5, 0)
         })?;
-        io::MapRef::<Option<u8>, Option<String>>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 7, 5, 2)
+        support::ArrayRef::<Option<String>, 3>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 7, 5, 1)
         })?;
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 6, 0) } {
-            <Option<u8> as io::Element>::validate_element(&bytes[0..2])?;
+        support::MapRef::<Option<u8>, Option<String>>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 7, 5, 2)
+        })?;
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 6, 0) } {
+            <Option<u8> as support::Element>::validate_element(&bytes[0..2])?;
         } else {
-            io::check_absent(bytes, 0, 2)?;
+            support::check_absent(bytes, 0, 2)?;
         }
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 6, 1) } {
-            <Option<String> as io::Element>::validate_element(unsafe {
-                io::read_tail_unchecked(bytes, 7, 5, 3)
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 6, 1) } {
+            <Option<String> as support::Element>::validate_element(unsafe {
+                support::read_tail_unchecked(bytes, 7, 5, 3)
             })?;
         } else {
-            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 7, 5, 3) })?;
+            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 7, 5, 3) })?;
         }
-        io::ListRef::<Option<crate::structs::optional_values::Color>>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 7, 5, 4)
+        support::ListRef::<Option<crate::structs::optional_values::Color>>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 7, 5, 4)
         })?;
-        io::ListRef::<Option<crate::structs::optional_values::Shape>>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 7, 5, 5)
+        support::ListRef::<Option<crate::structs::optional_values::Shape>>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 7, 5, 5)
         })?;
-        io::ArrayRef::<Option<bool>, 2>::validate(&bytes[2..6])?;
+        support::ArrayRef::<Option<bool>, 2>::validate(&bytes[2..6])?;
         Ok(())
     }
 }
@@ -103,21 +105,25 @@ impl<'a> OptionalValuesRef<'a> {
     /// Gets the `one` field.
     pub fn one(&self) -> proto_packet::io::ListRef<'a, Option<u32>> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<Vec<Option<u32>>>(self.bytes, 7, 5, 0)
+            proto_packet::support::read_tail_value_unchecked::<Vec<Option<u32>>>(
+                self.bytes, 7, 5, 0,
+            )
         }
     }
 
     /// Gets the `two` field.
     pub fn two(&self) -> proto_packet::io::ArrayRef<'a, Option<String>, 3> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<[Option<String>; 3]>(self.bytes, 7, 5, 1)
+            proto_packet::support::read_tail_value_unchecked::<[Option<String>; 3]>(
+                self.bytes, 7, 5, 1,
+            )
         }
     }
 
     /// Gets the `three` field.
     pub fn three(&self) -> proto_packet::io::MapRef<'a, Option<u8>, Option<String>> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<Option<u8>, Option<String>>,
             >(self.bytes, 7, 5, 2)
         }
@@ -126,8 +132,10 @@ impl<'a> OptionalValuesRef<'a> {
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<<Option<u8> as proto_packet::io::Element>::Ref<'a>> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 6, 0) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<Option<u8>>(self.bytes, 0) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 6, 0) } {
+            Some(unsafe {
+                proto_packet::support::read_value_unchecked::<Option<u8>>(self.bytes, 0)
+            })
         } else {
             None
         }
@@ -136,9 +144,11 @@ impl<'a> OptionalValuesRef<'a> {
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> Option<<Option<String> as proto_packet::io::Element>::Ref<'a>> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 6, 1) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 6, 1) } {
             Some(unsafe {
-                proto_packet::io::read_tail_value_unchecked::<Option<String>>(self.bytes, 7, 5, 3)
+                proto_packet::support::read_tail_value_unchecked::<Option<String>>(
+                    self.bytes, 7, 5, 3,
+                )
             })
         } else {
             None
@@ -150,7 +160,7 @@ impl<'a> OptionalValuesRef<'a> {
         &self,
     ) -> proto_packet::io::ListRef<'a, Option<crate::structs::optional_values::Color>> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 Vec<Option<crate::structs::optional_values::Color>>,
             >(self.bytes, 7, 5, 4)
         }
@@ -161,7 +171,7 @@ impl<'a> OptionalValuesRef<'a> {
         &self,
     ) -> proto_packet::io::ListRef<'a, Option<crate::structs::optional_values::Shape>> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 Vec<Option<crate::structs::optional_values::Shape>>,
             >(self.bytes, 7, 5, 5)
         }
@@ -169,7 +179,7 @@ impl<'a> OptionalValuesRef<'a> {
 
     /// Gets the `eight` field.
     pub fn eight(&self) -> proto_packet::io::ArrayRef<'a, Option<bool>, 2> {
-        unsafe { proto_packet::io::read_value_unchecked::<[Option<bool>; 2]>(self.bytes, 2) }
+        unsafe { proto_packet::support::read_value_unchecked::<[Option<bool>; 2]>(self.bytes, 2) }
     }
 }
 
@@ -191,7 +201,7 @@ impl OptionalValuesRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

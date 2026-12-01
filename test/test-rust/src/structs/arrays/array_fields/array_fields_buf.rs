@@ -108,9 +108,12 @@ impl ArrayFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_six(&mut self, value: &[[u32; 2]]) -> Result<(), proto_packet::Error> {
+    pub fn set_six<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<[u32; 2]>> + ?Sized,
+    {
         unsafe {
-            proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 44, 2, 0, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 44, 2, 0, Some(value))
         }
     }
 
@@ -120,7 +123,7 @@ impl ArrayFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_seven(&mut self, value: &[String; 2]) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 44, 2, 1, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 44, 2, 1, Some(value))
         }
     }
 
@@ -129,11 +132,11 @@ impl ArrayFieldsBuf {
     /// # Errors
     /// Returns an error if the struct would be too large.
     pub fn set_eight(&mut self, value: Option<&[Vec<u8>; 2]>) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::set_tail_value_unchecked(&mut self.bytes, 44, 2, 2, value)?;
-            io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 43, 1);
+            support::set_tail_value_unchecked(&mut self.bytes, 44, 2, 2, value)?;
+            support::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 43, 1);
         }
 
         Ok(())
@@ -199,13 +202,13 @@ impl ArrayFieldsBuf {
         value: &[u32; 2],
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<[u32; 2], _>(
+            proto_packet::support::list_with_element_unchecked::<[u32; 2], _>(
                 self.as_ref().six().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 44, 2, 0, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 44, 2, 0, &encoded) }
     }
 
     /// Sets the element at the `index` of the `seven` field.
@@ -216,13 +219,13 @@ impl ArrayFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_seven_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::array_with_element_unchecked::<String, 2, _>(
+            proto_packet::support::array_with_element_unchecked::<String, 2, _>(
                 self.as_ref().seven().as_bytes(),
                 index,
                 &value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 44, 2, 1, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 44, 2, 1, &encoded) }
     }
 
     /// Sets the element at the `index` of the `eight` field.
@@ -237,7 +240,7 @@ impl ArrayFieldsBuf {
         value: &Vec<u8>,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::array_with_element_unchecked::<Vec<u8>, 2, _>(
+            proto_packet::support::array_with_element_unchecked::<Vec<u8>, 2, _>(
                 self.as_ref()
                     .eight()
                     .ok_or(proto_packet::Error::IndexOutOfRange)?
@@ -247,7 +250,15 @@ impl ArrayFieldsBuf {
             )
         }?;
         unsafe {
-            proto_packet::io::set_present_tail_unchecked(&mut self.bytes, 44, 2, 2, 43, 1, &encoded)
+            proto_packet::support::set_present_tail_unchecked(
+                &mut self.bytes,
+                44,
+                2,
+                2,
+                43,
+                1,
+                &encoded,
+            )
         }
     }
 }
@@ -270,7 +281,7 @@ impl ArrayFieldsBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

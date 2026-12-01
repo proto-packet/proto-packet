@@ -1,7 +1,6 @@
 use crate::Error;
-use crate::io::{
-    Element, MapRef, MapView, Source, encode_map_unchecked, map_len, map_len_nested, most_levels,
-};
+use crate::io::{Element, MapRef, MapView, Source};
+use crate::support::{encode_map_unchecked, map_len, map_len_nested, most_levels};
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 

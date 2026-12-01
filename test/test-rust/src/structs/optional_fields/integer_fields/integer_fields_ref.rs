@@ -15,39 +15,39 @@ impl IntegerFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 64)?;
-        io::check_unused_bits(bytes[63], 2)?;
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 62, 0) } {
-            io::check_absent(bytes, 0, 1)?;
+        support::check_exact_len(bytes, 64)?;
+        support::check_unused_bits(bytes[63], 2)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 62, 0) } {
+            support::check_absent(bytes, 0, 1)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 62, 1) } {
-            io::check_absent(bytes, 1, 2)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 62, 1) } {
+            support::check_absent(bytes, 1, 2)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 62, 2) } {
-            io::check_absent(bytes, 3, 4)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 62, 2) } {
+            support::check_absent(bytes, 3, 4)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 62, 3) } {
-            io::check_absent(bytes, 7, 8)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 62, 3) } {
+            support::check_absent(bytes, 7, 8)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 62, 4) } {
-            io::check_absent(bytes, 15, 16)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 62, 4) } {
+            support::check_absent(bytes, 15, 16)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 62, 5) } {
-            io::check_absent(bytes, 31, 1)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 62, 5) } {
+            support::check_absent(bytes, 31, 1)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 62, 6) } {
-            io::check_absent(bytes, 32, 2)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 62, 6) } {
+            support::check_absent(bytes, 32, 2)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 62, 7) } {
-            io::check_absent(bytes, 34, 4)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 62, 7) } {
+            support::check_absent(bytes, 34, 4)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 63, 0) } {
-            io::check_absent(bytes, 38, 8)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 63, 0) } {
+            support::check_absent(bytes, 38, 8)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 63, 1) } {
-            io::check_absent(bytes, 46, 16)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 63, 1) } {
+            support::check_absent(bytes, 46, 16)?;
         }
         Ok(())
     }
@@ -107,8 +107,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> Option<u8> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 0) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<u8>(self.bytes, 0) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 62, 0) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 0) })
         } else {
             None
         }
@@ -117,8 +117,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<u16> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 1) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<u16>(self.bytes, 1) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 62, 1) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<u16>(self.bytes, 1) })
         } else {
             None
         }
@@ -127,8 +127,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> Option<u32> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 2) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<u32>(self.bytes, 3) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 62, 2) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 3) })
         } else {
             None
         }
@@ -137,8 +137,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<u64> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 3) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<u64>(self.bytes, 7) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 62, 3) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<u64>(self.bytes, 7) })
         } else {
             None
         }
@@ -147,8 +147,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> Option<u128> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 4) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<u128>(self.bytes, 15) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 62, 4) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<u128>(self.bytes, 15) })
         } else {
             None
         }
@@ -157,8 +157,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `six` field.
     #[must_use]
     pub fn six(&self) -> Option<i8> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 5) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<i8>(self.bytes, 31) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 62, 5) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<i8>(self.bytes, 31) })
         } else {
             None
         }
@@ -167,8 +167,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `seven` field.
     #[must_use]
     pub fn seven(&self) -> Option<i16> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 6) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<i16>(self.bytes, 32) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 62, 6) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<i16>(self.bytes, 32) })
         } else {
             None
         }
@@ -177,8 +177,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `eight` field.
     #[must_use]
     pub fn eight(&self) -> Option<i32> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 7) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<i32>(self.bytes, 34) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 62, 7) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<i32>(self.bytes, 34) })
         } else {
             None
         }
@@ -187,8 +187,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `nine` field.
     #[must_use]
     pub fn nine(&self) -> Option<i64> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 63, 0) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<i64>(self.bytes, 38) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 63, 0) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<i64>(self.bytes, 38) })
         } else {
             None
         }
@@ -197,8 +197,8 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `ten` field.
     #[must_use]
     pub fn ten(&self) -> Option<i128> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 63, 1) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<i128>(self.bytes, 46) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 63, 1) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<i128>(self.bytes, 46) })
         } else {
             None
         }
@@ -223,7 +223,7 @@ impl IntegerFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

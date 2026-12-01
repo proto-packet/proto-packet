@@ -88,11 +88,13 @@ impl TreeBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large or have too many levels.
-    pub fn set_children(
-        &mut self,
-        value: &[crate::structs::lists::Tree],
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 4, 0, 0, Some(value)) }
+    pub fn set_children<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::structs::lists::Tree>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 4, 0, 0, Some(value))
+        }
     }
 
     /// Sets the element at the `index` of the `children` field.
@@ -107,13 +109,13 @@ impl TreeBuf {
         value: &crate::structs::lists::Tree,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::structs::lists::Tree, _>(
+            proto_packet::support::list_with_element_unchecked::<crate::structs::lists::Tree, _>(
                 self.as_ref().children().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 4, 0, 0, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 4, 0, 0, &encoded) }
     }
 }
 
@@ -135,7 +137,7 @@ impl TreeBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -83,11 +83,13 @@ impl BoxedPointsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_points(
-        &mut self,
-        value: &[crate::boxing::BoxedPoint],
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 0, 0, 0, Some(value)) }
+    pub fn set_points<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::boxing::BoxedPoint>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 0, 0, Some(value))
+        }
     }
 
     /// Sets the element at the `index` of the `points` field.
@@ -102,13 +104,13 @@ impl BoxedPointsBuf {
         value: &crate::boxing::BoxedPoint,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::boxing::BoxedPoint, _>(
+            proto_packet::support::list_with_element_unchecked::<crate::boxing::BoxedPoint, _>(
                 self.as_ref().points().as_bytes(),
                 index,
                 value,
             )
         }?;
-        unsafe { proto_packet::io::set_tail_unchecked(&mut self.bytes, 0, 0, 0, &encoded) }
+        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 0, 0, &encoded) }
     }
 }
 
@@ -130,7 +132,7 @@ impl BoxedPointsBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

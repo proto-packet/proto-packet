@@ -1,6 +1,7 @@
 use crate::io::Source;
-use crate::io::{encode_end_unchecked, encode_u16_unchecked};
 use crate::message::{FieldRef, MessageRef, UnknownFields};
+use crate::support::{encode_end_unchecked, encode_u16_unchecked};
+use std::num::NonZeroU16;
 
 /// A writer of an encoded message, which writes a field at a time in the order of the tag numbers.
 ///
@@ -26,7 +27,7 @@ impl<'a> MessageEncoder<'a> {
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
-    /// The length of the message must be one that [MessageLen](crate::message::MessageLen) gives.
+    /// The length of the message must be one that [MessageLen](crate::support::MessageLen) gives.
     /// Exactly the `count` of fields must be written.
     #[inline]
     pub unsafe fn new(target: &'a mut [u8], count: usize) -> Self {
@@ -40,7 +41,7 @@ impl<'a> MessageEncoder<'a> {
     ///
     /// # Safety
     /// The encoded message must be within the `target`.
-    /// The length of the message must be one that [MessageLen](crate::message::MessageLen) gives.
+    /// The length of the message must be one that [MessageLen](crate::support::MessageLen) gives.
     /// Exactly the `count` of fields must be written, with the `unknown_fields`.
     #[inline]
     pub unsafe fn with_unknown_fields(
@@ -89,10 +90,11 @@ impl MessageEncoder<'_> {
     /// # Safety
     /// The `tag` must be more than the tag number of every field written before it.
     #[inline(always)]
-    pub unsafe fn encode_field<T>(&mut self, tag: u16, value: Option<&T>)
+    pub unsafe fn encode_field<T>(&mut self, tag: NonZeroU16, value: Option<&T>)
     where
         T: Source + ?Sized,
     {
+        let tag: u16 = tag.get();
         if !self.unknown_fields.is_empty() {
             unsafe { self.encode_unknown_fields(Some(tag)) };
         }

@@ -175,13 +175,13 @@ impl RustGenerator {
                 if let FieldPresence::Bit { offset, bit } = array.field.presence() {
                     setter.add_literal(format!(
                         "if !unsafe {{ {}::decode_bool_bit_unchecked(self.bytes, {offset}, {bit}) }} {{ return Err({}::IndexOutOfRange); }}",
-                        Self::IO,
+                        Self::SUPPORT,
                         Self::ERROR
                     ));
                 }
                 setter.with_literal(format!(
                     "unsafe {{ {}::set_array_element_unchecked::<{base}, {len}>(self.bytes, {offset}, index, value) }}",
-                    Self::IO
+                    Self::SUPPORT
                 ))
             })
             .collect()
@@ -229,14 +229,14 @@ impl RustGenerator {
                     self.optional_field_bytes(field),
                     format!(
                         "unsafe {{ {}::set_present_tail_unchecked(&mut self.bytes, {ends}, {count}, {index}, {offset}, {bit}, &encoded) }}",
-                        Self::IO
+                        Self::SUPPORT
                     ),
                 ),
                 FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => (
                     format!("self.as_ref().{}().as_bytes()", self.getter_ident(field)),
                     format!(
                         "unsafe {{ {}::set_tail_unchecked(&mut self.bytes, {ends}, {count}, {index}, &encoded) }}",
-                        Self::IO
+                        Self::SUPPORT
                     ),
                 ),
             };
@@ -265,8 +265,8 @@ impl RustGenerator {
             let bytes: String = self.optional_field_bytes(field);
             let set: String = format!(
                 "unsafe {{ {}::set_field_value_unchecked(&mut self.bytes, {}, Some(&encoded)) }}",
-                Self::MESSAGE,
-                field.tag_number()
+                Self::SUPPORT,
+                self.tag_number_expression(field.tag_number())
             );
             let rewrite: Rewrite<'_> = Rewrite {
                 noun: "message",
@@ -382,7 +382,7 @@ impl RustGenerator {
             }
             _ => format!("list_with_element_unchecked::<{base}, _>"),
         };
-        let (io, bytes, noun): (&str, &str, &str) = (Self::IO, rewrite.bytes, rewrite.noun);
+        let (io, bytes, noun): (&str, &str, &str) = (Self::SUPPORT, rewrite.bytes, rewrite.noun);
         Function::from(
             Signature::from(self.element_setter_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
@@ -424,7 +424,7 @@ impl RustGenerator {
         F: TypedField,
     {
         let (param, argument): (String, &str) = self.element_param(tag, value);
-        let (io, bytes, noun): (&str, &str, &str) = (Self::IO, rewrite.bytes, rewrite.noun);
+        let (io, bytes, noun): (&str, &str, &str) = (Self::SUPPORT, rewrite.bytes, rewrite.noun);
         Function::from(
             Signature::from(self.element_setter_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
@@ -459,7 +459,7 @@ impl RustGenerator {
         F: TypedField,
     {
         let (io, bytes, noun, set): (&str, &str, &str, &str) =
-            (Self::IO, rewrite.bytes, rewrite.noun, rewrite.set);
+            (Self::SUPPORT, rewrite.bytes, rewrite.noun, rewrite.set);
         Function::from(
             Signature::from(self.entry_remover_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
