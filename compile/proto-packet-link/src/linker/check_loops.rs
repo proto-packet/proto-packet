@@ -25,22 +25,36 @@ impl ProjectLinker {
     /// Checks the loops of types in the linked `project`.
     pub(crate) fn check_loops(&self, project: &Project) -> Result<(), LinkError> {
         let types: Vec<ProjectType<'_>> = self.project_types(project);
+        self.check_type_loop(&types)?;
+        self.check_required_loop(&types)
+    }
+
+    /// Checks that no type of the `types` holds itself without a `box`.
+    fn check_type_loop(&self, types: &[ProjectType<'_>]) -> Result<(), LinkError> {
         let unboxed: Vec<Vec<usize>> =
-            self.held_indexes(&types, Self::unboxed_type_tags, Self::held_name);
-        if let Some((mod_path, qualified_names)) = self.find_loop(&types, &unboxed) {
-            return Err(LinkError::TypeLoop {
+            self.held_indexes(types, Self::unboxed_type_tags, Self::held_name);
+        let is_sized: Vec<bool> = self.passing(types, &unboxed, Self::is_sized);
+        match self.find_loop(types, &unboxed, &is_sized) {
+            Some((mod_path, qualified_names)) => Err(LinkError::TypeLoop {
                 mod_path,
                 qualified_names,
-            });
+            }),
+            None => Ok(()),
         }
-        let endless: Vec<Vec<usize>> = self.endless_indexes(&types);
-        if let Some((mod_path, qualified_names)) = self.find_loop(&types, &endless) {
-            return Err(LinkError::RequiredLoop {
+    }
+
+    /// Checks that each type of the `types` has a value that ends.
+    fn check_required_loop(&self, types: &[ProjectType<'_>]) -> Result<(), LinkError> {
+        let required: Vec<Vec<usize>> =
+            self.held_indexes(types, Self::required_type_tags, Self::required_name);
+        let is_ending: Vec<bool> = self.passing(types, &required, Self::is_ending);
+        match self.find_loop(types, &required, &is_ending) {
+            Some((mod_path, qualified_names)) => Err(LinkError::RequiredLoop {
                 mod_path,
                 qualified_names,
-            });
+            }),
+            None => Ok(()),
         }
-        Ok(())
     }
 
     /// Gets each type declaration of the `project`.
@@ -104,95 +118,55 @@ impl ProjectLinker {
         }
     }
 
-    /// Gets the indexes of the types that keep each of the `types` from ending.
+    /// Checks which of the `types` pass the `check`, from the `held` indexes of each type.
     ///
     /// # Note
-    /// - A type whose values can end has none.
-    /// - Every type that never ends holds one that never ends, so such types make a loop.
-    fn endless_indexes(&self, types: &[ProjectType<'_>]) -> Vec<Vec<usize>> {
-        let required: Vec<Vec<usize>> =
-            self.held_indexes(types, Self::required_type_tags, Self::required_name);
-        let is_ending: Vec<bool> = self.ending(types, &required);
-        required
-            .into_iter()
-            .enumerate()
-            .map(|(index, held): (usize, Vec<usize>)| {
-                if is_ending[index] {
-                    Vec::default()
-                } else {
-                    held.into_iter()
-                        .filter(|held_index: &usize| !is_ending[*held_index])
-                        .collect()
-                }
-            })
-            .collect()
-    }
-
-    /// Checks which of the `types` have a value that ends.
-    ///
-    /// # Note
-    /// - The `required` indexes of a type are the types its required fields or its cases hold.
-    /// - A type waits for the types it holds.
-    /// - When a type ends, the types that wait for it are checked again.
-    /// - Each type & each of its held types is visited once.
-    fn ending(&self, types: &[ProjectType<'_>], required: &[Vec<usize>]) -> Vec<bool> {
-        let mut waiting: Vec<usize> = types
-            .iter()
-            .zip(required)
-            .map(|(project_type, held): (&ProjectType<'_>, &Vec<usize>)| {
-                self.waiting_count(project_type.type_dec, held.len())
-            })
-            .collect();
-        let dependents: Vec<Vec<usize>> = self.dependents(required);
-        let mut is_ending: Vec<bool> = waiting.iter().map(|count: &usize| *count == 0).collect();
-        let mut ended: Vec<usize> = (0..types.len())
-            .filter(|index: &usize| is_ending[*index])
-            .collect();
-        while let Some(index) = ended.pop() {
-            for dependent in &dependents[index] {
-                if !is_ending[*dependent] {
-                    waiting[*dependent] -= 1;
-                    if waiting[*dependent] == 0 {
-                        is_ending[*dependent] = true;
-                        ended.push(*dependent);
-                    }
+    /// - A type is checked again until no more types pass.
+    fn passing(
+        &self,
+        types: &[ProjectType<'_>],
+        held: &[Vec<usize>],
+        check: fn(&Self, &TypeDec, &[usize], &[bool]) -> bool,
+    ) -> Vec<bool> {
+        let mut is_passing: Vec<bool> = vec![false; types.len()];
+        let mut is_changed: bool = true;
+        while is_changed {
+            is_changed = false;
+            for (index, project_type) in types.iter().enumerate() {
+                if !is_passing[index]
+                    && check(self, project_type.type_dec, &held[index], &is_passing)
+                {
+                    is_passing[index] = true;
+                    is_changed = true;
                 }
             }
         }
-        is_ending
+        is_passing
     }
 
-    /// Gets the number of held types that must end before the `type_dec` ends.
+    /// Checks if a value of the `type_dec` has a size, when the `held` types that are `is_sized` do.
+    fn is_sized(&self, _type_dec: &TypeDec, held: &[usize], is_sized: &[bool]) -> bool {
+        held.iter().all(|index: &usize| is_sized[*index])
+    }
+
+    /// Checks if a value of the `type_dec` can end, when the `held` types that are `is_ending` can.
     ///
     /// # Note
-    /// - A struct ends when every type its `held_count` required fields hold ends.
-    /// - A variant ends when one of its cases does.
-    /// - A variant waits for one type when each of its cases holds a type of the project.
-    /// - A variant without cases ends.
+    /// - A struct ends when every type its required fields hold ends.
+    /// - A variant ends when one of its cases does, or when a case holds no type of the project.
     /// - A message, an enum & a service always end.
-    fn waiting_count(&self, type_dec: &TypeDec, held_count: usize) -> usize {
+    fn is_ending(&self, type_dec: &TypeDec, held: &[usize], is_ending: &[bool]) -> bool {
         match type_dec {
-            TypeDec::Struct(_) => held_count,
-            TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Service(_) => 0,
+            TypeDec::Struct(_) => held.iter().all(|index: &usize| is_ending[*index]),
+            TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Service(_) => true,
             TypeDec::Variant(variant) => {
-                let case_count: usize = variant.cases().len();
-                usize::from(case_count > 0 && held_count == case_count)
+                let is_waiting: bool = !held.is_empty() && held.len() == variant.cases().len();
+                !is_waiting || held.iter().any(|index: &usize| is_ending[*index])
             }
         }
     }
 
-    /// Gets the indexes of the types that hold each type, from the `held` indexes of each type.
-    fn dependents(&self, held: &[Vec<usize>]) -> Vec<Vec<usize>> {
-        let mut dependents: Vec<Vec<usize>> = vec![Vec::default(); held.len()];
-        for (index, held_indexes) in held.iter().enumerate() {
-            for held_index in held_indexes {
-                dependents[*held_index].push(index);
-            }
-        }
-        dependents
-    }
-
-    /// Finds a loop of the `types`, where the `held` indexes of a type are the types it leads to.
+    /// Finds a loop of the `types` that aren't `is_passing`, where a type holds its `held` types.
     ///
     /// # Note
     /// - Returns the mod path of the first type of the loop & the name of each type of the loop.
@@ -201,8 +175,9 @@ impl ProjectLinker {
         &self,
         types: &[ProjectType<'_>],
         held: &[Vec<usize>],
+        is_passing: &[bool],
     ) -> Option<(ModPath, Vec<QualifiedName>)> {
-        let indexes: Vec<usize> = self.find_index_loop(held)?;
+        let indexes: Vec<usize> = self.walk_loop(held, is_passing)?;
         let first: &ProjectType<'_> = types.get(*indexes.first()?)?;
         let qualified_names: Vec<QualifiedName> = indexes
             .iter()
@@ -242,56 +217,35 @@ impl ProjectLinker {
             .collect()
     }
 
-    /// Finds a loop of indexes, where the `held` indexes of an index are the ones it leads to.
+    /// Walks from the first index that isn't `is_passing` to a loop of such indexes.
     ///
     /// # Note
     /// - Returns the indexes of the loop in order, & the first index is also the last.
-    /// - This is a depth-first search, & an index is open while it is on the path of the search.
-    /// - An index that leads to an open index closes a loop.
-    /// - Each index & each of its held indexes is visited once.
-    /// - The search isn't recursive, so a long chain of types can't overflow the stack.
-    fn find_index_loop(&self, held: &[Vec<usize>]) -> Option<Vec<usize>> {
-        let mut is_seen: Vec<bool> = vec![false; held.len()];
-        let mut is_open: Vec<bool> = vec![false; held.len()];
-        let mut next: Vec<usize> = vec![0; held.len()];
-        let mut path: Vec<usize> = Vec::default();
-        for root in 0..held.len() {
-            if is_seen[root] {
-                continue;
+    /// - Each index that isn't passing holds one that isn't, so the walk always reaches a loop.
+    fn walk_loop(&self, held: &[Vec<usize>], is_passing: &[bool]) -> Option<Vec<usize>> {
+        let mut path: Vec<usize> = vec![is_passing.iter().position(|passing: &bool| !*passing)?];
+        while let Some(next) = self.next_failing(held, is_passing, *path.last()?) {
+            if let Some(start) = path.iter().position(|index: &usize| *index == next) {
+                path.drain(..start);
+                path.push(next);
+                return Some(path);
             }
-            is_seen[root] = true;
-            is_open[root] = true;
-            path.push(root);
-            while let Some(index) = path.last().copied() {
-                match held[index].get(next[index]).copied() {
-                    Some(held_index) => {
-                        next[index] += 1;
-                        if is_open[held_index] {
-                            return Some(self.loop_of(&path, held_index));
-                        }
-                        if !is_seen[held_index] {
-                            is_seen[held_index] = true;
-                            is_open[held_index] = true;
-                            path.push(held_index);
-                        }
-                    }
-                    None => {
-                        is_open[index] = false;
-                        path.pop();
-                    }
-                }
-            }
+            path.push(next);
         }
         None
     }
 
-    /// Gets the loop of the `path` from the open `start` back to itself.
-    fn loop_of(&self, path: &[usize], start: usize) -> Vec<usize> {
-        path.iter()
+    /// Gets the first index the `index` holds that isn't `is_passing`.
+    fn next_failing(
+        &self,
+        held: &[Vec<usize>],
+        is_passing: &[bool],
+        index: usize,
+    ) -> Option<usize> {
+        held[index]
+            .iter()
             .copied()
-            .skip_while(|index: &usize| *index != start)
-            .chain(std::iter::once(start))
-            .collect()
+            .find(|held_index: &usize| !is_passing[*held_index])
     }
 
     /// Gets the name of the type a value of the `type_tag` holds in its place.

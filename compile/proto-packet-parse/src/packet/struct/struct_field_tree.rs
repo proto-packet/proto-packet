@@ -30,6 +30,14 @@ impl MemberTree for StructFieldTree {
 
     const TYPE_KEYWORD: &'static str = "struct";
 
+    fn member_name(&self) -> Span {
+        self.field_name
+    }
+
+    fn type_tags(&self) -> Vec<&TypeTagTree> {
+        vec![&self.type_tag]
+    }
+
     fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();
         let field_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedFieldName)?;

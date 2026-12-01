@@ -83,8 +83,8 @@ impl LinkError {
     pub const fn code(&self) -> &'static str {
         match self {
             Self::UnresolvedImport { .. } => "L_UNRESOLVED_IMPORT",
-            Self::UnresolvedType { .. } => "L_UNRESOLVED_TYPE",
             Self::ImportedService { .. } => "L_IMPORTED_SERVICE",
+            Self::UnresolvedType { .. } => "L_UNRESOLVED_TYPE",
             Self::ServiceAsType { .. } => "L_SERVICE_AS_TYPE",
             Self::TypeLoop { .. } => "L_TYPE_LOOP",
             Self::RequiredLoop { .. } => "L_REQUIRED_LOOP",
@@ -95,8 +95,8 @@ impl LinkError {
     pub const fn mod_path(&self) -> &ModPath {
         match self {
             Self::UnresolvedImport { mod_path, .. }
-            | Self::UnresolvedType { mod_path, .. }
             | Self::ImportedService { mod_path, .. }
+            | Self::UnresolvedType { mod_path, .. }
             | Self::ServiceAsType { mod_path, .. }
             | Self::TypeLoop { mod_path, .. }
             | Self::RequiredLoop { mod_path, .. } => mod_path,
@@ -131,6 +131,9 @@ impl Display for LinkError {
             Self::UnresolvedImport { qualified_name, .. } => {
                 write!(f, "unresolved import `{qualified_name}`")
             }
+            Self::ImportedService { qualified_name, .. } => {
+                write!(f, "the service `{qualified_name}` can't be imported")
+            }
             Self::UnresolvedType {
                 type_name,
                 member_name,
@@ -140,10 +143,6 @@ impl Display for LinkError {
                 f,
                 "unresolved type `{qualified_name}` of `{type_name}.{member_name}`"
             ),
-            Self::ImportedService { qualified_name, .. } => write!(
-                f,
-                "the service `{qualified_name}` is imported, which isn't a type"
-            ),
             Self::ServiceAsType {
                 type_name,
                 member_name,
@@ -151,7 +150,7 @@ impl Display for LinkError {
                 ..
             } => write!(
                 f,
-                "the service `{qualified_name}` is the type of `{type_name}.{member_name}`"
+                "the service `{qualified_name}` can't be the type of `{type_name}.{member_name}`"
             ),
             Self::TypeLoop {
                 qualified_names, ..

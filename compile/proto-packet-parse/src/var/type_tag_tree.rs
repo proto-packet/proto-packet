@@ -93,6 +93,21 @@ impl TypeTagTree {
             Self::Option { option, close, .. } => option.combine(*close),
         }
     }
+
+    /// Gets each name in the type tag, in order. (ex: `u8` & `Point` in `map<u8, Point>`)
+    pub fn names(&self) -> Vec<&NameTree> {
+        match self {
+            Self::Name(name) => vec![name],
+            Self::List { base, .. } | Self::Array { base, .. } | Self::Option { base, .. } => {
+                base.names()
+            }
+            Self::Map { key, value, .. } => {
+                let mut names: Vec<&NameTree> = key.names();
+                names.extend(value.names());
+                names
+            }
+        }
+    }
 }
 
 impl TypeTagTree {

@@ -42,6 +42,20 @@ impl<M> TypeBodyTree<M>
 where
     M: MemberTree,
 {
+    //! Members
+
+    /// Gets the member with the `member_name` in the `source`.
+    pub fn member_with_name(&self, source: &str, member_name: &str) -> Option<&M> {
+        self.members
+            .iter()
+            .find(|member: &&M| member.member_name().text(source) == member_name)
+    }
+}
+
+impl<M> TypeBodyTree<M>
+where
+    M: MemberTree,
+{
     //! Parse
 
     /// Parses a type declaration.

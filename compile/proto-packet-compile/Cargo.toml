@@ -20,4 +20,5 @@ proto-packet-validate = { workspace = true }
 
 clerr = { workspace = true }
 custom-string = { workspace = true }
+lex = { workspace = true }
 rayon = { workspace = true }
