@@ -1,0 +1,140 @@
+// The FlatBuffers schema of the benchmark data.
+//
+// Records that change over time are tables. The points of the mesh are structs, which is how a
+// FlatBuffers schema stores fixed-size numeric data.
+
+namespace bench;
+
+enum Role : ubyte { Guest = 1, Member = 2, Admin = 3 }
+
+table Small {
+  id: ulong;
+  user_id: uint;
+  created: long;
+  name: string;
+  email: string;
+  role: Role = Guest;
+  active: bool;
+  age: uint = null;
+}
+
+table LogEntry {
+  timestamp: long;
+  address: string;
+  method: string;
+  path: string;
+  status: ushort;
+  size: uint;
+  user_agent: string;
+}
+
+table Log {
+  entries: [LogEntry];
+}
+
+struct Vec3 {
+  x: float;
+  y: float;
+  z: float;
+}
+
+struct Triangle {
+  v0: Vec3;
+  v1: Vec3;
+  v2: Vec3;
+  normal: Vec3;
+}
+
+table Mesh {
+  triangles: [Triangle];
+}
+
+table Address {
+  street: string;
+  city: string;
+  zip: string;
+  country: string;
+}
+
+table Customer {
+  id: ulong;
+  name: string;
+  email: string;
+  address: Address;
+}
+
+table LineItem {
+  sku: string;
+  description: string;
+  quantity: uint;
+  unit_price: long;
+  discount: uint = null;
+}
+
+table Attribute {
+  key: string (key);
+  value: string;
+}
+
+enum Status : ubyte { Pending = 1, Paid = 2, Shipped = 3, Cancelled = 4 }
+
+table Card {
+  network: string;
+  last4: ushort;
+}
+
+table Bank {
+  iban: string;
+}
+
+table Cash {
+  amount: long;
+}
+
+union Payment { Card, Bank, Cash }
+
+table Order {
+  id: ulong;
+  customer: Customer;
+  items: [LineItem];
+  attributes: [Attribute];
+  status: Status = Pending;
+  payment: Payment;
+  created: long;
+  notes: string;
+}
+
+table Wide {
+  f01: uint = null;
+  f02: uint = null;
+  f03: uint = null;
+  f04: uint = null;
+  f05: uint = null;
+  f06: uint = null;
+  f07: uint = null;
+  f08: uint = null;
+  f09: uint = null;
+  f10: uint = null;
+  f11: uint = null;
+  f12: uint = null;
+  f13: uint = null;
+  f14: uint = null;
+  f15: uint = null;
+  f16: uint = null;
+  f17: uint = null;
+  f18: uint = null;
+  f19: uint = null;
+  f20: uint = null;
+  f21: uint = null;
+  f22: uint = null;
+  f23: uint = null;
+  f24: uint = null;
+  f25: uint = null;
+  f26: uint = null;
+  f27: uint = null;
+  f28: uint = null;
+  f29: uint = null;
+  f30: uint = null;
+  f31: uint = null;
+  f32: uint = null;
+}

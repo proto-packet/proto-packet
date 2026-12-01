@@ -1,0 +1,20 @@
+// A point, as a struct.
+struct Vec3 {
+    x: f32;
+    y: f32;
+    z: f32;
+}
+
+// A triangle, as a struct.
+struct Triangle {
+    v0: Vec3;
+    v1: Vec3;
+    v2: Vec3;
+    normal: Vec3;
+}
+
+// A mesh, as a message with a list of structs, which is how a mesh that can get new fields
+// is written.
+message Mesh {
+    triangles: []Triangle = 1;
+}

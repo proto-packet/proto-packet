@@ -18,10 +18,6 @@
 - Add breaking change checks and a `breaking` command.
 - Add a language server.
 
-## Tests
-
-- Add the benchmarks.
-
 ## Editors
 
 - Add the JetBrains and TextMate plugins.

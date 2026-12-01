@@ -1,0 +1,18 @@
+// The role of a user.
+enum Role {
+    Guest = 1;
+    Member = 2;
+    Admin = 3;
+}
+
+// A small record, as a struct.
+struct Small {
+    id: u64;
+    user_id: u32;
+    created: millitime;
+    name: string;
+    email: string;
+    role: Role;
+    active: bool;
+    age: option<u32>;
+}

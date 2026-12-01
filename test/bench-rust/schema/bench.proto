@@ -1,0 +1,142 @@
+// The Protocol Buffers schema of the benchmark data.
+//
+// The Rust types in `src/codec_prost.rs` are written by hand with the derives of `prost`, so the
+// benchmark builds without `protoc`. They match this schema field for field.
+
+syntax = "proto3";
+
+package bench;
+
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_GUEST = 1;
+  ROLE_MEMBER = 2;
+  ROLE_ADMIN = 3;
+}
+
+message Small {
+  uint64 id = 1;
+  uint32 user_id = 2;
+  int64 created = 3;
+  string name = 4;
+  string email = 5;
+  Role role = 6;
+  bool active = 7;
+  optional uint32 age = 8;
+}
+
+message LogEntry {
+  int64 timestamp = 1;
+  string address = 2;
+  string method = 3;
+  string path = 4;
+  uint32 status = 5;
+  uint32 size = 6;
+  string user_agent = 7;
+}
+
+message Log {
+  repeated LogEntry entries = 1;
+}
+
+message Vec3 {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+}
+
+message Triangle {
+  Vec3 v0 = 1;
+  Vec3 v1 = 2;
+  Vec3 v2 = 3;
+  Vec3 normal = 4;
+}
+
+message Mesh {
+  repeated Triangle triangles = 1;
+}
+
+message Address {
+  string street = 1;
+  string city = 2;
+  string zip = 3;
+  string country = 4;
+}
+
+message Customer {
+  uint64 id = 1;
+  string name = 2;
+  string email = 3;
+  Address address = 4;
+}
+
+message LineItem {
+  string sku = 1;
+  string description = 2;
+  uint32 quantity = 3;
+  int64 unit_price = 4;
+  optional uint32 discount = 5;
+}
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_PENDING = 1;
+  STATUS_PAID = 2;
+  STATUS_SHIPPED = 3;
+  STATUS_CANCELLED = 4;
+}
+
+message Card {
+  string network = 1;
+  uint32 last4 = 2;
+}
+
+message Order {
+  uint64 id = 1;
+  Customer customer = 2;
+  repeated LineItem items = 3;
+  map<string, string> attributes = 4;
+  Status status = 5;
+  oneof payment {
+    Card card = 6;
+    string bank = 7;
+    int64 cash = 8;
+  }
+  int64 created = 9;
+  optional string notes = 10;
+}
+
+message Wide {
+  optional uint32 f01 = 1;
+  optional uint32 f02 = 2;
+  optional uint32 f03 = 3;
+  optional uint32 f04 = 4;
+  optional uint32 f05 = 5;
+  optional uint32 f06 = 6;
+  optional uint32 f07 = 7;
+  optional uint32 f08 = 8;
+  optional uint32 f09 = 9;
+  optional uint32 f10 = 10;
+  optional uint32 f11 = 11;
+  optional uint32 f12 = 12;
+  optional uint32 f13 = 13;
+  optional uint32 f14 = 14;
+  optional uint32 f15 = 15;
+  optional uint32 f16 = 16;
+  optional uint32 f17 = 17;
+  optional uint32 f18 = 18;
+  optional uint32 f19 = 19;
+  optional uint32 f20 = 20;
+  optional uint32 f21 = 21;
+  optional uint32 f22 = 22;
+  optional uint32 f23 = 23;
+  optional uint32 f24 = 24;
+  optional uint32 f25 = 25;
+  optional uint32 f26 = 26;
+  optional uint32 f27 = 27;
+  optional uint32 f28 = 28;
+  optional uint32 f29 = 29;
+  optional uint32 f30 = 30;
+  optional uint32 f31 = 31;
+  optional uint32 f32 = 32;
+}

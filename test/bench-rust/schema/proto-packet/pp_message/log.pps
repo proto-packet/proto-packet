@@ -1,0 +1,15 @@
+// An entry of an HTTP log, as a message.
+message LogEntry {
+    timestamp: millitime = 1;
+    address: string = 2;
+    method: string = 3;
+    path: string = 4;
+    status: u16 = 5;
+    size: u32 = 6;
+    user_agent: string = 7;
+}
+
+// An HTTP log.
+message Log {
+    entries: []LogEntry = 1;
+}

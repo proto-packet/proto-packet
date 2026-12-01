@@ -1,0 +1,57 @@
+// An address.
+struct Address {
+    street: string;
+    city: string;
+    zip: string;
+    country: string;
+}
+
+// A customer.
+struct Customer {
+    id: u64;
+    name: string;
+    email: string;
+    address: Address;
+}
+
+// A line item of an order.
+struct LineItem {
+    sku: string;
+    description: string;
+    quantity: u32;
+    unit_price: i64;
+    discount: option<u32>;
+}
+
+// The status of an order.
+enum Status {
+    Pending = 1;
+    Paid = 2;
+    Shipped = 3;
+    Cancelled = 4;
+}
+
+// A card.
+struct Card {
+    network: string;
+    last4: u16;
+}
+
+// How an order is paid.
+variant Payment {
+    Card: Card = 1;
+    Bank: string = 2;
+    Cash: i64 = 3;
+}
+
+// An order, as a struct.
+struct Order {
+    id: u64;
+    customer: Customer;
+    items: []LineItem;
+    attributes: map<string, string>;
+    status: Status;
+    payment: Payment;
+    created: millitime;
+    notes: option<string>;
+}

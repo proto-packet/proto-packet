@@ -1,0 +1,18 @@
+// The role of a user.
+enum Role {
+    Guest = 1;
+    Member = 2;
+    Admin = 3;
+}
+
+// A small record, as a message.
+message Small {
+    id: u64 = 1;
+    user_id: u32 = 2;
+    created: millitime = 3;
+    name: string = 4;
+    email: string = 5;
+    role: Role = 6;
+    active: bool = 7;
+    age: u32 = 8;
+}
