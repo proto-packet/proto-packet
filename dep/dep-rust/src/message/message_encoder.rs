@@ -1,4 +1,4 @@
-use crate::build::Source;
+use crate::io::Source;
 use crate::io::{encode_end_unchecked, encode_u16_unchecked};
 use crate::message::{FieldRef, MessageRef, UnknownFields};
 
@@ -91,7 +91,7 @@ impl MessageEncoder<'_> {
     #[inline(always)]
     pub unsafe fn encode_field<T>(&mut self, tag: u16, value: Option<&T>)
     where
-        T: Source,
+        T: Source + ?Sized,
     {
         if !self.unknown_fields.is_empty() {
             unsafe { self.encode_unknown_fields(Some(tag)) };
@@ -103,25 +103,13 @@ impl MessageEncoder<'_> {
         }
     }
 
-    /// Writes the `field`.
-    ///
-    /// # Safety
-    /// The tag number of the `field` must be more than that of every field written before it.
-    #[inline]
-    pub unsafe fn encode_field_ref(&mut self, field: FieldRef<'_>) {
-        if !self.unknown_fields.is_empty() {
-            unsafe { self.encode_unknown_fields(Some(field.tag())) };
-        }
-        unsafe { self.encode_value(field) };
-    }
-
     /// Writes the unknown fields with a tag number less than the `tag`.
     ///
     /// # Note
     /// - The rest of the unknown fields are written without a `tag`.
     ///
     /// # Safety
-    /// The same as [MessageEncoder::encode_field_ref], for each of the unknown fields.
+    /// The same as [MessageEncoder::encode_field], for each of the unknown fields.
     #[inline]
     unsafe fn encode_unknown_fields(&mut self, tag: Option<u16>) {
         (self.unknown_fields, self.index, self.end) = unsafe {
@@ -136,20 +124,10 @@ impl MessageEncoder<'_> {
         };
     }
 
-    /// Writes the tag number & the value of the `field`.
-    ///
-    /// # Safety
-    /// The same as [MessageEncoder::encode_field_ref].
-    #[inline]
-    unsafe fn encode_value(&mut self, field: FieldRef<'_>) {
-        (self.index, self.end) =
-            unsafe { Self::encode_bytes(self.target, self.count, self.index, self.end, field) };
-    }
-
     /// Ends the field with the `tag`, whose value of the `len` is written.
     ///
     /// # Safety
-    /// The same as [MessageEncoder::encode_field_ref].
+    /// The same as [MessageEncoder::encode_field].
     #[inline(always)]
     unsafe fn end_field(&mut self, tag: u16, len: usize) {
         (self.index, self.end) =
@@ -177,7 +155,7 @@ impl MessageEncoder<'_> {
     /// - The `index` & the `end` are of the fields that are written.
     ///
     /// # Safety
-    /// The same as [MessageEncoder::encode_field_ref], for each of the fields.
+    /// The same as [MessageEncoder::encode_field], for each of the fields.
     #[cold]
     #[inline(never)]
     unsafe fn encode_fields<'f>(
@@ -202,7 +180,7 @@ impl MessageEncoder<'_> {
     /// Writes the tag number & the value of the `field`. Returns the new index & end.
     ///
     /// # Safety
-    /// The same as [MessageEncoder::encode_field_ref].
+    /// The same as [MessageEncoder::encode_field].
     #[inline]
     unsafe fn encode_bytes(
         target: &mut [u8],
@@ -230,7 +208,7 @@ impl MessageEncoder<'_> {
     /// - The last field has no end, since it ends where the message does.
     ///
     /// # Safety
-    /// The same as [MessageEncoder::encode_field_ref].
+    /// The same as [MessageEncoder::encode_field].
     #[inline(always)]
     unsafe fn end(
         target: &mut [u8],

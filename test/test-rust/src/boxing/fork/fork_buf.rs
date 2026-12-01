@@ -14,7 +14,7 @@ impl ForkBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::ForkRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl ForkBuf {
 }
 
 impl TryFrom<&super::Fork> for ForkBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::Fork) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -91,11 +91,11 @@ impl ForkBuf {
     pub fn set_branches(
         &mut self,
         value: Option<&[crate::boxing::Fork; 2]>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         unsafe {
-            io::set_array_unchecked(&mut self.bytes, 5, 0, 0, value)?;
+            io::set_tail_value_unchecked(&mut self.bytes, 5, 0, 0, value)?;
             io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 4, 0);
         }
 
@@ -112,12 +112,12 @@ impl ForkBuf {
         &mut self,
         index: usize,
         value: &crate::boxing::Fork,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::array_with_element_unchecked::<crate::boxing::Fork, 2, _>(
                 self.as_ref()
                     .branches()
-                    .ok_or(proto_packet::DecodeError::IndexOutOfRange)?
+                    .ok_or(proto_packet::Error::IndexOutOfRange)?
                     .as_bytes(),
                 index,
                 value,
@@ -136,7 +136,7 @@ impl ForkBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -146,9 +146,19 @@ impl ForkBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -171,7 +181,7 @@ impl ForkBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

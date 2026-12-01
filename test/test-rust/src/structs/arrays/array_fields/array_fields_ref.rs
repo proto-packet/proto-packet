@@ -14,30 +14,28 @@ impl ArrayFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         io::check_tail(bytes, 44, 2)?;
         io::check_unused_bits(bytes[43], 2)?;
-        io::EncodedArray::<proto_packet::types::Float32, 3>::validate(&bytes[0..12])?;
-        io::EncodedArray::<bool, 2>::validate(&bytes[12..13])?;
-        io::EncodedArray::<crate::structs::nested::Point, 2>::validate(&bytes[13..29])?;
-        io::EncodedArray::<[u8; 3], 2>::validate(&bytes[29..35])?;
+        io::ArrayRef::<proto_packet::types::Float32, 3>::validate(&bytes[0..12])?;
+        io::ArrayRef::<bool, 2>::validate(&bytes[12..13])?;
+        io::ArrayRef::<crate::structs::nested::Point, 2>::validate(&bytes[13..29])?;
+        io::ArrayRef::<[u8; 3], 2>::validate(&bytes[29..35])?;
         if unsafe { io::decode_bool_bit_unchecked(bytes, 43, 0) } {
-            io::EncodedArray::<u16, 4>::validate(&bytes[35..43])?;
+            io::ArrayRef::<u16, 4>::validate(&bytes[35..43])?;
         } else {
             io::check_absent(bytes, 35, 8)?;
         }
-        io::EncodedList::<[u32; 2]>::validate(unsafe { io::read_tail_unchecked(bytes, 44, 2, 0) })?;
-        io::EncodedArray::<String, 2>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 44, 2, 1)
-        })?;
+        io::ListRef::<[u32; 2]>::validate(unsafe { io::read_tail_unchecked(bytes, 44, 2, 0) })?;
+        io::ArrayRef::<String, 2>::validate(unsafe { io::read_tail_unchecked(bytes, 44, 2, 1) })?;
         if unsafe { io::decode_bool_bit_unchecked(bytes, 43, 1) } {
-            io::EncodedArray::<Vec<u8>, 2>::validate(unsafe {
+            io::ArrayRef::<Vec<u8>, 2>::validate(unsafe {
                 io::read_tail_unchecked(bytes, 44, 2, 2)
             })?;
         } else {
-            io::check_tail_absent(bytes, 44, 2, 2)?;
+            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 44, 2, 2) })?;
         }
         Ok(())
     }
@@ -50,7 +48,7 @@ impl<'a> ArrayFieldsRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -95,69 +93,61 @@ impl<'a> ArrayFieldsRef<'a> {
     //! Fields
 
     /// Gets the `one` field.
-    #[must_use]
-    pub fn one(&self) -> proto_packet::io::EncodedArray<'a, proto_packet::types::Float32, 3> {
-        unsafe { proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(0..12)) }
+    pub fn one(&self) -> proto_packet::io::ArrayRef<'a, proto_packet::types::Float32, 3> {
+        unsafe {
+            proto_packet::io::read_value_unchecked::<[proto_packet::types::Float32; 3]>(
+                self.bytes, 0,
+            )
+        }
     }
 
     /// Gets the `two` field.
-    #[must_use]
-    pub fn two(&self) -> proto_packet::io::EncodedArray<'a, bool, 2> {
-        unsafe { proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(12..13)) }
+    pub fn two(&self) -> proto_packet::io::ArrayRef<'a, bool, 2> {
+        unsafe { proto_packet::io::read_value_unchecked::<[bool; 2]>(self.bytes, 12) }
     }
 
     /// Gets the `three` field.
-    #[must_use]
-    pub fn three(&self) -> proto_packet::io::EncodedArray<'a, crate::structs::nested::Point, 2> {
-        unsafe { proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(13..29)) }
+    pub fn three(&self) -> proto_packet::io::ArrayRef<'a, crate::structs::nested::Point, 2> {
+        unsafe {
+            proto_packet::io::read_value_unchecked::<[crate::structs::nested::Point; 2]>(
+                self.bytes, 13,
+            )
+        }
     }
 
     /// Gets the `four` field.
-    #[must_use]
-    pub fn four(&self) -> proto_packet::io::EncodedArray<'a, [u8; 3], 2> {
-        unsafe { proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(29..35)) }
+    pub fn four(&self) -> proto_packet::io::ArrayRef<'a, [u8; 3], 2> {
+        unsafe { proto_packet::io::read_value_unchecked::<[[u8; 3]; 2]>(self.bytes, 29) }
     }
 
     /// Gets the `five` field.
     #[must_use]
-    pub fn five(&self) -> Option<proto_packet::io::EncodedArray<'a, u16, 4>> {
+    pub fn five(&self) -> Option<proto_packet::io::ArrayRef<'a, u16, 4>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 43, 0) } {
-            Some(unsafe {
-                proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(35..43))
-            })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<[u16; 4]>(self.bytes, 35) })
         } else {
             None
         }
     }
 
     /// Gets the `six` field.
-    #[must_use]
-    pub fn six(&self) -> proto_packet::io::EncodedList<'a, [u32; 2]> {
+    pub fn six(&self) -> proto_packet::io::ListRef<'a, [u32; 2]> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 44, 2, 0,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<Vec<[u32; 2]>>(self.bytes, 44, 2, 0)
         }
     }
 
     /// Gets the `seven` field.
-    #[must_use]
-    pub fn seven(&self) -> proto_packet::io::EncodedArray<'a, String, 2> {
-        unsafe {
-            proto_packet::io::EncodedArray::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 44, 2, 1,
-            ))
-        }
+    pub fn seven(&self) -> proto_packet::io::ArrayRef<'a, String, 2> {
+        unsafe { proto_packet::io::read_tail_value_unchecked::<[String; 2]>(self.bytes, 44, 2, 1) }
     }
 
     /// Gets the `eight` field.
     #[must_use]
-    pub fn eight(&self) -> Option<proto_packet::io::EncodedArray<'a, Vec<u8>, 2>> {
+    pub fn eight(&self) -> Option<proto_packet::io::ArrayRef<'a, Vec<u8>, 2>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 43, 1) } {
             Some(unsafe {
-                proto_packet::io::EncodedArray::new_unchecked(
-                    proto_packet::io::read_tail_unchecked(self.bytes, 44, 2, 2),
-                )
+                proto_packet::io::read_tail_value_unchecked::<[Vec<u8>; 2]>(self.bytes, 44, 2, 2)
             })
         } else {
             None
@@ -172,7 +162,7 @@ impl ArrayFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -182,9 +172,19 @@ impl ArrayFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

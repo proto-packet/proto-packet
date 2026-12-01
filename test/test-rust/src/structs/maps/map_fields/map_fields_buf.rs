@@ -14,7 +14,7 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::MapFieldsRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl MapFieldsBuf {
 }
 
 impl TryFrom<&super::MapFields> for MapFieldsBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::MapFields) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -86,8 +86,8 @@ impl MapFieldsBuf {
     pub fn set_one(
         &mut self,
         value: &std::collections::BTreeMap<u32, u64>,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_map_unchecked(&mut self.bytes, 1, 6, 0, Some(value)) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 6, 0, Some(value)) }
     }
 
     /// Sets the `two` field.
@@ -97,8 +97,8 @@ impl MapFieldsBuf {
     pub fn set_two(
         &mut self,
         value: &std::collections::BTreeMap<String, String>,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_map_unchecked(&mut self.bytes, 1, 6, 1, Some(value)) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 6, 1, Some(value)) }
     }
 
     /// Sets the `three` field.
@@ -111,8 +111,8 @@ impl MapFieldsBuf {
             crate::structs::nested::Point,
             crate::structs::types::SpecialTypes,
         >,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_map_unchecked(&mut self.bytes, 1, 6, 2, Some(value)) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 6, 2, Some(value)) }
     }
 
     /// Sets the `four` field.
@@ -122,8 +122,8 @@ impl MapFieldsBuf {
     pub fn set_four(
         &mut self,
         value: &std::collections::BTreeMap<Vec<u8>, Vec<String>>,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_map_unchecked(&mut self.bytes, 1, 6, 3, Some(value)) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 6, 3, Some(value)) }
     }
 
     /// Sets the `five` field.
@@ -133,8 +133,8 @@ impl MapFieldsBuf {
     pub fn set_five(
         &mut self,
         value: &std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>>,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_map_unchecked(&mut self.bytes, 1, 6, 4, Some(value)) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 6, 4, Some(value)) }
     }
 
     /// Sets the `six` field.
@@ -149,11 +149,11 @@ impl MapFieldsBuf {
                 [proto_packet::types::Float32; 2],
             >,
         >,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         unsafe {
-            io::set_map_unchecked(&mut self.bytes, 1, 6, 5, value)?;
+            io::set_tail_value_unchecked(&mut self.bytes, 1, 6, 5, value)?;
             io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 0, 0);
         }
 
@@ -167,8 +167,8 @@ impl MapFieldsBuf {
     pub fn set_seven(
         &mut self,
         value: &std::collections::BTreeMap<u32, crate::structs::empty::Empty>,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_map_unchecked(&mut self.bytes, 1, 6, 6, Some(value)) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 6, 6, Some(value)) }
     }
 
     /// Sets the value of the `key` of the `one` field.
@@ -176,11 +176,7 @@ impl MapFieldsBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_one_entry(
-        &mut self,
-        key: &u32,
-        value: &u64,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_one_entry(&mut self, key: &u32, value: &u64) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<u32, u64, _>(
                 self.as_ref().one().as_bytes(),
@@ -195,7 +191,7 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_one_entry(&mut self, key: &u32) -> Result<bool, proto_packet::DecodeError> {
+    pub fn remove_one_entry(&mut self, key: &u32) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<u32, u64>(
                 self.as_ref().one().as_bytes(),
@@ -217,11 +213,7 @@ impl MapFieldsBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_two_entry(
-        &mut self,
-        key: &String,
-        value: &str,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_two_entry(&mut self, key: &String, value: &str) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<String, String, _>(
                 self.as_ref().two().as_bytes(),
@@ -236,7 +228,7 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_two_entry(&mut self, key: &String) -> Result<bool, proto_packet::DecodeError> {
+    pub fn remove_two_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<String, String>(
                 self.as_ref().two().as_bytes(),
@@ -262,7 +254,7 @@ impl MapFieldsBuf {
         &mut self,
         key: &crate::structs::nested::Point,
         value: &crate::structs::types::SpecialTypes,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<
                 crate::structs::nested::Point,
@@ -280,7 +272,7 @@ impl MapFieldsBuf {
     pub fn remove_three_entry(
         &mut self,
         key: &crate::structs::nested::Point,
-    ) -> Result<bool, proto_packet::DecodeError> {
+    ) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<
                 crate::structs::nested::Point,
@@ -306,7 +298,7 @@ impl MapFieldsBuf {
         &mut self,
         key: &Vec<u8>,
         value: &Vec<String>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<Vec<u8>, Vec<String>, _>(
                 self.as_ref().four().as_bytes(),
@@ -321,7 +313,7 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_four_entry(&mut self, key: &Vec<u8>) -> Result<bool, proto_packet::DecodeError> {
+    pub fn remove_four_entry(&mut self, key: &Vec<u8>) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<Vec<u8>, Vec<String>>(
                 self.as_ref().four().as_bytes(),
@@ -347,7 +339,7 @@ impl MapFieldsBuf {
         &mut self,
         key: &u8,
         value: &std::collections::BTreeMap<u8, bool>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<u8, std::collections::BTreeMap<u8, bool>, _>(
                 self.as_ref().five().as_bytes(),
@@ -362,7 +354,7 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_five_entry(&mut self, key: &u8) -> Result<bool, proto_packet::DecodeError> {
+    pub fn remove_five_entry(&mut self, key: &u8) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<u8, std::collections::BTreeMap<u8, bool>>(
                 self.as_ref().five().as_bytes(),
@@ -388,7 +380,7 @@ impl MapFieldsBuf {
         &mut self,
         key: &proto_packet::types::Uuid,
         value: &[proto_packet::types::Float32; 2],
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<
                 proto_packet::types::Uuid,
@@ -415,7 +407,7 @@ impl MapFieldsBuf {
     pub fn remove_six_entry(
         &mut self,
         key: &proto_packet::types::Uuid,
-    ) -> Result<bool, proto_packet::DecodeError> {
+    ) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<
                 proto_packet::types::Uuid,
@@ -455,7 +447,7 @@ impl MapFieldsBuf {
         &mut self,
         key: &u32,
         value: &crate::structs::empty::Empty,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<u32, crate::structs::empty::Empty, _>(
                 self.as_ref().seven().as_bytes(),
@@ -470,7 +462,7 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_seven_entry(&mut self, key: &u32) -> Result<bool, proto_packet::DecodeError> {
+    pub fn remove_seven_entry(&mut self, key: &u32) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<u32, crate::structs::empty::Empty>(
                 self.as_ref().seven().as_bytes(),
@@ -495,7 +487,7 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -505,9 +497,19 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -530,7 +532,7 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

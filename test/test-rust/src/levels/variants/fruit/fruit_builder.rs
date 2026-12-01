@@ -28,8 +28,8 @@ impl FruitBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::build::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the builder to the `target` slice.
@@ -39,9 +39,20 @@ impl FruitBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the builder to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the builder can't be encoded.
+    #[inline]
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the builder to the `target` slice, without checking it.
@@ -54,38 +65,54 @@ impl FruitBuilder<'_> {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         match *self {
             Self::Seed(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(1, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(1).unwrap() },
+                    value,
+                    target,
+                )
             },
             Self::Leaf(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(2, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(2).unwrap() },
+                    value,
+                    target,
+                )
             },
             Self::Bud(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(3, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(3).unwrap() },
+                    value,
+                    target,
+                )
             },
             Self::Buds(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(4, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(4).unwrap() },
+                    value,
+                    target,
+                )
             },
             Self::Inner(ref value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(5, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(5).unwrap() },
+                    value,
+                    target,
+                )
             },
         }
     }
 }
 
-impl proto_packet::build::Source for FruitBuilder<'_> {
-    const SIZE: Option<usize> = <super::Fruit as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::Fruit as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::Fruit as proto_packet::io::Element>::IS_NEVER_ZERO;
+unsafe impl proto_packet::io::Source for FruitBuilder<'_> {
+    type Native = super::Fruit;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
         self.encoded_len()
     }
 
     #[inline]
-    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::DecodeError> {
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_nested_levels(levels, 1)?;
         match *self {
             Self::Seed(ref value) => proto_packet::variant::variant_len(value),
@@ -99,28 +126,5 @@ impl proto_packet::build::Source for FruitBuilder<'_> {
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.encode_to_slice_unchecked(target) }
-    }
-}
-
-impl proto_packet::build::Source for &FruitBuilder<'_> {
-    const SIZE: Option<usize> = <super::Fruit as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::Fruit as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::Fruit as proto_packet::io::Element>::IS_NEVER_ZERO;
-
-    #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        (*self).encoded_len()
-    }
-
-    #[inline]
-    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::build::Source::source_len_nested(*self, levels)
-    }
-
-    #[inline]
-    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { (*self).encode_to_slice_unchecked(target) }
     }
 }

@@ -14,7 +14,7 @@ impl<'a> FloatFieldsMut<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::Error> {
         super::FloatFieldsRef::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -48,12 +48,12 @@ impl FloatFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: proto_packet::types::Float32) {
-        unsafe { proto_packet::io::encode_f32_unchecked(value, self.bytes, 0) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 0) };
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: proto_packet::types::Float64) {
-        unsafe { proto_packet::io::encode_f64_unchecked(value, self.bytes, 4) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 4) };
     }
 }
 
@@ -64,7 +64,7 @@ impl FloatFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(12)
     }
 
@@ -74,9 +74,19 @@ impl FloatFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

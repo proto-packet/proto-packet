@@ -1,7 +1,7 @@
 #[macro_use]
 mod support;
 
-use proto_packet::io::EncodedMap;
+use proto_packet::io::MapRef;
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::variants::fields::{
     VariantFields, VariantFieldsBuf, VariantFieldsRef, VariantFieldsView, VariantMessage,
@@ -179,7 +179,7 @@ fn getters() {
     let value: VariantMessage = VariantMessage::default().with_three(Some(map));
     let bytes: Vec<u8> = encode!(&value);
     let encoded: VariantMessageRef<'_> = VariantMessageRef::new(bytes.as_slice()).unwrap();
-    let three: EncodedMap<'_, Shape, Shape> = encoded.three().unwrap();
+    let three: MapRef<'_, Shape, Shape> = encoded.three().unwrap();
     let keys: Vec<Shape> = three
         .iter()
         .map(|(key, _): (ShapeRef<'_>, ShapeRef<'_>)| key.decode())
@@ -240,8 +240,8 @@ fn keys_by_bytes() {
         let values: Vec<u8> = join(&[&le32(4 + one.len() as u32), one, two]);
         join(&[&le32(4 + keys.len() as u32), &keys, &values])
     };
-    assert!(EncodedMap::<Shape, Shape>::new(&map(&circle, &text, &flag, &circle)).is_ok());
-    assert!(EncodedMap::<Shape, Shape>::new(&map(&text, &circle, &circle, &flag)).is_err());
+    assert!(MapRef::<Shape, Shape>::new(&map(&circle, &text, &flag, &circle)).is_ok());
+    assert!(MapRef::<Shape, Shape>::new(&map(&text, &circle, &circle, &flag)).is_err());
 }
 
 #[test]

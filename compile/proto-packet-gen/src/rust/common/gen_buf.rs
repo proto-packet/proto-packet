@@ -58,13 +58,11 @@ impl RustGenerator {
         let signature: Signature = Signature::from("try_from")
             .with_param(Var::from(("value", format!("&super::{native}"))))
             .with_result("Result<Self, Self::Error>");
-        let try_from: Function = Function::from(signature)
-            .with_semi("let mut bytes: Vec<u8> = vec![0; value.encoded_len()?]")
-            .with_semi("unsafe { value.encode_to_slice_unchecked(&mut bytes) }")
-            .with_literal("Ok(Self { bytes })");
+        let try_from: Function =
+            Function::from(signature).with_literal("Ok(Self { bytes: value.encode_to_vec()? })");
         ImplBlock::from(self.form_ident(context, Form::Buf))
             .with_for_trait(format!("TryFrom<&super::{native}>").as_str())
-            .with_type_dec(Var::from(("Error", Self::DECODE_ERROR)))
+            .with_type_dec(Var::from(("Error", Self::ERROR)))
             .with_function(try_from)
     }
 
@@ -197,7 +195,7 @@ impl RustGenerator {
         } else {
             format!(" Returns an error if the {noun} would be too large.")
         };
-        Function::from(signature.with_result(format!("Result<(), {}>", Self::DECODE_ERROR)))
+        Function::from(signature.with_result(format!("Result<(), {}>", Self::ERROR)))
             .with_comment(format!(" Sets the `{}` {}.", field.name(), field.noun()))
             .with_comment("")
             .with_comment(" # Errors")

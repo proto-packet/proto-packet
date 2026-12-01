@@ -103,8 +103,8 @@ impl Tree {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::Element::element_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the struct to the `target` slice.
@@ -113,9 +113,19 @@ impl Tree {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -128,8 +138,8 @@ impl Tree {
         use proto_packet::io;
 
         unsafe {
-            io::encode_u32_unchecked(self.value(), target, 0);
-            let end: usize = io::encode_list_unchecked(self.children(), target, 4);
+            io::write_value_unchecked(&self.value(), target, 0);
+            let end: usize = io::write_value_unchecked(self.children(), target, 4);
             end
         }
     }
@@ -142,7 +152,7 @@ impl Tree {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::TreeRef::new(bytes)?.decode())
     }
 
@@ -159,7 +169,27 @@ impl Tree {
     }
 }
 
-impl proto_packet::io::Element for Tree {
+unsafe impl proto_packet::io::Source for Tree {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::check_nested_levels(levels, 1)?;
+        proto_packet::io::check_struct_lens([
+            4,
+            proto_packet::io::Source::source_len_nested(self.children(), levels - 1)?,
+        ])
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for Tree {
     type Ref<'a> = super::TreeRef<'a>;
     type View<'a> = super::TreeView<'a>;
 
@@ -167,14 +197,11 @@ impl proto_packet::io::Element for Tree {
 
     const LEVELS: Option<usize> = None;
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::TreeRef::validate(bytes)
     }
 
-    fn validate_nested_element(
-        bytes: &[u8],
-        levels: usize,
-    ) -> Result<(), proto_packet::DecodeError> {
+    fn validate_nested_element(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
         super::TreeRef::validate_nested(bytes, levels)
     }
 
@@ -211,22 +238,6 @@ impl proto_packet::io::Element for Tree {
         io::cmp_refs::<u32>(a.value(), b.value()).then_with(|| {
             io::cmp_refs::<Vec<crate::structs::lists::Tree>>(a.children(), b.children())
         })
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    fn element_len_nested(&self, levels: usize) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::check_struct_lens([
-            4,
-            proto_packet::io::list_len_nested(self.children(), levels - 1)?,
-        ])
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

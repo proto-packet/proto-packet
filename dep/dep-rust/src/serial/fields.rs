@@ -1,7 +1,8 @@
 use crate::io::Element;
 use crate::message::UnknownFields;
-use crate::serial::{Bytes, De, Key, Ser, Serial};
-use serde::de::{Error, Expected, IgnoredAny, MapAccess, SeqAccess};
+use crate::serial::{Bytes, De, Key, Level, Ser, Serial};
+use serde::Deserializer;
+use serde::de::{Error, Expected, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::ser::SerializeMap;
 use std::num::NonZeroU16;
 
@@ -10,7 +11,7 @@ use std::num::NonZeroU16;
 /// Returns `None` when the `key` isn't a tag number.
 ///
 /// # Note
-/// - A name starts with a letter, so a key of only digits is a tag number.
+/// - A name starts with a letter, so a tag number is never a name.
 /// - A tag number is from 1 to 65,535, with no leading zeros.
 #[must_use]
 pub fn parse_tag(key: &str) -> Option<NonZeroU16> {
@@ -32,8 +33,10 @@ where
     map.serialize_entry(name, &Ser::new(value))
 }
 
-/// Serializes each of the `unknown_fields` of a message to the `map`, as the text of its tag
-/// number & its encoded bytes.
+/// Serializes each of the `unknown_fields` of a message to the `map`.
+///
+/// # Note
+/// - A field is the text of its tag number & its encoded bytes.
 ///
 /// # Errors
 /// Returns the error of the `map`.
@@ -79,8 +82,8 @@ where
 /// Gets the next value of the `map`, which is the encoded bytes of a value of the type.
 ///
 /// # Note
-/// - A field or a case is encoded when the writer didn't know it, so it is the bytes of its
-///   value.
+/// - A field or a case the writer didn't know is the bytes of its value.
+/// - The bytes have the levels that are left below the values being read.
 ///
 /// # Errors
 /// Returns an error if the value isn't bytes, or the bytes aren't a valid encoding.
@@ -90,12 +93,45 @@ where
     A: MapAccess<'de>,
 {
     let bytes: Vec<u8> = map.next_value::<Bytes>()?.into_vec();
-    match T::validate_element(bytes.as_slice()) {
-        Ok(()) => Ok(T::decode_element(unsafe {
-            T::read_element_unchecked(bytes.as_slice())
-        })),
-        Err(error) => Err(A::Error::custom(error)),
-    }
+    T::validate_nested_element(bytes.as_slice(), Level::left()).map_err(A::Error::custom)?;
+    Ok(T::decode_element(unsafe {
+        T::read_element_unchecked(bytes.as_slice())
+    }))
+}
+
+/// Reads the next value of the `map` as the encoded bytes of a value of the type `T` in a `Box`.
+///
+/// # Note
+/// - An array is decoded straight into its `Box`, so a large one can't overflow the stack.
+///
+/// # Errors
+/// Returns an error if the value isn't bytes, or the bytes aren't a valid encoding.
+pub fn next_encoded_boxed_value<'de, T, A>(map: &mut A) -> Result<Box<T>, A::Error>
+where
+    T: Element,
+    A: MapAccess<'de>,
+{
+    let bytes: Vec<u8> = map.next_value::<Bytes>()?.into_vec();
+    T::validate_nested_element(bytes.as_slice(), Level::left()).map_err(A::Error::custom)?;
+    Ok(T::decode_element_boxed(unsafe {
+        T::read_element_unchecked(bytes.as_slice())
+    }))
+}
+
+/// Deserializes a message with the `visitor`, which visits the map of its fields.
+///
+/// # Note
+/// - A message is a level, so it is an error past the most levels.
+///
+/// # Errors
+/// Returns an error if the input isn't a map, or if it has too many levels.
+pub fn deserialize_message<'de, V, D>(deserializer: D, visitor: V) -> Result<V::Value, D::Error>
+where
+    V: Visitor<'de>,
+    D: Deserializer<'de>,
+{
+    let _level: Level = Level::enter()?;
+    deserializer.deserialize_map(visitor)
 }
 
 /// Skips the next value of the `map`, which is the value of a field the reader doesn't know.
@@ -128,8 +164,10 @@ where
     }
 }
 
-/// Sets the `slot` of the field with the `name` to the `value`. An absent `value` leaves the
-/// `slot` as it is.
+/// Sets the `slot` of the field with the `name` to the `value`.
+///
+/// # Note
+/// - An absent `value` leaves the `slot` as it is.
 ///
 /// # Errors
 /// Returns an error if the field was already set.
@@ -157,9 +195,11 @@ where
     slot.ok_or_else(|| E::missing_field(name))
 }
 
-/// Adds the next value of the `map` to the `unknown_fields` of a message, as the encoded bytes
-/// of the field with the `key`. A `key` that isn't a tag number is a name the reader doesn't
-/// know, so its value is skipped.
+/// Adds the next value of the `map` to the `unknown_fields`, as the encoded field with the `key`.
+///
+/// # Note
+/// - A `key` that isn't a tag number is a name the reader doesn't know, so its value is skipped.
+/// - So is a key of only digits that isn't a tag number. (ex: `09` or `65536`)
 ///
 /// # Errors
 /// Returns an error if the value isn't bytes, or the field was already added.
@@ -175,7 +215,7 @@ where
         return skip_value(map);
     };
     let bytes: Vec<u8> = map.next_value::<Bytes>()?.into_vec();
-    if unknown_fields.insert(tag.get(), bytes) {
+    if unknown_fields.add_field(tag.get(), bytes) {
         Ok(())
     } else {
         Err(A::Error::custom(format!("a repeated field `{tag}`")))

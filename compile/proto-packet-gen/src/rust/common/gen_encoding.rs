@@ -27,7 +27,24 @@ impl RustGenerator {
             .with_comment(" Encoding")
             .with_function(encoded_len)
             .with_function(self.gen_encode_to_slice(noun))
+            .with_function(self.gen_encode_to_vec(noun))
             .with_function(unchecked)
+    }
+
+    /// Generates the function that encodes a `noun` to a new vec.
+    pub(crate) fn gen_encode_to_vec(&self, noun: &str) -> Function {
+        let signature: Signature = Signature::from("encode_to_vec")
+            .with_receiver(Receiver::Borrowed)
+            .with_result(format!("Result<Vec<u8>, {}>", Self::ERROR));
+        Function::from(signature)
+            .with_comment(format!(" Encodes the {noun} to a new vec."))
+            .with_comment("")
+            .with_comment(" # Errors")
+            .with_comment(format!(" Returns an error if the {noun} can't be encoded."))
+            .with_access(Access::Public)
+            .with_semi("let mut bytes: Vec<u8> = vec![0; self.encoded_len()?]")
+            .with_semi("unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) }")
+            .with_literal("Ok(bytes)")
     }
 
     /// Generates the function that encodes a `noun` to a slice after checking its length.
@@ -35,7 +52,7 @@ impl RustGenerator {
         let signature: Signature = Signature::from("encode_to_slice")
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("target", "&mut [u8]")))
-            .with_result(format!("Result<usize, {}>", Self::DECODE_ERROR));
+            .with_result(format!("Result<usize, {}>", Self::ERROR));
         Function::from(signature)
             .with_comment(format!(" Encodes the {noun} to the `target` slice."))
             .with_comment("")
@@ -57,7 +74,7 @@ impl RustGenerator {
     pub(crate) fn gen_encoded_len(&self, noun: &str) -> Function {
         let signature: Signature = Signature::from("encoded_len")
             .with_receiver(Receiver::Borrowed)
-            .with_result(format!("Result<usize, {}>", Self::DECODE_ERROR));
+            .with_result(format!("Result<usize, {}>", Self::ERROR));
         Function::from(signature)
             .with_comment(" Gets the encoded length.")
             .with_comment("")
@@ -217,7 +234,7 @@ impl RustGenerator {
     pub(crate) fn gen_decode_from_slice(&self, form: &str, expression: String) -> Function {
         let signature: Signature = Signature::from("decode_from_slice")
             .with_param(Var::from(("bytes", "&[u8]")))
-            .with_result(format!("Result<Self, {}>", Self::DECODE_ERROR));
+            .with_result(format!("Result<Self, {}>", Self::ERROR));
         Function::from(signature)
             .with_comment(format!(" Decodes the {form} from the `bytes`."))
             .with_comment("")

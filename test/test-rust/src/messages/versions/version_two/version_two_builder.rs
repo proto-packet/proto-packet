@@ -31,7 +31,7 @@ impl VersionTwoBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let count: usize = usize::from(self.is_new.is_some())
             + usize::from(self.id.is_some())
             + usize::from(self.score.is_some())
@@ -54,9 +54,20 @@ impl VersionTwoBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the builder to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the builder can't be encoded.
+    #[inline]
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the builder to the `target` slice, without checking it.
@@ -86,38 +97,16 @@ impl VersionTwoBuilder<'_> {
     }
 }
 
-impl proto_packet::build::Source for VersionTwoBuilder<'_> {
-    const SIZE: Option<usize> = <super::VersionTwo as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::VersionTwo as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::VersionTwo as proto_packet::io::Element>::IS_NEVER_ZERO;
+unsafe impl proto_packet::io::Source for VersionTwoBuilder<'_> {
+    type Native = super::VersionTwo;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
         self.encoded_len()
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.encode_to_slice_unchecked(target) }
-    }
-}
-
-impl proto_packet::build::Source for &VersionTwoBuilder<'_> {
-    const SIZE: Option<usize> = <super::VersionTwo as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::VersionTwo as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::VersionTwo as proto_packet::io::Element>::IS_NEVER_ZERO;
-
-    #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        (*self).encoded_len()
-    }
-
-    #[inline]
-    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { (*self).encode_to_slice_unchecked(target) }
     }
 }

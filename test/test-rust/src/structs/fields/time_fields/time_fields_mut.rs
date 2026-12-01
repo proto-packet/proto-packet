@@ -14,7 +14,7 @@ impl<'a> TimeFieldsMut<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::Error> {
         super::TimeFieldsRef::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -48,27 +48,27 @@ impl TimeFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: proto_packet::types::Nanotime) {
-        unsafe { proto_packet::io::encode_nanotime_unchecked(value, self.bytes, 0) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 0) };
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: proto_packet::types::Microtime) {
-        unsafe { proto_packet::io::encode_microtime_unchecked(value, self.bytes, 8) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 8) };
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: proto_packet::types::Millitime) {
-        unsafe { proto_packet::io::encode_millitime_unchecked(value, self.bytes, 16) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 16) };
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: proto_packet::types::Date) {
-        unsafe { proto_packet::io::encode_date_unchecked(value, self.bytes, 24) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 24) };
     }
 
     /// Sets the `five` field.
     pub fn set_five(&mut self, value: proto_packet::types::Duration) {
-        unsafe { proto_packet::io::encode_duration_unchecked(value, self.bytes, 28) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 28) };
     }
 }
 
@@ -79,7 +79,7 @@ impl TimeFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(36)
     }
 
@@ -89,9 +89,19 @@ impl TimeFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

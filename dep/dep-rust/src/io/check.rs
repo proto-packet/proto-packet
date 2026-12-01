@@ -1,8 +1,5 @@
-use crate::DecodeError;
-use crate::io::{
-    EncodedEndList, decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked,
-    read_tail_unchecked,
-};
+use crate::Error;
+use crate::io::{decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked};
 use crate::types::{Float32, Float64};
 
 /// The most levels a value nests, counting itself.
@@ -20,9 +17,9 @@ pub(crate) const FIELD_LEVELS: usize = MAX_NESTED_LEVELS - 1;
 /// # Errors
 /// Returns an error if the `depth` is more than the `levels`.
 #[inline]
-pub const fn check_nested_levels(levels: usize, depth: usize) -> Result<(), DecodeError> {
+pub const fn check_nested_levels(levels: usize, depth: usize) -> Result<(), Error> {
     if depth > levels {
-        Err(DecodeError::NestedTooDeep)
+        Err(Error::NestedTooDeep)
     } else {
         Ok(())
     }
@@ -56,10 +53,28 @@ pub(crate) const fn most_levels(a: Option<usize>, b: Option<usize>) -> Option<us
 /// # Errors
 /// Returns an error if the `bytes` are shorter than the `size`.
 #[inline]
-pub const fn check_len(bytes: &[u8], size: usize) -> Result<(), DecodeError> {
+pub const fn check_len(bytes: &[u8], size: usize) -> Result<(), Error> {
     if bytes.len() < size {
-        return Err(DecodeError::TooShort {
+        return Err(Error::TooShort {
             expected: size,
+            actual: bytes.len(),
+        });
+    }
+    Ok(())
+}
+
+/// Checks the `bytes` hold a value of the `size` at the `offset`.
+///
+/// # Note
+/// - The end of the value is never added up, so a huge `offset` can't wrap.
+///
+/// # Errors
+/// Returns an error if the `bytes` are shorter than the `offset` & the `size`.
+#[inline]
+pub(crate) const fn check_len_at(bytes: &[u8], offset: usize, size: usize) -> Result<(), Error> {
+    if bytes.len() < offset || bytes.len() - offset < size {
+        return Err(Error::TooShort {
+            expected: offset.saturating_add(size),
             actual: bytes.len(),
         });
     }
@@ -71,9 +86,9 @@ pub const fn check_len(bytes: &[u8], size: usize) -> Result<(), DecodeError> {
 /// # Errors
 /// Returns an error if the `bytes` are shorter or longer than the `size`.
 #[inline]
-pub const fn check_exact_len(bytes: &[u8], size: usize) -> Result<(), DecodeError> {
+pub const fn check_exact_len(bytes: &[u8], size: usize) -> Result<(), Error> {
     if bytes.len() > size {
-        return Err(DecodeError::TooLong {
+        return Err(Error::TooLong {
             expected: size,
             actual: bytes.len(),
         });
@@ -86,24 +101,14 @@ pub const fn check_exact_len(bytes: &[u8], size: usize) -> Result<(), DecodeErro
 /// # Errors
 /// Returns an error if an unused bit is not 0.
 #[inline]
-pub const fn check_unused_bits(byte: u8, used: u8) -> Result<(), DecodeError> {
+pub const fn check_unused_bits(byte: u8, used: u8) -> Result<(), Error> {
+    debug_assert!(used < 8);
+
     if byte >> used == 0 {
         Ok(())
     } else {
-        Err(DecodeError::InvalidBitPadding)
+        Err(Error::InvalidBitPadding)
     }
-}
-
-/// Checks the tail of a variable-size struct, whose `count` of ends are at the `ends` offset.
-///
-/// # Errors
-/// - The `bytes` are shorter than the end list or longer than `u32::MAX`.
-/// - An end is before the end list ends or before the end ahead of it.
-/// - An end is past the `bytes`.
-#[inline]
-pub fn check_tail(bytes: &[u8], ends: usize, count: usize) -> Result<(), DecodeError> {
-    check_len(bytes, ends + EncodedEndList::END_SIZE * count)?;
-    EncodedEndList::validate(unsafe { bytes.get_unchecked(ends..) }, count + 1)
 }
 
 /// Checks the `bytes` are a string.
@@ -116,13 +121,13 @@ pub fn check_tail(bytes: &[u8], ends: usize, count: usize) -> Result<(), DecodeE
 /// # Errors
 /// Returns an error if the `bytes` are not valid UTF-8.
 #[inline]
-pub const fn check_utf8(bytes: &[u8]) -> Result<(), DecodeError> {
+pub const fn check_utf8(bytes: &[u8]) -> Result<(), Error> {
     if bytes.is_ascii() {
         return Ok(());
     }
     match std::str::from_utf8(bytes) {
         Ok(_) => Ok(()),
-        Err(_) => Err(DecodeError::InvalidUtf8),
+        Err(_) => Err(Error::InvalidUtf8),
     }
 }
 
@@ -131,14 +136,14 @@ pub const fn check_utf8(bytes: &[u8]) -> Result<(), DecodeError> {
 /// # Errors
 /// Returns an error if the byte is not within the `bytes`, or if it is more than 1.
 #[inline]
-pub const fn check_bool(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
-    if let Err(error) = check_len(bytes, offset + 1) {
+pub(crate) const fn check_bool(bytes: &[u8], offset: usize) -> Result<(), Error> {
+    if let Err(error) = check_len_at(bytes, offset, 1) {
         return Err(error);
     }
     if bytes[offset] <= 1 {
         Ok(())
     } else {
-        Err(DecodeError::InvalidBool)
+        Err(Error::InvalidBool)
     }
 }
 
@@ -147,10 +152,10 @@ pub const fn check_bool(bytes: &[u8], offset: usize) -> Result<(), DecodeError> 
 /// # Errors
 /// Returns an error if the value is not within the `bytes`, or if it is 0.
 #[inline]
-pub fn check_enum(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
-    check_len(bytes, offset + 2)?;
+pub fn check_enum(bytes: &[u8], offset: usize) -> Result<(), Error> {
+    check_len_at(bytes, offset, 2)?;
     if unsafe { decode_u16_unchecked(bytes, offset) } == 0 {
-        Err(DecodeError::InvalidEnum)
+        Err(Error::InvalidEnum)
     } else {
         Ok(())
     }
@@ -162,13 +167,13 @@ pub fn check_enum(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
 /// - The value is not within the `bytes`.
 /// - The value is more than `0x10FFFF`, or is a surrogate.
 #[inline]
-pub fn check_char(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
-    check_len(bytes, offset + 4)?;
+pub fn check_char(bytes: &[u8], offset: usize) -> Result<(), Error> {
+    check_len_at(bytes, offset, 4)?;
     let value: u32 = unsafe { decode_u32_unchecked(bytes, offset) };
     if char::from_u32(value).is_some() {
         Ok(())
     } else {
-        Err(DecodeError::InvalidChar)
+        Err(Error::InvalidChar)
     }
 }
 
@@ -178,12 +183,12 @@ pub fn check_char(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
 /// - The value is not within the `bytes`.
 /// - The value is `-0.0`, or is a NaN with the wrong bits.
 #[inline]
-pub fn check_f32(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
-    check_len(bytes, offset + 4)?;
+pub fn check_f32(bytes: &[u8], offset: usize) -> Result<(), Error> {
+    check_len_at(bytes, offset, 4)?;
     if Float32::is_valid_bits(unsafe { decode_u32_unchecked(bytes, offset) }) {
         Ok(())
     } else {
-        Err(DecodeError::InvalidFloat)
+        Err(Error::InvalidFloat)
     }
 }
 
@@ -193,12 +198,12 @@ pub fn check_f32(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
 /// - The value is not within the `bytes`.
 /// - The value is `-0.0`, or is a NaN with the wrong bits.
 #[inline]
-pub fn check_f64(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
-    check_len(bytes, offset + 8)?;
+pub fn check_f64(bytes: &[u8], offset: usize) -> Result<(), Error> {
+    check_len_at(bytes, offset, 8)?;
     if Float64::is_valid_bits(unsafe { decode_u64_unchecked(bytes, offset) }) {
         Ok(())
     } else {
-        Err(DecodeError::InvalidFloat)
+        Err(Error::InvalidFloat)
     }
 }
 
@@ -207,15 +212,15 @@ pub fn check_f64(bytes: &[u8], offset: usize) -> Result<(), DecodeError> {
 /// # Errors
 /// Returns an error if the bytes are not within the `bytes`, or if a byte is not 0.
 #[inline]
-pub fn check_absent(bytes: &[u8], offset: usize, size: usize) -> Result<(), DecodeError> {
-    check_len(bytes, offset + size)?;
+pub fn check_absent(bytes: &[u8], offset: usize, size: usize) -> Result<(), Error> {
+    check_len_at(bytes, offset, size)?;
     if bytes[offset..offset + size]
         .iter()
         .all(|byte: &u8| *byte == 0)
     {
         Ok(())
     } else {
-        Err(DecodeError::InvalidOptional)
+        Err(Error::InvalidOptional)
     }
 }
 
@@ -224,40 +229,16 @@ pub fn check_absent(bytes: &[u8], offset: usize, size: usize) -> Result<(), Deco
 /// # Errors
 /// Returns an error if the byte is not within the `bytes`, or if the bit is 1.
 #[inline]
-pub const fn check_absent_bit(bytes: &[u8], offset: usize, bit: u8) -> Result<(), DecodeError> {
+pub const fn check_absent_bit(bytes: &[u8], offset: usize, bit: u8) -> Result<(), Error> {
     debug_assert!(bit < 8);
 
-    if let Err(error) = check_len(bytes, offset + 1) {
+    if let Err(error) = check_len_at(bytes, offset, 1) {
         return Err(error);
     }
     if bytes[offset] & (1 << bit) == 0 {
         Ok(())
     } else {
-        Err(DecodeError::InvalidOptional)
-    }
-}
-
-/// Checks the entry at the `index` of the tail of an absent field is empty.
-///
-/// # Note
-/// - The `count` of ends of the variable-size struct are at the `ends` offset.
-/// - The tail must be checked first.
-///
-/// # Errors
-/// Returns an error if the entry is not empty.
-#[inline]
-pub fn check_tail_absent(
-    bytes: &[u8],
-    ends: usize,
-    count: usize,
-    index: usize,
-) -> Result<(), DecodeError> {
-    debug_assert!(index <= count);
-
-    if unsafe { read_tail_unchecked(bytes, ends, count, index) }.is_empty() {
-        Ok(())
-    } else {
-        Err(DecodeError::InvalidOptional)
+        Err(Error::InvalidOptional)
     }
 }
 
@@ -266,9 +247,9 @@ pub fn check_tail_absent(
 /// # Errors
 /// Returns an error if the `len` is more than `u32::MAX`.
 #[inline]
-pub const fn check_struct_len(len: usize) -> Result<usize, DecodeError> {
+pub(crate) const fn check_struct_len(len: usize) -> Result<usize, Error> {
     if len > u32::MAX as usize {
-        Err(DecodeError::TooLarge)
+        Err(Error::TooLarge)
     } else {
         Ok(len)
     }
@@ -277,11 +258,15 @@ pub const fn check_struct_len(len: usize) -> Result<usize, DecodeError> {
 /// Checks the `lens` of the header & of the tail entries of a variable-size struct. Returns their sum.
 ///
 /// # Note
-/// - The sum can't wrap, since a list of zero-size elements can have a length but no bytes.
+/// - A length isn't bounded by memory, so the sum is checked. (ex: a list of zero-size elements)
 ///
 /// # Errors
 /// Returns an error if the sum is more than `u32::MAX`.
 #[inline]
-pub fn check_struct_lens<const N: usize>(lens: [usize; N]) -> Result<usize, DecodeError> {
-    check_struct_len(lens.into_iter().fold(0, usize::saturating_add))
+pub fn check_struct_lens<const N: usize>(lens: [usize; N]) -> Result<usize, Error> {
+    let len: usize = lens
+        .into_iter()
+        .try_fold(0, usize::checked_add)
+        .ok_or(Error::TooLarge)?;
+    check_struct_len(len)
 }

@@ -77,8 +77,8 @@ impl BoxedPoints {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_lens([proto_packet::io::list_len(self.points())?])
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::check_struct_lens([proto_packet::io::Source::source_len(self.points())?])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -87,9 +87,19 @@ impl BoxedPoints {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -102,7 +112,7 @@ impl BoxedPoints {
         use proto_packet::io;
 
         unsafe {
-            let end: usize = io::encode_list_unchecked(self.points(), target, 0);
+            let end: usize = io::write_value_unchecked(self.points(), target, 0);
             end
         }
     }
@@ -115,7 +125,7 @@ impl BoxedPoints {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::BoxedPointsRef::new(bytes)?.decode())
     }
 
@@ -132,7 +142,19 @@ impl BoxedPoints {
     }
 }
 
-impl proto_packet::io::Element for BoxedPoints {
+unsafe impl proto_packet::io::Source for BoxedPoints {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for BoxedPoints {
     type Ref<'a> = super::BoxedPointsRef<'a>;
     type View<'a> = super::BoxedPointsView<'a>;
 
@@ -140,7 +162,7 @@ impl proto_packet::io::Element for BoxedPoints {
 
     const LEVELS: Option<usize> = Some(3);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::BoxedPointsRef::validate(bytes)
     }
 
@@ -174,14 +196,6 @@ impl proto_packet::io::Element for BoxedPoints {
         use proto_packet::io;
 
         io::cmp_refs::<Vec<crate::boxing::BoxedPoint>>(a.points(), b.points())
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

@@ -71,7 +71,7 @@ impl Color {
     }
 }
 
-unsafe impl proto_packet::types::Enum for Color {
+impl proto_packet::types::Enum for Color {
     fn from_tag_number(tag_number: std::num::NonZeroU16) -> Self {
         Self::from_tag_number(tag_number)
     }
@@ -80,6 +80,8 @@ unsafe impl proto_packet::types::Enum for Color {
         Self::tag_number(self)
     }
 }
+
+proto_packet::impl_enum_element!(Color);
 
 impl proto_packet::serde::Serialize for Color {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>

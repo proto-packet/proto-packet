@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::io::{ArrayElements, Element, ListIter};
 use crate::io::{check_len, decode_u32_unchecked, is_within_levels};
 use std::fmt::{Debug, Formatter};
@@ -13,12 +13,13 @@ use std::marker::PhantomData;
 /// - Elements of no size are stored like variable-size elements.
 /// - The count of elements of no size can't come from the length of the bytes.
 /// - A list has one encoding, so two lists are equal when their bytes are.
-pub struct EncodedList<'a, T> {
+#[must_use]
+pub struct ListRef<'a, T> {
     bytes: &'a [u8],
     element: PhantomData<T>,
 }
 
-impl<T> EncodedList<'_, T>
+impl<T> ListRef<'_, T>
 where
     T: Element,
 {
@@ -39,7 +40,7 @@ where
     const COUNT_SIZE: usize = 4;
 }
 
-impl<T> EncodedList<'_, T>
+impl<T> ListRef<'_, T>
 where
     T: Element,
 {
@@ -49,7 +50,7 @@ where
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), Error> {
         match Self::PACKED_SIZE {
             Some(size) => Self::validate_packed(bytes, size, T::validate_elements),
             None => match Self::counted(bytes)? {
@@ -68,7 +69,7 @@ where
     /// # Errors
     /// - The `bytes` are not a valid encoding.
     /// - An element needs more than the `levels`.
-    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), DecodeError> {
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), Error> {
         if is_within_levels(levels, T::LEVELS) {
             return Self::validate(bytes);
         }
@@ -87,14 +88,14 @@ where
 
     /// Validates the `bytes` of a list of back-to-back elements of the `size`, with `validate_all`.
     #[inline]
-    fn validate_packed<F>(bytes: &[u8], size: usize, validate_all: F) -> Result<(), DecodeError>
+    fn validate_packed<F>(bytes: &[u8], size: usize, validate_all: F) -> Result<(), Error>
     where
-        F: FnOnce(&[u8]) -> Result<(), DecodeError>,
+        F: FnOnce(&[u8]) -> Result<(), Error>,
     {
         if bytes.len().is_multiple_of(size) {
             validate_all(bytes)
         } else {
-            Err(DecodeError::InvalidList)
+            Err(Error::InvalidList)
         }
     }
 
@@ -107,21 +108,21 @@ where
     /// # Errors
     /// Returns an error if the `bytes` are shorter than the count, or if the count is 0.
     #[inline]
-    fn counted(bytes: &[u8]) -> Result<Option<ArrayElements<'_, T>>, DecodeError> {
+    fn counted(bytes: &[u8]) -> Result<Option<ArrayElements<'_, T>>, Error> {
         if bytes.is_empty() {
             return Ok(None);
         }
         check_len(bytes, Self::COUNT_SIZE)?;
         let count: usize = unsafe { decode_u32_unchecked(bytes, 0) } as usize;
         if count == 0 {
-            return Err(DecodeError::InvalidList);
+            return Err(Error::InvalidList);
         }
         let elements: &[u8] = unsafe { bytes.get_unchecked(Self::COUNT_SIZE..) };
         Ok(Some(ArrayElements::new_counted(elements, count)))
     }
 }
 
-impl<'a, T> EncodedList<'a, T>
+impl<'a, T> ListRef<'a, T>
 where
     T: Element,
 {
@@ -131,7 +132,7 @@ where
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, Error> {
         Self::validate(bytes)?;
         Ok(Self {
             bytes,
@@ -143,7 +144,6 @@ where
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
-    #[must_use]
     pub const unsafe fn new_unchecked(bytes: &'a [u8]) -> Self {
         Self {
             bytes,
@@ -152,29 +152,29 @@ where
     }
 }
 
-impl<T> Copy for EncodedList<'_, T> {}
+impl<T> Copy for ListRef<'_, T> {}
 
-impl<T> Clone for EncodedList<'_, T> {
+impl<T> Clone for ListRef<'_, T> {
     fn clone(&self) -> Self {
         *self
     }
 }
 
-impl<T> Eq for EncodedList<'_, T> {}
+impl<T> Eq for ListRef<'_, T> {}
 
-impl<T> PartialEq for EncodedList<'_, T> {
+impl<T> PartialEq for ListRef<'_, T> {
     fn eq(&self, other: &Self) -> bool {
         self.bytes == other.bytes
     }
 }
 
-impl<T> Hash for EncodedList<'_, T> {
+impl<T> Hash for ListRef<'_, T> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.bytes.hash(state);
     }
 }
 
-impl<'a, T> EncodedList<'a, T>
+impl<'a, T> ListRef<'a, T>
 where
     T: Element,
 {
@@ -238,7 +238,7 @@ where
     }
 }
 
-impl<'a, T> EncodedList<'a, T>
+impl<'a, T> ListRef<'a, T>
 where
     T: Element,
 {
@@ -263,7 +263,7 @@ where
     }
 }
 
-impl<'a, T> IntoIterator for EncodedList<'a, T>
+impl<'a, T> IntoIterator for ListRef<'a, T>
 where
     T: Element,
 {
@@ -275,9 +275,9 @@ where
     }
 }
 
-impl<T> Debug for EncodedList<'_, T> {
+impl<T> Debug for ListRef<'_, T> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("EncodedList")
+        f.debug_struct("ListRef")
             .field("bytes", &self.bytes)
             .finish()
     }

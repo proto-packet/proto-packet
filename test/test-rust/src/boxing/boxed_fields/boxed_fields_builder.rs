@@ -28,8 +28,8 @@ impl BoxedFieldsBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_lens([25, proto_packet::io::array_len(self.four)?])
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::check_struct_lens([25, proto_packet::io::optional_value_len(self.four)?])
     }
 
     /// Encodes the builder to the `target` slice.
@@ -39,9 +39,20 @@ impl BoxedFieldsBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the builder to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the builder can't be encoded.
+    #[inline]
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the builder to the `target` slice, without checking it.
@@ -55,54 +66,31 @@ impl BoxedFieldsBuilder<'_> {
         use proto_packet::io;
 
         unsafe {
-            self.one
-                .encode_to_slice_unchecked(target.get_unchecked_mut(0..8));
-            io::encode_value_unchecked(self.two.as_ref(), target, 8, 8);
-            io::encode_array_unchecked(Some(self.three), target, 16, 6);
-            io::encode_enum_unchecked(self.five, target, 22);
-            io::encode_u8_unchecked(
-                u8::from(self.two.as_ref().is_some()) | (u8::from(self.four.is_some()) << 1),
+            io::write_value_unchecked(&self.one, target, 0);
+            io::write_optional_value_unchecked(self.two.as_ref(), target, 8);
+            io::write_value_unchecked(self.three, target, 16);
+            io::write_value_unchecked(&self.five, target, 22);
+            io::write_value_unchecked(
+                &(u8::from(self.two.as_ref().is_some()) | (u8::from(self.four.is_some()) << 1)),
                 target,
                 24,
             );
-            let end: usize = io::encode_tail_array_unchecked(self.four, target, 25);
+            let end: usize = io::write_optional_value_unchecked(self.four, target, 25);
             end
         }
     }
 }
 
-impl proto_packet::build::Source for BoxedFieldsBuilder<'_> {
-    const SIZE: Option<usize> = <super::BoxedFields as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::BoxedFields as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::BoxedFields as proto_packet::io::Element>::IS_NEVER_ZERO;
+unsafe impl proto_packet::io::Source for BoxedFieldsBuilder<'_> {
+    type Native = super::BoxedFields;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
         self.encoded_len()
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.encode_to_slice_unchecked(target) }
-    }
-}
-
-impl proto_packet::build::Source for &BoxedFieldsBuilder<'_> {
-    const SIZE: Option<usize> = <super::BoxedFields as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::BoxedFields as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::BoxedFields as proto_packet::io::Element>::IS_NEVER_ZERO;
-
-    #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        (*self).encoded_len()
-    }
-
-    #[inline]
-    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { (*self).encode_to_slice_unchecked(target) }
     }
 }

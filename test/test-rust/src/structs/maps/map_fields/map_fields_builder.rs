@@ -40,16 +40,16 @@ impl MapFieldsBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([
             25,
-            proto_packet::io::map_len(Some(self.one))?,
-            proto_packet::io::map_len(Some(self.two))?,
-            proto_packet::io::map_len(Some(self.three))?,
-            proto_packet::io::map_len(Some(self.four))?,
-            proto_packet::io::map_len(Some(self.five))?,
-            proto_packet::io::map_len(self.six)?,
-            proto_packet::io::map_len(Some(self.seven))?,
+            proto_packet::io::Source::source_len(&self.one)?,
+            proto_packet::io::Source::source_len(&self.two)?,
+            proto_packet::io::Source::source_len(&self.three)?,
+            proto_packet::io::Source::source_len(&self.four)?,
+            proto_packet::io::Source::source_len(&self.five)?,
+            proto_packet::io::optional_value_len(self.six.as_ref())?,
+            proto_packet::io::Source::source_len(&self.seven)?,
         ])
     }
 
@@ -60,9 +60,20 @@ impl MapFieldsBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the builder to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the builder can't be encoded.
+    #[inline]
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the builder to the `target` slice, without checking it.
@@ -76,57 +87,35 @@ impl MapFieldsBuilder<'_> {
         use proto_packet::io;
 
         unsafe {
-            io::encode_u8_unchecked(u8::from(self.six.is_some()), target, 0);
-            let end: usize = io::encode_map_unchecked(Some(self.one), target, 25);
+            io::write_value_unchecked(&u8::from(self.six.as_ref().is_some()), target, 0);
+            let end: usize = io::write_value_unchecked(&self.one, target, 25);
             io::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = io::encode_map_unchecked(Some(self.two), target, end);
+            let end: usize = io::write_value_unchecked(&self.two, target, end);
             io::encode_end_unchecked(end - 1, target, 5);
-            let end: usize = io::encode_map_unchecked(Some(self.three), target, end);
+            let end: usize = io::write_value_unchecked(&self.three, target, end);
             io::encode_end_unchecked(end - 1, target, 9);
-            let end: usize = io::encode_map_unchecked(Some(self.four), target, end);
+            let end: usize = io::write_value_unchecked(&self.four, target, end);
             io::encode_end_unchecked(end - 1, target, 13);
-            let end: usize = io::encode_map_unchecked(Some(self.five), target, end);
+            let end: usize = io::write_value_unchecked(&self.five, target, end);
             io::encode_end_unchecked(end - 1, target, 17);
-            let end: usize = io::encode_map_unchecked(self.six, target, end);
+            let end: usize = io::write_optional_value_unchecked(self.six.as_ref(), target, end);
             io::encode_end_unchecked(end - 1, target, 21);
-            let end: usize = io::encode_map_unchecked(Some(self.seven), target, end);
+            let end: usize = io::write_value_unchecked(&self.seven, target, end);
             end
         }
     }
 }
 
-impl proto_packet::build::Source for MapFieldsBuilder<'_> {
-    const SIZE: Option<usize> = <super::MapFields as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::MapFields as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::MapFields as proto_packet::io::Element>::IS_NEVER_ZERO;
+unsafe impl proto_packet::io::Source for MapFieldsBuilder<'_> {
+    type Native = super::MapFields;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
         self.encoded_len()
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.encode_to_slice_unchecked(target) }
-    }
-}
-
-impl proto_packet::build::Source for &MapFieldsBuilder<'_> {
-    const SIZE: Option<usize> = <super::MapFields as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::MapFields as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::MapFields as proto_packet::io::Element>::IS_NEVER_ZERO;
-
-    #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        (*self).encoded_len()
-    }
-
-    #[inline]
-    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { (*self).encode_to_slice_unchecked(target) }
     }
 }

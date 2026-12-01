@@ -16,8 +16,11 @@ impl NamedFieldsBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_lens([1, proto_packet::io::struct_len(self.one.as_ref())?])
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::check_struct_lens([
+            1,
+            proto_packet::io::optional_value_len(self.one.as_ref())?,
+        ])
     }
 
     /// Encodes the builder to the `target` slice.
@@ -27,9 +30,20 @@ impl NamedFieldsBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the builder to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the builder can't be encoded.
+    #[inline]
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the builder to the `target` slice, without checking it.
@@ -43,45 +57,23 @@ impl NamedFieldsBuilder<'_> {
         use proto_packet::io;
 
         unsafe {
-            io::encode_u8_unchecked(u8::from(self.one.as_ref().is_some()), target, 0);
-            let end: usize = io::encode_tail_value_unchecked(self.one.as_ref(), target, 1);
+            io::write_value_unchecked(&u8::from(self.one.as_ref().is_some()), target, 0);
+            let end: usize = io::write_optional_value_unchecked(self.one.as_ref(), target, 1);
             end
         }
     }
 }
 
-impl proto_packet::build::Source for NamedFieldsBuilder<'_> {
-    const SIZE: Option<usize> = <super::NamedFields as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::NamedFields as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::NamedFields as proto_packet::io::Element>::IS_NEVER_ZERO;
+unsafe impl proto_packet::io::Source for NamedFieldsBuilder<'_> {
+    type Native = super::NamedFields;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
         self.encoded_len()
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.encode_to_slice_unchecked(target) }
-    }
-}
-
-impl proto_packet::build::Source for &NamedFieldsBuilder<'_> {
-    const SIZE: Option<usize> = <super::NamedFields as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::NamedFields as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::NamedFields as proto_packet::io::Element>::IS_NEVER_ZERO;
-
-    #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        (*self).encoded_len()
-    }
-
-    #[inline]
-    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { (*self).encode_to_slice_unchecked(target) }
     }
 }

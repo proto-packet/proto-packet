@@ -65,7 +65,7 @@ impl Ord for GeneralCases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::variant::cmp_tags(a.tag_number.get(), b.tag_number.get())
+                proto_packet::variant::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::One(a), Self::One(b)) => {
@@ -80,7 +80,7 @@ impl Ord for GeneralCases {
             (Self::Four(a), Self::Four(b)) => {
                 <Option<String> as proto_packet::io::Element>::cmp_bytes(a, b)
             }
-            _ => proto_packet::variant::cmp_tags(self.tag_number().get(), other.tag_number().get()),
+            _ => proto_packet::variant::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }
@@ -199,7 +199,7 @@ impl GeneralCases {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         match self {
             Self::Unrecognized(unrecognized) => {
                 proto_packet::variant::variant_bytes_len(unrecognized.value.len())
@@ -217,9 +217,19 @@ impl GeneralCases {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the variant to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the variant can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the variant to the `target` slice, without checking it.
@@ -232,22 +242,38 @@ impl GeneralCases {
         match self {
             Self::Unrecognized(unrecognized) => unsafe {
                 proto_packet::variant::encode_variant_bytes_unchecked(
-                    unrecognized.tag_number.get(),
+                    unrecognized.tag_number,
                     unrecognized.value.as_slice(),
                     target,
                 )
             },
             Self::One(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(1, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(1).unwrap() },
+                    value,
+                    target,
+                )
             },
             Self::Two(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(2, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(2).unwrap() },
+                    value,
+                    target,
+                )
             },
             Self::Three(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(3, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(3).unwrap() },
+                    value,
+                    target,
+                )
             },
             Self::Four(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(4, value, target)
+                proto_packet::variant::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(4).unwrap() },
+                    value,
+                    target,
+                )
             },
         }
     }
@@ -260,7 +286,7 @@ impl GeneralCases {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::GeneralCasesRef::new(bytes)?.decode())
     }
 
@@ -286,7 +312,19 @@ impl GeneralCases {
     }
 }
 
-impl proto_packet::io::Element for GeneralCases {
+unsafe impl proto_packet::io::Source for GeneralCases {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for GeneralCases {
     type Ref<'a> = super::GeneralCasesRef<'a>;
     type View<'a> = super::GeneralCasesView<'a>;
 
@@ -298,7 +336,7 @@ impl proto_packet::io::Element for GeneralCases {
 
     const IS_NEVER_ZERO: bool = true;
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::GeneralCasesRef::validate(bytes)
     }
 
@@ -332,14 +370,6 @@ impl proto_packet::io::Element for GeneralCases {
 
     fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

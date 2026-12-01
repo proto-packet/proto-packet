@@ -1,12 +1,19 @@
-use crate::DecodeError;
-use crate::io::{check_nested_levels, cmp_written_bytes};
+use crate::Error;
+use crate::io::{Source, check_nested_levels, cmp_written_bytes};
 use std::cmp::Ordering;
 
-/// A type that can be an element of a list.
+/// A native type that can be read from its encoding, & so can be an element of a list.
 ///
 /// # Note
-/// - Each function has `element` or `ref` in its name, so it shares no name with another trait.
-pub trait Element: Sized + Ord + 'static {
+/// - The type is written as the source of itself. (see [Source])
+/// - The functions are named for elements & refs, so they share no name with another trait.
+///
+/// # Safety
+/// - Every encoded element of a type with a [Element::SIZE] has that size.
+/// - [Element::validate_element] only accepts bytes that [Element::read_element_unchecked] can read.
+/// - So do [Element::validate_nested_element] & [Element::validate_elements], for each element.
+/// - The flags of the type are only set when its encoding is stored that way.
+pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// The element read from its encoded bytes. (ex: `&str` for a `String`)
     type Ref<'a>: Copy;
 
@@ -56,7 +63,7 @@ pub trait Element: Sized + Ord + 'static {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid element.
-    fn validate_element(bytes: &[u8]) -> Result<(), DecodeError>;
+    fn validate_element(bytes: &[u8]) -> Result<(), Error>;
 
     /// Validates the `bytes` of an element, with the `levels` that are left for it.
     ///
@@ -71,13 +78,13 @@ pub trait Element: Sized + Ord + 'static {
     /// - The `bytes` are not a valid element.
     /// - The element needs more than the `levels`.
     #[inline]
-    fn validate_nested_element(bytes: &[u8], levels: usize) -> Result<(), DecodeError> {
+    fn validate_nested_element(bytes: &[u8], levels: usize) -> Result<(), Error> {
         match Self::LEVELS {
             Some(most) => {
                 check_nested_levels(levels, most)?;
                 Self::validate_element(bytes)
             }
-            None => Err(DecodeError::NestedTooDeep),
+            None => Err(Error::NestedTooDeep),
         }
     }
 
@@ -88,10 +95,13 @@ pub trait Element: Sized + Ord + 'static {
     /// - A type overrides this when it can check its elements faster together than one at a time.
     /// - A number that is always valid overrides it, since it has nothing to check.
     /// - The `bytes` are a whole number of elements, which the list or the array checks.
+    /// - Only elements of a fixed size other than 0 are stored back to back.
     ///
     /// # Errors
     /// Returns an error if an element is not valid.
-    fn validate_elements(bytes: &[u8]) -> Result<(), DecodeError> {
+    fn validate_elements(bytes: &[u8]) -> Result<(), Error> {
+        debug_assert!(matches!(Self::SIZE, Some(size) if size > 0));
+
         if let Some(size) = Self::SIZE
             && size > 0
         {
@@ -130,6 +140,8 @@ pub trait Element: Sized + Ord + 'static {
     /// The `bytes` must be valid elements, & a whole number of them.
     #[must_use]
     unsafe fn decode_elements_unchecked(bytes: &[u8]) -> Vec<Self> {
+        debug_assert!(matches!(Self::SIZE, Some(size) if size > 0));
+
         match Self::SIZE {
             Some(size) if size > 0 => bytes
                 .chunks_exact(size)
@@ -170,67 +182,10 @@ pub trait Element: Sized + Ord + 'static {
     ///
     /// # Note
     /// - The order of the encoded bytes is the order of a message & of a variant.
-    /// - An element of a fixed size is written to the stack to compare. (see [cmp_written_bytes])
+    /// - An element of a fixed size of at most 64 bytes is written to the stack to compare.
     /// - Any other element is written to the heap to compare.
     /// - A type overrides this when it can compare its bytes without writing them.
     fn cmp_bytes(&self, other: &Self) -> Ordering {
         cmp_written_bytes(self, other)
-    }
-
-    /// Gets the length of the encoded element, with every level left for it.
-    ///
-    /// # Errors
-    /// Returns an error if the element can't be encoded.
-    fn element_len(&self) -> Result<usize, DecodeError>;
-
-    /// Gets the length of the encoded element, with the `levels` that are left for it.
-    ///
-    /// # Note
-    /// - An element gets its length before it is written, so a writer checks its levels here.
-    /// - The default checks the most levels of the type, & then gets the length.
-    /// - The default checks the levels like [Element::validate_nested_element] does.
-    /// - A type that replaces [Element::validate_nested_element] replaces this function too.
-    ///
-    /// # Errors
-    /// Returns an error if the element can't be encoded, or if it needs more than the `levels`.
-    #[inline]
-    fn element_len_nested(&self, levels: usize) -> Result<usize, DecodeError> {
-        match Self::LEVELS {
-            Some(most) => {
-                check_nested_levels(levels, most)?;
-                self.element_len()
-            }
-            None => Err(DecodeError::NestedTooDeep),
-        }
-    }
-
-    /// Writes the encoded element to the start of the `target`. Returns its length.
-    ///
-    /// # Errors
-    /// Returns an error if the element can't be encoded.
-    ///
-    /// # Safety
-    /// The encoded element must be within the `target`.
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize;
-
-    /// Writes the encoded `elements` to the start of the `target`. Returns their length.
-    ///
-    /// # Note
-    /// - The elements are written back to back, which the elements of a fixed size are.
-    /// - A type overrides this when it can write its elements faster together than one at a time.
-    /// - A number whose bytes are its value overrides it, so its elements are copied.
-    ///
-    /// # Errors
-    /// Returns an error if an element can't be encoded.
-    ///
-    /// # Safety
-    /// The encoded elements must be within the `target`.
-    unsafe fn encode_elements_unchecked(elements: &[Self], target: &mut [u8]) -> usize {
-        let mut end: usize = 0;
-        for element in elements {
-            let target: &mut [u8] = unsafe { target.get_unchecked_mut(end..) };
-            end += unsafe { element.encode_element_unchecked(target) };
-        }
-        end
     }
 }

@@ -346,12 +346,12 @@ impl ArrayFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([
             52,
-            proto_packet::io::list_len(self.six())?,
-            proto_packet::io::array_len(Some(self.seven()))?,
-            proto_packet::io::array_len(self.eight())?,
+            proto_packet::io::Source::source_len(self.six())?,
+            proto_packet::io::Source::source_len(self.seven())?,
+            proto_packet::io::optional_value_len(self.eight())?,
         ])
     }
 
@@ -361,9 +361,19 @@ impl ArrayFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -376,21 +386,21 @@ impl ArrayFields {
         use proto_packet::io;
 
         unsafe {
-            io::encode_array_unchecked(Some(self.one()), target, 0, 12);
-            io::encode_array_unchecked(Some(self.two()), target, 12, 1);
-            io::encode_array_unchecked(Some(self.three()), target, 13, 16);
-            io::encode_array_unchecked(Some(self.four()), target, 29, 6);
-            io::encode_array_unchecked(self.five(), target, 35, 8);
-            io::encode_u8_unchecked(
-                u8::from(self.five().is_some()) | (u8::from(self.eight().is_some()) << 1),
+            io::write_value_unchecked(self.one(), target, 0);
+            io::write_value_unchecked(self.two(), target, 12);
+            io::write_value_unchecked(self.three(), target, 13);
+            io::write_value_unchecked(self.four(), target, 29);
+            io::write_optional_value_unchecked(self.five(), target, 35);
+            io::write_value_unchecked(
+                &(u8::from(self.five().is_some()) | (u8::from(self.eight().is_some()) << 1)),
                 target,
                 43,
             );
-            let end: usize = io::encode_list_unchecked(self.six(), target, 52);
+            let end: usize = io::write_value_unchecked(self.six(), target, 52);
             io::encode_end_unchecked(end - 44, target, 44);
-            let end: usize = io::encode_tail_array_unchecked(Some(self.seven()), target, end);
+            let end: usize = io::write_value_unchecked(self.seven(), target, end);
             io::encode_end_unchecked(end - 44, target, 48);
-            let end: usize = io::encode_tail_array_unchecked(self.eight(), target, end);
+            let end: usize = io::write_optional_value_unchecked(self.eight(), target, end);
             end
         }
     }
@@ -403,7 +413,7 @@ impl ArrayFields {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::ArrayFieldsRef::new(bytes)?.decode())
     }
 
@@ -421,17 +431,29 @@ impl ArrayFields {
             four: encoded.four().decode(),
             five: encoded
                 .five()
-                .map(|value: proto_packet::io::EncodedArray<'_, u16, 4>| value.decode()),
+                .map(|value: proto_packet::io::ArrayRef<'_, u16, 4>| value.decode()),
             six: encoded.six().decode(),
             seven: encoded.seven().decode(),
             eight: encoded
                 .eight()
-                .map(|value: proto_packet::io::EncodedArray<'_, Vec<u8>, 2>| value.decode()),
+                .map(|value: proto_packet::io::ArrayRef<'_, Vec<u8>, 2>| value.decode()),
         }
     }
 }
 
-impl proto_packet::io::Element for ArrayFields {
+unsafe impl proto_packet::io::Source for ArrayFields {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for ArrayFields {
     type Ref<'a> = super::ArrayFieldsRef<'a>;
     type View<'a> = super::ArrayFieldsView<'a>;
 
@@ -439,7 +461,7 @@ impl proto_packet::io::Element for ArrayFields {
 
     const LEVELS: Option<usize> = Some(2);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::ArrayFieldsRef::validate(bytes)
     }
 
@@ -487,14 +509,6 @@ impl proto_packet::io::Element for ArrayFields {
             .then_with(|| io::cmp_refs::<Vec<[u32; 2]>>(a.six(), b.six()))
             .then_with(|| io::cmp_refs::<[String; 2]>(a.seven(), b.seven()))
             .then_with(|| io::cmp_refs::<Option<[Vec<u8>; 2]>>(a.eight(), b.eight()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

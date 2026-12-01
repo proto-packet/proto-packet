@@ -22,7 +22,7 @@ impl TextHolderBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([5, self.texts.encoded_len()?, self.note.len()])
     }
 
@@ -33,9 +33,20 @@ impl TextHolderBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the builder to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the builder can't be encoded.
+    #[inline]
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the builder to the `target` slice, without checking it.
@@ -49,49 +60,25 @@ impl TextHolderBuilder<'_> {
         use proto_packet::io;
 
         unsafe {
-            io::encode_u8_unchecked(self.id, target, 0);
-            let end: usize = 5 + self
-                .texts
-                .encode_to_slice_unchecked(target.get_unchecked_mut(5..));
+            io::write_value_unchecked(&self.id, target, 0);
+            let end: usize = io::write_value_unchecked(&self.texts, target, 5);
             io::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = io::encode_string_unchecked(self.note, target, end);
+            let end: usize = io::write_value_unchecked(self.note, target, end);
             end
         }
     }
 }
 
-impl proto_packet::build::Source for TextHolderBuilder<'_> {
-    const SIZE: Option<usize> = <super::TextHolder as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::TextHolder as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::TextHolder as proto_packet::io::Element>::IS_NEVER_ZERO;
+unsafe impl proto_packet::io::Source for TextHolderBuilder<'_> {
+    type Native = super::TextHolder;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
         self.encoded_len()
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.encode_to_slice_unchecked(target) }
-    }
-}
-
-impl proto_packet::build::Source for &TextHolderBuilder<'_> {
-    const SIZE: Option<usize> = <super::TextHolder as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::TextHolder as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::TextHolder as proto_packet::io::Element>::IS_NEVER_ZERO;
-
-    #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        (*self).encoded_len()
-    }
-
-    #[inline]
-    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { (*self).encode_to_slice_unchecked(target) }
     }
 }

@@ -35,16 +35,14 @@ impl RustGenerator {
         let encoded_len: Function =
             self.gen_encoded_len("builder")
                 .with_literal(match len_nested {
-                    Some(_) => self.builder_len_with_levels(),
+                    Some(_) => self.len_with_levels(),
                     None => self.struct_encoded_len(context, value),
                 });
         let encode_unchecked: Function =
             self.struct_encode_to_slice_function(context, "builder", value);
         block.add_statement(self.gen_builder_encoding(context, encoded_len, encode_unchecked));
-        for source in self.gen_builder_sources(context, len_nested) {
-            block.add_empty_line();
-            block.add_statement(source);
-        }
+        block.add_empty_line();
+        block.add_statement(self.gen_builder_source(context, len_nested));
     }
 
     /// Generates the declaration.
@@ -81,13 +79,13 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The expression is what the getter of the native struct returns for the field.
-    /// - A struct, a message, a variant or an optional value that the builder holds is borrowed here.
+    /// - A struct, a message, a variant, an optional value, a list & a map it holds are borrowed here.
     /// - Any other field of a builder already is a value or a borrow.
     fn builder_value_expression(&self, field: &StructFieldContext) -> String {
         let ident: &str = field.ident();
         let is_held: bool = match field.kind() {
             FieldKind::TypeDec { .. } => !field.builder_type().starts_with('&'),
-            FieldKind::Element { .. } => true,
+            FieldKind::Element { .. } | FieldKind::List { .. } | FieldKind::Map { .. } => true,
             _ => false,
         };
         match (is_held, field.is_optional()) {

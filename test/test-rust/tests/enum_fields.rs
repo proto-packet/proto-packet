@@ -1,9 +1,9 @@
 #[macro_use]
 mod support;
 
-use proto_packet::io::EncodedArray;
-use proto_packet::io::EncodedList;
-use proto_packet::io::EncodedMap;
+use proto_packet::io::ArrayRef;
+use proto_packet::io::ListRef;
+use proto_packet::io::MapRef;
 use proto_packet_test::enums::colors::{Color, ColorTwo, Level};
 use proto_packet_test::enums::fields::{
     EnumCollections, EnumCollectionsBuf, EnumCollectionsRef, EnumCollectionsView, EnumFields,
@@ -170,7 +170,7 @@ fn validation() {
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
-            EncodedList::<Color>::new(bytes).is_ok(),
+            ListRef::<Color>::new(bytes).is_ok(),
             *is_valid,
             "bytes: {bytes:?}"
         );
@@ -188,7 +188,7 @@ fn validation() {
     for (first, second, is_valid) in test_cases {
         let bytes: Vec<u8> = join(&[&le32(8), &le16(*first), &le16(*second), &[0, 0]]);
         assert_eq!(
-            EncodedMap::<Level, u8>::new(bytes.as_slice()).is_ok(),
+            MapRef::<Level, u8>::new(bytes.as_slice()).is_ok(),
             *is_valid,
             "keys: {first} {second}"
         );
@@ -307,8 +307,8 @@ fn setters() {
 #[test]
 fn zero_in_collections() {
     // an enum is never 0, in an array or as the value of a map
-    assert!(EncodedArray::<Color, 3>::new(&join(&[&le16(1), &le16(2), &le16(1)])).is_ok());
-    assert!(EncodedArray::<Color, 3>::new(&join(&[&le16(1), &le16(0), &le16(1)])).is_err());
-    assert!(EncodedMap::<Level, Color>::new(&join(&[&le32(6), &le16(1), &le16(2)])).is_ok());
-    assert!(EncodedMap::<Level, Color>::new(&join(&[&le32(6), &le16(1), &le16(0)])).is_err());
+    assert!(ArrayRef::<Color, 3>::new(&join(&[&le16(1), &le16(2), &le16(1)])).is_ok());
+    assert!(ArrayRef::<Color, 3>::new(&join(&[&le16(1), &le16(0), &le16(1)])).is_err());
+    assert!(MapRef::<Level, Color>::new(&join(&[&le32(6), &le16(1), &le16(2)])).is_ok());
+    assert!(MapRef::<Level, Color>::new(&join(&[&le32(6), &le16(1), &le16(0)])).is_err());
 }

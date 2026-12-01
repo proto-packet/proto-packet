@@ -1,7 +1,7 @@
 #[macro_use]
 mod support;
 
-use proto_packet::DecodeError;
+use proto_packet::Error;
 use proto_packet::io::Element;
 use proto_packet_test::structs::empty::Empty;
 use proto_packet_test::structs::layout::{
@@ -57,7 +57,7 @@ fn many_bits_rejects() {
         let bytes: [u8; 2] = [0x00, 1 << bit];
         assert_eq!(
             ManyBitsRef::validate(&bytes),
-            Err(DecodeError::InvalidBitPadding),
+            Err(Error::InvalidBitPadding),
             "bit: {bit}"
         );
     }
@@ -65,7 +65,7 @@ fn many_bits_rejects() {
     // the value bit of `ten` when it is absent
     assert_eq!(
         ManyBitsRef::validate(&[0x00, 0b100]),
-        Err(DecodeError::InvalidOptional)
+        Err(Error::InvalidOptional)
     );
 }
 
@@ -117,17 +117,17 @@ fn flags_rejects() {
     // an unused bit of the inner struct, & then of the outer one
     assert_eq!(
         FlagHolderRef::validate(&[1, 7, 0x07, 0x01]),
-        Err(DecodeError::InvalidBitPadding)
+        Err(Error::InvalidBitPadding)
     );
     assert_eq!(
         FlagHolderRef::validate(&[1, 7, 0x03, 0x03]),
-        Err(DecodeError::InvalidBitPadding)
+        Err(Error::InvalidBitPadding)
     );
 
     // the absent `count` of the inner struct isn't 0
     assert_eq!(
         FlagHolderRef::validate(&[1, 7, 0x01, 0x01]),
-        Err(DecodeError::InvalidOptional)
+        Err(Error::InvalidOptional)
     );
 }
 
@@ -160,14 +160,11 @@ fn texts_bytes() {
 fn texts_rejects() {
     // the ends go down
     let bytes: Vec<u8> = join(&[&le32(11), &le32(9), b"a", b"bc"]);
-    assert_eq!(TextsRef::validate(&bytes), Err(DecodeError::InvalidEnd));
+    assert_eq!(TextsRef::validate(&bytes), Err(Error::InvalidEnd));
 
     // the ends of the inner struct go down
     let bytes: Vec<u8> = join(&[&[5], &le32(15), &le32(11), &le32(9), b"a", b"bc", b"z"]);
-    assert_eq!(
-        TextHolderRef::validate(&bytes),
-        Err(DecodeError::InvalidEnd)
-    );
+    assert_eq!(TextHolderRef::validate(&bytes), Err(Error::InvalidEnd));
 
     // an end of the inner struct counted from the start of the outer struct
     let bytes: Vec<u8> = join(&[&[5], &le32(15), &le32(14), &le32(16), b"a", b"bc", b"z"]);
@@ -201,6 +198,6 @@ fn odd_arrays_bytes() {
     // a bit after the last element of an inner array
     assert_eq!(
         OddArraysRef::validate(&[0b1101, 0b110, 0x01]),
-        Err(DecodeError::InvalidBitPadding)
+        Err(Error::InvalidBitPadding)
     );
 }

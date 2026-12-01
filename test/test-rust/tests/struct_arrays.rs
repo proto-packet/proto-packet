@@ -1,9 +1,9 @@
 #[macro_use]
 mod support;
 
-use proto_packet::DecodeError;
-use proto_packet::io::EncodedList;
-use proto_packet::io::{ArrayView, EncodedArray};
+use proto_packet::Error;
+use proto_packet::io::ListRef;
+use proto_packet::io::{ArrayRef, ArrayView};
 use proto_packet::types::Float32;
 use proto_packet_test::structs::arrays::{
     ArrayFields, ArrayFieldsBuf, ArrayFieldsMut, ArrayFieldsRef, ArrayFieldsView,
@@ -135,18 +135,18 @@ fn fixed_size_elements() {
         (&[1, 0, 2, 0, 3], None),
     ];
     for (bytes, expected) in test_cases {
-        let decoded: Option<[u16; 2]> = EncodedArray::<u16, 2>::new(bytes)
+        let decoded: Option<[u16; 2]> = ArrayRef::<u16, 2>::new(bytes)
             .ok()
-            .map(|array: EncodedArray<'_, u16, 2>| array.decode());
+            .map(|array: ArrayRef<'_, u16, 2>| array.decode());
         assert_eq!(decoded, *expected, "bytes: {bytes:?}");
     }
 
     // an array of arrays, & an array in a list
-    let nested: EncodedArray<'_, [u8; 3], 2> = EncodedArray::new(&[1, 2, 3, 4, 5, 6]).unwrap();
+    let nested: ArrayRef<'_, [u8; 3], 2> = ArrayRef::new(&[1, 2, 3, 4, 5, 6]).unwrap();
     assert_eq!(nested.decode(), [[1, 2, 3], [4, 5, 6]]);
-    let list: EncodedList<'_, [u8; 3]> = EncodedList::new(&[1, 2, 3, 4, 5, 6]).unwrap();
+    let list: ListRef<'_, [u8; 3]> = ListRef::new(&[1, 2, 3, 4, 5, 6]).unwrap();
     assert_eq!(list.decode(), [[1, 2, 3], [4, 5, 6]]);
-    assert!(EncodedList::<[u8; 3]>::new(&[1, 2, 3, 4]).is_err());
+    assert!(ListRef::<[u8; 3]>::new(&[1, 2, 3, 4]).is_err());
 }
 
 #[test]
@@ -169,25 +169,22 @@ fn bool_elements() {
         (&[0, 0, 0], None),
     ];
     for (bytes, expected) in test_cases {
-        let decoded: Option<[bool; 10]> = EncodedArray::<bool, 10>::new(bytes)
+        let decoded: Option<[bool; 10]> = ArrayRef::<bool, 10>::new(bytes)
             .ok()
-            .map(|array: EncodedArray<'_, bool, 10>| array.decode());
+            .map(|array: ArrayRef<'_, bool, 10>| array.decode());
         assert_eq!(decoded, *expected, "bytes: {bytes:?}");
     }
 
     // a whole number of bytes has no bits after the last element
+    assert_eq!(ArrayRef::<bool, 8>::new(&[0xFF]).unwrap().decode(), [T; 8]);
     assert_eq!(
-        EncodedArray::<bool, 8>::new(&[0xFF]).unwrap().decode(),
-        [T; 8]
-    );
-    assert_eq!(
-        EncodedArray::<bool, 1>::new(&[0b10]).unwrap_err(),
-        DecodeError::InvalidBitPadding
+        ArrayRef::<bool, 1>::new(&[0b10]).unwrap_err(),
+        Error::InvalidBitPadding
     );
     // an array of arrays of `bool` is whole bytes for each inner array
-    let nested: EncodedArray<'_, [bool; 3], 2> = EncodedArray::new(&[0b011, 0b100]).unwrap();
+    let nested: ArrayRef<'_, [bool; 3], 2> = ArrayRef::new(&[0b011, 0b100]).unwrap();
     assert_eq!(nested.decode(), [[T, T, F], [F, F, T]]);
-    assert!(EncodedArray::<[bool; 3], 2>::new(&[0b011, 0b1000]).is_err());
+    assert!(ArrayRef::<[bool; 3], 2>::new(&[0b011, 0b1000]).is_err());
 }
 
 #[test]
@@ -212,28 +209,25 @@ fn variable_size_elements() {
         (&[8, 0, 0, 0, 8, 0, 0, 0, 0xFF], None),
     ];
     for (bytes, expected) in test_cases {
-        let decoded: Option<[String; 3]> = EncodedArray::<String, 3>::new(bytes)
+        let decoded: Option<[String; 3]> = ArrayRef::<String, 3>::new(bytes)
             .ok()
-            .map(|array: EncodedArray<'_, String, 3>| array.decode());
+            .map(|array: ArrayRef<'_, String, 3>| array.decode());
         let expected: Option<[String; 3]> = expected.map(|expected: [&str; 3]| expected.map(s));
         assert_eq!(decoded, expected, "bytes: {bytes:?}");
     }
 
     // an array of one element has no ends, so it is just its element
-    let one: EncodedArray<'_, String, 1> = EncodedArray::new(b"only").unwrap();
+    let one: ArrayRef<'_, String, 1> = ArrayRef::new(b"only").unwrap();
     assert_eq!(one.decode(), [s("only")]);
-    assert_eq!(
-        EncodedArray::<String, 1>::new(&[]).unwrap().decode(),
-        [s("")]
-    );
+    assert_eq!(ArrayRef::<String, 1>::new(&[]).unwrap().decode(), [s("")]);
 }
 
 #[test]
 fn elements_of_no_size() {
-    let array: EncodedArray<'_, Empty, 2> = EncodedArray::new(&[]).unwrap();
+    let array: ArrayRef<'_, Empty, 2> = ArrayRef::new(&[]).unwrap();
     assert_eq!(array.len(), 2);
     assert_eq!(array.decode(), [Empty::new(); 2]);
-    assert!(EncodedArray::<Empty, 2>::new(&[0]).is_err());
+    assert!(ArrayRef::<Empty, 2>::new(&[0]).is_err());
 }
 
 #[test]

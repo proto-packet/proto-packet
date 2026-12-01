@@ -223,3 +223,27 @@ fn large_arrays() {
     );
     assert_eq!(encode!(&value), bytes);
 }
+
+#[test]
+fn large_arrays_serde() {
+    // a boxed array is read straight into its `Box` through serde too, by name & by tag number
+    let array: Vec<u8> = (0..4_194_304).map(|index: usize| index as u8).collect();
+
+    let value: LargeStruct = LargeStruct::decode_from_slice(array.as_slice()).unwrap();
+    let json: String = serde_json::to_string(&value).unwrap();
+    assert!(serde_json::from_str::<LargeStruct>(&json).unwrap() == value);
+    let postcard: Vec<u8> = postcard::to_stdvec(&value).unwrap();
+    assert!(postcard::from_bytes::<LargeStruct>(&postcard).unwrap() == value);
+
+    let bytes: Vec<u8> = join(&[&le16(1), &le16(1), array.as_slice()]);
+    let value: LargeMessage = LargeMessage::decode_from_slice(bytes.as_slice()).unwrap();
+    let json: String = serde_json::to_string(&value).unwrap();
+    assert!(serde_json::from_str::<LargeMessage>(&json).unwrap() == value);
+    let by_tag: String = json.replacen(r#""large""#, r#""1""#, 1);
+    assert!(serde_json::from_str::<LargeMessage>(&by_tag).unwrap() == value);
+
+    let bytes: Vec<u8> = join(&[&le16(1), array.as_slice()]);
+    let value: LargeVariant = LargeVariant::decode_from_slice(bytes.as_slice()).unwrap();
+    let json: String = serde_json::to_string(&value).unwrap();
+    assert!(serde_json::from_str::<LargeVariant>(&json).unwrap() == value);
+}

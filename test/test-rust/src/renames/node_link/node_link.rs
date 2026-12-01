@@ -73,7 +73,7 @@ impl NodeLink {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(1)
     }
 
@@ -83,9 +83,19 @@ impl NodeLink {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -95,9 +105,10 @@ impl NodeLink {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
+        use proto_packet::io;
+
         unsafe {
-            self.node()
-                .encode_to_slice_unchecked(target.get_unchecked_mut(0..1));
+            io::write_value_unchecked(self.node(), target, 0);
         }
 
         1
@@ -111,7 +122,7 @@ impl NodeLink {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::NodeLinkRef::new(bytes)?.decode())
     }
 
@@ -127,7 +138,23 @@ impl NodeLink {
     }
 }
 
-impl proto_packet::io::Element for NodeLink {
+unsafe impl proto_packet::io::Source for NodeLink {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+
+    unsafe fn encode_sources_unchecked(sources: &[Self], target: &mut [u8]) -> usize {
+        unsafe { proto_packet::io::encode_plain_elements_unchecked(sources, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for NodeLink {
     type Ref<'a> = super::NodeLinkRef<'a>;
     type View<'a> = super::NodeLinkView<'a>;
 
@@ -135,11 +162,11 @@ impl proto_packet::io::Element for NodeLink {
 
     const LEVELS: Option<usize> = Some(2);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::NodeLinkRef::validate(bytes)
     }
 
-    fn validate_elements(_bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_elements(_bytes: &[u8]) -> Result<(), proto_packet::Error> {
         Ok(())
     }
 
@@ -177,18 +204,6 @@ impl proto_packet::io::Element for NodeLink {
         use proto_packet::io;
 
         io::cmp_refs::<crate::renames::Node>(a.node(), b.node())
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
-    }
-
-    unsafe fn encode_elements_unchecked(elements: &[Self], target: &mut [u8]) -> usize {
-        unsafe { proto_packet::io::encode_plain_elements_unchecked(elements, target) }
     }
 }
 

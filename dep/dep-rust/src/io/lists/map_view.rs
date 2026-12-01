@@ -1,16 +1,17 @@
 use crate::io::Element;
-use crate::io::{EncodedMap, MapViewIter};
+use crate::io::{MapRef, MapViewIter};
 use std::borrow::Borrow;
 use std::collections::BTreeMap;
 use std::fmt::{Debug, Formatter};
 
 /// The entries of any form of a map.
+#[must_use]
 pub enum MapView<'a, K, V> {
     /// A native map.
     Native(&'a BTreeMap<K, V>),
 
     /// An encoded map.
-    Encoded(EncodedMap<'a, K, V>),
+    Encoded(MapRef<'a, K, V>),
 }
 
 impl<'a, K, V> From<&'a BTreeMap<K, V>> for MapView<'a, K, V> {
@@ -19,8 +20,8 @@ impl<'a, K, V> From<&'a BTreeMap<K, V>> for MapView<'a, K, V> {
     }
 }
 
-impl<'a, K, V> From<EncodedMap<'a, K, V>> for MapView<'a, K, V> {
-    fn from(value: EncodedMap<'a, K, V>) -> Self {
+impl<'a, K, V> From<MapRef<'a, K, V>> for MapView<'a, K, V> {
+    fn from(value: MapRef<'a, K, V>) -> Self {
         Self::Encoded(value)
     }
 }

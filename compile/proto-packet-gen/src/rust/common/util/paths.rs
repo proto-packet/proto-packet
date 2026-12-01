@@ -30,8 +30,8 @@ impl RustGenerator {
     /// The path of the `types` module of the runtime.
     pub(crate) const TYPES: &str = "proto_packet::types";
 
-    /// The path of the decode error of the runtime.
-    pub(crate) const DECODE_ERROR: &str = "proto_packet::DecodeError";
+    /// The path of the error of the runtime.
+    pub(crate) const ERROR: &str = "proto_packet::Error";
 
     /// The path of the type of an order.
     pub(crate) const ORDERING: &str = "std::cmp::Ordering";

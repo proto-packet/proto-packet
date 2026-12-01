@@ -189,7 +189,7 @@ impl TimeFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(36)
     }
 
@@ -199,9 +199,19 @@ impl TimeFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -214,11 +224,11 @@ impl TimeFields {
         use proto_packet::io;
 
         unsafe {
-            io::encode_nanotime_unchecked(self.one(), target, 0);
-            io::encode_microtime_unchecked(self.two(), target, 8);
-            io::encode_millitime_unchecked(self.three(), target, 16);
-            io::encode_date_unchecked(self.four(), target, 24);
-            io::encode_duration_unchecked(self.five(), target, 28);
+            io::write_value_unchecked(&self.one(), target, 0);
+            io::write_value_unchecked(&self.two(), target, 8);
+            io::write_value_unchecked(&self.three(), target, 16);
+            io::write_value_unchecked(&self.four(), target, 24);
+            io::write_value_unchecked(&self.five(), target, 28);
         }
 
         36
@@ -232,7 +242,7 @@ impl TimeFields {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::TimeFieldsRef::new(bytes)?.decode())
     }
 
@@ -253,7 +263,19 @@ impl TimeFields {
     }
 }
 
-impl proto_packet::io::Element for TimeFields {
+unsafe impl proto_packet::io::Source for TimeFields {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for TimeFields {
     type Ref<'a> = super::TimeFieldsRef<'a>;
     type View<'a> = super::TimeFieldsView<'a>;
 
@@ -261,7 +283,7 @@ impl proto_packet::io::Element for TimeFields {
 
     const LEVELS: Option<usize> = Some(1);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::TimeFieldsRef::validate(bytes)
     }
 
@@ -303,14 +325,6 @@ impl proto_packet::io::Element for TimeFields {
             .then_with(|| io::cmp_refs::<proto_packet::types::Millitime>(a.three(), b.three()))
             .then_with(|| io::cmp_refs::<proto_packet::types::Date>(a.four(), b.four()))
             .then_with(|| io::cmp_refs::<proto_packet::types::Duration>(a.five(), b.five()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

@@ -51,7 +51,6 @@ impl<'a> MapFieldsView<'a> {
     //! Fields
 
     /// Gets the `one` field.
-    #[must_use]
     pub fn one(&self) -> proto_packet::io::MapView<'a, u32, u64> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::MapFields::one(native)),
@@ -60,7 +59,6 @@ impl<'a> MapFieldsView<'a> {
     }
 
     /// Gets the `two` field.
-    #[must_use]
     pub fn two(&self) -> proto_packet::io::MapView<'a, String, String> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::MapFields::two(native)),
@@ -69,7 +67,6 @@ impl<'a> MapFieldsView<'a> {
     }
 
     /// Gets the `three` field.
-    #[must_use]
     pub fn three(
         &self,
     ) -> proto_packet::io::MapView<
@@ -86,7 +83,6 @@ impl<'a> MapFieldsView<'a> {
     }
 
     /// Gets the `four` field.
-    #[must_use]
     pub fn four(&self) -> proto_packet::io::MapView<'a, Vec<u8>, Vec<String>> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::MapFields::four(native)),
@@ -95,7 +91,6 @@ impl<'a> MapFieldsView<'a> {
     }
 
     /// Gets the `five` field.
-    #[must_use]
     pub fn five(&self) -> proto_packet::io::MapView<'a, u8, std::collections::BTreeMap<u8, bool>> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::MapFields::five(native)),
@@ -119,7 +114,6 @@ impl<'a> MapFieldsView<'a> {
     }
 
     /// Gets the `seven` field.
-    #[must_use]
     pub fn seven(&self) -> proto_packet::io::MapView<'a, u32, crate::structs::empty::Empty> {
         match self {
             Self::Native(native) => {
@@ -137,7 +131,7 @@ impl MapFieldsView<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         match self {
             Self::Native(native) => super::MapFields::encoded_len(native),
             Self::Encoded(encoded) => encoded.encoded_len(),
@@ -150,9 +144,19 @@ impl MapFieldsView<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

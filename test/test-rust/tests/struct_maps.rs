@@ -1,7 +1,7 @@
 #[macro_use]
 mod support;
 
-use proto_packet::io::{EncodedMap, MapView};
+use proto_packet::io::{MapRef, MapView};
 use proto_packet::types::{Float32, Float64, Uuid};
 use proto_packet_test::structs::empty::Empty;
 use proto_packet_test::structs::maps::{MapFields, MapFieldsBuf, MapFieldsRef, MapFieldsView};
@@ -160,9 +160,9 @@ fn fixed_size_entries() {
     ];
 
     for (bytes, expected) in test_cases {
-        let decoded: Option<BTreeMap<u8, u16>> = EncodedMap::<u8, u16>::new(bytes)
+        let decoded: Option<BTreeMap<u8, u16>> = MapRef::<u8, u16>::new(bytes)
             .ok()
-            .map(|map: EncodedMap<'_, u8, u16>| map.decode());
+            .map(|map: MapRef<'_, u8, u16>| map.decode());
         let expected: Option<BTreeMap<u8, u16>> =
             expected.map(|expected: &[(u8, u16)]| expected.iter().copied().collect());
         assert_eq!(decoded, expected, "bytes: {bytes:?}");
@@ -214,9 +214,9 @@ fn variable_size_entries() {
     ];
 
     for (bytes, expected) in test_cases {
-        let decoded: Option<BTreeMap<String, String>> = EncodedMap::<String, String>::new(bytes)
+        let decoded: Option<BTreeMap<String, String>> = MapRef::<String, String>::new(bytes)
             .ok()
-            .map(|map: EncodedMap<'_, String, String>| map.decode());
+            .map(|map: MapRef<'_, String, String>| map.decode());
         let expected: Option<BTreeMap<String, String>> =
             expected.map(|expected: &[(&str, &str)]| {
                 expected
@@ -231,9 +231,9 @@ fn variable_size_entries() {
 #[test]
 fn bool_entries() {
     // a `bool` key is a byte, since the keys are a list
-    let map: EncodedMap<'_, bool, u8> = EncodedMap::new(&[6, 0, 0, 0, 0, 1, 7, 9]).unwrap();
+    let map: MapRef<'_, bool, u8> = MapRef::new(&[6, 0, 0, 0, 0, 1, 7, 9]).unwrap();
     assert_eq!(map.decode(), BTreeMap::from([(false, 7), (true, 9)]));
-    assert!(EncodedMap::<bool, u8>::new(&[6, 0, 0, 0, 1, 0, 7, 9]).is_err());
+    assert!(MapRef::<bool, u8>::new(&[6, 0, 0, 0, 1, 0, 7, 9]).is_err());
 
     // a `bool` value is a bit, since the values are stored like an array
     type TestCase<'a> = (&'a [u8], Option<&'a [(u8, bool)]>);
@@ -245,9 +245,9 @@ fn bool_entries() {
         (&[6, 0, 0, 0, 1, 2], None),
     ];
     for (bytes, expected) in test_cases {
-        let decoded: Option<BTreeMap<u8, bool>> = EncodedMap::<u8, bool>::new(bytes)
+        let decoded: Option<BTreeMap<u8, bool>> = MapRef::<u8, bool>::new(bytes)
             .ok()
-            .map(|map: EncodedMap<'_, u8, bool>| map.decode());
+            .map(|map: MapRef<'_, u8, bool>| map.decode());
         let expected: Option<BTreeMap<u8, bool>> =
             expected.map(|expected: &[(u8, bool)]| expected.iter().copied().collect());
         assert_eq!(decoded, expected, "bytes: {bytes:?}");
@@ -257,16 +257,16 @@ fn bool_entries() {
 #[test]
 fn entries_of_no_size() {
     // values of no size are no bytes, so the map is its keys
-    let set: EncodedMap<'_, u8, Empty> = EncodedMap::new(&[7, 0, 0, 0, 1, 2, 3]).unwrap();
+    let set: MapRef<'_, u8, Empty> = MapRef::new(&[7, 0, 0, 0, 1, 2, 3]).unwrap();
     assert_eq!(set.len(), 3);
     assert!(set.get(&2).is_some());
     assert!(set.get(&4).is_none());
-    assert!(EncodedMap::<u8, Empty>::new(&[7, 0, 0, 0, 1, 2, 3, 0]).is_err());
+    assert!(MapRef::<u8, Empty>::new(&[7, 0, 0, 0, 1, 2, 3, 0]).is_err());
 
     // every key of no size is equal, so there can be one entry
-    let one: EncodedMap<'_, Empty, u8> = EncodedMap::new(&[8, 0, 0, 0, 1, 0, 0, 0, 9]).unwrap();
+    let one: MapRef<'_, Empty, u8> = MapRef::new(&[8, 0, 0, 0, 1, 0, 0, 0, 9]).unwrap();
     assert_eq!(one.decode(), BTreeMap::from([(Empty::new(), 9)]));
-    assert!(EncodedMap::<Empty, u8>::new(&[12, 0, 0, 0, 2, 0, 0, 0, 8, 0, 0, 0, 9, 9]).is_err());
+    assert!(MapRef::<Empty, u8>::new(&[12, 0, 0, 0, 2, 0, 0, 0, 8, 0, 0, 0, 9, 9]).is_err());
 }
 
 #[test]
@@ -282,10 +282,8 @@ fn key_order() {
             .enumerate()
             .map(|(index, key): (usize, K)| (key, index as u8))
             .collect();
-        let len: usize = proto_packet::io::map_len(Some(&map)).unwrap();
-        let mut bytes: Vec<u8> = vec![0; len];
-        unsafe { proto_packet::io::encode_map_unchecked(Some(&map), bytes.as_mut_slice(), 0) };
-        let encoded: EncodedMap<'_, K, u8> = EncodedMap::new(bytes.as_slice()).unwrap();
+        let bytes: Vec<u8> = proto_packet::io::encode_to_vec(&map).unwrap();
+        let encoded: MapRef<'_, K, u8> = MapRef::new(bytes.as_slice()).unwrap();
         assert_eq!(encoded.decode(), map, "{keys:?}");
         for (key, value) in &map {
             assert_eq!(encoded.get(key), Some(*value), "{keys:?}");

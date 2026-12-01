@@ -14,7 +14,7 @@ impl<'a> OddArraysMut<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::Error> {
         super::OddArraysRef::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -48,12 +48,12 @@ impl OddArraysMut<'_> {
 
     /// Sets the `flags` field.
     pub fn set_flags(&mut self, value: &[[bool; 3]; 2]) {
-        unsafe { proto_packet::io::encode_array_unchecked(Some(value), self.bytes, 0, 2) };
+        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 0) };
     }
 
     /// Sets the `empties` field.
     pub fn set_empties(&mut self, value: &[crate::structs::empty::Empty; 2]) {
-        unsafe { proto_packet::io::encode_array_unchecked(Some(value), self.bytes, 2, 0) };
+        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 2) };
     }
 
     /// Sets the `last` field.
@@ -69,7 +69,7 @@ impl OddArraysMut<'_> {
         &mut self,
         index: usize,
         value: [bool; 3],
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe {
             proto_packet::io::set_array_element_unchecked::<[bool; 3], 2>(
                 self.bytes, 0, index, value,
@@ -85,7 +85,7 @@ impl OddArraysMut<'_> {
         &mut self,
         index: usize,
         value: crate::structs::empty::Empty,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe {
             proto_packet::io::set_array_element_unchecked::<crate::structs::empty::Empty, 2>(
                 self.bytes, 2, index, value,
@@ -101,7 +101,7 @@ impl OddArraysMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(3)
     }
 
@@ -111,9 +111,19 @@ impl OddArraysMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

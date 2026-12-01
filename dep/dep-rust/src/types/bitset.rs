@@ -1,4 +1,4 @@
-use crate::io::EncodedBitset;
+use crate::io::BitsetRef;
 use std::cmp::Ordering;
 use std::fmt::{Debug, Formatter};
 
@@ -28,6 +28,9 @@ impl Bitset {
     /// Creates the [Bitset] of the `len` bits in the `bits`, whose unused bits are 0.
     pub(crate) fn from_parts(bits: Vec<u8>, len: usize) -> Self {
         debug_assert_eq!(bits.len(), len.div_ceil(8));
+        debug_assert!(
+            len.is_multiple_of(8) || bits.last().is_none_or(|byte: &u8| byte >> (len % 8) == 0)
+        );
 
         Self { bits, len }
     }
@@ -46,7 +49,7 @@ impl FromIterator<bool> for Bitset {
     {
         let mut bitset: Self = Self::new();
         for bit in bits {
-            bitset.push(bit);
+            bitset.add_bit(bit);
         }
         bitset
     }
@@ -101,7 +104,7 @@ impl Bitset {
     }
 
     /// Adds the `bit` to the end.
-    pub fn push(&mut self, bit: bool) {
+    pub fn add_bit(&mut self, bit: bool) {
         if self.len.is_multiple_of(8) {
             self.bits.push(0);
         }
@@ -122,8 +125,8 @@ impl Bitset {
     }
 
     /// Gets the bitset as an encoded bitset, which borrows its bits.
-    pub fn as_encoded(&self) -> EncodedBitset<'_> {
-        EncodedBitset::from_bits(self.bits.as_slice(), self.len)
+    pub fn as_encoded(&self) -> BitsetRef<'_> {
+        BitsetRef::from_bits(self.bits.as_slice(), self.len)
     }
 }
 

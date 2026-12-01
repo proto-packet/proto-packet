@@ -1,7 +1,7 @@
 #[macro_use]
 mod support;
 
-use proto_packet::DecodeError;
+use proto_packet::Error;
 use proto_packet::types::Float32;
 use proto_packet_test::messages::collections::{Collections, CollectionsBuf, Entry};
 use proto_packet_test::structs::arrays::{
@@ -59,7 +59,7 @@ fn array_elements() {
     encoded.set_four_at(1, [0, 0, 0]).unwrap();
     assert_eq!(
         encoded.set_one_at(3, Float32::new(0.0)),
-        Err(DecodeError::IndexOutOfRange)
+        Err(Error::IndexOutOfRange)
     );
     assert_eq!(bytes, encode!(&expected));
 
@@ -74,7 +74,7 @@ fn array_elements() {
         view.set_two_at(1, true).unwrap();
         view.set_three_at(0, Point::new(7, 7)).unwrap();
         view.set_four_at(1, [0, 0, 0]).unwrap();
-        assert_eq!(view.set_two_at(2, true), Err(DecodeError::IndexOutOfRange));
+        assert_eq!(view.set_two_at(2, true), Err(Error::IndexOutOfRange));
     }
     assert_eq!(native, expected);
     assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
@@ -83,11 +83,8 @@ fn array_elements() {
     let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&arrays()).unwrap();
     buf.set_six_at(1, &[9, 9]).unwrap();
     buf.set_seven_at(0, "long text").unwrap();
-    assert_eq!(
-        buf.set_six_at(2, &[0, 0]),
-        Err(DecodeError::IndexOutOfRange)
-    );
-    assert_eq!(buf.set_seven_at(2, ""), Err(DecodeError::IndexOutOfRange));
+    assert_eq!(buf.set_six_at(2, &[0, 0]), Err(Error::IndexOutOfRange));
+    assert_eq!(buf.set_seven_at(2, ""), Err(Error::IndexOutOfRange));
     let mut expected: ArrayFields = arrays();
     expected.set_six_at(1, [9, 9]);
     expected.set_seven_at(0, s("long text"));
@@ -103,13 +100,10 @@ fn optional_elements() {
     assert_eq!(native.set_eight_at(0, vec![1]), None);
     let mut bytes: Vec<u8> = encode!(&arrays());
     let mut encoded: ArrayFieldsMut<'_> = ArrayFieldsMut::new(bytes.as_mut_slice()).unwrap();
-    assert_eq!(encoded.set_five_at(0, 1), Err(DecodeError::IndexOutOfRange));
+    assert_eq!(encoded.set_five_at(0, 1), Err(Error::IndexOutOfRange));
     let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&arrays()).unwrap();
-    assert_eq!(buf.set_five_at(0, 1), Err(DecodeError::IndexOutOfRange));
-    assert_eq!(
-        buf.set_eight_at(0, &vec![1]),
-        Err(DecodeError::IndexOutOfRange)
-    );
+    assert_eq!(buf.set_five_at(0, 1), Err(Error::IndexOutOfRange));
+    assert_eq!(buf.set_eight_at(0, &vec![1]), Err(Error::IndexOutOfRange));
     assert_eq!(buf.as_bytes(), encode!(&arrays()).as_slice());
 
     // an element of a present array is set in every form
@@ -192,8 +186,8 @@ fn message_elements() {
     let mut buf: CollectionsBuf = CollectionsBuf::try_from(&Collections::default()).unwrap();
 
     // an absent field has no elements, & an absent map gets its first entry
-    assert_eq!(buf.set_one_at(0, &1), Err(DecodeError::IndexOutOfRange));
-    assert_eq!(buf.set_four_at(0, &1), Err(DecodeError::IndexOutOfRange));
+    assert_eq!(buf.set_one_at(0, &1), Err(Error::IndexOutOfRange));
+    assert_eq!(buf.set_four_at(0, &1), Err(Error::IndexOutOfRange));
     buf.set_seven_entry(&s("k"), &5).unwrap();
 
     buf.set_one(Some(&[1, 2, 3])).unwrap();

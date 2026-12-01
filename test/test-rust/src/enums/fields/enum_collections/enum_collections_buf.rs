@@ -14,7 +14,7 @@ impl EnumCollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::EnumCollectionsRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl EnumCollectionsBuf {
 }
 
 impl TryFrom<&super::EnumCollections> for EnumCollectionsBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::EnumCollections) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -86,8 +86,10 @@ impl EnumCollectionsBuf {
     pub fn set_one(
         &mut self,
         value: &[crate::enums::colors::Color],
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_list_unchecked(&mut self.bytes, 11, 1, 0, value) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe {
+            proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 11, 1, 0, Some(value))
+        }
     }
 
     /// Sets the `two` field.
@@ -105,8 +107,10 @@ impl EnumCollectionsBuf {
             crate::enums::colors::Level,
             crate::enums::colors::Color,
         >,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_map_unchecked(&mut self.bytes, 11, 1, 1, Some(value)) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe {
+            proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 11, 1, 1, Some(value))
+        }
     }
 
     /// Sets the `four` field.
@@ -122,7 +126,7 @@ impl EnumCollectionsBuf {
         &mut self,
         index: usize,
         value: crate::enums::colors::Color,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         self.as_mut().set_two_at(index, value)
     }
 
@@ -134,7 +138,7 @@ impl EnumCollectionsBuf {
         &mut self,
         index: usize,
         value: crate::enums::colors::Level,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         self.as_mut().set_four_at(index, value)
     }
 
@@ -148,7 +152,7 @@ impl EnumCollectionsBuf {
         &mut self,
         index: usize,
         value: &crate::enums::colors::Color,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<crate::enums::colors::Color, _>(
                 self.as_ref().one().as_bytes(),
@@ -168,7 +172,7 @@ impl EnumCollectionsBuf {
         &mut self,
         key: &crate::enums::colors::Level,
         value: &crate::enums::colors::Color,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<
                 crate::enums::colors::Level,
@@ -186,7 +190,7 @@ impl EnumCollectionsBuf {
     pub fn remove_three_entry(
         &mut self,
         key: &crate::enums::colors::Level,
-    ) -> Result<bool, proto_packet::DecodeError> {
+    ) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<
                 crate::enums::colors::Level,
@@ -211,7 +215,7 @@ impl EnumCollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -221,9 +225,19 @@ impl EnumCollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -246,7 +260,7 @@ impl EnumCollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

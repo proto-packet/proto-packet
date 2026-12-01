@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::io::Element;
 use crate::io::{
     EncodedEndList, check_exact_len, check_unused_bits, check_utf8, decode_bool_bit_unchecked,
@@ -7,7 +7,7 @@ use crate::io::{
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;
 
-/// The layout of a count of elements that isn't stored with them.
+/// The elements of a list, an array or the values of a map, & their count.
 ///
 /// # Note
 /// - Arrays with fixed-size base elements are stored back to back.
@@ -16,10 +16,11 @@ use std::marker::PhantomData;
 /// - Arrays with variable-size base elements are prefixed by an end list.
 /// - An end list is back-to-back little-endian `u32` ends, one for each element but the last.
 /// - An end list is an [EncodedEndList].
-/// - The count is a value, since the count of a list or of map values comes from their bytes.
-/// - An array has its count in its type. (see [EncodedArray](crate::io::EncodedArray))
+/// - The count is a field, since a list reads it before its elements & a map from its keys.
+/// - An array has its count in its type. (see [ArrayRef](crate::io::ArrayRef))
 /// - Elements of no size whose count is read from the bytes are prefixed by an end list too.
 /// - So the count is bounded by the length of the bytes. (ex: a list of empty structs)
+#[must_use]
 pub(crate) struct ArrayElements<'a, T> {
     bytes: &'a [u8],
     count: usize,
@@ -116,7 +117,7 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     /// # Errors
     /// Returns an error if the bytes are not a valid encoding of the elements.
     #[inline]
-    pub(crate) fn validate(&self) -> Result<(), DecodeError> {
+    pub(crate) fn validate(&self) -> Result<(), Error> {
         self.validate_with(T::validate_element, T::validate_elements)
     }
 
@@ -125,7 +126,7 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     /// # Errors
     /// - The bytes are not a valid encoding of the elements.
     /// - An element needs more than the `levels`.
-    pub(crate) fn validate_nested(&self, levels: usize) -> Result<(), DecodeError> {
+    pub(crate) fn validate_nested(&self, levels: usize) -> Result<(), Error> {
         if is_within_levels(levels, T::LEVELS) {
             return self.validate();
         }
@@ -142,10 +143,10 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     /// - The `validate` function validates an element.
     /// - The `validate_all` function validates back-to-back elements.
     #[inline]
-    fn validate_with<F, G>(&self, validate: F, validate_all: G) -> Result<(), DecodeError>
+    fn validate_with<F, G>(&self, validate: F, validate_all: G) -> Result<(), Error>
     where
-        F: Fn(&[u8]) -> Result<(), DecodeError>,
-        G: FnOnce(&[u8]) -> Result<(), DecodeError>,
+        F: Fn(&[u8]) -> Result<(), Error>,
+        G: FnOnce(&[u8]) -> Result<(), Error>,
     {
         match T::SIZE {
             Some(_) if T::IS_BIT => self.validate_bits(),
@@ -166,7 +167,7 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     /// - The start of a character isn't a continuation byte of the form `10xxxxxx`.
     /// - No elements are no bytes. Any other count starts with its end list.
     #[inline]
-    fn validate_text(&self) -> Result<(), DecodeError> {
+    fn validate_text(&self) -> Result<(), Error> {
         if self.count == 0 {
             return check_exact_len(self.bytes, 0);
         }
@@ -181,7 +182,7 @@ impl<'a, T: Element> ArrayElements<'a, T> {
                 .get(end)
                 .is_some_and(|byte: &u8| *byte & 0b1100_0000 == 0b1000_0000)
             {
-                return Err(DecodeError::InvalidUtf8);
+                return Err(Error::InvalidUtf8);
             }
         }
         Ok(())
@@ -191,9 +192,9 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     ///
     /// # Note
     /// - Every element is no bytes, so one of them is checked for all.
-    fn validate_empty<F>(&self, validate: F) -> Result<(), DecodeError>
+    fn validate_empty<F>(&self, validate: F) -> Result<(), Error>
     where
-        F: Fn(&[u8]) -> Result<(), DecodeError>,
+        F: Fn(&[u8]) -> Result<(), Error>,
     {
         check_exact_len(self.bytes, 0)?;
         if self.count > 0 {
@@ -206,7 +207,7 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     ///
     /// # Note
     /// - The bits after the last element aren't used, so they must be 0.
-    fn validate_bits(&self) -> Result<(), DecodeError> {
+    fn validate_bits(&self) -> Result<(), Error> {
         check_exact_len(self.bytes, self.count.div_ceil(8))?;
         match self.bytes.last() {
             Some(last) if !self.count.is_multiple_of(8) => {
@@ -221,9 +222,9 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     /// # Note
     /// - No elements are no bytes. Any other count starts with its end list.
     #[inline]
-    fn validate_variable<F>(&self, validate: F) -> Result<(), DecodeError>
+    fn validate_variable<F>(&self, validate: F) -> Result<(), Error>
     where
-        F: Fn(&[u8]) -> Result<(), DecodeError>,
+        F: Fn(&[u8]) -> Result<(), Error>,
     {
         if self.count == 0 {
             return check_exact_len(self.bytes, 0);

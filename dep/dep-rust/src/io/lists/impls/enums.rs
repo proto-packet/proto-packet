@@ -1,0 +1,77 @@
+/// Implements the source & the element of a generated enum, which is stored as its tag number.
+///
+/// # Note
+/// - The enum implements [Enum](crate::types::Enum), which gives its tag number.
+/// - The impls are in this macro, since a generic impl for every enum would conflict with others.
+#[macro_export]
+macro_rules! impl_enum_element {
+    ($type:ty) => {
+        unsafe impl $crate::io::Source for $type {
+            type Native = Self;
+
+            #[inline]
+            fn source_len(&self) -> ::core::result::Result<usize, $crate::Error> {
+                ::core::result::Result::Ok(2)
+            }
+
+            #[inline]
+            unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+                unsafe { $crate::io::encode_enum_unchecked(*self, target, 0) };
+                2
+            }
+        }
+
+        unsafe impl $crate::io::Element for $type {
+            type Ref<'a> = Self;
+
+            type View<'a> = Self;
+
+            const SIZE: ::core::option::Option<usize> = ::core::option::Option::Some(2);
+
+            const LEVELS: ::core::option::Option<usize> = ::core::option::Option::Some(0);
+
+            const IS_NEVER_ZERO: bool = true;
+
+            #[inline]
+            fn validate_element(bytes: &[u8]) -> ::core::result::Result<(), $crate::Error> {
+                $crate::io::check_exact_len(bytes, 2)?;
+                $crate::io::check_enum(bytes, 0)
+            }
+
+            #[inline]
+            unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {
+                unsafe { $crate::io::decode_enum_unchecked(bytes, 0) }
+            }
+
+            #[inline]
+            fn decode_element(element: Self::Ref<'_>) -> Self {
+                element
+            }
+
+            #[inline]
+            fn element_view(&self) -> Self::View<'_> {
+                *self
+            }
+
+            #[inline]
+            fn ref_view(element: Self::Ref<'_>) -> Self::View<'_> {
+                element
+            }
+
+            #[inline]
+            fn eq_element(&self, element: Self::Ref<'_>) -> bool {
+                *self == element
+            }
+
+            #[inline]
+            fn cmp_element(&self, element: Self::Ref<'_>) -> ::core::cmp::Ordering {
+                ::core::cmp::Ord::cmp(self, &element)
+            }
+
+            #[inline]
+            fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> ::core::cmp::Ordering {
+                ::core::cmp::Ord::cmp(&a, &b)
+            }
+        }
+    };
+}

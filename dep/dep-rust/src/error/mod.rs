@@ -1,3 +1,3 @@
-pub use decode_error::*;
+pub use error::*;
 
-mod decode_error;
+mod error;

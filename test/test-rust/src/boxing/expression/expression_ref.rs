@@ -14,7 +14,7 @@ impl ExpressionRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
@@ -23,7 +23,7 @@ impl ExpressionRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     /// Returns an error if the variant needs more than the `levels`.
-    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
         proto_packet::io::check_nested_levels(levels, 1)?;
         let variant: proto_packet::variant::VariantRef<'_> =
             proto_packet::variant::VariantRef::new(bytes)?;
@@ -44,7 +44,7 @@ impl<'a> ExpressionRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -110,9 +110,7 @@ impl<'a> ExpressionRef<'a> {
 
     /// Gets the `Pair` case.
     #[must_use]
-    pub fn as_pair(
-        &self,
-    ) -> Option<proto_packet::io::EncodedArray<'a, crate::boxing::Expression, 2>> {
+    pub fn as_pair(&self) -> Option<proto_packet::io::ArrayRef<'a, crate::boxing::Expression, 2>> {
         unsafe {
             self.as_variant()
                 .read_unchecked::<[crate::boxing::Expression; 2]>(3)
@@ -121,7 +119,7 @@ impl<'a> ExpressionRef<'a> {
 
     /// Gets the `All` case.
     #[must_use]
-    pub fn as_all(&self) -> Option<proto_packet::io::EncodedList<'a, crate::boxing::Expression>> {
+    pub fn as_all(&self) -> Option<proto_packet::io::ListRef<'a, crate::boxing::Expression>> {
         unsafe {
             self.as_variant()
                 .read_unchecked::<Vec<crate::boxing::Expression>>(4)
@@ -165,7 +163,7 @@ impl ExpressionRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -175,9 +173,19 @@ impl ExpressionRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the variant to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the variant can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the variant to the `target` slice, without checking it.
@@ -219,8 +227,8 @@ pub enum ExpressionRefCase<'a> {
     Negate(crate::boxing::ExpressionRef<'a>),
 
     /// The `Pair` case.
-    Pair(proto_packet::io::EncodedArray<'a, crate::boxing::Expression, 2>),
+    Pair(proto_packet::io::ArrayRef<'a, crate::boxing::Expression, 2>),
 
     /// The `All` case.
-    All(proto_packet::io::EncodedList<'a, crate::boxing::Expression>),
+    All(proto_packet::io::ListRef<'a, crate::boxing::Expression>),
 }

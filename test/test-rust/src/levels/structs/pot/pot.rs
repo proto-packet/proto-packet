@@ -106,8 +106,8 @@ impl Pot {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_lens([5, proto_packet::io::list_len(self.buds())?])
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::check_struct_lens([5, proto_packet::io::Source::source_len(self.buds())?])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -116,9 +116,19 @@ impl Pot {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -131,9 +141,8 @@ impl Pot {
         use proto_packet::io;
 
         unsafe {
-            self.bud()
-                .encode_to_slice_unchecked(target.get_unchecked_mut(0..5));
-            let end: usize = io::encode_list_unchecked(self.buds(), target, 5);
+            io::write_value_unchecked(self.bud(), target, 0);
+            let end: usize = io::write_value_unchecked(self.buds(), target, 5);
             end
         }
     }
@@ -146,7 +155,7 @@ impl Pot {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::PotRef::new(bytes)?.decode())
     }
 
@@ -163,7 +172,19 @@ impl Pot {
     }
 }
 
-impl proto_packet::io::Element for Pot {
+unsafe impl proto_packet::io::Source for Pot {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for Pot {
     type Ref<'a> = super::PotRef<'a>;
     type View<'a> = super::PotView<'a>;
 
@@ -171,7 +192,7 @@ impl proto_packet::io::Element for Pot {
 
     const LEVELS: Option<usize> = Some(3);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::PotRef::validate(bytes)
     }
 
@@ -207,14 +228,6 @@ impl proto_packet::io::Element for Pot {
 
         io::cmp_refs::<crate::levels::structs::Bud>(a.bud(), b.bud())
             .then_with(|| io::cmp_refs::<Vec<crate::levels::structs::Bud>>(a.buds(), b.buds()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

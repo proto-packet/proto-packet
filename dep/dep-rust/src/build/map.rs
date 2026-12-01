@@ -1,10 +1,5 @@
-use crate::DecodeError;
-use crate::build::Source;
-use crate::io::{
-    MAX_NESTED_LEVELS, array_elements_len_nested, elements_len_nested,
-    encode_array_elements_unchecked, encode_elements_unchecked, encode_end_unchecked, most_levels,
-};
-use std::borrow::Borrow;
+use crate::Error;
+use crate::io::{MAX_NESTED_LEVELS, Source, encode_entries_unchecked, entries_len_nested};
 use std::collections::BTreeMap;
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;
@@ -43,7 +38,7 @@ enum Entries<'a, K, V> {
 struct Mapped<'a, K, V> {
     map: *const (),
     len: usize,
-    entries_len: unsafe fn(*const (), usize) -> Result<usize, DecodeError>,
+    entries_len: unsafe fn(*const (), usize) -> Result<usize, Error>,
     encode_entries: unsafe fn(*const (), &mut [u8], usize) -> usize,
     marker: PhantomData<&'a (K, V)>,
 }
@@ -57,9 +52,12 @@ impl<'a, K, V> Map<'a, K, V> {
     /// - The `map_entry` function can't capture anything, since the map only keeps its type.
     /// - A capture is an error when the code is built, but not when it is only checked.
     /// - So `map_entry` is like `|key: &String, value: &String| (key.as_str(), value.as_str())`.
-    /// - The entries are mapped twice when the map is written, for the length & the bytes.
+    /// - Each entry is mapped more than once to write the map: for the key order, lengths & bytes.
+    ///
+    /// # Safety
+    /// The `map_entry` function must give sources that encode the same way each time it maps an entry.
     #[inline]
-    pub fn mapped<KP, VP, F>(map: &'a BTreeMap<KP, VP>, map_entry: F) -> Self
+    pub unsafe fn mapped<KP, VP, F>(map: &'a BTreeMap<KP, VP>, map_entry: F) -> Self
     where
         K: Source + Ord,
         V: Source,
@@ -74,8 +72,8 @@ impl<'a, K, V> Map<'a, K, V> {
             )
         };
 
-        // The function has no size, so a borrow of it is made from nothing when the map is
-        // written. Forgetting it keeps that value alive. (like a leaked `Box` of no size)
+        // - The function has no size, so a borrow of it is made from nothing to write the map.
+        // - Forgetting it keeps that value alive. (like a leaked `Box` of no size)
         std::mem::forget(map_entry);
         Self {
             entries: Entries::Mapped(Mapped {
@@ -148,8 +146,10 @@ impl<K, V> Clone for Mapped<'_, K, V> {
     }
 }
 
-// SAFETY: A mapped map is a borrow of a map of the program that is `Sync`, with a function of no
-// size that is `Sync`, so it can be sent & shared like a borrow of them.
+// SAFETY:
+// - Entries & a borrowed map are shared like a borrow, so the keys & the values must be `Sync`.
+// - A mapped map is only made from a map & a function of no size that are `Sync`.
+// - A mapped map creates its sources on the thread that writes it.
 unsafe impl<K, V> Send for Map<'_, K, V>
 where
     K: Sync,
@@ -205,11 +205,11 @@ where
     ///
     /// # Errors
     /// - A key or a value can't be encoded.
-    /// - The keys of a slice aren't in order.
+    /// - The keys of a slice or of a mapped map aren't in order.
     /// - The keys would end past `u32::MAX` bytes.
     /// - Variable-size values would be more than `u32::MAX` bytes.
     #[inline]
-    pub(crate) fn encoded_len(&self) -> Result<usize, DecodeError> {
+    pub(crate) fn encoded_len(&self) -> Result<usize, Error> {
         self.encoded_len_nested(MAX_NESTED_LEVELS)
     }
 
@@ -220,17 +220,17 @@ where
     ///
     /// # Errors
     /// - A key or a value can't be encoded or needs more than the `levels`.
-    /// - The keys of a slice aren't in order.
+    /// - The keys of a slice or of a mapped map aren't in order.
     /// - The keys would end past `u32::MAX` bytes.
     /// - Variable-size values would be more than `u32::MAX` bytes.
-    pub(crate) fn encoded_len_nested(&self, levels: usize) -> Result<usize, DecodeError> {
+    pub(crate) fn encoded_len_nested(&self, levels: usize) -> Result<usize, Error> {
         match self.entries {
             Entries::Slice(entries) => {
                 let is_ordered: bool = entries
                     .windows(2)
                     .all(|pair: &[(K, V)]| pair[0].0 < pair[1].0);
                 if !is_ordered {
-                    return Err(DecodeError::InvalidMap);
+                    return Err(Error::InvalidMap);
                 }
                 entries_len_nested::<K, V, _, _>(
                     entries.iter().map(|(key, _): &(K, V)| key),
@@ -307,7 +307,7 @@ where
     ///
     /// # Safety
     /// The `map` & `F` must be valid for [Self::parts].
-    unsafe fn entries_len<KP, VP, F>(map: *const (), levels: usize) -> Result<usize, DecodeError>
+    unsafe fn entries_len<KP, VP, F>(map: *const (), levels: usize) -> Result<usize, Error>
     where
         KP: 'a,
         VP: 'a,
@@ -320,7 +320,7 @@ where
         if let Some(mut previous) = keys.next() {
             for key in keys {
                 if previous >= key {
-                    return Err(DecodeError::InvalidMap);
+                    return Err(Error::InvalidMap);
                 }
                 previous = key;
             }
@@ -360,94 +360,20 @@ where
     }
 }
 
-/// The size of the offset where the keys of a map end.
-const KEYS_END_SIZE: usize = 4;
-
-/// Gets the encoded length of the map of the `keys` & the `values`.
-///
-/// # Note
-/// - The `values` are in the order of the `keys`.
-/// - Each key & value has the `levels` that are left.
-/// - A map without entries has no bytes.
-///
-/// # Errors
-/// - A key or a value can't be encoded or needs more than the `levels`.
-/// - The keys would end past `u32::MAX` bytes.
-/// - Variable-size values would be more than `u32::MAX` bytes.
-pub(crate) fn entries_len_nested<K, V, IK, IV>(
-    keys: IK,
-    values: IV,
-    levels: usize,
-) -> Result<usize, DecodeError>
-where
-    K: Source,
-    V: Source,
-    IK: ExactSizeIterator,
-    IK::Item: Borrow<K>,
-    IV: ExactSizeIterator,
-    IV::Item: Borrow<V>,
-{
-    if keys.len() == 0 {
-        return Ok(0);
-    }
-    let keys_end: usize = elements_len_nested::<K, _>(keys, levels)?
-        .checked_add(KEYS_END_SIZE)
-        .filter(|keys_end: &usize| *keys_end <= u32::MAX as usize)
-        .ok_or(DecodeError::TooLarge)?;
-    keys_end
-        .checked_add(array_elements_len_nested::<V, _>(values, levels)?)
-        .ok_or(DecodeError::TooLarge)
-}
-
-/// Writes the map of the `keys` & the `values` at the `offset`. Returns the offset after it.
-///
-/// # Note
-/// - The `values` are in the order of the `keys`.
-/// - A map is the offset where its keys end, then its keys as a list & its values.
-/// - The values are stored like an array as long as the keys, so they have no count of their own.
-///
-/// # Safety
-/// - The encoding of the map must be within the `bytes`.
-/// - The length of the encoding must be one that [entries_len_nested] gives.
-pub(crate) unsafe fn encode_entries_unchecked<K, V, IK, IV>(
-    keys: IK,
-    values: IV,
-    bytes: &mut [u8],
-    offset: usize,
-) -> usize
-where
-    K: Source,
-    V: Source,
-    IK: ExactSizeIterator,
-    IK::Item: Borrow<K>,
-    IV: ExactSizeIterator,
-    IV::Item: Borrow<V>,
-{
-    if keys.len() == 0 {
-        return offset;
-    }
-    let keys_end: usize =
-        unsafe { encode_elements_unchecked::<K, _>(keys, bytes, offset + KEYS_END_SIZE) };
-    unsafe { encode_end_unchecked(keys_end - offset, bytes, offset) };
-    unsafe { encode_array_elements_unchecked::<V, _>(values, bytes, keys_end) }
-}
-
-impl<K, V> Source for Map<'_, K, V>
+unsafe impl<K, V> Source for Map<'_, K, V>
 where
     K: Source + Ord,
     V: Source,
 {
-    const SIZE: Option<usize> = None;
-
-    const LEVELS: Option<usize> = most_levels(K::LEVELS, V::LEVELS);
+    type Native = BTreeMap<K::Native, V::Native>;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, DecodeError> {
+    fn source_len(&self) -> Result<usize, Error> {
         self.encoded_len()
     }
 
     #[inline]
-    fn source_len_nested(&self, levels: usize) -> Result<usize, DecodeError> {
+    fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
         self.encoded_len_nested(levels)
     }
 

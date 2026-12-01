@@ -14,7 +14,7 @@ impl CollectionsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         let mut fields: proto_packet::message::MessageValidator<'_> =
             proto_packet::message::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
@@ -45,7 +45,7 @@ impl<'a> CollectionsRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -96,13 +96,13 @@ impl<'a> CollectionsRef<'a> {
 
     /// Gets the `one` field.
     #[must_use]
-    pub fn one(&self) -> Option<proto_packet::io::EncodedList<'a, u32>> {
+    pub fn one(&self) -> Option<proto_packet::io::ListRef<'a, u32>> {
         unsafe { self.as_message().read_unchecked::<Vec<u32>>(1, 0) }
     }
 
     /// Gets the `two` field.
     #[must_use]
-    pub fn two(&self) -> Option<proto_packet::io::EncodedList<'a, String>> {
+    pub fn two(&self) -> Option<proto_packet::io::ListRef<'a, String>> {
         unsafe { self.as_message().read_unchecked::<Vec<String>>(2, 1) }
     }
 
@@ -110,7 +110,7 @@ impl<'a> CollectionsRef<'a> {
     #[must_use]
     pub fn three(
         &self,
-    ) -> Option<proto_packet::io::EncodedList<'a, crate::messages::collections::Entry>> {
+    ) -> Option<proto_packet::io::ListRef<'a, crate::messages::collections::Entry>> {
         unsafe {
             self.as_message()
                 .read_unchecked::<Vec<crate::messages::collections::Entry>>(3, 2)
@@ -119,25 +119,25 @@ impl<'a> CollectionsRef<'a> {
 
     /// Gets the `four` field.
     #[must_use]
-    pub fn four(&self) -> Option<proto_packet::io::EncodedArray<'a, u16, 3>> {
+    pub fn four(&self) -> Option<proto_packet::io::ArrayRef<'a, u16, 3>> {
         unsafe { self.as_message().read_unchecked::<[u16; 3]>(4, 3) }
     }
 
     /// Gets the `five` field.
     #[must_use]
-    pub fn five(&self) -> Option<proto_packet::io::EncodedArray<'a, bool, 10>> {
+    pub fn five(&self) -> Option<proto_packet::io::ArrayRef<'a, bool, 10>> {
         unsafe { self.as_message().read_unchecked::<[bool; 10]>(5, 4) }
     }
 
     /// Gets the `six` field.
     #[must_use]
-    pub fn six(&self) -> Option<proto_packet::io::EncodedArray<'a, String, 2>> {
+    pub fn six(&self) -> Option<proto_packet::io::ArrayRef<'a, String, 2>> {
         unsafe { self.as_message().read_unchecked::<[String; 2]>(6, 5) }
     }
 
     /// Gets the `seven` field.
     #[must_use]
-    pub fn seven(&self) -> Option<proto_packet::io::EncodedMap<'a, String, u32>> {
+    pub fn seven(&self) -> Option<proto_packet::io::MapRef<'a, String, u32>> {
         unsafe {
             self.as_message()
                 .read_unchecked::<std::collections::BTreeMap<String, u32>>(7, 6)
@@ -149,7 +149,7 @@ impl<'a> CollectionsRef<'a> {
     pub fn eight(
         &self,
     ) -> Option<
-        proto_packet::io::EncodedMap<
+        proto_packet::io::MapRef<
             'a,
             crate::messages::collections::Entry,
             crate::messages::collections::Entry,
@@ -168,7 +168,7 @@ impl<'a> CollectionsRef<'a> {
     #[must_use]
     pub fn nine(
         &self,
-    ) -> Option<proto_packet::io::EncodedArray<'a, crate::messages::collections::Entry, 2>> {
+    ) -> Option<proto_packet::io::ArrayRef<'a, crate::messages::collections::Entry, 2>> {
         unsafe {
             self.as_message()
                 .read_unchecked::<[crate::messages::collections::Entry; 2]>(9, 8)
@@ -183,7 +183,7 @@ impl CollectionsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -193,9 +193,19 @@ impl CollectionsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the message to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the message to the `target` slice, without checking it.

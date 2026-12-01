@@ -21,7 +21,7 @@ impl RustGenerator {
         });
         let mut encoded_len: Function = self.gen_encoded_len("builder");
         if len_nested.is_some() {
-            encoded_len.add_literal(self.builder_len_with_levels());
+            encoded_len.add_literal(self.len_with_levels());
         } else {
             self.add_message_builder_len(context, &mut encoded_len);
         }
@@ -30,10 +30,8 @@ impl RustGenerator {
             encoded_len,
             self.message_builder_encode(context),
         ));
-        for source in self.gen_builder_sources(context, len_nested) {
-            block.add_empty_line();
-            block.add_statement(source);
-        }
+        block.add_empty_line();
+        block.add_statement(self.gen_builder_source(context, len_nested));
     }
 
     /// Generates the declaration.

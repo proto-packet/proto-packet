@@ -16,7 +16,7 @@
 ///     name: user.name.as_str(),
 ///     age?: user.age,
 /// })
-/// .encode_as_vec()?;
+/// .encode_to_vec()?;
 /// ```
 #[macro_export]
 macro_rules! message {

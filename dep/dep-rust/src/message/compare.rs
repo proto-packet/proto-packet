@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::io::{Element, cmp_le_bytes};
 use crate::message::{MessageRef, UnknownFields};
 use std::cmp::Ordering;
@@ -8,11 +8,11 @@ use std::cmp::Ordering;
 /// # Errors
 /// Returns an error if the `value` can't be encoded.
 #[inline]
-pub fn field_len<T>(value: Option<&T>) -> Result<Option<usize>, DecodeError>
+pub fn field_len<T>(value: Option<&T>) -> Result<Option<usize>, Error>
 where
     T: Element,
 {
-    value.map(T::element_len).transpose()
+    value.map(T::source_len).transpose()
 }
 
 /// Compares the values `a` & `b` of a field of two messages by their encoded bytes.
@@ -35,24 +35,21 @@ where
 ///
 /// # Note
 /// - The `tags` are the tag numbers of the fields of the message type, in order.
-/// - A message is the encoded length of each of those fields it has, & its unknown fields.
+/// - Each message is given as the lengths of the fields it has, & its unknown fields.
 /// - The `cmp_values` function compares the values of the field at an index of the `tags`.
 /// - Both messages have the field that `cmp_values` compares.
 /// - The bytes are compared in their order: the count, the tags, the ends & then the values.
 /// - So the values are only compared when both messages have the same fields & ends.
 /// - With the same ends, every value but the last has the same length in both messages.
-pub fn cmp_messages<F>(
-    tags: &[u16],
-    a: (&[Option<usize>], &UnknownFields),
-    b: (&[Option<usize>], &UnknownFields),
+pub fn cmp_messages<const N: usize, F>(
+    tags: &[u16; N],
+    a: (&[Option<usize>; N], &UnknownFields),
+    b: (&[Option<usize>; N], &UnknownFields),
     cmp_values: F,
 ) -> Ordering
 where
     F: Fn(usize) -> Ordering,
 {
-    debug_assert_eq!(tags.len(), a.0.len());
-    debug_assert_eq!(tags.len(), b.0.len());
-
     let a_fields: Fields<'_> = Fields::new(tags, a.0, a.1);
     let b_fields: Fields<'_> = Fields::new(tags, b.0, b.1);
     let fields = || a_fields.clone().zip(b_fields.clone());
@@ -134,7 +131,11 @@ impl<'a> Fields<'a> {
     //! Construction
 
     /// Creates the fields of a message from the `lens` of the `tags` & the `unknown` fields.
-    fn new(tags: &'a [u16], lens: &'a [Option<usize>], unknown: &'a UnknownFields) -> Self {
+    fn new<const N: usize>(
+        tags: &'a [u16; N],
+        lens: &'a [Option<usize>; N],
+        unknown: &'a UnknownFields,
+    ) -> Self {
         Self {
             tags,
             lens,

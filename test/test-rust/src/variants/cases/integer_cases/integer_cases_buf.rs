@@ -14,7 +14,7 @@ impl IntegerCasesBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::IntegerCasesRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl IntegerCasesBuf {
 }
 
 impl TryFrom<&super::IntegerCases> for IntegerCasesBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::IntegerCases) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -78,80 +78,120 @@ impl IntegerCasesBuf {
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_one(&mut self, value: u8) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 1, &value)
+    pub fn set_one(&mut self, value: u8) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Two` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_two(&mut self, value: u16) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 2, &value)
+    pub fn set_two(&mut self, value: u16) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Three` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_three(&mut self, value: u32) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 3, &value)
+    pub fn set_three(&mut self, value: u32) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Four` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_four(&mut self, value: u64) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 4, &value)
+    pub fn set_four(&mut self, value: u64) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Five` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_five(&mut self, value: u128) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 5, &value)
+    pub fn set_five(&mut self, value: u128) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(5).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Six` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_six(&mut self, value: i8) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 6, &value)
+    pub fn set_six(&mut self, value: i8) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(6).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Seven` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_seven(&mut self, value: i16) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 7, &value)
+    pub fn set_seven(&mut self, value: i16) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(7).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Eight` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_eight(&mut self, value: i32) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 8, &value)
+    pub fn set_eight(&mut self, value: i32) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(8).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Nine` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_nine(&mut self, value: i64) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 9, &value)
+    pub fn set_nine(&mut self, value: i64) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(9).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Ten` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_ten(&mut self, value: i128) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 10, &value)
+    pub fn set_ten(&mut self, value: i128) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(10).unwrap() },
+            &value,
+        )
     }
 }
 
@@ -162,7 +202,7 @@ impl IntegerCasesBuf {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -172,9 +212,19 @@ impl IntegerCasesBuf {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the variant to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the variant can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the variant to the `target` slice, without checking it.
@@ -197,7 +247,7 @@ impl IntegerCasesBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

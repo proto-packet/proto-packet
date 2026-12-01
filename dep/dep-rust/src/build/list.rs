@@ -1,8 +1,7 @@
-use crate::DecodeError;
-use crate::build::Source;
+use crate::Error;
 use crate::io::{
-    MAX_NESTED_LEVELS, elements_len, elements_len_nested, encode_elements_unchecked,
-    is_within_levels, packed_size,
+    Element, MAX_NESTED_LEVELS, Source, elements_len, elements_len_nested,
+    encode_sources_unchecked, is_within_levels, packed_size,
 };
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;
@@ -36,7 +35,7 @@ enum Sources<'a, S> {
 struct Mapped<'a, S> {
     elements: *const (),
     len: usize,
-    sources_len: unsafe fn(*const (), usize, usize) -> Result<usize, DecodeError>,
+    sources_len: unsafe fn(*const (), usize, usize) -> Result<usize, Error>,
     encode_sources: unsafe fn(*const (), usize, &mut [u8], usize) -> usize,
     marker: PhantomData<&'a [S]>,
 }
@@ -51,8 +50,11 @@ impl<'a, S> List<'a, S> {
     /// - A capture is an error when the code is built, but not when it is only checked.
     /// - So `map` is a closure that only uses its element, or a function like `String::as_str`.
     /// - The elements are mapped twice when the list is written, for the length & the bytes.
+    ///
+    /// # Safety
+    /// The `map` function must give a source that encodes the same way each time it maps an element.
     #[inline]
-    pub fn map<T, F>(elements: &'a [T], map: F) -> Self
+    pub unsafe fn mapped<T, F>(elements: &'a [T], map: F) -> Self
     where
         S: Source,
         T: Sync + 'a,
@@ -65,8 +67,8 @@ impl<'a, S> List<'a, S> {
             )
         };
 
-        // The function has no size, so a borrow of it is made from nothing when the list is
-        // written. Forgetting it keeps that value alive. (like a leaked `Box` of no size)
+        // - The function has no size, so a borrow of it is made from nothing to write the list.
+        // - Forgetting it keeps that value alive. (like a leaked `Box` of no size)
         std::mem::forget(map);
         Self {
             sources: Sources::Mapped(Mapped {
@@ -139,9 +141,10 @@ impl<S> Clone for Mapped<'_, S> {
     }
 }
 
-// SAFETY: A slice of sources is sent & shared like a borrow of it, which needs the sources to
-// be `Sync`. A mapped list is only made from elements & a function that are `Sync`, & it
-// creates its sources where it is written.
+// SAFETY:
+// - A slice of sources is sent & shared like a borrow of it, so the sources must be `Sync`.
+// - A mapped list is only made from elements & a function that are `Sync`.
+// - A mapped list creates its sources on the thread that writes it.
 unsafe impl<S> Send for List<'_, S> where S: Sync {}
 
 // SAFETY: See the `Send` impl.
@@ -163,12 +166,12 @@ where
     /// - An element can't be encoded.
     /// - A list of variable-size elements would be more than `u32::MAX` bytes.
     #[inline]
-    pub(crate) fn encoded_len(&self) -> Result<usize, DecodeError> {
+    pub(crate) fn encoded_len(&self) -> Result<usize, Error> {
         match self.sources {
             Sources::Slice(sources) => elements_len::<S, _>(sources.iter()),
             Sources::Mapped(mapped) => match packed_size::<S>() {
-                Some(size) if is_within_levels(MAX_NESTED_LEVELS, S::LEVELS) => {
-                    mapped.len.checked_mul(size).ok_or(DecodeError::TooLarge)
+                Some(size) if is_within_levels(MAX_NESTED_LEVELS, S::Native::LEVELS) => {
+                    mapped.len.checked_mul(size).ok_or(Error::TooLarge)
                 }
                 _ => unsafe {
                     (mapped.sources_len)(mapped.elements, mapped.len, MAX_NESTED_LEVELS)
@@ -186,8 +189,8 @@ where
     /// - An element can't be encoded or needs more than the `levels`.
     /// - A list of variable-size elements would be more than `u32::MAX` bytes.
     #[inline]
-    pub(crate) fn encoded_len_nested(&self, levels: usize) -> Result<usize, DecodeError> {
-        if is_within_levels(levels, S::LEVELS) {
+    pub(crate) fn encoded_len_nested(&self, levels: usize) -> Result<usize, Error> {
+        if is_within_levels(levels, S::Native::LEVELS) {
             return self.encoded_len();
         }
         match self.sources {
@@ -200,9 +203,6 @@ where
 
     /// Writes the list at the `offset`. Returns the offset after it.
     ///
-    /// # Errors
-    /// Returns an error if an element can't be encoded.
-    ///
     /// # Safety
     /// - The encoding of the list must be within the `bytes`.
     /// - The length of the encoding must be one that [Self::encoded_len] gives.
@@ -214,7 +214,7 @@ where
                 offset + unsafe { S::encode_sources_unchecked(sources, target) }
             }
             Sources::Slice(sources) => unsafe {
-                encode_elements_unchecked::<S, _>(sources.iter(), bytes, offset)
+                encode_sources_unchecked::<S, _>(sources.iter(), bytes, offset)
             },
             Sources::Mapped(mapped) => unsafe {
                 (mapped.encode_sources)(mapped.elements, mapped.len, bytes, offset)
@@ -256,7 +256,7 @@ where
         elements: *const (),
         len: usize,
         levels: usize,
-    ) -> Result<usize, DecodeError>
+    ) -> Result<usize, Error>
     where
         T: 'a,
         F: Fn(&'a T) -> S + 'a,
@@ -282,25 +282,23 @@ where
         F: Fn(&'a T) -> S + 'a,
     {
         let (elements, map): (&'a [T], &'a F) = unsafe { Self::parts(elements, len) };
-        unsafe { encode_elements_unchecked::<S, _>(elements.iter().map(map), bytes, offset) }
+        unsafe { encode_sources_unchecked::<S, _>(elements.iter().map(map), bytes, offset) }
     }
 }
 
-impl<S> Source for List<'_, S>
+unsafe impl<S> Source for List<'_, S>
 where
     S: Source,
 {
-    const SIZE: Option<usize> = None;
-
-    const LEVELS: Option<usize> = S::LEVELS;
+    type Native = Vec<S::Native>;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, DecodeError> {
+    fn source_len(&self) -> Result<usize, Error> {
         self.encoded_len()
     }
 
     #[inline]
-    fn source_len_nested(&self, levels: usize) -> Result<usize, DecodeError> {
+    fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
         self.encoded_len_nested(levels)
     }
 

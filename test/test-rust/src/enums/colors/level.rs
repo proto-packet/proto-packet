@@ -79,7 +79,7 @@ impl Level {
     }
 }
 
-unsafe impl proto_packet::types::Enum for Level {
+impl proto_packet::types::Enum for Level {
     fn from_tag_number(tag_number: std::num::NonZeroU16) -> Self {
         Self::from_tag_number(tag_number)
     }
@@ -88,6 +88,8 @@ unsafe impl proto_packet::types::Enum for Level {
         Self::tag_number(self)
     }
 }
+
+proto_packet::impl_enum_element!(Level);
 
 impl proto_packet::serde::Serialize for Level {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>

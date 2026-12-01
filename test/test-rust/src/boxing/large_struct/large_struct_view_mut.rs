@@ -60,16 +60,12 @@ impl LargeStructViewMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
-    pub fn set_large_at(
-        &mut self,
-        index: usize,
-        value: u8,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_large_at(&mut self, index: usize, value: u8) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_large_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_large_at(index, value),
         }
     }

@@ -112,23 +112,48 @@ where
     where
         D: Deserializer<'de>,
     {
-        let elements: Vec<T> = if T::IS_BYTE {
-            element_bytes(Bytes::deserialize(deserializer)?.into_vec())?
-        } else {
-            deserializer.deserialize_tuple(
-                N,
-                ListVisitor::<T> {
-                    marker: PhantomData,
-                },
-            )?
-        };
+        let elements: Vec<T> = array_elements::<T, D, N>(deserializer)?;
         let len: usize = elements.len();
         <[T; N]>::try_from(elements).map_err(|_| D::Error::invalid_length(len, &"the array length"))
     }
+
+    fn deserialize_serial_boxed<'de, D>(deserializer: D) -> Result<Box<Self>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let elements: Vec<T> = array_elements::<T, D, N>(deserializer)?;
+        let len: usize = elements.len();
+        Box::<[T; N]>::try_from(elements)
+            .map_err(|_| D::Error::invalid_length(len, &"the array length"))
+    }
 }
 
-/// A map is a map of its entries. In a text format, a map whose key isn't text or an integer is
-/// a sequence of its entries, each a key & then its value.
+/// Deserializes the elements of an array of the length `N` with the `deserializer`.
+///
+/// # Errors
+/// Returns an error if the input isn't a sequence of elements, or bytes for an array of bytes.
+fn array_elements<'de, T, D, const N: usize>(deserializer: D) -> Result<Vec<T>, D::Error>
+where
+    T: Serial,
+    D: Deserializer<'de>,
+{
+    if T::IS_BYTE {
+        element_bytes(Bytes::deserialize(deserializer)?.into_vec())
+    } else {
+        deserializer.deserialize_tuple(
+            N,
+            ListVisitor::<T> {
+                marker: PhantomData,
+            },
+        )
+    }
+}
+
+/// A map is a map of its entries.
+///
+/// # Note
+/// - In a text format, a map whose key isn't text or an integer is a list of its entries.
+/// - Each entry is a key & then its value.
 impl<K, V> Serial for BTreeMap<K, V>
 where
     K: Serial + Ord,
@@ -212,8 +237,10 @@ where
     }
 }
 
-/// An optional value is none or its value, or a list of zero or one values when its type is
-/// optional.
+/// An optional value is none or its value.
+///
+/// # Note
+/// - When its type is optional, it is a list of zero or one values.
 impl<T> Serial for Option<T>
 where
     T: Serial,
@@ -323,6 +350,6 @@ where
     where
         D: Deserializer<'de>,
     {
-        T::deserialize_serial(deserializer).map(Box::new)
+        T::deserialize_serial_boxed(deserializer)
     }
 }

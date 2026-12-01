@@ -14,7 +14,7 @@ impl VineBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::VineRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl VineBuf {
 }
 
 impl TryFrom<&super::Vine> for VineBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::Vine) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -78,7 +78,7 @@ impl VineBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_length(&mut self, value: Option<u32>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_length(&mut self, value: Option<u32>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value.as_ref()) }
     }
 
@@ -89,7 +89,7 @@ impl VineBuf {
     pub fn set_leaf(
         &mut self,
         value: Option<&crate::levels::structs::Leaf>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
     }
 
@@ -100,7 +100,7 @@ impl VineBuf {
     pub fn set_bud(
         &mut self,
         value: Option<&crate::levels::structs::Bud>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
     }
 
@@ -111,8 +111,8 @@ impl VineBuf {
     pub fn set_buds(
         &mut self,
         value: Option<&[crate::levels::structs::Bud]>,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::message::set_list_field_unchecked(&mut self.bytes, 4, value) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
     }
 
     /// Sets the `next` field.
@@ -122,7 +122,7 @@ impl VineBuf {
     pub fn set_next(
         &mut self,
         value: Option<&crate::levels::messages::Vine>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value) }
     }
 
@@ -136,7 +136,7 @@ impl VineBuf {
         &mut self,
         index: usize,
         value: &crate::levels::structs::Bud,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<crate::levels::structs::Bud, _>(
                 match self.as_ref().buds() {
@@ -160,7 +160,7 @@ impl VineBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -170,9 +170,19 @@ impl VineBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the message to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the message to the `target` slice, without checking it.
@@ -195,7 +205,7 @@ impl VineBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

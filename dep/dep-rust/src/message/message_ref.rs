@@ -1,6 +1,6 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::io::Element;
-use crate::io::{decode_u16_unchecked, read_tail_unchecked};
+use crate::io::{EncodedEndList, decode_u16_unchecked, read_tail_unchecked};
 use crate::message::{FieldRef, MessageIter, MessageValidator};
 use std::cmp::Ordering;
 
@@ -26,7 +26,7 @@ impl MessageRef<'_> {
     pub(crate) const TAG_SIZE: usize = 2;
 
     /// The size of each end.
-    pub(crate) const END_SIZE: usize = 4;
+    pub(crate) const END_SIZE: usize = EncodedEndList::END_SIZE;
 
     /// Gets the offset of the ends of a message with the `count` of fields.
     pub(crate) const fn ends_offset(count: usize) -> usize {
@@ -55,7 +55,7 @@ impl MessageRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     #[inline]
-    pub fn validate(bytes: &[u8]) -> Result<(), DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), Error> {
         let mut validator: MessageValidator<'_> = MessageValidator::new(bytes)?;
         while validator.next_field()?.is_some() {}
         Ok(())
@@ -70,7 +70,7 @@ impl<'a> MessageRef<'a> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     #[inline]
-    pub fn new(bytes: &'a [u8]) -> Result<Self, DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -182,7 +182,7 @@ impl<'a> MessageRef<'a> {
     /// - A getter is only the test at the `index`, the search & one read.
     #[inline(always)]
     #[must_use]
-    pub fn field_near(&self, tag: u16, index: usize) -> Option<FieldRef<'a>> {
+    pub(crate) fn field_near(&self, tag: u16, index: usize) -> Option<FieldRef<'a>> {
         let count: usize = self.len();
         let start: usize = index.min(count.checked_sub(1)?);
         let probe: u16 = unsafe { self.tag_unchecked(start) };

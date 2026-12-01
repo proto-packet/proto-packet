@@ -1,5 +1,4 @@
-use crate::DecodeError;
-use crate::io::Element;
+use crate::io::{Element, encode_to_vec};
 use std::cmp::Ordering;
 
 /// Compares the values `a` & `b` by their encoded bytes.
@@ -37,27 +36,13 @@ where
     }
 }
 
-/// Encodes the `value` to a new vec.
-///
-/// # Errors
-/// Returns an error if the `value` can't be encoded.
-fn encode_to_vec<T>(value: &T) -> Result<Vec<u8>, DecodeError>
-where
-    T: Element,
-{
-    let mut encoded: Vec<u8> = vec![0; value.element_len()?];
-    let len: usize = unsafe { value.encode_element_unchecked(encoded.as_mut_slice()) };
-    debug_assert_eq!(len, encoded.len());
-    Ok(encoded)
-}
-
 /// Compares the values `a` & `b` by their encoded bytes, by writing them.
 ///
 /// # Note
-/// - A value of at most 64 bytes is written to the stack, & any other to the heap.
+/// - A fixed-size value of at most 64 bytes is written to the stack, & any other to the heap.
 /// - A value that can't be encoded comes after one that can.
 /// - Two values that can't be encoded are in the order of their type.
-pub fn cmp_written_bytes<T>(a: &T, b: &T) -> Ordering
+pub(crate) fn cmp_written_bytes<T>(a: &T, b: &T) -> Ordering
 where
     T: Element,
 {
@@ -68,8 +53,8 @@ where
             let mut a_bytes: [u8; STACK_SIZE] = [0; STACK_SIZE];
             let mut b_bytes: [u8; STACK_SIZE] = [0; STACK_SIZE];
             unsafe {
-                a.encode_element_unchecked(&mut a_bytes);
-                b.encode_element_unchecked(&mut b_bytes);
+                a.encode_source_unchecked(&mut a_bytes);
+                b.encode_source_unchecked(&mut b_bytes);
             }
             a_bytes[..size].cmp(&b_bytes[..size])
         }
@@ -82,7 +67,7 @@ where
 /// # Note
 /// - Numbers in an encoding are ordered by these bytes. (ex: a count, a tag number or an end)
 #[must_use]
-pub fn cmp_le_bytes(a: u64, b: u64, size: usize) -> Ordering {
+pub(crate) fn cmp_le_bytes(a: u64, b: u64, size: usize) -> Ordering {
     debug_assert!(size <= 8);
 
     a.to_le_bytes()[..size].cmp(&b.to_le_bytes()[..size])
@@ -133,8 +118,8 @@ where
     let ends: usize = a.len().saturating_sub(1);
     let (mut a_end, mut b_end): (u64, u64) = ((SIZE * ends) as u64, (SIZE * ends) as u64);
     for (a, b) in a.iter().zip(b).take(ends) {
-        a_end += a.element_len().ok()? as u64;
-        b_end += b.element_len().ok()? as u64;
+        a_end += a.source_len().ok()? as u64;
+        b_end += b.source_len().ok()? as u64;
         let order: Ordering = cmp_le_bytes(a_end, b_end, SIZE);
         if order != Ordering::Equal {
             return Some(order);

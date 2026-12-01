@@ -14,6 +14,7 @@ impl Format {
     //! Names
 
     /// Gets the format with the `name`. (ex: `json`)
+    #[must_use]
     pub fn from_name(name: &str) -> Option<Self> {
         match name {
             "binary" => Some(Self::Binary),

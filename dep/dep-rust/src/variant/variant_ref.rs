@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::io::Element;
 use crate::io::{check_len, decode_u16_unchecked};
 use std::num::NonZeroU16;
@@ -33,15 +33,12 @@ impl VariantRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), Error> {
         check_len(bytes, Self::TAG_SIZE)?;
         if unsafe { decode_u16_unchecked(bytes, 0) } == 0 {
-            Err(DecodeError::InvalidVariant)
+            Err(Error::InvalidVariant)
         } else if bytes.len() > u32::MAX as usize {
-            Err(DecodeError::TooLong {
-                expected: u32::MAX as usize,
-                actual: bytes.len(),
-            })
+            Err(Error::TooLarge)
         } else {
             Ok(())
         }
@@ -55,7 +52,7 @@ impl<'a> VariantRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -101,7 +98,7 @@ impl<'a> VariantRef<'a> {
     /// # Errors
     /// Returns an error if the value is not a valid `T`.
     #[inline]
-    pub fn validate_value<T>(&self) -> Result<(), DecodeError>
+    pub fn validate_value<T>(&self) -> Result<(), Error>
     where
         T: Element,
     {
@@ -113,7 +110,7 @@ impl<'a> VariantRef<'a> {
     /// # Errors
     /// Returns an error if the value is not a valid `T`, or if it needs more than the `levels`.
     #[inline]
-    pub fn validate_value_nested<T>(&self, levels: usize) -> Result<(), DecodeError>
+    pub fn validate_value_nested<T>(&self, levels: usize) -> Result<(), Error>
     where
         T: Element,
     {

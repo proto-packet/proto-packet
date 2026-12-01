@@ -4,24 +4,22 @@ use std::future::Future;
 /// A service that a transport can serve, which handles a call with its encoded request.
 ///
 /// # Note
-/// - The generated code implements this for a wrapper of the trait of a service. (ex:
-///   `GreeterService<S>` for a `Greeter`)
-/// - The request & the response are encoded like any other value, with no length, or in
-///   another format.
+/// - The generated code implements this for a wrapper of the trait of a service.
+/// - The wrapper of a `Greeter` is a `GreeterService<S>`.
+/// - The request & the response are encoded like any other value, with no length.
+/// - They can also be in another format.
 pub trait Service: Send + Sync {
-    /// The name of the service, which is its mod path & its type name. (ex:
-    /// `services.calls.Greeter`)
+    /// The name of the service, which is its mod path & its type name. (ex: `services.Greeter`)
     const NAME: &'static str;
 
     /// The names of the calls.
     const CALLS: &'static [&'static str];
 
-    /// Handles the `call` with the `request` in the `format`. Gets the response in the same
-    /// format.
+    /// Handles the `call` with the `request` in the `format`. Gets the response in that format.
     ///
     /// # Errors
-    /// Returns an error if there is no such call, if the format isn't supported, if the request
-    /// is invalid, or if the call fails.
+    /// - There is no such call, or the format isn't supported.
+    /// - The request is invalid, or the call fails.
     fn handle(
         &self,
         call: &str,

@@ -222,11 +222,11 @@ impl EnumCollections {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([
             15,
-            proto_packet::io::list_len(self.one())?,
-            proto_packet::io::map_len(Some(self.three()))?,
+            proto_packet::io::Source::source_len(self.one())?,
+            proto_packet::io::Source::source_len(self.three())?,
         ])
     }
 
@@ -236,9 +236,19 @@ impl EnumCollections {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -251,12 +261,12 @@ impl EnumCollections {
         use proto_packet::io;
 
         unsafe {
-            io::encode_array_unchecked(Some(self.two()), target, 0, 6);
-            io::encode_array_unchecked(self.four(), target, 6, 4);
-            io::encode_u8_unchecked(u8::from(self.four().is_some()), target, 10);
-            let end: usize = io::encode_list_unchecked(self.one(), target, 15);
+            io::write_value_unchecked(self.two(), target, 0);
+            io::write_optional_value_unchecked(self.four(), target, 6);
+            io::write_value_unchecked(&u8::from(self.four().is_some()), target, 10);
+            let end: usize = io::write_value_unchecked(self.one(), target, 15);
             io::encode_end_unchecked(end - 11, target, 11);
-            let end: usize = io::encode_map_unchecked(Some(self.three()), target, end);
+            let end: usize = io::write_value_unchecked(self.three(), target, end);
             end
         }
     }
@@ -269,7 +279,7 @@ impl EnumCollections {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::EnumCollectionsRef::new(bytes)?.decode())
     }
 
@@ -285,7 +295,7 @@ impl EnumCollections {
             two: encoded.two().decode(),
             three: encoded.three().decode(),
             four: encoded.four().map(
-                |value: proto_packet::io::EncodedArray<'_, crate::enums::colors::Level, 2>| {
+                |value: proto_packet::io::ArrayRef<'_, crate::enums::colors::Level, 2>| {
                     value.decode()
                 },
             ),
@@ -293,7 +303,19 @@ impl EnumCollections {
     }
 }
 
-impl proto_packet::io::Element for EnumCollections {
+unsafe impl proto_packet::io::Source for EnumCollections {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for EnumCollections {
     type Ref<'a> = super::EnumCollectionsRef<'a>;
     type View<'a> = super::EnumCollectionsView<'a>;
 
@@ -301,7 +323,7 @@ impl proto_packet::io::Element for EnumCollections {
 
     const LEVELS: Option<usize> = Some(1);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::EnumCollectionsRef::validate(bytes)
     }
 
@@ -350,14 +372,6 @@ impl proto_packet::io::Element for EnumCollections {
             .then_with(|| {
                 io::cmp_refs::<Option<[crate::enums::colors::Level; 2]>>(a.four(), b.four())
             })
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

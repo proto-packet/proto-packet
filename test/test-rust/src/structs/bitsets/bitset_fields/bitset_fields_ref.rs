@@ -14,7 +14,7 @@ impl BitsetFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         io::check_tail(bytes, 1, 3)?;
@@ -27,14 +27,14 @@ impl BitsetFieldsRef<'_> {
                 io::read_tail_unchecked(bytes, 1, 3, 1)
             })?;
         } else {
-            io::check_tail_absent(bytes, 1, 3, 1)?;
+            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 1, 3, 1) })?;
         }
-        io::EncodedList::<proto_packet::types::Bitset>::validate(unsafe {
+        io::ListRef::<proto_packet::types::Bitset>::validate(unsafe {
             io::read_tail_unchecked(bytes, 1, 3, 2)
         })?;
-        io::EncodedMap::<proto_packet::types::Bitset, proto_packet::types::Bitset>::validate(
-            unsafe { io::read_tail_unchecked(bytes, 1, 3, 3) },
-        )?;
+        io::MapRef::<proto_packet::types::Bitset, proto_packet::types::Bitset>::validate(unsafe {
+            io::read_tail_unchecked(bytes, 1, 3, 3)
+        })?;
         Ok(())
     }
 }
@@ -46,7 +46,7 @@ impl<'a> BitsetFieldsRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -93,8 +93,8 @@ impl<'a> BitsetFieldsRef<'a> {
     /// Gets the `one` field.
     pub fn one(&self) -> <proto_packet::types::Bitset as proto_packet::io::Element>::Ref<'a> {
         unsafe {
-            <proto_packet::types::Bitset as proto_packet::io::Element>::read_element_unchecked(
-                proto_packet::io::read_tail_unchecked(self.bytes, 1, 3, 0),
+            proto_packet::io::read_tail_value_unchecked::<proto_packet::types::Bitset>(
+                self.bytes, 1, 3, 0,
             )
         }
     }
@@ -106,8 +106,8 @@ impl<'a> BitsetFieldsRef<'a> {
     ) -> Option<<proto_packet::types::Bitset as proto_packet::io::Element>::Ref<'a>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
             Some(unsafe {
-                <proto_packet::types::Bitset as proto_packet::io::Element>::read_element_unchecked(
-                    proto_packet::io::read_tail_unchecked(self.bytes, 1, 3, 1),
+                proto_packet::io::read_tail_value_unchecked::<proto_packet::types::Bitset>(
+                    self.bytes, 1, 3, 1,
                 )
             })
         } else {
@@ -116,25 +116,26 @@ impl<'a> BitsetFieldsRef<'a> {
     }
 
     /// Gets the `three` field.
-    #[must_use]
-    pub fn three(&self) -> proto_packet::io::EncodedList<'a, proto_packet::types::Bitset> {
+    pub fn three(&self) -> proto_packet::io::ListRef<'a, proto_packet::types::Bitset> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<proto_packet::types::Bitset>>(
                 self.bytes, 1, 3, 2,
-            ))
+            )
         }
     }
 
     /// Gets the `four` field.
-    #[must_use]
     pub fn four(
         &self,
-    ) -> proto_packet::io::EncodedMap<'a, proto_packet::types::Bitset, proto_packet::types::Bitset>
+    ) -> proto_packet::io::MapRef<'a, proto_packet::types::Bitset, proto_packet::types::Bitset>
     {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 1, 3, 3,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                std::collections::BTreeMap<
+                    proto_packet::types::Bitset,
+                    proto_packet::types::Bitset,
+                >,
+            >(self.bytes, 1, 3, 3)
         }
     }
 }
@@ -146,7 +147,7 @@ impl BitsetFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -156,9 +157,19 @@ impl BitsetFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

@@ -1,14 +1,15 @@
 use crate::io::Element;
-use crate::io::{ArrayViewIter, EncodedArray};
+use crate::io::{ArrayRef, ArrayViewIter};
 use std::fmt::{Debug, Formatter};
 
 /// The elements of any form of an array of `N` elements.
+#[must_use]
 pub enum ArrayView<'a, T, const N: usize> {
     /// A native array.
     Native(&'a [T; N]),
 
     /// An encoded array.
-    Encoded(EncodedArray<'a, T, N>),
+    Encoded(ArrayRef<'a, T, N>),
 }
 
 impl<'a, T, const N: usize> From<&'a [T; N]> for ArrayView<'a, T, N> {
@@ -17,8 +18,8 @@ impl<'a, T, const N: usize> From<&'a [T; N]> for ArrayView<'a, T, N> {
     }
 }
 
-impl<'a, T, const N: usize> From<EncodedArray<'a, T, N>> for ArrayView<'a, T, N> {
-    fn from(value: EncodedArray<'a, T, N>) -> Self {
+impl<'a, T, const N: usize> From<ArrayRef<'a, T, N>> for ArrayView<'a, T, N> {
+    fn from(value: ArrayRef<'a, T, N>) -> Self {
         Self::Encoded(value)
     }
 }

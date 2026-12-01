@@ -39,3 +39,13 @@ impl Display for ServiceError {
 }
 
 impl std::error::Error for ServiceError {}
+
+#[cfg(feature = "axum")]
+impl axum::response::IntoResponse for ServiceError {
+    fn into_response(self) -> axum::response::Response {
+        let status: axum::http::StatusCode =
+            axum::http::StatusCode::from_u16(self.reason().status_code())
+                .unwrap_or(axum::http::StatusCode::INTERNAL_SERVER_ERROR);
+        (status, self.reason().reason_phrase()).into_response()
+    }
+}
