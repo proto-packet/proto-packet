@@ -1,9 +1,9 @@
 use clerr::{Code, Properties, Report};
 use lex::lexer::Span;
-use proto_packet_gen::{GenError, ProjectLevels};
+use proto_packet_gen::{GenError, ProjectLevels, StructLayout};
 use proto_packet_link::LinkError;
 use proto_packet_parse::{ParseError, SpanReport};
-use proto_packet_tree::{TreeError, TypeName};
+use proto_packet_tree::{FieldName, TreeError, TypeName};
 use proto_packet_validate::ValidateError;
 use std::fmt::{Display, Formatter};
 use std::io;
@@ -31,7 +31,7 @@ pub enum CompileError {
         error: io::Error,
     },
 
-    /// The source folder has a symbolic link to a folder, which could make a loop.
+    /// The source folder has a symbolic link to a folder, & following it could make a loop.
     LinkedFolder {
         /// The path of the link.
         path: PathBuf,
@@ -60,7 +60,7 @@ pub enum CompileError {
         /// The source of the schema file.
         source: String,
 
-        /// The causes, which are never empty.
+        /// The causes, never empty.
         errors: Vec<ParseError>,
     },
 
@@ -72,12 +72,15 @@ pub enum CompileError {
         /// The source of the schema file.
         source: String,
 
-        /// The causes, which are never empty.
+        /// The causes, never empty.
         errors: Vec<ValidateError>,
     },
 
     /// The project rejects a schema file. (ex: a duplicate mod path)
     Tree {
+        /// The path of the schema file.
+        path: PathBuf,
+
         /// The cause.
         error: TreeError,
     },
@@ -90,7 +93,7 @@ pub enum CompileError {
         /// The source of the schema file, or an empty string if it can't be read again.
         source: String,
 
-        /// The cause, which is boxed since it is large.
+        /// The cause, boxed since it is large.
         error: Box<LinkError>,
     },
 
@@ -102,7 +105,7 @@ pub enum CompileError {
         /// The source of the schema file, or an empty string if it can't be read again.
         source: String,
 
-        /// The cause, which is boxed since it is large.
+        /// The cause, boxed since it is large.
         error: Box<GenError>,
     },
 
@@ -110,6 +113,9 @@ pub enum CompileError {
     StructTooLarge {
         /// The path of the schema file with the struct.
         path: PathBuf,
+
+        /// The source of the schema file, or an empty string if it can't be read again.
+        source: String,
 
         /// The name of the struct.
         type_name: TypeName,
@@ -120,11 +126,17 @@ pub enum CompileError {
         /// The path of the schema file with the struct.
         path: PathBuf,
 
+        /// The source of the schema file, or an empty string if it can't be read again.
+        source: String,
+
         /// The name of the struct.
         type_name: TypeName,
+
+        /// The name of the field.
+        field_name: FieldName,
     },
 
-    /// The source folder is in the target folder, which loses its files when it is written.
+    /// The source folder is in the target folder, so writing the target would lose the source.
     SourceInTarget {
         /// The path of the target folder.
         path: PathBuf,
@@ -204,8 +216,8 @@ impl CompileError {
         }
     }
 
-    /// Gets the path of the file or the folder with the error, which a tree error doesn't have.
-    pub fn path(&self) -> Option<&Path> {
+    /// Gets the path of the file or the folder with the error.
+    pub fn path(&self) -> &Path {
         match self {
             Self::ReadFolder { path, .. }
             | Self::ReadSchemaFile { path, .. }
@@ -214,6 +226,7 @@ impl CompileError {
             | Self::InvalidModPath { path, .. }
             | Self::Parse { path, .. }
             | Self::Validate { path, .. }
+            | Self::Tree { path, .. }
             | Self::Link { path, .. }
             | Self::Gen { path, .. }
             | Self::StructTooLarge { path, .. }
@@ -223,8 +236,7 @@ impl CompileError {
             | Self::ReadFile { path, .. }
             | Self::Move { path, .. }
             | Self::RemoveFile { path, .. }
-            | Self::WriteFile { path, .. } => Some(path.as_path()),
-            Self::Tree { .. } => None,
+            | Self::WriteFile { path, .. } => path.as_path(),
         }
     }
 }
@@ -232,7 +244,10 @@ impl CompileError {
 impl CompileError {
     //! Reports
 
-    /// Creates the reports of the error, which are one for each cause of a parse or validate error.
+    /// Creates the reports of the error.
+    ///
+    /// # Note
+    /// - A parse or validate error has a report for each cause.
     ///
     /// # Panics
     /// Panics if a parse or validate error isn't from its source.
@@ -264,7 +279,10 @@ impl CompileError {
         }
     }
 
-    /// Creates the report of the error, which is of the first cause of a parse or validate error.
+    /// Creates the report of the error.
+    ///
+    /// # Note
+    /// - A parse or validate error reports its first cause.
     ///
     /// # Panics
     /// Panics if a parse or validate error isn't from its source.
@@ -285,7 +303,7 @@ impl CompileError {
                     None => self.path_report(path, None),
                 }
             }
-            Self::Tree { .. } => Report::from(Code::error(self.code(), self.to_string())),
+            Self::Tree { path, .. } => self.path_report(path, None),
             Self::Link {
                 path,
                 source,
@@ -296,10 +314,22 @@ impl CompileError {
                 source,
                 error,
             } => self.source_report(path, source, self.gen_span(source, error)),
+            Self::StructTooLarge {
+                path,
+                source,
+                type_name,
+            } => self.source_report(path, source, self.struct_span(source, type_name)),
+            Self::StructTooDeep {
+                path,
+                source,
+                type_name,
+                field_name,
+            } => {
+                let span: Option<Span> = self.field_span(source, type_name, field_name);
+                self.source_report(path, source, span)
+            }
             Self::LinkedFolder { path }
             | Self::NoSchemaFiles { path }
-            | Self::StructTooLarge { path, .. }
-            | Self::StructTooDeep { path, .. }
             | Self::SourceInTarget { path }
             | Self::TargetNotGenerated { path } => self.path_report(path, None),
         }
@@ -320,7 +350,7 @@ impl CompileError {
         }
     }
 
-    /// Creates the report of the error with the `path` & the `cause`, if there is one.
+    /// Creates the report of the error with the `path` & the `cause`.
     fn path_report(&self, path: &Path, cause: Option<String>) -> Report {
         let mut properties: Properties =
             Properties::default().with_property("path", path.display().to_string());
@@ -340,7 +370,7 @@ impl std::error::Error for CompileError {
             | Self::Move { error, .. }
             | Self::RemoveFile { error, .. }
             | Self::WriteFile { error, .. } => Some(error),
-            Self::Tree { error } => Some(error),
+            Self::Tree { error, .. } => Some(error),
             _ => None,
         }
     }
@@ -364,19 +394,21 @@ impl Display for CompileError {
                 Some(error) => Display::fmt(error, f),
                 None => f.write_str("the schema file is not valid"),
             },
-            Self::Tree { error } => Display::fmt(error, f),
+            Self::Tree { error, .. } => Display::fmt(error, f),
             Self::Link { error, .. } => Display::fmt(error, f),
             Self::Gen { error, .. } => Display::fmt(error, f),
-            Self::StructTooLarge { type_name, .. } => {
-                write!(
-                    f,
-                    "the struct `{type_name}` is more than {} bytes",
-                    u32::MAX
-                )
-            }
-            Self::StructTooDeep { type_name, .. } => write!(
+            Self::StructTooLarge { type_name, .. } => write!(
                 f,
-                "a field of the struct `{type_name}` can be more than {} levels deep",
+                "the struct `{type_name}` is more than {} bytes",
+                StructLayout::MAX_SIZE
+            ),
+            Self::StructTooDeep {
+                type_name,
+                field_name,
+                ..
+            } => write!(
+                f,
+                "the field `{type_name}.{field_name}` can be more than {} levels deep",
                 ProjectLevels::MAX_NESTED_LEVELS
             ),
             Self::SourceInTarget { .. } => f.write_str("the source folder is in the target folder"),

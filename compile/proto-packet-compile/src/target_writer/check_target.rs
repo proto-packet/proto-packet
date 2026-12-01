@@ -21,7 +21,10 @@ impl TargetWriter {
     /// - A file or a folder with a name that starts with a `.` isn't checked.
     pub(crate) fn check_target(&self, target: &Path) -> Result<bool, CompileError> {
         match std::fs::symlink_metadata(target) {
-            Ok(_) => self.check_folder(target).map(|()| true),
+            Ok(_) => {
+                self.check_folder(target)?;
+                Ok(true)
+            }
             Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
             Err(error) => Err(CompileError::ReadFolder {
                 path: target.to_path_buf(),
