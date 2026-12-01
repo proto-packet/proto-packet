@@ -1,0 +1,35 @@
+// A struct with many optional fields, to compare with the message of the same fields.
+struct Wide {
+    f01: option<u32>;
+    f02: option<u32>;
+    f03: option<u32>;
+    f04: option<u32>;
+    f05: option<u32>;
+    f06: option<u32>;
+    f07: option<u32>;
+    f08: option<u32>;
+    f09: option<u32>;
+    f10: option<u32>;
+    f11: option<u32>;
+    f12: option<u32>;
+    f13: option<u32>;
+    f14: option<u32>;
+    f15: option<u32>;
+    f16: option<u32>;
+    f17: option<u32>;
+    f18: option<u32>;
+    f19: option<u32>;
+    f20: option<u32>;
+    f21: option<u32>;
+    f22: option<u32>;
+    f23: option<u32>;
+    f24: option<u32>;
+    f25: option<u32>;
+    f26: option<u32>;
+    f27: option<u32>;
+    f28: option<u32>;
+    f29: option<u32>;
+    f30: option<u32>;
+    f31: option<u32>;
+    f32: option<u32>;
+}

@@ -1,0 +1,15 @@
+// An entry of an HTTP log, as a struct.
+struct LogEntry {
+    timestamp: millitime;
+    address: string;
+    method: string;
+    path: string;
+    status: u16;
+    size: u32;
+    user_agent: string;
+}
+
+// An HTTP log.
+struct Log {
+    entries: []LogEntry;
+}

@@ -1,0 +1,57 @@
+// An address.
+message Address {
+    street: string = 1;
+    city: string = 2;
+    zip: string = 3;
+    country: string = 4;
+}
+
+// A customer.
+message Customer {
+    id: u64 = 1;
+    name: string = 2;
+    email: string = 3;
+    address: Address = 4;
+}
+
+// A line item of an order.
+message LineItem {
+    sku: string = 1;
+    description: string = 2;
+    quantity: u32 = 3;
+    unit_price: i64 = 4;
+    discount: u32 = 5;
+}
+
+// The status of an order.
+enum Status {
+    Pending = 1;
+    Paid = 2;
+    Shipped = 3;
+    Cancelled = 4;
+}
+
+// A card.
+message Card {
+    network: string = 1;
+    last4: u16 = 2;
+}
+
+// How an order is paid.
+variant Payment {
+    Card: Card = 1;
+    Bank: string = 2;
+    Cash: i64 = 3;
+}
+
+// An order, as a message.
+message Order {
+    id: u64 = 1;
+    customer: Customer = 2;
+    items: []LineItem = 3;
+    attributes: map<string, string> = 4;
+    status: Status = 5;
+    payment: Payment = 6;
+    created: millitime = 7;
+    notes: string = 8;
+}
