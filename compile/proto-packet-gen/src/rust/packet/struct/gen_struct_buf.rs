@@ -1,5 +1,5 @@
 use crate::rust::{
-    FieldKind, Form, RustGenerator, StructContext, StructFieldContext, TypeDecContext, TypedField,
+    Form, RustGenerator, StructContext, StructFieldContext, TypeDecContext, TypedField,
 };
 use crate::{FieldLayout, FieldPresence};
 use code_gen::rust::{
@@ -141,24 +141,20 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `io` is the path of the `io` module of the runtime.
-    /// - An optional value is set like a struct, through its `Element` impl.
-    /// - An absent string or list is an empty entry.
+    /// - An absent value is an empty entry.
     /// - A field in the header has no entry, so its call is empty.
     fn tail_set_call(&self, field: &StructFieldContext, io: &str) -> String {
         let FieldLayout::Tail { ends, count, index } = field.layout() else {
             return String::default();
         };
-        let value: String = match field.kind() {
-            FieldKind::TypeDec { .. }
-            | FieldKind::Map { .. }
-            | FieldKind::Array { .. }
-            | FieldKind::Element { .. } => self.field_some_expression(field, "value"),
-            _ => self.field_stored_expression(field, "value"),
+        let source: String = self.source_expression(field, "value");
+        let value: String = if field.is_optional() {
+            source
+        } else {
+            format!("Some({source})")
         };
-        let io_name: &str = match field.kind() {
-            FieldKind::Element { .. } => "struct",
-            _ => self.io_name(field),
-        };
-        format!("{io}::set_{io_name}_unchecked(&mut self.bytes, {ends}, {count}, {index}, {value})")
+        format!(
+            "{io}::set_tail_value_unchecked(&mut self.bytes, {ends}, {count}, {index}, {value})"
+        )
     }
 }

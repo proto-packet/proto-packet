@@ -14,7 +14,7 @@ impl ShapeTwoRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         let variant: proto_packet::variant::VariantRef<'_> =
             proto_packet::variant::VariantRef::new(bytes)?;
         match variant.tag().get() {
@@ -35,7 +35,7 @@ impl<'a> ShapeTwoRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -113,7 +113,7 @@ impl<'a> ShapeTwoRef<'a> {
 
     /// Gets the `Polygon` case.
     #[must_use]
-    pub fn as_polygon(&self) -> Option<proto_packet::io::EncodedList<'a, u32>> {
+    pub fn as_polygon(&self) -> Option<proto_packet::io::ListRef<'a, u32>> {
         unsafe { self.as_variant().read_unchecked::<Vec<u32>>(5) }
     }
 }
@@ -157,7 +157,7 @@ impl ShapeTwoRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -167,9 +167,19 @@ impl ShapeTwoRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the variant to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the variant can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the variant to the `target` slice, without checking it.
@@ -217,5 +227,5 @@ pub enum ShapeTwoRefCase<'a> {
     Flag(bool),
 
     /// The `Polygon` case.
-    Polygon(proto_packet::io::EncodedList<'a, u32>),
+    Polygon(proto_packet::io::ListRef<'a, u32>),
 }

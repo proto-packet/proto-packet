@@ -14,7 +14,7 @@ impl<'a> TwigMut<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::Error> {
         super::TwigRef::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -48,7 +48,7 @@ impl TwigMut<'_> {
 
     /// Sets the `leaf` field.
     pub fn set_leaf(&mut self, value: &crate::levels::structs::Leaf) {
-        unsafe { value.encode_to_slice_unchecked(self.bytes.get_unchecked_mut(0..4)) };
+        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 0) };
     }
 }
 
@@ -59,7 +59,7 @@ impl TwigMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(4)
     }
 
@@ -69,9 +69,19 @@ impl TwigMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

@@ -14,7 +14,7 @@ impl<'a> ListFieldsMut<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::Error> {
         super::ListFieldsRef::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -51,7 +51,7 @@ impl ListFieldsMut<'_> {
         use proto_packet::io;
 
         unsafe {
-            io::encode_array_unchecked(value, self.bytes, 0, 3);
+            io::write_optional_value_unchecked(value, self.bytes, 0);
             io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 3, 0);
         }
     }
@@ -60,9 +60,9 @@ impl ListFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
-    pub fn set_one_at(&mut self, index: usize, value: u8) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_one_at(&mut self, index: usize, value: u8) -> Result<(), proto_packet::Error> {
         if !unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 3, 0) } {
-            return Err(proto_packet::DecodeError::IndexOutOfRange);
+            return Err(proto_packet::Error::IndexOutOfRange);
         }
         unsafe {
             proto_packet::io::set_array_element_unchecked::<u8, 3>(self.bytes, 0, index, value)
@@ -77,7 +77,7 @@ impl ListFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -87,9 +87,19 @@ impl ListFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

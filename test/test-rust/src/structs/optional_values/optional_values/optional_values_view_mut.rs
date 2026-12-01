@@ -76,12 +76,12 @@ impl OptionalValuesViewMut<'_> {
         &mut self,
         index: usize,
         value: Option<bool>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_eight_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_eight_at(index, value),
         }
     }

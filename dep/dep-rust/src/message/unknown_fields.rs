@@ -74,13 +74,14 @@ impl UnknownFields {
             .filter(|field: &FieldRef<'_>| known_tags.binary_search(&field.tag()).is_err()))
     }
 
-    /// Inserts the field with the `tag` & the encoded `value`, in the order of the tag numbers.
+    /// Adds the field with the `tag` & the encoded `value`, in the order of the tag numbers.
     ///
     /// Returns `false` if there already is a field with the `tag`.
     ///
     /// # Note
-    /// - The type of the message must not have a field with the `tag`.
-    pub fn insert(&mut self, tag: u16, value: Vec<u8>) -> bool {
+    /// - The type of the message has no field with the `tag`.
+    #[cfg(feature = "serde")]
+    pub(crate) fn add_field(&mut self, tag: u16, value: Vec<u8>) -> bool {
         match self
             .fields
             .binary_search_by_key(&tag, |(field, _): &(u16, Vec<u8>)| *field)

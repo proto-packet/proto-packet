@@ -125,11 +125,11 @@ impl VariantFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([
             5,
             self.one().encoded_len()?,
-            proto_packet::io::struct_len(self.two())?,
+            proto_packet::io::optional_value_len(self.two())?,
         ])
     }
 
@@ -139,9 +139,19 @@ impl VariantFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -154,12 +164,10 @@ impl VariantFields {
         use proto_packet::io;
 
         unsafe {
-            io::encode_u8_unchecked(self.three(), target, 0);
-            let end: usize = 5 + self
-                .one()
-                .encode_to_slice_unchecked(target.get_unchecked_mut(5..));
+            io::write_value_unchecked(&self.three(), target, 0);
+            let end: usize = io::write_value_unchecked(self.one(), target, 5);
             io::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = io::encode_tail_value_unchecked(self.two(), target, end);
+            let end: usize = io::write_optional_value_unchecked(self.two(), target, end);
             end
         }
     }
@@ -172,7 +180,7 @@ impl VariantFields {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::VariantFieldsRef::new(bytes)?.decode())
     }
 
@@ -193,7 +201,19 @@ impl VariantFields {
     }
 }
 
-impl proto_packet::io::Element for VariantFields {
+unsafe impl proto_packet::io::Source for VariantFields {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for VariantFields {
     type Ref<'a> = super::VariantFieldsRef<'a>;
     type View<'a> = super::VariantFieldsView<'a>;
 
@@ -201,7 +221,7 @@ impl proto_packet::io::Element for VariantFields {
 
     const LEVELS: Option<usize> = Some(3);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::VariantFieldsRef::validate(bytes)
     }
 
@@ -239,14 +259,6 @@ impl proto_packet::io::Element for VariantFields {
         io::cmp_refs::<crate::variants::shapes::Shape>(a.one(), b.one())
             .then_with(|| io::cmp_refs::<Option<crate::variants::shapes::Shape>>(a.two(), b.two()))
             .then_with(|| io::cmp_refs::<u8>(a.three(), b.three()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

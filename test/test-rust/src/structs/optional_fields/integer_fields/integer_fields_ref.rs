@@ -14,7 +14,7 @@ impl IntegerFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         io::check_exact_len(bytes, 64)?;
@@ -60,7 +60,7 @@ impl<'a> IntegerFieldsRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -108,7 +108,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn one(&self) -> Option<u8> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 0) } {
-            Some(unsafe { proto_packet::io::decode_u8_unchecked(self.bytes, 0) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<u8>(self.bytes, 0) })
         } else {
             None
         }
@@ -118,7 +118,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn two(&self) -> Option<u16> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 1) } {
-            Some(unsafe { proto_packet::io::decode_u16_unchecked(self.bytes, 1) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<u16>(self.bytes, 1) })
         } else {
             None
         }
@@ -128,7 +128,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn three(&self) -> Option<u32> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 2) } {
-            Some(unsafe { proto_packet::io::decode_u32_unchecked(self.bytes, 3) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<u32>(self.bytes, 3) })
         } else {
             None
         }
@@ -138,7 +138,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn four(&self) -> Option<u64> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 3) } {
-            Some(unsafe { proto_packet::io::decode_u64_unchecked(self.bytes, 7) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<u64>(self.bytes, 7) })
         } else {
             None
         }
@@ -148,7 +148,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn five(&self) -> Option<u128> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 4) } {
-            Some(unsafe { proto_packet::io::decode_u128_unchecked(self.bytes, 15) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<u128>(self.bytes, 15) })
         } else {
             None
         }
@@ -158,7 +158,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn six(&self) -> Option<i8> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 5) } {
-            Some(unsafe { proto_packet::io::decode_i8_unchecked(self.bytes, 31) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<i8>(self.bytes, 31) })
         } else {
             None
         }
@@ -168,7 +168,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn seven(&self) -> Option<i16> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 6) } {
-            Some(unsafe { proto_packet::io::decode_i16_unchecked(self.bytes, 32) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<i16>(self.bytes, 32) })
         } else {
             None
         }
@@ -178,7 +178,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn eight(&self) -> Option<i32> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 62, 7) } {
-            Some(unsafe { proto_packet::io::decode_i32_unchecked(self.bytes, 34) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<i32>(self.bytes, 34) })
         } else {
             None
         }
@@ -188,7 +188,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn nine(&self) -> Option<i64> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 63, 0) } {
-            Some(unsafe { proto_packet::io::decode_i64_unchecked(self.bytes, 38) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<i64>(self.bytes, 38) })
         } else {
             None
         }
@@ -198,7 +198,7 @@ impl<'a> IntegerFieldsRef<'a> {
     #[must_use]
     pub fn ten(&self) -> Option<i128> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 63, 1) } {
-            Some(unsafe { proto_packet::io::decode_i128_unchecked(self.bytes, 46) })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<i128>(self.bytes, 46) })
         } else {
             None
         }
@@ -212,7 +212,7 @@ impl IntegerFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(64)
     }
 
@@ -222,9 +222,19 @@ impl IntegerFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

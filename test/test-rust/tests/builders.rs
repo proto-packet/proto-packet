@@ -895,7 +895,7 @@ fn struct_boxed() {
 fn tree_builder(tree: &Tree) -> TreeBuilder<'_> {
     TreeBuilder {
         value: tree.value(),
-        children: List::map(tree.children(), tree_builder),
+        children: unsafe { List::mapped(tree.children(), tree_builder) },
     }
 }
 
@@ -907,14 +907,16 @@ fn mapped_lists() {
     let items: Vec<(String, u32)> = vec![(s("k"), 1), (s(""), u32::MAX)];
     check_builder!(
         &message!(CollectionsBuilder {
-            one: List::map(&numbers, |number: &u8| u32::from(*number)),
-            two: List::map(&keys, String::as_str),
-            three: List::map(&items, |(key, value): &(String, u32)| message!(
-                EntryBuilder {
-                    key: key.as_str(),
-                    value: *value,
-                }
-            )),
+            one: unsafe { List::mapped(&numbers, |number: &u8| u32::from(*number)) },
+            two: unsafe { List::mapped(&keys, String::as_str) },
+            three: unsafe {
+                List::mapped(&items, |(key, value): &(String, u32)| {
+                    message!(EntryBuilder {
+                        key: key.as_str(),
+                        value: *value,
+                    })
+                })
+            },
         }),
         &Collections::default()
             .with_one(Some(vec![1, 2, 255]))
@@ -926,9 +928,9 @@ fn mapped_lists() {
     let none: [u8; 0] = [];
     check_builder!(
         &message!(CollectionsBuilder {
-            one: List::map(&none, |number: &u8| u32::from(*number)),
-            two: List::map(&none, |_: &u8| ""),
-            three: List::map(&none, |_: &u8| EntryBuilder::default()),
+            one: unsafe { List::mapped(&none, |number: &u8| u32::from(*number)) },
+            two: unsafe { List::mapped(&none, |_: &u8| "") },
+            three: unsafe { List::mapped(&none, |_: &u8| EntryBuilder::default()) },
         }),
         &Collections::default()
             .with_one(Some(Vec::default()))
@@ -952,24 +954,27 @@ fn mapped_lists() {
     );
     check_builder!(
         &ListFieldsBuilder {
-            one: List::map(native.one(), |number: &u32| *number),
-            two: List::map(native.two(), |flag: &bool| *flag),
-            three: List::map(native.three(), String::as_str),
-            four: List::map(native.four(), |point: &Point| *point),
-            five: List::map(native.five(), |special: &SpecialTypes| {
-                SpecialTypesBuilder {
-                    one: special.one(),
-                    two: special.two(),
-                }
-            }),
-            six: List::map(native.six(), |bytes: &Vec<u8>| List::map(
-                bytes,
-                |byte: &u8| *byte
-            )),
+            one: unsafe { List::mapped(native.one(), |number: &u32| *number) },
+            two: unsafe { List::mapped(native.two(), |flag: &bool| *flag) },
+            three: unsafe { List::mapped(native.three(), String::as_str) },
+            four: unsafe { List::mapped(native.four(), |point: &Point| *point) },
+            five: unsafe {
+                List::mapped(native.five(), |special: &SpecialTypes| {
+                    SpecialTypesBuilder {
+                        one: special.one(),
+                        two: special.two(),
+                    }
+                })
+            },
+            six: unsafe {
+                List::mapped(native.six(), |bytes: &Vec<u8>| {
+                    List::mapped(bytes, |byte: &u8| *byte)
+                })
+            },
             seven: native
                 .seven()
-                .map(|seven: &[u16]| List::map(seven, |number: &u16| *number)),
-            eight: List::map(native.eight(), |empty: &Empty| *empty),
+                .map(|seven: &[u16]| unsafe { List::mapped(seven, |number: &u16| *number) }),
+            eight: unsafe { List::mapped(native.eight(), |empty: &Empty| *empty) },
         },
         &native,
     );
@@ -991,9 +996,11 @@ fn mapped_lists() {
     let points: [BoxPoint; 2] = [BoxPoint::new(1, 2), BoxPoint::new(i32::MAX, 0)];
     check_builder!(
         &BoxedPointsBuilder {
-            points: List::map(&points, |point: &BoxPoint| BoxedPointBuilder {
-                point: *point
-            }),
+            points: unsafe {
+                List::mapped(&points, |point: &BoxPoint| BoxedPointBuilder {
+                    point: *point,
+                })
+            },
         },
         &BoxedPoints::new(vec![
             BoxedPoint::new(BoxPoint::new(1, 2)),
@@ -1004,7 +1011,7 @@ fn mapped_lists() {
     // a case of a variant
     let sides: [u8; 2] = [3, 4];
     check_builder!(
-        &ShapeTwoBuilder::Polygon(List::map(&sides, |side: &u8| u32::from(*side))),
+        &ShapeTwoBuilder::Polygon(unsafe { List::mapped(&sides, |side: &u8| u32::from(*side)) }),
         &ShapeTwo::Polygon(vec![3, 4]),
     );
 }
@@ -1133,7 +1140,7 @@ fn sources_of_values() {
         let builder: ListCasesBuilder<'_> = ListCasesBuilder::Three(Map::from(&entries));
         assert_eq!(
             builder.encoded_len(),
-            Err(proto_packet::DecodeError::InvalidMap),
+            Err(proto_packet::Error::InvalidMap),
             "{entries:?}"
         );
     }
@@ -1141,17 +1148,17 @@ fn sources_of_values() {
     // a map of the program is mapped to the sources of its entries, which must stay in order
     let names: BTreeMap<String, u8> = BTreeMap::from([(s("a"), 1), (s("b"), 2)]);
     check_builder!(
-        &ListCasesBuilder::Three(Map::mapped(&names, |key, value| (key.as_str(), *value))),
+        &ListCasesBuilder::Three(unsafe {
+            Map::mapped(&names, |key, value| (key.as_str(), *value))
+        }),
         &ListCases::Three(names.clone()),
     );
-    let reversed: ListCasesBuilder<'_> =
-        ListCasesBuilder::Three(Map::mapped(&names, |key, value| {
+    let reversed: ListCasesBuilder<'_> = ListCasesBuilder::Three(unsafe {
+        Map::mapped(&names, |key, value| {
             (if key == "a" { "z" } else { "y" }, *value)
-        }));
-    assert_eq!(
-        reversed.encoded_len(),
-        Err(proto_packet::DecodeError::InvalidMap)
-    );
+        })
+    });
+    assert_eq!(reversed.encoded_len(), Err(proto_packet::Error::InvalidMap));
 
     // a struct that is `Copy` is its own builder
     let point: proto_packet_test::structs::nested::PointBuilder = Point::new(1, 2);

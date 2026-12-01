@@ -303,8 +303,8 @@ impl Branch {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::Element::element_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the struct to the `target` slice.
@@ -313,9 +313,19 @@ impl Branch {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -328,24 +338,24 @@ impl Branch {
         use proto_packet::io;
 
         unsafe {
-            io::encode_value_unchecked(self.leaf(), target, 0, 4);
-            io::encode_value_unchecked(self.twig(), target, 4, 4);
-            io::encode_value_unchecked(self.bud(), target, 8, 5);
-            io::encode_array_unchecked(self.pair(), target, 13, 10);
-            io::encode_u8_unchecked(
-                u8::from(self.leaf().is_some())
+            io::write_optional_value_unchecked(self.leaf(), target, 0);
+            io::write_optional_value_unchecked(self.twig(), target, 4);
+            io::write_optional_value_unchecked(self.bud(), target, 8);
+            io::write_optional_value_unchecked(self.pair(), target, 13);
+            io::write_value_unchecked(
+                &(u8::from(self.leaf().is_some())
                     | (u8::from(self.twig().is_some()) << 1)
                     | (u8::from(self.bud().is_some()) << 2)
                     | (u8::from(self.pair().is_some()) << 3)
-                    | (u8::from(self.next().is_some()) << 4),
+                    | (u8::from(self.next().is_some()) << 4)),
                 target,
                 23,
             );
-            let end: usize = io::encode_list_unchecked(self.buds(), target, 32);
+            let end: usize = io::write_value_unchecked(self.buds(), target, 32);
             io::encode_end_unchecked(end - 24, target, 24);
-            let end: usize = io::encode_map_unchecked(Some(self.labels()), target, end);
+            let end: usize = io::write_value_unchecked(self.labels(), target, end);
             io::encode_end_unchecked(end - 24, target, 28);
-            let end: usize = io::encode_tail_value_unchecked(self.next(), target, end);
+            let end: usize = io::write_optional_value_unchecked(self.next(), target, end);
             end
         }
     }
@@ -358,7 +368,7 @@ impl Branch {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::BranchRef::new(bytes)?.decode())
     }
 
@@ -379,7 +389,7 @@ impl Branch {
                 .bud()
                 .map(|value: crate::levels::structs::BudRef<'_>| value.decode()),
             pair: encoded.pair().map(
-                |value: proto_packet::io::EncodedArray<'_, crate::levels::structs::Bud, 2>| {
+                |value: proto_packet::io::ArrayRef<'_, crate::levels::structs::Bud, 2>| {
                     value.decode()
                 },
             ),
@@ -392,7 +402,33 @@ impl Branch {
     }
 }
 
-impl proto_packet::io::Element for Branch {
+unsafe impl proto_packet::io::Source for Branch {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::check_nested_levels(levels, 1)?;
+        proto_packet::io::optional_value_len_nested(self.leaf(), levels - 1)?;
+        proto_packet::io::optional_value_len_nested(self.twig(), levels - 1)?;
+        proto_packet::io::optional_value_len_nested(self.bud(), levels - 1)?;
+        proto_packet::io::optional_value_len_nested(self.pair(), levels - 1)?;
+        proto_packet::io::check_struct_lens([
+            32,
+            proto_packet::io::Source::source_len_nested(self.buds(), levels - 1)?,
+            proto_packet::io::Source::source_len_nested(self.labels(), levels - 1)?,
+            proto_packet::io::optional_value_len_nested(self.next(), levels - 1)?,
+        ])
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for Branch {
     type Ref<'a> = super::BranchRef<'a>;
     type View<'a> = super::BranchView<'a>;
 
@@ -400,14 +436,11 @@ impl proto_packet::io::Element for Branch {
 
     const LEVELS: Option<usize> = None;
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::BranchRef::validate(bytes)
     }
 
-    fn validate_nested_element(
-        bytes: &[u8],
-        levels: usize,
-    ) -> Result<(), proto_packet::DecodeError> {
+    fn validate_nested_element(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
         super::BranchRef::validate_nested(bytes, levels)
     }
 
@@ -462,28 +495,6 @@ impl proto_packet::io::Element for Branch {
             .then_with(|| {
                 io::cmp_refs::<Option<crate::levels::structs::Branch>>(a.next(), b.next())
             })
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    fn element_len_nested(&self, levels: usize) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::struct_len_nested(self.leaf(), levels - 1)?;
-        proto_packet::io::struct_len_nested(self.twig(), levels - 1)?;
-        proto_packet::io::struct_len_nested(self.bud(), levels - 1)?;
-        proto_packet::io::array_len_nested(self.pair(), levels - 1)?;
-        proto_packet::io::check_struct_lens([
-            32,
-            proto_packet::io::list_len_nested(self.buds(), levels - 1)?,
-            proto_packet::io::map_len_nested(Some(self.labels()), levels - 1)?,
-            proto_packet::io::struct_len_nested(self.next(), levels - 1)?,
-        ])
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

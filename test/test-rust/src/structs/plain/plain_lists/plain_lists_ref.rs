@@ -14,33 +14,33 @@ impl PlainListsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         io::check_tail(bytes, 0, 8)?;
-        io::EncodedList::<crate::structs::nested::Point>::validate(unsafe {
+        io::ListRef::<crate::structs::nested::Point>::validate(unsafe {
             io::read_tail_unchecked(bytes, 0, 8, 0)
         })?;
-        io::EncodedList::<crate::structs::plain::Vector>::validate(unsafe {
+        io::ListRef::<crate::structs::plain::Vector>::validate(unsafe {
             io::read_tail_unchecked(bytes, 0, 8, 1)
         })?;
-        io::EncodedList::<crate::structs::plain::Triangle>::validate(unsafe {
+        io::ListRef::<crate::structs::plain::Triangle>::validate(unsafe {
             io::read_tail_unchecked(bytes, 0, 8, 2)
         })?;
-        io::EncodedList::<crate::structs::plain::Weighted>::validate(unsafe {
+        io::ListRef::<crate::structs::plain::Weighted>::validate(unsafe {
             io::read_tail_unchecked(bytes, 0, 8, 3)
         })?;
-        io::EncodedList::<crate::structs::plain::Glyph>::validate(unsafe {
+        io::ListRef::<crate::structs::plain::Glyph>::validate(unsafe {
             io::read_tail_unchecked(bytes, 0, 8, 4)
         })?;
-        io::EncodedList::<crate::structs::plain::Padded>::validate(unsafe {
+        io::ListRef::<crate::structs::plain::Padded>::validate(unsafe {
             io::read_tail_unchecked(bytes, 0, 8, 5)
         })?;
-        io::EncodedList::<proto_packet::types::Float64>::validate(unsafe {
+        io::ListRef::<proto_packet::types::Float64>::validate(unsafe {
             io::read_tail_unchecked(bytes, 0, 8, 6)
         })?;
-        io::EncodedList::<char>::validate(unsafe { io::read_tail_unchecked(bytes, 0, 8, 7) })?;
-        io::EncodedList::<bool>::validate(unsafe { io::read_tail_unchecked(bytes, 0, 8, 8) })?;
+        io::ListRef::<char>::validate(unsafe { io::read_tail_unchecked(bytes, 0, 8, 7) })?;
+        io::ListRef::<bool>::validate(unsafe { io::read_tail_unchecked(bytes, 0, 8, 8) })?;
         Ok(())
     }
 }
@@ -52,7 +52,7 @@ impl<'a> PlainListsRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -97,93 +97,76 @@ impl<'a> PlainListsRef<'a> {
     //! Fields
 
     /// Gets the `one` field.
-    #[must_use]
-    pub fn one(&self) -> proto_packet::io::EncodedList<'a, crate::structs::nested::Point> {
+    pub fn one(&self) -> proto_packet::io::ListRef<'a, crate::structs::nested::Point> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<crate::structs::nested::Point>>(
                 self.bytes, 0, 8, 0,
-            ))
+            )
         }
     }
 
     /// Gets the `two` field.
-    #[must_use]
-    pub fn two(&self) -> proto_packet::io::EncodedList<'a, crate::structs::plain::Vector> {
+    pub fn two(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Vector> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<crate::structs::plain::Vector>>(
                 self.bytes, 0, 8, 1,
-            ))
+            )
         }
     }
 
     /// Gets the `three` field.
-    #[must_use]
-    pub fn three(&self) -> proto_packet::io::EncodedList<'a, crate::structs::plain::Triangle> {
+    pub fn three(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Triangle> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<crate::structs::plain::Triangle>>(
                 self.bytes, 0, 8, 2,
-            ))
+            )
         }
     }
 
     /// Gets the `four` field.
-    #[must_use]
-    pub fn four(&self) -> proto_packet::io::EncodedList<'a, crate::structs::plain::Weighted> {
+    pub fn four(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Weighted> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<crate::structs::plain::Weighted>>(
                 self.bytes, 0, 8, 3,
-            ))
+            )
         }
     }
 
     /// Gets the `five` field.
-    #[must_use]
-    pub fn five(&self) -> proto_packet::io::EncodedList<'a, crate::structs::plain::Glyph> {
+    pub fn five(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Glyph> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<crate::structs::plain::Glyph>>(
                 self.bytes, 0, 8, 4,
-            ))
+            )
         }
     }
 
     /// Gets the `six` field.
-    #[must_use]
-    pub fn six(&self) -> proto_packet::io::EncodedList<'a, crate::structs::plain::Padded> {
+    pub fn six(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Padded> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<crate::structs::plain::Padded>>(
                 self.bytes, 0, 8, 5,
-            ))
+            )
         }
     }
 
     /// Gets the `seven` field.
-    #[must_use]
-    pub fn seven(&self) -> proto_packet::io::EncodedList<'a, proto_packet::types::Float64> {
+    pub fn seven(&self) -> proto_packet::io::ListRef<'a, proto_packet::types::Float64> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<proto_packet::types::Float64>>(
                 self.bytes, 0, 8, 6,
-            ))
+            )
         }
     }
 
     /// Gets the `eight` field.
-    #[must_use]
-    pub fn eight(&self) -> proto_packet::io::EncodedList<'a, char> {
-        unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 0, 8, 7,
-            ))
-        }
+    pub fn eight(&self) -> proto_packet::io::ListRef<'a, char> {
+        unsafe { proto_packet::io::read_tail_value_unchecked::<Vec<char>>(self.bytes, 0, 8, 7) }
     }
 
     /// Gets the `nine` field.
-    #[must_use]
-    pub fn nine(&self) -> proto_packet::io::EncodedList<'a, bool> {
-        unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 0, 8, 8,
-            ))
-        }
+    pub fn nine(&self) -> proto_packet::io::ListRef<'a, bool> {
+        unsafe { proto_packet::io::read_tail_value_unchecked::<Vec<bool>>(self.bytes, 0, 8, 8) }
     }
 }
 
@@ -194,7 +177,7 @@ impl PlainListsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -204,9 +187,19 @@ impl PlainListsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

@@ -14,7 +14,7 @@ impl<'a> IntegerFieldsMut<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::Error> {
         super::IntegerFieldsRef::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -48,52 +48,52 @@ impl IntegerFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: u8) {
-        unsafe { proto_packet::io::encode_u8_unchecked(value, self.bytes, 0) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 0) };
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: u16) {
-        unsafe { proto_packet::io::encode_u16_unchecked(value, self.bytes, 1) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 1) };
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: u32) {
-        unsafe { proto_packet::io::encode_u32_unchecked(value, self.bytes, 3) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 3) };
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: u64) {
-        unsafe { proto_packet::io::encode_u64_unchecked(value, self.bytes, 7) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 7) };
     }
 
     /// Sets the `five` field.
     pub fn set_five(&mut self, value: u128) {
-        unsafe { proto_packet::io::encode_u128_unchecked(value, self.bytes, 15) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 15) };
     }
 
     /// Sets the `six` field.
     pub fn set_six(&mut self, value: i8) {
-        unsafe { proto_packet::io::encode_i8_unchecked(value, self.bytes, 31) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 31) };
     }
 
     /// Sets the `seven` field.
     pub fn set_seven(&mut self, value: i16) {
-        unsafe { proto_packet::io::encode_i16_unchecked(value, self.bytes, 32) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 32) };
     }
 
     /// Sets the `eight` field.
     pub fn set_eight(&mut self, value: i32) {
-        unsafe { proto_packet::io::encode_i32_unchecked(value, self.bytes, 34) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 34) };
     }
 
     /// Sets the `nine` field.
     pub fn set_nine(&mut self, value: i64) {
-        unsafe { proto_packet::io::encode_i64_unchecked(value, self.bytes, 38) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 38) };
     }
 
     /// Sets the `ten` field.
     pub fn set_ten(&mut self, value: i128) {
-        unsafe { proto_packet::io::encode_i128_unchecked(value, self.bytes, 46) };
+        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 46) };
     }
 }
 
@@ -104,7 +104,7 @@ impl IntegerFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(62)
     }
 
@@ -114,9 +114,19 @@ impl IntegerFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

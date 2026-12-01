@@ -14,7 +14,7 @@ impl BranchRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         Self::validate_nested(bytes, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
@@ -23,7 +23,7 @@ impl BranchRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     /// Returns an error if the struct needs more than the `levels`.
-    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         io::check_nested_levels(levels, 1)?;
@@ -51,18 +51,18 @@ impl BranchRef<'_> {
             io::check_absent(bytes, 8, 5)?;
         }
         if unsafe { io::decode_bool_bit_unchecked(bytes, 23, 3) } {
-            io::EncodedArray::<crate::levels::structs::Bud, 2>::validate_nested(
+            io::ArrayRef::<crate::levels::structs::Bud, 2>::validate_nested(
                 &bytes[13..23],
                 levels - 1,
             )?;
         } else {
             io::check_absent(bytes, 13, 10)?;
         }
-        io::EncodedList::<crate::levels::structs::Bud>::validate_nested(
+        io::ListRef::<crate::levels::structs::Bud>::validate_nested(
             unsafe { io::read_tail_unchecked(bytes, 24, 2, 0) },
             levels - 1,
         )?;
-        io::EncodedMap::<u8, crate::levels::structs::Bud>::validate_nested(
+        io::MapRef::<u8, crate::levels::structs::Bud>::validate_nested(
             unsafe { io::read_tail_unchecked(bytes, 24, 2, 1) },
             levels - 1,
         )?;
@@ -72,7 +72,7 @@ impl BranchRef<'_> {
                 levels - 1,
             )?;
         } else {
-            io::check_tail_absent(bytes, 24, 2, 2)?;
+            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 24, 2, 2) })?;
         }
         Ok(())
     }
@@ -85,7 +85,7 @@ impl<'a> BranchRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -134,7 +134,9 @@ impl<'a> BranchRef<'a> {
     pub fn leaf(&self) -> Option<crate::levels::structs::LeafRef<'a>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 23, 0) } {
             Some(unsafe {
-                crate::levels::structs::LeafRef::new_unchecked(self.bytes.get_unchecked(0..4))
+                proto_packet::io::read_value_unchecked::<crate::levels::structs::Leaf>(
+                    self.bytes, 0,
+                )
             })
         } else {
             None
@@ -146,7 +148,9 @@ impl<'a> BranchRef<'a> {
     pub fn twig(&self) -> Option<crate::levels::structs::TwigRef<'a>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 23, 1) } {
             Some(unsafe {
-                crate::levels::structs::TwigRef::new_unchecked(self.bytes.get_unchecked(4..8))
+                proto_packet::io::read_value_unchecked::<crate::levels::structs::Twig>(
+                    self.bytes, 4,
+                )
             })
         } else {
             None
@@ -158,7 +162,7 @@ impl<'a> BranchRef<'a> {
     pub fn bud(&self) -> Option<crate::levels::structs::BudRef<'a>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 23, 2) } {
             Some(unsafe {
-                crate::levels::structs::BudRef::new_unchecked(self.bytes.get_unchecked(8..13))
+                proto_packet::io::read_value_unchecked::<crate::levels::structs::Bud>(self.bytes, 8)
             })
         } else {
             None
@@ -167,12 +171,12 @@ impl<'a> BranchRef<'a> {
 
     /// Gets the `pair` field.
     #[must_use]
-    pub fn pair(
-        &self,
-    ) -> Option<proto_packet::io::EncodedArray<'a, crate::levels::structs::Bud, 2>> {
+    pub fn pair(&self) -> Option<proto_packet::io::ArrayRef<'a, crate::levels::structs::Bud, 2>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 23, 3) } {
             Some(unsafe {
-                proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(13..23))
+                proto_packet::io::read_value_unchecked::<[crate::levels::structs::Bud; 2]>(
+                    self.bytes, 13,
+                )
             })
         } else {
             None
@@ -180,22 +184,20 @@ impl<'a> BranchRef<'a> {
     }
 
     /// Gets the `buds` field.
-    #[must_use]
-    pub fn buds(&self) -> proto_packet::io::EncodedList<'a, crate::levels::structs::Bud> {
+    pub fn buds(&self) -> proto_packet::io::ListRef<'a, crate::levels::structs::Bud> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<crate::levels::structs::Bud>>(
                 self.bytes, 24, 2, 0,
-            ))
+            )
         }
     }
 
     /// Gets the `labels` field.
-    #[must_use]
-    pub fn labels(&self) -> proto_packet::io::EncodedMap<'a, u8, crate::levels::structs::Bud> {
+    pub fn labels(&self) -> proto_packet::io::MapRef<'a, u8, crate::levels::structs::Bud> {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 24, 2, 1,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                std::collections::BTreeMap<u8, crate::levels::structs::Bud>,
+            >(self.bytes, 24, 2, 1)
         }
     }
 
@@ -204,8 +206,8 @@ impl<'a> BranchRef<'a> {
     pub fn next(&self) -> Option<crate::levels::structs::BranchRef<'a>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 23, 4) } {
             Some(unsafe {
-                crate::levels::structs::BranchRef::new_unchecked(
-                    proto_packet::io::read_tail_unchecked(self.bytes, 24, 2, 2),
+                proto_packet::io::read_tail_value_unchecked::<crate::levels::structs::Branch>(
+                    self.bytes, 24, 2, 2,
                 )
             })
         } else {
@@ -221,7 +223,7 @@ impl BranchRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -231,9 +233,19 @@ impl BranchRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

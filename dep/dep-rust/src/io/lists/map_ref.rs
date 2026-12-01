@@ -1,5 +1,5 @@
-use crate::DecodeError;
-use crate::io::{ArrayElements, Element, EncodedList, MapIter};
+use crate::Error;
+use crate::io::{ArrayElements, Element, ListRef, MapIter, encode_to_vec};
 use crate::io::{check_len, decode_u32_unchecked};
 use std::borrow::Borrow;
 use std::cmp::Ordering;
@@ -15,12 +15,13 @@ use std::marker::PhantomData;
 /// - The values are stored like an array as long as the keys, so only the keys have a count.
 /// - The keys are strictly increasing, so a value is found by a binary search.
 /// - A map has one encoding, so two maps are equal when their bytes are.
-pub struct EncodedMap<'a, K, V> {
+#[must_use]
+pub struct MapRef<'a, K, V> {
     bytes: &'a [u8],
     entry: PhantomData<(K, V)>,
 }
 
-impl<K, V> EncodedMap<'_, K, V>
+impl<K, V> MapRef<'_, K, V>
 where
     K: Element,
     V: Element,
@@ -28,16 +29,16 @@ where
     //! Validation
 
     /// The size of the offset where the keys end.
-    const KEYS_END_SIZE: usize = 4;
+    pub(crate) const KEYS_END_SIZE: usize = 4;
 
     /// Validates the `bytes` of a map.
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), Error> {
         Self::validate_with(
             bytes,
-            EncodedList::<K>::validate,
+            ListRef::<K>::validate,
             |values: &[u8], count: usize| ArrayElements::<V>::new(values, count).validate(),
         )
     }
@@ -50,10 +51,10 @@ where
     /// # Errors
     /// - The `bytes` are not a valid encoding.
     /// - A key or a value needs more than the `levels`.
-    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), DecodeError> {
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), Error> {
         Self::validate_with(
             bytes,
-            |keys: &[u8]| EncodedList::<K>::validate_nested(keys, levels),
+            |keys: &[u8]| ListRef::<K>::validate_nested(keys, levels),
             |values: &[u8], count: usize| {
                 ArrayElements::<V>::new(values, count).validate_nested(levels)
             },
@@ -64,15 +65,11 @@ where
     ///
     /// # Note
     /// - The `validate_keys` function validates the list of the keys.
-    /// - The `validate_values` function validates the count of the values.
-    fn validate_with<F, G>(
-        bytes: &[u8],
-        validate_keys: F,
-        validate_values: G,
-    ) -> Result<(), DecodeError>
+    /// - The `validate_values` function validates the values, given their count.
+    fn validate_with<F, G>(bytes: &[u8], validate_keys: F, validate_values: G) -> Result<(), Error>
     where
-        F: FnOnce(&[u8]) -> Result<(), DecodeError>,
-        G: FnOnce(&[u8], usize) -> Result<(), DecodeError>,
+        F: FnOnce(&[u8]) -> Result<(), Error>,
+        G: FnOnce(&[u8], usize) -> Result<(), Error>,
     {
         if bytes.is_empty() {
             return Ok(());
@@ -80,24 +77,24 @@ where
         check_len(bytes, Self::KEYS_END_SIZE)?;
         let keys_end: usize = unsafe { decode_u32_unchecked(bytes, 0) } as usize;
         if keys_end <= Self::KEYS_END_SIZE || keys_end > bytes.len() {
-            return Err(DecodeError::InvalidMap);
+            return Err(Error::InvalidMap);
         }
         let keys: &[u8] = &bytes[Self::KEYS_END_SIZE..keys_end];
         validate_keys(keys)?;
-        let keys: EncodedList<'_, K> = unsafe { EncodedList::new_unchecked(keys) };
+        let keys: ListRef<'_, K> = unsafe { ListRef::new_unchecked(keys) };
         validate_values(&bytes[keys_end..], keys.len())?;
         for index in 1..keys.len() {
             let (previous, key): (K::Ref<'_>, K::Ref<'_>) =
                 unsafe { (keys.get_unchecked(index - 1), keys.get_unchecked(index)) };
             if K::cmp_refs(previous, key) != Ordering::Less {
-                return Err(DecodeError::InvalidMap);
+                return Err(Error::InvalidMap);
             }
         }
         Ok(())
     }
 }
 
-impl<'a, K, V> EncodedMap<'a, K, V>
+impl<'a, K, V> MapRef<'a, K, V>
 where
     K: Element,
     V: Element,
@@ -108,7 +105,7 @@ where
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, Error> {
         Self::validate(bytes)?;
         Ok(Self {
             bytes,
@@ -120,7 +117,6 @@ where
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
-    #[must_use]
     pub const unsafe fn new_unchecked(bytes: &'a [u8]) -> Self {
         Self {
             bytes,
@@ -129,29 +125,29 @@ where
     }
 }
 
-impl<K, V> Copy for EncodedMap<'_, K, V> {}
+impl<K, V> Copy for MapRef<'_, K, V> {}
 
-impl<K, V> Clone for EncodedMap<'_, K, V> {
+impl<K, V> Clone for MapRef<'_, K, V> {
     fn clone(&self) -> Self {
         *self
     }
 }
 
-impl<K, V> Eq for EncodedMap<'_, K, V> {}
+impl<K, V> Eq for MapRef<'_, K, V> {}
 
-impl<K, V> PartialEq for EncodedMap<'_, K, V> {
+impl<K, V> PartialEq for MapRef<'_, K, V> {
     fn eq(&self, other: &Self) -> bool {
         self.bytes == other.bytes
     }
 }
 
-impl<K, V> Hash for EncodedMap<'_, K, V> {
+impl<K, V> Hash for MapRef<'_, K, V> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.bytes.hash(state);
     }
 }
 
-impl<'a, K, V> EncodedMap<'a, K, V>
+impl<'a, K, V> MapRef<'a, K, V>
 where
     K: Element,
     V: Element,
@@ -177,14 +173,13 @@ where
     }
 
     /// Gets the keys, which are strictly increasing.
-    #[must_use]
-    pub fn keys(&self) -> EncodedList<'a, K> {
+    pub fn keys(&self) -> ListRef<'a, K> {
         if self.bytes.is_empty() {
-            return unsafe { EncodedList::new_unchecked(self.bytes) };
+            return unsafe { ListRef::new_unchecked(self.bytes) };
         }
         unsafe {
             let keys_end: usize = decode_u32_unchecked(self.bytes, 0) as usize;
-            EncodedList::new_unchecked(self.bytes.get_unchecked(Self::KEYS_END_SIZE..keys_end))
+            ListRef::new_unchecked(self.bytes.get_unchecked(Self::KEYS_END_SIZE..keys_end))
         }
     }
 
@@ -203,7 +198,7 @@ where
     }
 }
 
-impl<'a, K, V> EncodedMap<'a, K, V>
+impl<'a, K, V> MapRef<'a, K, V>
 where
     K: Element,
     V: Element,
@@ -228,8 +223,7 @@ where
     /// # Note
     /// - A key that can't be encoded isn't a key of an encoded map.
     fn get_by_encoded(&self, key: &K) -> Option<V::Ref<'a>> {
-        let mut encoded: Vec<u8> = vec![0; key.element_len().ok()?];
-        unsafe { key.encode_element_unchecked(encoded.as_mut_slice()) };
+        let encoded: Vec<u8> = encode_to_vec(key).ok()?;
         self.get_by_ref(unsafe { K::read_element_unchecked(encoded.as_slice()) })
     }
 
@@ -240,6 +234,9 @@ where
     }
 
     /// Gets the value of the `key`, which a read key borrows as. (ex: a `&str` for a `String` key)
+    ///
+    /// # Note
+    /// - The order of `Q` must be the order of the keys, or the key isn't found.
     #[must_use]
     pub fn get_borrowed<Q>(&self, key: &Q) -> Option<V::Ref<'a>>
     where
@@ -250,12 +247,14 @@ where
     }
 
     /// Finds the value of the key that the `compare` function says is equal, by a binary search.
-    /// The function compares a key of the map to the key to find.
+    ///
+    /// # Note
+    /// - The `compare` function compares a key of the map to the key to find.
     fn find<F>(&self, compare: F) -> Option<V::Ref<'a>>
     where
         F: Fn(K::Ref<'a>) -> Ordering,
     {
-        let keys: EncodedList<'a, K> = self.keys();
+        let keys: ListRef<'a, K> = self.keys();
         let (mut low, mut high): (usize, usize) = (0, keys.len());
         while low < high {
             let middle: usize = low + (high - low) / 2;
@@ -284,7 +283,7 @@ where
     }
 }
 
-impl<'a, K, V> IntoIterator for EncodedMap<'a, K, V>
+impl<'a, K, V> IntoIterator for MapRef<'a, K, V>
 where
     K: Element,
     V: Element,
@@ -297,9 +296,9 @@ where
     }
 }
 
-impl<K, V> Debug for EncodedMap<'_, K, V> {
+impl<K, V> Debug for MapRef<'_, K, V> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("EncodedMap")
+        f.debug_struct("MapRef")
             .field("bytes", &self.bytes)
             .finish()
     }

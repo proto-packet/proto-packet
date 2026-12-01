@@ -94,7 +94,7 @@ impl Pair {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(4)
     }
 
@@ -104,9 +104,19 @@ impl Pair {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -119,9 +129,9 @@ impl Pair {
         use proto_packet::io;
 
         unsafe {
-            io::encode_u8_unchecked(self.first().unwrap_or_default(), target, 0);
-            io::encode_u16_unchecked(self.second(), target, 1);
-            io::encode_u8_unchecked(u8::from(self.first().is_some()), target, 3);
+            io::write_optional_value_unchecked(self.first().as_ref(), target, 0);
+            io::write_value_unchecked(&self.second(), target, 1);
+            io::write_value_unchecked(&u8::from(self.first().is_some()), target, 3);
         }
 
         4
@@ -135,7 +145,7 @@ impl Pair {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::PairRef::new(bytes)?.decode())
     }
 
@@ -152,7 +162,19 @@ impl Pair {
     }
 }
 
-impl proto_packet::io::Element for Pair {
+unsafe impl proto_packet::io::Source for Pair {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for Pair {
     type Ref<'a> = super::PairRef<'a>;
     type View<'a> = super::PairView<'a>;
 
@@ -160,7 +182,7 @@ impl proto_packet::io::Element for Pair {
 
     const LEVELS: Option<usize> = Some(1);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::PairRef::validate(bytes)
     }
 
@@ -196,14 +218,6 @@ impl proto_packet::io::Element for Pair {
 
         io::cmp_refs::<Option<u8>>(a.first(), b.first())
             .then_with(|| io::cmp_refs::<u16>(a.second(), b.second()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

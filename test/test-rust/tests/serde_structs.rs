@@ -86,6 +86,10 @@ fn floats() {
         from_json::<FloatFields>(r#"{"one":1,"two":-2}"#).unwrap(),
         FloatFields::new(Float32::new(1.0), Float64::new(-2.0))
     );
+
+    // a finite number too large for an `f32` isn't read as infinity
+    assert!(from_json::<FloatFields>(r#"{"one":1e40,"two":0}"#).is_err());
+    assert!(from_json::<FloatFields>(r#"{"one":0,"two":1e300}"#).is_ok());
 }
 
 #[test]
@@ -137,6 +141,11 @@ fn times() {
         "+2026-01-01",
         "-5877641-06-22",
         "2026-11-22T00:00",
+        "01970-01-01",
+        "+010000-01-01",
+        "+12345678-01-01",
+        "+9000000000000000000-01-01",
+        "+6212172792230574400-03-01",
     ] {
         let json: String =
             format!(r#"{{"one":"1","two":"2","three":"3","four":"{text}","five":"5"}}"#);
@@ -310,4 +319,26 @@ fn optional_values() {
     let json: String = support::json(&value);
     assert!(json.contains(r#""four":null,"five":null"#), "{json}");
     assert_eq!(from_json::<OptionalValues>(&json).unwrap(), value);
+}
+
+#[test]
+fn runtime_types() {
+    // a runtime type has serde's traits in its own form, so a type of the program can hold it
+    assert_eq!(
+        serde_json::to_string(&Date::new(0)).unwrap(),
+        r#""1970-01-01""#
+    );
+    assert_eq!(
+        serde_json::from_str::<Date>(r#""1970-01-01""#).unwrap(),
+        Date::new(0)
+    );
+    assert_eq!(
+        serde_json::to_string(&Nanotime::new(-1)).unwrap(),
+        r#""-1""#
+    );
+    assert_eq!(serde_json::to_string(&Float32::new(1.5)).unwrap(), "1.5");
+    assert_eq!(
+        serde_json::from_str::<Float64>("2.5").unwrap(),
+        Float64::new(2.5)
+    );
 }

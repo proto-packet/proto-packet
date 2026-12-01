@@ -413,18 +413,18 @@ impl PlainLists {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([
             32,
-            proto_packet::io::list_len(self.one())?,
-            proto_packet::io::list_len(self.two())?,
-            proto_packet::io::list_len(self.three())?,
-            proto_packet::io::list_len(self.four())?,
-            proto_packet::io::list_len(self.five())?,
-            proto_packet::io::list_len(self.six())?,
-            proto_packet::io::list_len(self.seven())?,
-            proto_packet::io::list_len(self.eight())?,
-            proto_packet::io::list_len(self.nine())?,
+            proto_packet::io::Source::source_len(self.one())?,
+            proto_packet::io::Source::source_len(self.two())?,
+            proto_packet::io::Source::source_len(self.three())?,
+            proto_packet::io::Source::source_len(self.four())?,
+            proto_packet::io::Source::source_len(self.five())?,
+            proto_packet::io::Source::source_len(self.six())?,
+            proto_packet::io::Source::source_len(self.seven())?,
+            proto_packet::io::Source::source_len(self.eight())?,
+            proto_packet::io::Source::source_len(self.nine())?,
         ])
     }
 
@@ -434,9 +434,19 @@ impl PlainLists {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -449,23 +459,23 @@ impl PlainLists {
         use proto_packet::io;
 
         unsafe {
-            let end: usize = io::encode_list_unchecked(self.one(), target, 32);
+            let end: usize = io::write_value_unchecked(self.one(), target, 32);
             io::encode_end_unchecked(end, target, 0);
-            let end: usize = io::encode_list_unchecked(self.two(), target, end);
+            let end: usize = io::write_value_unchecked(self.two(), target, end);
             io::encode_end_unchecked(end, target, 4);
-            let end: usize = io::encode_list_unchecked(self.three(), target, end);
+            let end: usize = io::write_value_unchecked(self.three(), target, end);
             io::encode_end_unchecked(end, target, 8);
-            let end: usize = io::encode_list_unchecked(self.four(), target, end);
+            let end: usize = io::write_value_unchecked(self.four(), target, end);
             io::encode_end_unchecked(end, target, 12);
-            let end: usize = io::encode_list_unchecked(self.five(), target, end);
+            let end: usize = io::write_value_unchecked(self.five(), target, end);
             io::encode_end_unchecked(end, target, 16);
-            let end: usize = io::encode_list_unchecked(self.six(), target, end);
+            let end: usize = io::write_value_unchecked(self.six(), target, end);
             io::encode_end_unchecked(end, target, 20);
-            let end: usize = io::encode_list_unchecked(self.seven(), target, end);
+            let end: usize = io::write_value_unchecked(self.seven(), target, end);
             io::encode_end_unchecked(end, target, 24);
-            let end: usize = io::encode_list_unchecked(self.eight(), target, end);
+            let end: usize = io::write_value_unchecked(self.eight(), target, end);
             io::encode_end_unchecked(end, target, 28);
-            let end: usize = io::encode_list_unchecked(self.nine(), target, end);
+            let end: usize = io::write_value_unchecked(self.nine(), target, end);
             end
         }
     }
@@ -478,7 +488,7 @@ impl PlainLists {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::PlainListsRef::new(bytes)?.decode())
     }
 
@@ -503,7 +513,19 @@ impl PlainLists {
     }
 }
 
-impl proto_packet::io::Element for PlainLists {
+unsafe impl proto_packet::io::Source for PlainLists {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for PlainLists {
     type Ref<'a> = super::PlainListsRef<'a>;
     type View<'a> = super::PlainListsView<'a>;
 
@@ -511,7 +533,7 @@ impl proto_packet::io::Element for PlainLists {
 
     const LEVELS: Option<usize> = Some(3);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::PlainListsRef::validate(bytes)
     }
 
@@ -563,14 +585,6 @@ impl proto_packet::io::Element for PlainLists {
             .then_with(|| io::cmp_refs::<Vec<proto_packet::types::Float64>>(a.seven(), b.seven()))
             .then_with(|| io::cmp_refs::<Vec<char>>(a.eight(), b.eight()))
             .then_with(|| io::cmp_refs::<Vec<bool>>(a.nine(), b.nine()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

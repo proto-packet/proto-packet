@@ -33,7 +33,7 @@ impl RustGenerator {
         block.add_statement(self.gen_message_unknown_fields(context));
         block.add_empty_line();
         let len_nested: Option<Function> = context.levels().is_counted().then(|| {
-            let mut len: Function = self.gen_len_nested(Self::ELEMENT_LEN_NESTED);
+            let mut len: Function = self.gen_len_nested(Self::SOURCE_LEN_NESTED);
             self.add_message_len(context, &mut len);
             len
         });
@@ -48,7 +48,11 @@ impl RustGenerator {
         block.add_empty_line();
         block.add_statement(self.gen_message_decoding(context));
         block.add_empty_line();
-        block.add_statement(self.gen_element_by_bytes(context, len_nested, false));
+        let [source, element]: [ImplBlock; 2] =
+            self.gen_element_by_bytes(context, len_nested, false);
+        block.add_statement(source);
+        block.add_empty_line();
+        block.add_statement(element);
         if self.is_serde() {
             self.add_message_serde(context, block);
         }
@@ -145,7 +149,7 @@ impl RustGenerator {
         format!(
             "let lens = |message: &Self| -> Result<[Option<usize>; {}], {}> {{ Ok([{lens}]) }}",
             fields.len(),
-            Self::DECODE_ERROR
+            Self::ERROR
         )
     }
 
@@ -266,7 +270,7 @@ impl RustGenerator {
     fn gen_message_encoded_len(&self, context: &MessageContext, is_counted: bool) -> Function {
         let mut encoded_len: Function = self.gen_encoded_len(context.noun());
         if is_counted {
-            encoded_len.add_literal(self.native_len_with_levels());
+            encoded_len.add_literal(self.len_with_levels());
         } else {
             self.add_message_len(context, &mut encoded_len);
         }

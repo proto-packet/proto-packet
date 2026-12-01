@@ -188,7 +188,7 @@ impl RustGenerator {
                 Function::from(
                     Signature::from("validate_elements")
                         .with_param(Var::from((bytes, "&[u8]")))
-                        .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
+                        .with_result(format!("Result<(), {}>", Self::ERROR)),
                 )
                 .with_literal(expression),
             ));
@@ -207,16 +207,16 @@ impl RustGenerator {
             )),
         ));
         functions.push((
-            "encode_elements_unchecked",
+            "encode_sources_unchecked",
             Function::from(
-                Signature::from("encode_elements_unchecked")
+                Signature::from("encode_sources_unchecked")
                     .with_unsafe(true)
-                    .with_param(Var::from(("elements", "&[Self]")))
+                    .with_param(Var::from(("sources", "&[Self]")))
                     .with_param(Var::from(("target", "&mut [u8]")))
                     .with_result("usize"),
             )
             .with_literal(format!(
-                "unsafe {{ {}::encode_plain_elements_unchecked(elements, target) }}",
+                "unsafe {{ {}::encode_plain_elements_unchecked(sources, target) }}",
                 Self::IO
             )),
         ));

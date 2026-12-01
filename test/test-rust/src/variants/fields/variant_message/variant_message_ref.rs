@@ -14,7 +14,7 @@ impl VariantMessageRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         let mut fields: proto_packet::message::MessageValidator<'_> =
             proto_packet::message::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
@@ -39,7 +39,7 @@ impl<'a> VariantMessageRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -99,7 +99,7 @@ impl<'a> VariantMessageRef<'a> {
 
     /// Gets the `two` field.
     #[must_use]
-    pub fn two(&self) -> Option<proto_packet::io::EncodedList<'a, crate::variants::shapes::Shape>> {
+    pub fn two(&self) -> Option<proto_packet::io::ListRef<'a, crate::variants::shapes::Shape>> {
         unsafe {
             self.as_message()
                 .read_unchecked::<Vec<crate::variants::shapes::Shape>>(2, 1)
@@ -111,7 +111,7 @@ impl<'a> VariantMessageRef<'a> {
     pub fn three(
         &self,
     ) -> Option<
-        proto_packet::io::EncodedMap<
+        proto_packet::io::MapRef<
             'a,
             crate::variants::shapes::Shape,
             crate::variants::shapes::Shape,
@@ -134,7 +134,7 @@ impl VariantMessageRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -144,9 +144,19 @@ impl VariantMessageRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the message to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the message to the `target` slice, without checking it.

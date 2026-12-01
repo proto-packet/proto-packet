@@ -14,7 +14,7 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::CollectionsRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl CollectionsBuf {
 }
 
 impl TryFrom<&super::Collections> for CollectionsBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::Collections) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -78,16 +78,16 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_one(&mut self, value: Option<&[u32]>) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::message::set_list_field_unchecked(&mut self.bytes, 1, value) }
+    pub fn set_one(&mut self, value: Option<&[u32]>) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
     }
 
     /// Sets the `two` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_two(&mut self, value: Option<&[String]>) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::message::set_list_field_unchecked(&mut self.bytes, 2, value) }
+    pub fn set_two(&mut self, value: Option<&[String]>) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
     }
 
     /// Sets the `three` field.
@@ -97,15 +97,15 @@ impl CollectionsBuf {
     pub fn set_three(
         &mut self,
         value: Option<&[crate::messages::collections::Entry]>,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::message::set_list_field_unchecked(&mut self.bytes, 3, value) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
     }
 
     /// Sets the `four` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_four(&mut self, value: Option<&[u16; 3]>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_four(&mut self, value: Option<&[u16; 3]>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
     }
 
@@ -113,10 +113,7 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_five(
-        &mut self,
-        value: Option<&[bool; 10]>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_five(&mut self, value: Option<&[bool; 10]>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value) }
     }
 
@@ -124,10 +121,7 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_six(
-        &mut self,
-        value: Option<&[String; 2]>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_six(&mut self, value: Option<&[String; 2]>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 6, value) }
     }
 
@@ -138,7 +132,7 @@ impl CollectionsBuf {
     pub fn set_seven(
         &mut self,
         value: Option<&std::collections::BTreeMap<String, u32>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 7, value) }
     }
 
@@ -154,7 +148,7 @@ impl CollectionsBuf {
                 crate::messages::collections::Entry,
             >,
         >,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 8, value) }
     }
 
@@ -165,7 +159,7 @@ impl CollectionsBuf {
     pub fn set_nine(
         &mut self,
         value: Option<&[crate::messages::collections::Entry; 2]>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 9, value) }
     }
 
@@ -175,11 +169,7 @@ impl CollectionsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_one_at(
-        &mut self,
-        index: usize,
-        value: &u32,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_one_at(&mut self, index: usize, value: &u32) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<u32, _>(
                 match self.as_ref().one() {
@@ -201,11 +191,7 @@ impl CollectionsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_two_at(
-        &mut self,
-        index: usize,
-        value: &str,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_two_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<String, _>(
                 match self.as_ref().two() {
@@ -231,7 +217,7 @@ impl CollectionsBuf {
         &mut self,
         index: usize,
         value: &crate::messages::collections::Entry,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<crate::messages::collections::Entry, _>(
                 match self.as_ref().three() {
@@ -253,16 +239,12 @@ impl CollectionsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_four_at(
-        &mut self,
-        index: usize,
-        value: &u16,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_four_at(&mut self, index: usize, value: &u16) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::array_with_element_unchecked::<u16, 3, _>(
                 self.as_ref()
                     .four()
-                    .ok_or(proto_packet::DecodeError::IndexOutOfRange)?
+                    .ok_or(proto_packet::Error::IndexOutOfRange)?
                     .as_bytes(),
                 index,
                 value,
@@ -279,16 +261,12 @@ impl CollectionsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_five_at(
-        &mut self,
-        index: usize,
-        value: &bool,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_five_at(&mut self, index: usize, value: &bool) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::array_with_element_unchecked::<bool, 10, _>(
                 self.as_ref()
                     .five()
-                    .ok_or(proto_packet::DecodeError::IndexOutOfRange)?
+                    .ok_or(proto_packet::Error::IndexOutOfRange)?
                     .as_bytes(),
                 index,
                 value,
@@ -305,16 +283,12 @@ impl CollectionsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_six_at(
-        &mut self,
-        index: usize,
-        value: &str,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_six_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::array_with_element_unchecked::<String, 2, _>(
                 self.as_ref()
                     .six()
-                    .ok_or(proto_packet::DecodeError::IndexOutOfRange)?
+                    .ok_or(proto_packet::Error::IndexOutOfRange)?
                     .as_bytes(),
                 index,
                 &value,
@@ -334,7 +308,7 @@ impl CollectionsBuf {
         &mut self,
         key: &String,
         value: &u32,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<String, u32, _>(
                 match self.as_ref().seven() {
@@ -354,7 +328,7 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
-    pub fn remove_seven_entry(&mut self, key: &String) -> Result<bool, proto_packet::DecodeError> {
+    pub fn remove_seven_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<String, u32>(
                 match self.as_ref().seven() {
@@ -387,7 +361,7 @@ impl CollectionsBuf {
         &mut self,
         key: &crate::messages::collections::Entry,
         value: &crate::messages::collections::Entry,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::map_with_entry_unchecked::<
                 crate::messages::collections::Entry,
@@ -414,7 +388,7 @@ impl CollectionsBuf {
     pub fn remove_eight_entry(
         &mut self,
         key: &crate::messages::collections::Entry,
-    ) -> Result<bool, proto_packet::DecodeError> {
+    ) -> Result<bool, proto_packet::Error> {
         match unsafe {
             proto_packet::io::map_without_entry_unchecked::<
                 crate::messages::collections::Entry,
@@ -451,7 +425,7 @@ impl CollectionsBuf {
         &mut self,
         index: usize,
         value: &crate::messages::collections::Entry,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::array_with_element_unchecked::<
                 crate::messages::collections::Entry,
@@ -460,7 +434,7 @@ impl CollectionsBuf {
             >(
                 self.as_ref()
                     .nine()
-                    .ok_or(proto_packet::DecodeError::IndexOutOfRange)?
+                    .ok_or(proto_packet::Error::IndexOutOfRange)?
                     .as_bytes(),
                 index,
                 value,
@@ -479,7 +453,7 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -489,9 +463,19 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the message to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the message to the `target` slice, without checking it.
@@ -514,7 +498,7 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

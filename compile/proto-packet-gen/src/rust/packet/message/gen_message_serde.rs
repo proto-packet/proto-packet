@@ -18,7 +18,10 @@ impl RustGenerator {
     pub(crate) fn add_message_serde(&self, context: &MessageContext, block: &mut Block) {
         let type_ident: String = self.form_ident(context, Form::Native);
         let serialize: String = self.message_serialize(context);
-        let deserialize: String = format!("deserializer.deserialize_map({type_ident}Visitor)");
+        let deserialize: String = format!(
+            "{}::deserialize_message(deserializer, {type_ident}Visitor)",
+            Self::SERIAL
+        );
         self.add_serde_impls(block, &type_ident, &serialize, &deserialize, false);
         block.add_empty_line();
         let body: String = self.message_visit_map_body(context, type_ident.as_str());

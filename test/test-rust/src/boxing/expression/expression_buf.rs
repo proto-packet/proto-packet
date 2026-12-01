@@ -14,7 +14,7 @@ impl ExpressionBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::ExpressionRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl ExpressionBuf {
 }
 
 impl TryFrom<&super::Expression> for ExpressionBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::Expression) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -78,8 +78,12 @@ impl ExpressionBuf {
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_number(&mut self, value: i64) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 1, &value)
+    pub fn set_number(&mut self, value: i64) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Negate` case.
@@ -89,8 +93,12 @@ impl ExpressionBuf {
     pub fn set_negate(
         &mut self,
         value: &crate::boxing::Expression,
-    ) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 2, value)
+    ) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            value,
+        )
     }
 
     /// Sets the `Pair` case.
@@ -100,8 +108,12 @@ impl ExpressionBuf {
     pub fn set_pair(
         &mut self,
         value: &[crate::boxing::Expression; 2],
-    ) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 3, value)
+    ) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            value,
+        )
     }
 
     /// Sets the `All` case.
@@ -111,8 +123,12 @@ impl ExpressionBuf {
     pub fn set_all(
         &mut self,
         value: &[crate::boxing::Expression],
-    ) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 4, &proto_packet::build::List::from(value))
+    ) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            &proto_packet::build::List::from(value),
+        )
     }
 }
 
@@ -123,7 +139,7 @@ impl ExpressionBuf {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -133,9 +149,19 @@ impl ExpressionBuf {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the variant to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the variant can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the variant to the `target` slice, without checking it.
@@ -158,7 +184,7 @@ impl ExpressionBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

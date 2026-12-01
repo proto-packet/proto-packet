@@ -14,7 +14,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::IntegerFieldsRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl IntegerFieldsBuf {
 }
 
 impl TryFrom<&super::IntegerFields> for IntegerFieldsBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::IntegerFields) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -78,7 +78,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_one(&mut self, value: Option<&Option<u8>>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_one(&mut self, value: Option<&Option<u8>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
     }
 
@@ -86,10 +86,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_two(
-        &mut self,
-        value: Option<&Option<u16>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_two(&mut self, value: Option<&Option<u16>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
     }
 
@@ -97,10 +94,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_three(
-        &mut self,
-        value: Option<&Option<u32>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_three(&mut self, value: Option<&Option<u32>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
     }
 
@@ -108,10 +102,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_four(
-        &mut self,
-        value: Option<&Option<u64>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_four(&mut self, value: Option<&Option<u64>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
     }
 
@@ -119,10 +110,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_five(
-        &mut self,
-        value: Option<&Option<u128>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_five(&mut self, value: Option<&Option<u128>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value) }
     }
 
@@ -130,7 +118,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_six(&mut self, value: Option<&Option<i8>>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_six(&mut self, value: Option<&Option<i8>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 6, value) }
     }
 
@@ -138,10 +126,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_seven(
-        &mut self,
-        value: Option<&Option<i16>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_seven(&mut self, value: Option<&Option<i16>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 7, value) }
     }
 
@@ -149,10 +134,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_eight(
-        &mut self,
-        value: Option<&Option<i32>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_eight(&mut self, value: Option<&Option<i32>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 8, value) }
     }
 
@@ -160,10 +142,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_nine(
-        &mut self,
-        value: Option<&Option<i64>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_nine(&mut self, value: Option<&Option<i64>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 9, value) }
     }
 
@@ -171,10 +150,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_ten(
-        &mut self,
-        value: Option<&Option<i128>>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_ten(&mut self, value: Option<&Option<i128>>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 10, value) }
     }
 }
@@ -186,7 +162,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -196,9 +172,19 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the message to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the message to the `target` slice, without checking it.
@@ -221,7 +207,7 @@ impl IntegerFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

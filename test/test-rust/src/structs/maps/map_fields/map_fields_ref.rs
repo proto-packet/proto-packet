@@ -14,28 +14,30 @@ impl MapFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         io::check_tail(bytes, 1, 6)?;
         io::check_unused_bits(bytes[0], 1)?;
-        io::EncodedMap::<u32, u64>::validate(unsafe { io::read_tail_unchecked(bytes, 1, 6, 0) })?;
-        io::EncodedMap::<String, String>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 1, 6, 1)
-        })?;
-        io::EncodedMap::<crate::structs::nested::Point, crate::structs::types::SpecialTypes>::validate(unsafe { io::read_tail_unchecked(bytes, 1, 6, 2) })?;
-        io::EncodedMap::<Vec<u8>, Vec<String>>::validate(unsafe {
+        io::MapRef::<u32, u64>::validate(unsafe { io::read_tail_unchecked(bytes, 1, 6, 0) })?;
+        io::MapRef::<String, String>::validate(unsafe { io::read_tail_unchecked(bytes, 1, 6, 1) })?;
+        io::MapRef::<crate::structs::nested::Point, crate::structs::types::SpecialTypes>::validate(
+            unsafe { io::read_tail_unchecked(bytes, 1, 6, 2) },
+        )?;
+        io::MapRef::<Vec<u8>, Vec<String>>::validate(unsafe {
             io::read_tail_unchecked(bytes, 1, 6, 3)
         })?;
-        io::EncodedMap::<u8, std::collections::BTreeMap<u8, bool>>::validate(unsafe {
+        io::MapRef::<u8, std::collections::BTreeMap<u8, bool>>::validate(unsafe {
             io::read_tail_unchecked(bytes, 1, 6, 4)
         })?;
         if unsafe { io::decode_bool_bit_unchecked(bytes, 0, 0) } {
-            io::EncodedMap::<proto_packet::types::Uuid, [proto_packet::types::Float32; 2]>::validate(unsafe { io::read_tail_unchecked(bytes, 1, 6, 5) })?;
+            io::MapRef::<proto_packet::types::Uuid, [proto_packet::types::Float32; 2]>::validate(
+                unsafe { io::read_tail_unchecked(bytes, 1, 6, 5) },
+            )?;
         } else {
-            io::check_tail_absent(bytes, 1, 6, 5)?;
+            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 1, 6, 5) })?;
         }
-        io::EncodedMap::<u32, crate::structs::empty::Empty>::validate(unsafe {
+        io::MapRef::<u32, crate::structs::empty::Empty>::validate(unsafe {
             io::read_tail_unchecked(bytes, 1, 6, 6)
         })?;
         Ok(())
@@ -49,7 +51,7 @@ impl<'a> MapFieldsRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -94,60 +96,56 @@ impl<'a> MapFieldsRef<'a> {
     //! Fields
 
     /// Gets the `one` field.
-    #[must_use]
-    pub fn one(&self) -> proto_packet::io::EncodedMap<'a, u32, u64> {
+    pub fn one(&self) -> proto_packet::io::MapRef<'a, u32, u64> {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<std::collections::BTreeMap<u32, u64>>(
                 self.bytes, 1, 6, 0,
-            ))
+            )
         }
     }
 
     /// Gets the `two` field.
-    #[must_use]
-    pub fn two(&self) -> proto_packet::io::EncodedMap<'a, String, String> {
+    pub fn two(&self) -> proto_packet::io::MapRef<'a, String, String> {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<std::collections::BTreeMap<String, String>>(
                 self.bytes, 1, 6, 1,
-            ))
+            )
         }
     }
 
     /// Gets the `three` field.
-    #[must_use]
     pub fn three(
         &self,
-    ) -> proto_packet::io::EncodedMap<
+    ) -> proto_packet::io::MapRef<
         'a,
         crate::structs::nested::Point,
         crate::structs::types::SpecialTypes,
     > {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 1, 6, 2,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                std::collections::BTreeMap<
+                    crate::structs::nested::Point,
+                    crate::structs::types::SpecialTypes,
+                >,
+            >(self.bytes, 1, 6, 2)
         }
     }
 
     /// Gets the `four` field.
-    #[must_use]
-    pub fn four(&self) -> proto_packet::io::EncodedMap<'a, Vec<u8>, Vec<String>> {
+    pub fn four(&self) -> proto_packet::io::MapRef<'a, Vec<u8>, Vec<String>> {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 1, 6, 3,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                std::collections::BTreeMap<Vec<u8>, Vec<String>>,
+            >(self.bytes, 1, 6, 3)
         }
     }
 
     /// Gets the `five` field.
-    #[must_use]
-    pub fn five(
-        &self,
-    ) -> proto_packet::io::EncodedMap<'a, u8, std::collections::BTreeMap<u8, bool>> {
+    pub fn five(&self) -> proto_packet::io::MapRef<'a, u8, std::collections::BTreeMap<u8, bool>> {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 1, 6, 4,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>>,
+            >(self.bytes, 1, 6, 4)
         }
     }
 
@@ -156,17 +154,16 @@ impl<'a> MapFieldsRef<'a> {
     pub fn six(
         &self,
     ) -> Option<
-        proto_packet::io::EncodedMap<
-            'a,
-            proto_packet::types::Uuid,
-            [proto_packet::types::Float32; 2],
-        >,
+        proto_packet::io::MapRef<'a, proto_packet::types::Uuid, [proto_packet::types::Float32; 2]>,
     > {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
             Some(unsafe {
-                proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                    self.bytes, 1, 6, 5,
-                ))
+                proto_packet::io::read_tail_value_unchecked::<
+                    std::collections::BTreeMap<
+                        proto_packet::types::Uuid,
+                        [proto_packet::types::Float32; 2],
+                    >,
+                >(self.bytes, 1, 6, 5)
             })
         } else {
             None
@@ -174,12 +171,11 @@ impl<'a> MapFieldsRef<'a> {
     }
 
     /// Gets the `seven` field.
-    #[must_use]
-    pub fn seven(&self) -> proto_packet::io::EncodedMap<'a, u32, crate::structs::empty::Empty> {
+    pub fn seven(&self) -> proto_packet::io::MapRef<'a, u32, crate::structs::empty::Empty> {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 1, 6, 6,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                std::collections::BTreeMap<u32, crate::structs::empty::Empty>,
+            >(self.bytes, 1, 6, 6)
         }
     }
 }
@@ -191,7 +187,7 @@ impl MapFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -201,9 +197,19 @@ impl MapFieldsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

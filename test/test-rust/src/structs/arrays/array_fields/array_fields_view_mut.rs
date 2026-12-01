@@ -112,12 +112,12 @@ impl ArrayFieldsViewMut<'_> {
         &mut self,
         index: usize,
         value: proto_packet::types::Float32,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_one_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_one_at(index, value),
         }
     }
@@ -126,16 +126,12 @@ impl ArrayFieldsViewMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
-    pub fn set_two_at(
-        &mut self,
-        index: usize,
-        value: bool,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_two_at(&mut self, index: usize, value: bool) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_two_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_two_at(index, value),
         }
     }
@@ -148,12 +144,12 @@ impl ArrayFieldsViewMut<'_> {
         &mut self,
         index: usize,
         value: crate::structs::nested::Point,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_three_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_three_at(index, value),
         }
     }
@@ -162,16 +158,12 @@ impl ArrayFieldsViewMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
-    pub fn set_four_at(
-        &mut self,
-        index: usize,
-        value: [u8; 3],
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_four_at(&mut self, index: usize, value: [u8; 3]) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_four_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_four_at(index, value),
         }
     }
@@ -180,16 +172,12 @@ impl ArrayFieldsViewMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
-    pub fn set_five_at(
-        &mut self,
-        index: usize,
-        value: u16,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_five_at(&mut self, index: usize, value: u16) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_five_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_five_at(index, value),
         }
     }

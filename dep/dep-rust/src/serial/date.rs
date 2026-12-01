@@ -1,8 +1,7 @@
 /// Gets the ISO 8601 calendar date of the `days` since 1970-01-01. (ex: `2026-11-22`)
 ///
 /// # Note
-/// - A year before 0 or after 9999 has a sign & at least 4 digits. (ex: `-0001-01-01` or
-///   `+10000-01-01`)
+/// - A year before 0 or after 9999 has a sign & at least 4 digits. (ex: `-0001-01-01`)
 /// - The calendar is the proleptic Gregorian calendar.
 #[must_use]
 pub fn date_to_text(days: i32) -> String {
@@ -18,38 +17,60 @@ pub fn date_to_text(days: i32) -> String {
 
 /// Gets the days since 1970-01-01 of the ISO 8601 calendar date `text`.
 ///
-/// Returns `None` when the `text` isn't a day of the calendar or is out of the range of a
-/// `date`.
+/// Returns `None` if the `text` isn't a calendar day in the range of a `date`.
 #[must_use]
 pub fn date_from_text(text: &str) -> Option<i32> {
-    let (sign, rest): (i64, &str) = match text.as_bytes().first()? {
-        b'-' => (-1, &text[1..]),
-        b'+' => (1, &text[1..]),
-        _ => (1, text),
-    };
-    let mut parts = rest.split('-');
-    let (year, month, day): (&str, &str, &str) = (parts.next()?, parts.next()?, parts.next()?);
-    let is_digits = |part: &str| !part.is_empty() && part.bytes().all(|c: u8| c.is_ascii_digit());
-    if parts.next().is_some()
-        || !is_digits(year)
-        || year.len() < 4
-        || month.len() != 2
-        || day.len() != 2
-        || !is_digits(month)
-        || !is_digits(day)
-    {
-        return None;
-    }
-    let year: i64 = sign * year.parse::<i64>().ok()?;
-    let is_signed: bool = text.starts_with(['-', '+']);
-    if is_signed == (0..=9999).contains(&year) {
-        return None;
-    }
-    let (month, day): (u32, u32) = (month.parse().ok()?, day.parse().ok()?);
+    let (year, month, day): (i64, u32, u32) = split_date(text)?;
     if !(1..=12).contains(&month) || day == 0 || day > days_in_month(year, month) {
         return None;
     }
     i32::try_from(days_from_civil(year, month, day)).ok()
+}
+
+/// Splits the calendar date `text` into its year, its month & its day.
+///
+/// # Note
+/// - Each date has one text, the one that [date_to_text] gives.
+fn split_date(text: &str) -> Option<(i64, u32, u32)> {
+    let (sign, rest): (Option<i64>, &str) = match text.as_bytes().first()? {
+        b'-' => (Some(-1), &text[1..]),
+        b'+' => (Some(1), &text[1..]),
+        _ => (None, text),
+    };
+    let mut parts: std::str::Split<'_, char> = rest.split('-');
+    let (year, month, day): (&str, &str, &str) = (parts.next()?, parts.next()?, parts.next()?);
+    if parts.next().is_some() || month.len() != 2 || day.len() != 2 {
+        return None;
+    }
+    Some((
+        parse_year(year, sign)?,
+        parse_digits(month)?,
+        parse_digits(day)?,
+    ))
+}
+
+/// Parses the digits of the `year`, which has the `sign` if it isn't in `0..=9999`.
+///
+/// # Note
+/// - A year has at least 4 digits, & no leading zero past those.
+/// - A year has at most 7 digits, more than a `date` can hold, so its days can't overflow.
+fn parse_year(year: &str, sign: Option<i64>) -> Option<i64> {
+    if year.len() < 4 || year.len() > 7 || (year.len() > 4 && year.starts_with('0')) {
+        return None;
+    }
+    let year: i64 = sign.unwrap_or(1) * i64::from(parse_digits(year)?);
+    if sign.is_some() == (0..=9999).contains(&year) {
+        return None;
+    }
+    Some(year)
+}
+
+/// Parses the `digits`, which are only ASCII digits.
+fn parse_digits(digits: &str) -> Option<u32> {
+    if digits.is_empty() || !digits.bytes().all(|c: u8| c.is_ascii_digit()) {
+        return None;
+    }
+    digits.parse().ok()
 }
 
 /// Gets the number of days in the `month` of the `year`.

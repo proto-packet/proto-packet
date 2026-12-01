@@ -79,7 +79,7 @@ impl RustGenerator {
             .with_literal(format!(
                 "{}::set_case(&mut self.bytes, {}, {value})",
                 Self::VARIANT,
-                case.tag_number()
+                self.tag_number_expression(case.tag_number())
             ))
     }
 }

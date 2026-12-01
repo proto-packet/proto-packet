@@ -1,8 +1,8 @@
 #[macro_use]
 mod support;
 
-use proto_packet::io::EncodedList;
-use proto_packet::io::encode_list_unchecked;
+use proto_packet::io::ListRef;
+use proto_packet::io::write_value_unchecked;
 use proto_packet::types::{Float32, Float64};
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::plain::{
@@ -109,10 +109,10 @@ fn together() {
     }
     let mut written: Vec<u8> = vec![0xAA; bytes.len()];
     let end: usize =
-        unsafe { encode_list_unchecked(triangles.as_slice(), written.as_mut_slice(), 0) };
+        unsafe { write_value_unchecked(triangles.as_slice(), written.as_mut_slice(), 0) };
     assert_eq!(end, bytes.len());
     assert_eq!(written, bytes);
-    let encoded: EncodedList<'_, Triangle> = EncodedList::new(bytes.as_slice()).unwrap();
+    let encoded: ListRef<'_, Triangle> = ListRef::new(bytes.as_slice()).unwrap();
     assert_eq!(encoded.len(), 1000);
     assert_eq!(encoded.decode(), triangles);
     for (index, expected) in triangles.iter().enumerate() {
@@ -131,12 +131,12 @@ fn together() {
         .flat_map(|number: &u64| number.to_le_bytes())
         .collect();
     assert_eq!(
-        EncodedList::<u64>::new(bytes.as_slice()).unwrap().decode(),
+        ListRef::<u64>::new(bytes.as_slice()).unwrap().decode(),
         numbers
     );
     let mut written: Vec<u8> = vec![0xAA; bytes.len() + 3];
     let end: usize =
-        unsafe { encode_list_unchecked(numbers.as_slice(), written.as_mut_slice(), 3) };
+        unsafe { write_value_unchecked(numbers.as_slice(), written.as_mut_slice(), 3) };
     assert_eq!(end, bytes.len() + 3);
     assert_eq!(&written[..3], &[0xAA; 3]);
     assert_eq!(&written[3..], bytes.as_slice());
@@ -175,17 +175,17 @@ fn validation() {
             floats[position] = *float;
             let bytes: Vec<u8> = floats.concat();
             assert_eq!(
-                EncodedList::<Vector>::new(bytes.as_slice()).is_ok(),
+                ListRef::<Vector>::new(bytes.as_slice()).is_ok(),
                 *is_valid,
                 "position: {position}, float: {float:?}"
             );
             assert_eq!(
-                EncodedList::<Triangle>::new(bytes.as_slice()).is_ok(),
+                ListRef::<Triangle>::new(bytes.as_slice()).is_ok(),
                 *is_valid,
                 "position: {position}, float: {float:?}"
             );
             assert_eq!(
-                EncodedList::<Float32>::new(bytes.as_slice()).is_ok(),
+                ListRef::<Float32>::new(bytes.as_slice()).is_ok(),
                 *is_valid,
                 "position: {position}, float: {float:?}"
             );
@@ -202,7 +202,7 @@ fn validation() {
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
-            EncodedList::<Weighted>::new(bytes.as_slice()).is_ok(),
+            ListRef::<Weighted>::new(bytes.as_slice()).is_ok(),
             is_valid,
             "bytes: {bytes:?}"
         );
@@ -216,7 +216,7 @@ fn validation() {
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
-            EncodedList::<Letters>::new(bytes.as_slice()).is_ok(),
+            ListRef::<Letters>::new(bytes.as_slice()).is_ok(),
             is_valid,
             "bytes: {bytes:?}"
         );
@@ -242,7 +242,7 @@ fn validation() {
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
-            EncodedList::<Wide>::new(bytes.as_slice()).is_ok(),
+            ListRef::<Wide>::new(bytes.as_slice()).is_ok(),
             is_valid,
             "bytes: {bytes:?}"
         );
@@ -253,7 +253,7 @@ fn validation() {
     for (len, is_valid) in test_cases {
         let bytes: Vec<u8> = vec![0xFF; *len];
         assert_eq!(
-            EncodedList::<Point>::new(bytes.as_slice()).is_ok(),
+            ListRef::<Point>::new(bytes.as_slice()).is_ok(),
             *is_valid,
             "len: {len}"
         );
@@ -278,7 +278,7 @@ fn validation() {
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
-            EncodedList::<Float64>::new(bytes.as_slice()).is_ok(),
+            ListRef::<Float64>::new(bytes.as_slice()).is_ok(),
             is_valid,
             "bytes: {bytes:?}"
         );
@@ -291,7 +291,7 @@ fn validation() {
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
-            EncodedList::<char>::new(bytes.as_slice()).is_ok(),
+            ListRef::<char>::new(bytes.as_slice()).is_ok(),
             is_valid,
             "bytes: {bytes:?}"
         );
@@ -305,7 +305,7 @@ fn validation() {
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
-            EncodedList::<bool>::new(bytes).is_ok(),
+            ListRef::<bool>::new(bytes).is_ok(),
             *is_valid,
             "bytes: {bytes:?}"
         );

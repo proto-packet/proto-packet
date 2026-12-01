@@ -76,9 +76,8 @@ macro_rules! check_forms {
 macro_rules! encode {
     ($value:expr) => {{
         let value = $value;
-        let len: usize = value.encoded_len().unwrap();
-        let mut bytes: Vec<u8> = vec![0; len];
-        assert_eq!(value.encode_to_slice(&mut bytes).unwrap(), len);
+        let bytes: Vec<u8> = value.encode_to_vec().unwrap();
+        assert_eq!(bytes.len(), value.encoded_len().unwrap());
         bytes
     }};
 }

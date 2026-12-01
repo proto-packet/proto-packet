@@ -1,5 +1,5 @@
-use crate::DecodeError;
-use crate::build::Source;
+use crate::Error;
+use crate::io::{Element, Source};
 use crate::message::{MessageRef, UnknownFields};
 
 /// The length of an encoded message, which is added up a field at a time.
@@ -51,12 +51,15 @@ impl MessageLen {
 
     /// Adds the field with the `value`, or nothing if the field is absent.
     ///
+    /// # Note
+    /// - The field is counted here, so the length is made with `default`, not with a count.
+    ///
     /// # Errors
     /// Returns an error if the `value` can't be encoded.
     #[inline]
-    pub fn add_field<T>(&mut self, value: Option<&T>) -> Result<(), DecodeError>
+    pub fn add_field<T>(&mut self, value: Option<&T>) -> Result<(), Error>
     where
-        T: Source,
+        T: Source + ?Sized,
     {
         if let Some(value) = value {
             self.add_field_len(value.source_len()?);
@@ -73,11 +76,11 @@ impl MessageLen {
     /// # Errors
     /// Returns an error if the `value` can't be encoded.
     #[inline(always)]
-    pub fn add_value<T>(&mut self, value: Option<&T>) -> Result<(), DecodeError>
+    pub fn add_value<T>(&mut self, value: Option<&T>) -> Result<(), Error>
     where
-        T: Source,
+        T: Source + ?Sized,
     {
-        match T::SIZE {
+        match T::Native::SIZE {
             Some(size) => {
                 debug_assert!(
                     value.is_none_or(
@@ -104,18 +107,15 @@ impl MessageLen {
     /// Adds the field with the `value`, or nothing if the field is absent.
     ///
     /// # Note
+    /// - The field is counted here, so the length is made with `default`, not with a count.
     /// - The `value` has the `levels` that are left for it.
     ///
     /// # Errors
     /// Returns an error if the `value` can't be encoded, or if it needs more than the `levels`.
     #[inline]
-    pub fn add_field_nested<T>(
-        &mut self,
-        value: Option<&T>,
-        levels: usize,
-    ) -> Result<(), DecodeError>
+    pub fn add_field_nested<T>(&mut self, value: Option<&T>, levels: usize) -> Result<(), Error>
     where
-        T: Source,
+        T: Source + ?Sized,
     {
         if let Some(value) = value {
             self.add_field_len(value.source_len_nested(levels)?);
@@ -126,19 +126,16 @@ impl MessageLen {
     /// Adds the `value` of a field that is already counted, or nothing if the field is absent.
     ///
     /// # Note
+    /// - The function is called once for each of the `count` fields of [MessageLen::with_count].
     /// - The `value` has the `levels` that are left for it.
     /// - The length of a value of a fixed size is gotten too, for its levels.
     ///
     /// # Errors
     /// Returns an error if the `value` can't be encoded, or if it needs more than the `levels`.
     #[inline(always)]
-    pub fn add_value_nested<T>(
-        &mut self,
-        value: Option<&T>,
-        levels: usize,
-    ) -> Result<(), DecodeError>
+    pub fn add_value_nested<T>(&mut self, value: Option<&T>, levels: usize) -> Result<(), Error>
     where
-        T: Source,
+        T: Source + ?Sized,
     {
         if let Some(value) = value {
             self.values = self.values.saturating_add(value.source_len_nested(levels)?);
@@ -156,7 +153,7 @@ impl MessageLen {
 
     /// Adds a field with a value of the `len`.
     #[inline]
-    pub const fn add_field_len(&mut self, len: usize) {
+    const fn add_field_len(&mut self, len: usize) {
         self.count += 1;
         self.values = self.values.saturating_add(len);
     }
@@ -171,12 +168,12 @@ impl MessageLen {
     /// - The message would have more than `u16::MAX` fields.
     /// - The message would be more than `u32::MAX` bytes.
     #[inline]
-    pub fn encoded_len(&self) -> Result<usize, DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, Error> {
         if self.count == 0 {
             return Ok(0);
         }
         if self.count > u16::MAX as usize {
-            return Err(DecodeError::TooLarge);
+            return Err(Error::TooLarge);
         }
         let len: u64 = (MessageRef::header_size(self.count) as u64)
             .saturating_add(self.fixed)
@@ -184,7 +181,7 @@ impl MessageLen {
         if len <= u64::from(u32::MAX) {
             Ok(len as usize)
         } else {
-            Err(DecodeError::TooLarge)
+            Err(Error::TooLarge)
         }
     }
 }

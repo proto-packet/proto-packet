@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::io::Element;
 
 /// A field of an encoded message, as its tag number & the bytes of its value.
@@ -45,7 +45,7 @@ impl<'a> FieldRef<'a> {
     /// # Errors
     /// Returns an error if the value is not a valid `T`.
     #[inline]
-    pub fn validate<T>(&self) -> Result<(), DecodeError>
+    pub fn validate<T>(&self) -> Result<(), Error>
     where
         T: Element,
     {
@@ -58,7 +58,7 @@ impl<'a> FieldRef<'a> {
     /// - The value is not a valid `T`.
     /// - The value needs more than the `levels`.
     #[inline]
-    pub fn validate_nested<T>(&self, levels: usize) -> Result<(), DecodeError>
+    pub fn validate_nested<T>(&self, levels: usize) -> Result<(), Error>
     where
         T: Element,
     {

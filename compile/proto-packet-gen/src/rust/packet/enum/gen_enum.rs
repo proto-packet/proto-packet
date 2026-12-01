@@ -3,7 +3,7 @@ use crate::rust::{Form, RustGenerator};
 use code_gen::rust::{
     Access, Enum as RustEnum, EnumCase as RustCase, EnumFields, Function, ImplBlock, MatchCase,
     MatchStatement, Receiver, Signature, Var, WithAccess, WithAttributes, WithComments,
-    WithDerives, WithFunctions, WithReceiver, WithResult, WithUnsafeFlag, WithVarParams,
+    WithDerives, WithFunctions, WithReceiver, WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 use proto_packet_tree::{Enum, EnumCase, WithCaseName, WithTypeName};
@@ -32,6 +32,11 @@ impl RustGenerator {
         block.add_statement(self.gen_enum_properties(enumeration));
         block.add_empty_line();
         block.add_statement(self.gen_enum_trait(enumeration));
+        block.add_empty_line();
+        block.add_literal(format!(
+            "proto_packet::impl_enum_element!({});",
+            self.enum_ident(enumeration)
+        ));
         if self.is_serde() {
             self.add_enum_serde(enumeration, &mut block);
         }
@@ -198,7 +203,8 @@ impl RustGenerator {
     /// Generates the impl of the `Enum` trait of the runtime.
     ///
     /// # Note
-    /// - The trait reads & writes the enum, & makes it an element of a list.
+    /// - The trait gives the tag number the enum is read & written as.
+    /// - The `impl_enum_element` macro of the runtime then makes the enum a source & an element.
     /// - The functions call the functions of the enum itself by their path, so they are found first.
     fn gen_enum_trait(&self, enumeration: &Enum) -> ImplBlock {
         let from_tag_number: Function = Function::from(
@@ -214,7 +220,6 @@ impl RustGenerator {
         )
         .with_literal("Self::tag_number(self)");
         ImplBlock::from(self.enum_ident(enumeration))
-            .with_unsafe(true)
             .with_for_trait(format!("{}::Enum", Self::TYPES).as_str())
             .with_function(from_tag_number)
             .with_function(tag_number)

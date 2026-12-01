@@ -88,12 +88,12 @@ impl OddArraysViewMut<'_> {
         &mut self,
         index: usize,
         value: [bool; 3],
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_flags_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_flags_at(index, value),
         }
     }
@@ -106,12 +106,12 @@ impl OddArraysViewMut<'_> {
         &mut self,
         index: usize,
         value: crate::structs::empty::Empty,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_empties_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_empties_at(index, value),
         }
     }

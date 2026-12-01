@@ -1,11 +1,11 @@
+use crate::io::ArrayRef;
 use crate::io::Element;
-use crate::io::EncodedArray;
 
 /// An iterator of the elements of an encoded array.
 #[must_use]
 #[derive(Clone, Debug)]
 pub struct ArrayIter<'a, T, const N: usize> {
-    array: EncodedArray<'a, T, N>,
+    array: ArrayRef<'a, T, N>,
     index: usize,
 }
 
@@ -16,7 +16,7 @@ where
     //! Construction
 
     /// Creates a new iterator of the elements of the `array`.
-    pub const fn new(array: EncodedArray<'a, T, N>) -> Self {
+    pub const fn new(array: ArrayRef<'a, T, N>) -> Self {
         Self { array, index: 0 }
     }
 }

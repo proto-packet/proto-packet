@@ -1,11 +1,11 @@
-use crate::DecodeError;
-use crate::io::Element;
+use crate::Error;
 use crate::io::{
-    FIELD_LEVELS, check_struct_len, decode_u32_unchecked, encode_list_unchecked,
-    encode_u16_unchecked, encode_u32_unchecked, list_len_nested, set_encoded, set_tail_unchecked,
+    FIELD_LEVELS, Source, check_struct_len, decode_u32_unchecked, encode_u16_unchecked,
+    encode_u32_unchecked, set_encoded, set_tail_unchecked,
 };
 use crate::message::MessageRef;
 use std::cmp::Ordering;
+use std::collections::TryReserveError;
 
 /// Sets the field with the `tag` of the encoded message in the `bytes` to the `value`.
 ///
@@ -16,79 +16,28 @@ use std::cmp::Ordering;
 ///
 /// # Errors
 /// - The `value` can't be encoded or needs too many levels.
-/// - The message would be more than `u32::MAX` bytes.
+/// - The message would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
-/// The `bytes` must be a valid message.
-pub unsafe fn set_field_unchecked<T>(
+/// - The `bytes` must be a valid message, & the `value` must be of the type of the field.
+/// - The `tag` must not be 0.
+pub unsafe fn set_field_unchecked<S>(
     bytes: &mut Vec<u8>,
     tag: u16,
-    value: Option<&T>,
-) -> Result<(), DecodeError>
+    value: Option<&S>,
+) -> Result<(), Error>
 where
-    T: Element,
+    S: Source + ?Sized,
 {
     let Some(value) = value else {
         return unsafe { set_field_value_unchecked(bytes, tag, None) };
     };
-    set_encoded(
-        value.element_len_nested(FIELD_LEVELS)?,
-        |target: &mut [u8]| {
-            unsafe { value.encode_element_unchecked(target) };
-        },
-        |encoded: &[u8]| unsafe { set_field_value_unchecked(bytes, tag, Some(encoded)) },
-    )
-}
-
-/// Sets the `string` field with the `tag` of the encoded message in the `bytes` to the `value`.
-///
-/// # Note
-/// - An absent `value` removes the field.
-///
-/// # Errors
-/// Returns an error if the message would be more than `u32::MAX` bytes.
-///
-/// # Safety
-/// The `bytes` must be a valid message.
-pub unsafe fn set_string_field_unchecked(
-    bytes: &mut Vec<u8>,
-    tag: u16,
-    value: Option<&str>,
-) -> Result<(), DecodeError> {
-    unsafe { set_field_value_unchecked(bytes, tag, value.map(str::as_bytes)) }
-}
-
-/// Sets the list field with the `tag` of the encoded message in the `bytes` to the `value`.
-///
-/// # Note
-/// - An absent `value` removes the field.
-/// - The message is one that nothing holds.
-/// - The elements of the `value` are a level below the first.
-///
-/// # Errors
-/// - The `value` can't be encoded or needs too many levels.
-/// - The message would be more than `u32::MAX` bytes.
-///
-/// # Safety
-/// The `bytes` must be a valid message.
-pub unsafe fn set_list_field_unchecked<T>(
-    bytes: &mut Vec<u8>,
-    tag: u16,
-    value: Option<&[T]>,
-) -> Result<(), DecodeError>
-where
-    T: Element,
-{
-    let Some(value) = value else {
-        return unsafe { set_field_value_unchecked(bytes, tag, None) };
-    };
-    set_encoded(
-        list_len_nested(value, FIELD_LEVELS)?,
-        |target: &mut [u8]| {
-            unsafe { encode_list_unchecked(value, target, 0) };
-        },
-        |encoded: &[u8]| unsafe { set_field_value_unchecked(bytes, tag, Some(encoded)) },
-    )
+    let len: usize = value.source_len_nested(FIELD_LEVELS)?;
+    unsafe {
+        set_encoded(value, len, |encoded: &[u8]| {
+            set_field_value_unchecked(bytes, tag, Some(encoded))
+        })
+    }
 }
 
 /// Sets the field with the `tag` of the encoded message in the `bytes` to the bytes of the `value`.
@@ -98,18 +47,21 @@ where
 /// - A field the message has is set in place.
 /// - The value of a field the message has is written over, or the bytes after it move once.
 /// - A field that is added or removed changes the size of the tags & the ends.
-/// - The message is written again for a field that is added or removed.
+/// - A field that is added or removed moves the bytes of the message in place.
 ///
 /// # Errors
-/// Returns an error if the message would be more than `u32::MAX` bytes.
+/// Returns an error if the message would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
-/// The `bytes` must be a valid message, & the `value` must be valid for the type of the field.
+/// - The `bytes` must be a valid message, & the `value` must be valid for the type of the field.
+/// - The `tag` must not be 0.
 pub unsafe fn set_field_value_unchecked(
     bytes: &mut Vec<u8>,
     tag: u16,
     value: Option<&[u8]>,
-) -> Result<(), DecodeError> {
+) -> Result<(), Error> {
+    debug_assert!(tag != 0);
+
     let message: MessageRef<'_> = unsafe { MessageRef::new_unchecked(bytes.as_slice()) };
     match (message.search(tag), value) {
         (Ok(index), Some(value)) => {
@@ -143,7 +95,7 @@ pub unsafe fn set_field_value_unchecked(
 /// - No value is copied twice, & nothing is encoded again.
 ///
 /// # Errors
-/// Returns an error if the message would be more than `u32::MAX` bytes.
+/// Returns an error if the message would be more than `u32::MAX` bytes, or can't be allocated.
 ///
 /// # Safety
 /// The `bytes` must be a valid message without the field.
@@ -153,10 +105,11 @@ unsafe fn add_field_unchecked(
     index: usize,
     tag: u16,
     value: &[u8],
-) -> Result<(), DecodeError> {
+) -> Result<(), Error> {
     let count: usize = unsafe { MessageRef::new_unchecked(bytes.as_slice()) }.len();
     if count == 0 {
-        check_struct_len(MessageRef::header_size(1) + value.len())?;
+        let len: usize = check_struct_len(MessageRef::header_size(1) + value.len())?;
+        reserve(bytes, len)?;
         bytes.extend_from_slice(&1u16.to_le_bytes());
         bytes.extend_from_slice(&tag.to_le_bytes());
         bytes.extend_from_slice(value);
@@ -181,13 +134,14 @@ unsafe fn add_field_unchecked(
     };
     let at: usize = ends + start;
 
+    reserve(bytes, new_len)?;
     bytes.resize(new_len, 0);
     bytes.copy_within(at..old_len, at + added + value.len());
     bytes[at + added..at + added + value.len()].copy_from_slice(value);
     bytes.copy_within(values..at, values + added);
 
-    // each new end is a tag later than it was, so the ends are written from the last, before
-    // the old end each one is written from is written over
+    // - each new end is a tag later than its old end
+    // - so the ends are written from the last, & no old end is written over before it is read
     let shift: usize = MessageRef::END_SIZE;
     for field in (0..count).rev() {
         let end: usize = match field.cmp(&index) {
@@ -247,8 +201,8 @@ unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize) {
     let tag_offset: usize = MessageRef::TAG_SIZE + MessageRef::TAG_SIZE * index;
     bytes.copy_within(tag_offset + MessageRef::TAG_SIZE..ends, tag_offset);
 
-    // each new end is a tag earlier than it was, so the ends are written from the first, before
-    // the old end each one is written from is written over
+    // - each new end is a tag earlier than its old end
+    // - so the ends are written from the first, & no old end is written over before it is read
     let shift: usize = MessageRef::END_SIZE;
     for field in 0..count - 2 {
         let old: usize = if field < index { field } else { field + 1 };
@@ -265,4 +219,14 @@ unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize) {
     bytes.copy_within(to..old_len, from - removed);
     unsafe { encode_u16_unchecked((count - 1) as u16, bytes, 0) };
     bytes.truncate(old_len - removed - len);
+}
+
+/// Reserves the capacity for the `bytes` to have the `len`.
+///
+/// # Errors
+/// Returns an error if the capacity can't be allocated.
+fn reserve(bytes: &mut Vec<u8>, len: usize) -> Result<(), Error> {
+    bytes
+        .try_reserve(len.saturating_sub(bytes.len()))
+        .map_err(|_: TryReserveError| Error::TooLarge)
 }

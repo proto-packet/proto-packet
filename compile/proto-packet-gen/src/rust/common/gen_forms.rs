@@ -16,7 +16,7 @@ impl RustGenerator {
     pub(crate) fn gen_form_new(&self, noun: &str, bytes_type: &str) -> Function {
         let signature: Signature = Signature::from(Self::CONSTRUCTOR)
             .with_param(Var::from(("bytes", bytes_type)))
-            .with_result(format!("Result<Self, {}>", Self::DECODE_ERROR));
+            .with_result(format!("Result<Self, {}>", Self::ERROR));
         Function::from(signature)
             .with_comment(format!(" Creates a new {noun} with the `bytes`."))
             .with_comment("")
@@ -78,10 +78,10 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A float, a time type or an enum is returned whole from every form.
-    /// - A bitset getter returns a `Bitset` or an `EncodedBitset`, & both are `#[must_use]`.
+    /// - A bitset getter returns a `Bitset` or an `BitsetRef`, & both are `#[must_use]`.
     /// - A struct, a slice or an array is borrowed from a native type.
     /// - Every form of a struct, a message or a variant is `#[must_use]`.
-    /// - An encoded list, array or map of the runtime isn't `#[must_use]`.
+    /// - A ref or a view of a list, an array or a map of the runtime is `#[must_use]`.
     /// - An `Option` isn't `#[must_use]`.
     fn is_getter_type_must_use<F>(&self, field: &F, form: Form) -> bool
     where
@@ -98,12 +98,13 @@ impl RustGenerator {
             | TypeTag::Integer(_)
             | TypeTag::Float(_)
             | TypeTag::Time(_)) => self.is_type_must_use(type_tag),
-            TypeTag::List { base } => form == Form::Native && self.is_type_must_use(base),
+            TypeTag::List { base } => form != Form::Native || self.is_type_must_use(base),
             TypeTag::Named(_) => true,
             type_tag @ TypeTag::Array { .. } => {
-                form == Form::Native && self.is_type_must_use(type_tag)
+                form != Form::Native || self.is_type_must_use(type_tag)
             }
-            TypeTag::Map { .. } | TypeTag::Option { .. } => false,
+            TypeTag::Map { .. } => form != Form::Native,
+            TypeTag::Option { .. } => false,
         }
     }
 
@@ -191,17 +192,17 @@ impl RustGenerator {
         Some(match kind {
             FieldKind::Map { map, key, value } => [
                 map.clone(),
-                format!("{io}::EncodedMap<{life}, {key}, {value}>"),
+                format!("{io}::MapRef<{life}, {key}, {value}>"),
                 format!("{io}::MapView<{life}, {key}, {value}>"),
             ],
             FieldKind::Array { array, base, len } => [
                 array.clone(),
-                format!("{io}::EncodedArray<{life}, {base}, {len}>"),
+                format!("{io}::ArrayRef<{life}, {base}, {len}>"),
                 format!("{io}::ArrayView<{life}, {base}, {len}>"),
             ],
             FieldKind::List { base } => [
                 format!("[{base}]"),
-                format!("{io}::EncodedList<{life}, {base}>"),
+                format!("{io}::ListRef<{life}, {base}>"),
                 format!("{io}::ListView<{life}, {base}>"),
             ],
             FieldKind::Element { element } => [

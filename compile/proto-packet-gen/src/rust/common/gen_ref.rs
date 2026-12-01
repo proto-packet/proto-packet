@@ -77,7 +77,7 @@ impl RustGenerator {
             Signature::from("validate_nested")
                 .with_param(Var::from(("bytes", "&[u8]")))
                 .with_param(Var::from(("levels", "usize")))
-                .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
+                .with_result(format!("Result<(), {}>", Self::ERROR)),
         )
         .with_comment(format!(
             " Validates the `bytes`, with the `levels` that are left for the {noun}."
@@ -96,7 +96,7 @@ impl RustGenerator {
         Function::from(
             Signature::from("validate")
                 .with_param(Var::from(("bytes", "&[u8]")))
-                .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
+                .with_result(format!("Result<(), {}>", Self::ERROR)),
         )
         .with_comment(" Validates the `bytes`.")
         .with_comment("")

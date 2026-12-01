@@ -66,20 +66,14 @@ impl RustGenerator {
     /// Gets the expression that sets the `field` of the buf to the `value` of its setter.
     ///
     /// # Note
-    /// - A string & a list are borrowed as a `str` & a slice, & each has a function of its own.
-    /// - A value is `Copy`, so it is borrowed here.
+    /// - The `value` is optional, & a number or an enum in it is borrowed here.
     fn message_set_expression(&self, field: &MessageFieldContext) -> String {
-        let (function, value): (&str, &str) = match field.kind() {
-            FieldKind::String => ("set_string_field_unchecked", "value"),
-            FieldKind::List { .. } => ("set_list_field_unchecked", "value"),
-            FieldKind::Value | FieldKind::Enum => ("set_field_unchecked", "value.as_ref()"),
-            FieldKind::TypeDec { .. }
-            | FieldKind::Array { .. }
-            | FieldKind::Map { .. }
-            | FieldKind::Element { .. } => ("set_field_unchecked", "value"),
+        let value: &str = match field.kind() {
+            FieldKind::Value | FieldKind::Enum => "value.as_ref()",
+            _ => "value",
         };
         format!(
-            "unsafe {{ {}::{function}(&mut self.bytes, {}, {value}) }}",
+            "unsafe {{ {}::set_field_unchecked(&mut self.bytes, {}, {value}) }}",
             Self::MESSAGE,
             field.tag_number()
         )

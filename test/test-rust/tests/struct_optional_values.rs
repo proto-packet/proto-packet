@@ -44,9 +44,9 @@ fn element_bytes<T>(value: &T) -> Vec<u8>
 where
     T: Element,
 {
-    let mut bytes: Vec<u8> = vec![0; value.element_len().unwrap()];
+    let mut bytes: Vec<u8> = vec![0; value.source_len().unwrap()];
     assert_eq!(
-        unsafe { value.encode_element_unchecked(&mut bytes) },
+        unsafe { value.encode_source_unchecked(&mut bytes) },
         bytes.len()
     );
     bytes

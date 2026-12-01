@@ -1,7 +1,7 @@
 #[macro_use]
 mod support;
 
-use proto_packet::io::{EncodedArray, EncodedList, ListView};
+use proto_packet::io::{ArrayRef, ListRef, ListView};
 use proto_packet_test::structs::empty::Empty;
 use proto_packet_test::structs::lists::{
     ListFields, ListFieldsBuf, ListFieldsRef, ListFieldsView, Tree, TreeBuf, TreeRef, TreeView,
@@ -157,9 +157,9 @@ fn fixed_size_elements() {
     ];
 
     for (bytes, expected) in test_cases {
-        let decoded: Option<Vec<u16>> = EncodedList::<u16>::new(bytes)
+        let decoded: Option<Vec<u16>> = ListRef::<u16>::new(bytes)
             .ok()
-            .map(|list: EncodedList<'_, u16>| list.decode());
+            .map(|list: ListRef<'_, u16>| list.decode());
         assert_eq!(decoded.as_deref(), *expected, "bytes: {bytes:?}");
     }
 }
@@ -175,9 +175,9 @@ fn bool_elements() {
     ];
 
     for (bytes, expected) in test_cases {
-        let decoded: Option<Vec<bool>> = EncodedList::<bool>::new(bytes)
+        let decoded: Option<Vec<bool>> = ListRef::<bool>::new(bytes)
             .ok()
-            .map(|list: EncodedList<'_, bool>| list.decode());
+            .map(|list: ListRef<'_, bool>| list.decode());
         assert_eq!(decoded.as_deref(), *expected, "bytes: {bytes:?}");
     }
 }
@@ -212,9 +212,9 @@ fn variable_size_elements() {
     ];
 
     for (bytes, expected) in test_cases {
-        let decoded: Option<Vec<String>> = EncodedList::<String>::new(bytes)
+        let decoded: Option<Vec<String>> = ListRef::<String>::new(bytes)
             .ok()
-            .map(|list: EncodedList<'_, String>| list.decode());
+            .map(|list: ListRef<'_, String>| list.decode());
         let expected: Option<Vec<String>> =
             expected.map(|expected: &[&str]| expected.iter().map(|text: &&str| s(text)).collect());
         assert_eq!(decoded, expected, "bytes: {bytes:?}");
@@ -237,9 +237,9 @@ fn elements_of_no_size() {
     ];
 
     for (bytes, expected) in test_cases {
-        let len: Option<usize> = EncodedList::<Empty>::new(bytes)
+        let len: Option<usize> = ListRef::<Empty>::new(bytes)
             .ok()
-            .map(|list: EncodedList<'_, Empty>| list.len());
+            .map(|list: ListRef<'_, Empty>| list.len());
         assert_eq!(len, *expected, "bytes: {bytes:?}");
     }
 }
@@ -327,12 +327,12 @@ fn text_run() {
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
-            EncodedList::<String>::new(bytes.as_slice()).is_ok(),
+            ListRef::<String>::new(bytes.as_slice()).is_ok(),
             is_valid,
             "{bytes:?}"
         );
         assert_eq!(
-            EncodedArray::<String, 2>::new(&bytes[4..]).is_ok(),
+            ArrayRef::<String, 2>::new(&bytes[4..]).is_ok(),
             is_valid,
             "{bytes:?}"
         );

@@ -1,22 +1,15 @@
 use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
+use code_gen::WithStatements;
 use code_gen::rust::{
-    ConstInit, Function, ImplBlock, Receiver, Signature, Var, WithAttributes, WithComments,
-    WithFunctions, WithReceiver, WithResult, WithUnsafeFlag, WithVarParams,
+    Function, ImplBlock, Receiver, Signature, Var, WithAttributes, WithComments, WithFunctions,
+    WithReceiver, WithResult, WithTypeDecs, WithUnsafeFlag, WithVarParams,
 };
-use code_gen::{Literal, WithStatements};
 
 impl RustGenerator {
     //! Constants
 
     /// The attribute of a function that is always inlined.
     const INLINE_ALWAYS: &str = "inline(always)";
-
-    /// The constants of the `Element` trait of the runtime that a source of a builder copies.
-    const SOURCE_CONSTANTS: [(&str, &str); 3] = [
-        ("SIZE", "Option<usize>"),
-        ("LEVELS", "Option<usize>"),
-        ("IS_NEVER_ZERO", "bool"),
-    ];
 }
 
 impl RustGenerator {
@@ -73,91 +66,49 @@ impl RustGenerator {
                 self.gen_encode_to_slice("builder")
                     .with_attribute(Self::INLINE_ALWAYS),
             )
+            .with_function(self.gen_encode_to_vec("builder").with_attribute("inline"))
             .with_function(encode_unchecked.with_attribute(Self::INLINE_ALWAYS))
     }
 
-    /// Generates the `Source` impls of the builder & of a borrow of the builder.
+    /// Generates the `Source` impl of the builder.
     ///
     /// # Note
     /// - A source lets a builder be a field, an element or a case of another builder.
-    /// - A builder has the size & the levels of its type.
-    /// - A list of builders is stored like the list of the native values.
+    /// - A builder is written as its native type, so a list of builders is a list of natives.
     /// - The builder of a type that counts its levels gets its length with `len_nested`.
-    /// - A borrow of the builder calls the `len_nested` function of the builder.
-    pub(crate) fn gen_builder_sources<C>(
+    pub(crate) fn gen_builder_source<C>(
         &self,
         context: &C,
         len_nested: Option<Function>,
-    ) -> [ImplBlock; 2]
+    ) -> ImplBlock
     where
         C: TypeDecContext,
     {
         let native: String = self.form_ident(context, Form::Native);
-        let builder: String = self.builder_form_type(context, "'_");
-        let borrow_len_nested: Option<Function> = len_nested.is_some().then(|| {
-            Function::from(self.len_nested_signature(Self::SOURCE_LEN_NESTED)).with_literal(
-                format!(
-                    "{}::Source::{}(*self, levels)",
-                    Self::BUILD,
-                    Self::SOURCE_LEN_NESTED
-                ),
-            )
-        });
-        [
-            self.gen_builder_source(native.as_str(), builder.clone(), "self", len_nested),
-            self.gen_builder_source(
-                native.as_str(),
-                format!("&{builder}"),
-                "(*self)",
-                borrow_len_nested,
-            ),
-        ]
-    }
-
-    /// Generates the `Source` impl of the `target` type.
-    ///
-    /// # Note
-    /// - The `target` is the builder of the `native` type or a borrow of the builder.
-    /// - The `receiver` expression is the builder.
-    /// - The `len_nested` function gets the length of a type that counts its levels.
-    fn gen_builder_source(
-        &self,
-        native: &str,
-        target: String,
-        receiver: &str,
-        len_nested: Option<Function>,
-    ) -> ImplBlock {
-        let mut source: ImplBlock =
-            ImplBlock::from(target).with_for_trait(format!("{}::Source", Self::BUILD).as_str());
-        for (name, rust_type) in Self::SOURCE_CONSTANTS {
-            source.add_constant(ConstInit::from((
-                Var::from((name, rust_type)),
-                Literal::from(format!(
-                    "<super::{native} as {}::Element>::{name}",
-                    Self::IO
-                )),
-            )));
-        }
-        source.add_function(self.source_len(receiver));
+        let mut source: ImplBlock = ImplBlock::from(self.builder_form_type(context, "'_"))
+            .with_unsafe(true)
+            .with_for_trait(format!("{}::Source", Self::IO).as_str())
+            .with_type_dec(Var::from(("Native", format!("super::{native}"))));
+        source.add_function(self.builder_source_len());
         if let Some(len_nested) = len_nested {
             source.add_function(len_nested.with_attribute("inline"));
         }
-        source.with_function(self.encode_source_unchecked(receiver))
+        source.with_function(self.builder_encode_source_unchecked())
     }
 
-    /// Generates the `source_len` function of a source with the builder `receiver`.
-    fn source_len(&self, receiver: &str) -> Function {
+    /// Generates the `source_len` function of the builder.
+    fn builder_source_len(&self) -> Function {
         Function::from(
             Signature::from("source_len")
                 .with_receiver(Receiver::Borrowed)
-                .with_result(format!("Result<usize, {}>", Self::DECODE_ERROR)),
+                .with_result(format!("Result<usize, {}>", Self::ERROR)),
         )
         .with_attribute("inline")
-        .with_literal(format!("{receiver}.encoded_len()"))
+        .with_literal("self.encoded_len()")
     }
 
-    /// Generates the `encode_source_unchecked` function of a source with the builder `receiver`.
-    fn encode_source_unchecked(&self, receiver: &str) -> Function {
+    /// Generates the `encode_source_unchecked` function of the builder.
+    fn builder_encode_source_unchecked(&self) -> Function {
         Function::from(
             Signature::from("encode_source_unchecked")
                 .with_unsafe(true)
@@ -166,8 +117,6 @@ impl RustGenerator {
                 .with_result("usize"),
         )
         .with_attribute("inline")
-        .with_literal(format!(
-            "unsafe {{ {receiver}.encode_to_slice_unchecked(target) }}"
-        ))
+        .with_literal("unsafe { self.encode_to_slice_unchecked(target) }")
     }
 }

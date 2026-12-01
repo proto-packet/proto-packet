@@ -1,4 +1,4 @@
-use crate::serial::{Bytes, Key, Ser, Serial, next_key, parse_tag};
+use crate::serial::{Bytes, Key, Level, Ser, Serial, next_key, parse_tag};
 use crate::types::Enum;
 use serde::de::{Error, IgnoredAny, MapAccess, Unexpected, Visitor};
 use serde::ser::SerializeMap;
@@ -97,8 +97,10 @@ where
     }
 }
 
-/// Serializes the case with the `name` & the `value` of a variant, which is a map of its name
-/// to its value. (ex: `{"Circle": 5}`)
+/// Serializes the case of a variant with the `name` & the `value`.
+///
+/// # Note
+/// - A case is a map of its name to its value. (ex: `{"Circle": 5}`)
 ///
 /// # Errors
 /// Returns the error of the `serializer`.
@@ -112,8 +114,10 @@ where
     map.end()
 }
 
-/// Serializes an unrecognized case of a variant, which is a map of the text of its
-/// `tag_number` to the encoded bytes of its `value`. (ex: `{"7": "AQID"}`)
+/// Serializes an unrecognized case of a variant with the `tag_number` & the encoded `value`.
+///
+/// # Note
+/// - The case is a map of the text of its tag number to its bytes. (ex: `{"7": "AQID"}`)
 ///
 /// # Errors
 /// Returns the error of the `serializer`.
@@ -132,13 +136,17 @@ where
 
 /// Deserializes a variant with the `visitor`, which visits the map of its case.
 ///
+/// # Note
+/// - A variant is a level, so it is an error past the most levels.
+///
 /// # Errors
-/// Returns an error if the input isn't a map.
+/// Returns an error if the input isn't a map, or if it has too many levels.
 pub fn deserialize_variant<'de, V, D>(deserializer: D, visitor: V) -> Result<V::Value, D::Error>
 where
     V: Visitor<'de>,
     D: Deserializer<'de>,
 {
+    let _level: Level = Level::enter()?;
     deserializer.deserialize_map(visitor)
 }
 
@@ -153,8 +161,7 @@ where
     next_key(map)?.ok_or_else(|| A::Error::custom("a variant without a case"))
 }
 
-/// Gets the tag number & the encoded bytes of the case of a variant with the `key`, which the
-/// reader doesn't know.
+/// Gets the tag number & the encoded bytes of the unrecognized case with the `key`.
 ///
 /// # Errors
 /// Returns an error if the `key` isn't a tag number, or the value isn't bytes.

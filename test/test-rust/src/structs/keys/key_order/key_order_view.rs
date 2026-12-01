@@ -51,7 +51,6 @@ impl<'a> KeyOrderView<'a> {
     //! Fields
 
     /// Gets the `signed` field.
-    #[must_use]
     pub fn signed(&self) -> proto_packet::io::MapView<'a, i32, u8> {
         match self {
             Self::Native(native) => {
@@ -62,7 +61,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `chars` field.
-    #[must_use]
     pub fn chars(&self) -> proto_packet::io::MapView<'a, char, u8> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::KeyOrder::chars(native)),
@@ -71,7 +69,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `floats` field.
-    #[must_use]
     pub fn floats(&self) -> proto_packet::io::MapView<'a, proto_packet::types::Float32, u8> {
         match self {
             Self::Native(native) => {
@@ -82,7 +79,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `dates` field.
-    #[must_use]
     pub fn dates(&self) -> proto_packet::io::MapView<'a, proto_packet::types::Date, u8> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::KeyOrder::dates(native)),
@@ -91,7 +87,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `ids` field.
-    #[must_use]
     pub fn ids(&self) -> proto_packet::io::MapView<'a, proto_packet::types::Uuid, u8> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::KeyOrder::ids(native)),
@@ -100,7 +95,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `lists` field.
-    #[must_use]
     pub fn lists(&self) -> proto_packet::io::MapView<'a, Vec<u8>, u8> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::KeyOrder::lists(native)),
@@ -109,7 +103,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `arrays` field.
-    #[must_use]
     pub fn arrays(&self) -> proto_packet::io::MapView<'a, [u16; 2], u8> {
         match self {
             Self::Native(native) => {
@@ -120,7 +113,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `maps` field.
-    #[must_use]
     pub fn maps(&self) -> proto_packet::io::MapView<'a, std::collections::BTreeMap<u8, u8>, u8> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::KeyOrder::maps(native)),
@@ -129,7 +121,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `pairs` field.
-    #[must_use]
     pub fn pairs(&self) -> proto_packet::io::MapView<'a, crate::structs::keys::Pair, u8> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::KeyOrder::pairs(native)),
@@ -138,7 +129,6 @@ impl<'a> KeyOrderView<'a> {
     }
 
     /// Gets the `labeled` field.
-    #[must_use]
     pub fn labeled(&self) -> proto_packet::io::MapView<'a, crate::structs::keys::Labeled, u8> {
         match self {
             Self::Native(native) => {
@@ -156,7 +146,7 @@ impl KeyOrderView<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         match self {
             Self::Native(native) => super::KeyOrder::encoded_len(native),
             Self::Encoded(encoded) => encoded.encoded_len(),
@@ -169,9 +159,19 @@ impl KeyOrderView<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

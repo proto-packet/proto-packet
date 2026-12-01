@@ -43,19 +43,19 @@ impl KeyOrderBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([
             36,
-            proto_packet::io::map_len(Some(self.signed))?,
-            proto_packet::io::map_len(Some(self.chars))?,
-            proto_packet::io::map_len(Some(self.floats))?,
-            proto_packet::io::map_len(Some(self.dates))?,
-            proto_packet::io::map_len(Some(self.ids))?,
-            proto_packet::io::map_len(Some(self.lists))?,
-            proto_packet::io::map_len(Some(self.arrays))?,
-            proto_packet::io::map_len(Some(self.maps))?,
-            proto_packet::io::map_len(Some(self.pairs))?,
-            proto_packet::io::map_len(Some(self.labeled))?,
+            proto_packet::io::Source::source_len(&self.signed)?,
+            proto_packet::io::Source::source_len(&self.chars)?,
+            proto_packet::io::Source::source_len(&self.floats)?,
+            proto_packet::io::Source::source_len(&self.dates)?,
+            proto_packet::io::Source::source_len(&self.ids)?,
+            proto_packet::io::Source::source_len(&self.lists)?,
+            proto_packet::io::Source::source_len(&self.arrays)?,
+            proto_packet::io::Source::source_len(&self.maps)?,
+            proto_packet::io::Source::source_len(&self.pairs)?,
+            proto_packet::io::Source::source_len(&self.labeled)?,
         ])
     }
 
@@ -66,9 +66,20 @@ impl KeyOrderBuilder<'_> {
     /// # Errors
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the builder to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the builder can't be encoded.
+    #[inline]
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the builder to the `target` slice, without checking it.
@@ -82,62 +93,40 @@ impl KeyOrderBuilder<'_> {
         use proto_packet::io;
 
         unsafe {
-            let end: usize = io::encode_map_unchecked(Some(self.signed), target, 36);
+            let end: usize = io::write_value_unchecked(&self.signed, target, 36);
             io::encode_end_unchecked(end, target, 0);
-            let end: usize = io::encode_map_unchecked(Some(self.chars), target, end);
+            let end: usize = io::write_value_unchecked(&self.chars, target, end);
             io::encode_end_unchecked(end, target, 4);
-            let end: usize = io::encode_map_unchecked(Some(self.floats), target, end);
+            let end: usize = io::write_value_unchecked(&self.floats, target, end);
             io::encode_end_unchecked(end, target, 8);
-            let end: usize = io::encode_map_unchecked(Some(self.dates), target, end);
+            let end: usize = io::write_value_unchecked(&self.dates, target, end);
             io::encode_end_unchecked(end, target, 12);
-            let end: usize = io::encode_map_unchecked(Some(self.ids), target, end);
+            let end: usize = io::write_value_unchecked(&self.ids, target, end);
             io::encode_end_unchecked(end, target, 16);
-            let end: usize = io::encode_map_unchecked(Some(self.lists), target, end);
+            let end: usize = io::write_value_unchecked(&self.lists, target, end);
             io::encode_end_unchecked(end, target, 20);
-            let end: usize = io::encode_map_unchecked(Some(self.arrays), target, end);
+            let end: usize = io::write_value_unchecked(&self.arrays, target, end);
             io::encode_end_unchecked(end, target, 24);
-            let end: usize = io::encode_map_unchecked(Some(self.maps), target, end);
+            let end: usize = io::write_value_unchecked(&self.maps, target, end);
             io::encode_end_unchecked(end, target, 28);
-            let end: usize = io::encode_map_unchecked(Some(self.pairs), target, end);
+            let end: usize = io::write_value_unchecked(&self.pairs, target, end);
             io::encode_end_unchecked(end, target, 32);
-            let end: usize = io::encode_map_unchecked(Some(self.labeled), target, end);
+            let end: usize = io::write_value_unchecked(&self.labeled, target, end);
             end
         }
     }
 }
 
-impl proto_packet::build::Source for KeyOrderBuilder<'_> {
-    const SIZE: Option<usize> = <super::KeyOrder as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::KeyOrder as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::KeyOrder as proto_packet::io::Element>::IS_NEVER_ZERO;
+unsafe impl proto_packet::io::Source for KeyOrderBuilder<'_> {
+    type Native = super::KeyOrder;
 
     #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
         self.encoded_len()
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.encode_to_slice_unchecked(target) }
-    }
-}
-
-impl proto_packet::build::Source for &KeyOrderBuilder<'_> {
-    const SIZE: Option<usize> = <super::KeyOrder as proto_packet::io::Element>::SIZE;
-
-    const LEVELS: Option<usize> = <super::KeyOrder as proto_packet::io::Element>::LEVELS;
-
-    const IS_NEVER_ZERO: bool = <super::KeyOrder as proto_packet::io::Element>::IS_NEVER_ZERO;
-
-    #[inline]
-    fn source_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        (*self).encoded_len()
-    }
-
-    #[inline]
-    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { (*self).encode_to_slice_unchecked(target) }
     }
 }

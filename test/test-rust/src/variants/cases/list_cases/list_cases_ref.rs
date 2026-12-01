@@ -14,7 +14,7 @@ impl ListCasesRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         let variant: proto_packet::variant::VariantRef<'_> =
             proto_packet::variant::VariantRef::new(bytes)?;
         match variant.tag().get() {
@@ -33,7 +33,7 @@ impl<'a> ListCasesRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -84,19 +84,19 @@ impl<'a> ListCasesRef<'a> {
 
     /// Gets the `One` case.
     #[must_use]
-    pub fn as_one(&self) -> Option<proto_packet::io::EncodedArray<'a, u8, 3>> {
+    pub fn as_one(&self) -> Option<proto_packet::io::ArrayRef<'a, u8, 3>> {
         unsafe { self.as_variant().read_unchecked::<[u8; 3]>(1) }
     }
 
     /// Gets the `Two` case.
     #[must_use]
-    pub fn as_two(&self) -> Option<proto_packet::io::EncodedList<'a, u8>> {
+    pub fn as_two(&self) -> Option<proto_packet::io::ListRef<'a, u8>> {
         unsafe { self.as_variant().read_unchecked::<Vec<u8>>(2) }
     }
 
     /// Gets the `Three` case.
     #[must_use]
-    pub fn as_three(&self) -> Option<proto_packet::io::EncodedMap<'a, String, u8>> {
+    pub fn as_three(&self) -> Option<proto_packet::io::MapRef<'a, String, u8>> {
         unsafe {
             self.as_variant()
                 .read_unchecked::<std::collections::BTreeMap<String, u8>>(3)
@@ -135,7 +135,7 @@ impl ListCasesRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -145,9 +145,19 @@ impl ListCasesRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the variant to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the variant can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the variant to the `target` slice, without checking it.
@@ -183,11 +193,11 @@ pub enum ListCasesRefCase<'a> {
     },
 
     /// The `One` case.
-    One(proto_packet::io::EncodedArray<'a, u8, 3>),
+    One(proto_packet::io::ArrayRef<'a, u8, 3>),
 
     /// The `Two` case.
-    Two(proto_packet::io::EncodedList<'a, u8>),
+    Two(proto_packet::io::ListRef<'a, u8>),
 
     /// The `Three` case.
-    Three(proto_packet::io::EncodedMap<'a, String, u8>),
+    Three(proto_packet::io::MapRef<'a, String, u8>),
 }

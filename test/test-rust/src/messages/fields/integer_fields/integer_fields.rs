@@ -52,7 +52,7 @@ pub struct IntegerFields {
 
 impl Ord for IntegerFields {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        let lens = |message: &Self| -> Result<[Option<usize>; 10], proto_packet::DecodeError> {
+        let lens = |message: &Self| -> Result<[Option<usize>; 10], proto_packet::Error> {
             Ok([
                 proto_packet::message::field_len(message.one.as_ref())?,
                 proto_packet::message::field_len(message.two.as_ref())?,
@@ -388,7 +388,7 @@ impl IntegerFields {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::message::MessageLen =
             proto_packet::message::MessageLen::default();
         len.add_field(self.one.as_ref())?;
@@ -411,9 +411,19 @@ impl IntegerFields {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the message to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the message to the `target` slice, without checking it.
@@ -497,7 +507,7 @@ impl IntegerFields {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::IntegerFieldsRef::new(bytes)?.decode())
     }
 
@@ -572,7 +582,19 @@ impl IntegerFields {
     }
 }
 
-impl proto_packet::io::Element for IntegerFields {
+unsafe impl proto_packet::io::Source for IntegerFields {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for IntegerFields {
     type Ref<'a> = super::IntegerFieldsRef<'a>;
     type View<'a> = super::IntegerFieldsView<'a>;
 
@@ -582,7 +604,7 @@ impl proto_packet::io::Element for IntegerFields {
 
     const IS_ORDERED_BY_BYTES: bool = true;
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::IntegerFieldsRef::validate(bytes)
     }
 
@@ -616,14 +638,6 @@ impl proto_packet::io::Element for IntegerFields {
 
     fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 
@@ -684,7 +698,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for IntegerFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        deserializer.deserialize_map(IntegerFieldsVisitor)
+        proto_packet::serial::deserialize_message(deserializer, IntegerFieldsVisitor)
     }
 }
 

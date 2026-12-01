@@ -30,7 +30,7 @@ impl RustGenerator {
         block.add_statement(self.gen_variant_cases(context));
         block.add_empty_line();
         let len_nested: Option<Function> = context.levels().is_counted().then(|| {
-            self.gen_len_nested(Self::ELEMENT_LEN_NESTED)
+            self.gen_len_nested(Self::SOURCE_LEN_NESTED)
                 .with_statement(self.variant_len_match(context))
         });
         block.add_statement(self.gen_encoding(
@@ -42,7 +42,11 @@ impl RustGenerator {
         block.add_empty_line();
         block.add_statement(self.gen_variant_decoding(context));
         block.add_empty_line();
-        block.add_statement(self.gen_element_by_bytes(context, len_nested, true));
+        let [source, element]: [ImplBlock; 2] =
+            self.gen_element_by_bytes(context, len_nested, true);
+        block.add_statement(source);
+        block.add_empty_line();
+        block.add_statement(element);
         if self.is_serde() {
             self.add_variant_serde(context, block);
         }
@@ -186,7 +190,7 @@ impl RustGenerator {
             ))
             .with_literal(format!(
                 "{}.then_with(|| Ord::cmp(&a.value, &b.value))",
-                cmp_tags("a.tag_number.get()", "b.tag_number.get()")
+                cmp_tags("a.tag_number", "b.tag_number")
             )),
         );
         for case in context.fields() {
@@ -204,10 +208,10 @@ impl RustGenerator {
             );
         }
         if !context.fields().is_empty() {
-            by_cases.add_match_case(MatchCase::from("_").with_literal(cmp_tags(
-                "self.tag_number().get()",
-                "other.tag_number().get()",
-            )));
+            by_cases.add_match_case(
+                MatchCase::from("_")
+                    .with_literal(cmp_tags("self.tag_number()", "other.tag_number()")),
+            );
         }
         let signature: Signature = Signature::from("cmp")
             .with_receiver(Receiver::Borrowed)
@@ -309,7 +313,7 @@ impl RustGenerator {
     fn gen_variant_encoded_len(&self, context: &VariantContext, is_counted: bool) -> Function {
         let encoded_len: Function = self.gen_encoded_len(context.noun());
         if is_counted {
-            encoded_len.with_literal(self.native_len_with_levels())
+            encoded_len.with_literal(self.len_with_levels())
         } else {
             encoded_len.with_statement(self.variant_len_match(context))
         }
@@ -355,7 +359,7 @@ impl RustGenerator {
     fn gen_variant_encode_to_slice(&self, context: &VariantContext) -> Function {
         let mut encode: MatchStatement = MatchStatement::from("self").with_match_case(
             MatchCase::from(self.unrecognized_pattern("unrecognized")).with_literal(format!(
-                "unsafe {{ {}::encode_variant_bytes_unchecked(unrecognized.tag_number.get(), unrecognized.value.as_slice(), target) }}",
+                "unsafe {{ {}::encode_variant_bytes_unchecked(unrecognized.tag_number, unrecognized.value.as_slice(), target) }}",
                 Self::VARIANT
             )),
         );
@@ -364,7 +368,7 @@ impl RustGenerator {
                 MatchCase::from(self.case_pattern(case, "value")).with_literal(format!(
                     "unsafe {{ {}::encode_variant_unchecked({}, {}, target) }}",
                     Self::VARIANT,
-                    case.tag_number(),
+                    self.tag_number_expression(case.tag_number()),
                     self.case_element_expression(case, "value")
                 )),
             );

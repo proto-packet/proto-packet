@@ -14,7 +14,7 @@ impl ListFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::ListFieldsRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl ListFieldsBuf {
 }
 
 impl TryFrom<&super::ListFields> for ListFieldsBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::ListFields) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -83,24 +83,24 @@ impl ListFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_one(&mut self, value: &[u32]) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_list_unchecked(&mut self.bytes, 1, 7, 0, value) }
+    pub fn set_one(&mut self, value: &[u32]) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 0, Some(value)) }
     }
 
     /// Sets the `two` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_two(&mut self, value: &[bool]) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_list_unchecked(&mut self.bytes, 1, 7, 1, value) }
+    pub fn set_two(&mut self, value: &[bool]) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 1, Some(value)) }
     }
 
     /// Sets the `three` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_three(&mut self, value: &[String]) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_list_unchecked(&mut self.bytes, 1, 7, 2, value) }
+    pub fn set_three(&mut self, value: &[String]) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 2, Some(value)) }
     }
 
     /// Sets the `four` field.
@@ -110,8 +110,8 @@ impl ListFieldsBuf {
     pub fn set_four(
         &mut self,
         value: &[crate::structs::nested::Point],
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_list_unchecked(&mut self.bytes, 1, 7, 3, value) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 3, Some(value)) }
     }
 
     /// Sets the `five` field.
@@ -121,27 +121,27 @@ impl ListFieldsBuf {
     pub fn set_five(
         &mut self,
         value: &[crate::structs::types::SpecialTypes],
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_list_unchecked(&mut self.bytes, 1, 7, 4, value) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 4, Some(value)) }
     }
 
     /// Sets the `six` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_six(&mut self, value: &[Vec<u8>]) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_list_unchecked(&mut self.bytes, 1, 7, 5, value) }
+    pub fn set_six(&mut self, value: &[Vec<u8>]) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 5, Some(value)) }
     }
 
     /// Sets the `seven` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_seven(&mut self, value: Option<&[u16]>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_seven(&mut self, value: Option<&[u16]>) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         unsafe {
-            io::set_list_unchecked(&mut self.bytes, 1, 7, 6, value.unwrap_or_default())?;
+            io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 6, value)?;
             io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 0, 0);
         }
 
@@ -155,8 +155,8 @@ impl ListFieldsBuf {
     pub fn set_eight(
         &mut self,
         value: &[crate::structs::empty::Empty],
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_list_unchecked(&mut self.bytes, 1, 7, 7, value) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 7, 7, Some(value)) }
     }
 
     /// Sets the element at the `index` of the `one` field.
@@ -165,11 +165,7 @@ impl ListFieldsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_one_at(
-        &mut self,
-        index: usize,
-        value: &u32,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_one_at(&mut self, index: usize, value: &u32) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<u32, _>(
                 self.as_ref().one().as_bytes(),
@@ -186,11 +182,7 @@ impl ListFieldsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_two_at(
-        &mut self,
-        index: usize,
-        value: &bool,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_two_at(&mut self, index: usize, value: &bool) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<bool, _>(
                 self.as_ref().two().as_bytes(),
@@ -207,11 +199,7 @@ impl ListFieldsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_three_at(
-        &mut self,
-        index: usize,
-        value: &str,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_three_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<String, _>(
                 self.as_ref().three().as_bytes(),
@@ -232,7 +220,7 @@ impl ListFieldsBuf {
         &mut self,
         index: usize,
         value: &crate::structs::nested::Point,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<crate::structs::nested::Point, _>(
                 self.as_ref().four().as_bytes(),
@@ -253,7 +241,7 @@ impl ListFieldsBuf {
         &mut self,
         index: usize,
         value: &crate::structs::types::SpecialTypes,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<crate::structs::types::SpecialTypes, _>(
                 self.as_ref().five().as_bytes(),
@@ -270,11 +258,7 @@ impl ListFieldsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_six_at(
-        &mut self,
-        index: usize,
-        value: &Vec<u8>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_six_at(&mut self, index: usize, value: &Vec<u8>) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<Vec<u8>, _>(
                 self.as_ref().six().as_bytes(),
@@ -291,11 +275,7 @@ impl ListFieldsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_seven_at(
-        &mut self,
-        index: usize,
-        value: &u16,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_seven_at(&mut self, index: usize, value: &u16) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<u16, _>(
                 match self.as_ref().seven() {
@@ -321,7 +301,7 @@ impl ListFieldsBuf {
         &mut self,
         index: usize,
         value: &crate::structs::empty::Empty,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<crate::structs::empty::Empty, _>(
                 self.as_ref().eight().as_bytes(),
@@ -340,7 +320,7 @@ impl ListFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -350,9 +330,19 @@ impl ListFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -375,7 +365,7 @@ impl ListFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

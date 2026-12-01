@@ -22,7 +22,7 @@ impl RustGenerator {
             .with_function(Function::from(signature).with_literal("Some(Ord::cmp(self, other))"))
     }
 
-    /// Generates the `Element` impl of a type that is ordered by its encoded bytes.
+    /// Generates the `Source` & the `Element` impls of a type that is ordered by its encoded bytes.
     ///
     /// # Note
     /// - A type ordered by its bytes can be an element of a list or a key of a map.
@@ -35,7 +35,7 @@ impl RustGenerator {
         context: &C,
         len_nested: Option<Function>,
         is_never_zero: bool,
-    ) -> ImplBlock
+    ) -> [ImplBlock; 2]
     where
         C: TypeDecContext,
     {

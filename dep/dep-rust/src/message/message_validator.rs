@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::io::{check_len, decode_u16_unchecked, decode_u32_unchecked};
 use crate::message::{FieldRef, MessageRef};
 
@@ -29,7 +29,7 @@ impl<'a> MessageValidator<'a> {
     /// - The `bytes` are shorter than the count, the tags & the ends.
     /// - The `bytes` are longer than `u32::MAX`.
     #[inline]
-    pub fn new(bytes: &'a [u8]) -> Result<Self, DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, Error> {
         let mut validator: Self = Self {
             bytes,
             count: 0,
@@ -43,15 +43,12 @@ impl<'a> MessageValidator<'a> {
         check_len(bytes, MessageRef::TAG_SIZE)?;
         validator.count = usize::from(unsafe { decode_u16_unchecked(bytes, 0) });
         if validator.count == 0 {
-            return Err(DecodeError::InvalidMessage);
+            return Err(Error::InvalidMessage);
         }
         validator.start = MessageRef::header_size(validator.count);
         check_len(bytes, validator.start)?;
         if bytes.len() > u32::MAX as usize {
-            return Err(DecodeError::TooLong {
-                expected: u32::MAX as usize,
-                actual: bytes.len(),
-            });
+            return Err(Error::TooLarge);
         }
         Ok(validator)
     }
@@ -68,24 +65,28 @@ impl<'a> MessageValidator<'a> {
     /// - The tag isn't more than the tag before it.
     /// - The end is before the end ahead of it, or past the end of the bytes.
     #[inline]
-    pub fn next_field(&mut self) -> Result<Option<FieldRef<'a>>, DecodeError> {
+    pub fn next_field(&mut self) -> Result<Option<FieldRef<'a>>, Error> {
         if self.index == self.count {
             return Ok(None);
         }
         let tag_offset: usize = MessageRef::TAG_SIZE * (self.index + 1);
         let tag: u16 = unsafe { decode_u16_unchecked(self.bytes, tag_offset) };
         if tag <= self.tag {
-            return Err(DecodeError::InvalidMessage);
+            return Err(Error::InvalidMessage);
         }
         let end: usize = if self.index + 1 == self.count {
             self.bytes.len()
         } else {
             let ends: usize = MessageRef::ends_offset(self.count);
             let end_offset: usize = ends + MessageRef::END_SIZE * self.index;
-            ends + unsafe { decode_u32_unchecked(self.bytes, end_offset) } as usize
+            let end: usize = unsafe { decode_u32_unchecked(self.bytes, end_offset) } as usize;
+            if end > self.bytes.len() - ends {
+                return Err(Error::InvalidEnd);
+            }
+            ends + end
         };
         if end < self.start || end > self.bytes.len() {
-            return Err(DecodeError::InvalidEnd);
+            return Err(Error::InvalidEnd);
         }
         let value: &'a [u8] = unsafe { self.bytes.get_unchecked(self.start..end) };
         self.tag = tag;

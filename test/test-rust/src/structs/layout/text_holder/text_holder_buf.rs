@@ -14,7 +14,7 @@ impl TextHolderBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::TextHolderRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl TextHolderBuf {
 }
 
 impl TryFrom<&super::TextHolder> for TextHolderBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::TextHolder) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -91,16 +91,16 @@ impl TextHolderBuf {
     pub fn set_texts(
         &mut self,
         value: &crate::structs::layout::Texts,
-    ) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_struct_unchecked(&mut self.bytes, 1, 1, 0, Some(value)) }
+    ) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 1, 0, Some(value)) }
     }
 
     /// Sets the `note` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_note(&mut self, value: &str) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::io::set_string_unchecked(&mut self.bytes, 1, 1, 1, value) }
+    pub fn set_note(&mut self, value: &str) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 1, 1, 1, Some(value)) }
     }
 }
 
@@ -111,7 +111,7 @@ impl TextHolderBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -121,9 +121,19 @@ impl TextHolderBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -146,7 +156,7 @@ impl TextHolderBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

@@ -14,7 +14,7 @@ impl<'a> BranchMut<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a mut [u8]) -> Result<Self, proto_packet::Error> {
         super::BranchRef::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -51,7 +51,7 @@ impl BranchMut<'_> {
         use proto_packet::io;
 
         unsafe {
-            io::encode_value_unchecked(value, self.bytes, 0, 4);
+            io::write_optional_value_unchecked(value, self.bytes, 0);
             io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 0);
         }
     }
@@ -61,7 +61,7 @@ impl BranchMut<'_> {
         use proto_packet::io;
 
         unsafe {
-            io::encode_value_unchecked(value, self.bytes, 4, 4);
+            io::write_optional_value_unchecked(value, self.bytes, 4);
             io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 1);
         }
     }
@@ -71,7 +71,7 @@ impl BranchMut<'_> {
         use proto_packet::io;
 
         unsafe {
-            io::encode_value_unchecked(value, self.bytes, 8, 5);
+            io::write_optional_value_unchecked(value, self.bytes, 8);
             io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 2);
         }
     }
@@ -81,7 +81,7 @@ impl BranchMut<'_> {
         use proto_packet::io;
 
         unsafe {
-            io::encode_array_unchecked(value, self.bytes, 13, 10);
+            io::write_optional_value_unchecked(value, self.bytes, 13);
             io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 3);
         }
     }
@@ -94,9 +94,9 @@ impl BranchMut<'_> {
         &mut self,
         index: usize,
         value: crate::levels::structs::Bud,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         if !unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 23, 3) } {
-            return Err(proto_packet::DecodeError::IndexOutOfRange);
+            return Err(proto_packet::Error::IndexOutOfRange);
         }
         unsafe {
             proto_packet::io::set_array_element_unchecked::<crate::levels::structs::Bud, 2>(
@@ -113,7 +113,7 @@ impl BranchMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -123,9 +123,19 @@ impl BranchMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

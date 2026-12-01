@@ -486,19 +486,19 @@ impl KeyOrder {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([
             36,
-            proto_packet::io::map_len(Some(self.signed()))?,
-            proto_packet::io::map_len(Some(self.chars()))?,
-            proto_packet::io::map_len(Some(self.floats()))?,
-            proto_packet::io::map_len(Some(self.dates()))?,
-            proto_packet::io::map_len(Some(self.ids()))?,
-            proto_packet::io::map_len(Some(self.lists()))?,
-            proto_packet::io::map_len(Some(self.arrays()))?,
-            proto_packet::io::map_len(Some(self.maps()))?,
-            proto_packet::io::map_len(Some(self.pairs()))?,
-            proto_packet::io::map_len(Some(self.labeled()))?,
+            proto_packet::io::Source::source_len(self.signed())?,
+            proto_packet::io::Source::source_len(self.chars())?,
+            proto_packet::io::Source::source_len(self.floats())?,
+            proto_packet::io::Source::source_len(self.dates())?,
+            proto_packet::io::Source::source_len(self.ids())?,
+            proto_packet::io::Source::source_len(self.lists())?,
+            proto_packet::io::Source::source_len(self.arrays())?,
+            proto_packet::io::Source::source_len(self.maps())?,
+            proto_packet::io::Source::source_len(self.pairs())?,
+            proto_packet::io::Source::source_len(self.labeled())?,
         ])
     }
 
@@ -508,9 +508,19 @@ impl KeyOrder {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -523,25 +533,25 @@ impl KeyOrder {
         use proto_packet::io;
 
         unsafe {
-            let end: usize = io::encode_map_unchecked(Some(self.signed()), target, 36);
+            let end: usize = io::write_value_unchecked(self.signed(), target, 36);
             io::encode_end_unchecked(end, target, 0);
-            let end: usize = io::encode_map_unchecked(Some(self.chars()), target, end);
+            let end: usize = io::write_value_unchecked(self.chars(), target, end);
             io::encode_end_unchecked(end, target, 4);
-            let end: usize = io::encode_map_unchecked(Some(self.floats()), target, end);
+            let end: usize = io::write_value_unchecked(self.floats(), target, end);
             io::encode_end_unchecked(end, target, 8);
-            let end: usize = io::encode_map_unchecked(Some(self.dates()), target, end);
+            let end: usize = io::write_value_unchecked(self.dates(), target, end);
             io::encode_end_unchecked(end, target, 12);
-            let end: usize = io::encode_map_unchecked(Some(self.ids()), target, end);
+            let end: usize = io::write_value_unchecked(self.ids(), target, end);
             io::encode_end_unchecked(end, target, 16);
-            let end: usize = io::encode_map_unchecked(Some(self.lists()), target, end);
+            let end: usize = io::write_value_unchecked(self.lists(), target, end);
             io::encode_end_unchecked(end, target, 20);
-            let end: usize = io::encode_map_unchecked(Some(self.arrays()), target, end);
+            let end: usize = io::write_value_unchecked(self.arrays(), target, end);
             io::encode_end_unchecked(end, target, 24);
-            let end: usize = io::encode_map_unchecked(Some(self.maps()), target, end);
+            let end: usize = io::write_value_unchecked(self.maps(), target, end);
             io::encode_end_unchecked(end, target, 28);
-            let end: usize = io::encode_map_unchecked(Some(self.pairs()), target, end);
+            let end: usize = io::write_value_unchecked(self.pairs(), target, end);
             io::encode_end_unchecked(end, target, 32);
-            let end: usize = io::encode_map_unchecked(Some(self.labeled()), target, end);
+            let end: usize = io::write_value_unchecked(self.labeled(), target, end);
             end
         }
     }
@@ -554,7 +564,7 @@ impl KeyOrder {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::KeyOrderRef::new(bytes)?.decode())
     }
 
@@ -579,7 +589,19 @@ impl KeyOrder {
     }
 }
 
-impl proto_packet::io::Element for KeyOrder {
+unsafe impl proto_packet::io::Source for KeyOrder {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for KeyOrder {
     type Ref<'a> = super::KeyOrderRef<'a>;
     type View<'a> = super::KeyOrderView<'a>;
 
@@ -587,7 +609,7 @@ impl proto_packet::io::Element for KeyOrder {
 
     const LEVELS: Option<usize> = Some(3);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::KeyOrderRef::validate(bytes)
     }
 
@@ -675,14 +697,6 @@ impl proto_packet::io::Element for KeyOrder {
                     b.labeled(),
                 )
             })
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

@@ -3,14 +3,14 @@ use serde::{Deserializer, Serializer};
 /// A value with a serde form, which every type of a field, an element or a case has.
 ///
 /// # Note
-/// - A text format is one that is human-readable. (ex: JSON or YAML) A binary format isn't.
-///   (ex: bincode)
-/// - In a text format, a number that a parser could read as a float is text, so no reader
-///   loses its precision. (ex: a `u64` or a `millitime`) A reader takes it as text or as a
-///   number.
+/// - A text format is human-readable. (ex: JSON or YAML)
+/// - A binary format isn't. (ex: postcard)
+/// - In a text format, a number that a parser could read as a float is text. (ex: a `u64`)
+/// - So no reader loses its precision, & a reader takes it as text or as a number.
 /// - A list or an array of bytes is base-64 text in a text format, & bytes in a binary one.
-/// - An optional value is none or its value. An optional value of an optional type is a list of
-///   zero or one values instead, since none can't tell its two absences apart.
+/// - An optional value is none or its value.
+/// - An optional value of an optional type is a list of zero or one values.
+/// - None can't tell the two absences of an optional type apart.
 /// - The generated code implements this & serde's own traits for each generated type.
 pub trait Serial: Sized {
     /// If a value can be the key of a map in a text format, as text or as an integer.
@@ -37,6 +37,20 @@ pub trait Serial: Sized {
     fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>;
+
+    /// Deserializes a value into a `Box` with the `deserializer`.
+    ///
+    /// # Note
+    /// - An array is read straight into its `Box`, so a large one can't overflow the stack.
+    ///
+    /// # Errors
+    /// Returns an error if the input isn't a value of the type.
+    fn deserialize_serial_boxed<'de, D>(deserializer: D) -> Result<Box<Self>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        Self::deserialize_serial(deserializer).map(Box::new)
+    }
 
     /// Gets the byte of a value whose type `IS_BYTE`.
     #[must_use]

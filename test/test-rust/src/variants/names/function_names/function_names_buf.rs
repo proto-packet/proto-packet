@@ -14,7 +14,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::FunctionNamesRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl FunctionNamesBuf {
 }
 
 impl TryFrom<&super::FunctionNames> for FunctionNamesBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::FunctionNames) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -78,32 +78,48 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_bytes(&mut self, value: u8) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 1, &value)
+    pub fn set_bytes(&mut self, value: u8) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Ref` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_ref(&mut self, value: u8) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 2, &value)
+    pub fn set_ref(&mut self, value: u8) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `Variant` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_variant(&mut self, value: u8) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 3, &value)
+    pub fn set_variant(&mut self, value: u8) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            &value,
+        )
     }
 
     /// Sets the `View` case.
     ///
     /// # Errors
     /// Returns an error if the variant would be too large.
-    pub fn set_view(&mut self, value: u8) -> Result<(), proto_packet::DecodeError> {
-        proto_packet::variant::set_case(&mut self.bytes, 4, &value)
+    pub fn set_view(&mut self, value: u8) -> Result<(), proto_packet::Error> {
+        proto_packet::variant::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            &value,
+        )
     }
 }
 
@@ -114,7 +130,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -124,9 +140,19 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the variant to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the variant can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the variant to the `target` slice, without checking it.
@@ -149,7 +175,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

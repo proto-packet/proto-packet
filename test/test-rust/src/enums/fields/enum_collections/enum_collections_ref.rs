@@ -14,20 +14,20 @@ impl EnumCollectionsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         io::check_tail(bytes, 11, 1)?;
         io::check_unused_bits(bytes[10], 1)?;
-        io::EncodedList::<crate::enums::colors::Color>::validate(unsafe {
+        io::ListRef::<crate::enums::colors::Color>::validate(unsafe {
             io::read_tail_unchecked(bytes, 11, 1, 0)
         })?;
-        io::EncodedArray::<crate::enums::colors::Color, 3>::validate(&bytes[0..6])?;
-        io::EncodedMap::<crate::enums::colors::Level, crate::enums::colors::Color>::validate(
-            unsafe { io::read_tail_unchecked(bytes, 11, 1, 1) },
-        )?;
+        io::ArrayRef::<crate::enums::colors::Color, 3>::validate(&bytes[0..6])?;
+        io::MapRef::<crate::enums::colors::Level, crate::enums::colors::Color>::validate(unsafe {
+            io::read_tail_unchecked(bytes, 11, 1, 1)
+        })?;
         if unsafe { io::decode_bool_bit_unchecked(bytes, 10, 0) } {
-            io::EncodedArray::<crate::enums::colors::Level, 2>::validate(&bytes[6..10])?;
+            io::ArrayRef::<crate::enums::colors::Level, 2>::validate(&bytes[6..10])?;
         } else {
             io::check_absent(bytes, 6, 4)?;
         }
@@ -42,7 +42,7 @@ impl<'a> EnumCollectionsRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -87,42 +87,46 @@ impl<'a> EnumCollectionsRef<'a> {
     //! Fields
 
     /// Gets the `one` field.
-    #[must_use]
-    pub fn one(&self) -> proto_packet::io::EncodedList<'a, crate::enums::colors::Color> {
+    pub fn one(&self) -> proto_packet::io::ListRef<'a, crate::enums::colors::Color> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
+            proto_packet::io::read_tail_value_unchecked::<Vec<crate::enums::colors::Color>>(
                 self.bytes, 11, 1, 0,
-            ))
+            )
         }
     }
 
     /// Gets the `two` field.
-    #[must_use]
-    pub fn two(&self) -> proto_packet::io::EncodedArray<'a, crate::enums::colors::Color, 3> {
-        unsafe { proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(0..6)) }
+    pub fn two(&self) -> proto_packet::io::ArrayRef<'a, crate::enums::colors::Color, 3> {
+        unsafe {
+            proto_packet::io::read_value_unchecked::<[crate::enums::colors::Color; 3]>(
+                self.bytes, 0,
+            )
+        }
     }
 
     /// Gets the `three` field.
-    #[must_use]
     pub fn three(
         &self,
-    ) -> proto_packet::io::EncodedMap<'a, crate::enums::colors::Level, crate::enums::colors::Color>
+    ) -> proto_packet::io::MapRef<'a, crate::enums::colors::Level, crate::enums::colors::Color>
     {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 11, 1, 1,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                std::collections::BTreeMap<
+                    crate::enums::colors::Level,
+                    crate::enums::colors::Color,
+                >,
+            >(self.bytes, 11, 1, 1)
         }
     }
 
     /// Gets the `four` field.
     #[must_use]
-    pub fn four(
-        &self,
-    ) -> Option<proto_packet::io::EncodedArray<'a, crate::enums::colors::Level, 2>> {
+    pub fn four(&self) -> Option<proto_packet::io::ArrayRef<'a, crate::enums::colors::Level, 2>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 10, 0) } {
             Some(unsafe {
-                proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(6..10))
+                proto_packet::io::read_value_unchecked::<[crate::enums::colors::Level; 2]>(
+                    self.bytes, 6,
+                )
             })
         } else {
             None
@@ -137,7 +141,7 @@ impl EnumCollectionsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -147,9 +151,19 @@ impl EnumCollectionsRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

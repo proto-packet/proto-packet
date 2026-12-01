@@ -100,12 +100,12 @@ impl BranchViewMut<'_> {
         &mut self,
         index: usize,
         value: crate::levels::structs::Bud,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_pair_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_pair_at(index, value),
         }
     }

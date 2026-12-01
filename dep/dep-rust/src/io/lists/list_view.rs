@@ -1,13 +1,14 @@
-use crate::io::{Element, EncodedList, ListViewIter};
+use crate::io::{Element, ListRef, ListViewIter};
 use std::fmt::{Debug, Formatter};
 
 /// The elements of any form of a list.
+#[must_use]
 pub enum ListView<'a, T> {
     /// A native list.
     Native(&'a [T]),
 
     /// An encoded list.
-    Encoded(EncodedList<'a, T>),
+    Encoded(ListRef<'a, T>),
 }
 
 impl<'a, T> From<&'a [T]> for ListView<'a, T> {
@@ -22,8 +23,8 @@ impl<'a, T> From<&'a Vec<T>> for ListView<'a, T> {
     }
 }
 
-impl<'a, T> From<EncodedList<'a, T>> for ListView<'a, T> {
-    fn from(value: EncodedList<'a, T>) -> Self {
+impl<'a, T> From<ListRef<'a, T>> for ListView<'a, T> {
+    fn from(value: ListRef<'a, T>) -> Self {
         Self::Encoded(value)
     }
 }

@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::types::Bitset;
 use std::cmp::Ordering;
 use std::fmt::{Debug, Formatter};
@@ -12,12 +12,12 @@ use std::fmt::{Debug, Formatter};
 /// - A bitset without bits has no bytes.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash)]
-pub struct EncodedBitset<'a> {
+pub struct BitsetRef<'a> {
     bits: &'a [u8],
     len: usize,
 }
 
-impl EncodedBitset<'_> {
+impl BitsetRef<'_> {
     //! Validation
 
     /// The size of the count of unused bits.
@@ -29,28 +29,32 @@ impl EncodedBitset<'_> {
     /// - The count of unused bits is more than 7.
     /// - There are no bits after the count of unused bits.
     /// - An unused bit isn't 0.
-    pub fn validate(bytes: &[u8]) -> Result<(), DecodeError> {
+    /// - There are more bits than a `usize` can count.
+    pub fn validate(bytes: &[u8]) -> Result<(), Error> {
         let Some((&unused, bits)) = bytes.split_first() else {
             return Ok(());
         };
         let Some(&last) = bits.last() else {
-            return Err(DecodeError::InvalidBitPadding);
+            return Err(Error::InvalidBitPadding);
         };
+        if bits.len() > usize::MAX / 8 {
+            return Err(Error::TooLarge);
+        }
         if unused > 7 || (unused > 0 && last >> (8 - unused) != 0) {
-            return Err(DecodeError::InvalidBitPadding);
+            return Err(Error::InvalidBitPadding);
         }
         Ok(())
     }
 }
 
-impl<'a> EncodedBitset<'a> {
+impl<'a> BitsetRef<'a> {
     //! Construction
 
     /// Creates a new encoded bitset with the `bytes`.
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, Error> {
         Self::validate(bytes)?;
         Ok(unsafe { Self::new_unchecked(bytes) })
     }
@@ -75,7 +79,7 @@ impl<'a> EncodedBitset<'a> {
     }
 }
 
-impl<'a> EncodedBitset<'a> {
+impl<'a> BitsetRef<'a> {
     //! Bits
 
     /// Gets the number of bits.
@@ -139,19 +143,19 @@ impl<'a> EncodedBitset<'a> {
     }
 }
 
-impl Ord for EncodedBitset<'_> {
+impl Ord for BitsetRef<'_> {
     fn cmp(&self, other: &Self) -> Ordering {
         self.iter().cmp(other.iter())
     }
 }
 
-impl PartialOrd for EncodedBitset<'_> {
+impl PartialOrd for BitsetRef<'_> {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
 }
 
-impl Debug for EncodedBitset<'_> {
+impl Debug for BitsetRef<'_> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         f.debug_list().entries(self.iter()).finish()
     }

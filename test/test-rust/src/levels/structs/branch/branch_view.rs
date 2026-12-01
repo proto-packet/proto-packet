@@ -95,7 +95,6 @@ impl<'a> BranchView<'a> {
     }
 
     /// Gets the `buds` field.
-    #[must_use]
     pub fn buds(&self) -> proto_packet::io::ListView<'a, crate::levels::structs::Bud> {
         match self {
             Self::Native(native) => proto_packet::io::ListView::from(super::Branch::buds(native)),
@@ -104,7 +103,6 @@ impl<'a> BranchView<'a> {
     }
 
     /// Gets the `labels` field.
-    #[must_use]
     pub fn labels(&self) -> proto_packet::io::MapView<'a, u8, crate::levels::structs::Bud> {
         match self {
             Self::Native(native) => proto_packet::io::MapView::from(super::Branch::labels(native)),
@@ -131,7 +129,7 @@ impl BranchView<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         match self {
             Self::Native(native) => super::Branch::encoded_len(native),
             Self::Encoded(encoded) => encoded.encoded_len(),
@@ -144,9 +142,19 @@ impl BranchView<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

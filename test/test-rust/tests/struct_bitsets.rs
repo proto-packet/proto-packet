@@ -1,9 +1,9 @@
 #[macro_use]
 mod support;
 
-use proto_packet::DecodeError;
+use proto_packet::Error;
 use proto_packet::build::{List, Map};
-use proto_packet::io::{Element, EncodedBitset};
+use proto_packet::io::{BitsetRef, Source};
 use proto_packet::types::Bitset;
 use proto_packet_test::structs::bitsets::{
     BitsetFields, BitsetFieldsBuf, BitsetFieldsBuilder, BitsetFieldsRef, BitsetFieldsView,
@@ -19,8 +19,8 @@ fn bits(bits: &[bool]) -> Bitset {
 
 /// Encodes the `bitset`.
 fn encode(bitset: &Bitset) -> Vec<u8> {
-    let mut bytes: Vec<u8> = vec![0; bitset.element_len().unwrap()];
-    unsafe { bitset.encode_element_unchecked(bytes.as_mut_slice()) };
+    let mut bytes: Vec<u8> = vec![0; bitset.source_len().unwrap()];
+    unsafe { bitset.encode_source_unchecked(bytes.as_mut_slice()) };
     bytes
 }
 
@@ -29,7 +29,7 @@ fn bitsets() {
     // a bitset is like a list of `bool` values, stored 8 to a byte
     let mut bitset: Bitset = Bitset::new();
     for index in 0..10 {
-        bitset.push(index % 3 == 0);
+        bitset.add_bit(index % 3 == 0);
     }
     assert_eq!(bitset.len(), 10);
     assert_eq!(bitset.get(3), Some(true));
@@ -72,7 +72,7 @@ fn encoding() {
     ];
     for (value, expected) in test_cases {
         assert_eq!(encode(&bits(value)), expected, "{value:?}");
-        let encoded: EncodedBitset<'_> = EncodedBitset::new(expected).unwrap();
+        let encoded: BitsetRef<'_> = BitsetRef::new(expected).unwrap();
         assert_eq!(encoded.decode(), bits(value), "{value:?}");
     }
 
@@ -80,8 +80,8 @@ fn encoding() {
     let invalid: [&[u8]; 3] = [&[8, 0], &[0], &[7, 0b10]];
     for bytes in invalid {
         assert_eq!(
-            EncodedBitset::validate(bytes),
-            Err(DecodeError::InvalidBitPadding),
+            BitsetRef::validate(bytes),
+            Err(Error::InvalidBitPadding),
             "{bytes:?}"
         );
     }

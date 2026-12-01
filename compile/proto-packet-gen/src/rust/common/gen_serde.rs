@@ -124,14 +124,11 @@ impl RustGenerator {
     /// # Note
     /// - The value is of the `value_type`, in a `Box` if it `is_boxed`.
     pub(crate) fn serde_encoded_value(&self, value_type: &str, is_boxed: bool) -> String {
-        let encoded: String = format!(
-            "{}::next_encoded_value::<{value_type}, _>(&mut map)?",
-            Self::SERIAL
-        );
-        if is_boxed {
-            format!("Box::new({encoded})")
+        let function: &str = if is_boxed {
+            "next_encoded_boxed_value"
         } else {
-            encoded
-        }
+            "next_encoded_value"
+        };
+        format!("{}::{function}::<{value_type}, _>(&mut map)?", Self::SERIAL)
     }
 }

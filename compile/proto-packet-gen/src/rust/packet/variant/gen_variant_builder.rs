@@ -22,16 +22,14 @@ impl RustGenerator {
         block.add_statement(self.gen_builder_encoding(
             context,
             if len_nested.is_some() {
-                encoded_len.with_literal(self.builder_len_with_levels())
+                encoded_len.with_literal(self.len_with_levels())
             } else {
                 encoded_len.with_statement(self.variant_builder_len(context))
             },
             self.variant_builder_encode(context),
         ));
-        for source in self.gen_builder_sources(context, len_nested) {
-            block.add_empty_line();
-            block.add_statement(source);
-        }
+        block.add_empty_line();
+        block.add_statement(self.gen_builder_source(context, len_nested));
     }
 
     /// Generates the declaration.
@@ -116,7 +114,7 @@ impl RustGenerator {
                 format!(
                     "unsafe {{ {}::encode_variant_unchecked({}, value, target) }}",
                     Self::VARIANT,
-                    case.tag_number()
+                    self.tag_number_expression(case.tag_number())
                 )
             });
         self.gen_encode_to_slice_unchecked("builder", target)

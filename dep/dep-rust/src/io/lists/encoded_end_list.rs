@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use std::ops::Range;
 
 /// The list of ends of variable-size elements, which is stored before the elements.
@@ -6,7 +6,8 @@ use std::ops::Range;
 /// # Note
 /// - There is an end for each element except the last, which ends where the elements end.
 /// - Each end is a little-endian `u32`, which counts from the start of the end list.
-#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug, Default)]
+#[must_use]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 pub struct EncodedEndList<'a> {
     ends: &'a [u8],
 }
@@ -34,19 +35,16 @@ impl EncodedEndList<'_> {
     /// - The `bytes` are shorter than the end list, or longer than `u32::MAX`.
     /// - An end is before the start of its element, or past the end of the `bytes`.
     #[inline]
-    pub const fn validate(bytes: &[u8], count: usize) -> Result<(), DecodeError> {
+    pub const fn validate(bytes: &[u8], count: usize) -> Result<(), Error> {
         let size: usize = Self::size(count);
         if bytes.len() < size {
-            return Err(DecodeError::TooShort {
+            return Err(Error::TooShort {
                 expected: size,
                 actual: bytes.len(),
             });
         }
         if bytes.len() > u32::MAX as usize {
-            return Err(DecodeError::TooLong {
-                expected: u32::MAX as usize,
-                actual: bytes.len(),
-            });
+            return Err(Error::TooLarge);
         }
         let mut start: usize = size;
         let mut offset: usize = 0;
@@ -58,7 +56,7 @@ impl EncodedEndList<'_> {
                 bytes[offset + 3],
             ]) as usize;
             if end < start || end > bytes.len() {
-                return Err(DecodeError::InvalidEnd);
+                return Err(Error::InvalidEnd);
             }
             start = end;
             offset += Self::END_SIZE;
@@ -73,7 +71,7 @@ impl EncodedEndList<'_> {
     #[inline]
     #[must_use]
     const fn size(count: usize) -> usize {
-        Self::END_SIZE * count.saturating_sub(1)
+        Self::END_SIZE.saturating_mul(count.saturating_sub(1))
     }
 }
 
@@ -85,7 +83,7 @@ impl<'a> EncodedEndList<'a> {
     /// # Errors
     /// Returns an error if the end list isn't valid. (see [EncodedEndList::validate])
     #[inline]
-    pub const fn new(bytes: &'a [u8], count: usize) -> Result<Self, DecodeError> {
+    pub const fn new(bytes: &'a [u8], count: usize) -> Result<Self, Error> {
         if let Err(error) = Self::validate(bytes, count) {
             return Err(error);
         }
@@ -100,7 +98,6 @@ impl<'a> EncodedEndList<'a> {
     /// # Safety
     /// The end list must be valid. (see [EncodedEndList::validate])
     #[inline]
-    #[must_use]
     pub const unsafe fn new_unchecked(bytes: &'a [u8], count: usize) -> Self {
         let size: usize = Self::size(count);
         debug_assert!(size <= bytes.len());
@@ -124,27 +121,10 @@ impl EncodedEndList<'_> {
         self.ends.len() / Self::END_SIZE + 1
     }
 
-    /// Gets the end of the element at the `index`.
-    ///
-    /// Returns `None` when the `index` is not less than the count.
-    ///
-    /// # Note
-    /// - The `len` is the length of the bytes of the end list.
-    /// - The last element has no end in the list, so it ends at the `len`.
-    #[inline]
-    #[must_use]
-    pub const fn end(&self, index: usize, len: usize) -> Option<usize> {
-        if index < self.count() {
-            Some(unsafe { self.end_unchecked(index, len) })
-        } else {
-            None
-        }
-    }
-
     /// Gets the end of the element at the `index`, without checking the `index`.
     ///
     /// # Note
-    /// - The `len` is the length of the bytes of the end list.
+    /// - The `len` is the length of the bytes that start with the end list.
     /// - The last element has no end in the list, so it ends at the `len`.
     ///
     /// # Safety
@@ -161,27 +141,10 @@ impl EncodedEndList<'_> {
         (unsafe { u32::from_le_bytes(*self.ends.as_ptr().add(offset).cast::<[u8; 4]>()) }) as usize
     }
 
-    /// Gets the range of the element at the `index` in the bytes of the end list.
-    ///
-    /// Returns `None` when the `index` is not less than the count.
-    ///
-    /// # Note
-    /// - The `len` is the length of the bytes of the end list.
-    /// - The range is only within the bytes when the end list was validated with the `len`.
-    #[inline]
-    #[must_use]
-    pub const fn range(&self, index: usize, len: usize) -> Option<Range<usize>> {
-        if index < self.count() {
-            Some(unsafe { self.range_unchecked(index, len) })
-        } else {
-            None
-        }
-    }
-
     /// Gets the range of the element at the `index`, without checking the `index`.
     ///
     /// # Note
-    /// - The `len` is the length of the bytes of the end list.
+    /// - The `len` is the length of the bytes that start with the end list.
     /// - The range is only within the bytes when the end list was validated with the `len`.
     ///
     /// # Safety
@@ -195,18 +158,6 @@ impl EncodedEndList<'_> {
             unsafe { self.end_unchecked(index - 1, len) }
         };
         start..unsafe { self.end_unchecked(index, len) }
-    }
-
-    /// Gets the element at the `index` of the `bytes` of the end list.
-    ///
-    /// Returns `None` when the `index` is not less than the count.
-    ///
-    /// # Note
-    /// - The element is only right when the end list was validated with the `bytes`.
-    #[inline]
-    #[must_use]
-    pub fn element<'b>(&self, bytes: &'b [u8], index: usize) -> Option<&'b [u8]> {
-        bytes.get(self.range(index, bytes.len())?)
     }
 
     /// Gets the element at the `index` of the `bytes` of the end list, without checking the index.

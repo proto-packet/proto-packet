@@ -1,4 +1,4 @@
-use crate::io::Element;
+use crate::io::{decode, encode_to_vec};
 use crate::serial::{Bytes, Serial, serialize_bytes};
 use crate::types::Bitset;
 use serde::{Deserialize, Deserializer, Serializer, de, ser};
@@ -12,8 +12,7 @@ impl Serial for Bitset {
         if serializer.is_human_readable() {
             serializer.collect_seq(self.iter())
         } else {
-            let mut bytes: Vec<u8> = vec![0; self.element_len().map_err(ser::Error::custom)?];
-            unsafe { self.encode_element_unchecked(bytes.as_mut_slice()) };
+            let bytes: Vec<u8> = encode_to_vec(self).map_err(ser::Error::custom)?;
             serialize_bytes(bytes.as_slice(), serializer)
         }
     }
@@ -26,10 +25,7 @@ impl Serial for Bitset {
             Vec::<bool>::deserialize(deserializer).map(Bitset::from_iter)
         } else {
             let bytes: Vec<u8> = Bytes::deserialize(deserializer)?.into_vec();
-            Self::validate_element(bytes.as_slice()).map_err(de::Error::custom)?;
-            Ok(Self::decode_element(unsafe {
-                Self::read_element_unchecked(bytes.as_slice())
-            }))
+            decode(bytes.as_slice()).map_err(de::Error::custom)
         }
     }
 }

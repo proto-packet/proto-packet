@@ -1,4 +1,4 @@
-use crate::io::{ArrayElements, EncodedMap};
+use crate::io::{ArrayElements, MapRef};
 use crate::io::{Element, ListIter};
 
 /// An iterator of the entries of an encoded map, in the order of their keys.
@@ -18,7 +18,7 @@ where
     //! Construction
 
     /// Creates a new iterator of the entries of the `map`.
-    pub fn new(map: EncodedMap<'a, K, V>) -> Self {
+    pub fn new(map: MapRef<'a, K, V>) -> Self {
         Self {
             keys: map.keys().iter(),
             values: map.values(),

@@ -153,7 +153,7 @@ impl GeneralFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([21, self.four().unwrap_or_default().len()])
     }
 
@@ -163,9 +163,19 @@ impl GeneralFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -178,19 +188,18 @@ impl GeneralFields {
         use proto_packet::io;
 
         unsafe {
-            io::encode_uuid_unchecked(self.two().unwrap_or_default(), target, 0);
-            io::encode_char_unchecked(self.three().unwrap_or_default(), target, 16);
-            io::encode_u8_unchecked(
-                u8::from(self.one().is_some())
+            io::write_optional_value_unchecked(self.two().as_ref(), target, 0);
+            io::write_optional_value_unchecked(self.three().as_ref(), target, 16);
+            io::write_value_unchecked(
+                &(u8::from(self.one().is_some())
                     | (u8::from(self.one().unwrap_or_default()) << 1)
                     | (u8::from(self.two().is_some()) << 2)
                     | (u8::from(self.three().is_some()) << 3)
-                    | (u8::from(self.four().is_some()) << 4),
+                    | (u8::from(self.four().is_some()) << 4)),
                 target,
                 20,
             );
-            let end: usize =
-                io::encode_string_unchecked(self.four().unwrap_or_default(), target, 21);
+            let end: usize = io::write_optional_value_unchecked(self.four(), target, 21);
             end
         }
     }
@@ -203,7 +212,7 @@ impl GeneralFields {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::GeneralFieldsRef::new(bytes)?.decode())
     }
 
@@ -223,7 +232,19 @@ impl GeneralFields {
     }
 }
 
-impl proto_packet::io::Element for GeneralFields {
+unsafe impl proto_packet::io::Source for GeneralFields {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for GeneralFields {
     type Ref<'a> = super::GeneralFieldsRef<'a>;
     type View<'a> = super::GeneralFieldsView<'a>;
 
@@ -231,7 +252,7 @@ impl proto_packet::io::Element for GeneralFields {
 
     const LEVELS: Option<usize> = Some(1);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::GeneralFieldsRef::validate(bytes)
     }
 
@@ -271,14 +292,6 @@ impl proto_packet::io::Element for GeneralFields {
             .then_with(|| io::cmp_refs::<Option<proto_packet::types::Uuid>>(a.two(), b.two()))
             .then_with(|| io::cmp_refs::<Option<char>>(a.three(), b.three()))
             .then_with(|| io::cmp_refs::<Option<String>>(a.four(), b.four()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

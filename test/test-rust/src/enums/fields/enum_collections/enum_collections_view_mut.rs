@@ -76,12 +76,12 @@ impl EnumCollectionsViewMut<'_> {
         &mut self,
         index: usize,
         value: crate::enums::colors::Color,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_two_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_two_at(index, value),
         }
     }
@@ -94,12 +94,12 @@ impl EnumCollectionsViewMut<'_> {
         &mut self,
         index: usize,
         value: crate::enums::colors::Level,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native
                 .set_four_at(index, value)
                 .map(drop)
-                .ok_or(proto_packet::DecodeError::IndexOutOfRange),
+                .ok_or(proto_packet::Error::IndexOutOfRange),
             Self::Encoded(encoded) => encoded.set_four_at(index, value),
         }
     }

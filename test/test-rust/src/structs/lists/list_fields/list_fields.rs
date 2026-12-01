@@ -352,17 +352,17 @@ impl ListFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_struct_lens([
             29,
-            proto_packet::io::list_len(self.one())?,
-            proto_packet::io::list_len(self.two())?,
-            proto_packet::io::list_len(self.three())?,
-            proto_packet::io::list_len(self.four())?,
-            proto_packet::io::list_len(self.five())?,
-            proto_packet::io::list_len(self.six())?,
-            proto_packet::io::list_len(self.seven().unwrap_or_default())?,
-            proto_packet::io::list_len(self.eight())?,
+            proto_packet::io::Source::source_len(self.one())?,
+            proto_packet::io::Source::source_len(self.two())?,
+            proto_packet::io::Source::source_len(self.three())?,
+            proto_packet::io::Source::source_len(self.four())?,
+            proto_packet::io::Source::source_len(self.five())?,
+            proto_packet::io::Source::source_len(self.six())?,
+            proto_packet::io::optional_value_len(self.seven())?,
+            proto_packet::io::Source::source_len(self.eight())?,
         ])
     }
 
@@ -372,9 +372,19 @@ impl ListFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -387,23 +397,22 @@ impl ListFields {
         use proto_packet::io;
 
         unsafe {
-            io::encode_u8_unchecked(u8::from(self.seven().is_some()), target, 0);
-            let end: usize = io::encode_list_unchecked(self.one(), target, 29);
+            io::write_value_unchecked(&u8::from(self.seven().is_some()), target, 0);
+            let end: usize = io::write_value_unchecked(self.one(), target, 29);
             io::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = io::encode_list_unchecked(self.two(), target, end);
+            let end: usize = io::write_value_unchecked(self.two(), target, end);
             io::encode_end_unchecked(end - 1, target, 5);
-            let end: usize = io::encode_list_unchecked(self.three(), target, end);
+            let end: usize = io::write_value_unchecked(self.three(), target, end);
             io::encode_end_unchecked(end - 1, target, 9);
-            let end: usize = io::encode_list_unchecked(self.four(), target, end);
+            let end: usize = io::write_value_unchecked(self.four(), target, end);
             io::encode_end_unchecked(end - 1, target, 13);
-            let end: usize = io::encode_list_unchecked(self.five(), target, end);
+            let end: usize = io::write_value_unchecked(self.five(), target, end);
             io::encode_end_unchecked(end - 1, target, 17);
-            let end: usize = io::encode_list_unchecked(self.six(), target, end);
+            let end: usize = io::write_value_unchecked(self.six(), target, end);
             io::encode_end_unchecked(end - 1, target, 21);
-            let end: usize =
-                io::encode_list_unchecked(self.seven().unwrap_or_default(), target, end);
+            let end: usize = io::write_optional_value_unchecked(self.seven(), target, end);
             io::encode_end_unchecked(end - 1, target, 25);
-            let end: usize = io::encode_list_unchecked(self.eight(), target, end);
+            let end: usize = io::write_value_unchecked(self.eight(), target, end);
             end
         }
     }
@@ -416,7 +425,7 @@ impl ListFields {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::ListFieldsRef::new(bytes)?.decode())
     }
 
@@ -436,13 +445,25 @@ impl ListFields {
             six: encoded.six().decode(),
             seven: encoded
                 .seven()
-                .map(|value: proto_packet::io::EncodedList<'_, u16>| value.decode()),
+                .map(|value: proto_packet::io::ListRef<'_, u16>| value.decode()),
             eight: encoded.eight().decode(),
         }
     }
 }
 
-impl proto_packet::io::Element for ListFields {
+unsafe impl proto_packet::io::Source for ListFields {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for ListFields {
     type Ref<'a> = super::ListFieldsRef<'a>;
     type View<'a> = super::ListFieldsView<'a>;
 
@@ -450,7 +471,7 @@ impl proto_packet::io::Element for ListFields {
 
     const LEVELS: Option<usize> = Some(2);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::ListFieldsRef::validate(bytes)
     }
 
@@ -500,14 +521,6 @@ impl proto_packet::io::Element for ListFields {
             .then_with(|| io::cmp_refs::<Vec<Vec<u8>>>(a.six(), b.six()))
             .then_with(|| io::cmp_refs::<Option<Vec<u16>>>(a.seven(), b.seven()))
             .then_with(|| io::cmp_refs::<Vec<crate::structs::empty::Empty>>(a.eight(), b.eight()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

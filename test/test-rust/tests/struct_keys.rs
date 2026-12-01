@@ -1,8 +1,8 @@
 #[macro_use]
 mod support;
 
-use proto_packet::DecodeError;
-use proto_packet::io::{Element, EncodedMap};
+use proto_packet::Error;
+use proto_packet::io::{Element, MapRef};
 use proto_packet::types::{Date, Float32, Uuid};
 use proto_packet_test::messages::nested::Label;
 use proto_packet_test::structs::keys::{
@@ -98,8 +98,8 @@ fn signed_by_number() {
         &(-1i32).to_le_bytes(),
     ]);
     assert_eq!(
-        EncodedMap::<i32, u8>::validate(&map_bytes(&keys, &[2, 3, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<i32, u8>::validate(&map_bytes(&keys, &[2, 3, 1])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -111,8 +111,8 @@ fn chars_by_number() {
 
     let keys: Vec<u8> = join(&[&le32(0x100), &le32(0x61)]);
     assert_eq!(
-        EncodedMap::<char, u8>::validate(&map_bytes(&keys, &[2, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<char, u8>::validate(&map_bytes(&keys, &[2, 1])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -131,13 +131,13 @@ fn floats_by_number_with_the_nan_last() {
     // the keys in the order of their bytes, & the NaN first
     let keys: Vec<u8> = join(&[&float(0.0), &float(1.0), &float(-1.0)]);
     assert_eq!(
-        EncodedMap::<Float32, u8>::validate(&map_bytes(&keys, &[2, 3, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<Float32, u8>::validate(&map_bytes(&keys, &[2, 3, 1])),
+        Err(Error::InvalidMap)
     );
     let keys: Vec<u8> = join(&[&le32(0x7FC0_0000), &float(1.0)]);
     assert_eq!(
-        EncodedMap::<Float32, u8>::validate(&map_bytes(&keys, &[4, 3])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<Float32, u8>::validate(&map_bytes(&keys, &[4, 3])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -150,8 +150,8 @@ fn dates_by_number() {
 
     let keys: Vec<u8> = join(&[&1i32.to_le_bytes(), &(-1i32).to_le_bytes()]);
     assert_eq!(
-        EncodedMap::<Date, u8>::validate(&map_bytes(&keys, &[2, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<Date, u8>::validate(&map_bytes(&keys, &[2, 1])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -163,8 +163,8 @@ fn ids_by_bytes() {
 
     let keys: Vec<u8> = join(&[&UUID_BYTES, &[0; 16]]);
     assert_eq!(
-        EncodedMap::<Uuid, u8>::validate(&map_bytes(&keys, &[2, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<Uuid, u8>::validate(&map_bytes(&keys, &[2, 1])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -181,8 +181,8 @@ fn lists_by_elements() {
 
     let keys: Vec<u8> = list_bytes(&[&[1, 2], &[1]]);
     assert_eq!(
-        EncodedMap::<Vec<u8>, u8>::validate(&map_bytes(&keys, &[2, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<Vec<u8>, u8>::validate(&map_bytes(&keys, &[2, 1])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -195,8 +195,8 @@ fn arrays_by_elements() {
     // the keys in the order of their bytes
     let keys: Vec<u8> = join(&[&le16(256), &le16(0), &le16(1), &le16(0)]);
     assert_eq!(
-        EncodedMap::<[u16; 2], u8>::validate(&map_bytes(&keys, &[2, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<[u16; 2], u8>::validate(&map_bytes(&keys, &[2, 1])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -219,8 +219,8 @@ fn maps_by_entries() {
     // the keys in the order of their bytes
     let keys: Vec<u8> = list_bytes(&[&two, &both]);
     assert_eq!(
-        EncodedMap::<BTreeMap<u8, u8>, u8>::validate(&map_bytes(&keys, &[3, 2])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<BTreeMap<u8, u8>, u8>::validate(&map_bytes(&keys, &[3, 2])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -239,8 +239,8 @@ fn pairs_by_fields() {
     // the keys in the order of their bytes
     let keys: Vec<u8> = join(&[&[0, 0, 0, 1], &[0, 5, 0, 0]]);
     assert_eq!(
-        EncodedMap::<Pair, u8>::validate(&map_bytes(&keys, &[2, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<Pair, u8>::validate(&map_bytes(&keys, &[2, 1])),
+        Err(Error::InvalidMap)
     );
 }
 
@@ -256,8 +256,8 @@ fn labeled_by_fields() {
     // the keys in the order of their bytes
     let keys: Vec<u8> = list_bytes(&[&labeled_bytes("b", 1), &labeled_bytes("a", 2)]);
     assert_eq!(
-        EncodedMap::<Labeled, u8>::validate(&map_bytes(&keys, &[2, 1])),
-        Err(DecodeError::InvalidMap)
+        MapRef::<Labeled, u8>::validate(&map_bytes(&keys, &[2, 1])),
+        Err(Error::InvalidMap)
     );
 }
 

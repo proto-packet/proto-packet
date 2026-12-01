@@ -11,9 +11,6 @@ impl RustGenerator {
     /// - A struct, a message or a variant is a level itself.
     pub(crate) const LEVELS_BELOW: &str = "levels - 1";
 
-    /// The name of the `Element` function that gets its length with the levels left for it.
-    pub(crate) const ELEMENT_LEN_NESTED: &str = "element_len_nested";
-
     /// The name of the `Source` function that gets its length with the levels left for it.
     pub(crate) const SOURCE_LEN_NESTED: &str = "source_len_nested";
 }
@@ -48,7 +45,7 @@ impl RustGenerator {
         Signature::from(name)
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("levels", "usize")))
-            .with_result(format!("Result<usize, {}>", Self::DECODE_ERROR))
+            .with_result(format!("Result<usize, {}>", Self::ERROR))
     }
 
     /// Generates the start of the function with the `name` that gets the length of a value.
@@ -62,27 +59,14 @@ impl RustGenerator {
             .with_semi(format!("{}::check_nested_levels(levels, 1)?", Self::IO))
     }
 
-    /// Gets the expression of the length of a native value that nothing holds.
+    /// Gets the expression of the length of a native value or a builder that nothing holds.
     ///
     /// # Note
     /// - The value is of a type that counts its levels.
-    pub(crate) fn native_len_with_levels(&self) -> String {
-        format!(
-            "{}::Element::{}(self, {}::MAX_NESTED_LEVELS)",
-            Self::IO,
-            Self::ELEMENT_LEN_NESTED,
-            Self::IO
-        )
-    }
-
-    /// Gets the expression of the length of a builder that nothing holds.
-    ///
-    /// # Note
-    /// - The builder is of a type that counts its levels.
-    pub(crate) fn builder_len_with_levels(&self) -> String {
+    pub(crate) fn len_with_levels(&self) -> String {
         format!(
             "{}::Source::{}(self, {}::MAX_NESTED_LEVELS)",
-            Self::BUILD,
+            Self::IO,
             Self::SOURCE_LEN_NESTED,
             Self::IO
         )

@@ -196,8 +196,11 @@ impl BoxedFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_struct_lens([25, proto_packet::io::array_len(self.four())?])
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::check_struct_lens([
+            25,
+            proto_packet::io::optional_value_len(self.four())?,
+        ])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -206,9 +209,19 @@ impl BoxedFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -221,17 +234,16 @@ impl BoxedFields {
         use proto_packet::io;
 
         unsafe {
-            self.one()
-                .encode_to_slice_unchecked(target.get_unchecked_mut(0..8));
-            io::encode_value_unchecked(self.two(), target, 8, 8);
-            io::encode_array_unchecked(Some(self.three()), target, 16, 6);
-            io::encode_enum_unchecked(self.five(), target, 22);
-            io::encode_u8_unchecked(
-                u8::from(self.two().is_some()) | (u8::from(self.four().is_some()) << 1),
+            io::write_value_unchecked(self.one(), target, 0);
+            io::write_optional_value_unchecked(self.two(), target, 8);
+            io::write_value_unchecked(self.three(), target, 16);
+            io::write_value_unchecked(&self.five(), target, 22);
+            io::write_value_unchecked(
+                &(u8::from(self.two().is_some()) | (u8::from(self.four().is_some()) << 1)),
                 target,
                 24,
             );
-            let end: usize = io::encode_tail_array_unchecked(self.four(), target, 25);
+            let end: usize = io::write_optional_value_unchecked(self.four(), target, 25);
             end
         }
     }
@@ -244,7 +256,7 @@ impl BoxedFields {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::BoxedFieldsRef::new(bytes)?.decode())
     }
 
@@ -271,7 +283,19 @@ impl BoxedFields {
     }
 }
 
-impl proto_packet::io::Element for BoxedFields {
+unsafe impl proto_packet::io::Source for BoxedFields {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for BoxedFields {
     type Ref<'a> = super::BoxedFieldsRef<'a>;
     type View<'a> = super::BoxedFieldsView<'a>;
 
@@ -279,7 +303,7 @@ impl proto_packet::io::Element for BoxedFields {
 
     const LEVELS: Option<usize> = Some(2);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::BoxedFieldsRef::validate(bytes)
     }
 
@@ -321,14 +345,6 @@ impl proto_packet::io::Element for BoxedFields {
             .then_with(|| io::cmp_refs::<[u16; 3]>(a.three(), b.three()))
             .then_with(|| io::cmp_refs::<Option<[String; 2]>>(a.four(), b.four()))
             .then_with(|| io::cmp_refs::<crate::boxing::Color>(a.five(), b.five()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

@@ -14,18 +14,16 @@ impl OptionalValuesRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::io;
 
         io::check_tail(bytes, 7, 5)?;
         io::check_unused_bits(bytes[6], 2)?;
-        io::EncodedList::<Option<u32>>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 7, 5, 0)
-        })?;
-        io::EncodedArray::<Option<String>, 3>::validate(unsafe {
+        io::ListRef::<Option<u32>>::validate(unsafe { io::read_tail_unchecked(bytes, 7, 5, 0) })?;
+        io::ArrayRef::<Option<String>, 3>::validate(unsafe {
             io::read_tail_unchecked(bytes, 7, 5, 1)
         })?;
-        io::EncodedMap::<Option<u8>, Option<String>>::validate(unsafe {
+        io::MapRef::<Option<u8>, Option<String>>::validate(unsafe {
             io::read_tail_unchecked(bytes, 7, 5, 2)
         })?;
         if unsafe { io::decode_bool_bit_unchecked(bytes, 6, 0) } {
@@ -38,15 +36,15 @@ impl OptionalValuesRef<'_> {
                 io::read_tail_unchecked(bytes, 7, 5, 3)
             })?;
         } else {
-            io::check_tail_absent(bytes, 7, 5, 3)?;
+            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 7, 5, 3) })?;
         }
-        io::EncodedList::<Option<crate::structs::optional_values::Color>>::validate(unsafe {
+        io::ListRef::<Option<crate::structs::optional_values::Color>>::validate(unsafe {
             io::read_tail_unchecked(bytes, 7, 5, 4)
         })?;
-        io::EncodedList::<Option<crate::structs::optional_values::Shape>>::validate(unsafe {
+        io::ListRef::<Option<crate::structs::optional_values::Shape>>::validate(unsafe {
             io::read_tail_unchecked(bytes, 7, 5, 5)
         })?;
-        io::EncodedArray::<Option<bool>, 2>::validate(&bytes[2..6])?;
+        io::ArrayRef::<Option<bool>, 2>::validate(&bytes[2..6])?;
         Ok(())
     }
 }
@@ -58,7 +56,7 @@ impl<'a> OptionalValuesRef<'a> {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, proto_packet::Error> {
         Self::validate(bytes)?;
         Ok(Self { bytes })
     }
@@ -103,32 +101,25 @@ impl<'a> OptionalValuesRef<'a> {
     //! Fields
 
     /// Gets the `one` field.
-    #[must_use]
-    pub fn one(&self) -> proto_packet::io::EncodedList<'a, Option<u32>> {
+    pub fn one(&self) -> proto_packet::io::ListRef<'a, Option<u32>> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 7, 5, 0,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<Vec<Option<u32>>>(self.bytes, 7, 5, 0)
         }
     }
 
     /// Gets the `two` field.
-    #[must_use]
-    pub fn two(&self) -> proto_packet::io::EncodedArray<'a, Option<String>, 3> {
+    pub fn two(&self) -> proto_packet::io::ArrayRef<'a, Option<String>, 3> {
         unsafe {
-            proto_packet::io::EncodedArray::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 7, 5, 1,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<[Option<String>; 3]>(self.bytes, 7, 5, 1)
         }
     }
 
     /// Gets the `three` field.
-    #[must_use]
-    pub fn three(&self) -> proto_packet::io::EncodedMap<'a, Option<u8>, Option<String>> {
+    pub fn three(&self) -> proto_packet::io::MapRef<'a, Option<u8>, Option<String>> {
         unsafe {
-            proto_packet::io::EncodedMap::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 7, 5, 2,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                std::collections::BTreeMap<Option<u8>, Option<String>>,
+            >(self.bytes, 7, 5, 2)
         }
     }
 
@@ -136,11 +127,7 @@ impl<'a> OptionalValuesRef<'a> {
     #[must_use]
     pub fn four(&self) -> Option<<Option<u8> as proto_packet::io::Element>::Ref<'a>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 6, 0) } {
-            Some(unsafe {
-                <Option<u8> as proto_packet::io::Element>::read_element_unchecked(
-                    self.bytes.get_unchecked(0..2),
-                )
-            })
+            Some(unsafe { proto_packet::io::read_value_unchecked::<Option<u8>>(self.bytes, 0) })
         } else {
             None
         }
@@ -151,9 +138,7 @@ impl<'a> OptionalValuesRef<'a> {
     pub fn five(&self) -> Option<<Option<String> as proto_packet::io::Element>::Ref<'a>> {
         if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 6, 1) } {
             Some(unsafe {
-                <Option<String> as proto_packet::io::Element>::read_element_unchecked(
-                    proto_packet::io::read_tail_unchecked(self.bytes, 7, 5, 3),
-                )
+                proto_packet::io::read_tail_value_unchecked::<Option<String>>(self.bytes, 7, 5, 3)
             })
         } else {
             None
@@ -161,33 +146,30 @@ impl<'a> OptionalValuesRef<'a> {
     }
 
     /// Gets the `six` field.
-    #[must_use]
     pub fn six(
         &self,
-    ) -> proto_packet::io::EncodedList<'a, Option<crate::structs::optional_values::Color>> {
+    ) -> proto_packet::io::ListRef<'a, Option<crate::structs::optional_values::Color>> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 7, 5, 4,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                Vec<Option<crate::structs::optional_values::Color>>,
+            >(self.bytes, 7, 5, 4)
         }
     }
 
     /// Gets the `seven` field.
-    #[must_use]
     pub fn seven(
         &self,
-    ) -> proto_packet::io::EncodedList<'a, Option<crate::structs::optional_values::Shape>> {
+    ) -> proto_packet::io::ListRef<'a, Option<crate::structs::optional_values::Shape>> {
         unsafe {
-            proto_packet::io::EncodedList::new_unchecked(proto_packet::io::read_tail_unchecked(
-                self.bytes, 7, 5, 5,
-            ))
+            proto_packet::io::read_tail_value_unchecked::<
+                Vec<Option<crate::structs::optional_values::Shape>>,
+            >(self.bytes, 7, 5, 5)
         }
     }
 
     /// Gets the `eight` field.
-    #[must_use]
-    pub fn eight(&self) -> proto_packet::io::EncodedArray<'a, Option<bool>, 2> {
-        unsafe { proto_packet::io::EncodedArray::new_unchecked(self.bytes.get_unchecked(2..6)) }
+    pub fn eight(&self) -> proto_packet::io::ArrayRef<'a, Option<bool>, 2> {
+        unsafe { proto_packet::io::read_value_unchecked::<[Option<bool>; 2]>(self.bytes, 2) }
     }
 }
 
@@ -198,7 +180,7 @@ impl OptionalValuesRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -208,9 +190,19 @@ impl OptionalValuesRef<'_> {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.

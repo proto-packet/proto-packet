@@ -176,7 +176,7 @@ impl RustGenerator {
                     setter.add_literal(format!(
                         "if !unsafe {{ {}::decode_bool_bit_unchecked(self.bytes, {offset}, {bit}) }} {{ return Err({}::IndexOutOfRange); }}",
                         Self::IO,
-                        Self::DECODE_ERROR
+                        Self::ERROR
                     ));
                 }
                 setter.with_literal(format!(
@@ -196,7 +196,7 @@ impl RustGenerator {
                 self.array_element_setter(array).with_literal(format!(
                     "match self {{ Self::{}(native) => native.{setter}(index, value).map(drop).ok_or({}::IndexOutOfRange), Self::{}(encoded) => encoded.{setter}(index, value), }}",
                     Self::VIEW_NATIVE,
-                    Self::DECODE_ERROR,
+                    Self::ERROR,
                     Self::VIEW_ENCODED,
                 ))
             })
@@ -291,7 +291,7 @@ impl RustGenerator {
         match field.kind() {
             FieldKind::Array { .. } => format!(
                 "{getter}.ok_or({}::IndexOutOfRange)?.as_bytes()",
-                Self::DECODE_ERROR
+                Self::ERROR
             ),
             _ => format!("match {getter} {{ Some(value) => value.as_bytes(), None => &[] }}"),
         }
@@ -328,7 +328,7 @@ impl RustGenerator {
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("index", "usize")))
                 .with_param(Var::from(("value", array.base)))
-                .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
+                .with_result(format!("Result<(), {}>", Self::ERROR)),
         )
         .with_comment(format!(
             " Sets the element at the `index` of the `{}` field, in place.",
@@ -388,7 +388,7 @@ impl RustGenerator {
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("index", "usize")))
                 .with_param(Var::from(("value", param)))
-                .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
+                .with_result(format!("Result<(), {}>", Self::ERROR)),
         )
         .with_comment(format!(
             " Sets the element at the `index` of the `{}` field.",
@@ -430,7 +430,7 @@ impl RustGenerator {
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("key", format!("&{key}"))))
                 .with_param(Var::from(("value", param)))
-                .with_result(format!("Result<(), {}>", Self::DECODE_ERROR)),
+                .with_result(format!("Result<(), {}>", Self::ERROR)),
         )
         .with_comment(format!(" Sets the value of the `key` of the `{}` field.", field.name()))
         .with_comment("")
@@ -464,7 +464,7 @@ impl RustGenerator {
             Signature::from(self.entry_remover_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("key", format!("&{key}"))))
-                .with_result(format!("Result<bool, {}>", Self::DECODE_ERROR)),
+                .with_result(format!("Result<bool, {}>", Self::ERROR)),
         )
         .with_comment(format!(
             " Removes the entry of the `key` from the `{}` field. Returns if the key was in the map.",

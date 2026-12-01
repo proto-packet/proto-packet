@@ -1,13 +1,9 @@
 use crate::io::Element;
-use crate::io::EncodedEndList;
-use crate::types::{
-    Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, RawFloat32, RawFloat64,
-    Uuid,
-};
+use crate::types::{Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, Uuid};
 use std::num::NonZeroU16;
 
 /// Defines the little-endian read of an integer type.
-macro_rules! read {
+macro_rules! impl_decode {
     ($read:ident, $type:ty) => {
         #[doc = concat!("Reads the little-endian `", stringify!($type), "` at the `offset`.")]
         ///
@@ -15,29 +11,29 @@ macro_rules! read {
         /// The value must be within the `bytes`.
         #[inline]
         #[must_use]
-        pub unsafe fn $read(bytes: &[u8], offset: usize) -> $type {
+        pub(crate) unsafe fn $read(bytes: &[u8], offset: usize) -> $type {
             <$type>::from_le_bytes(unsafe { decode_fixed_bytes_unchecked(bytes, offset) })
         }
     };
 }
 
-read!(decode_u8_unchecked, u8);
-read!(decode_u16_unchecked, u16);
-read!(decode_u32_unchecked, u32);
-read!(decode_u64_unchecked, u64);
-read!(decode_u128_unchecked, u128);
-read!(decode_i8_unchecked, i8);
-read!(decode_i16_unchecked, i16);
-read!(decode_i32_unchecked, i32);
-read!(decode_i64_unchecked, i64);
-read!(decode_i128_unchecked, i128);
+impl_decode!(decode_u8_unchecked, u8);
+impl_decode!(decode_u16_unchecked, u16);
+impl_decode!(decode_u32_unchecked, u32);
+impl_decode!(decode_u64_unchecked, u64);
+impl_decode!(decode_u128_unchecked, u128);
+impl_decode!(decode_i8_unchecked, i8);
+impl_decode!(decode_i16_unchecked, i16);
+impl_decode!(decode_i32_unchecked, i32);
+impl_decode!(decode_i64_unchecked, i64);
+impl_decode!(decode_i128_unchecked, i128);
 
 /// Reads the `f32` at the `offset`, which is stored as its little-endian bits.
 ///
 /// # Safety
 /// The value must be within the `bytes`, & it must not be `-0.0` or a NaN with the wrong bits.
 #[inline]
-pub unsafe fn decode_f32_unchecked(bytes: &[u8], offset: usize) -> Float32 {
+pub(crate) unsafe fn decode_f32_unchecked(bytes: &[u8], offset: usize) -> Float32 {
     unsafe { Float32::from_bits_unchecked(decode_u32_unchecked(bytes, offset)) }
 }
 
@@ -46,62 +42,44 @@ pub unsafe fn decode_f32_unchecked(bytes: &[u8], offset: usize) -> Float32 {
 /// # Safety
 /// The value must be within the `bytes`, & it must not be `-0.0` or a NaN with the wrong bits.
 #[inline]
-pub unsafe fn decode_f64_unchecked(bytes: &[u8], offset: usize) -> Float64 {
+pub(crate) unsafe fn decode_f64_unchecked(bytes: &[u8], offset: usize) -> Float64 {
     unsafe { Float64::from_bits_unchecked(decode_u64_unchecked(bytes, offset)) }
 }
 
-/// Reads the `f32` that isn't normalized at the `offset`, stored as its little-endian bits.
-///
-/// # Safety
-/// The value must be within the `bytes`.
-#[inline]
-pub unsafe fn decode_raw_f32_unchecked(bytes: &[u8], offset: usize) -> RawFloat32 {
-    RawFloat32::from_bits(unsafe { decode_u32_unchecked(bytes, offset) })
-}
-
-/// Reads the `f64` that isn't normalized at the `offset`, stored as its little-endian bits.
-///
-/// # Safety
-/// The value must be within the `bytes`.
-#[inline]
-pub unsafe fn decode_raw_f64_unchecked(bytes: &[u8], offset: usize) -> RawFloat64 {
-    RawFloat64::from_bits(unsafe { decode_u64_unchecked(bytes, offset) })
-}
-
 /// Defines the read of a time type, which is stored as its little-endian integer.
-macro_rules! read_time {
+macro_rules! impl_decode_time {
     ($read:ident, $type:ty, $read_int:ident, $name:literal) => {
         #[doc = concat!("Reads the `", $name, "` at the `offset`, which is stored as its little-endian integer.")]
         ///
         /// # Safety
         /// The value must be within the `bytes`.
         #[inline]
-        pub unsafe fn $read(bytes: &[u8], offset: usize) -> $type {
+        pub(crate) unsafe fn $read(bytes: &[u8], offset: usize) -> $type {
             <$type>::new(unsafe { $read_int(bytes, offset) })
         }
     };
 }
 
-read_time!(
-    decode_millitime_unchecked,
-    Millitime,
-    decode_i64_unchecked,
-    "millitime"
-);
-read_time!(
-    decode_microtime_unchecked,
-    Microtime,
-    decode_i64_unchecked,
-    "microtime"
-);
-read_time!(
+impl_decode_time!(
     decode_nanotime_unchecked,
     Nanotime,
     decode_i64_unchecked,
     "nanotime"
 );
-read_time!(decode_date_unchecked, Date, decode_i32_unchecked, "date");
-read_time!(
+impl_decode_time!(
+    decode_microtime_unchecked,
+    Microtime,
+    decode_i64_unchecked,
+    "microtime"
+);
+impl_decode_time!(
+    decode_millitime_unchecked,
+    Millitime,
+    decode_i64_unchecked,
+    "millitime"
+);
+impl_decode_time!(decode_date_unchecked, Date, decode_i32_unchecked, "date");
+impl_decode_time!(
     decode_duration_unchecked,
     Duration,
     decode_i64_unchecked,
@@ -114,7 +92,7 @@ read_time!(
 /// The value must be within the `bytes`, & it must be a Unicode scalar value.
 #[inline]
 #[must_use]
-pub unsafe fn decode_char_unchecked(bytes: &[u8], offset: usize) -> char {
+pub(crate) unsafe fn decode_char_unchecked(bytes: &[u8], offset: usize) -> char {
     unsafe { char::from_u32_unchecked(decode_u32_unchecked(bytes, offset)) }
 }
 
@@ -124,7 +102,7 @@ pub unsafe fn decode_char_unchecked(bytes: &[u8], offset: usize) -> char {
 /// The value must be within the `bytes`.
 #[inline]
 #[must_use]
-pub unsafe fn decode_uuid_unchecked(bytes: &[u8], offset: usize) -> Uuid {
+pub(crate) unsafe fn decode_uuid_unchecked(bytes: &[u8], offset: usize) -> Uuid {
     Uuid::from_bytes(unsafe { decode_fixed_bytes_unchecked(bytes, offset) })
 }
 
@@ -134,7 +112,16 @@ pub unsafe fn decode_uuid_unchecked(bytes: &[u8], offset: usize) -> Uuid {
 /// The bytes must be within the `bytes`.
 #[inline]
 #[must_use]
-pub unsafe fn decode_fixed_bytes_unchecked<const N: usize>(bytes: &[u8], offset: usize) -> [u8; N] {
+pub(crate) unsafe fn decode_fixed_bytes_unchecked<const N: usize>(
+    bytes: &[u8],
+    offset: usize,
+) -> [u8; N] {
+    debug_assert!(
+        offset
+            .checked_add(N)
+            .is_some_and(|end: usize| end <= bytes.len())
+    );
+
     unsafe { *bytes.as_ptr().add(offset).cast::<[u8; N]>() }
 }
 
@@ -145,6 +132,8 @@ pub unsafe fn decode_fixed_bytes_unchecked<const N: usize>(bytes: &[u8], offset:
 #[inline]
 #[must_use]
 pub unsafe fn decode_bool_bit_unchecked(bytes: &[u8], offset: usize, bit: u8) -> bool {
+    debug_assert!(bit < 8);
+
     unsafe { *bytes.get_unchecked(offset) & (1 << bit) != 0 }
 }
 
@@ -161,26 +150,13 @@ where
     T::from_tag_number(unsafe { NonZeroU16::new_unchecked(decode_u16_unchecked(bytes, offset)) })
 }
 
-/// Reads the optional enum at the `offset`, which is absent when its tag number is 0.
-///
-/// # Safety
-/// The value must be within the `bytes`.
-#[inline]
-#[must_use]
-pub unsafe fn decode_optional_enum_unchecked<T>(bytes: &[u8], offset: usize) -> Option<T>
-where
-    T: Enum,
-{
-    NonZeroU16::new(unsafe { decode_u16_unchecked(bytes, offset) }).map(T::from_tag_number)
-}
-
 /// Reads the `bool` byte at the `offset`.
 ///
 /// # Safety
 /// The value must be within the `bytes`.
 #[inline]
 #[must_use]
-pub unsafe fn decode_bool_byte_unchecked(bytes: &[u8], offset: usize) -> bool {
+pub(crate) unsafe fn decode_bool_byte_unchecked(bytes: &[u8], offset: usize) -> bool {
     unsafe { *bytes.get_unchecked(offset) != 0 }
 }
 
@@ -222,57 +198,4 @@ where
             .map(|element: &[u8]| T::decode_element(unsafe { T::read_element_unchecked(element) }))
             .collect()
     }
-}
-
-/// Reads the entry at the `index` of the tail of a variable-size struct.
-///
-/// # Note
-/// - The `count` of ends of the struct are at the `ends` offset.
-///
-/// # Safety
-/// The tail must be valid, & the `index` must be at most the `count`.
-#[inline]
-#[must_use]
-pub unsafe fn read_tail_unchecked(bytes: &[u8], ends: usize, count: usize, index: usize) -> &[u8] {
-    unsafe {
-        let tail: &[u8] = bytes.get_unchecked(ends..);
-        EncodedEndList::new_unchecked(tail, count + 1).element_unchecked(tail, index)
-    }
-}
-
-/// Reads the entry at the `index` of the tail of a variable-size struct.
-///
-/// Returns `None` when the entry is empty.
-///
-/// # Note
-/// - The `count` of ends of the struct are at the `ends` offset.
-/// - An optional variant has no presence bit, since a variant is never empty.
-/// - The entry of an absent optional variant is empty.
-///
-/// # Safety
-/// The tail must be valid, & the `index` must be at most the `count`.
-#[inline]
-#[must_use]
-pub unsafe fn read_optional_tail_unchecked(
-    bytes: &[u8],
-    ends: usize,
-    count: usize,
-    index: usize,
-) -> Option<&[u8]> {
-    let entry: &[u8] = unsafe { read_tail_unchecked(bytes, ends, count, index) };
-    if entry.is_empty() { None } else { Some(entry) }
-}
-
-/// Reads the `string` at the `index` of the tail of a variable-size struct.
-///
-/// # Note
-/// - The `count` of ends of the struct are at the `ends` offset.
-///
-/// # Safety
-/// The tail must be valid, & the `index` must be at most the `count`.
-/// The entry must be valid UTF-8.
-#[inline]
-#[must_use]
-pub unsafe fn read_string_unchecked(bytes: &[u8], ends: usize, count: usize, index: usize) -> &str {
-    unsafe { std::str::from_utf8_unchecked(read_tail_unchecked(bytes, ends, count, index)) }
 }

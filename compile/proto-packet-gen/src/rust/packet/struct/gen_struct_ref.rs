@@ -93,7 +93,10 @@ impl RustGenerator {
                 format!("{io}::check_absent_bit(bytes, {offset}, {bit})?")
             }
             FieldLayout::Tail { ends, count, index } => {
-                format!("{io}::check_tail_absent(bytes, {ends}, {count}, {index})?")
+                format!(
+                    "{io}::check_absent_entry(unsafe {{ {} }})?",
+                    self.tail_entry_expression("bytes", io, ends, count, index)
+                )
             }
         };
         Some(match type_check {
@@ -159,12 +162,12 @@ impl RustGenerator {
                 format!("<{path} as {io}::Element>::validate_nested_element"),
             ),
             FieldKind::TypeDec { ref_path, .. } => Some(format!("{ref_path}::{validate}")),
-            FieldKind::List { base } => Some(format!("{io}::EncodedList::<{base}>::{validate}")),
+            FieldKind::List { base } => Some(format!("{io}::ListRef::<{base}>::{validate}")),
             FieldKind::Array { base, len, .. } => {
-                Some(format!("{io}::EncodedArray::<{base}, {len}>::{validate}"))
+                Some(format!("{io}::ArrayRef::<{base}, {len}>::{validate}"))
             }
             FieldKind::Map { key, value, .. } => {
-                Some(format!("{io}::EncodedMap::<{key}, {value}>::{validate}"))
+                Some(format!("{io}::MapRef::<{key}, {value}>::{validate}"))
             }
             FieldKind::Element { element } => {
                 Some(format!("<{element} as {io}::Element>::{validate}_element"))

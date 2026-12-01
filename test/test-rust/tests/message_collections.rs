@@ -1,7 +1,7 @@
 #[macro_use]
 mod support;
 
-use proto_packet::io::EncodedMap;
+use proto_packet::io::MapRef;
 use proto_packet_test::messages::collections::{
     Collections, CollectionsBuf, CollectionsRef, CollectionsView, Entry, EntryBuf, EntryRef,
     EntryView,
@@ -153,7 +153,7 @@ fn key_order() {
         CollectionsView
     );
     let encoded: CollectionsRef<'_> = CollectionsRef::new(bytes.as_slice()).unwrap();
-    let eight: EncodedMap<'_, Entry, Entry> = encoded.eight().unwrap();
+    let eight: MapRef<'_, Entry, Entry> = encoded.eight().unwrap();
     let keys: Vec<Entry> = eight
         .iter()
         .map(|(key, _): (EntryRef<'_>, EntryRef<'_>)| key.decode())
@@ -181,7 +181,7 @@ fn key_order() {
         // [keys end][keys: count, end, first, second][values: 2 bytes]
         let bytes: Vec<u8> = join(&[&le32(28), &le32(2), &le32(12), first, second, &[0, 0]]);
         assert_eq!(
-            EncodedMap::<Entry, u8>::new(bytes.as_slice()).is_ok(),
+            MapRef::<Entry, u8>::new(bytes.as_slice()).is_ok(),
             *is_valid,
             "keys: {first:?} {second:?}"
         );

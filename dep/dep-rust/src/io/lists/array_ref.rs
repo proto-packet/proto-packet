@@ -1,4 +1,4 @@
-use crate::DecodeError;
+use crate::Error;
 use crate::io::Element;
 use crate::io::{ArrayElements, ArrayIter};
 use std::fmt::{Debug, Formatter};
@@ -14,12 +14,13 @@ use std::marker::PhantomData;
 /// - Variable-size elements follow an end for each element except the last.
 /// - An array has no count, since its length is part of its type.
 /// - An array has one encoding, so two arrays are equal when their bytes are.
-pub struct EncodedArray<'a, T, const N: usize> {
+#[must_use]
+pub struct ArrayRef<'a, T, const N: usize> {
     bytes: &'a [u8],
     base: PhantomData<T>,
 }
 
-impl<T, const N: usize> EncodedArray<'_, T, N>
+impl<T, const N: usize> ArrayRef<'_, T, N>
 where
     T: Element,
 {
@@ -29,7 +30,7 @@ where
     pub(crate) const SIZE: Option<usize> = ArrayElements::<T>::fixed_size(N);
 }
 
-impl<T, const N: usize> EncodedArray<'_, T, N>
+impl<T, const N: usize> ArrayRef<'_, T, N>
 where
     T: Element,
 {
@@ -39,7 +40,7 @@ where
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn validate(bytes: &[u8]) -> Result<(), DecodeError> {
+    pub fn validate(bytes: &[u8]) -> Result<(), Error> {
         ArrayElements::<T>::new(bytes, N).validate()
     }
 
@@ -51,12 +52,12 @@ where
     /// # Errors
     /// - The `bytes` are not a valid encoding.
     /// - An element needs more than the `levels`.
-    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), DecodeError> {
+    pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), Error> {
         ArrayElements::<T>::new(bytes, N).validate_nested(levels)
     }
 }
 
-impl<'a, T, const N: usize> EncodedArray<'a, T, N>
+impl<'a, T, const N: usize> ArrayRef<'a, T, N>
 where
     T: Element,
 {
@@ -66,7 +67,7 @@ where
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: &'a [u8]) -> Result<Self, DecodeError> {
+    pub fn new(bytes: &'a [u8]) -> Result<Self, Error> {
         Self::validate(bytes)?;
         Ok(Self {
             bytes,
@@ -78,7 +79,6 @@ where
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
-    #[must_use]
     pub const unsafe fn new_unchecked(bytes: &'a [u8]) -> Self {
         Self {
             bytes,
@@ -87,29 +87,29 @@ where
     }
 }
 
-impl<T, const N: usize> Copy for EncodedArray<'_, T, N> {}
+impl<T, const N: usize> Copy for ArrayRef<'_, T, N> {}
 
-impl<T, const N: usize> Clone for EncodedArray<'_, T, N> {
+impl<T, const N: usize> Clone for ArrayRef<'_, T, N> {
     fn clone(&self) -> Self {
         *self
     }
 }
 
-impl<T, const N: usize> Eq for EncodedArray<'_, T, N> {}
+impl<T, const N: usize> Eq for ArrayRef<'_, T, N> {}
 
-impl<T, const N: usize> PartialEq for EncodedArray<'_, T, N> {
+impl<T, const N: usize> PartialEq for ArrayRef<'_, T, N> {
     fn eq(&self, other: &Self) -> bool {
         self.bytes == other.bytes
     }
 }
 
-impl<T, const N: usize> Hash for EncodedArray<'_, T, N> {
+impl<T, const N: usize> Hash for ArrayRef<'_, T, N> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.bytes.hash(state);
     }
 }
 
-impl<'a, T, const N: usize> EncodedArray<'a, T, N>
+impl<'a, T, const N: usize> ArrayRef<'a, T, N>
 where
     T: Element,
 {
@@ -153,7 +153,7 @@ where
     }
 }
 
-impl<'a, T, const N: usize> EncodedArray<'a, T, N>
+impl<'a, T, const N: usize> ArrayRef<'a, T, N>
 where
     T: Element,
 {
@@ -184,7 +184,7 @@ where
     }
 }
 
-impl<'a, T, const N: usize> IntoIterator for EncodedArray<'a, T, N>
+impl<'a, T, const N: usize> IntoIterator for ArrayRef<'a, T, N>
 where
     T: Element,
 {
@@ -196,9 +196,9 @@ where
     }
 }
 
-impl<T, const N: usize> Debug for EncodedArray<'_, T, N> {
+impl<T, const N: usize> Debug for ArrayRef<'_, T, N> {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("EncodedArray")
+        f.debug_struct("ArrayRef")
             .field("bytes", &self.bytes)
             .finish()
     }

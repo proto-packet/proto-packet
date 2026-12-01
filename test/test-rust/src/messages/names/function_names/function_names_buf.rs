@@ -14,7 +14,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::FunctionNamesRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl FunctionNamesBuf {
 }
 
 impl TryFrom<&super::FunctionNames> for FunctionNamesBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::FunctionNames) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -78,7 +78,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_default(&mut self, value: Option<u8>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_default(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value.as_ref()) }
     }
 
@@ -86,7 +86,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_new(&mut self, value: Option<u8>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_new(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value.as_ref()) }
     }
 
@@ -94,7 +94,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_validate(&mut self, value: Option<u8>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_validate(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value.as_ref()) }
     }
 
@@ -102,7 +102,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_as_bytes(&mut self, value: Option<u8>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_as_bytes(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value.as_ref()) }
     }
 
@@ -110,10 +110,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_unknown_fields(
-        &mut self,
-        value: Option<u8>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_unknown_fields(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value.as_ref()) }
     }
 }
@@ -125,7 +122,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -135,9 +132,19 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the message to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the message to the `target` slice, without checking it.
@@ -160,7 +167,7 @@ impl FunctionNamesBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 

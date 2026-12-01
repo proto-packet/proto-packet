@@ -59,7 +59,7 @@ impl Serial for u8 {
     }
 }
 
-/// A `bool` isn't the key of a map in a text format, since a JSON key is text.
+/// A `bool` isn't a text key, so a map of `bool` keys is a list of entries in a text format.
 impl Serial for bool {
     fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
@@ -76,8 +76,10 @@ impl Serial for bool {
     }
 }
 
-/// Implements [Serial] for each integer that a parser could read as a float, which is text in a
-/// text format & a number in a binary one.
+/// Implements [Serial] for each integer that a parser could read as a float.
+///
+/// # Note
+/// - The integer is text in a text format & a number in a binary one.
 macro_rules! impl_quoted {
     ($($type:ty),*) => {
         $(
@@ -173,8 +175,10 @@ impl<T> Default for QuotedVisitor<T> {
 
 impl_quoted!(u64, i64, u128, i128);
 
-/// Implements [Serial] for each float, which is a number, or the text of its name in a text
-/// format if it isn't finite.
+/// Implements [Serial] for each float, which is a number.
+///
+/// # Note
+/// - In a text format, a float that isn't finite is the text of its name. (ex: `NaN`)
 macro_rules! impl_float {
     ($($type:ty => $float:ty),*) => {
         $(
@@ -230,7 +234,11 @@ macro_rules! impl_float {
                 where
                     E: Error,
                 {
-                    Ok(<$type>::new(value as $float))
+                    let float: $float = value as $float;
+                    if value.is_finite() && !float.is_finite() {
+                        return Err(E::invalid_value(Unexpected::Float(value), &self));
+                    }
+                    Ok(<$type>::new(float))
                 }
 
                 fn visit_u64<E>(self, value: u64) -> Result<Self::Value, E>

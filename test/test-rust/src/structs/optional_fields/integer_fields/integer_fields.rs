@@ -325,7 +325,7 @@ impl IntegerFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(64)
     }
 
@@ -335,9 +335,19 @@ impl IntegerFields {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -350,30 +360,30 @@ impl IntegerFields {
         use proto_packet::io;
 
         unsafe {
-            io::encode_u8_unchecked(self.one().unwrap_or_default(), target, 0);
-            io::encode_u16_unchecked(self.two().unwrap_or_default(), target, 1);
-            io::encode_u32_unchecked(self.three().unwrap_or_default(), target, 3);
-            io::encode_u64_unchecked(self.four().unwrap_or_default(), target, 7);
-            io::encode_u128_unchecked(self.five().unwrap_or_default(), target, 15);
-            io::encode_i8_unchecked(self.six().unwrap_or_default(), target, 31);
-            io::encode_i16_unchecked(self.seven().unwrap_or_default(), target, 32);
-            io::encode_i32_unchecked(self.eight().unwrap_or_default(), target, 34);
-            io::encode_i64_unchecked(self.nine().unwrap_or_default(), target, 38);
-            io::encode_i128_unchecked(self.ten().unwrap_or_default(), target, 46);
-            io::encode_u8_unchecked(
-                u8::from(self.one().is_some())
+            io::write_optional_value_unchecked(self.one().as_ref(), target, 0);
+            io::write_optional_value_unchecked(self.two().as_ref(), target, 1);
+            io::write_optional_value_unchecked(self.three().as_ref(), target, 3);
+            io::write_optional_value_unchecked(self.four().as_ref(), target, 7);
+            io::write_optional_value_unchecked(self.five().as_ref(), target, 15);
+            io::write_optional_value_unchecked(self.six().as_ref(), target, 31);
+            io::write_optional_value_unchecked(self.seven().as_ref(), target, 32);
+            io::write_optional_value_unchecked(self.eight().as_ref(), target, 34);
+            io::write_optional_value_unchecked(self.nine().as_ref(), target, 38);
+            io::write_optional_value_unchecked(self.ten().as_ref(), target, 46);
+            io::write_value_unchecked(
+                &(u8::from(self.one().is_some())
                     | (u8::from(self.two().is_some()) << 1)
                     | (u8::from(self.three().is_some()) << 2)
                     | (u8::from(self.four().is_some()) << 3)
                     | (u8::from(self.five().is_some()) << 4)
                     | (u8::from(self.six().is_some()) << 5)
                     | (u8::from(self.seven().is_some()) << 6)
-                    | (u8::from(self.eight().is_some()) << 7),
+                    | (u8::from(self.eight().is_some()) << 7)),
                 target,
                 62,
             );
-            io::encode_u8_unchecked(
-                u8::from(self.nine().is_some()) | (u8::from(self.ten().is_some()) << 1),
+            io::write_value_unchecked(
+                &(u8::from(self.nine().is_some()) | (u8::from(self.ten().is_some()) << 1)),
                 target,
                 63,
             );
@@ -390,7 +400,7 @@ impl IntegerFields {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::IntegerFieldsRef::new(bytes)?.decode())
     }
 
@@ -416,7 +426,19 @@ impl IntegerFields {
     }
 }
 
-impl proto_packet::io::Element for IntegerFields {
+unsafe impl proto_packet::io::Source for IntegerFields {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for IntegerFields {
     type Ref<'a> = super::IntegerFieldsRef<'a>;
     type View<'a> = super::IntegerFieldsView<'a>;
 
@@ -424,7 +446,7 @@ impl proto_packet::io::Element for IntegerFields {
 
     const LEVELS: Option<usize> = Some(1);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::IntegerFieldsRef::validate(bytes)
     }
 
@@ -476,14 +498,6 @@ impl proto_packet::io::Element for IntegerFields {
             .then_with(|| io::cmp_refs::<Option<i32>>(a.eight(), b.eight()))
             .then_with(|| io::cmp_refs::<Option<i64>>(a.nine(), b.nine()))
             .then_with(|| io::cmp_refs::<Option<i128>>(a.ten(), b.ten()))
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

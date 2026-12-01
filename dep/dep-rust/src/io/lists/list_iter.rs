@@ -1,10 +1,10 @@
-use crate::io::{Element, EncodedList};
+use crate::io::{Element, ListRef};
 
 /// An iterator of the elements of an encoded list.
 #[must_use]
 #[derive(Clone, Debug)]
 pub struct ListIter<'a, T> {
-    list: EncodedList<'a, T>,
+    list: ListRef<'a, T>,
     index: usize,
     len: usize,
 }
@@ -16,7 +16,7 @@ where
     //! Construction
 
     /// Creates a new iterator of the elements of the `list`.
-    pub fn new(list: EncodedList<'a, T>) -> Self {
+    pub fn new(list: ListRef<'a, T>) -> Self {
         Self {
             list,
             index: 0,

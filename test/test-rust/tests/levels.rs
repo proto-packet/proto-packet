@@ -1,13 +1,11 @@
 #[macro_use]
 mod support;
 
-use proto_packet::DecodeError;
-use proto_packet::build::{List, Map, Source};
-use proto_packet::io::EncodedArray;
-use proto_packet::io::{Element, EncodedList};
-use proto_packet::io::{
-    MAX_NESTED_LEVELS, array_len_nested, list_len_nested, map_len_nested, struct_len_nested,
-};
+use proto_packet::Error;
+use proto_packet::build::{List, Map};
+use proto_packet::io::ArrayRef;
+use proto_packet::io::{Element, ListRef, Source};
+use proto_packet::io::{MAX_NESTED_LEVELS, optional_value_len_nested};
 use proto_packet::message;
 use proto_packet_test::boxing::{Expression as Expr, ExpressionRef as ExprRef};
 use proto_packet_test::boxing::{Node, NodeBuf, NodeBuilder, NodeRef};
@@ -27,27 +25,19 @@ use support::{join, le16, le32};
 /// The encoding of the generated types of the tests, which they have as functions of their own.
 trait Codec {
     /// Gets the encoded length.
-    fn encoded_len(&self) -> Result<usize, DecodeError>;
-
-    /// Encodes the value to the `target`. Returns the encoded length.
-    fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, DecodeError>;
+    fn encoded_len(&self) -> Result<usize, Error>;
 
     /// Encodes the value to the `target`, without checking it. Returns the encoded length.
     unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize;
 
     /// Encodes the value to a new vec.
-    fn encode_as_vec(&self) -> Result<Vec<u8>, DecodeError> {
-        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
-        let len: usize = unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
-        assert_eq!(len, bytes.len());
-        Ok(bytes)
-    }
+    fn encode_to_vec(&self) -> Result<Vec<u8>, Error>;
 }
 
 /// The decoding of the generated native types of the tests.
 trait Decode: Sized {
     /// Decodes the value from the `bytes`.
-    fn decode_from_slice(bytes: &[u8]) -> Result<Self, DecodeError>;
+    fn decode_from_slice(bytes: &[u8]) -> Result<Self, Error>;
 }
 
 /// Implements [Codec] for each type with its own functions.
@@ -55,16 +45,16 @@ macro_rules! impl_codec {
     ($($type:ty),* $(,)?) => {
         $(
             impl Codec for $type {
-                fn encoded_len(&self) -> Result<usize, DecodeError> {
+                fn encoded_len(&self) -> Result<usize, Error> {
                     <$type>::encoded_len(self)
-                }
-
-                fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, DecodeError> {
-                    <$type>::encode_to_slice(self, target)
                 }
 
                 unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
                     unsafe { <$type>::encode_to_slice_unchecked(self, target) }
+                }
+
+                fn encode_to_vec(&self) -> Result<Vec<u8>, Error> {
+                    <$type>::encode_to_vec(self)
                 }
             }
         )*
@@ -76,7 +66,7 @@ macro_rules! impl_decode {
     ($($type:ty),* $(,)?) => {
         $(
             impl Decode for $type {
-                fn decode_from_slice(bytes: &[u8]) -> Result<Self, DecodeError> {
+                fn decode_from_slice(bytes: &[u8]) -> Result<Self, Error> {
                     <$type>::decode_from_slice(bytes)
                 }
             }
@@ -176,30 +166,50 @@ fn expr(count: usize, hold: Hold) -> Expr {
     expr
 }
 
+/// Checks that the `value` of the most levels is read through serde, & the `deeper` value isn't.
+fn check_serde_levels<T>(value: &T, deeper: &T, name: &str)
+where
+    T: proto_packet::serde::Serialize
+        + proto_packet::serde::de::DeserializeOwned
+        + PartialEq
+        + std::fmt::Debug,
+{
+    let json: String = serde_json::to_string(value).unwrap();
+    assert_eq!(&serde_json::from_str::<T>(&json).unwrap(), value, "{name}");
+    let bytes: Vec<u8> = postcard::to_stdvec(value).unwrap();
+    assert_eq!(&postcard::from_bytes::<T>(&bytes).unwrap(), value, "{name}");
+
+    let json: String = serde_json::to_string(deeper).unwrap();
+    let error: String = serde_json::from_str::<T>(&json).unwrap_err().to_string();
+    assert!(
+        error.contains(&Error::NestedTooDeep.to_string()),
+        "{name}: {error}"
+    );
+    let bytes: Vec<u8> = postcard::to_stdvec(deeper).unwrap();
+    assert!(postcard::from_bytes::<T>(&bytes).is_err(), "{name}");
+}
+
 /// Creates the builder of the `tree`, with its children mapped by this function.
 fn tree_builder(tree: &Tree) -> TreeBuilder<'_> {
     TreeBuilder {
         value: tree.value(),
-        children: List::map(tree.children(), tree_builder),
+        children: unsafe { List::mapped(tree.children(), tree_builder) },
     }
 }
 
 /// Encodes a list of `count` node builders, each holding the next.
-fn encode_node_builders(
-    count: usize,
-    next: Option<&NodeBuilder<'_>>,
-) -> Result<Vec<u8>, DecodeError> {
+fn encode_node_builders(count: usize, next: Option<&NodeBuilder<'_>>) -> Result<Vec<u8>, Error> {
     let node: NodeBuilder<'_> = NodeBuilder { value: 0, next };
     if count == 1 {
-        node.encode_as_vec()
+        node.encode_to_vec()
     } else {
         encode_node_builders(count - 1, Some(&node))
     }
 }
 
 /// Checks if the `error` is for a value of too many levels.
-fn is_too_deep(error: &DecodeError) -> bool {
-    *error == DecodeError::NestedTooDeep
+fn is_too_deep(error: &Error) -> bool {
+    *error == Error::NestedTooDeep
 }
 
 /// Gets the bytes of the `value`, which are written without the check of its levels.
@@ -217,7 +227,7 @@ where
 /// `is_valid`, & both reject it for its levels if not. Gets its bytes.
 fn check_nested_levels<V>(
     value: &V,
-    validate: fn(&[u8]) -> Result<(), DecodeError>,
+    validate: fn(&[u8]) -> Result<(), Error>,
     is_valid: bool,
     name: &str,
 ) -> Vec<u8>
@@ -232,8 +242,8 @@ where
         assert!(V::decode_from_slice(&bytes).is_ok(), "{name}");
     } else {
         assert!(is_too_deep(&value.encoded_len().unwrap_err()), "{name}");
-        assert!(is_too_deep(&value.encode_as_vec().unwrap_err()), "{name}");
-        assert_eq!(validate(&bytes), Err(DecodeError::NestedTooDeep), "{name}");
+        assert!(is_too_deep(&value.encode_to_vec().unwrap_err()), "{name}");
+        assert_eq!(validate(&bytes), Err(Error::NestedTooDeep), "{name}");
         assert!(V::decode_from_slice(&bytes).is_err(), "{name}");
     }
     bytes
@@ -244,13 +254,21 @@ fn max_levels() {
     assert_eq!(MAX_NESTED_LEVELS, 64);
 }
 
+/// Gets the most levels of a value of the source type `S`, which are those of its native type.
+fn source_levels<S>() -> Option<usize>
+where
+    S: Source + ?Sized,
+{
+    <S::Native as Element>::LEVELS
+}
+
 #[test]
 fn levels_of_types() {
     // a value that isn't a struct, a message or a variant has no levels
     assert_eq!(<u32 as Element>::LEVELS, Some(0));
     assert_eq!(<String as Element>::LEVELS, Some(0));
     assert_eq!(<Vec<[u8; 4]> as Element>::LEVELS, Some(0));
-    assert_eq!(<&str as Source>::LEVELS, Some(0));
+    assert_eq!(source_levels::<&str>(), Some(0));
 
     // a type that can't hold itself has the most levels of its values
     assert_eq!(<Empty as Element>::LEVELS, Some(1));
@@ -258,14 +276,14 @@ fn levels_of_types() {
     assert_eq!(<Twig as Element>::LEVELS, Some(2));
     assert_eq!(<Bud as Element>::LEVELS, Some(2));
     assert_eq!(<Pot as Element>::LEVELS, Some(3));
-    assert_eq!(<PotBuilder<'_> as Source>::LEVELS, Some(3));
+    assert_eq!(source_levels::<PotBuilder<'_>>(), Some(3));
 
     // a list, an array & a map aren't levels
     assert_eq!(<Vec<Twig> as Element>::LEVELS, Some(2));
     assert_eq!(<[Vec<Leaf>; 3] as Element>::LEVELS, Some(1));
     assert_eq!(<BTreeMap<Leaf, Twig> as Element>::LEVELS, Some(2));
     assert_eq!(<BTreeMap<Pot, u8> as Element>::LEVELS, Some(3));
-    assert_eq!(<List<'_, Twig> as Source>::LEVELS, Some(2));
+    assert_eq!(source_levels::<List<'_, Twig>>(), Some(2));
 
     // a type that holds itself has no most levels, & neither does what holds it
     assert_eq!(<Node as Element>::LEVELS, None);
@@ -273,9 +291,19 @@ fn levels_of_types() {
     assert_eq!(<NamedFields as Element>::LEVELS, None);
     assert_eq!(<Expr as Element>::LEVELS, None);
     assert_eq!(<Branch as Element>::LEVELS, None);
-    assert_eq!(<BranchBuilder<'_> as Source>::LEVELS, None);
+    assert_eq!(source_levels::<BranchBuilder<'_>>(), None);
     assert_eq!(<Vec<Vine> as Element>::LEVELS, None);
     assert_eq!(<BTreeMap<u8, Fruit> as Element>::LEVELS, None);
+}
+
+#[test]
+fn serde_levels() {
+    // a value read through serde has the levels a reader of its encoding allows
+    let most: usize = MAX_NESTED_LEVELS;
+    let negate = |expr: Expr| -> Expr { Expr::Negate(Box::new(expr)) };
+    check_serde_levels(&node(most), &node(most + 1), "struct");
+    check_serde_levels(&named(most), &named(most + 1), "message");
+    check_serde_levels(&expr(most, negate), &expr(most + 1, negate), "variant");
 }
 
 #[test]
@@ -296,15 +324,15 @@ fn boxed_structs() {
     assert!(NodeRef::validate_nested(&nodes(3), 3).is_ok());
     assert_eq!(
         NodeRef::validate_nested(&nodes(3), 2),
-        Err(DecodeError::NestedTooDeep)
+        Err(Error::NestedTooDeep)
     );
     assert_eq!(
         NodeRef::validate_nested(&nodes(1), 0),
-        Err(DecodeError::NestedTooDeep)
+        Err(Error::NestedTooDeep)
     );
-    assert_eq!(node(3).element_len_nested(3).unwrap(), nodes(3).len());
-    assert!(is_too_deep(&node(3).element_len_nested(2).unwrap_err()));
-    assert!(is_too_deep(&node(1).element_len_nested(0).unwrap_err()));
+    assert_eq!(node(3).source_len_nested(3).unwrap(), nodes(3).len());
+    assert!(is_too_deep(&node(3).source_len_nested(2).unwrap_err()));
+    assert!(is_too_deep(&node(1).source_len_nested(0).unwrap_err()));
 }
 
 #[test]
@@ -323,10 +351,10 @@ fn lists_of_structs() {
 
     // a list that nothing holds has every level left for each element
     let list: Vec<Tree> = vec![tree(1), tree(MAX_NESTED_LEVELS)];
-    assert!(EncodedList::<Tree>::validate(&list.as_slice().encode_as_vec_of_list()).is_ok());
-    assert!(list_len_nested(&list, MAX_NESTED_LEVELS).is_ok());
+    assert!(ListRef::<Tree>::validate(&list.as_slice().encode_as_vec_of_list()).is_ok());
+    assert!(list.source_len_nested(MAX_NESTED_LEVELS).is_ok());
     assert!(is_too_deep(
-        &list_len_nested(&list, MAX_NESTED_LEVELS - 1).unwrap_err()
+        &list.source_len_nested(MAX_NESTED_LEVELS - 1).unwrap_err()
     ));
 }
 
@@ -408,7 +436,7 @@ fn builders() {
     );
     let invalid: Tree = tree(MAX_NESTED_LEVELS + 1);
     assert!(is_too_deep(
-        &tree_builder(&invalid).encode_as_vec().unwrap_err()
+        &tree_builder(&invalid).encode_to_vec().unwrap_err()
     ));
     assert!(is_too_deep(
         &tree_builder(&invalid)
@@ -422,7 +450,7 @@ fn builders() {
         value: 0,
         children: List::from(&children),
     };
-    assert!(is_too_deep(&parent.encode_as_vec().unwrap_err()));
+    assert!(is_too_deep(&parent.encode_to_vec().unwrap_err()));
     assert!(is_too_deep(
         &parent.source_len_nested(MAX_NESTED_LEVELS).unwrap_err()
     ));
@@ -498,29 +526,31 @@ fn setters() {
 fn elements_checked_together() {
     // a plain struct is checked as one run of numbers, & a `Triangle` of `Vector`s is 2 levels
     let bytes: Vec<u8> = vec![0; 48];
-    assert!(EncodedList::<Triangle>::validate_nested(&bytes, 2).is_ok());
+    assert!(ListRef::<Triangle>::validate_nested(&bytes, 2).is_ok());
     assert_eq!(
-        EncodedList::<Triangle>::validate_nested(&bytes, 1),
-        Err(DecodeError::NestedTooDeep)
+        ListRef::<Triangle>::validate_nested(&bytes, 1),
+        Err(Error::NestedTooDeep)
     );
-    assert!(EncodedList::<Vector>::validate_nested(&bytes, 1).is_ok());
+    assert!(ListRef::<Vector>::validate_nested(&bytes, 1).is_ok());
     assert_eq!(
-        EncodedList::<Vector>::validate_nested(&bytes, 0),
-        Err(DecodeError::NestedTooDeep)
+        ListRef::<Vector>::validate_nested(&bytes, 0),
+        Err(Error::NestedTooDeep)
     );
 
     // an element of no size is still a level
-    assert!(EncodedArray::<Empty, 2>::validate_nested(&[], 1).is_ok());
+    assert!(ArrayRef::<Empty, 2>::validate_nested(&[], 1).is_ok());
     assert_eq!(
-        EncodedArray::<Empty, 2>::validate_nested(&[], 0),
-        Err(DecodeError::NestedTooDeep)
+        ArrayRef::<Empty, 2>::validate_nested(&[], 0),
+        Err(Error::NestedTooDeep)
     );
     assert_eq!(
-        array_len_nested(Some(&[Empty::new(), Empty::new()]), 1).unwrap(),
+        [Empty::new(), Empty::new()].source_len_nested(1).unwrap(),
         0
     );
     assert!(is_too_deep(
-        &array_len_nested(Some(&[Empty::new(), Empty::new()]), 0).unwrap_err()
+        &[Empty::new(), Empty::new()]
+            .source_len_nested(0)
+            .unwrap_err()
     ));
 }
 
@@ -530,26 +560,26 @@ fn types_that_do_not_count() {
     let twigs: Vec<Twig> = vec![Twig::new(Leaf::new(1)), Twig::new(Leaf::new(2))];
     let bytes: Vec<u8> = twigs.as_slice().encode_as_vec_of_list();
     assert_eq!(bytes, join(&[&le32(1), &le32(2)]));
-    assert!(EncodedList::<Twig>::validate_nested(&bytes, 2).is_ok());
+    assert!(ListRef::<Twig>::validate_nested(&bytes, 2).is_ok());
     assert_eq!(
-        EncodedList::<Twig>::validate_nested(&bytes, 1),
-        Err(DecodeError::NestedTooDeep)
+        ListRef::<Twig>::validate_nested(&bytes, 1),
+        Err(Error::NestedTooDeep)
     );
-    assert_eq!(list_len_nested(twigs.as_slice(), 2).unwrap(), 8);
+    assert_eq!(twigs.as_slice().source_len_nested(2).unwrap(), 8);
     assert!(is_too_deep(
-        &list_len_nested(twigs.as_slice(), 1).unwrap_err()
+        &twigs.as_slice().source_len_nested(1).unwrap_err()
     ));
-    assert_eq!(struct_len_nested(Some(&twigs[0]), 2).unwrap(), 4);
+    assert_eq!(optional_value_len_nested(Some(&twigs[0]), 2).unwrap(), 4);
     assert!(is_too_deep(
-        &struct_len_nested(Some(&twigs[0]), 1).unwrap_err()
+        &optional_value_len_nested(Some(&twigs[0]), 1).unwrap_err()
     ));
-    assert_eq!(struct_len_nested::<Twig>(None, 0).unwrap(), 0);
+    assert_eq!(optional_value_len_nested::<Twig>(None, 0).unwrap(), 0);
     let map: BTreeMap<u8, Twig> = BTreeMap::from([(1, twigs[0])]);
-    assert_eq!(map_len_nested(Some(&map), 2).unwrap(), 9);
-    assert!(is_too_deep(&map_len_nested(Some(&map), 1).unwrap_err()));
+    assert_eq!(map.source_len_nested(2).unwrap(), 9);
+    assert!(is_too_deep(&map.source_len_nested(1).unwrap_err()));
     let map: BTreeMap<Twig, u8> = BTreeMap::from([(twigs[0], 1)]);
-    assert_eq!(map_len_nested(Some(&map), 2).unwrap(), 9);
-    assert!(is_too_deep(&map_len_nested(Some(&map), 1).unwrap_err()));
+    assert_eq!(map.source_len_nested(2).unwrap(), 9);
+    assert!(is_too_deep(&map.source_len_nested(1).unwrap_err()));
 
     // a struct that doesn't hold itself has no check, also with a struct that counts its levels
     let pot: Pot = Pot::new(
@@ -580,12 +610,7 @@ where
     T: Element,
 {
     fn encode_as_vec_of_list(&self) -> Vec<u8> {
-        let len: usize = proto_packet::io::list_len(self).unwrap();
-        let mut bytes: Vec<u8> = vec![0; len];
-        let end: usize =
-            unsafe { proto_packet::io::encode_list_unchecked(self, bytes.as_mut_slice(), 0) };
-        assert_eq!(end, len);
-        bytes
+        proto_packet::io::encode_to_vec(self).unwrap()
     }
 }
 
@@ -613,15 +638,15 @@ fn branches(count: usize, last: &Branch) -> Branch {
 
 /// Encodes a list of `count` branch builders, each holding the next, where the last has the
 /// fields of the `last` branch.
-fn encode_branch_builders(count: usize, last: &Branch) -> Result<Vec<u8>, DecodeError> {
+fn encode_branch_builders(count: usize, last: &Branch) -> Result<Vec<u8>, Error> {
     /// Encodes the `count` of builders above the `next` one.
     fn encode(
         count: usize,
         next: &BranchBuilder<'_>,
         labels: &BTreeMap<u8, Bud>,
-    ) -> Result<Vec<u8>, DecodeError> {
+    ) -> Result<Vec<u8>, Error> {
         if count == 0 {
-            return next.encode_as_vec();
+            return next.encode_to_vec();
         }
         let branch: BranchBuilder<'_> = BranchBuilder {
             leaf: None,
@@ -641,7 +666,7 @@ fn encode_branch_builders(count: usize, last: &Branch) -> Result<Vec<u8>, Decode
         twig: last.twig().copied(),
         bud: last.bud().copied(),
         pair: last.pair(),
-        buds: List::map(last.buds(), |bud: &Bud| *bud),
+        buds: unsafe { List::mapped(last.buds(), |bud: &Bud| *bud) },
         labels: Map::from(last.labels()),
         next: None,
     };
@@ -717,9 +742,9 @@ fn vines(count: usize, last: &Vine) -> Vine {
 
 /// Encodes a list of `count` vine builders, each holding the next, where the last is the
 /// `last`.
-fn encode_vine_builders(count: usize, last: &VineBuilder<'_>) -> Result<Vec<u8>, DecodeError> {
+fn encode_vine_builders(count: usize, last: &VineBuilder<'_>) -> Result<Vec<u8>, Error> {
     if count == 1 {
-        last.encode_as_vec()
+        last.encode_to_vec()
     } else {
         encode_vine_builders(count - 1, &message!(VineBuilder { next: last }))
     }
@@ -796,9 +821,9 @@ fn fruits(count: usize, last: &Fruit) -> Fruit {
 
 /// Encodes a list of `count` fruit builders, each holding the next, where the last is the
 /// `last`.
-fn encode_fruit_builders(count: usize, last: &FruitBuilder<'_>) -> Result<Vec<u8>, DecodeError> {
+fn encode_fruit_builders(count: usize, last: &FruitBuilder<'_>) -> Result<Vec<u8>, Error> {
     if count == 1 {
-        last.encode_as_vec()
+        last.encode_to_vec()
     } else {
         encode_fruit_builders(count - 1, &FruitBuilder::Inner(last))
     }
@@ -856,33 +881,33 @@ fn structs_that_count_at_any_level() {
     assert!(BudRef::validate_nested(&unchecked_bytes(&bare), 1).is_ok());
     assert_eq!(
         BudRef::validate_nested(&unchecked_bytes(&full), 1),
-        Err(DecodeError::NestedTooDeep)
+        Err(Error::NestedTooDeep)
     );
-    assert_eq!(bare.element_len_nested(1).unwrap(), 5);
-    assert!(is_too_deep(&full.element_len_nested(1).unwrap_err()));
-    assert_eq!(full.element_len_nested(2).unwrap(), 5);
+    assert_eq!(bare.source_len_nested(1).unwrap(), 5);
+    assert!(is_too_deep(&full.source_len_nested(1).unwrap_err()));
+    assert_eq!(full.source_len_nested(2).unwrap(), 5);
 
     // a list of them is only gone through when the most levels of the type don't fit
     let buds: Vec<Bud> = vec![bare, bare, bare];
     let bytes: Vec<u8> = buds.as_slice().encode_as_vec_of_list();
-    assert!(EncodedList::<Bud>::validate_nested(&bytes, 1).is_ok());
-    assert_eq!(list_len_nested(buds.as_slice(), 1).unwrap(), 15);
+    assert!(ListRef::<Bud>::validate_nested(&bytes, 1).is_ok());
+    assert_eq!(buds.as_slice().source_len_nested(1).unwrap(), 15);
     assert_eq!(
-        EncodedList::<Bud>::validate_nested(&bytes, 0),
-        Err(DecodeError::NestedTooDeep)
+        ListRef::<Bud>::validate_nested(&bytes, 0),
+        Err(Error::NestedTooDeep)
     );
     assert!(is_too_deep(
-        &list_len_nested(buds.as_slice(), 0).unwrap_err()
+        &buds.as_slice().source_len_nested(0).unwrap_err()
     ));
     let buds: Vec<Bud> = vec![bare, full, bare];
     let bytes: Vec<u8> = buds.as_slice().encode_as_vec_of_list();
-    assert!(EncodedList::<Bud>::validate_nested(&bytes, 2).is_ok());
-    assert_eq!(list_len_nested(buds.as_slice(), 2).unwrap(), 15);
+    assert!(ListRef::<Bud>::validate_nested(&bytes, 2).is_ok());
+    assert_eq!(buds.as_slice().source_len_nested(2).unwrap(), 15);
     assert_eq!(
-        EncodedList::<Bud>::validate_nested(&bytes, 1),
-        Err(DecodeError::NestedTooDeep)
+        ListRef::<Bud>::validate_nested(&bytes, 1),
+        Err(Error::NestedTooDeep)
     );
     assert!(is_too_deep(
-        &list_len_nested(buds.as_slice(), 1).unwrap_err()
+        &buds.as_slice().source_len_nested(1).unwrap_err()
     ));
 }

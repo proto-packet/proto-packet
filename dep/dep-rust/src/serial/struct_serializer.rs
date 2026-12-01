@@ -1,4 +1,4 @@
-use crate::serial::{Ser, Serial};
+use crate::serial::{Level, Ser, Serial};
 use serde::de::Visitor;
 use serde::ser::{SerializeStruct, SerializeTuple};
 use serde::{Deserializer, Serializer};
@@ -6,8 +6,8 @@ use serde::{Deserializer, Serializer};
 /// The serializer of the fields of a struct.
 ///
 /// # Note
-/// - In a text format, a struct is a map by field name, & an absent optional field is left out.
-///   (ex: `{"x": 1, "y": 2}`)
+/// - In a text format, a struct is a map by field name. (ex: `{"x": 1, "y": 2}`)
+/// - An absent optional field is left out of the map.
 /// - In a binary format, a struct is a tuple of its fields, in the order they are declared.
 #[must_use]
 pub enum StructSerializer<S>
@@ -40,6 +40,8 @@ where
         len: usize,
         absent: usize,
     ) -> Result<Self, S::Error> {
+        debug_assert!(absent <= len);
+
         if serializer.is_human_readable() {
             serializer
                 .serialize_struct(name, len.saturating_sub(absent))
@@ -107,11 +109,12 @@ where
 /// Deserializes a struct with the `name` & the `fields` names, with the `visitor`.
 ///
 /// # Note
-/// - In a text format, the `visitor` visits a map. In a binary format, it visits a sequence of
-///   the fields in the order they are declared.
+/// - In a text format, the `visitor` visits a map.
+/// - In a binary format, it visits a sequence of the fields in the order they are declared.
+/// - A struct is a level, so it is an error past the most levels.
 ///
 /// # Errors
-/// Returns an error if the input isn't a struct.
+/// Returns an error if the input isn't a struct, or if it has too many levels.
 pub fn deserialize_struct<'de, V, D>(
     deserializer: D,
     name: &'static str,
@@ -122,6 +125,7 @@ where
     V: Visitor<'de>,
     D: Deserializer<'de>,
 {
+    let _level: Level = Level::enter()?;
     if deserializer.is_human_readable() {
         deserializer.deserialize_struct(name, fields, visitor)
     } else {

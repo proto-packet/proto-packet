@@ -54,11 +54,11 @@ impl RustGenerator {
         let len_nested: Option<Function> = context
             .levels()
             .is_counted()
-            .then(|| self.gen_struct_len_nested(Self::ELEMENT_LEN_NESTED, context, getter));
+            .then(|| self.gen_struct_len_nested(Self::SOURCE_LEN_NESTED, context, getter));
         let encoded_len: Function =
             self.gen_encoded_len(context.noun())
                 .with_literal(match len_nested {
-                    Some(_) => self.native_len_with_levels(),
+                    Some(_) => self.len_with_levels(),
                     None => self.struct_encoded_len(context, getter),
                 });
         block.add_statement(self.gen_encoding(
@@ -73,12 +73,11 @@ impl RustGenerator {
         let mut element_functions: Vec<(&'static str, Function)> =
             self.plain_element_functions(context);
         element_functions.extend(self.struct_order_functions(context));
-        block.add_statement(self.gen_native_element(
-            context,
-            len_nested,
-            Vec::default(),
-            element_functions,
-        ));
+        let [source, element]: [ImplBlock; 2] =
+            self.gen_native_element(context, len_nested, Vec::default(), element_functions);
+        block.add_statement(source);
+        block.add_empty_line();
+        block.add_statement(element);
         if self.is_serde() {
             self.add_struct_serde(context, block);
         }
@@ -340,27 +339,19 @@ impl RustGenerator {
         field: &StructFieldContext,
         getter: &str,
     ) -> Option<String> {
+        let io: &str = Self::IO;
+        let levels: &str = Self::LEVELS_BELOW;
+        let source: String = self.source_expression(field, getter);
         let is_nested: bool = self.is_nested_field(context, field);
-        if !is_nested && !field.is_optional() && matches!(field.kind(), FieldKind::TypeDec { .. }) {
-            return Some(format!("{}.encoded_len()", self.method_receiver(getter)));
-        }
-        let (function, value): (&str, String) = match field.kind() {
-            FieldKind::TypeDec { .. } | FieldKind::Element { .. } => {
-                ("struct_len", self.field_some_expression(field, getter))
+        Some(match (field.kind(), field.is_optional(), is_nested) {
+            (FieldKind::Value | FieldKind::String | FieldKind::Enum, _, _) => return None,
+            (FieldKind::TypeDec { .. }, false, false) => {
+                format!("{}.encoded_len()", self.method_receiver(getter))
             }
-            FieldKind::Map { .. } => ("map_len", self.field_some_expression(field, getter)),
-            FieldKind::Array { .. } => ("array_len", self.field_some_expression(field, getter)),
-            FieldKind::List { .. } => ("list_len", self.field_stored_expression(field, getter)),
-            FieldKind::Value | FieldKind::String | FieldKind::Enum => return None,
-        };
-        Some(if is_nested {
-            format!(
-                "{}::{function}_nested({value}, {})",
-                Self::IO,
-                Self::LEVELS_BELOW
-            )
-        } else {
-            format!("{}::{function}({value})", Self::IO)
+            (_, false, false) => format!("{io}::Source::source_len({source})"),
+            (_, false, true) => format!("{io}::Source::source_len_nested({source}, {levels})"),
+            (_, true, false) => format!("{io}::optional_value_len({source})"),
+            (_, true, true) => format!("{io}::optional_value_len_nested({source}, {levels})"),
         })
     }
 
@@ -432,38 +423,12 @@ impl RustGenerator {
     /// # Note
     /// - The `getter` gets what the getter of the field returns.
     fn encode_tail_entry(&self, field: &StructFieldContext, getter: &str, start: &str) -> String {
-        let io: &str = Self::IO_LOCAL;
-        let some: String = self.field_some_expression(field, getter);
-        let stored: String = self.field_stored_expression(field, getter);
-        match field.kind() {
-            FieldKind::TypeDec { .. } if field.is_optional() => format!(
-                "let end: usize = {io}::encode_tail_value_unchecked({some}, target, {start})"
-            ),
-            FieldKind::TypeDec { .. } if start == "0" => format!(
-                "let end: usize = {}.encode_to_slice_unchecked(target)",
-                self.method_receiver(getter)
-            ),
-            FieldKind::TypeDec { .. } => format!(
-                "let end: usize = {start} + {}.encode_to_slice_unchecked(target.get_unchecked_mut({start}..))",
-                self.method_receiver(getter)
-            ),
-            FieldKind::Element { .. } => format!(
-                "let end: usize = {io}::encode_tail_value_unchecked({some}, target, {start})"
-            ),
-            FieldKind::Map { .. } => {
-                format!("let end: usize = {io}::encode_map_unchecked({some}, target, {start})")
-            }
-            FieldKind::Array { .. } => format!(
-                "let end: usize = {io}::encode_tail_array_unchecked({some}, target, {start})"
-            ),
-            FieldKind::List { .. } => {
-                format!("let end: usize = {io}::encode_list_unchecked({stored}, target, {start})")
-            }
-            _ => format!(
-                "let end: usize = {io}::encode_{}_unchecked({stored}, target, {start})",
-                self.io_name(field)
-            ),
-        }
+        format!(
+            "let end: usize = {}::{}({}, target, {start})",
+            Self::IO_LOCAL,
+            self.write_function(field),
+            self.source_expression(field, getter)
+        )
     }
 
     /// Gets the statement that encodes the end of the entry of the tail at the `index`.

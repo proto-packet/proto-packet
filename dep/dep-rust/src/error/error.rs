@@ -1,9 +1,9 @@
 use std::fmt::{Display, Formatter};
 
-/// An error decoding an encoded value.
+/// An error reading or writing an encoded value.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
-pub enum DecodeError {
+pub enum Error {
     /// There were not enough bytes.
     TooShort {
         /// The expected number of bytes.
@@ -22,13 +22,13 @@ pub enum DecodeError {
         actual: usize,
     },
 
-    /// A value is too large to encode: its length or an end in it is more than `u32::MAX`.
+    /// A value, or an end in it, is more than `u32::MAX` bytes.
     TooLarge,
 
     /// An unused bit is not 0.
     InvalidBitPadding,
 
-    /// An end of a tail is before the header ends, before the end ahead of it, or past the bytes.
+    /// An end is before the start of its element, or past the bytes.
     InvalidEnd,
 
     /// A string is not valid UTF-8.
@@ -64,13 +64,11 @@ pub enum DecodeError {
     /// A value nests more than [MAX_NESTED_LEVELS](crate::io::MAX_NESTED_LEVELS) levels.
     NestedTooDeep,
 
-    /// An index is past the last element of a list or an array.
+    /// An index is past the last element of a list or an array, or the array is absent.
     IndexOutOfRange,
 }
 
-impl std::error::Error for DecodeError {}
-
-impl Display for DecodeError {
+impl Display for Error {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::TooShort { expected, actual } => {
@@ -97,3 +95,5 @@ impl Display for DecodeError {
         }
     }
 }
+
+impl std::error::Error for Error {}

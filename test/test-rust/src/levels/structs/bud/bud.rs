@@ -73,8 +73,8 @@ impl Bud {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::Element::element_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::Source::source_len_nested(self, proto_packet::io::MAX_NESTED_LEVELS)
     }
 
     /// Encodes the struct to the `target` slice.
@@ -83,9 +83,19 @@ impl Bud {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the struct to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the struct can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the struct to the `target` slice, without checking it.
@@ -98,8 +108,8 @@ impl Bud {
         use proto_packet::io;
 
         unsafe {
-            io::encode_value_unchecked(self.leaf(), target, 0, 4);
-            io::encode_u8_unchecked(u8::from(self.leaf().is_some()), target, 4);
+            io::write_optional_value_unchecked(self.leaf(), target, 0);
+            io::write_value_unchecked(&u8::from(self.leaf().is_some()), target, 4);
         }
 
         5
@@ -113,7 +123,7 @@ impl Bud {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Ok(super::BudRef::new(bytes)?.decode())
     }
 
@@ -131,7 +141,25 @@ impl Bud {
     }
 }
 
-impl proto_packet::io::Element for Bud {
+unsafe impl proto_packet::io::Source for Bud {
+    type Native = Self;
+
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        proto_packet::io::check_nested_levels(levels, 1)?;
+        proto_packet::io::optional_value_len_nested(self.leaf(), levels - 1)?;
+        Ok(5)
+    }
+
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
+    }
+}
+
+unsafe impl proto_packet::io::Element for Bud {
     type Ref<'a> = super::BudRef<'a>;
     type View<'a> = super::BudView<'a>;
 
@@ -139,14 +167,11 @@ impl proto_packet::io::Element for Bud {
 
     const LEVELS: Option<usize> = Some(2);
 
-    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::DecodeError> {
+    fn validate_element(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         super::BudRef::validate(bytes)
     }
 
-    fn validate_nested_element(
-        bytes: &[u8],
-        levels: usize,
-    ) -> Result<(), proto_packet::DecodeError> {
+    fn validate_nested_element(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
         super::BudRef::validate_nested(bytes, levels)
     }
 
@@ -180,20 +205,6 @@ impl proto_packet::io::Element for Bud {
         use proto_packet::io;
 
         io::cmp_refs::<Option<crate::levels::structs::Leaf>>(a.leaf(), b.leaf())
-    }
-
-    fn element_len(&self) -> Result<usize, proto_packet::DecodeError> {
-        Self::encoded_len(self)
-    }
-
-    fn element_len_nested(&self, levels: usize) -> Result<usize, proto_packet::DecodeError> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::struct_len_nested(self.leaf(), levels - 1)?;
-        Ok(5)
-    }
-
-    unsafe fn encode_element_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

@@ -14,7 +14,7 @@ impl VersionTwoBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::DecodeError> {
+    pub fn new(bytes: Vec<u8>) -> Result<Self, proto_packet::Error> {
         super::VersionTwoRef::validate(&bytes)?;
         Ok(Self { bytes })
     }
@@ -29,12 +29,12 @@ impl VersionTwoBuf {
 }
 
 impl TryFrom<&super::VersionTwo> for VersionTwoBuf {
-    type Error = proto_packet::DecodeError;
+    type Error = proto_packet::Error;
 
     fn try_from(value: &super::VersionTwo) -> Result<Self, Self::Error> {
-        let mut bytes: Vec<u8> = vec![0; value.encoded_len()?];
-        unsafe { value.encode_to_slice_unchecked(&mut bytes) };
-        Ok(Self { bytes })
+        Ok(Self {
+            bytes: value.encode_to_vec()?,
+        })
     }
 }
 
@@ -78,7 +78,7 @@ impl VersionTwoBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_is_new(&mut self, value: Option<bool>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_is_new(&mut self, value: Option<bool>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value.as_ref()) }
     }
 
@@ -86,7 +86,7 @@ impl VersionTwoBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_id(&mut self, value: Option<u32>) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_id(&mut self, value: Option<u32>) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value.as_ref()) }
     }
 
@@ -97,7 +97,7 @@ impl VersionTwoBuf {
     pub fn set_score(
         &mut self,
         value: Option<proto_packet::types::Float32>,
-    ) -> Result<(), proto_packet::DecodeError> {
+    ) -> Result<(), proto_packet::Error> {
         unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value.as_ref()) }
     }
 
@@ -105,16 +105,16 @@ impl VersionTwoBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_name(&mut self, value: Option<&str>) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::message::set_string_field_unchecked(&mut self.bytes, 4, value) }
+    pub fn set_name(&mut self, value: Option<&str>) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
     }
 
     /// Sets the `notes` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_notes(&mut self, value: Option<&[String]>) -> Result<(), proto_packet::DecodeError> {
-        unsafe { proto_packet::message::set_list_field_unchecked(&mut self.bytes, 5, value) }
+    pub fn set_notes(&mut self, value: Option<&[String]>) -> Result<(), proto_packet::Error> {
+        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value) }
     }
 
     /// Sets the element at the `index` of the `notes` field.
@@ -123,11 +123,7 @@ impl VersionTwoBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_notes_at(
-        &mut self,
-        index: usize,
-        value: &str,
-    ) -> Result<(), proto_packet::DecodeError> {
+    pub fn set_notes_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
             proto_packet::io::list_with_element_unchecked::<String, _>(
                 match self.as_ref().notes() {
@@ -151,7 +147,7 @@ impl VersionTwoBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded.
-    pub fn encoded_len(&self) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         Ok(self.as_bytes().len())
     }
 
@@ -161,9 +157,19 @@ impl VersionTwoBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
-    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::DecodeError> {
+    pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::io::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
+    }
+
+    /// Encodes the message to a new vec.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded.
+    pub fn encode_to_vec(&self) -> Result<Vec<u8>, proto_packet::Error> {
+        let mut bytes: Vec<u8> = vec![0; self.encoded_len()?];
+        unsafe { self.encode_to_slice_unchecked(bytes.as_mut_slice()) };
+        Ok(bytes)
     }
 
     /// Encodes the message to the `target` slice, without checking it.
@@ -186,7 +192,7 @@ impl VersionTwoBuf {
     ///
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
-    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::DecodeError> {
+    pub fn decode_from_slice(bytes: &[u8]) -> Result<Self, proto_packet::Error> {
         Self::new(bytes.to_vec())
     }
 
