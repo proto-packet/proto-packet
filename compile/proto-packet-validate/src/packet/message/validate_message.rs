@@ -1,61 +1,52 @@
-use crate::{SchemaFileValidator, ValidateError};
+use crate::{SchemaFileValidator, ValidateError, ValidateMember};
 use proto_packet_parse::{MessageFieldTree, MessageTree};
-use proto_packet_tree::{Config, FieldName, Message, MessageField};
+use proto_packet_tree::{FieldName, Message, MessageField, TreeError, TypeName};
 
-impl SchemaFileValidator<'_> {
-    //! Messages
+impl ValidateMember for MessageFieldTree {
+    type TypeDec = Message;
+    type Member = MessageField;
 
-    /// Validates a message.
-    ///
-    /// # Note
-    /// - The errors of every part & every field are returned.
-    pub fn validate_message(&self, tree: &MessageTree) -> Result<Message, Vec<ValidateError>> {
-        let mut errors: Vec<ValidateError> = Vec::default();
-        let mut message: Option<Message> =
-            self.validate_new_type(tree.type_name, Message::new, &mut errors);
-        let config: Config = self.validate_type_config(&tree.config, &mut errors);
-        self.validate_type_reserved::<FieldName, Message>(
-            message.as_mut(),
-            tree.type_name,
-            &tree.reserved,
-            &mut errors,
-        );
-        self.add_message_fields(tree, message.as_mut(), &mut errors);
-        self.finish_type(message, config, &tree.comments, errors)
+    fn new_type_dec(type_name: TypeName) -> Message {
+        Message::new(type_name)
     }
 
-    /// Validates the fields of the message `tree` & adds them to the `message`.
-    fn add_message_fields(
-        &self,
+    fn validate(&self, validator: &SchemaFileValidator<'_>) -> Result<MessageField, ValidateError> {
+        validator.validate_message_field(self)
+    }
+
+    fn add_member(message: &mut Message, field: MessageField) -> Result<(), TreeError> {
+        message.add_field(field)
+    }
+
+    fn validate_reserved(
+        validator: &SchemaFileValidator<'_>,
+        message: Option<&mut Message>,
         tree: &MessageTree,
-        mut message: Option<&mut Message>,
         errors: &mut Vec<ValidateError>,
     ) {
-        for (index, field_tree) in tree.members.iter().enumerate() {
-            let field: MessageField = match self.validate_message_field(field_tree) {
-                Ok(field) => field,
-                Err(error) => {
-                    errors.push(error);
-                    continue;
-                }
-            };
-            if let Some(message) = message.as_deref_mut()
-                && let Err(error) = message.add_field(field)
-            {
-                errors.push(
-                    self.tagged_member_error(
-                        error,
-                        field_tree.field_name,
-                        field_tree.tag_number,
-                        tree.members[..index]
-                            .iter()
-                            .map(|earlier: &MessageFieldTree| {
-                                (earlier.field_name, earlier.tag_number)
-                            }),
-                        &tree.reserved,
-                    ),
-                );
-            }
-        }
+        validator.validate_type_reserved::<FieldName, Message>(
+            message,
+            tree.type_name,
+            &tree.reserved,
+            errors,
+        );
+    }
+
+    fn member_error(
+        validator: &SchemaFileValidator<'_>,
+        error: TreeError,
+        tree: &MessageTree,
+        index: usize,
+    ) -> ValidateError {
+        let field: &MessageFieldTree = &tree.members[index];
+        validator.tagged_member_error(
+            error,
+            field.field_name,
+            field.tag_number,
+            tree.members[..index]
+                .iter()
+                .map(|earlier: &MessageFieldTree| (earlier.field_name, earlier.tag_number)),
+            &tree.reserved,
+        )
     }
 }

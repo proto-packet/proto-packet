@@ -42,7 +42,7 @@ impl ProjectReader {
                 });
             }
         };
-        SchemaFileValidator::new(source.as_str())
+        SchemaFileValidator::new(source.as_str(), self.config_mods())
             .validate(&tree)
             .map_err(|errors: Vec<ValidateError>| CompileError::Validate {
                 path: path.to_path_buf(),

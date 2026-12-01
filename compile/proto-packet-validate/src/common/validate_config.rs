@@ -2,17 +2,11 @@ use crate::{SchemaFileValidator, ValidateError, ValidateErrorReason};
 use custom_string::ValidationError;
 use lex::lexer::Span;
 use proto_packet_parse::{ConfigTree, ConfigValueTree};
-use proto_packet_tree::{Config, ConfigName, ConfigValue, TreeError};
+use proto_packet_tree::{Config, ConfigName, ConfigValue, ModNameRef, TreeError};
 use std::str::Chars;
 
 impl SchemaFileValidator<'_> {
     //! Config
-
-    /// The mods of the config names, one for each language whose generator reads them.
-    pub const CONFIG_MODS: [&'static str; 1] = ["rust"];
-
-    /// The config names for every language, which have no mod.
-    pub const GENERAL_CONFIG: [&'static str; 0] = [];
 
     /// Validates the config of a type declaration, a field or a case.
     pub(crate) fn validate_config(&self, trees: &[ConfigTree]) -> Result<Config, ValidateError> {
@@ -36,16 +30,14 @@ impl SchemaFileValidator<'_> {
     /// Validates the name of the config `tree`.
     ///
     /// # Note
-    /// - A name without a mod is one of the [Self::GENERAL_CONFIG].
-    /// - A name with a mod has one of the [Self::CONFIG_MODS], & its generator checks the rest.
+    /// - A name has one of the [Self::config_mods], & its generator checks the rest.
     fn validate_config_name(&self, tree: &ConfigTree) -> Result<ConfigName, ValidateError> {
         let span: Span = tree.name.span();
         let name: ConfigName = ConfigName::new(tree.name.to_text(self.source()))
             .map_err(|error: ValidationError| ValidateError::invalid_name(span, error.message()))?;
-        let is_known: bool = match name.mod_name() {
-            Some(mod_name) => Self::CONFIG_MODS.contains(&mod_name.value()),
-            None => Self::GENERAL_CONFIG.contains(&name.value()),
-        };
+        let is_known: bool = name
+            .mod_name()
+            .is_some_and(|mod_name: ModNameRef<'_>| self.config_mods().contains(&mod_name.value()));
         if is_known {
             Ok(name)
         } else {

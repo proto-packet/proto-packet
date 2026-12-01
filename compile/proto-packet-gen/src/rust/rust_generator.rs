@@ -15,6 +15,9 @@ impl RustGenerator {
 
     /// The language of the generator.
     pub(crate) const LANGUAGE: Language = Language::Rust;
+
+    /// The mod of the config names of the generator.
+    pub(crate) const CONFIG_MOD: &'static str = "rust";
 }
 
 impl RustGenerator {
@@ -73,6 +76,10 @@ impl RustGenerator {
 }
 
 impl Generator for RustGenerator {
+    fn config_mod(&self) -> &'static str {
+        Self::CONFIG_MOD
+    }
+
     fn check(&self, project: &LinkedProject) -> Result<(), GenError> {
         self.check_config(project)?;
         self.check_names(project)

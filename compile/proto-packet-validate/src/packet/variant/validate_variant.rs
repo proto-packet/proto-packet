@@ -1,61 +1,52 @@
-use crate::{SchemaFileValidator, ValidateError};
+use crate::{SchemaFileValidator, ValidateError, ValidateMember};
 use proto_packet_parse::{VariantCaseTree, VariantTree};
-use proto_packet_tree::{CaseName, Config, Variant, VariantCase};
+use proto_packet_tree::{CaseName, TreeError, TypeName, Variant, VariantCase};
 
-impl SchemaFileValidator<'_> {
-    //! Variants
+impl ValidateMember for VariantCaseTree {
+    type TypeDec = Variant;
+    type Member = VariantCase;
 
-    /// Validates a variant.
-    ///
-    /// # Note
-    /// - The errors of every part & every case are returned.
-    pub fn validate_variant(&self, tree: &VariantTree) -> Result<Variant, Vec<ValidateError>> {
-        let mut errors: Vec<ValidateError> = Vec::default();
-        let mut variant: Option<Variant> =
-            self.validate_new_type(tree.type_name, Variant::new, &mut errors);
-        let config: Config = self.validate_type_config(&tree.config, &mut errors);
-        self.validate_type_reserved::<CaseName, Variant>(
-            variant.as_mut(),
-            tree.type_name,
-            &tree.reserved,
-            &mut errors,
-        );
-        self.add_variant_cases(tree, variant.as_mut(), &mut errors);
-        self.finish_type(variant, config, &tree.comments, errors)
+    fn new_type_dec(type_name: TypeName) -> Variant {
+        Variant::new(type_name)
     }
 
-    /// Validates the cases of the variant `tree` & adds them to the `variant`.
-    fn add_variant_cases(
-        &self,
+    fn validate(&self, validator: &SchemaFileValidator<'_>) -> Result<VariantCase, ValidateError> {
+        validator.validate_variant_case(self)
+    }
+
+    fn add_member(variant: &mut Variant, case: VariantCase) -> Result<(), TreeError> {
+        variant.add_case(case)
+    }
+
+    fn validate_reserved(
+        validator: &SchemaFileValidator<'_>,
+        variant: Option<&mut Variant>,
         tree: &VariantTree,
-        mut variant: Option<&mut Variant>,
         errors: &mut Vec<ValidateError>,
     ) {
-        for (index, case_tree) in tree.members.iter().enumerate() {
-            let case: VariantCase = match self.validate_variant_case(case_tree) {
-                Ok(case) => case,
-                Err(error) => {
-                    errors.push(error);
-                    continue;
-                }
-            };
-            if let Some(variant) = variant.as_deref_mut()
-                && let Err(error) = variant.add_case(case)
-            {
-                errors.push(
-                    self.tagged_member_error(
-                        error,
-                        case_tree.case_name,
-                        case_tree.tag_number,
-                        tree.members[..index]
-                            .iter()
-                            .map(|earlier: &VariantCaseTree| {
-                                (earlier.case_name, earlier.tag_number)
-                            }),
-                        &tree.reserved,
-                    ),
-                );
-            }
-        }
+        validator.validate_type_reserved::<CaseName, Variant>(
+            variant,
+            tree.type_name,
+            &tree.reserved,
+            errors,
+        );
+    }
+
+    fn member_error(
+        validator: &SchemaFileValidator<'_>,
+        error: TreeError,
+        tree: &VariantTree,
+        index: usize,
+    ) -> ValidateError {
+        let case: &VariantCaseTree = &tree.members[index];
+        validator.tagged_member_error(
+            error,
+            case.case_name,
+            case.tag_number,
+            tree.members[..index]
+                .iter()
+                .map(|earlier: &VariantCaseTree| (earlier.case_name, earlier.tag_number)),
+            &tree.reserved,
+        )
     }
 }
