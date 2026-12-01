@@ -1,0 +1,6 @@
+// error: V_DUPLICATE_TYPE_NAME
+
+// Two types with the same name.
+struct Bad {}
+
+message Bad {}

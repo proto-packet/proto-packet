@@ -1,0 +1,8 @@
+// error: P_EXPECTED_EQUALS
+
+// A config without its `=`.
+struct Bad {
+    config rust.name "Other";
+
+    one: u8;
+}

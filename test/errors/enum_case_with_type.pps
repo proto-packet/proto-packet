@@ -1,0 +1,6 @@
+// error: P_UNEXPECTED_CASE_TYPE
+
+// An enum case with a type.
+enum Bad {
+    One: u8 = 1;
+}

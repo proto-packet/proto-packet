@@ -1,0 +1,6 @@
+// error: L_TYPE_LOOP
+
+// A struct that holds an array of optional values of itself without a `box`.
+struct Bad {
+    branches: [2]option<Bad>;
+}

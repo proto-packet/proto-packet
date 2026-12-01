@@ -1,0 +1,6 @@
+// error: L_REQUIRED_LOOP
+
+// A struct that holds an array of itself with no way to end.
+struct Bad {
+    branches: box [2]Bad;
+}

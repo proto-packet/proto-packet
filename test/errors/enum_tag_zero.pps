@@ -1,0 +1,6 @@
+// error: V_INVALID_TAG_NUMBER
+
+// An enum case with the tag number 0.
+enum Bad {
+    One = 0;
+}

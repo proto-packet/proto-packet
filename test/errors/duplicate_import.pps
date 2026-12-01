@@ -1,0 +1,7 @@
+// error: V_DUPLICATE_IMPORT_NAME
+
+// Two imports of types with the same name.
+import one.Thing;
+import two.Thing;
+
+struct Bad {}

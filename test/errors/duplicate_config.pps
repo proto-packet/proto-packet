@@ -1,0 +1,9 @@
+// error: V_DUPLICATE_CONFIG
+
+// A field with the same config twice.
+struct Bad {
+    one: u8 {
+        config rust.name = "first";
+        config rust.name = "second";
+    };
+}

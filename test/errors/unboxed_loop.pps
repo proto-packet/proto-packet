@@ -1,0 +1,6 @@
+// error: L_TYPE_LOOP
+
+// A struct that holds itself without a `box`.
+struct Bad {
+    next: option<Bad>;
+}

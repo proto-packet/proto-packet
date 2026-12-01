@@ -1,0 +1,6 @@
+// error: C_STRUCT_TOO_LARGE
+
+// A struct of more than `u32::MAX` bytes.
+struct Bad {
+    one: [4294967295]u128;
+}

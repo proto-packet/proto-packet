@@ -1,0 +1,8 @@
+// error: V_INVALID_CONFIG_VALUE
+
+// A config with a value that isn't `true`, `false` or a string.
+enum Bad {
+    config rust.name = Other;
+
+    One = 1;
+}

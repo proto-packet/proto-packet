@@ -1,0 +1,6 @@
+// error: P_MISSING_CASE_TAG_NUMBER
+
+// An enum case without its tag number.
+enum Bad {
+    One;
+}

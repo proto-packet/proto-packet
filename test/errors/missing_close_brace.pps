@@ -1,0 +1,5 @@
+// error: P_EXPECTED_CLOSE_BRACE
+
+// A struct without its `}`.
+struct Bad {
+    one: u8;

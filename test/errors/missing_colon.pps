@@ -1,0 +1,6 @@
+// error: P_EXPECTED_COLON
+
+// A field without the `:` before its type.
+struct Bad {
+    one u8;
+}

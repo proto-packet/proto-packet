@@ -1,0 +1,6 @@
+// error: P_EXPECTED_RESERVED_ITEM
+
+// A reserved statement with a missing item.
+message Bad {
+    reserved 4, ;
+}

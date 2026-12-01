@@ -1,0 +1,6 @@
+// error: P_EXPECTED_CALL_NAME
+
+// A call without its name.
+service Bad {
+    : u8 returns u8;
+}

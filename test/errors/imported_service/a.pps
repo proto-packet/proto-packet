@@ -1,0 +1,6 @@
+// error: L_IMPORTED_SERVICE
+
+// An import of a service, which is not a type.
+import b.Greeter;
+
+struct A {}

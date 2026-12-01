@@ -1,0 +1,6 @@
+// error: G_RESERVED_CASE_NAME
+
+// A case named like the case of unrecognized tag numbers.
+enum Bad {
+    Unrecognized = 1;
+}

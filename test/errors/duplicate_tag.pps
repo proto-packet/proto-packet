@@ -1,0 +1,7 @@
+// error: V_DUPLICATE_TAG_NUMBER
+
+// Two message fields with the same tag number.
+message Bad {
+    one: u8 = 1;
+    two: u8 = 1;
+}

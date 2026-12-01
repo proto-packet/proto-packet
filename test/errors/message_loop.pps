@@ -1,0 +1,6 @@
+// error: L_TYPE_LOOP
+
+// A message that holds itself without a `box`.
+message Bad {
+    next: Bad = 1;
+}

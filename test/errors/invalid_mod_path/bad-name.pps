@@ -1,0 +1,4 @@
+// error: C_INVALID_MOD_PATH
+
+// A schema file whose name is not a mod name.
+struct Bad {}

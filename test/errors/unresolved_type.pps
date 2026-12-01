@@ -1,0 +1,6 @@
+// error: L_UNRESOLVED_TYPE
+
+// A field of a type that isn't declared.
+struct Bad {
+    one: Missing;
+}

@@ -32,6 +32,63 @@ if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
 fi
 rm -r "$target"
 
+# Source Folder: a folder with no schema files isn't compiled
+empty="$(mktemp -d)"
+target="$(mktemp -d)"
+if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
+    -p proto-packet-cli -- compile "$empty" "$target" 2>&1)" ||
+    [[ "$output" != *"error[C_NO_SCHEMA_FILES]"* ]]; then
+    echo "expected C_NO_SCHEMA_FILES: $empty" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$empty" "$target"
+
+# Source Folder: a folder in the target folder isn't compiled, so it isn't cleared
+target="$(mktemp -d)"
+mkdir "$target/source"
+echo "struct A {}" >"$target/source/a.pps"
+if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
+    -p proto-packet-cli -- compile "$target/source" "$target" 2>&1)" ||
+    [[ "$output" != *"error[C_SOURCE_IN_TARGET]"* || ! -f "$target/source/a.pps" ]]; then
+    echo "expected C_SOURCE_IN_TARGET: $target" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$target"
+
+# Schema Errors: each schema file fails with the error code on its first line, & each folder is a
+# project whose first schema file has the error code on its first line, & fails it when it is
+# generated & when it is compiled. The first argument is the file with the code, & the rest are the
+# arguments of the command.
+check_error() {
+    local file="$1"
+    shift
+    local code
+    local output
+    code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
+    if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
+        -p proto-packet-cli -- "$@" 2>&1)"; then
+        echo "expected $code: $file" >&2
+        exit 1
+    elif [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected $code: $file" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+}
+for file in "$TEST_DIR/errors/"*.pps; do
+    check_error "$file" gen "$file"
+done
+for folder in "$TEST_DIR/errors/"*/; do
+    folder="${folder%/}"
+    first="$(find "$folder" -name '*.pps' | sort | head -n 1)"
+    target="$(mktemp -d)"
+    check_error "$first" gen "$first" --root "$folder"
+    check_error "$first" compile "$folder" "$target"
+    rm -r "$target"
+done
+
 # Rust: Format, Lint, Document & Test, which records the test vectors
 cargo fmt --manifest-path "$RUST_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$RUST_DIR/Cargo.toml" --all-targets -- -D warnings

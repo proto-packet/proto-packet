@@ -1,0 +1,6 @@
+// error: V_INVALID_TAG_NUMBER
+
+// A message field with the tag number 0.
+message Bad {
+    one: u8 = 0;
+}

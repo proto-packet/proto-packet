@@ -1,0 +1,8 @@
+// error: P_EXPECTED_CONFIG
+
+// A config of a field without its `config`.
+struct Bad {
+    one: u8 {
+        rust.name = "first";
+    };
+}

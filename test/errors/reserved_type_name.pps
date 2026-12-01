@@ -1,0 +1,4 @@
+// error: G_RESERVED_TYPE_NAME
+
+// A type named like a type of the Rust prelude.
+message Result {}

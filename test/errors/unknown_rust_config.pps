@@ -1,0 +1,8 @@
+// error: G_UNKNOWN_CONFIG
+
+// A config of the Rust generator that it doesn't have.
+variant Bad {
+    One: u8 = 1 {
+        config rust.unknown = true;
+    };
+}

@@ -1,0 +1,4 @@
+// error: C_LINKED_FOLDER
+
+// A project with a symbolic link to its own folder, which would loop.
+struct A {}

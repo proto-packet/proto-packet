@@ -1,0 +1,7 @@
+// error: V_DUPLICATE_FIELD_NAME
+
+// Two struct fields with the same name.
+struct Bad {
+    one: u8;
+    one: u16;
+}

@@ -1,0 +1,6 @@
+// error: P_EXPECTED_OPEN_ANGLE
+
+// An optional type without its `<`.
+struct Bad {
+    one: option u8;
+}

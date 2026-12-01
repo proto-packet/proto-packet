@@ -1,0 +1,263 @@
+// error: C_STRUCT_TOO_DEEP
+
+// A struct with a field 64 structs deep, which a mut sets in place.
+struct Bad {
+    deep: option<S64>;
+}
+
+// A struct of one level.
+struct S1 {
+    value: u8;
+}
+
+struct S2 {
+    inner: S1;
+}
+
+struct S3 {
+    inner: S2;
+}
+
+struct S4 {
+    inner: S3;
+}
+
+struct S5 {
+    inner: S4;
+}
+
+struct S6 {
+    inner: S5;
+}
+
+struct S7 {
+    inner: S6;
+}
+
+struct S8 {
+    inner: S7;
+}
+
+struct S9 {
+    inner: S8;
+}
+
+struct S10 {
+    inner: S9;
+}
+
+struct S11 {
+    inner: S10;
+}
+
+struct S12 {
+    inner: S11;
+}
+
+struct S13 {
+    inner: S12;
+}
+
+struct S14 {
+    inner: S13;
+}
+
+struct S15 {
+    inner: S14;
+}
+
+struct S16 {
+    inner: S15;
+}
+
+struct S17 {
+    inner: S16;
+}
+
+struct S18 {
+    inner: S17;
+}
+
+struct S19 {
+    inner: S18;
+}
+
+struct S20 {
+    inner: S19;
+}
+
+struct S21 {
+    inner: S20;
+}
+
+struct S22 {
+    inner: S21;
+}
+
+struct S23 {
+    inner: S22;
+}
+
+struct S24 {
+    inner: S23;
+}
+
+struct S25 {
+    inner: S24;
+}
+
+struct S26 {
+    inner: S25;
+}
+
+struct S27 {
+    inner: S26;
+}
+
+struct S28 {
+    inner: S27;
+}
+
+struct S29 {
+    inner: S28;
+}
+
+struct S30 {
+    inner: S29;
+}
+
+struct S31 {
+    inner: S30;
+}
+
+struct S32 {
+    inner: S31;
+}
+
+struct S33 {
+    inner: S32;
+}
+
+struct S34 {
+    inner: S33;
+}
+
+struct S35 {
+    inner: S34;
+}
+
+struct S36 {
+    inner: S35;
+}
+
+struct S37 {
+    inner: S36;
+}
+
+struct S38 {
+    inner: S37;
+}
+
+struct S39 {
+    inner: S38;
+}
+
+struct S40 {
+    inner: S39;
+}
+
+struct S41 {
+    inner: S40;
+}
+
+struct S42 {
+    inner: S41;
+}
+
+struct S43 {
+    inner: S42;
+}
+
+struct S44 {
+    inner: S43;
+}
+
+struct S45 {
+    inner: S44;
+}
+
+struct S46 {
+    inner: S45;
+}
+
+struct S47 {
+    inner: S46;
+}
+
+struct S48 {
+    inner: S47;
+}
+
+struct S49 {
+    inner: S48;
+}
+
+struct S50 {
+    inner: S49;
+}
+
+struct S51 {
+    inner: S50;
+}
+
+struct S52 {
+    inner: S51;
+}
+
+struct S53 {
+    inner: S52;
+}
+
+struct S54 {
+    inner: S53;
+}
+
+struct S55 {
+    inner: S54;
+}
+
+struct S56 {
+    inner: S55;
+}
+
+struct S57 {
+    inner: S56;
+}
+
+struct S58 {
+    inner: S57;
+}
+
+struct S59 {
+    inner: S58;
+}
+
+struct S60 {
+    inner: S59;
+}
+
+struct S61 {
+    inner: S60;
+}
+
+struct S62 {
+    inner: S61;
+}
+
+struct S63 {
+    inner: S62;
+}
+
+struct S64 {
+    inner: S63;
+}

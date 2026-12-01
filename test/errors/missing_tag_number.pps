@@ -1,0 +1,6 @@
+// error: P_EXPECTED_TAG_NUMBER
+
+// A message field with a `=` but no tag number.
+message Bad {
+    one: u8 = ;
+}

@@ -1,0 +1,6 @@
+// error: P_EXPECTED_TYPE_TAG
+
+// A field without its type.
+struct Bad {
+    one: ;
+}

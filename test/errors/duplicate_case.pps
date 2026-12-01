@@ -1,0 +1,7 @@
+// error: V_DUPLICATE_CASE_NAME
+
+// Two enum cases with the same name.
+enum Bad {
+    One = 1;
+    One = 2;
+}

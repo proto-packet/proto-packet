@@ -1,0 +1,8 @@
+// error: G_INVALID_CONFIG
+
+// A `rust.name` of a type that isn't a type name.
+struct Bad {
+    config rust.name = "lowercase";
+
+    one: u8;
+}

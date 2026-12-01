@@ -1,0 +1,6 @@
+// error: L_REQUIRED_LOOP
+
+// A struct that holds itself with no way to end.
+struct Bad {
+    next: box Bad;
+}

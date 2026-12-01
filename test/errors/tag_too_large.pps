@@ -1,0 +1,6 @@
+// error: V_INVALID_TAG_NUMBER
+
+// A message field with a tag number past 65,535.
+message Bad {
+    one: u8 = 65536;
+}

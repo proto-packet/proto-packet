@@ -1,0 +1,6 @@
+// error: P_UNRECOGNIZED_CHARACTER
+
+// A character that is not part of any token.
+struct Bad {
+    one: u8 $;
+}

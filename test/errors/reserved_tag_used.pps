@@ -1,0 +1,9 @@
+// error: V_RESERVED_TAG_NUMBER
+
+// A field with a reserved tag number.
+message Bad {
+    reserved 2 to 4;
+
+    one: u8 = 1;
+    three: u8 = 3;
+}

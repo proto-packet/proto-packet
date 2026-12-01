@@ -1,0 +1,6 @@
+// error: V_UNKNOWN_CONFIG
+
+// A config without a mod that isn't a config of every language.
+message Bad {
+    config deprecate = true;
+}

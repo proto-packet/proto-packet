@@ -1,0 +1,8 @@
+// error: L_SERVICE_AS_TYPE
+
+// A service used as the type of a field.
+service Greeter {}
+
+struct Bad {
+    greeter: Greeter;
+}
