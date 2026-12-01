@@ -1,7 +1,7 @@
 use crate::{CompileError, Compiler};
 use proto_packet_gen::{FieldLayout, ProjectLayout, ProjectLevels, StructLayout};
 use proto_packet_tree::{
-    LinkedProject, ModPath, Struct, StructField, TypeDec, WithTypeName, WithTypeTag,
+    LinkedProject, ModPath, Struct, StructField, TypeDec, WithFieldName, WithTypeName, WithTypeTag,
 };
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -34,7 +34,7 @@ impl Compiler {
     /// Checks the size & the depth of the `structure` in the schema file at the `path`.
     ///
     /// # Note
-    /// - A struct is at most `u32::MAX` bytes.
+    /// - A struct is at most [StructLayout::MAX_SIZE] bytes.
     fn check_struct(
         &self,
         layout: &ProjectLayout,
@@ -44,31 +44,35 @@ impl Compiler {
     ) -> Result<(), CompileError> {
         let struct_layout: StructLayout = StructLayout::new(layout, structure);
         if struct_layout.size() > StructLayout::MAX_SIZE {
-            Err(CompileError::StructTooLarge {
+            return Err(CompileError::StructTooLarge {
                 path: path.to_path_buf(),
+                source: self.read_source(path),
                 type_name: structure.type_name().into_owned(),
-            })
-        } else if self.is_too_deep(levels, structure, &struct_layout) {
-            Err(CompileError::StructTooDeep {
+            });
+        }
+        match self.too_deep_field(levels, structure, &struct_layout) {
+            Some(field) => Err(CompileError::StructTooDeep {
                 path: path.to_path_buf(),
+                source: self.read_source(path),
                 type_name: structure.type_name().into_owned(),
-            })
-        } else {
-            Ok(())
+                field_name: field.field_name().into_owned(),
+            }),
+            None => Ok(()),
         }
     }
 
-    /// Checks if a field in the header of the `structure` can be too deep for any writer.
+    /// Gets the first field in the header of the `structure` that can be too deep for a writer.
     ///
     /// # Note
     /// - A mut sets a field in the header in place, without counting its levels.
     /// - So a field in the header & its struct must be within the levels of a writer.
-    fn is_too_deep(
+    /// - A field without most levels is too deep.
+    fn too_deep_field<'a>(
         &self,
         levels: &ProjectLevels,
-        structure: &Struct,
+        structure: &'a Struct,
         layout: &StructLayout,
-    ) -> bool {
+    ) -> Option<&'a StructField> {
         structure
             .fields()
             .iter()
@@ -76,9 +80,12 @@ impl Compiler {
             .filter(|(_, field_layout): &(&StructField, &FieldLayout)| {
                 !matches!(field_layout, FieldLayout::Tail { .. })
             })
-            .filter_map(|(field, _): (&StructField, &FieldLayout)| {
-                levels.type_levels(field.type_tag()).most()
+            .map(|(field, _): (&StructField, &FieldLayout)| field)
+            .find(|field: &&StructField| {
+                levels
+                    .type_levels(field.type_tag())
+                    .most()
+                    .is_none_or(|most: usize| most >= ProjectLevels::MAX_NESTED_LEVELS)
             })
-            .any(|most: usize| most >= ProjectLevels::MAX_NESTED_LEVELS)
     }
 }

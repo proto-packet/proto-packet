@@ -103,7 +103,10 @@ impl TargetWriter {
         })
     }
 
-    /// Removes the `folder`, which doesn't have to exist.
+    /// Removes the `folder`.
+    ///
+    /// # Note
+    /// - A `folder` that doesn't exist is already removed.
     pub(crate) fn remove_folder(&self, folder: &Path) -> Result<(), CompileError> {
         match std::fs::remove_dir_all(folder) {
             Ok(()) => Ok(()),

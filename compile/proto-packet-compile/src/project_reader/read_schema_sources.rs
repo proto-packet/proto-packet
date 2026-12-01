@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 impl ProjectReader {
     //! Read Schema Sources
 
-    /// Reads the schema files in the `source` folder, which is the root of the project.
+    /// Reads the schema files in the `source` folder, the root of the project.
     pub fn read_schema_sources(&self, source: &Path) -> Result<Vec<SchemaSource>, CompileError> {
         let mut paths: Vec<PathBuf> = Vec::default();
         self.add_schema_file_paths(source, &mut paths)?;

@@ -37,8 +37,8 @@ impl Compiler {
     /// - All code is generated before the `target` folder is written.
     /// - The files of the `target` folder are replaced. (see [TargetWriter::write])
     pub fn compile(&self, source: &Path, target: &Path) -> Result<(), CompileError> {
-        let queue: GeneratedFileQueue = self.generate(source)?;
         self.check_source_outside_target(source, target)?;
+        let queue: GeneratedFileQueue = self.generate(source)?;
         self.target_writer.write(target, &queue)
     }
 
@@ -139,7 +139,7 @@ impl Compiler {
             .collect()
     }
 
-    /// Gets the path of the schema file with the `mod_path`, which is one of the `file_paths`.
+    /// Gets the path of the schema file with the `mod_path`, from the `file_paths`.
     pub(crate) fn file_path(
         &self,
         file_paths: &BTreeMap<ModPath, PathBuf>,
@@ -151,34 +151,34 @@ impl Compiler {
         path.cloned().unwrap_or_default()
     }
 
-    /// Creates the compile error of the link `error`, with the path & the source of its schema file.
+    /// Reads the source of the schema file at the `path` again, to find the span of an error.
     ///
     /// # Note
-    /// - The source is read again to find the span of the error.
+    /// - A file that can't be read again has an empty source, & its error has no span.
+    pub(crate) fn read_source(&self, path: &Path) -> String {
+        std::fs::read_to_string(path).unwrap_or_default()
+    }
+
+    /// Creates the compile error of the link `error`, with the path & the source of its schema file.
     fn link_error(
         &self,
         file_paths: &BTreeMap<ModPath, PathBuf>,
         error: LinkError,
     ) -> CompileError {
         let path: PathBuf = self.file_path(file_paths, error.mod_path());
-        let source: String = std::fs::read_to_string(&path).unwrap_or_default();
         CompileError::Link {
+            source: self.read_source(&path),
             path,
-            source,
             error: Box::new(error),
         }
     }
 
     /// Creates the compile error of the gen `error`, with the path & the source of its schema file.
-    ///
-    /// # Note
-    /// - The source is read again to find the span of the error.
     fn gen_error(&self, file_paths: &BTreeMap<ModPath, PathBuf>, error: GenError) -> CompileError {
         let path: PathBuf = self.file_path(file_paths, error.mod_path());
-        let source: String = std::fs::read_to_string(&path).unwrap_or_default();
         CompileError::Gen {
+            source: self.read_source(&path),
             path,
-            source,
             error: Box::new(error),
         }
     }
