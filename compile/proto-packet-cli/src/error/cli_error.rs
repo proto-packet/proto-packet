@@ -31,8 +31,8 @@ pub enum CliError {
         error: io::Error,
     },
 
-    /// The schema file is not in the root folder.
-    FileNotInRoot {
+    /// The schema file is not part of the project in the root folder.
+    FileNotInProject {
         /// The path of the schema file.
         path: PathBuf,
 
@@ -50,7 +50,7 @@ impl CliError {
             Self::ReadSchemaFile { .. } => "CLI_READ_SCHEMA_FILE",
             Self::WriteOutput { .. } => "CLI_WRITE_OUTPUT",
             Self::FindPath { .. } => "CLI_FIND_PATH",
-            Self::FileNotInRoot { .. } => "CLI_FILE_NOT_IN_ROOT",
+            Self::FileNotInProject { .. } => "CLI_FILE_NOT_IN_PROJECT",
         }
     }
 }
@@ -69,7 +69,7 @@ impl CliError {
             Self::WriteOutput { error } => {
                 properties.add_property("error", error.to_string());
             }
-            Self::FileNotInRoot { path, root } => {
+            Self::FileNotInProject { path, root } => {
                 properties.add_property("path", path.display().to_string());
                 properties.add_property("root", root.display().to_string());
             }
@@ -84,7 +84,7 @@ impl std::error::Error for CliError {
             Self::ReadSchemaFile { error, .. }
             | Self::WriteOutput { error }
             | Self::FindPath { error, .. } => Some(error),
-            Self::FileNotInRoot { .. } => None,
+            Self::FileNotInProject { .. } => None,
         }
     }
 }
@@ -95,7 +95,9 @@ impl Display for CliError {
             Self::ReadSchemaFile { .. } => f.write_str("could not read the schema file"),
             Self::WriteOutput { .. } => f.write_str("could not write the output"),
             Self::FindPath { .. } => f.write_str("could not find the path"),
-            Self::FileNotInRoot { .. } => f.write_str("the schema file is not in the root folder"),
+            Self::FileNotInProject { .. } => {
+                f.write_str("the schema file is not part of the project in the root folder")
+            }
         }
     }
 }

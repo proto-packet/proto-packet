@@ -29,6 +29,15 @@ impl Compiler {
 }
 
 impl Compiler {
+    //! Properties
+
+    /// Gets the reader of projects, which accepts the config of the generator.
+    pub fn project_reader(&self) -> &ProjectReader {
+        &self.project_reader
+    }
+}
+
+impl Compiler {
     //! Compile
 
     /// Compiles the project in the `source` folder to code in the `target` folder.

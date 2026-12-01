@@ -1,8 +1,7 @@
 use crate::CliError;
 use clap::Subcommand;
 use clerr::Report;
-use proto_packet_compile::{Compiler, ProjectReader};
-use proto_packet_gen::Generator;
+use proto_packet_compile::Compiler;
 use proto_packet_gen::rust::RustGenerator;
 use std::io::{Error, ErrorKind, StdoutLock, Write};
 use std::path::{Path, PathBuf};
@@ -73,11 +72,6 @@ impl Command {
     /// Creates the compiler of Rust code.
     pub(crate) fn compiler(&self) -> Compiler {
         Compiler::new(Box::new(self.generator()))
-    }
-
-    /// Creates the reader of projects, which accepts the config of the generator.
-    pub(crate) fn project_reader(&self) -> ProjectReader {
-        ProjectReader::new(vec![self.generator().config_mod()])
     }
 
     /// Creates the generator of Rust code, with serde when the `--serde` flag is set.

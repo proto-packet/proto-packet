@@ -31,7 +31,7 @@ impl ProjectReader {
     }
 
     /// Parses & validates the `source` of the schema file at the `path`.
-    fn schema_file(&self, path: &Path, source: String) -> Result<SchemaFile, CompileError> {
+    pub fn schema_file(&self, path: &Path, source: String) -> Result<SchemaFile, CompileError> {
         let tree: SchemaFileTree = match SchemaFileTree::parse_source(source.as_str()) {
             Ok(tree) => tree,
             Err(errors) => {
