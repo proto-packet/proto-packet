@@ -201,7 +201,10 @@ fn setters() {
     for (three, four) in test_cases {
         let mut buf: StructFieldsBuf = StructFieldsBuf::try_from(&present()).unwrap();
         buf.set_three(&three).unwrap();
-        buf.set_four(four.as_ref()).unwrap();
+        match &four {
+            Some(four) => buf.set_four(four).unwrap(),
+            None => buf.clear_four(),
+        }
         let expected: StructFields = present().with_three(three).with_four(four);
         assert_eq!(buf.as_bytes(), encode!(&expected), "{expected:?}");
     }

@@ -102,7 +102,7 @@ impl proto_packet::serde::Serialize for ManyCases {
             Self::Two => Some("Two"),
             Self::Three => Some("Three"),
         };
-        proto_packet::serial::serialize_enum(*self, name, serializer)
+        proto_packet::support::serialize_enum(*self, name, serializer)
     }
 }
 
@@ -111,7 +111,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for ManyCases {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_enum(
+        proto_packet::support::deserialize_enum(
             deserializer,
             &[
                 ("One", Self::One),

@@ -353,16 +353,16 @@ impl ListFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             29,
-            proto_packet::io::Source::source_len(self.one())?,
-            proto_packet::io::Source::source_len(self.two())?,
-            proto_packet::io::Source::source_len(self.three())?,
-            proto_packet::io::Source::source_len(self.four())?,
-            proto_packet::io::Source::source_len(self.five())?,
-            proto_packet::io::Source::source_len(self.six())?,
-            proto_packet::io::optional_value_len(self.seven())?,
-            proto_packet::io::Source::source_len(self.eight())?,
+            proto_packet::support::Source::source_len(self.one())?,
+            proto_packet::support::Source::source_len(self.two())?,
+            proto_packet::support::Source::source_len(self.three())?,
+            proto_packet::support::Source::source_len(self.four())?,
+            proto_packet::support::Source::source_len(self.five())?,
+            proto_packet::support::Source::source_len(self.six())?,
+            proto_packet::support::optional_value_len(self.seven())?,
+            proto_packet::support::Source::source_len(self.eight())?,
         ])
     }
 
@@ -373,7 +373,7 @@ impl ListFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -394,25 +394,25 @@ impl ListFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&u8::from(self.seven().is_some()), target, 0);
-            let end: usize = io::write_value_unchecked(self.one(), target, 29);
-            io::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = io::write_value_unchecked(self.two(), target, end);
-            io::encode_end_unchecked(end - 1, target, 5);
-            let end: usize = io::write_value_unchecked(self.three(), target, end);
-            io::encode_end_unchecked(end - 1, target, 9);
-            let end: usize = io::write_value_unchecked(self.four(), target, end);
-            io::encode_end_unchecked(end - 1, target, 13);
-            let end: usize = io::write_value_unchecked(self.five(), target, end);
-            io::encode_end_unchecked(end - 1, target, 17);
-            let end: usize = io::write_value_unchecked(self.six(), target, end);
-            io::encode_end_unchecked(end - 1, target, 21);
-            let end: usize = io::write_optional_value_unchecked(self.seven(), target, end);
-            io::encode_end_unchecked(end - 1, target, 25);
-            let end: usize = io::write_value_unchecked(self.eight(), target, end);
+            support::write_value_unchecked(&u8::from(self.seven().is_some()), target, 0);
+            let end: usize = support::write_value_unchecked(self.one(), target, 29);
+            support::encode_end_unchecked(end - 1, target, 1);
+            let end: usize = support::write_value_unchecked(self.two(), target, end);
+            support::encode_end_unchecked(end - 1, target, 5);
+            let end: usize = support::write_value_unchecked(self.three(), target, end);
+            support::encode_end_unchecked(end - 1, target, 9);
+            let end: usize = support::write_value_unchecked(self.four(), target, end);
+            support::encode_end_unchecked(end - 1, target, 13);
+            let end: usize = support::write_value_unchecked(self.five(), target, end);
+            support::encode_end_unchecked(end - 1, target, 17);
+            let end: usize = support::write_value_unchecked(self.six(), target, end);
+            support::encode_end_unchecked(end - 1, target, 21);
+            let end: usize = support::write_optional_value_unchecked(self.seven(), target, end);
+            support::encode_end_unchecked(end - 1, target, 25);
+            let end: usize = support::write_value_unchecked(self.eight(), target, end);
             end
         }
     }
@@ -496,31 +496,35 @@ unsafe impl proto_packet::io::Element for ListFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.one, element.one())
-            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
-            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
-            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
-            .then_with(|| io::Element::cmp_element(&self.five, element.five()))
-            .then_with(|| io::Element::cmp_element(&self.six, element.six()))
-            .then_with(|| io::cmp_optional_element(self.seven.as_ref(), element.seven()))
-            .then_with(|| io::Element::cmp_element(&self.eight, element.eight()))
+        support::Element::cmp_element(&self.one, element.one())
+            .then_with(|| support::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| support::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| support::Element::cmp_element(&self.four, element.four()))
+            .then_with(|| support::Element::cmp_element(&self.five, element.five()))
+            .then_with(|| support::Element::cmp_element(&self.six, element.six()))
+            .then_with(|| support::cmp_optional_element(self.seven.as_ref(), element.seven()))
+            .then_with(|| support::Element::cmp_element(&self.eight, element.eight()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<Vec<u32>>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<Vec<bool>>(a.two(), b.two()))
-            .then_with(|| io::cmp_refs::<Vec<String>>(a.three(), b.three()))
-            .then_with(|| io::cmp_refs::<Vec<crate::structs::nested::Point>>(a.four(), b.four()))
+        support::cmp_refs::<Vec<u32>>(a.one(), b.one())
+            .then_with(|| support::cmp_refs::<Vec<bool>>(a.two(), b.two()))
+            .then_with(|| support::cmp_refs::<Vec<String>>(a.three(), b.three()))
             .then_with(|| {
-                io::cmp_refs::<Vec<crate::structs::types::SpecialTypes>>(a.five(), b.five())
+                support::cmp_refs::<Vec<crate::structs::nested::Point>>(a.four(), b.four())
             })
-            .then_with(|| io::cmp_refs::<Vec<Vec<u8>>>(a.six(), b.six()))
-            .then_with(|| io::cmp_refs::<Option<Vec<u16>>>(a.seven(), b.seven()))
-            .then_with(|| io::cmp_refs::<Vec<crate::structs::empty::Empty>>(a.eight(), b.eight()))
+            .then_with(|| {
+                support::cmp_refs::<Vec<crate::structs::types::SpecialTypes>>(a.five(), b.five())
+            })
+            .then_with(|| support::cmp_refs::<Vec<Vec<u8>>>(a.six(), b.six()))
+            .then_with(|| support::cmp_refs::<Option<Vec<u16>>>(a.seven(), b.seven()))
+            .then_with(|| {
+                support::cmp_refs::<Vec<crate::structs::empty::Empty>>(a.eight(), b.eight())
+            })
     }
 }
 
@@ -529,8 +533,8 @@ impl proto_packet::serde::Serialize for ListFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "ListFields",
                 8,
@@ -553,7 +557,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for ListFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "ListFields",
             &[
@@ -604,73 +608,73 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
         let mut six_: Option<Vec<Vec<u8>>> = None;
         let mut seven_: Option<Vec<u16>> = None;
         let mut eight_: Option<Vec<crate::structs::empty::Empty>> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<Vec<u32>, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<Vec<u32>, _>(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    Some(proto_packet::serial::next_value::<Vec<bool>, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<Vec<bool>, _>(&mut map)?),
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut three_,
-                    Some(proto_packet::serial::next_value::<Vec<String>, _>(
+                    Some(proto_packet::support::next_value::<Vec<String>, _>(
                         &mut map,
                     )?),
                     "three",
                 )?,
-                "four" => proto_packet::serial::set_field(
+                "four" => proto_packet::support::set_field(
                     &mut four_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::nested::Point>,
                         _,
                     >(&mut map)?),
                     "four",
                 )?,
-                "five" => proto_packet::serial::set_field(
+                "five" => proto_packet::support::set_field(
                     &mut five_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::types::SpecialTypes>,
                         _,
                     >(&mut map)?),
                     "five",
                 )?,
-                "six" => proto_packet::serial::set_field(
+                "six" => proto_packet::support::set_field(
                     &mut six_,
-                    Some(proto_packet::serial::next_value::<Vec<Vec<u8>>, _>(
+                    Some(proto_packet::support::next_value::<Vec<Vec<u8>>, _>(
                         &mut map,
                     )?),
                     "six",
                 )?,
-                "seven" => proto_packet::serial::set_field(
+                "seven" => proto_packet::support::set_field(
                     &mut seven_,
-                    proto_packet::serial::next_value::<Option<Vec<u16>>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<Vec<u16>>, _>(&mut map)?,
                     "seven",
                 )?,
-                "eight" => proto_packet::serial::set_field(
+                "eight" => proto_packet::support::set_field(
                     &mut eight_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::empty::Empty>,
                         _,
                     >(&mut map)?),
                     "eight",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(ListFields {
-            one: proto_packet::serial::required_field(one_, "one")?,
-            two: proto_packet::serial::required_field(two_, "two")?,
-            three: proto_packet::serial::required_field(three_, "three")?,
-            four: proto_packet::serial::required_field(four_, "four")?,
-            five: proto_packet::serial::required_field(five_, "five")?,
-            six: proto_packet::serial::required_field(six_, "six")?,
+            one: proto_packet::support::required_field(one_, "one")?,
+            two: proto_packet::support::required_field(two_, "two")?,
+            three: proto_packet::support::required_field(three_, "three")?,
+            four: proto_packet::support::required_field(four_, "four")?,
+            five: proto_packet::support::required_field(five_, "five")?,
+            six: proto_packet::support::required_field(six_, "six")?,
             seven: seven_,
-            eight: proto_packet::serial::required_field(eight_, "eight")?,
+            eight: proto_packet::support::required_field(eight_, "eight")?,
         })
     }
 
@@ -679,18 +683,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(ListFields {
-            one: proto_packet::serial::next_element::<Vec<u32>, _>(&mut seq, 0, &self)?,
-            two: proto_packet::serial::next_element::<Vec<bool>, _>(&mut seq, 1, &self)?,
-            three: proto_packet::serial::next_element::<Vec<String>, _>(&mut seq, 2, &self)?,
-            four: proto_packet::serial::next_element::<Vec<crate::structs::nested::Point>, _>(
+            one: proto_packet::support::next_element::<Vec<u32>, _>(&mut seq, 0, &self)?,
+            two: proto_packet::support::next_element::<Vec<bool>, _>(&mut seq, 1, &self)?,
+            three: proto_packet::support::next_element::<Vec<String>, _>(&mut seq, 2, &self)?,
+            four: proto_packet::support::next_element::<Vec<crate::structs::nested::Point>, _>(
                 &mut seq, 3, &self,
             )?,
-            five: proto_packet::serial::next_element::<Vec<crate::structs::types::SpecialTypes>, _>(
+            five: proto_packet::support::next_element::<Vec<crate::structs::types::SpecialTypes>, _>(
                 &mut seq, 4, &self,
             )?,
-            six: proto_packet::serial::next_element::<Vec<Vec<u8>>, _>(&mut seq, 5, &self)?,
-            seven: proto_packet::serial::next_element::<Option<Vec<u16>>, _>(&mut seq, 6, &self)?,
-            eight: proto_packet::serial::next_element::<Vec<crate::structs::empty::Empty>, _>(
+            six: proto_packet::support::next_element::<Vec<Vec<u8>>, _>(&mut seq, 5, &self)?,
+            seven: proto_packet::support::next_element::<Option<Vec<u16>>, _>(&mut seq, 6, &self)?,
+            eight: proto_packet::support::next_element::<Vec<crate::structs::empty::Empty>, _>(
                 &mut seq, 7, &self,
             )?,
         })

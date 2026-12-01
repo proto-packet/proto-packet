@@ -1,6 +1,6 @@
 use crate::Error;
 use crate::io::{ArrayElements, Element, ListRef, MapIter, encode_to_vec};
-use crate::io::{check_len, decode_u32_unchecked};
+use crate::support::{check_len, decode_u32_unchecked};
 use std::borrow::Borrow;
 use std::cmp::Ordering;
 use std::collections::BTreeMap;

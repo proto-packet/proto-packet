@@ -154,7 +154,7 @@ impl GeneralFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([21, self.four().unwrap_or_default().len()])
+        proto_packet::support::check_struct_lens([21, self.four().unwrap_or_default().len()])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -164,7 +164,7 @@ impl GeneralFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -185,12 +185,12 @@ impl GeneralFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(self.two().as_ref(), target, 0);
-            io::write_optional_value_unchecked(self.three().as_ref(), target, 16);
-            io::write_value_unchecked(
+            support::write_optional_value_unchecked(self.two().as_ref(), target, 0);
+            support::write_optional_value_unchecked(self.three().as_ref(), target, 16);
+            support::write_value_unchecked(
                 &(u8::from(self.one().is_some())
                     | (u8::from(self.one().unwrap_or_default()) << 1)
                     | (u8::from(self.two().is_some()) << 2)
@@ -199,7 +199,7 @@ impl GeneralFields {
                 target,
                 20,
             );
-            let end: usize = io::write_optional_value_unchecked(self.four(), target, 21);
+            let end: usize = support::write_optional_value_unchecked(self.four(), target, 21);
             end
         }
     }
@@ -277,21 +277,21 @@ unsafe impl proto_packet::io::Element for GeneralFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_optional_element(self.one.as_ref(), element.one())
-            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
-            .then_with(|| io::cmp_optional_element(self.three.as_ref(), element.three()))
-            .then_with(|| io::cmp_optional_element(self.four.as_ref(), element.four()))
+        support::cmp_optional_element(self.one.as_ref(), element.one())
+            .then_with(|| support::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| support::cmp_optional_element(self.three.as_ref(), element.three()))
+            .then_with(|| support::cmp_optional_element(self.four.as_ref(), element.four()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<Option<bool>>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<Option<proto_packet::types::Uuid>>(a.two(), b.two()))
-            .then_with(|| io::cmp_refs::<Option<char>>(a.three(), b.three()))
-            .then_with(|| io::cmp_refs::<Option<String>>(a.four(), b.four()))
+        support::cmp_refs::<Option<bool>>(a.one(), b.one())
+            .then_with(|| support::cmp_refs::<Option<proto_packet::types::Uuid>>(a.two(), b.two()))
+            .then_with(|| support::cmp_refs::<Option<char>>(a.three(), b.three()))
+            .then_with(|| support::cmp_refs::<Option<String>>(a.four(), b.four()))
     }
 }
 
@@ -300,8 +300,8 @@ impl proto_packet::serde::Serialize for GeneralFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "GeneralFields",
                 4,
@@ -323,7 +323,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for GeneralFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "GeneralFields",
             &["one", "two", "three", "four"],
@@ -368,31 +368,31 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
         let mut two_: Option<proto_packet::types::Uuid> = None;
         let mut three_: Option<char> = None;
         let mut four_: Option<String> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    proto_packet::serial::next_value::<Option<bool>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<bool>, _>(&mut map)?,
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    proto_packet::serial::next_value::<Option<proto_packet::types::Uuid>, _>(
+                    proto_packet::support::next_value::<Option<proto_packet::types::Uuid>, _>(
                         &mut map,
                     )?,
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut three_,
-                    proto_packet::serial::next_value::<Option<char>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<char>, _>(&mut map)?,
                     "three",
                 )?,
-                "four" => proto_packet::serial::set_field(
+                "four" => proto_packet::support::set_field(
                     &mut four_,
-                    proto_packet::serial::next_value::<Option<String>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<String>, _>(&mut map)?,
                     "four",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(GeneralFields {
@@ -408,12 +408,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(GeneralFields {
-            one: proto_packet::serial::next_element::<Option<bool>, _>(&mut seq, 0, &self)?,
-            two: proto_packet::serial::next_element::<Option<proto_packet::types::Uuid>, _>(
+            one: proto_packet::support::next_element::<Option<bool>, _>(&mut seq, 0, &self)?,
+            two: proto_packet::support::next_element::<Option<proto_packet::types::Uuid>, _>(
                 &mut seq, 1, &self,
             )?,
-            three: proto_packet::serial::next_element::<Option<char>, _>(&mut seq, 2, &self)?,
-            four: proto_packet::serial::next_element::<Option<String>, _>(&mut seq, 3, &self)?,
+            three: proto_packet::support::next_element::<Option<char>, _>(&mut seq, 2, &self)?,
+            four: proto_packet::support::next_element::<Option<String>, _>(&mut seq, 3, &self)?,
         })
     }
 }

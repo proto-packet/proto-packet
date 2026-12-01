@@ -1,7 +1,8 @@
 use crate::Error;
 use crate::io::Element;
-use crate::io::{EncodedEndList, decode_u16_unchecked, read_tail_unchecked};
-use crate::message::{FieldRef, MessageIter, MessageValidator};
+use crate::io::EncodedEndList;
+use crate::message::{FieldRef, MessageIter};
+use crate::support::{MessageValidator, decode_u16_unchecked, read_tail_unchecked};
 use std::cmp::Ordering;
 
 /// An encoded message, as the tag number & the bytes of each of its fields.

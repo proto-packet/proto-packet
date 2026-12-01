@@ -79,7 +79,7 @@ impl FruitBuf {
     /// # Errors
     /// Returns an error if the variant would be too large.
     pub fn set_seed(&mut self, value: u32) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(1).unwrap() },
             &value,
@@ -90,11 +90,11 @@ impl FruitBuf {
     ///
     /// # Errors
     /// Returns an error if the variant would be too large or have too many levels.
-    pub fn set_leaf(
-        &mut self,
-        value: &crate::levels::structs::Leaf,
-    ) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+    pub fn set_leaf<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::levels::structs::Leaf> + ?Sized,
+    {
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(2).unwrap() },
             value,
@@ -105,11 +105,11 @@ impl FruitBuf {
     ///
     /// # Errors
     /// Returns an error if the variant would be too large or have too many levels.
-    pub fn set_bud(
-        &mut self,
-        value: &crate::levels::structs::Bud,
-    ) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+    pub fn set_bud<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::levels::structs::Bud> + ?Sized,
+    {
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(3).unwrap() },
             value,
@@ -120,14 +120,14 @@ impl FruitBuf {
     ///
     /// # Errors
     /// Returns an error if the variant would be too large or have too many levels.
-    pub fn set_buds(
-        &mut self,
-        value: &[crate::levels::structs::Bud],
-    ) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+    pub fn set_buds<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::levels::structs::Bud>> + ?Sized,
+    {
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(4).unwrap() },
-            &proto_packet::build::List::from(value),
+            value,
         )
     }
 
@@ -135,11 +135,11 @@ impl FruitBuf {
     ///
     /// # Errors
     /// Returns an error if the variant would be too large or have too many levels.
-    pub fn set_inner(
-        &mut self,
-        value: &crate::levels::variants::Fruit,
-    ) -> Result<(), proto_packet::Error> {
-        proto_packet::variant::set_case(
+    pub fn set_inner<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::levels::variants::Fruit> + ?Sized,
+    {
+        proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(5).unwrap() },
             value,
@@ -165,7 +165,7 @@ impl FruitBuf {
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

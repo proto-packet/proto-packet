@@ -88,7 +88,7 @@ impl SpecialTypes {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([16, self.two().len()])
+        proto_packet::support::check_struct_lens([16, self.two().len()])
     }
 
     /// Encodes the struct to the `target` slice.
@@ -98,7 +98,7 @@ impl SpecialTypes {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -119,11 +119,11 @@ impl SpecialTypes {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.one(), target, 0);
-            let end: usize = io::write_value_unchecked(self.two(), target, 16);
+            support::write_value_unchecked(&self.one(), target, 0);
+            let end: usize = support::write_value_unchecked(self.two(), target, 16);
             end
         }
     }
@@ -199,17 +199,17 @@ unsafe impl proto_packet::io::Element for SpecialTypes {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.one, element.one())
-            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
+        support::Element::cmp_element(&self.one, element.one())
+            .then_with(|| support::Element::cmp_element(&self.two, element.two()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<proto_packet::types::Uuid>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<String>(a.two(), b.two()))
+        support::cmp_refs::<proto_packet::types::Uuid>(a.one(), b.one())
+            .then_with(|| support::cmp_refs::<String>(a.two(), b.two()))
     }
 }
 
@@ -218,8 +218,8 @@ impl proto_packet::serde::Serialize for SpecialTypes {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "SpecialTypes", 2, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "SpecialTypes", 2, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.end()
@@ -231,7 +231,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for SpecialTypes {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "SpecialTypes",
             &["one", "two"],
@@ -274,27 +274,27 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SpecialTypesVisitor {
     {
         let mut one_: Option<proto_packet::types::Uuid> = None;
         let mut two_: Option<String> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Uuid,
                         _,
                     >(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    Some(proto_packet::serial::next_value::<String, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<String, _>(&mut map)?),
                     "two",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(SpecialTypes {
-            one: proto_packet::serial::required_field(one_, "one")?,
-            two: proto_packet::serial::required_field(two_, "two")?,
+            one: proto_packet::support::required_field(one_, "one")?,
+            two: proto_packet::support::required_field(two_, "two")?,
         })
     }
 
@@ -303,10 +303,10 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SpecialTypesVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(SpecialTypes {
-            one: proto_packet::serial::next_element::<proto_packet::types::Uuid, _>(
+            one: proto_packet::support::next_element::<proto_packet::types::Uuid, _>(
                 &mut seq, 0, &self,
             )?,
-            two: proto_packet::serial::next_element::<String, _>(&mut seq, 1, &self)?,
+            two: proto_packet::support::next_element::<String, _>(&mut seq, 1, &self)?,
         })
     }
 }

@@ -15,19 +15,19 @@ impl FloatFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 13)?;
-        io::check_unused_bits(bytes[12], 2)?;
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 12, 0) } {
-            io::check_f32(bytes, 0)?;
+        support::check_exact_len(bytes, 13)?;
+        support::check_unused_bits(bytes[12], 2)?;
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 12, 0) } {
+            support::check_f32(bytes, 0)?;
         } else {
-            io::check_absent(bytes, 0, 4)?;
+            support::check_absent(bytes, 0, 4)?;
         }
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 12, 1) } {
-            io::check_f64(bytes, 4)?;
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 12, 1) } {
+            support::check_f64(bytes, 4)?;
         } else {
-            io::check_absent(bytes, 4, 8)?;
+            support::check_absent(bytes, 4, 8)?;
         }
         Ok(())
     }
@@ -87,9 +87,9 @@ impl<'a> FloatFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> Option<proto_packet::types::Float32> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 12, 0) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 12, 0) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<proto_packet::types::Float32>(
+                proto_packet::support::read_value_unchecked::<proto_packet::types::Float32>(
                     self.bytes, 0,
                 )
             })
@@ -101,9 +101,9 @@ impl<'a> FloatFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<proto_packet::types::Float64> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 12, 1) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 12, 1) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<proto_packet::types::Float64>(
+                proto_packet::support::read_value_unchecked::<proto_packet::types::Float64>(
                     self.bytes, 4,
                 )
             })
@@ -131,7 +131,7 @@ impl FloatFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -15,12 +15,12 @@ impl TextsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 0, 2)?;
-        io::check_utf8(unsafe { io::read_tail_unchecked(bytes, 0, 2, 0) })?;
-        io::check_utf8(unsafe { io::read_tail_unchecked(bytes, 0, 2, 1) })?;
-        io::check_utf8(unsafe { io::read_tail_unchecked(bytes, 0, 2, 2) })?;
+        support::check_tail(bytes, 0, 2)?;
+        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 0, 2, 0) })?;
+        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 0, 2, 1) })?;
+        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 0, 2, 2) })?;
         Ok(())
     }
 }
@@ -79,19 +79,19 @@ impl<'a> TextsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> &'a str {
-        unsafe { proto_packet::io::read_tail_value_unchecked::<String>(self.bytes, 0, 2, 0) }
+        unsafe { proto_packet::support::read_tail_value_unchecked::<String>(self.bytes, 0, 2, 0) }
     }
 
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> &'a str {
-        unsafe { proto_packet::io::read_tail_value_unchecked::<String>(self.bytes, 0, 2, 1) }
+        unsafe { proto_packet::support::read_tail_value_unchecked::<String>(self.bytes, 0, 2, 1) }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> &'a str {
-        unsafe { proto_packet::io::read_tail_value_unchecked::<String>(self.bytes, 0, 2, 2) }
+        unsafe { proto_packet::support::read_tail_value_unchecked::<String>(self.bytes, 0, 2, 2) }
     }
 }
 
@@ -113,7 +113,7 @@ impl TextsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

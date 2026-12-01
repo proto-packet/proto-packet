@@ -233,19 +233,19 @@ fn setters() {
     let value: Collections = filled();
     let mut buf: CollectionsBuf = CollectionsBuf::try_from(&Collections::default()).unwrap();
     buf.set_nine(value.nine()).unwrap();
-    buf.set_eight(value.eight()).unwrap();
-    buf.set_seven(value.seven()).unwrap();
+    buf.set_eight(value.eight().unwrap()).unwrap();
+    buf.set_seven(value.seven().unwrap()).unwrap();
     buf.set_six(value.six()).unwrap();
     buf.set_five(value.five()).unwrap();
     buf.set_four(value.four()).unwrap();
-    buf.set_three(value.three()).unwrap();
-    buf.set_two(value.two()).unwrap();
-    buf.set_one(value.one()).unwrap();
+    buf.set_three(value.three().unwrap()).unwrap();
+    buf.set_two(value.two().unwrap()).unwrap();
+    buf.set_one(value.one().unwrap()).unwrap();
     assert_eq!(buf.as_bytes(), encode!(&value));
 
-    buf.set_one(Some(&[])).unwrap();
-    buf.set_three(None).unwrap();
-    buf.set_two(Some(&[s("a longer text")])).unwrap();
+    buf.set_one(&Vec::<u32>::default()).unwrap();
+    buf.clear_three();
+    buf.set_two(&[s("a longer text")][..]).unwrap();
     assert_eq!(
         buf.decode(),
         filled()
@@ -281,4 +281,21 @@ fn order() {
             assert_eq!(a.cmp(b), encode!(a).cmp(&encode!(b)), "{a:?} {b:?}");
         }
     }
+}
+
+#[test]
+fn source_setters() {
+    // a field is set from any source of its value, like borrowed text, without a native value
+    let mut buf: CollectionsBuf = CollectionsBuf::try_from(&Collections::default()).unwrap();
+    buf.set_two(&["a", "bc"][..]).unwrap();
+    let names: BTreeMap<&str, u32> = BTreeMap::from([("k", 5)]);
+    buf.set_seven(&names).unwrap();
+    let expected: Collections = Collections::default()
+        .with_two(Some(vec![s("a"), s("bc")]))
+        .with_seven(Some(BTreeMap::from([(s("k"), 5)])));
+    assert_eq!(buf, expected);
+
+    // a field that is cleared is absent
+    buf.clear_two();
+    assert_eq!(buf, expected.with_two(None));
 }

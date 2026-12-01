@@ -48,41 +48,41 @@ impl BranchMut<'_> {
 
     /// Sets the `leaf` field.
     pub fn set_leaf(&mut self, value: Option<&crate::levels::structs::Leaf>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 0);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 0);
+            support::write_optional_value_unchecked(value, self.bytes, 0);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 0);
         }
     }
 
     /// Sets the `twig` field.
     pub fn set_twig(&mut self, value: Option<&crate::levels::structs::Twig>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 4);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 1);
+            support::write_optional_value_unchecked(value, self.bytes, 4);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 1);
         }
     }
 
     /// Sets the `bud` field.
     pub fn set_bud(&mut self, value: Option<&crate::levels::structs::Bud>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 8);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 2);
+            support::write_optional_value_unchecked(value, self.bytes, 8);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 2);
         }
     }
 
     /// Sets the `pair` field.
     pub fn set_pair(&mut self, value: Option<&[crate::levels::structs::Bud; 2]>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 13);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 3);
+            support::write_optional_value_unchecked(value, self.bytes, 13);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 23, 3);
         }
     }
 
@@ -95,11 +95,11 @@ impl BranchMut<'_> {
         index: usize,
         value: crate::levels::structs::Bud,
     ) -> Result<(), proto_packet::Error> {
-        if !unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 23, 3) } {
+        if !unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 3) } {
             return Err(proto_packet::Error::IndexOutOfRange);
         }
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<crate::levels::structs::Bud, 2>(
+            proto_packet::support::set_array_element_unchecked::<crate::levels::structs::Bud, 2>(
                 self.bytes, 13, index, value,
             )
         }
@@ -124,7 +124,7 @@ impl BranchMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

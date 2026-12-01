@@ -15,9 +15,9 @@ impl Vec3Ref<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 12)?;
+        support::check_exact_len(bytes, 12)?;
         Ok(())
     }
 }
@@ -76,19 +76,19 @@ impl<'a> Vec3Ref<'a> {
     /// Gets the `x` field.
     #[must_use]
     pub fn first(&self) -> u32 {
-        unsafe { proto_packet::io::read_value_unchecked::<u32>(self.bytes, 0) }
+        unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 0) }
     }
 
     /// Gets the `y` field.
     #[must_use]
     pub fn y(&self) -> u32 {
-        unsafe { proto_packet::io::read_value_unchecked::<u32>(self.bytes, 4) }
+        unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 4) }
     }
 
     /// Gets the `set_y` field.
     #[must_use]
     pub fn y_setter(&self) -> u32 {
-        unsafe { proto_packet::io::read_value_unchecked::<u32>(self.bytes, 8) }
+        unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 8) }
     }
 }
 
@@ -110,7 +110,7 @@ impl Vec3Ref<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

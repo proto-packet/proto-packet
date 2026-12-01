@@ -1,8 +1,9 @@
 use crate::Error;
 use crate::build::Map;
-use crate::io::{
-    MapRef, Source, array_elements_len_nested, elements_len_nested,
-    encode_array_elements_unchecked, encode_end_unchecked, encode_sources_unchecked,
+use crate::io::{MapRef, Source};
+use crate::support::{
+    array_elements_len_nested, elements_len_nested, encode_array_elements_unchecked,
+    encode_end_unchecked, encode_sources_unchecked,
 };
 use std::borrow::Borrow;
 

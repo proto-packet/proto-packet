@@ -134,7 +134,7 @@ impl Vector {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -155,12 +155,12 @@ impl Vector {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.x(), target, 0);
-            io::write_value_unchecked(&self.y(), target, 4);
-            io::write_value_unchecked(&self.z(), target, 8);
+            support::write_value_unchecked(&self.x(), target, 0);
+            support::write_value_unchecked(&self.y(), target, 4);
+            support::write_value_unchecked(&self.z(), target, 8);
         }
 
         12
@@ -204,7 +204,7 @@ unsafe impl proto_packet::io::Source for Vector {
     }
 
     unsafe fn encode_sources_unchecked(sources: &[Self], target: &mut [u8]) -> usize {
-        unsafe { proto_packet::io::encode_plain_elements_unchecked(sources, target) }
+        unsafe { proto_packet::support::encode_plain_elements_unchecked(sources, target) }
     }
 }
 
@@ -233,7 +233,7 @@ unsafe impl proto_packet::io::Element for Vector {
     }
 
     unsafe fn decode_elements_unchecked(bytes: &[u8]) -> Vec<Self> {
-        unsafe { proto_packet::io::decode_plain_elements_unchecked(bytes) }
+        unsafe { proto_packet::support::decode_plain_elements_unchecked(bytes) }
     }
 
     fn element_view(&self) -> Self::View<'_> {
@@ -249,19 +249,19 @@ unsafe impl proto_packet::io::Element for Vector {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.x, element.x())
-            .then_with(|| io::Element::cmp_element(&self.y, element.y()))
-            .then_with(|| io::Element::cmp_element(&self.z, element.z()))
+        support::Element::cmp_element(&self.x, element.x())
+            .then_with(|| support::Element::cmp_element(&self.y, element.y()))
+            .then_with(|| support::Element::cmp_element(&self.z, element.z()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<proto_packet::types::Float32>(a.x(), b.x())
-            .then_with(|| io::cmp_refs::<proto_packet::types::Float32>(a.y(), b.y()))
-            .then_with(|| io::cmp_refs::<proto_packet::types::Float32>(a.z(), b.z()))
+        support::cmp_refs::<proto_packet::types::Float32>(a.x(), b.x())
+            .then_with(|| support::cmp_refs::<proto_packet::types::Float32>(a.y(), b.y()))
+            .then_with(|| support::cmp_refs::<proto_packet::types::Float32>(a.z(), b.z()))
     }
 }
 
@@ -270,8 +270,8 @@ impl proto_packet::serde::Serialize for Vector {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Vector", 3, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Vector", 3, 0)?;
         fields.serialize_field("x", &self.x)?;
         fields.serialize_field("y", &self.y)?;
         fields.serialize_field("z", &self.z)?;
@@ -284,7 +284,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Vector {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Vector",
             &["x", "y", "z"],
@@ -328,39 +328,39 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VectorVisitor {
         let mut x_: Option<proto_packet::types::Float32> = None;
         let mut y_: Option<proto_packet::types::Float32> = None;
         let mut z_: Option<proto_packet::types::Float32> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "x" => proto_packet::serial::set_field(
+                "x" => proto_packet::support::set_field(
                     &mut x_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
                     >(&mut map)?),
                     "x",
                 )?,
-                "y" => proto_packet::serial::set_field(
+                "y" => proto_packet::support::set_field(
                     &mut y_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
                     >(&mut map)?),
                     "y",
                 )?,
-                "z" => proto_packet::serial::set_field(
+                "z" => proto_packet::support::set_field(
                     &mut z_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
                     >(&mut map)?),
                     "z",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Vector {
-            x: proto_packet::serial::required_field(x_, "x")?,
-            y: proto_packet::serial::required_field(y_, "y")?,
-            z: proto_packet::serial::required_field(z_, "z")?,
+            x: proto_packet::support::required_field(x_, "x")?,
+            y: proto_packet::support::required_field(y_, "y")?,
+            z: proto_packet::support::required_field(z_, "z")?,
         })
     }
 
@@ -369,13 +369,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VectorVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Vector {
-            x: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+            x: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 0, &self,
             )?,
-            y: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+            y: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 1, &self,
             )?,
-            z: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+            z: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 2, &self,
             )?,
         })

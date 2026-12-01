@@ -15,9 +15,9 @@ impl PointRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 8)?;
+        support::check_exact_len(bytes, 8)?;
         Ok(())
     }
 }
@@ -76,13 +76,13 @@ impl<'a> PointRef<'a> {
     /// Gets the `x` field.
     #[must_use]
     pub fn x(&self) -> i32 {
-        unsafe { proto_packet::io::read_value_unchecked::<i32>(self.bytes, 0) }
+        unsafe { proto_packet::support::read_value_unchecked::<i32>(self.bytes, 0) }
     }
 
     /// Gets the `y` field.
     #[must_use]
     pub fn y(&self) -> i32 {
-        unsafe { proto_packet::io::read_value_unchecked::<i32>(self.bytes, 4) }
+        unsafe { proto_packet::support::read_value_unchecked::<i32>(self.bytes, 4) }
     }
 }
 
@@ -104,7 +104,7 @@ impl PointRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -15,12 +15,12 @@ impl GeneralFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 21, 0)?;
-        io::check_unused_bits(bytes[20], 1)?;
-        io::check_char(bytes, 16)?;
-        io::check_utf8(unsafe { io::read_tail_unchecked(bytes, 21, 0, 0) })?;
+        support::check_tail(bytes, 21, 0)?;
+        support::check_unused_bits(bytes[20], 1)?;
+        support::check_char(bytes, 16)?;
+        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 21, 0, 0) })?;
         Ok(())
     }
 }
@@ -79,27 +79,27 @@ impl<'a> GeneralFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 20, 0) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 0) }
     }
 
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> proto_packet::types::Uuid {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Uuid>(self.bytes, 0)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Uuid>(self.bytes, 0)
         }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> char {
-        unsafe { proto_packet::io::read_value_unchecked::<char>(self.bytes, 16) }
+        unsafe { proto_packet::support::read_value_unchecked::<char>(self.bytes, 16) }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> &'a str {
-        unsafe { proto_packet::io::read_tail_value_unchecked::<String>(self.bytes, 21, 0, 0) }
+        unsafe { proto_packet::support::read_tail_value_unchecked::<String>(self.bytes, 21, 0, 0) }
     }
 }
 
@@ -121,7 +121,7 @@ impl GeneralFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -1,7 +1,8 @@
 use crate::Error;
-use crate::io::{
-    EncodedEndList, Source, check_len_at, check_struct_len, decode_u32_unchecked,
-    encode_bool_bit_unchecked, encode_end_unchecked,
+use crate::io::{EncodedEndList, Source};
+use crate::support::{
+    check_len_at, check_struct_len, decode_u32_unchecked, encode_bool_bit_unchecked,
+    encode_end_unchecked,
 };
 use std::collections::TryReserveError;
 use std::ops::Range;
@@ -69,6 +70,20 @@ pub unsafe fn read_optional_tail_unchecked(
 ) -> Option<&[u8]> {
     let entry: &[u8] = unsafe { read_tail_unchecked(bytes, ends, count, index) };
     if entry.is_empty() { None } else { Some(entry) }
+}
+
+/// Sets the entry at the `index` of the tail of a variable-size struct to an empty entry.
+///
+/// # Note
+/// - The `count` of ends of the struct are at the `ends` offset.
+/// - The struct gets shorter or keeps its length, so nothing is allocated.
+///
+/// # Safety
+/// - The tail must be valid, & the `index` must be at most the `count`.
+/// - The field at the `index` must be optional.
+pub unsafe fn clear_tail_unchecked(bytes: &mut Vec<u8>, ends: usize, count: usize, index: usize) {
+    let result: Result<(), Error> = unsafe { set_tail_unchecked(bytes, ends, count, index, &[]) };
+    debug_assert!(result.is_ok());
 }
 
 /// Sets the entry at the `index` of the tail of a variable-size struct to the `value`.

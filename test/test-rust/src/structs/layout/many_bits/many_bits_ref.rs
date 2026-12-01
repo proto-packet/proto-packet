@@ -15,12 +15,12 @@ impl ManyBitsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 2)?;
-        io::check_unused_bits(bytes[1], 3)?;
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 1, 1) } {
-            io::check_absent_bit(bytes, 1, 2)?;
+        support::check_exact_len(bytes, 2)?;
+        support::check_unused_bits(bytes[1], 3)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 1, 1) } {
+            support::check_absent_bit(bytes, 1, 2)?;
         }
         Ok(())
     }
@@ -80,62 +80,62 @@ impl<'a> ManyBitsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 0) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) }
     }
 
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 1) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 1) }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 2) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 2) }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 3) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 3) }
     }
 
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 4) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 4) }
     }
 
     /// Gets the `six` field.
     #[must_use]
     pub fn six(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 5) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 5) }
     }
 
     /// Gets the `seven` field.
     #[must_use]
     pub fn seven(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 6) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 6) }
     }
 
     /// Gets the `eight` field.
     #[must_use]
     pub fn eight(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 7) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 7) }
     }
 
     /// Gets the `nine` field.
     #[must_use]
     pub fn nine(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 1, 0) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 0) }
     }
 
     /// Gets the `ten` field.
     #[must_use]
     pub fn ten(&self) -> Option<bool> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 1, 1) } {
-            Some(unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 1, 2) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 1) } {
+            Some(unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 2) })
         } else {
             None
         }
@@ -160,7 +160,7 @@ impl ManyBitsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

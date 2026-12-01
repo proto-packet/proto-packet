@@ -9,7 +9,9 @@ macro_rules! impl_encode {
         /// The value must be within the `target`.
         #[inline]
         pub(crate) unsafe fn $fn_name(value: $value_type, target: &mut [u8], offset: usize) {
-            unsafe { $crate::io::encode_fixed_bytes_unchecked(value.to_le_bytes(), target, offset) }
+            unsafe {
+                $crate::support::encode_fixed_bytes_unchecked(value.to_le_bytes(), target, offset)
+            }
         }
     };
 }

@@ -105,7 +105,7 @@ impl Pair {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -126,12 +126,12 @@ impl Pair {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(self.first().as_ref(), target, 0);
-            io::write_value_unchecked(&self.second(), target, 1);
-            io::write_value_unchecked(&u8::from(self.first().is_some()), target, 3);
+            support::write_optional_value_unchecked(self.first().as_ref(), target, 0);
+            support::write_value_unchecked(&self.second(), target, 1);
+            support::write_value_unchecked(&u8::from(self.first().is_some()), target, 3);
         }
 
         4
@@ -207,17 +207,17 @@ unsafe impl proto_packet::io::Element for Pair {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_optional_element(self.first.as_ref(), element.first())
-            .then_with(|| io::Element::cmp_element(&self.second, element.second()))
+        support::cmp_optional_element(self.first.as_ref(), element.first())
+            .then_with(|| support::Element::cmp_element(&self.second, element.second()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<Option<u8>>(a.first(), b.first())
-            .then_with(|| io::cmp_refs::<u16>(a.second(), b.second()))
+        support::cmp_refs::<Option<u8>>(a.first(), b.first())
+            .then_with(|| support::cmp_refs::<u16>(a.second(), b.second()))
     }
 }
 
@@ -226,8 +226,8 @@ impl proto_packet::serde::Serialize for Pair {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "Pair",
                 2,
@@ -244,7 +244,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Pair {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Pair",
             &["first", "second"],
@@ -287,24 +287,24 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PairVisitor {
     {
         let mut first_: Option<u8> = None;
         let mut second_: Option<u16> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "first" => proto_packet::serial::set_field(
+                "first" => proto_packet::support::set_field(
                     &mut first_,
-                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
                     "first",
                 )?,
-                "second" => proto_packet::serial::set_field(
+                "second" => proto_packet::support::set_field(
                     &mut second_,
-                    Some(proto_packet::serial::next_value::<u16, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u16, _>(&mut map)?),
                     "second",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Pair {
             first: first_,
-            second: proto_packet::serial::required_field(second_, "second")?,
+            second: proto_packet::support::required_field(second_, "second")?,
         })
     }
 
@@ -313,8 +313,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PairVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Pair {
-            first: proto_packet::serial::next_element::<Option<u8>, _>(&mut seq, 0, &self)?,
-            second: proto_packet::serial::next_element::<u16, _>(&mut seq, 1, &self)?,
+            first: proto_packet::support::next_element::<Option<u8>, _>(&mut seq, 0, &self)?,
+            second: proto_packet::support::next_element::<u16, _>(&mut seq, 1, &self)?,
         })
     }
 }

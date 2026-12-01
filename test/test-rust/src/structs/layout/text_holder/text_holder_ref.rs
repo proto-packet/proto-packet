@@ -15,13 +15,13 @@ impl TextHolderRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 1, 1)?;
+        support::check_tail(bytes, 1, 1)?;
         crate::structs::layout::TextsRef::validate(unsafe {
-            io::read_tail_unchecked(bytes, 1, 1, 0)
+            support::read_tail_unchecked(bytes, 1, 1, 0)
         })?;
-        io::check_utf8(unsafe { io::read_tail_unchecked(bytes, 1, 1, 1) })?;
+        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 1, 1, 1) })?;
         Ok(())
     }
 }
@@ -80,13 +80,13 @@ impl<'a> TextHolderRef<'a> {
     /// Gets the `id` field.
     #[must_use]
     pub fn id(&self) -> u8 {
-        unsafe { proto_packet::io::read_value_unchecked::<u8>(self.bytes, 0) }
+        unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 0) }
     }
 
     /// Gets the `texts` field.
     pub fn texts(&self) -> crate::structs::layout::TextsRef<'a> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<crate::structs::layout::Texts>(
+            proto_packet::support::read_tail_value_unchecked::<crate::structs::layout::Texts>(
                 self.bytes, 1, 1, 0,
             )
         }
@@ -95,7 +95,7 @@ impl<'a> TextHolderRef<'a> {
     /// Gets the `note` field.
     #[must_use]
     pub fn note(&self) -> &'a str {
-        unsafe { proto_packet::io::read_tail_value_unchecked::<String>(self.bytes, 1, 1, 1) }
+        unsafe { proto_packet::support::read_tail_value_unchecked::<String>(self.bytes, 1, 1, 1) }
     }
 }
 
@@ -117,7 +117,7 @@ impl TextHolderRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

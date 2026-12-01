@@ -44,18 +44,18 @@ impl KeyOrderBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             36,
-            proto_packet::io::Source::source_len(&self.signed)?,
-            proto_packet::io::Source::source_len(&self.chars)?,
-            proto_packet::io::Source::source_len(&self.floats)?,
-            proto_packet::io::Source::source_len(&self.dates)?,
-            proto_packet::io::Source::source_len(&self.ids)?,
-            proto_packet::io::Source::source_len(&self.lists)?,
-            proto_packet::io::Source::source_len(&self.arrays)?,
-            proto_packet::io::Source::source_len(&self.maps)?,
-            proto_packet::io::Source::source_len(&self.pairs)?,
-            proto_packet::io::Source::source_len(&self.labeled)?,
+            proto_packet::support::Source::source_len(&self.signed)?,
+            proto_packet::support::Source::source_len(&self.chars)?,
+            proto_packet::support::Source::source_len(&self.floats)?,
+            proto_packet::support::Source::source_len(&self.dates)?,
+            proto_packet::support::Source::source_len(&self.ids)?,
+            proto_packet::support::Source::source_len(&self.lists)?,
+            proto_packet::support::Source::source_len(&self.arrays)?,
+            proto_packet::support::Source::source_len(&self.maps)?,
+            proto_packet::support::Source::source_len(&self.pairs)?,
+            proto_packet::support::Source::source_len(&self.labeled)?,
         ])
     }
 
@@ -67,7 +67,7 @@ impl KeyOrderBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -90,28 +90,28 @@ impl KeyOrderBuilder<'_> {
     /// The `target` must be at least the encoded length.
     #[inline(always)]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            let end: usize = io::write_value_unchecked(&self.signed, target, 36);
-            io::encode_end_unchecked(end, target, 0);
-            let end: usize = io::write_value_unchecked(&self.chars, target, end);
-            io::encode_end_unchecked(end, target, 4);
-            let end: usize = io::write_value_unchecked(&self.floats, target, end);
-            io::encode_end_unchecked(end, target, 8);
-            let end: usize = io::write_value_unchecked(&self.dates, target, end);
-            io::encode_end_unchecked(end, target, 12);
-            let end: usize = io::write_value_unchecked(&self.ids, target, end);
-            io::encode_end_unchecked(end, target, 16);
-            let end: usize = io::write_value_unchecked(&self.lists, target, end);
-            io::encode_end_unchecked(end, target, 20);
-            let end: usize = io::write_value_unchecked(&self.arrays, target, end);
-            io::encode_end_unchecked(end, target, 24);
-            let end: usize = io::write_value_unchecked(&self.maps, target, end);
-            io::encode_end_unchecked(end, target, 28);
-            let end: usize = io::write_value_unchecked(&self.pairs, target, end);
-            io::encode_end_unchecked(end, target, 32);
-            let end: usize = io::write_value_unchecked(&self.labeled, target, end);
+            let end: usize = support::write_value_unchecked(&self.signed, target, 36);
+            support::encode_end_unchecked(end, target, 0);
+            let end: usize = support::write_value_unchecked(&self.chars, target, end);
+            support::encode_end_unchecked(end, target, 4);
+            let end: usize = support::write_value_unchecked(&self.floats, target, end);
+            support::encode_end_unchecked(end, target, 8);
+            let end: usize = support::write_value_unchecked(&self.dates, target, end);
+            support::encode_end_unchecked(end, target, 12);
+            let end: usize = support::write_value_unchecked(&self.ids, target, end);
+            support::encode_end_unchecked(end, target, 16);
+            let end: usize = support::write_value_unchecked(&self.lists, target, end);
+            support::encode_end_unchecked(end, target, 20);
+            let end: usize = support::write_value_unchecked(&self.arrays, target, end);
+            support::encode_end_unchecked(end, target, 24);
+            let end: usize = support::write_value_unchecked(&self.maps, target, end);
+            support::encode_end_unchecked(end, target, 28);
+            let end: usize = support::write_value_unchecked(&self.pairs, target, end);
+            support::encode_end_unchecked(end, target, 32);
+            let end: usize = support::write_value_unchecked(&self.labeled, target, end);
             end
         }
     }

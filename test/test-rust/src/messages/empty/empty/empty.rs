@@ -12,7 +12,7 @@ pub struct Empty {
 
 impl Ord for Empty {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        proto_packet::message::cmp_messages(
+        proto_packet::support::cmp_messages(
             &[],
             (&[], &self.unknown_fields_),
             (&[], &other.unknown_fields_),
@@ -56,8 +56,8 @@ impl Empty {
     /// # Errors
     /// Returns an error if the message can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::default();
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::default();
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -69,7 +69,7 @@ impl Empty {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -93,7 +93,7 @@ impl Empty {
         let count: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::message::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
             }
         } else {
             unsafe { self.encode_unknown_fields_(target, count) }
@@ -109,7 +109,7 @@ impl Empty {
     /// # Safety
     /// The `encoder` must be of the count of the fields that are encoded.
     #[inline(always)]
-    unsafe fn encode_fields_(&self, encoder: proto_packet::message::MessageEncoder<'_>) -> usize {
+    unsafe fn encode_fields_(&self, encoder: proto_packet::support::MessageEncoder<'_>) -> usize {
         encoder.finish()
     }
 
@@ -123,7 +123,7 @@ impl Empty {
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
         let count: usize = count + self.unknown_fields_.len();
         unsafe {
-            self.encode_fields_(proto_packet::message::MessageEncoder::with_unknown_fields(
+            self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
                 &self.unknown_fields_,
@@ -205,7 +205,7 @@ unsafe impl proto_packet::io::Element for Empty {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -224,7 +224,7 @@ impl proto_packet::serde::Serialize for Empty {
     {
         let len: usize = self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
-        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::support::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
         proto_packet::serde::ser::SerializeMap::end(map)
     }
 }
@@ -234,7 +234,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Empty {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_message(deserializer, EmptyVisitor)
+        proto_packet::support::deserialize_message(deserializer, EmptyVisitor)
     }
 }
 
@@ -271,9 +271,9 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EmptyVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: Empty = <Empty as Default>::default();
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             let key: &str = key.as_str();
-            proto_packet::serial::add_unknown_field(&mut message.unknown_fields_, key, &mut map)?;
+            proto_packet::support::add_unknown_field(&mut message.unknown_fields_, key, &mut map)?;
         }
         Ok(message)
     }

@@ -48,27 +48,27 @@ impl TimeFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: proto_packet::types::Nanotime) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 0) };
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: proto_packet::types::Microtime) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 8) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 8) };
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: proto_packet::types::Millitime) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 16) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 16) };
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: proto_packet::types::Date) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 24) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 24) };
     }
 
     /// Sets the `five` field.
     pub fn set_five(&mut self, value: proto_packet::types::Duration) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 28) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 28) };
     }
 }
 
@@ -90,7 +90,7 @@ impl TimeFieldsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

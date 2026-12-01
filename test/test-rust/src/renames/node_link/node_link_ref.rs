@@ -15,9 +15,9 @@ impl NodeLinkRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 1)?;
+        support::check_exact_len(bytes, 1)?;
         crate::renames::NodeRef::validate(&bytes[0..1])?;
         Ok(())
     }
@@ -76,7 +76,9 @@ impl<'a> NodeLinkRef<'a> {
 
     /// Gets the `node` field.
     pub fn node(&self) -> crate::renames::NodeRef<'a> {
-        unsafe { proto_packet::io::read_value_unchecked::<crate::renames::Node>(self.bytes, 0) }
+        unsafe {
+            proto_packet::support::read_value_unchecked::<crate::renames::Node>(self.bytes, 0)
+        }
     }
 }
 
@@ -98,7 +100,7 @@ impl NodeLinkRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

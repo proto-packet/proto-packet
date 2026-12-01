@@ -135,7 +135,7 @@ impl FlagHolder {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -156,12 +156,12 @@ impl FlagHolder {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.first(), target, 0);
-            io::write_value_unchecked(self.flags(), target, 1);
-            io::write_value_unchecked(&u8::from(self.last()), target, 3);
+            support::write_value_unchecked(&self.first(), target, 0);
+            support::write_value_unchecked(self.flags(), target, 1);
+            support::write_value_unchecked(&u8::from(self.last()), target, 3);
         }
 
         4
@@ -239,19 +239,19 @@ unsafe impl proto_packet::io::Element for FlagHolder {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.first, element.first())
-            .then_with(|| io::Element::cmp_element(&self.flags, element.flags()))
-            .then_with(|| io::Element::cmp_element(&self.last, element.last()))
+        support::Element::cmp_element(&self.first, element.first())
+            .then_with(|| support::Element::cmp_element(&self.flags, element.flags()))
+            .then_with(|| support::Element::cmp_element(&self.last, element.last()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<u8>(a.first(), b.first())
-            .then_with(|| io::cmp_refs::<crate::structs::layout::Flags>(a.flags(), b.flags()))
-            .then_with(|| io::cmp_refs::<bool>(a.last(), b.last()))
+        support::cmp_refs::<u8>(a.first(), b.first())
+            .then_with(|| support::cmp_refs::<crate::structs::layout::Flags>(a.flags(), b.flags()))
+            .then_with(|| support::cmp_refs::<bool>(a.last(), b.last()))
     }
 }
 
@@ -260,8 +260,8 @@ impl proto_packet::serde::Serialize for FlagHolder {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "FlagHolder", 3, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "FlagHolder", 3, 0)?;
         fields.serialize_field("first", &self.first)?;
         fields.serialize_field("flags", &self.flags)?;
         fields.serialize_field("last", &self.last)?;
@@ -274,7 +274,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for FlagHolder {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "FlagHolder",
             &["first", "flags", "last"],
@@ -318,33 +318,33 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagHolderVisitor {
         let mut first_: Option<u8> = None;
         let mut flags_: Option<crate::structs::layout::Flags> = None;
         let mut last_: Option<bool> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "first" => proto_packet::serial::set_field(
+                "first" => proto_packet::support::set_field(
                     &mut first_,
-                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "first",
                 )?,
-                "flags" => proto_packet::serial::set_field(
+                "flags" => proto_packet::support::set_field(
                     &mut flags_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         crate::structs::layout::Flags,
                         _,
                     >(&mut map)?),
                     "flags",
                 )?,
-                "last" => proto_packet::serial::set_field(
+                "last" => proto_packet::support::set_field(
                     &mut last_,
-                    Some(proto_packet::serial::next_value::<bool, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "last",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(FlagHolder {
-            first: proto_packet::serial::required_field(first_, "first")?,
-            flags: proto_packet::serial::required_field(flags_, "flags")?,
-            last: proto_packet::serial::required_field(last_, "last")?,
+            first: proto_packet::support::required_field(first_, "first")?,
+            flags: proto_packet::support::required_field(flags_, "flags")?,
+            last: proto_packet::support::required_field(last_, "last")?,
         })
     }
 
@@ -353,11 +353,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagHolderVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(FlagHolder {
-            first: proto_packet::serial::next_element::<u8, _>(&mut seq, 0, &self)?,
-            flags: proto_packet::serial::next_element::<crate::structs::layout::Flags, _>(
+            first: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
+            flags: proto_packet::support::next_element::<crate::structs::layout::Flags, _>(
                 &mut seq, 1, &self,
             )?,
-            last: proto_packet::serial::next_element::<bool, _>(&mut seq, 2, &self)?,
+            last: proto_packet::support::next_element::<bool, _>(&mut seq, 2, &self)?,
         })
     }
 }

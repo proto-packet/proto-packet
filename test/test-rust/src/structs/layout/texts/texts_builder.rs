@@ -23,7 +23,12 @@ impl TextsBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([8, self.one.len(), self.two.len(), self.three.len()])
+        proto_packet::support::check_struct_lens([
+            8,
+            self.one.len(),
+            self.two.len(),
+            self.three.len(),
+        ])
     }
 
     /// Encodes the builder to the `target` slice.
@@ -34,7 +39,7 @@ impl TextsBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -57,14 +62,14 @@ impl TextsBuilder<'_> {
     /// The `target` must be at least the encoded length.
     #[inline(always)]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            let end: usize = io::write_value_unchecked(self.one, target, 8);
-            io::encode_end_unchecked(end, target, 0);
-            let end: usize = io::write_value_unchecked(self.two, target, end);
-            io::encode_end_unchecked(end, target, 4);
-            let end: usize = io::write_value_unchecked(self.three, target, end);
+            let end: usize = support::write_value_unchecked(self.one, target, 8);
+            support::encode_end_unchecked(end, target, 0);
+            let end: usize = support::write_value_unchecked(self.two, target, end);
+            support::encode_end_unchecked(end, target, 4);
+            let end: usize = support::write_value_unchecked(self.three, target, end);
             end
         }
     }

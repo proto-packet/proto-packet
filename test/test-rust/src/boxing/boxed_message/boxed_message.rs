@@ -26,33 +26,33 @@ impl Ord for BoxedMessage {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let lens = |message: &Self| -> Result<[Option<usize>; 3], proto_packet::Error> {
             Ok([
-                proto_packet::message::field_len(message.one.as_deref())?,
-                proto_packet::message::field_len(message.two.as_deref())?,
-                proto_packet::message::field_len(message.three.as_deref())?,
+                proto_packet::support::field_len(message.one.as_deref())?,
+                proto_packet::support::field_len(message.two.as_deref())?,
+                proto_packet::support::field_len(message.three.as_deref())?,
             ])
         };
         match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::message::cmp_messages(
+            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
                 &[1, 2, 3],
                 (&a, &self.unknown_fields_),
                 (&b, &other.unknown_fields_),
                 |index: usize| match index {
-                    0 => proto_packet::message::cmp_field_bytes(
+                    0 => proto_packet::support::cmp_field_bytes(
                         self.one.as_deref(),
                         other.one.as_deref(),
                     ),
-                    1 => proto_packet::message::cmp_field_bytes(
+                    1 => proto_packet::support::cmp_field_bytes(
                         self.two.as_deref(),
                         other.two.as_deref(),
                     ),
-                    2 => proto_packet::message::cmp_field_bytes(
+                    2 => proto_packet::support::cmp_field_bytes(
                         self.three.as_deref(),
                         other.three.as_deref(),
                     ),
                     _ => std::cmp::Ordering::Equal,
                 },
             ),
-            _ => proto_packet::io::cmp_encoded(self, other).unwrap_or_else(|| {
+            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
                 Ord::cmp(&self.one, &other.one)
                     .then_with(|| Ord::cmp(&self.two, &other.two))
                     .then_with(|| Ord::cmp(&self.three, &other.three))
@@ -185,8 +185,8 @@ impl BoxedMessage {
     /// # Errors
     /// Returns an error if the message can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::default();
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::default();
         len.add_field(self.one.as_deref())?;
         len.add_field(self.two.as_deref())?;
         len.add_field(self.three.as_deref())?;
@@ -201,7 +201,7 @@ impl BoxedMessage {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -227,7 +227,7 @@ impl BoxedMessage {
             + usize::from(self.three.is_some());
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::message::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
             }
         } else {
             unsafe { self.encode_unknown_fields_(target, count) }
@@ -245,12 +245,21 @@ impl BoxedMessage {
     #[inline(always)]
     unsafe fn encode_fields_(
         &self,
-        mut encoder: proto_packet::message::MessageEncoder<'_>,
+        mut encoder: proto_packet::support::MessageEncoder<'_>,
     ) -> usize {
         unsafe {
-            encoder.encode_field(1, self.one.as_deref());
-            encoder.encode_field(2, self.two.as_deref());
-            encoder.encode_field(3, self.three.as_deref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.one.as_deref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.two.as_deref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.three.as_deref(),
+            );
         }
 
         encoder.finish()
@@ -266,7 +275,7 @@ impl BoxedMessage {
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
         let count: usize = count + self.unknown_fields_.len();
         unsafe {
-            self.encode_fields_(proto_packet::message::MessageEncoder::with_unknown_fields(
+            self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
                 &self.unknown_fields_,
@@ -387,7 +396,7 @@ unsafe impl proto_packet::io::Element for BoxedMessage {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -410,15 +419,15 @@ impl proto_packet::serde::Serialize for BoxedMessage {
             + self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
         if self.one.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "one", &self.one)?;
+            proto_packet::support::serialize_entry(&mut map, "one", &self.one)?;
         }
         if self.two.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "two", &self.two)?;
+            proto_packet::support::serialize_entry(&mut map, "two", &self.two)?;
         }
         if let Some(value) = &self.three {
-            proto_packet::serial::serialize_entry(&mut map, "three", value)?;
+            proto_packet::support::serialize_entry(&mut map, "three", value)?;
         }
-        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::support::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
         proto_packet::serde::ser::SerializeMap::end(map)
     }
 }
@@ -428,7 +437,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for BoxedMessage {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_message(deserializer, BoxedMessageVisitor)
+        proto_packet::support::deserialize_message(deserializer, BoxedMessageVisitor)
     }
 }
 
@@ -465,50 +474,50 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedMessageVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: BoxedMessage = <BoxedMessage as Default>::default();
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut message.one,
-                    proto_packet::serial::next_value::<Option<Box<crate::boxing::Point>>, _>(
+                    proto_packet::support::next_value::<Option<Box<crate::boxing::Point>>, _>(
                         &mut map,
                     )?,
                     "one",
                 )?,
-                "1" => proto_packet::serial::set_field(
+                "1" => proto_packet::support::set_field(
                     &mut message.one,
-                    Some(proto_packet::serial::next_encoded_boxed_value::<
+                    Some(proto_packet::support::next_encoded_boxed_value::<
                         crate::boxing::Point,
                         _,
                     >(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut message.two,
-                    proto_packet::serial::next_value::<Option<Box<[u8; 2]>>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<Box<[u8; 2]>>, _>(&mut map)?,
                     "two",
                 )?,
-                "2" => proto_packet::serial::set_field(
+                "2" => proto_packet::support::set_field(
                     &mut message.two,
-                    Some(proto_packet::serial::next_encoded_boxed_value::<[u8; 2], _>(&mut map)?),
+                    Some(proto_packet::support::next_encoded_boxed_value::<[u8; 2], _>(&mut map)?),
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut message.three,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Box<Option<crate::boxing::Point>>,
                         _,
                     >(&mut map)?),
                     "three",
                 )?,
-                "3" => proto_packet::serial::set_field(
+                "3" => proto_packet::support::set_field(
                     &mut message.three,
-                    Some(proto_packet::serial::next_encoded_boxed_value::<
+                    Some(proto_packet::support::next_encoded_boxed_value::<
                         Option<crate::boxing::Point>,
                         _,
                     >(&mut map)?),
                     "three",
                 )?,
-                key => proto_packet::serial::add_unknown_field(
+                key => proto_packet::support::add_unknown_field(
                     &mut message.unknown_fields_,
                     key,
                     &mut map,

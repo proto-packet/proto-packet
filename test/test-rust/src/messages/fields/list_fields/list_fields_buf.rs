@@ -79,26 +79,67 @@ impl ListFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_one(&mut self, value: Option<&[u8; 3]>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `two` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_two(&mut self, value: Option<&[u8]>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
+    pub fn set_two<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `two` field, so it is absent.
+    pub fn clear_two(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+            )
+        };
     }
 
     /// Sets the `three` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_three(
-        &mut self,
-        value: Option<&std::collections::BTreeMap<String, u8>>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
+    pub fn set_three<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = std::collections::BTreeMap<String, u8>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `three` field, so it is absent.
+    pub fn clear_three(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+            )
+        };
     }
 
     /// Sets the element at the `index` of the `one` field.
@@ -109,7 +150,7 @@ impl ListFieldsBuf {
     /// Returns an error if the message would be too large.
     pub fn set_one_at(&mut self, index: usize, value: &u8) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::array_with_element_unchecked::<u8, 3, _>(
+            proto_packet::support::array_with_element_unchecked::<u8, 3, _>(
                 self.as_ref()
                     .one()
                     .ok_or(proto_packet::Error::IndexOutOfRange)?
@@ -119,7 +160,11 @@ impl ListFieldsBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 1, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 
@@ -131,7 +176,7 @@ impl ListFieldsBuf {
     /// Returns an error if the message would be too large.
     pub fn set_two_at(&mut self, index: usize, value: &u8) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<u8, _>(
+            proto_packet::support::list_with_element_unchecked::<u8, _>(
                 match self.as_ref().two() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -141,7 +186,11 @@ impl ListFieldsBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 2, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 
@@ -152,7 +201,7 @@ impl ListFieldsBuf {
     /// Returns an error if the message would be too large.
     pub fn set_three_entry(&mut self, key: &String, value: &u8) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::map_with_entry_unchecked::<String, u8, _>(
+            proto_packet::support::map_with_entry_unchecked::<String, u8, _>(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -162,7 +211,11 @@ impl ListFieldsBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 3, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 
@@ -172,7 +225,7 @@ impl ListFieldsBuf {
     /// Returns an error if the message can't be encoded again.
     pub fn remove_three_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
         match unsafe {
-            proto_packet::io::map_without_entry_unchecked::<String, u8>(
+            proto_packet::support::map_without_entry_unchecked::<String, u8>(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -182,9 +235,9 @@ impl ListFieldsBuf {
         }? {
             Some(encoded) => {
                 unsafe {
-                    proto_packet::message::set_field_value_unchecked(
+                    proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
-                        3,
+                        const { std::num::NonZeroU16::new(3).unwrap() },
                         Some(&encoded),
                     )
                 }?;
@@ -213,7 +266,7 @@ impl ListFieldsBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

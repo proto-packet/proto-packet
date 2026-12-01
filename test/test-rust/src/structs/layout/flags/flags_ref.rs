@@ -15,12 +15,12 @@ impl FlagsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 2)?;
-        io::check_unused_bits(bytes[1], 2)?;
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 1, 1) } {
-            io::check_absent(bytes, 0, 1)?;
+        support::check_exact_len(bytes, 2)?;
+        support::check_unused_bits(bytes[1], 2)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 1, 1) } {
+            support::check_absent(bytes, 0, 1)?;
         }
         Ok(())
     }
@@ -80,14 +80,14 @@ impl<'a> FlagsRef<'a> {
     /// Gets the `set` field.
     #[must_use]
     pub fn set(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 1, 0) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 0) }
     }
 
     /// Gets the `count` field.
     #[must_use]
     pub fn count(&self) -> Option<u8> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 1, 1) } {
-            Some(unsafe { proto_packet::io::read_value_unchecked::<u8>(self.bytes, 0) })
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 1) } {
+            Some(unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 0) })
         } else {
             None
         }
@@ -112,7 +112,7 @@ impl FlagsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

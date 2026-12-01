@@ -1,5 +1,6 @@
 /// The format of the request & the response of a call.
 #[must_use]
+#[non_exhaustive]
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug, Default)]
 pub enum Format {
     /// The binary encoding.
@@ -21,6 +22,18 @@ impl Format {
             "json" => Some(Self::Json),
             _ => None,
         }
+    }
+
+    /// Gets the format with the `media_type`. (ex: `application/json; charset=utf-8`)
+    ///
+    /// # Note
+    /// - The parameters of the media type are ignored, & so is its case.
+    #[must_use]
+    pub fn from_media_type(media_type: &str) -> Option<Self> {
+        let essence: &str = media_type.split(';').next().unwrap_or_default().trim();
+        [Self::Binary, Self::Json]
+            .into_iter()
+            .find(|format: &Self| format.media_type().eq_ignore_ascii_case(essence))
     }
 
     /// Gets the name. (ex: `json`)

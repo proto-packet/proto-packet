@@ -54,68 +54,68 @@ impl Ord for IntegerFields {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let lens = |message: &Self| -> Result<[Option<usize>; 10], proto_packet::Error> {
             Ok([
-                proto_packet::message::field_len(message.one.as_ref())?,
-                proto_packet::message::field_len(message.two.as_ref())?,
-                proto_packet::message::field_len(message.three.as_ref())?,
-                proto_packet::message::field_len(message.four.as_ref())?,
-                proto_packet::message::field_len(message.five.as_ref())?,
-                proto_packet::message::field_len(message.six.as_ref())?,
-                proto_packet::message::field_len(message.seven.as_ref())?,
-                proto_packet::message::field_len(message.eight.as_ref())?,
-                proto_packet::message::field_len(message.nine.as_ref())?,
-                proto_packet::message::field_len(message.ten.as_ref())?,
+                proto_packet::support::field_len(message.one.as_ref())?,
+                proto_packet::support::field_len(message.two.as_ref())?,
+                proto_packet::support::field_len(message.three.as_ref())?,
+                proto_packet::support::field_len(message.four.as_ref())?,
+                proto_packet::support::field_len(message.five.as_ref())?,
+                proto_packet::support::field_len(message.six.as_ref())?,
+                proto_packet::support::field_len(message.seven.as_ref())?,
+                proto_packet::support::field_len(message.eight.as_ref())?,
+                proto_packet::support::field_len(message.nine.as_ref())?,
+                proto_packet::support::field_len(message.ten.as_ref())?,
             ])
         };
         match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::message::cmp_messages(
+            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
                 &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
                 (&a, &self.unknown_fields_),
                 (&b, &other.unknown_fields_),
                 |index: usize| match index {
-                    0 => proto_packet::message::cmp_field_bytes(
+                    0 => proto_packet::support::cmp_field_bytes(
                         self.one.as_ref(),
                         other.one.as_ref(),
                     ),
-                    1 => proto_packet::message::cmp_field_bytes(
+                    1 => proto_packet::support::cmp_field_bytes(
                         self.two.as_ref(),
                         other.two.as_ref(),
                     ),
-                    2 => proto_packet::message::cmp_field_bytes(
+                    2 => proto_packet::support::cmp_field_bytes(
                         self.three.as_ref(),
                         other.three.as_ref(),
                     ),
-                    3 => proto_packet::message::cmp_field_bytes(
+                    3 => proto_packet::support::cmp_field_bytes(
                         self.four.as_ref(),
                         other.four.as_ref(),
                     ),
-                    4 => proto_packet::message::cmp_field_bytes(
+                    4 => proto_packet::support::cmp_field_bytes(
                         self.five.as_ref(),
                         other.five.as_ref(),
                     ),
-                    5 => proto_packet::message::cmp_field_bytes(
+                    5 => proto_packet::support::cmp_field_bytes(
                         self.six.as_ref(),
                         other.six.as_ref(),
                     ),
-                    6 => proto_packet::message::cmp_field_bytes(
+                    6 => proto_packet::support::cmp_field_bytes(
                         self.seven.as_ref(),
                         other.seven.as_ref(),
                     ),
-                    7 => proto_packet::message::cmp_field_bytes(
+                    7 => proto_packet::support::cmp_field_bytes(
                         self.eight.as_ref(),
                         other.eight.as_ref(),
                     ),
-                    8 => proto_packet::message::cmp_field_bytes(
+                    8 => proto_packet::support::cmp_field_bytes(
                         self.nine.as_ref(),
                         other.nine.as_ref(),
                     ),
-                    9 => proto_packet::message::cmp_field_bytes(
+                    9 => proto_packet::support::cmp_field_bytes(
                         self.ten.as_ref(),
                         other.ten.as_ref(),
                     ),
                     _ => std::cmp::Ordering::Equal,
                 },
             ),
-            _ => proto_packet::io::cmp_encoded(self, other).unwrap_or_else(|| {
+            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
                 Ord::cmp(&self.one, &other.one)
                     .then_with(|| Ord::cmp(&self.two, &other.two))
                     .then_with(|| Ord::cmp(&self.three, &other.three))
@@ -389,8 +389,8 @@ impl IntegerFields {
     /// # Errors
     /// Returns an error if the message can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::default();
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::default();
         len.add_field(self.one.as_ref())?;
         len.add_field(self.two.as_ref())?;
         len.add_field(self.three.as_ref())?;
@@ -412,7 +412,7 @@ impl IntegerFields {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -445,7 +445,7 @@ impl IntegerFields {
             + usize::from(self.ten.is_some());
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::message::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
             }
         } else {
             unsafe { self.encode_unknown_fields_(target, count) }
@@ -463,19 +463,49 @@ impl IntegerFields {
     #[inline(always)]
     unsafe fn encode_fields_(
         &self,
-        mut encoder: proto_packet::message::MessageEncoder<'_>,
+        mut encoder: proto_packet::support::MessageEncoder<'_>,
     ) -> usize {
         unsafe {
-            encoder.encode_field(1, self.one.as_ref());
-            encoder.encode_field(2, self.two.as_ref());
-            encoder.encode_field(3, self.three.as_ref());
-            encoder.encode_field(4, self.four.as_ref());
-            encoder.encode_field(5, self.five.as_ref());
-            encoder.encode_field(6, self.six.as_ref());
-            encoder.encode_field(7, self.seven.as_ref());
-            encoder.encode_field(8, self.eight.as_ref());
-            encoder.encode_field(9, self.nine.as_ref());
-            encoder.encode_field(10, self.ten.as_ref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.one.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.two.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.three.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                self.four.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                self.five.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(6).unwrap() },
+                self.six.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(7).unwrap() },
+                self.seven.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(8).unwrap() },
+                self.eight.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(9).unwrap() },
+                self.nine.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(10).unwrap() },
+                self.ten.as_ref(),
+            );
         }
 
         encoder.finish()
@@ -491,7 +521,7 @@ impl IntegerFields {
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
         let count: usize = count + self.unknown_fields_.len();
         unsafe {
-            self.encode_fields_(proto_packet::message::MessageEncoder::with_unknown_fields(
+            self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
                 &self.unknown_fields_,
@@ -629,7 +659,7 @@ unsafe impl proto_packet::io::Element for IntegerFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -659,36 +689,36 @@ impl proto_packet::serde::Serialize for IntegerFields {
             + self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
         if self.one.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "one", &self.one)?;
+            proto_packet::support::serialize_entry(&mut map, "one", &self.one)?;
         }
         if self.two.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "two", &self.two)?;
+            proto_packet::support::serialize_entry(&mut map, "two", &self.two)?;
         }
         if self.three.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "three", &self.three)?;
+            proto_packet::support::serialize_entry(&mut map, "three", &self.three)?;
         }
         if self.four.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "four", &self.four)?;
+            proto_packet::support::serialize_entry(&mut map, "four", &self.four)?;
         }
         if self.five.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "five", &self.five)?;
+            proto_packet::support::serialize_entry(&mut map, "five", &self.five)?;
         }
         if self.six.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "six", &self.six)?;
+            proto_packet::support::serialize_entry(&mut map, "six", &self.six)?;
         }
         if self.seven.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "seven", &self.seven)?;
+            proto_packet::support::serialize_entry(&mut map, "seven", &self.seven)?;
         }
         if self.eight.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "eight", &self.eight)?;
+            proto_packet::support::serialize_entry(&mut map, "eight", &self.eight)?;
         }
         if self.nine.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "nine", &self.nine)?;
+            proto_packet::support::serialize_entry(&mut map, "nine", &self.nine)?;
         }
         if self.ten.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "ten", &self.ten)?;
+            proto_packet::support::serialize_entry(&mut map, "ten", &self.ten)?;
         }
-        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::support::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
         proto_packet::serde::ser::SerializeMap::end(map)
     }
 }
@@ -698,7 +728,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for IntegerFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_message(deserializer, IntegerFieldsVisitor)
+        proto_packet::support::deserialize_message(deserializer, IntegerFieldsVisitor)
     }
 }
 
@@ -735,125 +765,129 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: IntegerFields = <IntegerFields as Default>::default();
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut message.one,
-                    proto_packet::serial::next_value::<Option<u8>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
                     "one",
                 )?,
-                "1" => proto_packet::serial::set_field(
+                "1" => proto_packet::support::set_field(
                     &mut message.one,
-                    Some(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+                    Some(proto_packet::support::next_encoded_value::<u8, _>(
+                        &mut map,
+                    )?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut message.two,
-                    proto_packet::serial::next_value::<Option<u16>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<u16>, _>(&mut map)?,
                     "two",
                 )?,
-                "2" => proto_packet::serial::set_field(
+                "2" => proto_packet::support::set_field(
                     &mut message.two,
-                    Some(proto_packet::serial::next_encoded_value::<u16, _>(
+                    Some(proto_packet::support::next_encoded_value::<u16, _>(
                         &mut map,
                     )?),
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut message.three,
-                    proto_packet::serial::next_value::<Option<u32>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "three",
                 )?,
-                "3" => proto_packet::serial::set_field(
+                "3" => proto_packet::support::set_field(
                     &mut message.three,
-                    Some(proto_packet::serial::next_encoded_value::<u32, _>(
+                    Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
                     "three",
                 )?,
-                "four" => proto_packet::serial::set_field(
+                "four" => proto_packet::support::set_field(
                     &mut message.four,
-                    proto_packet::serial::next_value::<Option<u64>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<u64>, _>(&mut map)?,
                     "four",
                 )?,
-                "4" => proto_packet::serial::set_field(
+                "4" => proto_packet::support::set_field(
                     &mut message.four,
-                    Some(proto_packet::serial::next_encoded_value::<u64, _>(
+                    Some(proto_packet::support::next_encoded_value::<u64, _>(
                         &mut map,
                     )?),
                     "four",
                 )?,
-                "five" => proto_packet::serial::set_field(
+                "five" => proto_packet::support::set_field(
                     &mut message.five,
-                    proto_packet::serial::next_value::<Option<u128>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<u128>, _>(&mut map)?,
                     "five",
                 )?,
-                "5" => proto_packet::serial::set_field(
+                "5" => proto_packet::support::set_field(
                     &mut message.five,
-                    Some(proto_packet::serial::next_encoded_value::<u128, _>(
+                    Some(proto_packet::support::next_encoded_value::<u128, _>(
                         &mut map,
                     )?),
                     "five",
                 )?,
-                "six" => proto_packet::serial::set_field(
+                "six" => proto_packet::support::set_field(
                     &mut message.six,
-                    proto_packet::serial::next_value::<Option<i8>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<i8>, _>(&mut map)?,
                     "six",
                 )?,
-                "6" => proto_packet::serial::set_field(
+                "6" => proto_packet::support::set_field(
                     &mut message.six,
-                    Some(proto_packet::serial::next_encoded_value::<i8, _>(&mut map)?),
+                    Some(proto_packet::support::next_encoded_value::<i8, _>(
+                        &mut map,
+                    )?),
                     "six",
                 )?,
-                "seven" => proto_packet::serial::set_field(
+                "seven" => proto_packet::support::set_field(
                     &mut message.seven,
-                    proto_packet::serial::next_value::<Option<i16>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<i16>, _>(&mut map)?,
                     "seven",
                 )?,
-                "7" => proto_packet::serial::set_field(
+                "7" => proto_packet::support::set_field(
                     &mut message.seven,
-                    Some(proto_packet::serial::next_encoded_value::<i16, _>(
+                    Some(proto_packet::support::next_encoded_value::<i16, _>(
                         &mut map,
                     )?),
                     "seven",
                 )?,
-                "eight" => proto_packet::serial::set_field(
+                "eight" => proto_packet::support::set_field(
                     &mut message.eight,
-                    proto_packet::serial::next_value::<Option<i32>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<i32>, _>(&mut map)?,
                     "eight",
                 )?,
-                "8" => proto_packet::serial::set_field(
+                "8" => proto_packet::support::set_field(
                     &mut message.eight,
-                    Some(proto_packet::serial::next_encoded_value::<i32, _>(
+                    Some(proto_packet::support::next_encoded_value::<i32, _>(
                         &mut map,
                     )?),
                     "eight",
                 )?,
-                "nine" => proto_packet::serial::set_field(
+                "nine" => proto_packet::support::set_field(
                     &mut message.nine,
-                    proto_packet::serial::next_value::<Option<i64>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<i64>, _>(&mut map)?,
                     "nine",
                 )?,
-                "9" => proto_packet::serial::set_field(
+                "9" => proto_packet::support::set_field(
                     &mut message.nine,
-                    Some(proto_packet::serial::next_encoded_value::<i64, _>(
+                    Some(proto_packet::support::next_encoded_value::<i64, _>(
                         &mut map,
                     )?),
                     "nine",
                 )?,
-                "ten" => proto_packet::serial::set_field(
+                "ten" => proto_packet::support::set_field(
                     &mut message.ten,
-                    proto_packet::serial::next_value::<Option<i128>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<i128>, _>(&mut map)?,
                     "ten",
                 )?,
-                "10" => proto_packet::serial::set_field(
+                "10" => proto_packet::support::set_field(
                     &mut message.ten,
-                    Some(proto_packet::serial::next_encoded_value::<i128, _>(
+                    Some(proto_packet::support::next_encoded_value::<i128, _>(
                         &mut map,
                     )?),
                     "ten",
                 )?,
-                key => proto_packet::serial::add_unknown_field(
+                key => proto_packet::support::add_unknown_field(
                     &mut message.unknown_fields_,
                     key,
                     &mut map,

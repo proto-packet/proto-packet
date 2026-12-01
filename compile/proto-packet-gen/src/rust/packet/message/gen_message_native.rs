@@ -119,7 +119,7 @@ impl RustGenerator {
         let cmp: Function = if fields.is_empty() {
             Function::from(signature).with_literal(format!(
                 "{}::cmp_messages(&[], (&[], &self.{1}), (&[], &other.{1}), |_: usize| {2}::Equal)",
-                Self::MESSAGE,
+                Self::SUPPORT,
                 Self::UNKNOWN_FIELDS,
                 Self::ORDERING
             ))
@@ -140,7 +140,7 @@ impl RustGenerator {
             .map(|field: &&MessageFieldContext| {
                 format!(
                     "{}::field_len({})?",
-                    Self::MESSAGE,
+                    Self::SUPPORT,
                     self.message_field_value(field, "message")
                 )
             })
@@ -166,7 +166,7 @@ impl RustGenerator {
             .map(|(index, field): (usize, &&MessageFieldContext)| {
                 format!(
                     "{index} => {}::cmp_field_bytes({}, {}),",
-                    Self::MESSAGE,
+                    Self::SUPPORT,
                     self.message_field_value(field, "self"),
                     self.message_field_value(field, "other")
                 )
@@ -177,11 +177,11 @@ impl RustGenerator {
         MatchStatement::from("(lens(self), lens(other))")
             .with_match_case(MatchCase::from("(Ok(a), Ok(b))").with_literal(format!(
                 "{}::cmp_messages(&[{tags}], {unknown}, |index: usize| {values})",
-                Self::MESSAGE
+                Self::SUPPORT
             )))
             .with_match_case(MatchCase::from("_").with_literal(format!(
                 "{}::cmp_encoded(self, other).unwrap_or_else(|| {})",
-                Self::IO,
+                Self::SUPPORT,
                 self.message_cmp_by_fields(context)
             )))
     }
@@ -289,7 +289,7 @@ impl RustGenerator {
     fn add_message_len(&self, context: &MessageContext, len: &mut Function) {
         len.add_semi(format!(
             "let mut len: {0}::MessageLen = {0}::MessageLen::default()",
-            Self::MESSAGE
+            Self::SUPPORT
         ));
         for field in context.fields_by_tag() {
             let value: String = self.message_field_value(field, "self");
@@ -335,7 +335,7 @@ impl RustGenerator {
                 .with_receiver(Receiver::Borrowed)
                 .with_param(Var::from((
                     encoder,
-                    format!("{}::MessageEncoder<'_>", Self::MESSAGE),
+                    format!("{}::MessageEncoder<'_>", Self::SUPPORT),
                 )))
                 .with_result("usize"),
         )
@@ -350,7 +350,7 @@ impl RustGenerator {
             .map(|field: &MessageFieldContext| {
                 format!(
                     "encoder.encode_field({}, {})",
-                    field.tag_number(),
+                    self.tag_number_expression(field.tag_number()),
                     self.message_field_value(field, "self")
                 )
             })
@@ -383,7 +383,7 @@ impl RustGenerator {
         .with_literal(format!(
             "unsafe {{ self.{}({}::MessageEncoder::with_unknown_fields(target, count, &self.{})) }}",
             Self::ENCODE_FIELDS,
-            Self::MESSAGE,
+            Self::SUPPORT,
             Self::UNKNOWN_FIELDS
         ))
     }
@@ -404,7 +404,7 @@ impl RustGenerator {
                 "if self.{0}.is_empty() {{ unsafe {{ self.{1}({2}::MessageEncoder::new(target, count)) }} }} else {{ unsafe {{ self.{3}(target, count) }} }}",
                 Self::UNKNOWN_FIELDS,
                 Self::ENCODE_FIELDS,
-                Self::MESSAGE,
+                Self::SUPPORT,
                 Self::ENCODE_UNKNOWN_FIELDS
             ))
     }

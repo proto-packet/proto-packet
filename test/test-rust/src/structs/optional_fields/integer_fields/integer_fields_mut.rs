@@ -48,101 +48,101 @@ impl IntegerFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: Option<u8>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 0);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 0);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 0);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 0);
         }
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: Option<u16>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 1);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 1);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 1);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 1);
         }
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: Option<u32>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 3);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 2);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 3);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 2);
         }
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: Option<u64>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 7);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 3);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 7);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 3);
         }
     }
 
     /// Sets the `five` field.
     pub fn set_five(&mut self, value: Option<u128>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 15);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 4);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 15);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 4);
         }
     }
 
     /// Sets the `six` field.
     pub fn set_six(&mut self, value: Option<i8>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 31);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 5);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 31);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 5);
         }
     }
 
     /// Sets the `seven` field.
     pub fn set_seven(&mut self, value: Option<i16>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 32);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 6);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 32);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 6);
         }
     }
 
     /// Sets the `eight` field.
     pub fn set_eight(&mut self, value: Option<i32>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 34);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 7);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 34);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 62, 7);
         }
     }
 
     /// Sets the `nine` field.
     pub fn set_nine(&mut self, value: Option<i64>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 38);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 63, 0);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 38);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 63, 0);
         }
     }
 
     /// Sets the `ten` field.
     pub fn set_ten(&mut self, value: Option<i128>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 46);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 63, 1);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 46);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 63, 1);
         }
     }
 }
@@ -165,7 +165,7 @@ impl IntegerFieldsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

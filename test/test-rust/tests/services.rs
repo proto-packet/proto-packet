@@ -104,7 +104,7 @@ fn encode<T>(value: &T) -> Vec<u8>
 where
     T: proto_packet::io::Element,
 {
-    proto_packet::service::encode_response(Format::Binary, value).unwrap()
+    proto_packet::support::encode_response(Format::Binary, value).unwrap()
 }
 
 #[test]
@@ -150,30 +150,37 @@ fn calls() {
     assert_eq!(response, encode(&6u64));
 }
 
+/// Gets the reason of the error of the `result`.
+fn reason<T>(result: Result<T, ServiceError>) -> Result<T, ServiceErrorReason> {
+    result.map_err(|error: ServiceError| error.reason())
+}
+
 #[test]
 fn errors() {
     let service: GreeterService<TestGreeter> = GreeterService::new(TestGreeter);
-    let not_found: ServiceError = ServiceErrorReason::NotFound.into();
-    let bad_request: ServiceError = ServiceErrorReason::BadRequest.into();
+    let not_found: ServiceErrorReason = ServiceErrorReason::NotFound;
+    let bad_request: ServiceErrorReason = ServiceErrorReason::BadRequest;
 
     // a call the service doesn't have
-    assert_eq!(handle(&service, "missing", &[]), Err(not_found));
+    assert_eq!(handle(&service, "missing", &[]), Err(not_found.into()));
 
-    // a request that isn't valid for the call
-    assert_eq!(handle(&service, "step", &[1, 2, 3]), Err(bad_request));
+    // a request that isn't valid for the call, with the reason it isn't as the message
+    let error: ServiceError = handle(&service, "step", &[1, 2, 3]).unwrap_err();
+    assert_eq!(error.reason(), bad_request);
+    assert_eq!(error.message(), Some("expected at least 8 bytes, got 3"));
     assert_eq!(
-        handle(&service, "greet", &[1, 0, 1, 0, 0xFF]),
+        reason(handle(&service, "greet", &[1, 0, 1, 0, 0xFF])),
         Err(bad_request)
     );
 
     // an error of the call itself
     assert_eq!(
         handle(&service, "greet", &encode(&GreetRequest::default())),
-        Err(bad_request)
+        Err(bad_request.into())
     );
 
     let silent: SilentService<TestSilent> = SilentService::new(TestSilent);
-    assert_eq!(handle(&silent, "anything", &[]), Err(not_found));
+    assert_eq!(handle(&silent, "anything", &[]), Err(not_found.into()));
 }
 
 #[test]
@@ -202,12 +209,12 @@ fn json_calls() {
     }
 
     // a request that isn't a value of the type
-    let bad_request: ServiceError = ServiceErrorReason::BadRequest.into();
+    let bad_request: ServiceErrorReason = ServiceErrorReason::BadRequest;
     assert_eq!(
-        handle_json(&service, "step", r#"{"x":1}"#),
+        reason(handle_json(&service, "step", r#"{"x":1}"#)),
         Err(bad_request)
     );
-    assert_eq!(handle_json(&service, "sum", "{"), Err(bad_request));
+    assert_eq!(reason(handle_json(&service, "sum", "{")), Err(bad_request));
 }
 
 #[test]
@@ -217,15 +224,26 @@ fn formats() {
         assert_eq!(Format::from_name(format.name()), Some(format));
     }
     assert_eq!(Format::from_name("yml"), None);
+    for format in [Format::Binary, Format::Json] {
+        assert_eq!(Format::from_media_type(format.media_type()), Some(format));
+    }
+    assert_eq!(
+        Format::from_media_type("Application/JSON; charset=utf-8"),
+        Some(Format::Json)
+    );
+    assert_eq!(Format::from_media_type("text/plain"), None);
 
     // a type without serde forms is only binary
-    let unsupported: ServiceError = ServiceErrorReason::UnsupportedMediaType.into();
+    let unsupported: ServiceErrorReason = ServiceErrorReason::UnsupportedMediaType;
     assert_eq!(
-        proto_packet::service::decode_request::<u32>(Format::Json, b"1"),
+        reason(proto_packet::support::decode_request::<u32>(
+            Format::Json,
+            b"1"
+        )),
         Err(unsupported)
     );
     assert_eq!(
-        proto_packet::service::encode_response(Format::Json, &1u32),
+        reason(proto_packet::support::encode_response(Format::Json, &1u32)),
         Err(unsupported)
     );
 }
@@ -279,10 +297,10 @@ async fn routes() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(Point::decode_from_slice(&body).unwrap(), Point::new(6, 7));
 
-    // an error is its status, with its reason phrase as the body
+    // an error is its status, with its reason phrase & its message as the body
     let (status, body) = post(router.clone(), "/services.Greeter/step", vec![1]).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(body, "Bad Request");
+    assert_eq!(body, "Bad Request: expected at least 8 bytes, got 1");
 
     let (status, _) = post(router, "/services.Greeter/missing", Vec::default()).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
@@ -330,6 +348,25 @@ async fn route_formats() {
         let (status, body) = post(router.clone(), &path, json.clone()).await;
         assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE, "query: {query}");
         assert_eq!(body, "Unsupported Media Type", "query: {query}");
+    }
+
+    // the content type is the format without the `fmt` parameter, which is used first
+    let test_cases: [(&str, &str, &Vec<u8>, StatusCode); 4] = [
+        ("", "application/json", &json, StatusCode::OK),
+        ("", "application/octet-stream", &point, StatusCode::OK),
+        ("?fmt=binary", "application/json", &point, StatusCode::OK),
+        ("", "text/plain", &json, StatusCode::UNSUPPORTED_MEDIA_TYPE),
+    ];
+    for (query, content_type, request, expected) in test_cases {
+        let request: Request<Body> = Request::post(format!("/services.Greeter/step{query}"))
+            .header(CONTENT_TYPE, content_type)
+            .body(Body::from(request.clone()))
+            .unwrap();
+        let status: StatusCode = router.clone().oneshot(request).await.unwrap().status();
+        assert_eq!(
+            status, expected,
+            "query: {query}, content type: {content_type}"
+        );
     }
 
     // a JSON request that isn't valid

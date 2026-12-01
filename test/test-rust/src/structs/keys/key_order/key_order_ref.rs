@@ -15,30 +15,38 @@ impl KeyOrderRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 0, 9)?;
-        io::MapRef::<i32, u8>::validate(unsafe { io::read_tail_unchecked(bytes, 0, 9, 0) })?;
-        io::MapRef::<char, u8>::validate(unsafe { io::read_tail_unchecked(bytes, 0, 9, 1) })?;
-        io::MapRef::<proto_packet::types::Float32, u8>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 0, 9, 2)
+        support::check_tail(bytes, 0, 9)?;
+        support::MapRef::<i32, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 0)
         })?;
-        io::MapRef::<proto_packet::types::Date, u8>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 0, 9, 3)
+        support::MapRef::<char, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 1)
         })?;
-        io::MapRef::<proto_packet::types::Uuid, u8>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 0, 9, 4)
+        support::MapRef::<proto_packet::types::Float32, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 2)
         })?;
-        io::MapRef::<Vec<u8>, u8>::validate(unsafe { io::read_tail_unchecked(bytes, 0, 9, 5) })?;
-        io::MapRef::<[u16; 2], u8>::validate(unsafe { io::read_tail_unchecked(bytes, 0, 9, 6) })?;
-        io::MapRef::<std::collections::BTreeMap<u8, u8>, u8>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 0, 9, 7)
+        support::MapRef::<proto_packet::types::Date, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 3)
         })?;
-        io::MapRef::<crate::structs::keys::Pair, u8>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 0, 9, 8)
+        support::MapRef::<proto_packet::types::Uuid, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 4)
         })?;
-        io::MapRef::<crate::structs::keys::Labeled, u8>::validate(unsafe {
-            io::read_tail_unchecked(bytes, 0, 9, 9)
+        support::MapRef::<Vec<u8>, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 5)
+        })?;
+        support::MapRef::<[u16; 2], u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 6)
+        })?;
+        support::MapRef::<std::collections::BTreeMap<u8, u8>, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 7)
+        })?;
+        support::MapRef::<crate::structs::keys::Pair, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 8)
+        })?;
+        support::MapRef::<crate::structs::keys::Labeled, u8>::validate(unsafe {
+            support::read_tail_unchecked(bytes, 0, 9, 9)
         })?;
         Ok(())
     }
@@ -98,7 +106,7 @@ impl<'a> KeyOrderRef<'a> {
     /// Gets the `signed` field.
     pub fn signed(&self) -> proto_packet::io::MapRef<'a, i32, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<std::collections::BTreeMap<i32, u8>>(
+            proto_packet::support::read_tail_value_unchecked::<std::collections::BTreeMap<i32, u8>>(
                 self.bytes, 0, 9, 0,
             )
         }
@@ -107,7 +115,7 @@ impl<'a> KeyOrderRef<'a> {
     /// Gets the `chars` field.
     pub fn chars(&self) -> proto_packet::io::MapRef<'a, char, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<std::collections::BTreeMap<char, u8>>(
+            proto_packet::support::read_tail_value_unchecked::<std::collections::BTreeMap<char, u8>>(
                 self.bytes, 0, 9, 1,
             )
         }
@@ -116,7 +124,7 @@ impl<'a> KeyOrderRef<'a> {
     /// Gets the `floats` field.
     pub fn floats(&self) -> proto_packet::io::MapRef<'a, proto_packet::types::Float32, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<proto_packet::types::Float32, u8>,
             >(self.bytes, 0, 9, 2)
         }
@@ -125,7 +133,7 @@ impl<'a> KeyOrderRef<'a> {
     /// Gets the `dates` field.
     pub fn dates(&self) -> proto_packet::io::MapRef<'a, proto_packet::types::Date, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<proto_packet::types::Date, u8>,
             >(self.bytes, 0, 9, 3)
         }
@@ -134,7 +142,7 @@ impl<'a> KeyOrderRef<'a> {
     /// Gets the `ids` field.
     pub fn ids(&self) -> proto_packet::io::MapRef<'a, proto_packet::types::Uuid, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<proto_packet::types::Uuid, u8>,
             >(self.bytes, 0, 9, 4)
         }
@@ -143,25 +151,25 @@ impl<'a> KeyOrderRef<'a> {
     /// Gets the `lists` field.
     pub fn lists(&self) -> proto_packet::io::MapRef<'a, Vec<u8>, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<std::collections::BTreeMap<Vec<u8>, u8>>(
-                self.bytes, 0, 9, 5,
-            )
+            proto_packet::support::read_tail_value_unchecked::<
+                std::collections::BTreeMap<Vec<u8>, u8>,
+            >(self.bytes, 0, 9, 5)
         }
     }
 
     /// Gets the `arrays` field.
     pub fn arrays(&self) -> proto_packet::io::MapRef<'a, [u16; 2], u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<std::collections::BTreeMap<[u16; 2], u8>>(
-                self.bytes, 0, 9, 6,
-            )
+            proto_packet::support::read_tail_value_unchecked::<
+                std::collections::BTreeMap<[u16; 2], u8>,
+            >(self.bytes, 0, 9, 6)
         }
     }
 
     /// Gets the `maps` field.
     pub fn maps(&self) -> proto_packet::io::MapRef<'a, std::collections::BTreeMap<u8, u8>, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>,
             >(self.bytes, 0, 9, 7)
         }
@@ -170,7 +178,7 @@ impl<'a> KeyOrderRef<'a> {
     /// Gets the `pairs` field.
     pub fn pairs(&self) -> proto_packet::io::MapRef<'a, crate::structs::keys::Pair, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<crate::structs::keys::Pair, u8>,
             >(self.bytes, 0, 9, 8)
         }
@@ -179,7 +187,7 @@ impl<'a> KeyOrderRef<'a> {
     /// Gets the `labeled` field.
     pub fn labeled(&self) -> proto_packet::io::MapRef<'a, crate::structs::keys::Labeled, u8> {
         unsafe {
-            proto_packet::io::read_tail_value_unchecked::<
+            proto_packet::support::read_tail_value_unchecked::<
                 std::collections::BTreeMap<crate::structs::keys::Labeled, u8>,
             >(self.bytes, 0, 9, 9)
         }
@@ -204,7 +212,7 @@ impl KeyOrderRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

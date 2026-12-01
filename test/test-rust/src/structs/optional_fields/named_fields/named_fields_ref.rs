@@ -15,16 +15,16 @@ impl NamedFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 1, 0)?;
-        io::check_unused_bits(bytes[0], 1)?;
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 0, 0) } {
+        support::check_tail(bytes, 1, 0)?;
+        support::check_unused_bits(bytes[0], 1)?;
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 0, 0) } {
             crate::structs::optional_fields::GeneralFieldsRef::validate(unsafe {
-                io::read_tail_unchecked(bytes, 1, 0, 0)
+                support::read_tail_unchecked(bytes, 1, 0, 0)
             })?;
         } else {
-            io::check_absent_entry(unsafe { io::read_tail_unchecked(bytes, 1, 0, 0) })?;
+            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 1, 0, 0) })?;
         }
         Ok(())
     }
@@ -84,9 +84,9 @@ impl<'a> NamedFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> Option<crate::structs::optional_fields::GeneralFieldsRef<'a>> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
             Some(unsafe {
-                proto_packet::io::read_tail_value_unchecked::<
+                proto_packet::support::read_tail_value_unchecked::<
                     crate::structs::optional_fields::GeneralFields,
                 >(self.bytes, 1, 0, 0)
             })
@@ -114,7 +114,7 @@ impl NamedFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -88,33 +88,56 @@ impl ListFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_two(&mut self, value: Option<&[u8]>) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+    pub fn set_two<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+    {
+        use proto_packet::support;
 
         unsafe {
-            io::set_tail_value_unchecked(&mut self.bytes, 4, 1, 0, value)?;
-            io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 3, 1);
+            support::set_tail_value_unchecked(&mut self.bytes, 4, 1, 0, Some(value))?;
+            support::encode_bool_bit_unchecked(true, &mut self.bytes, 3, 1);
         }
 
         Ok(())
+    }
+
+    /// Clears the `two` field, so it is absent.
+    pub fn clear_two(&mut self) {
+        use proto_packet::support;
+
+        unsafe {
+            support::clear_tail_unchecked(&mut self.bytes, 4, 1, 0);
+            support::encode_bool_bit_unchecked(false, &mut self.bytes, 3, 1);
+        }
     }
 
     /// Sets the `three` field.
     ///
     /// # Errors
     /// Returns an error if the struct would be too large.
-    pub fn set_three(
-        &mut self,
-        value: Option<&std::collections::BTreeMap<String, u8>>,
-    ) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+    pub fn set_three<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = std::collections::BTreeMap<String, u8>> + ?Sized,
+    {
+        use proto_packet::support;
 
         unsafe {
-            io::set_tail_value_unchecked(&mut self.bytes, 4, 1, 1, value)?;
-            io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 3, 2);
+            support::set_tail_value_unchecked(&mut self.bytes, 4, 1, 1, Some(value))?;
+            support::encode_bool_bit_unchecked(true, &mut self.bytes, 3, 2);
         }
 
         Ok(())
+    }
+
+    /// Clears the `three` field, so it is absent.
+    pub fn clear_three(&mut self) {
+        use proto_packet::support;
+
+        unsafe {
+            support::clear_tail_unchecked(&mut self.bytes, 4, 1, 1);
+            support::encode_bool_bit_unchecked(false, &mut self.bytes, 3, 2);
+        }
     }
 
     /// Sets the element at the `index` of the `one` field, in place.
@@ -133,7 +156,7 @@ impl ListFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_two_at(&mut self, index: usize, value: &u8) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<u8, _>(
+            proto_packet::support::list_with_element_unchecked::<u8, _>(
                 match self.as_ref().two() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -143,7 +166,15 @@ impl ListFieldsBuf {
             )
         }?;
         unsafe {
-            proto_packet::io::set_present_tail_unchecked(&mut self.bytes, 4, 1, 0, 3, 1, &encoded)
+            proto_packet::support::set_present_tail_unchecked(
+                &mut self.bytes,
+                4,
+                1,
+                0,
+                3,
+                1,
+                &encoded,
+            )
         }
     }
 
@@ -154,7 +185,7 @@ impl ListFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_three_entry(&mut self, key: &String, value: &u8) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::map_with_entry_unchecked::<String, u8, _>(
+            proto_packet::support::map_with_entry_unchecked::<String, u8, _>(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -164,7 +195,15 @@ impl ListFieldsBuf {
             )
         }?;
         unsafe {
-            proto_packet::io::set_present_tail_unchecked(&mut self.bytes, 4, 1, 1, 3, 2, &encoded)
+            proto_packet::support::set_present_tail_unchecked(
+                &mut self.bytes,
+                4,
+                1,
+                1,
+                3,
+                2,
+                &encoded,
+            )
         }
     }
 
@@ -174,7 +213,7 @@ impl ListFieldsBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_three_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
         match unsafe {
-            proto_packet::io::map_without_entry_unchecked::<String, u8>(
+            proto_packet::support::map_without_entry_unchecked::<String, u8>(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -184,7 +223,7 @@ impl ListFieldsBuf {
         }? {
             Some(encoded) => {
                 unsafe {
-                    proto_packet::io::set_present_tail_unchecked(
+                    proto_packet::support::set_present_tail_unchecked(
                         &mut self.bytes,
                         4,
                         1,
@@ -219,7 +258,7 @@ impl ListFieldsBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

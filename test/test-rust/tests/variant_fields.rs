@@ -211,16 +211,19 @@ fn setters() {
         let start: VariantFields = VariantFields::new(Shape::Circle(5), Some(Shape::Flag(true)), 9);
         let mut buf: VariantFieldsBuf = VariantFieldsBuf::try_from(&start).unwrap();
         buf.set_one(&one).unwrap();
-        buf.set_two(two.as_ref()).unwrap();
+        match &two {
+            Some(two) => buf.set_two(two).unwrap(),
+            None => buf.clear_two(),
+        }
         let expected: VariantFields = start.with_one(one).with_two(two);
         assert_eq!(buf.as_bytes(), encode!(&expected), "{expected:?}");
     }
 
     let mut buf: VariantMessageBuf =
         VariantMessageBuf::try_from(&VariantMessage::default()).unwrap();
-    buf.set_one(Some(&Shape::Circle(5))).unwrap();
-    buf.set_two(Some(&[Shape::Flag(true)])).unwrap();
-    buf.set_one(Some(&Shape::Text("hi".to_string()))).unwrap();
+    buf.set_one(&Shape::Circle(5)).unwrap();
+    buf.set_two(&[Shape::Flag(true)][..]).unwrap();
+    buf.set_one(&Shape::Text("hi".to_string())).unwrap();
     let expected: VariantMessage = VariantMessage::default()
         .with_one(Some(Shape::Text("hi".to_string())))
         .with_two(Some(vec![Shape::Flag(true)]));

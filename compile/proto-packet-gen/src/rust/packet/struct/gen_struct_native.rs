@@ -111,7 +111,7 @@ impl RustGenerator {
                 .with_param(Var::from(("element", ref_type.as_str())))
                 .with_result(Self::ORDERING),
         );
-        self.add_io_import(&mut cmp_element);
+        self.add_support_import(&mut cmp_element);
         cmp_element.add_literal(self.order_chain(element_terms));
         let mut cmp_refs: Function = Function::from(
             Signature::from("cmp_refs")
@@ -119,7 +119,7 @@ impl RustGenerator {
                 .with_param(Var::from(("b", ref_type.as_str())))
                 .with_result(Self::ORDERING),
         );
-        self.add_io_import(&mut cmp_refs);
+        self.add_support_import(&mut cmp_refs);
         cmp_refs.add_literal(self.order_chain(ref_terms));
         vec![("cmp_element", cmp_element), ("cmp_refs", cmp_refs)]
     }
@@ -127,9 +127,9 @@ impl RustGenerator {
     /// Gets the expression that compares the `field` of the struct to the field of a read struct.
     ///
     /// # Note
-    /// - The type of the field picks the impl, & the `io` module is imported.
+    /// - The type of the field picks the impl, & the `support` module is imported.
     fn cmp_element_term(&self, field: &StructFieldContext) -> String {
-        let (io, ident): (&str, &str) = (Self::IO_LOCAL, field.ident());
+        let (io, ident): (&str, &str) = (Self::SUPPORT_LOCAL, field.ident());
         let getter: String = format!("element.{}()", self.getter_ident(field));
         match (field.is_optional(), field.is_boxed()) {
             (true, true) => {
@@ -149,7 +149,7 @@ impl RustGenerator {
         let getter: String = self.getter_ident(field);
         format!(
             "{}::cmp_refs::<{}>(a.{getter}(), b.{getter}())",
-            Self::IO_LOCAL,
+            Self::SUPPORT_LOCAL,
             field.rust_type()
         )
     }
@@ -322,7 +322,11 @@ impl RustGenerator {
                 },
             );
         }
-        format!("{}::check_struct_lens([{}])", Self::IO, terms.join(", "))
+        format!(
+            "{}::check_struct_lens([{}])",
+            Self::SUPPORT,
+            terms.join(", ")
+        )
     }
 
     /// Gets the expression of the encoded length of the `field` of the struct.
@@ -339,7 +343,7 @@ impl RustGenerator {
         field: &StructFieldContext,
         getter: &str,
     ) -> Option<String> {
-        let io: &str = Self::IO;
+        let io: &str = Self::SUPPORT;
         let levels: &str = Self::LEVELS_BELOW;
         let source: String = self.source_expression(field, getter);
         let is_nested: bool = self.is_nested_field(context, field);
@@ -425,7 +429,7 @@ impl RustGenerator {
     fn encode_tail_entry(&self, field: &StructFieldContext, getter: &str, start: &str) -> String {
         format!(
             "let end: usize = {}::{}({}, target, {start})",
-            Self::IO_LOCAL,
+            Self::SUPPORT_LOCAL,
             self.write_function(field),
             self.source_expression(field, getter)
         )
@@ -441,7 +445,7 @@ impl RustGenerator {
         };
         format!(
             "{}::encode_end_unchecked({end}, target, {})",
-            Self::IO_LOCAL,
+            Self::SUPPORT_LOCAL,
             ends_offset + StructLayout::END_SIZE * index
         )
     }
@@ -452,7 +456,7 @@ impl RustGenerator {
     /// - The `statements` go in the unsafe block, & the block gives the end of the last entry.
     fn encode_tail_function(&self, noun: &str, statements: Vec<String>) -> Function {
         let mut function: Function = self.gen_encode_to_slice_unchecked(noun, "target");
-        self.add_io_import_if_used(&mut function, &statements);
+        self.add_support_import_if_used(&mut function, &statements);
         if let Some(mut block) = self.unsafe_block(statements) {
             block.add_literal("end");
             function.add_statement(block);

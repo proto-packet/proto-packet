@@ -48,31 +48,31 @@ impl GeneralFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: Option<bool>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::encode_bool_bit_unchecked(value.unwrap_or_default(), self.bytes, 20, 1);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 20, 0);
+            support::encode_bool_bit_unchecked(value.unwrap_or_default(), self.bytes, 20, 1);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 20, 0);
         }
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: Option<proto_packet::types::Uuid>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 0);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 20, 2);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 0);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 20, 2);
         }
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: Option<char>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 16);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 20, 3);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 16);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 20, 3);
         }
     }
 }
@@ -95,7 +95,7 @@ impl GeneralFieldsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

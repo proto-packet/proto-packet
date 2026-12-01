@@ -1,5 +1,6 @@
 use crate::Error;
-use crate::io::{MAX_NESTED_LEVELS, Source, encode_entries_unchecked, entries_len_nested};
+use crate::io::{MAX_NESTED_LEVELS, Source};
+use crate::support::{encode_entries_unchecked, entries_len_nested};
 use std::collections::BTreeMap;
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;

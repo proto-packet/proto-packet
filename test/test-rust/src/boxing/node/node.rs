@@ -104,7 +104,7 @@ impl Node {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -125,12 +125,12 @@ impl Node {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.value(), target, 0);
-            io::write_value_unchecked(&u8::from(self.next().is_some()), target, 4);
-            let end: usize = io::write_optional_value_unchecked(self.next(), target, 5);
+            support::write_value_unchecked(&self.value(), target, 0);
+            support::write_value_unchecked(&u8::from(self.next().is_some()), target, 4);
+            let end: usize = support::write_optional_value_unchecked(self.next(), target, 5);
             end
         }
     }
@@ -170,10 +170,10 @@ unsafe impl proto_packet::io::Source for Node {
     }
 
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_struct_lens([
             5,
-            proto_packet::io::optional_value_len_nested(self.next(), levels - 1)?,
+            proto_packet::support::optional_value_len_nested(self.next(), levels - 1)?,
         ])
     }
 
@@ -219,17 +219,17 @@ unsafe impl proto_packet::io::Element for Node {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.value, element.value())
-            .then_with(|| io::cmp_optional_element(self.next.as_deref(), element.next()))
+        support::Element::cmp_element(&self.value, element.value())
+            .then_with(|| support::cmp_optional_element(self.next.as_deref(), element.next()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<u32>(a.value(), b.value())
-            .then_with(|| io::cmp_refs::<Option<crate::boxing::Node>>(a.next(), b.next()))
+        support::cmp_refs::<u32>(a.value(), b.value())
+            .then_with(|| support::cmp_refs::<Option<crate::boxing::Node>>(a.next(), b.next()))
     }
 }
 
@@ -238,8 +238,8 @@ impl proto_packet::serde::Serialize for Node {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "Node",
                 2,
@@ -256,7 +256,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Node {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Node",
             &["value", "next"],
@@ -299,25 +299,25 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeVisitor {
     {
         let mut value_: Option<u32> = None;
         let mut next_: Option<Box<crate::boxing::Node>> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "value" => proto_packet::serial::set_field(
+                "value" => proto_packet::support::set_field(
                     &mut value_,
-                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "value",
                 )?,
-                "next" => proto_packet::serial::set_field(
+                "next" => proto_packet::support::set_field(
                     &mut next_,
-                    proto_packet::serial::next_value::<Option<Box<crate::boxing::Node>>, _>(
+                    proto_packet::support::next_value::<Option<Box<crate::boxing::Node>>, _>(
                         &mut map,
                     )?,
                     "next",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Node {
-            value: proto_packet::serial::required_field(value_, "value")?,
+            value: proto_packet::support::required_field(value_, "value")?,
             next: next_,
         })
     }
@@ -327,8 +327,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Node {
-            value: proto_packet::serial::next_element::<u32, _>(&mut seq, 0, &self)?,
-            next: proto_packet::serial::next_element::<Option<Box<crate::boxing::Node>>, _>(
+            value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
+            next: proto_packet::support::next_element::<Option<Box<crate::boxing::Node>>, _>(
                 &mut seq, 1, &self,
             )?,
         })

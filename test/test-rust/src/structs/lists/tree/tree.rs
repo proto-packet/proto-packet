@@ -114,7 +114,7 @@ impl Tree {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -135,11 +135,11 @@ impl Tree {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.value(), target, 0);
-            let end: usize = io::write_value_unchecked(self.children(), target, 4);
+            support::write_value_unchecked(&self.value(), target, 0);
+            let end: usize = support::write_value_unchecked(self.children(), target, 4);
             end
         }
     }
@@ -177,10 +177,10 @@ unsafe impl proto_packet::io::Source for Tree {
     }
 
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        proto_packet::support::check_struct_lens([
             4,
-            proto_packet::io::Source::source_len_nested(self.children(), levels - 1)?,
+            proto_packet::support::Source::source_len_nested(self.children(), levels - 1)?,
         ])
     }
 
@@ -226,17 +226,17 @@ unsafe impl proto_packet::io::Element for Tree {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.value, element.value())
-            .then_with(|| io::Element::cmp_element(&self.children, element.children()))
+        support::Element::cmp_element(&self.value, element.value())
+            .then_with(|| support::Element::cmp_element(&self.children, element.children()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<u32>(a.value(), b.value()).then_with(|| {
-            io::cmp_refs::<Vec<crate::structs::lists::Tree>>(a.children(), b.children())
+        support::cmp_refs::<u32>(a.value(), b.value()).then_with(|| {
+            support::cmp_refs::<Vec<crate::structs::lists::Tree>>(a.children(), b.children())
         })
     }
 }
@@ -246,8 +246,8 @@ impl proto_packet::serde::Serialize for Tree {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Tree", 2, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Tree", 2, 0)?;
         fields.serialize_field("value", &self.value)?;
         fields.serialize_field("children", &self.children)?;
         fields.end()
@@ -259,7 +259,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Tree {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Tree",
             &["value", "children"],
@@ -302,27 +302,27 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
     {
         let mut value_: Option<u32> = None;
         let mut children_: Option<Vec<crate::structs::lists::Tree>> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "value" => proto_packet::serial::set_field(
+                "value" => proto_packet::support::set_field(
                     &mut value_,
-                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "value",
                 )?,
-                "children" => proto_packet::serial::set_field(
+                "children" => proto_packet::support::set_field(
                     &mut children_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<crate::structs::lists::Tree>,
                         _,
                     >(&mut map)?),
                     "children",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Tree {
-            value: proto_packet::serial::required_field(value_, "value")?,
-            children: proto_packet::serial::required_field(children_, "children")?,
+            value: proto_packet::support::required_field(value_, "value")?,
+            children: proto_packet::support::required_field(children_, "children")?,
         })
     }
 
@@ -331,8 +331,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Tree {
-            value: proto_packet::serial::next_element::<u32, _>(&mut seq, 0, &self)?,
-            children: proto_packet::serial::next_element::<Vec<crate::structs::lists::Tree>, _>(
+            value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
+            children: proto_packet::support::next_element::<Vec<crate::structs::lists::Tree>, _>(
                 &mut seq, 1, &self,
             )?,
         })

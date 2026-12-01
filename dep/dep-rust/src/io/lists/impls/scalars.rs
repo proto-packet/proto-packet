@@ -1,18 +1,19 @@
 use crate::Error;
-use crate::io::{
-    Element, Source, check_bool, check_char, check_exact_len, check_f32, check_f64,
-    decode_bool_byte_unchecked, decode_char_unchecked, decode_date_unchecked,
-    decode_duration_unchecked, decode_f32_unchecked, decode_f64_unchecked, decode_i8_unchecked,
-    decode_i16_unchecked, decode_i32_unchecked, decode_i64_unchecked, decode_i128_unchecked,
-    decode_microtime_unchecked, decode_millitime_unchecked, decode_nanotime_unchecked,
-    decode_plain_elements_unchecked, decode_u8_unchecked, decode_u16_unchecked,
-    decode_u32_unchecked, decode_u64_unchecked, decode_u128_unchecked, decode_uuid_unchecked,
-    encode_bool_byte_unchecked, encode_char_unchecked, encode_date_unchecked,
-    encode_duration_unchecked, encode_f32_unchecked, encode_f64_unchecked, encode_i8_unchecked,
-    encode_i16_unchecked, encode_i32_unchecked, encode_i64_unchecked, encode_i128_unchecked,
-    encode_microtime_unchecked, encode_millitime_unchecked, encode_nanotime_unchecked,
-    encode_plain_elements_unchecked, encode_u8_unchecked, encode_u16_unchecked,
-    encode_u32_unchecked, encode_u64_unchecked, encode_u128_unchecked, encode_uuid_unchecked,
+use crate::io::{Element, Source};
+use crate::support::{
+    check_bool, check_char, check_exact_len, check_f32, check_f64, decode_bool_byte_unchecked,
+    decode_char_unchecked, decode_date_unchecked, decode_duration_unchecked, decode_f32_unchecked,
+    decode_f64_unchecked, decode_i8_unchecked, decode_i16_unchecked, decode_i32_unchecked,
+    decode_i64_unchecked, decode_i128_unchecked, decode_microtime_unchecked,
+    decode_millitime_unchecked, decode_nanotime_unchecked, decode_plain_elements_unchecked,
+    decode_u8_unchecked, decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked,
+    decode_u128_unchecked, decode_uuid_unchecked, encode_bool_byte_unchecked,
+    encode_char_unchecked, encode_date_unchecked, encode_duration_unchecked, encode_f32_unchecked,
+    encode_f64_unchecked, encode_i8_unchecked, encode_i16_unchecked, encode_i32_unchecked,
+    encode_i64_unchecked, encode_i128_unchecked, encode_microtime_unchecked,
+    encode_millitime_unchecked, encode_nanotime_unchecked, encode_plain_elements_unchecked,
+    encode_u8_unchecked, encode_u16_unchecked, encode_u32_unchecked, encode_u64_unchecked,
+    encode_u128_unchecked, encode_uuid_unchecked,
 };
 use crate::types::{Date, Duration, Float32, Float64, Microtime, Millitime, Nanotime, Uuid};
 use std::cmp::Ordering;

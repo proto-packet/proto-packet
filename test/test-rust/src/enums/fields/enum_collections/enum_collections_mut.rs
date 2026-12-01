@@ -48,16 +48,16 @@ impl EnumCollectionsMut<'_> {
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: &[crate::enums::colors::Color; 3]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 0) };
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: Option<&[crate::enums::colors::Level; 2]>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 6);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 10, 0);
+            support::write_optional_value_unchecked(value, self.bytes, 6);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 10, 0);
         }
     }
 
@@ -71,7 +71,7 @@ impl EnumCollectionsMut<'_> {
         value: crate::enums::colors::Color,
     ) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<crate::enums::colors::Color, 3>(
+            proto_packet::support::set_array_element_unchecked::<crate::enums::colors::Color, 3>(
                 self.bytes, 0, index, value,
             )
         }
@@ -86,11 +86,11 @@ impl EnumCollectionsMut<'_> {
         index: usize,
         value: crate::enums::colors::Level,
     ) -> Result<(), proto_packet::Error> {
-        if !unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 10, 0) } {
+        if !unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 10, 0) } {
             return Err(proto_packet::Error::IndexOutOfRange);
         }
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<crate::enums::colors::Level, 2>(
+            proto_packet::support::set_array_element_unchecked::<crate::enums::colors::Level, 2>(
                 self.bytes, 6, index, value,
             )
         }
@@ -115,7 +115,7 @@ impl EnumCollectionsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

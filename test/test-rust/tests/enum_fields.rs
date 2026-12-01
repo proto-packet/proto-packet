@@ -294,7 +294,7 @@ fn setters() {
     assert_eq!(bytes, encode!(&expected.with_two(Some(color(4)))));
 
     let mut buf: EnumMessageBuf = EnumMessageBuf::try_from(&EnumMessage::default()).unwrap();
-    buf.set_two(Some(&[Color::Green, Color::Red])).unwrap();
+    buf.set_two(&[Color::Green, Color::Red][..]).unwrap();
     buf.set_one(Some(Color::Blue)).unwrap();
     buf.set_one(Some(Color::Red)).unwrap();
     let expected: EnumMessage = EnumMessage::default()

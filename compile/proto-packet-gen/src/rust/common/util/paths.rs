@@ -9,8 +9,11 @@ impl RustGenerator {
     /// The path of the `io` module of the runtime.
     pub(crate) const IO: &str = "proto_packet::io";
 
-    /// The name of the `io` module of the runtime in a function that imports it.
-    pub(crate) const IO_LOCAL: &str = "io";
+    /// The path of the `support` module of the runtime, with what generated code uses.
+    pub(crate) const SUPPORT: &str = "proto_packet::support";
+
+    /// The name of the `support` module of the runtime in a function that imports it.
+    pub(crate) const SUPPORT_LOCAL: &str = "support";
 
     /// The path of the `message` module of the runtime.
     pub(crate) const MESSAGE: &str = "proto_packet::message";

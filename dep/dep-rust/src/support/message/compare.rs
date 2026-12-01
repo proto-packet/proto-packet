@@ -1,6 +1,7 @@
 use crate::Error;
-use crate::io::{Element, cmp_le_bytes};
+use crate::io::Element;
 use crate::message::{MessageRef, UnknownFields};
+use crate::support::cmp_le_bytes;
 use std::cmp::Ordering;
 
 /// Gets the encoded length of the `value` of a field, when a message has the field.

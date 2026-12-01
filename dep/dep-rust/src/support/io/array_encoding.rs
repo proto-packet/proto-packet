@@ -1,7 +1,6 @@
 use crate::Error;
-use crate::io::{
-    Element, EncodedEndList, MAX_NESTED_LEVELS, Source, encode_end_unchecked, is_within_levels,
-};
+use crate::io::{Element, EncodedEndList, MAX_NESTED_LEVELS, Source};
+use crate::support::{encode_end_unchecked, is_within_levels};
 use std::borrow::Borrow;
 
 /// Gets the encoded length of the `array`, which is 0 if it is absent.

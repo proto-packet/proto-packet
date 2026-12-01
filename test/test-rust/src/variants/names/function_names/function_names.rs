@@ -66,7 +66,7 @@ impl Ord for FunctionNames {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::variant::cmp_tags(a.tag_number, b.tag_number)
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Bytes(a), Self::Bytes(b)) => <u8 as proto_packet::io::Element>::cmp_bytes(a, b),
@@ -75,7 +75,7 @@ impl Ord for FunctionNames {
                 <u8 as proto_packet::io::Element>::cmp_bytes(a, b)
             }
             (Self::View(a), Self::View(b)) => <u8 as proto_packet::io::Element>::cmp_bytes(a, b),
-            _ => proto_packet::variant::cmp_tags(self.tag_number(), other.tag_number()),
+            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }
@@ -169,12 +169,12 @@ impl FunctionNames {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         match self {
             Self::Unrecognized(unrecognized) => {
-                proto_packet::variant::variant_bytes_len(unrecognized.value.len())
+                proto_packet::support::variant_bytes_len(unrecognized.value.len())
             }
-            Self::Bytes(value) => proto_packet::variant::variant_len(value),
-            Self::Ref(value) => proto_packet::variant::variant_len(value),
-            Self::Variant(value) => proto_packet::variant::variant_len(value),
-            Self::View(value) => proto_packet::variant::variant_len(value),
+            Self::Bytes(value) => proto_packet::support::variant_len(value),
+            Self::Ref(value) => proto_packet::support::variant_len(value),
+            Self::Variant(value) => proto_packet::support::variant_len(value),
+            Self::View(value) => proto_packet::support::variant_len(value),
         }
     }
 
@@ -185,7 +185,7 @@ impl FunctionNames {
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -208,35 +208,35 @@ impl FunctionNames {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         match self {
             Self::Unrecognized(unrecognized) => unsafe {
-                proto_packet::variant::encode_variant_bytes_unchecked(
+                proto_packet::support::encode_variant_bytes_unchecked(
                     unrecognized.tag_number,
                     unrecognized.value.as_slice(),
                     target,
                 )
             },
             Self::Bytes(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(1).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Ref(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(2).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Variant(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(3).unwrap() },
                     value,
                     target,
                 )
             },
             Self::View(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(4).unwrap() },
                     value,
                     target,
@@ -331,7 +331,7 @@ unsafe impl proto_packet::io::Element for FunctionNames {
         &self,
         element: <Self as proto_packet::io::Element>::Ref<'_>,
     ) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(
@@ -352,17 +352,17 @@ impl proto_packet::serde::Serialize for FunctionNames {
         S: proto_packet::serde::Serializer,
     {
         match self {
-            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+            Self::Unrecognized(unrecognized) => proto_packet::support::serialize_unrecognized_case(
                 unrecognized.tag_number,
                 unrecognized.value.as_slice(),
                 serializer,
             ),
-            Self::Bytes(value) => proto_packet::serial::serialize_case("Bytes", value, serializer),
-            Self::Ref(value) => proto_packet::serial::serialize_case("Ref", value, serializer),
+            Self::Bytes(value) => proto_packet::support::serialize_case("Bytes", value, serializer),
+            Self::Ref(value) => proto_packet::support::serialize_case("Ref", value, serializer),
             Self::Variant(value) => {
-                proto_packet::serial::serialize_case("Variant", value, serializer)
+                proto_packet::support::serialize_case("Variant", value, serializer)
             }
-            Self::View(value) => proto_packet::serial::serialize_case("View", value, serializer),
+            Self::View(value) => proto_packet::support::serialize_case("View", value, serializer),
         }
     }
 }
@@ -372,7 +372,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for FunctionNames {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_variant(deserializer, FunctionNamesVisitor)
+        proto_packet::support::deserialize_variant(deserializer, FunctionNamesVisitor)
     }
 }
 
@@ -408,31 +408,33 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
         let value: FunctionNames = match key.as_str() {
-            "Bytes" => FunctionNames::Bytes(proto_packet::serial::next_value::<u8, _>(&mut map)?),
-            "1" => {
-                FunctionNames::Bytes(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?)
-            }
-            "Ref" => FunctionNames::Ref(proto_packet::serial::next_value::<u8, _>(&mut map)?),
-            "2" => FunctionNames::Ref(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?),
+            "Bytes" => FunctionNames::Bytes(proto_packet::support::next_value::<u8, _>(&mut map)?),
+            "1" => FunctionNames::Bytes(proto_packet::support::next_encoded_value::<u8, _>(
+                &mut map,
+            )?),
+            "Ref" => FunctionNames::Ref(proto_packet::support::next_value::<u8, _>(&mut map)?),
+            "2" => FunctionNames::Ref(proto_packet::support::next_encoded_value::<u8, _>(
+                &mut map,
+            )?),
             "Variant" => {
-                FunctionNames::Variant(proto_packet::serial::next_value::<u8, _>(&mut map)?)
+                FunctionNames::Variant(proto_packet::support::next_value::<u8, _>(&mut map)?)
             }
-            "3" => {
-                FunctionNames::Variant(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?)
-            }
-            "View" => FunctionNames::View(proto_packet::serial::next_value::<u8, _>(&mut map)?),
-            "4" => {
-                FunctionNames::View(proto_packet::serial::next_encoded_value::<u8, _>(&mut map)?)
-            }
+            "3" => FunctionNames::Variant(proto_packet::support::next_encoded_value::<u8, _>(
+                &mut map,
+            )?),
+            "View" => FunctionNames::View(proto_packet::support::next_value::<u8, _>(&mut map)?),
+            "4" => FunctionNames::View(proto_packet::support::next_encoded_value::<u8, _>(
+                &mut map,
+            )?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
-                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                    proto_packet::support::next_unrecognized_case(key, &mut map)?;
                 FunctionNames::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
-        proto_packet::serial::end_case(&mut map)?;
+        proto_packet::support::end_case(&mut map)?;
         Ok(value)
     }
 }

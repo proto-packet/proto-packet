@@ -181,7 +181,7 @@ impl RustGenerator {
     /// - The bytes of a variant are its tag number & then its value.
     /// - Two values of a case are compared by their bytes, & two cases by their tag numbers.
     fn gen_variant_ord(&self, context: &VariantContext) -> ImplBlock {
-        let cmp_tags = |a: &str, b: &str| format!("{}::cmp_tags({a}, {b})", Self::VARIANT);
+        let cmp_tags = |a: &str, b: &str| format!("{}::cmp_tags({a}, {b})", Self::SUPPORT);
         let mut by_cases: MatchStatement = MatchStatement::from("(self, other)").with_match_case(
             MatchCase::from(format!(
                 "({}, {})",
@@ -330,7 +330,7 @@ impl RustGenerator {
         let mut len: MatchStatement = MatchStatement::from("self").with_match_case(
             MatchCase::from(self.unrecognized_pattern("unrecognized")).with_literal(format!(
                 "{}::variant_bytes_len(unrecognized.value.len())",
-                Self::VARIANT
+                Self::SUPPORT
             )),
         );
         for case in context.fields() {
@@ -340,11 +340,11 @@ impl RustGenerator {
                     if self.is_nested_field(context, case) {
                         format!(
                             "{}::variant_len_nested({value}, {})",
-                            Self::VARIANT,
+                            Self::SUPPORT,
                             Self::LEVELS_BELOW
                         )
                     } else {
-                        format!("{}::variant_len({value})", Self::VARIANT)
+                        format!("{}::variant_len({value})", Self::SUPPORT)
                     },
                 ),
             );
@@ -360,14 +360,14 @@ impl RustGenerator {
         let mut encode: MatchStatement = MatchStatement::from("self").with_match_case(
             MatchCase::from(self.unrecognized_pattern("unrecognized")).with_literal(format!(
                 "unsafe {{ {}::encode_variant_bytes_unchecked(unrecognized.tag_number, unrecognized.value.as_slice(), target) }}",
-                Self::VARIANT
+                Self::SUPPORT
             )),
         );
         for case in context.fields() {
             encode.add_match_case(
                 MatchCase::from(self.case_pattern(case, "value")).with_literal(format!(
                     "unsafe {{ {}::encode_variant_unchecked({}, {}, target) }}",
-                    Self::VARIANT,
+                    Self::SUPPORT,
                     self.tag_number_expression(case.tag_number()),
                     self.case_element_expression(case, "value")
                 )),

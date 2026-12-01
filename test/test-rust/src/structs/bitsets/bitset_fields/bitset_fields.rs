@@ -200,12 +200,12 @@ impl BitsetFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             13,
-            proto_packet::io::Source::source_len(self.one())?,
-            proto_packet::io::optional_value_len(self.two())?,
-            proto_packet::io::Source::source_len(self.three())?,
-            proto_packet::io::Source::source_len(self.four())?,
+            proto_packet::support::Source::source_len(self.one())?,
+            proto_packet::support::optional_value_len(self.two())?,
+            proto_packet::support::Source::source_len(self.three())?,
+            proto_packet::support::Source::source_len(self.four())?,
         ])
     }
 
@@ -216,7 +216,7 @@ impl BitsetFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -237,17 +237,17 @@ impl BitsetFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&u8::from(self.two().is_some()), target, 0);
-            let end: usize = io::write_value_unchecked(self.one(), target, 13);
-            io::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = io::write_optional_value_unchecked(self.two(), target, end);
-            io::encode_end_unchecked(end - 1, target, 5);
-            let end: usize = io::write_value_unchecked(self.three(), target, end);
-            io::encode_end_unchecked(end - 1, target, 9);
-            let end: usize = io::write_value_unchecked(self.four(), target, end);
+            support::write_value_unchecked(&u8::from(self.two().is_some()), target, 0);
+            let end: usize = support::write_value_unchecked(self.one(), target, 13);
+            support::encode_end_unchecked(end - 1, target, 1);
+            let end: usize = support::write_optional_value_unchecked(self.two(), target, end);
+            support::encode_end_unchecked(end - 1, target, 5);
+            let end: usize = support::write_value_unchecked(self.three(), target, end);
+            support::encode_end_unchecked(end - 1, target, 9);
+            let end: usize = support::write_value_unchecked(self.four(), target, end);
             end
         }
     }
@@ -329,22 +329,26 @@ unsafe impl proto_packet::io::Element for BitsetFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.one, element.one())
-            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
-            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
-            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
+        support::Element::cmp_element(&self.one, element.one())
+            .then_with(|| support::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| support::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| support::Element::cmp_element(&self.four, element.four()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<proto_packet::types::Bitset>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<Option<proto_packet::types::Bitset>>(a.two(), b.two()))
-            .then_with(|| io::cmp_refs::<Vec<proto_packet::types::Bitset>>(a.three(), b.three()))
+        support::cmp_refs::<proto_packet::types::Bitset>(a.one(), b.one())
             .then_with(|| {
-                io::cmp_refs::<
+                support::cmp_refs::<Option<proto_packet::types::Bitset>>(a.two(), b.two())
+            })
+            .then_with(|| {
+                support::cmp_refs::<Vec<proto_packet::types::Bitset>>(a.three(), b.three())
+            })
+            .then_with(|| {
+                support::cmp_refs::<
                     std::collections::BTreeMap<
                         proto_packet::types::Bitset,
                         proto_packet::types::Bitset,
@@ -359,8 +363,8 @@ impl proto_packet::serde::Serialize for BitsetFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "BitsetFields",
                 4,
@@ -379,7 +383,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for BitsetFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "BitsetFields",
             &["one", "two", "three", "four"],
@@ -426,34 +430,34 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
         let mut four_: Option<
             std::collections::BTreeMap<proto_packet::types::Bitset, proto_packet::types::Bitset>,
         > = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Bitset,
                         _,
                     >(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    proto_packet::serial::next_value::<Option<proto_packet::types::Bitset>, _>(
+                    proto_packet::support::next_value::<Option<proto_packet::types::Bitset>, _>(
                         &mut map,
                     )?,
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut three_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::Bitset>,
                         _,
                     >(&mut map)?),
                     "three",
                 )?,
-                "four" => proto_packet::serial::set_field(
+                "four" => proto_packet::support::set_field(
                     &mut four_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<
                             proto_packet::types::Bitset,
                             proto_packet::types::Bitset,
@@ -462,14 +466,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
                     >(&mut map)?),
                     "four",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(BitsetFields {
-            one: proto_packet::serial::required_field(one_, "one")?,
+            one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
-            three: proto_packet::serial::required_field(three_, "three")?,
-            four: proto_packet::serial::required_field(four_, "four")?,
+            three: proto_packet::support::required_field(three_, "three")?,
+            four: proto_packet::support::required_field(four_, "four")?,
         })
     }
 
@@ -478,16 +482,16 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(BitsetFields {
-            one: proto_packet::serial::next_element::<proto_packet::types::Bitset, _>(
+            one: proto_packet::support::next_element::<proto_packet::types::Bitset, _>(
                 &mut seq, 0, &self,
             )?,
-            two: proto_packet::serial::next_element::<Option<proto_packet::types::Bitset>, _>(
+            two: proto_packet::support::next_element::<Option<proto_packet::types::Bitset>, _>(
                 &mut seq, 1, &self,
             )?,
-            three: proto_packet::serial::next_element::<Vec<proto_packet::types::Bitset>, _>(
+            three: proto_packet::support::next_element::<Vec<proto_packet::types::Bitset>, _>(
                 &mut seq, 2, &self,
             )?,
-            four: proto_packet::serial::next_element::<
+            four: proto_packet::support::next_element::<
                 std::collections::BTreeMap<
                     proto_packet::types::Bitset,
                     proto_packet::types::Bitset,

@@ -48,17 +48,17 @@ impl OddArraysMut<'_> {
 
     /// Sets the `flags` field.
     pub fn set_flags(&mut self, value: &[[bool; 3]; 2]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 0) };
     }
 
     /// Sets the `empties` field.
     pub fn set_empties(&mut self, value: &[crate::structs::empty::Empty; 2]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 2) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 2) };
     }
 
     /// Sets the `last` field.
     pub fn set_last(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 2, 0) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 2, 0) };
     }
 
     /// Sets the element at the `index` of the `flags` field, in place.
@@ -71,7 +71,7 @@ impl OddArraysMut<'_> {
         value: [bool; 3],
     ) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<[bool; 3], 2>(
+            proto_packet::support::set_array_element_unchecked::<[bool; 3], 2>(
                 self.bytes, 0, index, value,
             )
         }
@@ -87,7 +87,7 @@ impl OddArraysMut<'_> {
         value: crate::structs::empty::Empty,
     ) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<crate::structs::empty::Empty, 2>(
+            proto_packet::support::set_array_element_unchecked::<crate::structs::empty::Empty, 2>(
                 self.bytes, 2, index, value,
             )
         }
@@ -112,7 +112,7 @@ impl OddArraysMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -197,9 +197,9 @@ impl BoxedFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             25,
-            proto_packet::io::optional_value_len(self.four())?,
+            proto_packet::support::optional_value_len(self.four())?,
         ])
     }
 
@@ -210,7 +210,7 @@ impl BoxedFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -231,19 +231,19 @@ impl BoxedFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(self.one(), target, 0);
-            io::write_optional_value_unchecked(self.two(), target, 8);
-            io::write_value_unchecked(self.three(), target, 16);
-            io::write_value_unchecked(&self.five(), target, 22);
-            io::write_value_unchecked(
+            support::write_value_unchecked(self.one(), target, 0);
+            support::write_optional_value_unchecked(self.two(), target, 8);
+            support::write_value_unchecked(self.three(), target, 16);
+            support::write_value_unchecked(&self.five(), target, 22);
+            support::write_value_unchecked(
                 &(u8::from(self.two().is_some()) | (u8::from(self.four().is_some()) << 1)),
                 target,
                 24,
             );
-            let end: usize = io::write_optional_value_unchecked(self.four(), target, 25);
+            let end: usize = support::write_optional_value_unchecked(self.four(), target, 25);
             end
         }
     }
@@ -328,23 +328,23 @@ unsafe impl proto_packet::io::Element for BoxedFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&*self.one, element.one())
-            .then_with(|| io::cmp_optional_element(self.two.as_deref(), element.two()))
-            .then_with(|| io::Element::cmp_element(&*self.three, element.three()))
-            .then_with(|| io::cmp_optional_element(self.four.as_deref(), element.four()))
-            .then_with(|| io::Element::cmp_element(&self.five, element.five()))
+        support::Element::cmp_element(&*self.one, element.one())
+            .then_with(|| support::cmp_optional_element(self.two.as_deref(), element.two()))
+            .then_with(|| support::Element::cmp_element(&*self.three, element.three()))
+            .then_with(|| support::cmp_optional_element(self.four.as_deref(), element.four()))
+            .then_with(|| support::Element::cmp_element(&self.five, element.five()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<crate::boxing::Point>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<Option<crate::boxing::Point>>(a.two(), b.two()))
-            .then_with(|| io::cmp_refs::<[u16; 3]>(a.three(), b.three()))
-            .then_with(|| io::cmp_refs::<Option<[String; 2]>>(a.four(), b.four()))
-            .then_with(|| io::cmp_refs::<crate::boxing::Color>(a.five(), b.five()))
+        support::cmp_refs::<crate::boxing::Point>(a.one(), b.one())
+            .then_with(|| support::cmp_refs::<Option<crate::boxing::Point>>(a.two(), b.two()))
+            .then_with(|| support::cmp_refs::<[u16; 3]>(a.three(), b.three()))
+            .then_with(|| support::cmp_refs::<Option<[String; 2]>>(a.four(), b.four()))
+            .then_with(|| support::cmp_refs::<crate::boxing::Color>(a.five(), b.five()))
     }
 }
 
@@ -353,8 +353,8 @@ impl proto_packet::serde::Serialize for BoxedFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "BoxedFields",
                 5,
@@ -374,7 +374,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for BoxedFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "BoxedFields",
             &["one", "two", "three", "four", "five"],
@@ -420,51 +420,49 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
         let mut three_: Option<Box<[u16; 3]>> = None;
         let mut four_: Option<Box<[String; 2]>> = None;
         let mut five_: Option<crate::boxing::Color> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Box<crate::boxing::Point>,
                         _,
                     >(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    proto_packet::serial::next_value::<Option<Box<crate::boxing::Point>>, _>(
+                    proto_packet::support::next_value::<Option<Box<crate::boxing::Point>>, _>(
                         &mut map,
                     )?,
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut three_,
-                    Some(proto_packet::serial::next_value::<Box<[u16; 3]>, _>(
+                    Some(proto_packet::support::next_value::<Box<[u16; 3]>, _>(
                         &mut map,
                     )?),
                     "three",
                 )?,
-                "four" => proto_packet::serial::set_field(
+                "four" => proto_packet::support::set_field(
                     &mut four_,
-                    proto_packet::serial::next_value::<Option<Box<[String; 2]>>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<Box<[String; 2]>>, _>(&mut map)?,
                     "four",
                 )?,
-                "five" => proto_packet::serial::set_field(
+                "five" => proto_packet::support::set_field(
                     &mut five_,
-                    Some(proto_packet::serial::next_value::<crate::boxing::Color, _>(
-                        &mut map,
-                    )?),
+                    Some(proto_packet::support::next_value::<crate::boxing::Color, _>(&mut map)?),
                     "five",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(BoxedFields {
-            one: proto_packet::serial::required_field(one_, "one")?,
+            one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
-            three: proto_packet::serial::required_field(three_, "three")?,
+            three: proto_packet::support::required_field(three_, "three")?,
             four: four_,
-            five: proto_packet::serial::required_field(five_, "five")?,
+            five: proto_packet::support::required_field(five_, "five")?,
         })
     }
 
@@ -473,17 +471,17 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(BoxedFields {
-            one: proto_packet::serial::next_element::<Box<crate::boxing::Point>, _>(
+            one: proto_packet::support::next_element::<Box<crate::boxing::Point>, _>(
                 &mut seq, 0, &self,
             )?,
-            two: proto_packet::serial::next_element::<Option<Box<crate::boxing::Point>>, _>(
+            two: proto_packet::support::next_element::<Option<Box<crate::boxing::Point>>, _>(
                 &mut seq, 1, &self,
             )?,
-            three: proto_packet::serial::next_element::<Box<[u16; 3]>, _>(&mut seq, 2, &self)?,
-            four: proto_packet::serial::next_element::<Option<Box<[String; 2]>>, _>(
+            three: proto_packet::support::next_element::<Box<[u16; 3]>, _>(&mut seq, 2, &self)?,
+            four: proto_packet::support::next_element::<Option<Box<[String; 2]>>, _>(
                 &mut seq, 3, &self,
             )?,
-            five: proto_packet::serial::next_element::<crate::boxing::Color, _>(
+            five: proto_packet::support::next_element::<crate::boxing::Color, _>(
                 &mut seq, 4, &self,
             )?,
         })

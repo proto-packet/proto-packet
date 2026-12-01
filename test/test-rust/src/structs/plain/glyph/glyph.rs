@@ -142,7 +142,7 @@ impl Glyph {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -163,12 +163,12 @@ impl Glyph {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.character(), target, 0);
-            io::write_value_unchecked(&self.width(), target, 4);
-            io::write_value_unchecked(&self.id(), target, 12);
+            support::write_value_unchecked(&self.character(), target, 0);
+            support::write_value_unchecked(&self.width(), target, 4);
+            support::write_value_unchecked(&self.id(), target, 12);
         }
 
         28
@@ -245,19 +245,19 @@ unsafe impl proto_packet::io::Element for Glyph {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.character, element.character())
-            .then_with(|| io::Element::cmp_element(&self.width, element.width()))
-            .then_with(|| io::Element::cmp_element(&self.id, element.id()))
+        support::Element::cmp_element(&self.character, element.character())
+            .then_with(|| support::Element::cmp_element(&self.width, element.width()))
+            .then_with(|| support::Element::cmp_element(&self.id, element.id()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<char>(a.character(), b.character())
-            .then_with(|| io::cmp_refs::<proto_packet::types::Float64>(a.width(), b.width()))
-            .then_with(|| io::cmp_refs::<proto_packet::types::Uuid>(a.id(), b.id()))
+        support::cmp_refs::<char>(a.character(), b.character())
+            .then_with(|| support::cmp_refs::<proto_packet::types::Float64>(a.width(), b.width()))
+            .then_with(|| support::cmp_refs::<proto_packet::types::Uuid>(a.id(), b.id()))
     }
 }
 
@@ -266,8 +266,8 @@ impl proto_packet::serde::Serialize for Glyph {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Glyph", 3, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Glyph", 3, 0)?;
         fields.serialize_field("character", &self.character)?;
         fields.serialize_field("width", &self.width)?;
         fields.serialize_field("id", &self.id)?;
@@ -280,7 +280,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Glyph {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Glyph",
             &["character", "width", "id"],
@@ -324,36 +324,36 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GlyphVisitor {
         let mut character_: Option<char> = None;
         let mut width_: Option<proto_packet::types::Float64> = None;
         let mut id_: Option<proto_packet::types::Uuid> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "character" => proto_packet::serial::set_field(
+                "character" => proto_packet::support::set_field(
                     &mut character_,
-                    Some(proto_packet::serial::next_value::<char, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<char, _>(&mut map)?),
                     "character",
                 )?,
-                "width" => proto_packet::serial::set_field(
+                "width" => proto_packet::support::set_field(
                     &mut width_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Float64,
                         _,
                     >(&mut map)?),
                     "width",
                 )?,
-                "id" => proto_packet::serial::set_field(
+                "id" => proto_packet::support::set_field(
                     &mut id_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Uuid,
                         _,
                     >(&mut map)?),
                     "id",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Glyph {
-            character: proto_packet::serial::required_field(character_, "character")?,
-            width: proto_packet::serial::required_field(width_, "width")?,
-            id: proto_packet::serial::required_field(id_, "id")?,
+            character: proto_packet::support::required_field(character_, "character")?,
+            width: proto_packet::support::required_field(width_, "width")?,
+            id: proto_packet::support::required_field(id_, "id")?,
         })
     }
 
@@ -362,11 +362,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GlyphVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Glyph {
-            character: proto_packet::serial::next_element::<char, _>(&mut seq, 0, &self)?,
-            width: proto_packet::serial::next_element::<proto_packet::types::Float64, _>(
+            character: proto_packet::support::next_element::<char, _>(&mut seq, 0, &self)?,
+            width: proto_packet::support::next_element::<proto_packet::types::Float64, _>(
                 &mut seq, 1, &self,
             )?,
-            id: proto_packet::serial::next_element::<proto_packet::types::Uuid, _>(
+            id: proto_packet::support::next_element::<proto_packet::types::Uuid, _>(
                 &mut seq, 2, &self,
             )?,
         })

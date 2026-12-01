@@ -24,18 +24,18 @@ impl BudRef<'_> {
     /// Returns an error if the `bytes` are not a valid encoding.
     /// Returns an error if the struct needs more than the `levels`.
     pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_nested_levels(levels, 1)?;
-        io::check_exact_len(bytes, 5)?;
-        io::check_unused_bits(bytes[4], 1)?;
-        if unsafe { io::decode_bool_bit_unchecked(bytes, 4, 0) } {
-            <crate::levels::structs::Leaf as io::Element>::validate_nested_element(
+        support::check_nested_levels(levels, 1)?;
+        support::check_exact_len(bytes, 5)?;
+        support::check_unused_bits(bytes[4], 1)?;
+        if unsafe { support::decode_bool_bit_unchecked(bytes, 4, 0) } {
+            <crate::levels::structs::Leaf as support::Element>::validate_nested_element(
                 &bytes[0..4],
                 levels - 1,
             )?;
         } else {
-            io::check_absent(bytes, 0, 4)?;
+            support::check_absent(bytes, 0, 4)?;
         }
         Ok(())
     }
@@ -95,9 +95,9 @@ impl<'a> BudRef<'a> {
     /// Gets the `leaf` field.
     #[must_use]
     pub fn leaf(&self) -> Option<crate::levels::structs::LeafRef<'a>> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 4, 0) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 4, 0) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<crate::levels::structs::Leaf>(
+                proto_packet::support::read_value_unchecked::<crate::levels::structs::Leaf>(
                     self.bytes, 0,
                 )
             })
@@ -125,7 +125,7 @@ impl BudRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

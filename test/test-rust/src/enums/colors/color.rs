@@ -105,7 +105,7 @@ impl proto_packet::serde::Serialize for Color {
             Self::Green => Some("Green"),
             Self::Blue => Some("Blue"),
         };
-        proto_packet::serial::serialize_enum(*self, name, serializer)
+        proto_packet::support::serialize_enum(*self, name, serializer)
     }
 }
 
@@ -114,7 +114,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Color {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_enum(
+        proto_packet::support::deserialize_enum(
             deserializer,
             &[
                 ("Red", Self::Red),

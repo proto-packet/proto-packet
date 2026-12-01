@@ -71,7 +71,7 @@ impl Ord for ShapeTwo {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::variant::cmp_tags(a.tag_number, b.tag_number)
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Circle(a), Self::Circle(b)) => {
@@ -87,7 +87,7 @@ impl Ord for ShapeTwo {
             (Self::Polygon(a), Self::Polygon(b)) => {
                 <Vec<u32> as proto_packet::io::Element>::cmp_bytes(a, b)
             }
-            _ => proto_packet::variant::cmp_tags(self.tag_number(), other.tag_number()),
+            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }
@@ -200,13 +200,13 @@ impl ShapeTwo {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         match self {
             Self::Unrecognized(unrecognized) => {
-                proto_packet::variant::variant_bytes_len(unrecognized.value.len())
+                proto_packet::support::variant_bytes_len(unrecognized.value.len())
             }
-            Self::Circle(value) => proto_packet::variant::variant_len(value),
-            Self::Square(value) => proto_packet::variant::variant_len(value),
-            Self::Text(value) => proto_packet::variant::variant_len(value),
-            Self::Flag(value) => proto_packet::variant::variant_len(value),
-            Self::Polygon(value) => proto_packet::variant::variant_len(value),
+            Self::Circle(value) => proto_packet::support::variant_len(value),
+            Self::Square(value) => proto_packet::support::variant_len(value),
+            Self::Text(value) => proto_packet::support::variant_len(value),
+            Self::Flag(value) => proto_packet::support::variant_len(value),
+            Self::Polygon(value) => proto_packet::support::variant_len(value),
         }
     }
 
@@ -217,7 +217,7 @@ impl ShapeTwo {
     /// # Errors
     /// Returns an error if the variant can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -240,42 +240,42 @@ impl ShapeTwo {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         match self {
             Self::Unrecognized(unrecognized) => unsafe {
-                proto_packet::variant::encode_variant_bytes_unchecked(
+                proto_packet::support::encode_variant_bytes_unchecked(
                     unrecognized.tag_number,
                     unrecognized.value.as_slice(),
                     target,
                 )
             },
             Self::Circle(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(1).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Square(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(2).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Text(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(3).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Flag(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(4).unwrap() },
                     value,
                     target,
                 )
             },
             Self::Polygon(value) => unsafe {
-                proto_packet::variant::encode_variant_unchecked(
+                proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(5).unwrap() },
                     value,
                     target,
@@ -368,7 +368,7 @@ unsafe impl proto_packet::io::Element for ShapeTwo {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -386,21 +386,21 @@ impl proto_packet::serde::Serialize for ShapeTwo {
         S: proto_packet::serde::Serializer,
     {
         match self {
-            Self::Unrecognized(unrecognized) => proto_packet::serial::serialize_unrecognized_case(
+            Self::Unrecognized(unrecognized) => proto_packet::support::serialize_unrecognized_case(
                 unrecognized.tag_number,
                 unrecognized.value.as_slice(),
                 serializer,
             ),
             Self::Circle(value) => {
-                proto_packet::serial::serialize_case("Circle", value, serializer)
+                proto_packet::support::serialize_case("Circle", value, serializer)
             }
             Self::Square(value) => {
-                proto_packet::serial::serialize_case("Square", value, serializer)
+                proto_packet::support::serialize_case("Square", value, serializer)
             }
-            Self::Text(value) => proto_packet::serial::serialize_case("Text", value, serializer),
-            Self::Flag(value) => proto_packet::serial::serialize_case("Flag", value, serializer),
+            Self::Text(value) => proto_packet::support::serialize_case("Text", value, serializer),
+            Self::Flag(value) => proto_packet::support::serialize_case("Flag", value, serializer),
             Self::Polygon(value) => {
-                proto_packet::serial::serialize_case("Polygon", value, serializer)
+                proto_packet::support::serialize_case("Polygon", value, serializer)
             }
         }
     }
@@ -411,7 +411,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for ShapeTwo {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_variant(deserializer, ShapeTwoVisitor)
+        proto_packet::support::deserialize_variant(deserializer, ShapeTwoVisitor)
     }
 }
 
@@ -447,41 +447,41 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ShapeTwoVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let key: proto_packet::serial::Key<'de> = proto_packet::serial::case_key(&mut map)?;
+        let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
         let value: ShapeTwo = match key.as_str() {
-            "Circle" => ShapeTwo::Circle(proto_packet::serial::next_value::<u32, _>(&mut map)?),
-            "1" => ShapeTwo::Circle(proto_packet::serial::next_encoded_value::<u32, _>(
+            "Circle" => ShapeTwo::Circle(proto_packet::support::next_value::<u32, _>(&mut map)?),
+            "1" => ShapeTwo::Circle(proto_packet::support::next_encoded_value::<u32, _>(
                 &mut map,
             )?),
-            "Square" => ShapeTwo::Square(proto_packet::serial::next_value::<
+            "Square" => ShapeTwo::Square(proto_packet::support::next_value::<
                 crate::structs::nested::Point,
                 _,
             >(&mut map)?),
-            "2" => ShapeTwo::Square(proto_packet::serial::next_encoded_value::<
+            "2" => ShapeTwo::Square(proto_packet::support::next_encoded_value::<
                 crate::structs::nested::Point,
                 _,
             >(&mut map)?),
-            "Text" => ShapeTwo::Text(proto_packet::serial::next_value::<String, _>(&mut map)?),
-            "3" => ShapeTwo::Text(proto_packet::serial::next_encoded_value::<String, _>(
+            "Text" => ShapeTwo::Text(proto_packet::support::next_value::<String, _>(&mut map)?),
+            "3" => ShapeTwo::Text(proto_packet::support::next_encoded_value::<String, _>(
                 &mut map,
             )?),
-            "Flag" => ShapeTwo::Flag(proto_packet::serial::next_value::<bool, _>(&mut map)?),
-            "4" => ShapeTwo::Flag(proto_packet::serial::next_encoded_value::<bool, _>(
+            "Flag" => ShapeTwo::Flag(proto_packet::support::next_value::<bool, _>(&mut map)?),
+            "4" => ShapeTwo::Flag(proto_packet::support::next_encoded_value::<bool, _>(
                 &mut map,
             )?),
             "Polygon" => {
-                ShapeTwo::Polygon(proto_packet::serial::next_value::<Vec<u32>, _>(&mut map)?)
+                ShapeTwo::Polygon(proto_packet::support::next_value::<Vec<u32>, _>(&mut map)?)
             }
-            "5" => ShapeTwo::Polygon(proto_packet::serial::next_encoded_value::<Vec<u32>, _>(
+            "5" => ShapeTwo::Polygon(proto_packet::support::next_encoded_value::<Vec<u32>, _>(
                 &mut map,
             )?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
-                    proto_packet::serial::next_unrecognized_case(key, &mut map)?;
+                    proto_packet::support::next_unrecognized_case(key, &mut map)?;
                 ShapeTwo::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
-        proto_packet::serial::end_case(&mut map)?;
+        proto_packet::support::end_case(&mut map)?;
         Ok(value)
     }
 }

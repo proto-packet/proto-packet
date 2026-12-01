@@ -151,10 +151,10 @@ impl ListFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             7,
-            proto_packet::io::Source::source_len(self.two())?,
-            proto_packet::io::Source::source_len(self.three())?,
+            proto_packet::support::Source::source_len(self.two())?,
+            proto_packet::support::Source::source_len(self.three())?,
         ])
     }
 
@@ -165,7 +165,7 @@ impl ListFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -186,13 +186,13 @@ impl ListFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(self.one(), target, 0);
-            let end: usize = io::write_value_unchecked(self.two(), target, 7);
-            io::encode_end_unchecked(end - 3, target, 3);
-            let end: usize = io::write_value_unchecked(self.three(), target, end);
+            support::write_value_unchecked(self.one(), target, 0);
+            let end: usize = support::write_value_unchecked(self.two(), target, 7);
+            support::encode_end_unchecked(end - 3, target, 3);
+            let end: usize = support::write_value_unchecked(self.three(), target, end);
             end
         }
     }
@@ -269,20 +269,20 @@ unsafe impl proto_packet::io::Element for ListFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.one, element.one())
-            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
-            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+        support::Element::cmp_element(&self.one, element.one())
+            .then_with(|| support::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| support::Element::cmp_element(&self.three, element.three()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<[u8; 3]>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<Vec<u8>>(a.two(), b.two()))
+        support::cmp_refs::<[u8; 3]>(a.one(), b.one())
+            .then_with(|| support::cmp_refs::<Vec<u8>>(a.two(), b.two()))
             .then_with(|| {
-                io::cmp_refs::<std::collections::BTreeMap<String, u8>>(a.three(), b.three())
+                support::cmp_refs::<std::collections::BTreeMap<String, u8>>(a.three(), b.three())
             })
     }
 }
@@ -292,8 +292,8 @@ impl proto_packet::serde::Serialize for ListFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "ListFields", 3, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "ListFields", 3, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;
@@ -306,7 +306,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for ListFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "ListFields",
             &["one", "two", "three"],
@@ -350,33 +350,33 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
         let mut one_: Option<[u8; 3]> = None;
         let mut two_: Option<Vec<u8>> = None;
         let mut three_: Option<std::collections::BTreeMap<String, u8>> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<[u8; 3], _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<[u8; 3], _>(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    Some(proto_packet::serial::next_value::<Vec<u8>, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<Vec<u8>, _>(&mut map)?),
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut three_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<String, u8>,
                         _,
                     >(&mut map)?),
                     "three",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(ListFields {
-            one: proto_packet::serial::required_field(one_, "one")?,
-            two: proto_packet::serial::required_field(two_, "two")?,
-            three: proto_packet::serial::required_field(three_, "three")?,
+            one: proto_packet::support::required_field(one_, "one")?,
+            two: proto_packet::support::required_field(two_, "two")?,
+            three: proto_packet::support::required_field(three_, "three")?,
         })
     }
 
@@ -385,9 +385,9 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(ListFields {
-            one: proto_packet::serial::next_element::<[u8; 3], _>(&mut seq, 0, &self)?,
-            two: proto_packet::serial::next_element::<Vec<u8>, _>(&mut seq, 1, &self)?,
-            three: proto_packet::serial::next_element::<std::collections::BTreeMap<String, u8>, _>(
+            one: proto_packet::support::next_element::<[u8; 3], _>(&mut seq, 0, &self)?,
+            two: proto_packet::support::next_element::<Vec<u8>, _>(&mut seq, 1, &self)?,
+            three: proto_packet::support::next_element::<std::collections::BTreeMap<String, u8>, _>(
                 &mut seq, 2, &self,
             )?,
         })

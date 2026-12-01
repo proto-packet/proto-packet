@@ -110,7 +110,7 @@ impl Weighted {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -131,11 +131,11 @@ impl Weighted {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.id(), target, 0);
-            io::write_value_unchecked(&self.weight(), target, 4);
+            support::write_value_unchecked(&self.id(), target, 0);
+            support::write_value_unchecked(&self.weight(), target, 4);
         }
 
         8
@@ -178,7 +178,7 @@ unsafe impl proto_packet::io::Source for Weighted {
     }
 
     unsafe fn encode_sources_unchecked(sources: &[Self], target: &mut [u8]) -> usize {
-        unsafe { proto_packet::io::encode_plain_elements_unchecked(sources, target) }
+        unsafe { proto_packet::support::encode_plain_elements_unchecked(sources, target) }
     }
 }
 
@@ -203,7 +203,7 @@ unsafe impl proto_packet::io::Element for Weighted {
     }
 
     unsafe fn decode_elements_unchecked(bytes: &[u8]) -> Vec<Self> {
-        unsafe { proto_packet::io::decode_plain_elements_unchecked(bytes) }
+        unsafe { proto_packet::support::decode_plain_elements_unchecked(bytes) }
     }
 
     fn element_view(&self) -> Self::View<'_> {
@@ -219,17 +219,17 @@ unsafe impl proto_packet::io::Element for Weighted {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.id, element.id())
-            .then_with(|| io::Element::cmp_element(&self.weight, element.weight()))
+        support::Element::cmp_element(&self.id, element.id())
+            .then_with(|| support::Element::cmp_element(&self.weight, element.weight()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<u32>(a.id(), b.id())
-            .then_with(|| io::cmp_refs::<proto_packet::types::Float32>(a.weight(), b.weight()))
+        support::cmp_refs::<u32>(a.id(), b.id())
+            .then_with(|| support::cmp_refs::<proto_packet::types::Float32>(a.weight(), b.weight()))
     }
 }
 
@@ -238,8 +238,8 @@ impl proto_packet::serde::Serialize for Weighted {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Weighted", 2, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Weighted", 2, 0)?;
         fields.serialize_field("id", &self.id)?;
         fields.serialize_field("weight", &self.weight)?;
         fields.end()
@@ -251,7 +251,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Weighted {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Weighted",
             &["id", "weight"],
@@ -294,27 +294,27 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WeightedVisitor {
     {
         let mut id_: Option<u32> = None;
         let mut weight_: Option<proto_packet::types::Float32> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "id" => proto_packet::serial::set_field(
+                "id" => proto_packet::support::set_field(
                     &mut id_,
-                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "id",
                 )?,
-                "weight" => proto_packet::serial::set_field(
+                "weight" => proto_packet::support::set_field(
                     &mut weight_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
                     >(&mut map)?),
                     "weight",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Weighted {
-            id: proto_packet::serial::required_field(id_, "id")?,
-            weight: proto_packet::serial::required_field(weight_, "weight")?,
+            id: proto_packet::support::required_field(id_, "id")?,
+            weight: proto_packet::support::required_field(weight_, "weight")?,
         })
     }
 
@@ -323,8 +323,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WeightedVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Weighted {
-            id: proto_packet::serial::next_element::<u32, _>(&mut seq, 0, &self)?,
-            weight: proto_packet::serial::next_element::<proto_packet::types::Float32, _>(
+            id: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
+            weight: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 1, &self,
             )?,
         })

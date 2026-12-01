@@ -15,24 +15,24 @@ impl TimeFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 37)?;
-        io::check_unused_bits(bytes[36], 5)?;
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 36, 0) } {
-            io::check_absent(bytes, 0, 8)?;
+        support::check_exact_len(bytes, 37)?;
+        support::check_unused_bits(bytes[36], 5)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 36, 0) } {
+            support::check_absent(bytes, 0, 8)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 36, 1) } {
-            io::check_absent(bytes, 8, 8)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 36, 1) } {
+            support::check_absent(bytes, 8, 8)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 36, 2) } {
-            io::check_absent(bytes, 16, 8)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 36, 2) } {
+            support::check_absent(bytes, 16, 8)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 36, 3) } {
-            io::check_absent(bytes, 24, 4)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 36, 3) } {
+            support::check_absent(bytes, 24, 4)?;
         }
-        if !unsafe { io::decode_bool_bit_unchecked(bytes, 36, 4) } {
-            io::check_absent(bytes, 28, 8)?;
+        if !unsafe { support::decode_bool_bit_unchecked(bytes, 36, 4) } {
+            support::check_absent(bytes, 28, 8)?;
         }
         Ok(())
     }
@@ -92,9 +92,9 @@ impl<'a> TimeFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> Option<proto_packet::types::Nanotime> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 36, 0) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 36, 0) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<proto_packet::types::Nanotime>(
+                proto_packet::support::read_value_unchecked::<proto_packet::types::Nanotime>(
                     self.bytes, 0,
                 )
             })
@@ -106,9 +106,9 @@ impl<'a> TimeFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<proto_packet::types::Microtime> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 36, 1) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 36, 1) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<proto_packet::types::Microtime>(
+                proto_packet::support::read_value_unchecked::<proto_packet::types::Microtime>(
                     self.bytes, 8,
                 )
             })
@@ -120,9 +120,9 @@ impl<'a> TimeFieldsRef<'a> {
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> Option<proto_packet::types::Millitime> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 36, 2) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 36, 2) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<proto_packet::types::Millitime>(
+                proto_packet::support::read_value_unchecked::<proto_packet::types::Millitime>(
                     self.bytes, 16,
                 )
             })
@@ -134,9 +134,11 @@ impl<'a> TimeFieldsRef<'a> {
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<proto_packet::types::Date> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 36, 3) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 36, 3) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<proto_packet::types::Date>(self.bytes, 24)
+                proto_packet::support::read_value_unchecked::<proto_packet::types::Date>(
+                    self.bytes, 24,
+                )
             })
         } else {
             None
@@ -146,9 +148,9 @@ impl<'a> TimeFieldsRef<'a> {
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> Option<proto_packet::types::Duration> {
-        if unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 36, 4) } {
+        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 36, 4) } {
             Some(unsafe {
-                proto_packet::io::read_value_unchecked::<proto_packet::types::Duration>(
+                proto_packet::support::read_value_unchecked::<proto_packet::types::Duration>(
                     self.bytes, 28,
                 )
             })
@@ -176,7 +178,7 @@ impl TimeFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -79,18 +79,40 @@ impl LabeledBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_title(&mut self, value: Option<&str>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `link` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_link(
-        &mut self,
-        value: Option<&crate::renames::NodeLink>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
+    pub fn set_link<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::renames::NodeLink> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `link` field, so it is absent.
+    pub fn clear_link(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+            )
+        };
     }
 }
 
@@ -112,7 +134,7 @@ impl LabeledBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

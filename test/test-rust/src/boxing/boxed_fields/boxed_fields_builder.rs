@@ -29,7 +29,10 @@ impl BoxedFieldsBuilder<'_> {
     /// Returns an error if the builder can't be encoded.
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([25, proto_packet::io::optional_value_len(self.four)?])
+        proto_packet::support::check_struct_lens([
+            25,
+            proto_packet::support::optional_value_len(self.four)?,
+        ])
     }
 
     /// Encodes the builder to the `target` slice.
@@ -40,7 +43,7 @@ impl BoxedFieldsBuilder<'_> {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -63,19 +66,19 @@ impl BoxedFieldsBuilder<'_> {
     /// The `target` must be at least the encoded length.
     #[inline(always)]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.one, target, 0);
-            io::write_optional_value_unchecked(self.two.as_ref(), target, 8);
-            io::write_value_unchecked(self.three, target, 16);
-            io::write_value_unchecked(&self.five, target, 22);
-            io::write_value_unchecked(
+            support::write_value_unchecked(&self.one, target, 0);
+            support::write_optional_value_unchecked(self.two.as_ref(), target, 8);
+            support::write_value_unchecked(self.three, target, 16);
+            support::write_value_unchecked(&self.five, target, 22);
+            support::write_value_unchecked(
                 &(u8::from(self.two.as_ref().is_some()) | (u8::from(self.four.is_some()) << 1)),
                 target,
                 24,
             );
-            let end: usize = io::write_optional_value_unchecked(self.four, target, 25);
+            let end: usize = support::write_optional_value_unchecked(self.four, target, 25);
             end
         }
     }

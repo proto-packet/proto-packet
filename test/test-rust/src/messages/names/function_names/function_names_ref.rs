@@ -15,8 +15,8 @@ impl FunctionNamesRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        let mut fields: proto_packet::message::MessageValidator<'_> =
-            proto_packet::message::MessageValidator::new(bytes)?;
+        let mut fields: proto_packet::support::MessageValidator<'_> =
+            proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
                 1 => field.validate::<u8>()?,
@@ -136,7 +136,7 @@ impl FunctionNamesRef<'_> {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

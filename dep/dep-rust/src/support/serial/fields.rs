@@ -1,6 +1,7 @@
 use crate::io::Element;
 use crate::message::UnknownFields;
-use crate::serial::{Bytes, De, Key, Level, Ser, Serial};
+use crate::serial::{Bytes, De, Level, Ser, Serial};
+use crate::support::Key;
 use serde::Deserializer;
 use serde::de::{Error, Expected, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::ser::SerializeMap;

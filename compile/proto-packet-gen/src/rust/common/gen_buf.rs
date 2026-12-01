@@ -1,9 +1,10 @@
-use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
+use crate::rust::{FieldKind, Form, RustGenerator, TypeDecContext, TypedField};
 use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, Signature, Struct as RustStruct,
     StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithDerives,
-    WithFunctions, WithReceiver, WithResult, WithStructFields, WithTypeDecs, WithVarParams,
+    WithFnGenerics, WithFunctions, WithReceiver, WithResult, WithStructFields, WithTypeDecs,
+    WithVarParams,
 };
 
 impl RustGenerator {
@@ -173,6 +174,61 @@ impl RustGenerator {
                 self.gen_decode_from_slice("buf", "Self::new(bytes.to_vec())".to_string()),
             )
             .with_function(decode)
+    }
+
+    /// Checks if the buf setter of the `field` takes any source of its value.
+    ///
+    /// # Note
+    /// - A struct, a message, a variant, a list or a map is set from any form of it.
+    /// - So it is set from borrowed data or a builder, without a native value.
+    /// - Any other value is set from the value itself.
+    pub(crate) fn is_source_setter<F>(&self, field: &F) -> bool
+    where
+        F: TypedField,
+    {
+        matches!(
+            field.kind(),
+            FieldKind::TypeDec { .. } | FieldKind::List { .. } | FieldKind::Map { .. }
+        )
+    }
+
+    /// Gets the signature of the buf setter with the `name` that takes any source of the `field`.
+    pub(crate) fn source_setter_signature<F>(&self, name: String, field: &F) -> Signature
+    where
+        F: TypedField,
+    {
+        let bound: String = format!(
+            "{}::Source<Native = {}> + ?Sized",
+            Self::IO,
+            field.value_type()
+        );
+        Signature::from(name)
+            .with_receiver(Receiver::BorrowedMut)
+            .with_generic(Var::from(("S", bound.as_str())))
+            .with_param(Var::from(("value", "&S")))
+    }
+
+    /// Generates the function that clears the optional `field` of a buf with the `statements`.
+    ///
+    /// # Note
+    /// - The `statements` fn makes the statements with the path of the `support` module it is given.
+    /// - A cleared field is absent, & the bytes after it move in place, so it can't fail.
+    pub(crate) fn gen_clear_function<F, S>(&self, field: &F, statements: S) -> Function
+    where
+        F: TypedField,
+        S: Fn(&str) -> Vec<String>,
+    {
+        let signature: Signature =
+            Signature::from(self.clear_ident(field)).with_receiver(Receiver::BorrowedMut);
+        let mut function: Function = Function::from(signature)
+            .with_comment(format!(
+                " Clears the `{}` {}, so it is absent.",
+                field.name(),
+                field.noun()
+            ))
+            .with_access(Access::Public);
+        self.add_unsafe_run(&mut function, statements);
+        function
     }
 
     /// Generates the start of the setter of the `field` of a buf that can fail, with the `signature`.

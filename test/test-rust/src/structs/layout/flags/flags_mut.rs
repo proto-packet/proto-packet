@@ -48,16 +48,16 @@ impl FlagsMut<'_> {
 
     /// Sets the `set` field.
     pub fn set_set(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 1, 0) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 1, 0) };
     }
 
     /// Sets the `count` field.
     pub fn set_count(&mut self, value: Option<u8>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value.as_ref(), self.bytes, 0);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 1, 1);
+            support::write_optional_value_unchecked(value.as_ref(), self.bytes, 0);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 1, 1);
         }
     }
 }
@@ -80,7 +80,7 @@ impl FlagsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

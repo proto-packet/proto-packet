@@ -1,7 +1,7 @@
 use crate::Error;
-use crate::io::{
-    Element, MAX_NESTED_LEVELS, Source, elements_len, elements_len_nested,
-    encode_sources_unchecked, is_within_levels, packed_size,
+use crate::io::{Element, MAX_NESTED_LEVELS, Source};
+use crate::support::{
+    elements_len, elements_len_nested, encode_sources_unchecked, is_within_levels, packed_size,
 };
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;

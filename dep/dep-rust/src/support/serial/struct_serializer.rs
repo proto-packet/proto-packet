@@ -110,6 +110,7 @@ where
 ///
 /// # Note
 /// - In a text format, the `visitor` visits a map.
+/// - A text format may also give the fields as a list, in declared order. (ex: `[1, 2]`)
 /// - In a binary format, it visits a sequence of the fields in the order they are declared.
 /// - A struct is a level, so it is an error past the most levels.
 ///

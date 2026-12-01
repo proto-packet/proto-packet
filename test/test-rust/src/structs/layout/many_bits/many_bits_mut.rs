@@ -48,56 +48,56 @@ impl ManyBitsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 0, 0) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 0, 0) };
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 0, 1) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 0, 1) };
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 0, 2) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 0, 2) };
     }
 
     /// Sets the `four` field.
     pub fn set_four(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 0, 3) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 0, 3) };
     }
 
     /// Sets the `five` field.
     pub fn set_five(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 0, 4) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 0, 4) };
     }
 
     /// Sets the `six` field.
     pub fn set_six(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 0, 5) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 0, 5) };
     }
 
     /// Sets the `seven` field.
     pub fn set_seven(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 0, 6) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 0, 6) };
     }
 
     /// Sets the `eight` field.
     pub fn set_eight(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 0, 7) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 0, 7) };
     }
 
     /// Sets the `nine` field.
     pub fn set_nine(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 1, 0) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 1, 0) };
     }
 
     /// Sets the `ten` field.
     pub fn set_ten(&mut self, value: Option<bool>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::encode_bool_bit_unchecked(value.unwrap_or_default(), self.bytes, 1, 2);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 1, 1);
+            support::encode_bool_bit_unchecked(value.unwrap_or_default(), self.bytes, 1, 2);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 1, 1);
         }
     }
 }
@@ -120,7 +120,7 @@ impl ManyBitsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

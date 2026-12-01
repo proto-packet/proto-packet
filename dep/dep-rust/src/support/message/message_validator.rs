@@ -1,6 +1,6 @@
 use crate::Error;
-use crate::io::{check_len, decode_u16_unchecked, decode_u32_unchecked};
 use crate::message::{FieldRef, MessageRef};
+use crate::support::{check_len, decode_u16_unchecked, decode_u32_unchecked};
 
 /// A validator of the bytes of a message, which checks one field at a time.
 ///

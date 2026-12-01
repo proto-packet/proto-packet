@@ -48,12 +48,12 @@ impl WideMut<'_> {
 
     /// Sets the `x` field.
     pub fn set_x(&mut self, value: proto_packet::types::Float64) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 0) };
     }
 
     /// Sets the `y` field.
     pub fn set_y(&mut self, value: proto_packet::types::Float64) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 8) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 8) };
     }
 }
 
@@ -75,7 +75,7 @@ impl WideMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

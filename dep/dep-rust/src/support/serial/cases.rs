@@ -1,4 +1,5 @@
-use crate::serial::{Bytes, Key, Level, Ser, Serial, next_key, parse_tag};
+use crate::serial::{Bytes, Level, Ser, Serial};
+use crate::support::{Key, next_key, parse_tag};
 use crate::types::Enum;
 use serde::de::{Error, IgnoredAny, MapAccess, Unexpected, Visitor};
 use serde::ser::SerializeMap;

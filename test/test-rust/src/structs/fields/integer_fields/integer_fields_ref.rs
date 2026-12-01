@@ -15,9 +15,9 @@ impl IntegerFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 62)?;
+        support::check_exact_len(bytes, 62)?;
         Ok(())
     }
 }
@@ -76,61 +76,61 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> u8 {
-        unsafe { proto_packet::io::read_value_unchecked::<u8>(self.bytes, 0) }
+        unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 0) }
     }
 
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> u16 {
-        unsafe { proto_packet::io::read_value_unchecked::<u16>(self.bytes, 1) }
+        unsafe { proto_packet::support::read_value_unchecked::<u16>(self.bytes, 1) }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> u32 {
-        unsafe { proto_packet::io::read_value_unchecked::<u32>(self.bytes, 3) }
+        unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 3) }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> u64 {
-        unsafe { proto_packet::io::read_value_unchecked::<u64>(self.bytes, 7) }
+        unsafe { proto_packet::support::read_value_unchecked::<u64>(self.bytes, 7) }
     }
 
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> u128 {
-        unsafe { proto_packet::io::read_value_unchecked::<u128>(self.bytes, 15) }
+        unsafe { proto_packet::support::read_value_unchecked::<u128>(self.bytes, 15) }
     }
 
     /// Gets the `six` field.
     #[must_use]
     pub fn six(&self) -> i8 {
-        unsafe { proto_packet::io::read_value_unchecked::<i8>(self.bytes, 31) }
+        unsafe { proto_packet::support::read_value_unchecked::<i8>(self.bytes, 31) }
     }
 
     /// Gets the `seven` field.
     #[must_use]
     pub fn seven(&self) -> i16 {
-        unsafe { proto_packet::io::read_value_unchecked::<i16>(self.bytes, 32) }
+        unsafe { proto_packet::support::read_value_unchecked::<i16>(self.bytes, 32) }
     }
 
     /// Gets the `eight` field.
     #[must_use]
     pub fn eight(&self) -> i32 {
-        unsafe { proto_packet::io::read_value_unchecked::<i32>(self.bytes, 34) }
+        unsafe { proto_packet::support::read_value_unchecked::<i32>(self.bytes, 34) }
     }
 
     /// Gets the `nine` field.
     #[must_use]
     pub fn nine(&self) -> i64 {
-        unsafe { proto_packet::io::read_value_unchecked::<i64>(self.bytes, 38) }
+        unsafe { proto_packet::support::read_value_unchecked::<i64>(self.bytes, 38) }
     }
 
     /// Gets the `ten` field.
     #[must_use]
     pub fn ten(&self) -> i128 {
-        unsafe { proto_packet::io::read_value_unchecked::<i128>(self.bytes, 46) }
+        unsafe { proto_packet::support::read_value_unchecked::<i128>(self.bytes, 46) }
     }
 }
 
@@ -152,7 +152,7 @@ impl IntegerFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

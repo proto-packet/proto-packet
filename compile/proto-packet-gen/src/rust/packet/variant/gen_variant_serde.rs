@@ -18,7 +18,7 @@ impl RustGenerator {
         let serialize: String = self.variant_serialize(context);
         let deserialize: String = format!(
             "{}::deserialize_variant(deserializer, {type_ident}Visitor)",
-            Self::SERIAL
+            Self::SUPPORT
         );
         self.add_serde_impls(block, &type_ident, &serialize, &deserialize, false);
         block.add_empty_line();
@@ -32,13 +32,13 @@ impl RustGenerator {
         let mut arms: Vec<String> = vec![format!(
             "Self::{}(unrecognized) => {}::serialize_unrecognized_case(unrecognized.tag_number, unrecognized.value.as_slice(), serializer),",
             Self::UNRECOGNIZED,
-            Self::SERIAL
+            Self::SUPPORT
         )];
         for case in context.fields() {
             arms.push(format!(
                 "Self::{}(value) => {}::serialize_case(\"{}\", value, serializer),",
                 case.case_ident(),
-                Self::SERIAL,
+                Self::SUPPORT,
                 case.name()
             ));
         }
@@ -49,7 +49,7 @@ impl RustGenerator {
     fn variant_visit_map_body(&self, context: &VariantContext, type_ident: &str) -> String {
         let mut lines: Vec<String> = vec![format!(
             "let key: {0}::Key<'de> = {0}::case_key(&mut map)?;",
-            Self::SERIAL
+            Self::SUPPORT
         )];
         if context.fields().is_empty() {
             lines.push(self.next_unrecognized_case("key.as_str()"));
@@ -62,7 +62,7 @@ impl RustGenerator {
                 arms.join(" ")
             ));
         }
-        lines.push(format!("{}::end_case(&mut map)?;", Self::SERIAL));
+        lines.push(format!("{}::end_case(&mut map)?;", Self::SUPPORT));
         lines.push("Ok(value)".to_string());
         lines.join("\n")
     }
@@ -80,7 +80,7 @@ impl RustGenerator {
                 "\"{}\" => {type_ident}::{}({}::next_value::<{base}, _>(&mut map)?),",
                 case.name(),
                 case.case_ident(),
-                Self::SERIAL
+                Self::SUPPORT
             ));
             arms.push(self.variant_encoded_arm(case, type_ident));
         }
@@ -107,7 +107,7 @@ impl RustGenerator {
         format!(
             "let (tag_number, value): ({}, Vec<u8>) = {}::next_unrecognized_case({key}, &mut map)?;",
             Self::TAG_NUMBER,
-            Self::SERIAL
+            Self::SUPPORT
         )
     }
 

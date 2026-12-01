@@ -78,11 +78,27 @@ impl NamedFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_one(
-        &mut self,
-        value: Option<&crate::messages::fields::GeneralFields>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
+    pub fn set_one<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::messages::fields::GeneralFields> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `one` field, so it is absent.
+    pub fn clear_one(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+            )
+        };
     }
 }
 
@@ -104,7 +120,7 @@ impl NamedFieldsBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

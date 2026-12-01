@@ -10,7 +10,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `value` gives what the getter of a field returns.
-    /// - The statements are unsafe calls, & the `io` module is the local one.
+    /// - The statements are unsafe calls, & the `support` module is the local one.
     /// - Every byte of the bits is encoded whole, so the `target` is never read.
     /// - An absent field is encoded as zeros, with its presence bit as 0.
     pub(crate) fn encode_statements<F>(
@@ -28,7 +28,7 @@ impl RustGenerator {
                 field,
                 target,
                 value(field).as_str(),
-                Self::IO_LOCAL,
+                Self::SUPPORT_LOCAL,
             ));
         }
         for (index, byte) in context.bits().into_iter().enumerate() {
@@ -55,7 +55,7 @@ impl RustGenerator {
             };
             statements.push(format!(
                 "{}::write_value_unchecked(&{byte}, {target}, {})",
-                Self::IO_LOCAL,
+                Self::SUPPORT_LOCAL,
                 context.layout().bits_offset() + index
             ));
         }
@@ -70,7 +70,7 @@ impl RustGenerator {
     /// - A field that is absent when its entry is empty is read as an `Option` of its ref.
     /// - A field with a presence bit is read as its value, & the caller makes it an `Option`.
     pub(crate) fn read_expression(&self, field: &StructFieldContext, bytes: &str) -> String {
-        let io: &str = Self::IO;
+        let io: &str = Self::SUPPORT;
         let value_type: &str = field.value_type();
         match field.layout() {
             FieldLayout::Bytes { offset, .. } if field.presence() == FieldPresence::Zero => {
@@ -100,7 +100,7 @@ impl RustGenerator {
     /// Gets the expression of the entry at the `index` of the tail in the `bytes`.
     ///
     /// # Note
-    /// - The `io` is the path of the `io` module of the runtime.
+    /// - The `io` is the path of the `support` module of the runtime.
     /// - The `count` of ends of the tail are at the `ends` offset.
     pub(crate) fn tail_entry_expression(
         &self,
@@ -117,7 +117,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `value` is what the getter of the field returns.
-    /// - The `io` is the path of the `io` module of the runtime.
+    /// - The `io` is the path of the `support` module of the runtime.
     /// - A field in the tail can't be encoded in place, since its size can change.
     /// - An absent field is encoded as zeros. Its presence bit isn't encoded here.
     fn encode_field_statement(
@@ -174,7 +174,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `value` is what the getter of the field returns.
-    /// - The `io` is the path of the `io` module of the runtime.
+    /// - The `io` is the path of the `support` module of the runtime.
     /// - An absent field is set to zeros, & its presence bit is set too if it has one.
     /// - A field in the tail has no calls, since it can't be set in place.
     pub(crate) fn setter_statements(

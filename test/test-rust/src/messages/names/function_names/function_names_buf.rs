@@ -79,7 +79,13 @@ impl FunctionNamesBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_default(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `new` field.
@@ -87,7 +93,13 @@ impl FunctionNamesBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_new(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `validate` field.
@@ -95,7 +107,13 @@ impl FunctionNamesBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_validate(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `as_bytes` field.
@@ -103,7 +121,13 @@ impl FunctionNamesBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_as_bytes(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `unknown_fields` field.
@@ -111,7 +135,13 @@ impl FunctionNamesBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_unknown_fields(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 }
 
@@ -133,7 +163,7 @@ impl FunctionNamesBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

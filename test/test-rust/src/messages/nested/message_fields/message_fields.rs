@@ -126,10 +126,10 @@ impl MessageFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_struct_lens([
+        proto_packet::support::check_struct_lens([
             9,
             self.one().encoded_len()?,
-            proto_packet::io::optional_value_len(self.two())?,
+            proto_packet::support::optional_value_len(self.two())?,
         ])
     }
 
@@ -140,7 +140,7 @@ impl MessageFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -161,14 +161,14 @@ impl MessageFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.three(), target, 0);
-            io::write_value_unchecked(&u8::from(self.two().is_some()), target, 4);
-            let end: usize = io::write_value_unchecked(self.one(), target, 9);
-            io::encode_end_unchecked(end - 5, target, 5);
-            let end: usize = io::write_optional_value_unchecked(self.two(), target, end);
+            support::write_value_unchecked(&self.three(), target, 0);
+            support::write_value_unchecked(&u8::from(self.two().is_some()), target, 4);
+            let end: usize = support::write_value_unchecked(self.one(), target, 9);
+            support::encode_end_unchecked(end - 5, target, 5);
+            let end: usize = support::write_optional_value_unchecked(self.two(), target, end);
             end
         }
     }
@@ -247,19 +247,21 @@ unsafe impl proto_packet::io::Element for MessageFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.one, element.one())
-            .then_with(|| io::cmp_optional_element(self.two.as_ref(), element.two()))
-            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
+        support::Element::cmp_element(&self.one, element.one())
+            .then_with(|| support::cmp_optional_element(self.two.as_ref(), element.two()))
+            .then_with(|| support::Element::cmp_element(&self.three, element.three()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<crate::messages::nested::Label>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<Option<crate::messages::nested::Label>>(a.two(), b.two()))
-            .then_with(|| io::cmp_refs::<u32>(a.three(), b.three()))
+        support::cmp_refs::<crate::messages::nested::Label>(a.one(), b.one())
+            .then_with(|| {
+                support::cmp_refs::<Option<crate::messages::nested::Label>>(a.two(), b.two())
+            })
+            .then_with(|| support::cmp_refs::<u32>(a.three(), b.three()))
     }
 }
 
@@ -268,8 +270,8 @@ impl proto_packet::serde::Serialize for MessageFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(
                 serializer,
                 "MessageFields",
                 3,
@@ -287,7 +289,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for MessageFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "MessageFields",
             &["one", "two", "three"],
@@ -331,35 +333,35 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MessageFieldsVisitor {
         let mut one_: Option<crate::messages::nested::Label> = None;
         let mut two_: Option<crate::messages::nested::Label> = None;
         let mut three_: Option<u32> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         crate::messages::nested::Label,
                         _,
                     >(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    proto_packet::serial::next_value::<Option<crate::messages::nested::Label>, _>(
+                    proto_packet::support::next_value::<Option<crate::messages::nested::Label>, _>(
                         &mut map,
                     )?,
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut three_,
-                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "three",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(MessageFields {
-            one: proto_packet::serial::required_field(one_, "one")?,
+            one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
-            three: proto_packet::serial::required_field(three_, "three")?,
+            three: proto_packet::support::required_field(three_, "three")?,
         })
     }
 
@@ -368,13 +370,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MessageFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(MessageFields {
-            one: proto_packet::serial::next_element::<crate::messages::nested::Label, _>(
+            one: proto_packet::support::next_element::<crate::messages::nested::Label, _>(
                 &mut seq, 0, &self,
             )?,
-            two: proto_packet::serial::next_element::<Option<crate::messages::nested::Label>, _>(
+            two: proto_packet::support::next_element::<Option<crate::messages::nested::Label>, _>(
                 &mut seq, 1, &self,
             )?,
-            three: proto_packet::serial::next_element::<u32, _>(&mut seq, 2, &self)?,
+            three: proto_packet::support::next_element::<u32, _>(&mut seq, 2, &self)?,
         })
     }
 }

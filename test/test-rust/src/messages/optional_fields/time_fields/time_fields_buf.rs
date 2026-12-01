@@ -82,7 +82,13 @@ impl TimeFieldsBuf {
         &mut self,
         value: Option<&Option<proto_packet::types::Nanotime>>,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `two` field.
@@ -93,7 +99,13 @@ impl TimeFieldsBuf {
         &mut self,
         value: Option<&Option<proto_packet::types::Microtime>>,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `three` field.
@@ -104,7 +116,13 @@ impl TimeFieldsBuf {
         &mut self,
         value: Option<&Option<proto_packet::types::Millitime>>,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `four` field.
@@ -115,7 +133,13 @@ impl TimeFieldsBuf {
         &mut self,
         value: Option<&Option<proto_packet::types::Date>>,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `five` field.
@@ -126,7 +150,13 @@ impl TimeFieldsBuf {
         &mut self,
         value: Option<&Option<proto_packet::types::Duration>>,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                value,
+            )
+        }
     }
 }
 
@@ -148,7 +178,7 @@ impl TimeFieldsBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

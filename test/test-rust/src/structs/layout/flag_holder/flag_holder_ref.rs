@@ -15,10 +15,10 @@ impl FlagHolderRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 4)?;
-        io::check_unused_bits(bytes[3], 1)?;
+        support::check_exact_len(bytes, 4)?;
+        support::check_unused_bits(bytes[3], 1)?;
         crate::structs::layout::FlagsRef::validate(&bytes[1..3])?;
         Ok(())
     }
@@ -78,20 +78,22 @@ impl<'a> FlagHolderRef<'a> {
     /// Gets the `first` field.
     #[must_use]
     pub fn first(&self) -> u8 {
-        unsafe { proto_packet::io::read_value_unchecked::<u8>(self.bytes, 0) }
+        unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 0) }
     }
 
     /// Gets the `flags` field.
     pub fn flags(&self) -> crate::structs::layout::FlagsRef<'a> {
         unsafe {
-            proto_packet::io::read_value_unchecked::<crate::structs::layout::Flags>(self.bytes, 1)
+            proto_packet::support::read_value_unchecked::<crate::structs::layout::Flags>(
+                self.bytes, 1,
+            )
         }
     }
 
     /// Gets the `last` field.
     #[must_use]
     pub fn last(&self) -> bool {
-        unsafe { proto_packet::io::decode_bool_bit_unchecked(self.bytes, 3, 0) }
+        unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 0) }
     }
 }
 
@@ -113,7 +115,7 @@ impl FlagHolderRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

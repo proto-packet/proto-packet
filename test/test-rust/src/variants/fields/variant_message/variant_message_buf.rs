@@ -78,38 +78,86 @@ impl VariantMessageBuf {
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_one(
-        &mut self,
-        value: Option<&crate::variants::shapes::Shape>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
+    pub fn set_one<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::variants::shapes::Shape> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `one` field, so it is absent.
+    pub fn clear_one(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+            )
+        };
     }
 
     /// Sets the `two` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_two(
-        &mut self,
-        value: Option<&[crate::variants::shapes::Shape]>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
+    pub fn set_two<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::variants::shapes::Shape>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `two` field, so it is absent.
+    pub fn clear_two(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+            )
+        };
     }
 
     /// Sets the `three` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_three(
-        &mut self,
-        value: Option<
-            &std::collections::BTreeMap<
-                crate::variants::shapes::Shape,
-                crate::variants::shapes::Shape,
-            >,
-        >,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
+    pub fn set_three<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<
+                Native = std::collections::BTreeMap<
+                    crate::variants::shapes::Shape,
+                    crate::variants::shapes::Shape,
+                >,
+            > + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `three` field, so it is absent.
+    pub fn clear_three(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+            )
+        };
     }
 
     /// Sets the element at the `index` of the `two` field.
@@ -124,7 +172,7 @@ impl VariantMessageBuf {
         value: &crate::variants::shapes::Shape,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::variants::shapes::Shape, _>(
+            proto_packet::support::list_with_element_unchecked::<crate::variants::shapes::Shape, _>(
                 match self.as_ref().two() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -134,7 +182,11 @@ impl VariantMessageBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 2, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 
@@ -149,7 +201,7 @@ impl VariantMessageBuf {
         value: &crate::variants::shapes::Shape,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::map_with_entry_unchecked::<
+            proto_packet::support::map_with_entry_unchecked::<
                 crate::variants::shapes::Shape,
                 crate::variants::shapes::Shape,
                 _,
@@ -163,7 +215,11 @@ impl VariantMessageBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 3, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 
@@ -176,7 +232,7 @@ impl VariantMessageBuf {
         key: &crate::variants::shapes::Shape,
     ) -> Result<bool, proto_packet::Error> {
         match unsafe {
-            proto_packet::io::map_without_entry_unchecked::<
+            proto_packet::support::map_without_entry_unchecked::<
                 crate::variants::shapes::Shape,
                 crate::variants::shapes::Shape,
             >(
@@ -189,9 +245,9 @@ impl VariantMessageBuf {
         }? {
             Some(encoded) => {
                 unsafe {
-                    proto_packet::message::set_field_value_unchecked(
+                    proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
-                        3,
+                        const { std::num::NonZeroU16::new(3).unwrap() },
                         Some(&encoded),
                     )
                 }?;
@@ -220,7 +276,7 @@ impl VariantMessageBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

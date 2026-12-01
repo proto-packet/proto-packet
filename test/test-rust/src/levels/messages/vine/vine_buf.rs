@@ -79,51 +79,121 @@ impl VineBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_length(&mut self, value: Option<u32>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `leaf` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large or have too many levels.
-    pub fn set_leaf(
-        &mut self,
-        value: Option<&crate::levels::structs::Leaf>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
+    pub fn set_leaf<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::levels::structs::Leaf> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `leaf` field, so it is absent.
+    pub fn clear_leaf(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+            )
+        };
     }
 
     /// Sets the `bud` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large or have too many levels.
-    pub fn set_bud(
-        &mut self,
-        value: Option<&crate::levels::structs::Bud>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
+    pub fn set_bud<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::levels::structs::Bud> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `bud` field, so it is absent.
+    pub fn clear_bud(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+            )
+        };
     }
 
     /// Sets the `buds` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large or have too many levels.
-    pub fn set_buds(
-        &mut self,
-        value: Option<&[crate::levels::structs::Bud]>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
+    pub fn set_buds<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<crate::levels::structs::Bud>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `buds` field, so it is absent.
+    pub fn clear_buds(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(4).unwrap() },
+            )
+        };
     }
 
     /// Sets the `next` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large or have too many levels.
-    pub fn set_next(
-        &mut self,
-        value: Option<&crate::levels::messages::Vine>,
-    ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value) }
+    pub fn set_next<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::levels::messages::Vine> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `next` field, so it is absent.
+    pub fn clear_next(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(5).unwrap() },
+            )
+        };
     }
 
     /// Sets the element at the `index` of the `buds` field.
@@ -138,7 +208,7 @@ impl VineBuf {
         value: &crate::levels::structs::Bud,
     ) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<crate::levels::structs::Bud, _>(
+            proto_packet::support::list_with_element_unchecked::<crate::levels::structs::Bud, _>(
                 match self.as_ref().buds() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -148,7 +218,11 @@ impl VineBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 4, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 }
@@ -171,7 +245,7 @@ impl VineBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

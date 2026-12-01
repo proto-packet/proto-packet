@@ -190,11 +190,11 @@ fn message_elements() {
     assert_eq!(buf.set_four_at(0, &1), Err(Error::IndexOutOfRange));
     buf.set_seven_entry(&s("k"), &5).unwrap();
 
-    buf.set_one(Some(&[1, 2, 3])).unwrap();
+    buf.set_one(&[1u32, 2, 3][..]).unwrap();
     buf.set_one_at(2, &9).unwrap();
-    buf.set_two(Some(&[s("a"), s("b")])).unwrap();
+    buf.set_two(&[s("a"), s("b")][..]).unwrap();
     buf.set_two_at(0, "long").unwrap();
-    buf.set_three(Some(&[Entry::default()])).unwrap();
+    buf.set_three(&[Entry::default()][..]).unwrap();
     let entry: Entry = Entry::default().with_key(Some(s("e"))).with_value(Some(4));
     buf.set_three_at(0, &entry).unwrap();
     buf.set_four(Some(&[1, 2, 3])).unwrap();

@@ -37,8 +37,8 @@ impl FunctionNamesBuilder {
             + usize::from(self.validate.is_some())
             + usize::from(self.as_bytes.is_some())
             + usize::from(self.unknown_fields.is_some());
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::with_count(count);
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::with_count(count);
         len.add_value(self.default.as_ref())?;
         len.add_value(self.new.as_ref())?;
         len.add_value(self.validate.as_ref())?;
@@ -55,7 +55,7 @@ impl FunctionNamesBuilder {
     /// Returns an error if the builder can't be encoded or the `target` is too short.
     #[inline(always)]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -83,14 +83,29 @@ impl FunctionNamesBuilder {
             + usize::from(self.validate.is_some())
             + usize::from(self.as_bytes.is_some())
             + usize::from(self.unknown_fields.is_some());
-        let mut encoder: proto_packet::message::MessageEncoder<'_> =
-            unsafe { proto_packet::message::MessageEncoder::new(target, count) };
+        let mut encoder: proto_packet::support::MessageEncoder<'_> =
+            unsafe { proto_packet::support::MessageEncoder::new(target, count) };
         unsafe {
-            encoder.encode_field(1, self.default.as_ref());
-            encoder.encode_field(2, self.new.as_ref());
-            encoder.encode_field(3, self.validate.as_ref());
-            encoder.encode_field(4, self.as_bytes.as_ref());
-            encoder.encode_field(5, self.unknown_fields.as_ref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.default.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.new.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.validate.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                self.as_bytes.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                self.unknown_fields.as_ref(),
+            );
         }
 
         encoder.finish()

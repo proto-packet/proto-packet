@@ -84,7 +84,7 @@ impl proto_packet::serde::Serialize for OneCase {
             Self::Unrecognized(_) => None,
             Self::One => Some("One"),
         };
-        proto_packet::serial::serialize_enum(*self, name, serializer)
+        proto_packet::support::serialize_enum(*self, name, serializer)
     }
 }
 
@@ -93,7 +93,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for OneCase {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_enum(deserializer, &[("One", Self::One)])
+        proto_packet::support::deserialize_enum(deserializer, &[("One", Self::One)])
     }
 }
 

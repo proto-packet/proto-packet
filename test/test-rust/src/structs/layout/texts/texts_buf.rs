@@ -84,7 +84,9 @@ impl TextsBuf {
     /// # Errors
     /// Returns an error if the struct would be too large.
     pub fn set_one(&mut self, value: &str) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 0, 2, 0, Some(value)) }
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 2, 0, Some(value))
+        }
     }
 
     /// Sets the `two` field.
@@ -92,7 +94,9 @@ impl TextsBuf {
     /// # Errors
     /// Returns an error if the struct would be too large.
     pub fn set_two(&mut self, value: &str) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 0, 2, 1, Some(value)) }
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 2, 1, Some(value))
+        }
     }
 
     /// Sets the `three` field.
@@ -100,7 +104,9 @@ impl TextsBuf {
     /// # Errors
     /// Returns an error if the struct would be too large.
     pub fn set_three(&mut self, value: &str) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::io::set_tail_value_unchecked(&mut self.bytes, 0, 2, 2, Some(value)) }
+        unsafe {
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 2, 2, Some(value))
+        }
     }
 }
 
@@ -122,7 +128,7 @@ impl TextsBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

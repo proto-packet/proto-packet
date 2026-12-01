@@ -48,27 +48,27 @@ impl BoxedFieldsMut<'_> {
 
     /// Sets the `one` field.
     pub fn set_one(&mut self, value: &crate::boxing::Point) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 0) };
     }
 
     /// Sets the `two` field.
     pub fn set_two(&mut self, value: Option<&crate::boxing::Point>) {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_optional_value_unchecked(value, self.bytes, 8);
-            io::encode_bool_bit_unchecked(value.is_some(), self.bytes, 24, 0);
+            support::write_optional_value_unchecked(value, self.bytes, 8);
+            support::encode_bool_bit_unchecked(value.is_some(), self.bytes, 24, 0);
         }
     }
 
     /// Sets the `three` field.
     pub fn set_three(&mut self, value: &[u16; 3]) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 16) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 16) };
     }
 
     /// Sets the `five` field.
     pub fn set_five(&mut self, value: crate::boxing::Color) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 22) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 22) };
     }
 
     /// Sets the element at the `index` of the `three` field, in place.
@@ -77,7 +77,9 @@ impl BoxedFieldsMut<'_> {
     /// Returns an error if the `index` is past the last element.
     pub fn set_three_at(&mut self, index: usize, value: u16) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::io::set_array_element_unchecked::<u16, 3>(self.bytes, 16, index, value)
+            proto_packet::support::set_array_element_unchecked::<u16, 3>(
+                self.bytes, 16, index, value,
+            )
         }
     }
 }
@@ -100,7 +102,7 @@ impl BoxedFieldsMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -15,9 +15,9 @@ impl TimeFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_exact_len(bytes, 36)?;
+        support::check_exact_len(bytes, 36)?;
         Ok(())
     }
 }
@@ -76,35 +76,43 @@ impl<'a> TimeFieldsRef<'a> {
     /// Gets the `one` field.
     pub fn one(&self) -> proto_packet::types::Nanotime {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Nanotime>(self.bytes, 0)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Nanotime>(
+                self.bytes, 0,
+            )
         }
     }
 
     /// Gets the `two` field.
     pub fn two(&self) -> proto_packet::types::Microtime {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Microtime>(self.bytes, 8)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Microtime>(
+                self.bytes, 8,
+            )
         }
     }
 
     /// Gets the `three` field.
     pub fn three(&self) -> proto_packet::types::Millitime {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Millitime>(self.bytes, 16)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Millitime>(
+                self.bytes, 16,
+            )
         }
     }
 
     /// Gets the `four` field.
     pub fn four(&self) -> proto_packet::types::Date {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Date>(self.bytes, 24)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Date>(self.bytes, 24)
         }
     }
 
     /// Gets the `five` field.
     pub fn five(&self) -> proto_packet::types::Duration {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Duration>(self.bytes, 28)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Duration>(
+                self.bytes, 28,
+            )
         }
     }
 }
@@ -127,7 +135,7 @@ impl TimeFieldsRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

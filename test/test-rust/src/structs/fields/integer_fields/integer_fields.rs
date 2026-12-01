@@ -336,7 +336,7 @@ impl IntegerFields {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -357,19 +357,19 @@ impl IntegerFields {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.one(), target, 0);
-            io::write_value_unchecked(&self.two(), target, 1);
-            io::write_value_unchecked(&self.three(), target, 3);
-            io::write_value_unchecked(&self.four(), target, 7);
-            io::write_value_unchecked(&self.five(), target, 15);
-            io::write_value_unchecked(&self.six(), target, 31);
-            io::write_value_unchecked(&self.seven(), target, 32);
-            io::write_value_unchecked(&self.eight(), target, 34);
-            io::write_value_unchecked(&self.nine(), target, 38);
-            io::write_value_unchecked(&self.ten(), target, 46);
+            support::write_value_unchecked(&self.one(), target, 0);
+            support::write_value_unchecked(&self.two(), target, 1);
+            support::write_value_unchecked(&self.three(), target, 3);
+            support::write_value_unchecked(&self.four(), target, 7);
+            support::write_value_unchecked(&self.five(), target, 15);
+            support::write_value_unchecked(&self.six(), target, 31);
+            support::write_value_unchecked(&self.seven(), target, 32);
+            support::write_value_unchecked(&self.eight(), target, 34);
+            support::write_value_unchecked(&self.nine(), target, 38);
+            support::write_value_unchecked(&self.ten(), target, 46);
         }
 
         62
@@ -454,33 +454,33 @@ unsafe impl proto_packet::io::Element for IntegerFields {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.one, element.one())
-            .then_with(|| io::Element::cmp_element(&self.two, element.two()))
-            .then_with(|| io::Element::cmp_element(&self.three, element.three()))
-            .then_with(|| io::Element::cmp_element(&self.four, element.four()))
-            .then_with(|| io::Element::cmp_element(&self.five, element.five()))
-            .then_with(|| io::Element::cmp_element(&self.six, element.six()))
-            .then_with(|| io::Element::cmp_element(&self.seven, element.seven()))
-            .then_with(|| io::Element::cmp_element(&self.eight, element.eight()))
-            .then_with(|| io::Element::cmp_element(&self.nine, element.nine()))
-            .then_with(|| io::Element::cmp_element(&self.ten, element.ten()))
+        support::Element::cmp_element(&self.one, element.one())
+            .then_with(|| support::Element::cmp_element(&self.two, element.two()))
+            .then_with(|| support::Element::cmp_element(&self.three, element.three()))
+            .then_with(|| support::Element::cmp_element(&self.four, element.four()))
+            .then_with(|| support::Element::cmp_element(&self.five, element.five()))
+            .then_with(|| support::Element::cmp_element(&self.six, element.six()))
+            .then_with(|| support::Element::cmp_element(&self.seven, element.seven()))
+            .then_with(|| support::Element::cmp_element(&self.eight, element.eight()))
+            .then_with(|| support::Element::cmp_element(&self.nine, element.nine()))
+            .then_with(|| support::Element::cmp_element(&self.ten, element.ten()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<u8>(a.one(), b.one())
-            .then_with(|| io::cmp_refs::<u16>(a.two(), b.two()))
-            .then_with(|| io::cmp_refs::<u32>(a.three(), b.three()))
-            .then_with(|| io::cmp_refs::<u64>(a.four(), b.four()))
-            .then_with(|| io::cmp_refs::<u128>(a.five(), b.five()))
-            .then_with(|| io::cmp_refs::<i8>(a.six(), b.six()))
-            .then_with(|| io::cmp_refs::<i16>(a.seven(), b.seven()))
-            .then_with(|| io::cmp_refs::<i32>(a.eight(), b.eight()))
-            .then_with(|| io::cmp_refs::<i64>(a.nine(), b.nine()))
-            .then_with(|| io::cmp_refs::<i128>(a.ten(), b.ten()))
+        support::cmp_refs::<u8>(a.one(), b.one())
+            .then_with(|| support::cmp_refs::<u16>(a.two(), b.two()))
+            .then_with(|| support::cmp_refs::<u32>(a.three(), b.three()))
+            .then_with(|| support::cmp_refs::<u64>(a.four(), b.four()))
+            .then_with(|| support::cmp_refs::<u128>(a.five(), b.five()))
+            .then_with(|| support::cmp_refs::<i8>(a.six(), b.six()))
+            .then_with(|| support::cmp_refs::<i16>(a.seven(), b.seven()))
+            .then_with(|| support::cmp_refs::<i32>(a.eight(), b.eight()))
+            .then_with(|| support::cmp_refs::<i64>(a.nine(), b.nine()))
+            .then_with(|| support::cmp_refs::<i128>(a.ten(), b.ten()))
     }
 }
 
@@ -489,8 +489,8 @@ impl proto_packet::serde::Serialize for IntegerFields {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "IntegerFields", 10, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "IntegerFields", 10, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;
@@ -510,7 +510,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for IntegerFields {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "IntegerFields",
             &[
@@ -563,72 +563,72 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
         let mut eight_: Option<i32> = None;
         let mut nine_: Option<i64> = None;
         let mut ten_: Option<i128> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "one" => proto_packet::serial::set_field(
+                "one" => proto_packet::support::set_field(
                     &mut one_,
-                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "one",
                 )?,
-                "two" => proto_packet::serial::set_field(
+                "two" => proto_packet::support::set_field(
                     &mut two_,
-                    Some(proto_packet::serial::next_value::<u16, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u16, _>(&mut map)?),
                     "two",
                 )?,
-                "three" => proto_packet::serial::set_field(
+                "three" => proto_packet::support::set_field(
                     &mut three_,
-                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "three",
                 )?,
-                "four" => proto_packet::serial::set_field(
+                "four" => proto_packet::support::set_field(
                     &mut four_,
-                    Some(proto_packet::serial::next_value::<u64, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u64, _>(&mut map)?),
                     "four",
                 )?,
-                "five" => proto_packet::serial::set_field(
+                "five" => proto_packet::support::set_field(
                     &mut five_,
-                    Some(proto_packet::serial::next_value::<u128, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u128, _>(&mut map)?),
                     "five",
                 )?,
-                "six" => proto_packet::serial::set_field(
+                "six" => proto_packet::support::set_field(
                     &mut six_,
-                    Some(proto_packet::serial::next_value::<i8, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<i8, _>(&mut map)?),
                     "six",
                 )?,
-                "seven" => proto_packet::serial::set_field(
+                "seven" => proto_packet::support::set_field(
                     &mut seven_,
-                    Some(proto_packet::serial::next_value::<i16, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<i16, _>(&mut map)?),
                     "seven",
                 )?,
-                "eight" => proto_packet::serial::set_field(
+                "eight" => proto_packet::support::set_field(
                     &mut eight_,
-                    Some(proto_packet::serial::next_value::<i32, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<i32, _>(&mut map)?),
                     "eight",
                 )?,
-                "nine" => proto_packet::serial::set_field(
+                "nine" => proto_packet::support::set_field(
                     &mut nine_,
-                    Some(proto_packet::serial::next_value::<i64, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<i64, _>(&mut map)?),
                     "nine",
                 )?,
-                "ten" => proto_packet::serial::set_field(
+                "ten" => proto_packet::support::set_field(
                     &mut ten_,
-                    Some(proto_packet::serial::next_value::<i128, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<i128, _>(&mut map)?),
                     "ten",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(IntegerFields {
-            one: proto_packet::serial::required_field(one_, "one")?,
-            two: proto_packet::serial::required_field(two_, "two")?,
-            three: proto_packet::serial::required_field(three_, "three")?,
-            four: proto_packet::serial::required_field(four_, "four")?,
-            five: proto_packet::serial::required_field(five_, "five")?,
-            six: proto_packet::serial::required_field(six_, "six")?,
-            seven: proto_packet::serial::required_field(seven_, "seven")?,
-            eight: proto_packet::serial::required_field(eight_, "eight")?,
-            nine: proto_packet::serial::required_field(nine_, "nine")?,
-            ten: proto_packet::serial::required_field(ten_, "ten")?,
+            one: proto_packet::support::required_field(one_, "one")?,
+            two: proto_packet::support::required_field(two_, "two")?,
+            three: proto_packet::support::required_field(three_, "three")?,
+            four: proto_packet::support::required_field(four_, "four")?,
+            five: proto_packet::support::required_field(five_, "five")?,
+            six: proto_packet::support::required_field(six_, "six")?,
+            seven: proto_packet::support::required_field(seven_, "seven")?,
+            eight: proto_packet::support::required_field(eight_, "eight")?,
+            nine: proto_packet::support::required_field(nine_, "nine")?,
+            ten: proto_packet::support::required_field(ten_, "ten")?,
         })
     }
 
@@ -637,16 +637,16 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(IntegerFields {
-            one: proto_packet::serial::next_element::<u8, _>(&mut seq, 0, &self)?,
-            two: proto_packet::serial::next_element::<u16, _>(&mut seq, 1, &self)?,
-            three: proto_packet::serial::next_element::<u32, _>(&mut seq, 2, &self)?,
-            four: proto_packet::serial::next_element::<u64, _>(&mut seq, 3, &self)?,
-            five: proto_packet::serial::next_element::<u128, _>(&mut seq, 4, &self)?,
-            six: proto_packet::serial::next_element::<i8, _>(&mut seq, 5, &self)?,
-            seven: proto_packet::serial::next_element::<i16, _>(&mut seq, 6, &self)?,
-            eight: proto_packet::serial::next_element::<i32, _>(&mut seq, 7, &self)?,
-            nine: proto_packet::serial::next_element::<i64, _>(&mut seq, 8, &self)?,
-            ten: proto_packet::serial::next_element::<i128, _>(&mut seq, 9, &self)?,
+            one: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
+            two: proto_packet::support::next_element::<u16, _>(&mut seq, 1, &self)?,
+            three: proto_packet::support::next_element::<u32, _>(&mut seq, 2, &self)?,
+            four: proto_packet::support::next_element::<u64, _>(&mut seq, 3, &self)?,
+            five: proto_packet::support::next_element::<u128, _>(&mut seq, 4, &self)?,
+            six: proto_packet::support::next_element::<i8, _>(&mut seq, 5, &self)?,
+            seven: proto_packet::support::next_element::<i16, _>(&mut seq, 6, &self)?,
+            eight: proto_packet::support::next_element::<i32, _>(&mut seq, 7, &self)?,
+            nine: proto_packet::support::next_element::<i64, _>(&mut seq, 8, &self)?,
+            ten: proto_packet::support::next_element::<i128, _>(&mut seq, 9, &self)?,
         })
     }
 }

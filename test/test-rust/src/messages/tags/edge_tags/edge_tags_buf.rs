@@ -79,7 +79,13 @@ impl EdgeTagsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_min(&mut self, value: Option<u32>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `max` field.
@@ -88,7 +94,11 @@ impl EdgeTagsBuf {
     /// Returns an error if the message would be too large.
     pub fn set_max(&mut self, value: Option<u32>) -> Result<(), proto_packet::Error> {
         unsafe {
-            proto_packet::message::set_field_unchecked(&mut self.bytes, 65535, value.as_ref())
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(65535).unwrap() },
+                value.as_ref(),
+            )
         }
     }
 }
@@ -111,7 +121,7 @@ impl EdgeTagsBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

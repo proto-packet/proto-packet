@@ -79,7 +79,13 @@ impl VersionTwoBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_is_new(&mut self, value: Option<bool>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `id` field.
@@ -87,7 +93,13 @@ impl VersionTwoBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_id(&mut self, value: Option<u32>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `score` field.
@@ -98,7 +110,13 @@ impl VersionTwoBuf {
         &mut self,
         value: Option<proto_packet::types::Float32>,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value.as_ref()) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                value.as_ref(),
+            )
+        }
     }
 
     /// Sets the `name` field.
@@ -106,15 +124,40 @@ impl VersionTwoBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_name(&mut self, value: Option<&str>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `notes` field.
     ///
     /// # Errors
     /// Returns an error if the message would be too large.
-    pub fn set_notes(&mut self, value: Option<&[String]>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 5, value) }
+    pub fn set_notes<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<String>> + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `notes` field, so it is absent.
+    pub fn clear_notes(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(5).unwrap() },
+            )
+        };
     }
 
     /// Sets the element at the `index` of the `notes` field.
@@ -125,7 +168,7 @@ impl VersionTwoBuf {
     /// Returns an error if the message would be too large.
     pub fn set_notes_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
         let encoded: Vec<u8> = unsafe {
-            proto_packet::io::list_with_element_unchecked::<String, _>(
+            proto_packet::support::list_with_element_unchecked::<String, _>(
                 match self.as_ref().notes() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -135,7 +178,11 @@ impl VersionTwoBuf {
             )
         }?;
         unsafe {
-            proto_packet::message::set_field_value_unchecked(&mut self.bytes, 5, Some(&encoded))
+            proto_packet::support::set_field_value_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                Some(&encoded),
+            )
         }
     }
 }
@@ -158,7 +205,7 @@ impl VersionTwoBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

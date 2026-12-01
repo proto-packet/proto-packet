@@ -164,7 +164,7 @@ impl OddArrays {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -185,12 +185,12 @@ impl OddArrays {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(self.flags(), target, 0);
-            io::write_value_unchecked(self.empties(), target, 2);
-            io::write_value_unchecked(&u8::from(self.last()), target, 2);
+            support::write_value_unchecked(self.flags(), target, 0);
+            support::write_value_unchecked(self.empties(), target, 2);
+            support::write_value_unchecked(&u8::from(self.last()), target, 2);
         }
 
         3
@@ -267,21 +267,21 @@ unsafe impl proto_packet::io::Element for OddArrays {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.flags, element.flags())
-            .then_with(|| io::Element::cmp_element(&self.empties, element.empties()))
-            .then_with(|| io::Element::cmp_element(&self.last, element.last()))
+        support::Element::cmp_element(&self.flags, element.flags())
+            .then_with(|| support::Element::cmp_element(&self.empties, element.empties()))
+            .then_with(|| support::Element::cmp_element(&self.last, element.last()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<[[bool; 3]; 2]>(a.flags(), b.flags())
+        support::cmp_refs::<[[bool; 3]; 2]>(a.flags(), b.flags())
             .then_with(|| {
-                io::cmp_refs::<[crate::structs::empty::Empty; 2]>(a.empties(), b.empties())
+                support::cmp_refs::<[crate::structs::empty::Empty; 2]>(a.empties(), b.empties())
             })
-            .then_with(|| io::cmp_refs::<bool>(a.last(), b.last()))
+            .then_with(|| support::cmp_refs::<bool>(a.last(), b.last()))
     }
 }
 
@@ -290,8 +290,8 @@ impl proto_packet::serde::Serialize for OddArrays {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "OddArrays", 3, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "OddArrays", 3, 0)?;
         fields.serialize_field("flags", &self.flags)?;
         fields.serialize_field("empties", &self.empties)?;
         fields.serialize_field("last", &self.last)?;
@@ -304,7 +304,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for OddArrays {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "OddArrays",
             &["flags", "empties", "last"],
@@ -348,35 +348,35 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddArraysVisitor {
         let mut flags_: Option<[[bool; 3]; 2]> = None;
         let mut empties_: Option<[crate::structs::empty::Empty; 2]> = None;
         let mut last_: Option<bool> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "flags" => proto_packet::serial::set_field(
+                "flags" => proto_packet::support::set_field(
                     &mut flags_,
-                    Some(proto_packet::serial::next_value::<[[bool; 3]; 2], _>(
+                    Some(proto_packet::support::next_value::<[[bool; 3]; 2], _>(
                         &mut map,
                     )?),
                     "flags",
                 )?,
-                "empties" => proto_packet::serial::set_field(
+                "empties" => proto_packet::support::set_field(
                     &mut empties_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         [crate::structs::empty::Empty; 2],
                         _,
                     >(&mut map)?),
                     "empties",
                 )?,
-                "last" => proto_packet::serial::set_field(
+                "last" => proto_packet::support::set_field(
                     &mut last_,
-                    Some(proto_packet::serial::next_value::<bool, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "last",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(OddArrays {
-            flags: proto_packet::serial::required_field(flags_, "flags")?,
-            empties: proto_packet::serial::required_field(empties_, "empties")?,
-            last: proto_packet::serial::required_field(last_, "last")?,
+            flags: proto_packet::support::required_field(flags_, "flags")?,
+            empties: proto_packet::support::required_field(empties_, "empties")?,
+            last: proto_packet::support::required_field(last_, "last")?,
         })
     }
 
@@ -385,11 +385,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddArraysVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(OddArrays {
-            flags: proto_packet::serial::next_element::<[[bool; 3]; 2], _>(&mut seq, 0, &self)?,
-            empties: proto_packet::serial::next_element::<[crate::structs::empty::Empty; 2], _>(
+            flags: proto_packet::support::next_element::<[[bool; 3]; 2], _>(&mut seq, 0, &self)?,
+            empties: proto_packet::support::next_element::<[crate::structs::empty::Empty; 2], _>(
                 &mut seq, 1, &self,
             )?,
-            last: proto_packet::serial::next_element::<bool, _>(&mut seq, 2, &self)?,
+            last: proto_packet::support::next_element::<bool, _>(&mut seq, 2, &self)?,
         })
     }
 }

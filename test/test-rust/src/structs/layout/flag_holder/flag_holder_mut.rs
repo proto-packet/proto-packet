@@ -48,17 +48,17 @@ impl FlagHolderMut<'_> {
 
     /// Sets the `first` field.
     pub fn set_first(&mut self, value: u8) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 0) };
     }
 
     /// Sets the `flags` field.
     pub fn set_flags(&mut self, value: &crate::structs::layout::Flags) {
-        unsafe { proto_packet::io::write_value_unchecked(value, self.bytes, 1) };
+        unsafe { proto_packet::support::write_value_unchecked(value, self.bytes, 1) };
     }
 
     /// Sets the `last` field.
     pub fn set_last(&mut self, value: bool) {
-        unsafe { proto_packet::io::encode_bool_bit_unchecked(value, self.bytes, 3, 0) };
+        unsafe { proto_packet::support::encode_bool_bit_unchecked(value, self.bytes, 3, 0) };
     }
 }
 
@@ -80,7 +80,7 @@ impl FlagHolderMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

@@ -82,7 +82,7 @@ impl BoxedPoint {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -103,10 +103,10 @@ impl BoxedPoint {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(self.point(), target, 0);
+            support::write_value_unchecked(self.point(), target, 0);
         }
 
         8
@@ -184,15 +184,15 @@ unsafe impl proto_packet::io::Element for BoxedPoint {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&*self.point, element.point())
+        support::Element::cmp_element(&*self.point, element.point())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<crate::boxing::Point>(a.point(), b.point())
+        support::cmp_refs::<crate::boxing::Point>(a.point(), b.point())
     }
 }
 
@@ -201,8 +201,8 @@ impl proto_packet::serde::Serialize for BoxedPoint {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "BoxedPoint", 1, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "BoxedPoint", 1, 0)?;
         fields.serialize_field("point", &self.point)?;
         fields.end()
     }
@@ -213,7 +213,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for BoxedPoint {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "BoxedPoint",
             &["point"],
@@ -255,21 +255,21 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedPointVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut point_: Option<Box<crate::boxing::Point>> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "point" => proto_packet::serial::set_field(
+                "point" => proto_packet::support::set_field(
                     &mut point_,
-                    Some(proto_packet::serial::next_value::<
+                    Some(proto_packet::support::next_value::<
                         Box<crate::boxing::Point>,
                         _,
                     >(&mut map)?),
                     "point",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(BoxedPoint {
-            point: proto_packet::serial::required_field(point_, "point")?,
+            point: proto_packet::support::required_field(point_, "point")?,
         })
     }
 
@@ -278,7 +278,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedPointVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(BoxedPoint {
-            point: proto_packet::serial::next_element::<Box<crate::boxing::Point>, _>(
+            point: proto_packet::support::next_element::<Box<crate::boxing::Point>, _>(
                 &mut seq, 0, &self,
             )?,
         })

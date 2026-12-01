@@ -55,22 +55,26 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A setter takes what the getter of the native variant gives, as the setters of other bufs.
-    /// - A list is written from a slice of its native elements.
+    /// - A struct, a message, a variant, a list or a map is set from any source of it.
     fn gen_variant_buf_setter(
         &self,
         context: &VariantContext,
         case: &VariantCaseContext,
     ) -> Function {
-        let signature: Signature = Signature::from(self.case_setter_ident(case.rust_name()))
-            .with_receiver(Receiver::BorrowedMut)
-            .with_param(Var::from((
-                "value",
-                self.field_value_getter_type(case, Form::Native, ""),
-            )));
+        let signature: Signature = if self.is_source_setter(case) {
+            self.source_setter_signature(self.case_setter_ident(case.rust_name()), case)
+        } else {
+            Signature::from(self.case_setter_ident(case.rust_name()))
+                .with_receiver(Receiver::BorrowedMut)
+                .with_param(Var::from((
+                    "value",
+                    self.field_value_getter_type(case, Form::Native, ""),
+                )))
+        };
         let value: String = match case.kind() {
-            FieldKind::List { .. } => format!("&{}::List::from(value)", Self::BUILD),
             FieldKind::Value | FieldKind::String | FieldKind::Enum => "&value".to_string(),
             FieldKind::TypeDec { .. }
+            | FieldKind::List { .. }
             | FieldKind::Array { .. }
             | FieldKind::Map { .. }
             | FieldKind::Element { .. } => "value".to_string(),
@@ -78,7 +82,7 @@ impl RustGenerator {
         self.gen_fallible_setter(context, case, signature)
             .with_literal(format!(
                 "{}::set_case(&mut self.bytes, {}, {value})",
-                Self::VARIANT,
+                Self::SUPPORT,
                 self.tag_number_expression(case.tag_number())
             ))
     }

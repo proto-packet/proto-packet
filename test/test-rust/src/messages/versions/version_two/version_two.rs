@@ -34,42 +34,42 @@ impl Ord for VersionTwo {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let lens = |message: &Self| -> Result<[Option<usize>; 5], proto_packet::Error> {
             Ok([
-                proto_packet::message::field_len(message.is_new.as_ref())?,
-                proto_packet::message::field_len(message.id.as_ref())?,
-                proto_packet::message::field_len(message.score.as_ref())?,
-                proto_packet::message::field_len(message.name.as_ref())?,
-                proto_packet::message::field_len(message.notes.as_ref())?,
+                proto_packet::support::field_len(message.is_new.as_ref())?,
+                proto_packet::support::field_len(message.id.as_ref())?,
+                proto_packet::support::field_len(message.score.as_ref())?,
+                proto_packet::support::field_len(message.name.as_ref())?,
+                proto_packet::support::field_len(message.notes.as_ref())?,
             ])
         };
         match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::message::cmp_messages(
+            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
                 &[1, 2, 3, 4, 5],
                 (&a, &self.unknown_fields_),
                 (&b, &other.unknown_fields_),
                 |index: usize| match index {
-                    0 => proto_packet::message::cmp_field_bytes(
+                    0 => proto_packet::support::cmp_field_bytes(
                         self.is_new.as_ref(),
                         other.is_new.as_ref(),
                     ),
                     1 => {
-                        proto_packet::message::cmp_field_bytes(self.id.as_ref(), other.id.as_ref())
+                        proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref())
                     }
-                    2 => proto_packet::message::cmp_field_bytes(
+                    2 => proto_packet::support::cmp_field_bytes(
                         self.score.as_ref(),
                         other.score.as_ref(),
                     ),
-                    3 => proto_packet::message::cmp_field_bytes(
+                    3 => proto_packet::support::cmp_field_bytes(
                         self.name.as_ref(),
                         other.name.as_ref(),
                     ),
-                    4 => proto_packet::message::cmp_field_bytes(
+                    4 => proto_packet::support::cmp_field_bytes(
                         self.notes.as_ref(),
                         other.notes.as_ref(),
                     ),
                     _ => std::cmp::Ordering::Equal,
                 },
             ),
-            _ => proto_packet::io::cmp_encoded(self, other).unwrap_or_else(|| {
+            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
                 Ord::cmp(&self.is_new, &other.is_new)
                     .then_with(|| Ord::cmp(&self.id, &other.id))
                     .then_with(|| Ord::cmp(&self.score, &other.score))
@@ -240,8 +240,8 @@ impl VersionTwo {
     /// # Errors
     /// Returns an error if the message can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::default();
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::default();
         len.add_field(self.is_new.as_ref())?;
         len.add_field(self.id.as_ref())?;
         len.add_field(self.score.as_ref())?;
@@ -258,7 +258,7 @@ impl VersionTwo {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -286,7 +286,7 @@ impl VersionTwo {
             + usize::from(self.notes.is_some());
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::message::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
             }
         } else {
             unsafe { self.encode_unknown_fields_(target, count) }
@@ -304,14 +304,29 @@ impl VersionTwo {
     #[inline(always)]
     unsafe fn encode_fields_(
         &self,
-        mut encoder: proto_packet::message::MessageEncoder<'_>,
+        mut encoder: proto_packet::support::MessageEncoder<'_>,
     ) -> usize {
         unsafe {
-            encoder.encode_field(1, self.is_new.as_ref());
-            encoder.encode_field(2, self.id.as_ref());
-            encoder.encode_field(3, self.score.as_ref());
-            encoder.encode_field(4, self.name.as_ref());
-            encoder.encode_field(5, self.notes.as_ref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.is_new.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.id.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.score.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                self.name.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                self.notes.as_ref(),
+            );
         }
 
         encoder.finish()
@@ -327,7 +342,7 @@ impl VersionTwo {
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
         let count: usize = count + self.unknown_fields_.len();
         unsafe {
-            self.encode_fields_(proto_packet::message::MessageEncoder::with_unknown_fields(
+            self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
                 &self.unknown_fields_,
@@ -450,7 +465,7 @@ unsafe impl proto_packet::io::Element for VersionTwo {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -475,21 +490,21 @@ impl proto_packet::serde::Serialize for VersionTwo {
             + self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
         if self.is_new.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "is_new", &self.is_new)?;
+            proto_packet::support::serialize_entry(&mut map, "is_new", &self.is_new)?;
         }
         if self.id.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "id", &self.id)?;
+            proto_packet::support::serialize_entry(&mut map, "id", &self.id)?;
         }
         if self.score.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "score", &self.score)?;
+            proto_packet::support::serialize_entry(&mut map, "score", &self.score)?;
         }
         if self.name.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "name", &self.name)?;
+            proto_packet::support::serialize_entry(&mut map, "name", &self.name)?;
         }
         if self.notes.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "notes", &self.notes)?;
+            proto_packet::support::serialize_entry(&mut map, "notes", &self.notes)?;
         }
-        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::support::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
         proto_packet::serde::ser::SerializeMap::end(map)
     }
 }
@@ -499,7 +514,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for VersionTwo {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_message(deserializer, VersionTwoVisitor)
+        proto_packet::support::deserialize_message(deserializer, VersionTwoVisitor)
     }
 }
 
@@ -536,72 +551,72 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: VersionTwo = <VersionTwo as Default>::default();
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "is_new" => proto_packet::serial::set_field(
+                "is_new" => proto_packet::support::set_field(
                     &mut message.is_new,
-                    proto_packet::serial::next_value::<Option<bool>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<bool>, _>(&mut map)?,
                     "is_new",
                 )?,
-                "1" => proto_packet::serial::set_field(
+                "1" => proto_packet::support::set_field(
                     &mut message.is_new,
-                    Some(proto_packet::serial::next_encoded_value::<bool, _>(
+                    Some(proto_packet::support::next_encoded_value::<bool, _>(
                         &mut map,
                     )?),
                     "is_new",
                 )?,
-                "id" => proto_packet::serial::set_field(
+                "id" => proto_packet::support::set_field(
                     &mut message.id,
-                    proto_packet::serial::next_value::<Option<u32>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "id",
                 )?,
-                "2" => proto_packet::serial::set_field(
+                "2" => proto_packet::support::set_field(
                     &mut message.id,
-                    Some(proto_packet::serial::next_encoded_value::<u32, _>(
+                    Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
                     "id",
                 )?,
-                "score" => proto_packet::serial::set_field(
+                "score" => proto_packet::support::set_field(
                     &mut message.score,
-                    proto_packet::serial::next_value::<Option<proto_packet::types::Float32>, _>(
+                    proto_packet::support::next_value::<Option<proto_packet::types::Float32>, _>(
                         &mut map,
                     )?,
                     "score",
                 )?,
-                "3" => proto_packet::serial::set_field(
+                "3" => proto_packet::support::set_field(
                     &mut message.score,
-                    Some(proto_packet::serial::next_encoded_value::<
+                    Some(proto_packet::support::next_encoded_value::<
                         proto_packet::types::Float32,
                         _,
                     >(&mut map)?),
                     "score",
                 )?,
-                "name" => proto_packet::serial::set_field(
+                "name" => proto_packet::support::set_field(
                     &mut message.name,
-                    proto_packet::serial::next_value::<Option<String>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<String>, _>(&mut map)?,
                     "name",
                 )?,
-                "4" => proto_packet::serial::set_field(
+                "4" => proto_packet::support::set_field(
                     &mut message.name,
-                    Some(proto_packet::serial::next_encoded_value::<String, _>(
+                    Some(proto_packet::support::next_encoded_value::<String, _>(
                         &mut map,
                     )?),
                     "name",
                 )?,
-                "notes" => proto_packet::serial::set_field(
+                "notes" => proto_packet::support::set_field(
                     &mut message.notes,
-                    proto_packet::serial::next_value::<Option<Vec<String>>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<Vec<String>>, _>(&mut map)?,
                     "notes",
                 )?,
-                "5" => proto_packet::serial::set_field(
+                "5" => proto_packet::support::set_field(
                     &mut message.notes,
-                    Some(proto_packet::serial::next_encoded_value::<Vec<String>, _>(
+                    Some(proto_packet::support::next_encoded_value::<Vec<String>, _>(
                         &mut map,
                     )?),
                     "notes",
                 )?,
-                key => proto_packet::serial::add_unknown_field(
+                key => proto_packet::support::add_unknown_field(
                     &mut message.unknown_fields_,
                     key,
                     &mut map,

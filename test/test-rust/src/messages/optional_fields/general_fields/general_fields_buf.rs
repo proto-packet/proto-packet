@@ -79,7 +79,13 @@ impl GeneralFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_one(&mut self, value: Option<&Option<bool>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 1, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `two` field.
@@ -90,7 +96,13 @@ impl GeneralFieldsBuf {
         &mut self,
         value: Option<&Option<proto_packet::types::Uuid>>,
     ) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 2, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `three` field.
@@ -98,7 +110,13 @@ impl GeneralFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_three(&mut self, value: Option<&Option<char>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 3, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                value,
+            )
+        }
     }
 
     /// Sets the `four` field.
@@ -106,7 +124,13 @@ impl GeneralFieldsBuf {
     /// # Errors
     /// Returns an error if the message would be too large.
     pub fn set_four(&mut self, value: Option<&Option<String>>) -> Result<(), proto_packet::Error> {
-        unsafe { proto_packet::message::set_field_unchecked(&mut self.bytes, 4, value) }
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                value,
+            )
+        }
     }
 }
 
@@ -128,7 +152,7 @@ impl GeneralFieldsBuf {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

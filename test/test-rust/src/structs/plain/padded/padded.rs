@@ -105,7 +105,7 @@ impl Padded {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -126,11 +126,11 @@ impl Padded {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        use proto_packet::io;
+        use proto_packet::support;
 
         unsafe {
-            io::write_value_unchecked(&self.small(), target, 0);
-            io::write_value_unchecked(&self.large(), target, 1);
+            support::write_value_unchecked(&self.small(), target, 0);
+            support::write_value_unchecked(&self.large(), target, 1);
         }
 
         5
@@ -206,17 +206,17 @@ unsafe impl proto_packet::io::Element for Padded {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::Element::cmp_element(&self.small, element.small())
-            .then_with(|| io::Element::cmp_element(&self.large, element.large()))
+        support::Element::cmp_element(&self.small, element.small())
+            .then_with(|| support::Element::cmp_element(&self.large, element.large()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::cmp_refs::<u8>(a.small(), b.small())
-            .then_with(|| io::cmp_refs::<u32>(a.large(), b.large()))
+        support::cmp_refs::<u8>(a.small(), b.small())
+            .then_with(|| support::cmp_refs::<u32>(a.large(), b.large()))
     }
 }
 
@@ -225,8 +225,8 @@ impl proto_packet::serde::Serialize for Padded {
     where
         S: proto_packet::serde::Serializer,
     {
-        let mut fields: proto_packet::serial::StructSerializer<S> =
-            proto_packet::serial::StructSerializer::new(serializer, "Padded", 2, 0)?;
+        let mut fields: proto_packet::support::StructSerializer<S> =
+            proto_packet::support::StructSerializer::new(serializer, "Padded", 2, 0)?;
         fields.serialize_field("small", &self.small)?;
         fields.serialize_field("large", &self.large)?;
         fields.end()
@@ -238,7 +238,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Padded {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_struct(
+        proto_packet::support::deserialize_struct(
             deserializer,
             "Padded",
             &["small", "large"],
@@ -281,24 +281,24 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PaddedVisitor {
     {
         let mut small_: Option<u8> = None;
         let mut large_: Option<u32> = None;
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "small" => proto_packet::serial::set_field(
+                "small" => proto_packet::support::set_field(
                     &mut small_,
-                    Some(proto_packet::serial::next_value::<u8, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "small",
                 )?,
-                "large" => proto_packet::serial::set_field(
+                "large" => proto_packet::support::set_field(
                     &mut large_,
-                    Some(proto_packet::serial::next_value::<u32, _>(&mut map)?),
+                    Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "large",
                 )?,
-                _ => proto_packet::serial::skip_value(&mut map)?,
+                _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
         Ok(Padded {
-            small: proto_packet::serial::required_field(small_, "small")?,
-            large: proto_packet::serial::required_field(large_, "large")?,
+            small: proto_packet::support::required_field(small_, "small")?,
+            large: proto_packet::support::required_field(large_, "large")?,
         })
     }
 
@@ -307,8 +307,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PaddedVisitor {
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
         Ok(Padded {
-            small: proto_packet::serial::next_element::<u8, _>(&mut seq, 0, &self)?,
-            large: proto_packet::serial::next_element::<u32, _>(&mut seq, 1, &self)?,
+            small: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
+            large: proto_packet::support::next_element::<u32, _>(&mut seq, 1, &self)?,
         })
     }
 }

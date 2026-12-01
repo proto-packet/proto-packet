@@ -34,43 +34,43 @@ impl Ord for Vine {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         let lens = |message: &Self| -> Result<[Option<usize>; 5], proto_packet::Error> {
             Ok([
-                proto_packet::message::field_len(message.length.as_ref())?,
-                proto_packet::message::field_len(message.leaf.as_ref())?,
-                proto_packet::message::field_len(message.bud.as_ref())?,
-                proto_packet::message::field_len(message.buds.as_ref())?,
-                proto_packet::message::field_len(message.next.as_deref())?,
+                proto_packet::support::field_len(message.length.as_ref())?,
+                proto_packet::support::field_len(message.leaf.as_ref())?,
+                proto_packet::support::field_len(message.bud.as_ref())?,
+                proto_packet::support::field_len(message.buds.as_ref())?,
+                proto_packet::support::field_len(message.next.as_deref())?,
             ])
         };
         match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::message::cmp_messages(
+            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
                 &[1, 2, 3, 4, 5],
                 (&a, &self.unknown_fields_),
                 (&b, &other.unknown_fields_),
                 |index: usize| match index {
-                    0 => proto_packet::message::cmp_field_bytes(
+                    0 => proto_packet::support::cmp_field_bytes(
                         self.length.as_ref(),
                         other.length.as_ref(),
                     ),
-                    1 => proto_packet::message::cmp_field_bytes(
+                    1 => proto_packet::support::cmp_field_bytes(
                         self.leaf.as_ref(),
                         other.leaf.as_ref(),
                     ),
-                    2 => proto_packet::message::cmp_field_bytes(
+                    2 => proto_packet::support::cmp_field_bytes(
                         self.bud.as_ref(),
                         other.bud.as_ref(),
                     ),
-                    3 => proto_packet::message::cmp_field_bytes(
+                    3 => proto_packet::support::cmp_field_bytes(
                         self.buds.as_ref(),
                         other.buds.as_ref(),
                     ),
-                    4 => proto_packet::message::cmp_field_bytes(
+                    4 => proto_packet::support::cmp_field_bytes(
                         self.next.as_deref(),
                         other.next.as_deref(),
                     ),
                     _ => std::cmp::Ordering::Equal,
                 },
             ),
-            _ => proto_packet::io::cmp_encoded(self, other).unwrap_or_else(|| {
+            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
                 Ord::cmp(&self.length, &other.length)
                     .then_with(|| Ord::cmp(&self.leaf, &other.leaf))
                     .then_with(|| Ord::cmp(&self.bud, &other.bud))
@@ -268,7 +268,7 @@ impl Vine {
     /// # Errors
     /// Returns an error if the message can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 
@@ -296,7 +296,7 @@ impl Vine {
             + usize::from(self.next.is_some());
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::message::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
             }
         } else {
             unsafe { self.encode_unknown_fields_(target, count) }
@@ -314,14 +314,29 @@ impl Vine {
     #[inline(always)]
     unsafe fn encode_fields_(
         &self,
-        mut encoder: proto_packet::message::MessageEncoder<'_>,
+        mut encoder: proto_packet::support::MessageEncoder<'_>,
     ) -> usize {
         unsafe {
-            encoder.encode_field(1, self.length.as_ref());
-            encoder.encode_field(2, self.leaf.as_ref());
-            encoder.encode_field(3, self.bud.as_ref());
-            encoder.encode_field(4, self.buds.as_ref());
-            encoder.encode_field(5, self.next.as_deref());
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(1).unwrap() },
+                self.length.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(2).unwrap() },
+                self.leaf.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(3).unwrap() },
+                self.bud.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(4).unwrap() },
+                self.buds.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(5).unwrap() },
+                self.next.as_deref(),
+            );
         }
 
         encoder.finish()
@@ -337,7 +352,7 @@ impl Vine {
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
         let count: usize = count + self.unknown_fields_.len();
         unsafe {
-            self.encode_fields_(proto_packet::message::MessageEncoder::with_unknown_fields(
+            self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
                 &self.unknown_fields_,
@@ -432,9 +447,9 @@ unsafe impl proto_packet::io::Source for Vine {
     }
 
     fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_nested_levels(levels, 1)?;
-        let mut len: proto_packet::message::MessageLen =
-            proto_packet::message::MessageLen::default();
+        proto_packet::support::check_nested_levels(levels, 1)?;
+        let mut len: proto_packet::support::MessageLen =
+            proto_packet::support::MessageLen::default();
         len.add_field(self.length.as_ref())?;
         len.add_field_nested(self.leaf.as_ref(), levels - 1)?;
         len.add_field_nested(self.bud.as_ref(), levels - 1)?;
@@ -488,7 +503,7 @@ unsafe impl proto_packet::io::Element for Vine {
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> std::cmp::Ordering {
-        proto_packet::io::cmp_encoded_to_bytes(self, element.as_bytes())
+        proto_packet::support::cmp_encoded_to_bytes(self, element.as_bytes())
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -513,21 +528,21 @@ impl proto_packet::serde::Serialize for Vine {
             + self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
         if self.length.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "length", &self.length)?;
+            proto_packet::support::serialize_entry(&mut map, "length", &self.length)?;
         }
         if self.leaf.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "leaf", &self.leaf)?;
+            proto_packet::support::serialize_entry(&mut map, "leaf", &self.leaf)?;
         }
         if self.bud.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "bud", &self.bud)?;
+            proto_packet::support::serialize_entry(&mut map, "bud", &self.bud)?;
         }
         if self.buds.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "buds", &self.buds)?;
+            proto_packet::support::serialize_entry(&mut map, "buds", &self.buds)?;
         }
         if self.next.is_some() {
-            proto_packet::serial::serialize_entry(&mut map, "next", &self.next)?;
+            proto_packet::support::serialize_entry(&mut map, "next", &self.next)?;
         }
-        proto_packet::serial::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
+        proto_packet::support::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
         proto_packet::serde::ser::SerializeMap::end(map)
     }
 }
@@ -537,7 +552,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for Vine {
     where
         D: proto_packet::serde::Deserializer<'de>,
     {
-        proto_packet::serial::deserialize_message(deserializer, VineVisitor)
+        proto_packet::support::deserialize_message(deserializer, VineVisitor)
     }
 }
 
@@ -574,82 +589,82 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: Vine = <Vine as Default>::default();
-        while let Some(key) = proto_packet::serial::next_key(&mut map)? {
+        while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
-                "length" => proto_packet::serial::set_field(
+                "length" => proto_packet::support::set_field(
                     &mut message.length,
-                    proto_packet::serial::next_value::<Option<u32>, _>(&mut map)?,
+                    proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "length",
                 )?,
-                "1" => proto_packet::serial::set_field(
+                "1" => proto_packet::support::set_field(
                     &mut message.length,
-                    Some(proto_packet::serial::next_encoded_value::<u32, _>(
+                    Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
                     "length",
                 )?,
-                "leaf" => proto_packet::serial::set_field(
+                "leaf" => proto_packet::support::set_field(
                     &mut message.leaf,
-                    proto_packet::serial::next_value::<Option<crate::levels::structs::Leaf>, _>(
+                    proto_packet::support::next_value::<Option<crate::levels::structs::Leaf>, _>(
                         &mut map,
                     )?,
                     "leaf",
                 )?,
-                "2" => proto_packet::serial::set_field(
+                "2" => proto_packet::support::set_field(
                     &mut message.leaf,
-                    Some(proto_packet::serial::next_encoded_value::<
+                    Some(proto_packet::support::next_encoded_value::<
                         crate::levels::structs::Leaf,
                         _,
                     >(&mut map)?),
                     "leaf",
                 )?,
-                "bud" => proto_packet::serial::set_field(
+                "bud" => proto_packet::support::set_field(
                     &mut message.bud,
-                    proto_packet::serial::next_value::<Option<crate::levels::structs::Bud>, _>(
+                    proto_packet::support::next_value::<Option<crate::levels::structs::Bud>, _>(
                         &mut map,
                     )?,
                     "bud",
                 )?,
-                "3" => proto_packet::serial::set_field(
+                "3" => proto_packet::support::set_field(
                     &mut message.bud,
-                    Some(proto_packet::serial::next_encoded_value::<
+                    Some(proto_packet::support::next_encoded_value::<
                         crate::levels::structs::Bud,
                         _,
                     >(&mut map)?),
                     "bud",
                 )?,
-                "buds" => proto_packet::serial::set_field(
+                "buds" => proto_packet::support::set_field(
                     &mut message.buds,
-                    proto_packet::serial::next_value::<Option<Vec<crate::levels::structs::Bud>>, _>(
+                    proto_packet::support::next_value::<Option<Vec<crate::levels::structs::Bud>>, _>(
                         &mut map,
                     )?,
                     "buds",
                 )?,
-                "4" => proto_packet::serial::set_field(
+                "4" => proto_packet::support::set_field(
                     &mut message.buds,
-                    Some(proto_packet::serial::next_encoded_value::<
+                    Some(proto_packet::support::next_encoded_value::<
                         Vec<crate::levels::structs::Bud>,
                         _,
                     >(&mut map)?),
                     "buds",
                 )?,
-                "next" => proto_packet::serial::set_field(
+                "next" => proto_packet::support::set_field(
                     &mut message.next,
-                    proto_packet::serial::next_value::<
+                    proto_packet::support::next_value::<
                         Option<Box<crate::levels::messages::Vine>>,
                         _,
                     >(&mut map)?,
                     "next",
                 )?,
-                "5" => proto_packet::serial::set_field(
+                "5" => proto_packet::support::set_field(
                     &mut message.next,
-                    Some(proto_packet::serial::next_encoded_boxed_value::<
+                    Some(proto_packet::support::next_encoded_boxed_value::<
                         crate::levels::messages::Vine,
                         _,
                     >(&mut map)?),
                     "next",
                 )?,
-                key => proto_packet::serial::add_unknown_field(
+                key => proto_packet::support::add_unknown_field(
                     &mut message.unknown_fields_,
                     key,
                     &mut map,

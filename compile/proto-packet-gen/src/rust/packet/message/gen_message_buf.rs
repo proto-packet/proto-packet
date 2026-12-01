@@ -41,21 +41,31 @@ impl RustGenerator {
     /// - A setter sets the field in place, & moves the bytes after it when its size changes.
     /// - A field that is added or removed changes the size of the tags & the ends.
     /// - A setter takes what the getter of the native message gives, & can fail.
+    /// - A struct, a message, a variant, a list or a map is set from any source of it.
+    /// - Such a field has a clear function, since its setter takes no `Option`.
     /// - An absent value removes the field.
     fn gen_message_buf_fields(&self, context: &MessageContext) -> ImplBlock {
         let mut fields: ImplBlock =
             ImplBlock::from(self.form_ident(context, Form::Buf)).with_comment(" Fields");
         for field in context.fields() {
-            let signature: Signature = Signature::from(self.setter_ident(field))
-                .with_receiver(Receiver::BorrowedMut)
-                .with_param(Var::from((
-                    "value",
-                    self.field_getter_type(field, Form::Native, ""),
-                )));
+            let is_source: bool = self.is_source_setter(field);
+            let signature: Signature = if is_source {
+                self.source_setter_signature(self.setter_ident(field), field)
+            } else {
+                Signature::from(self.setter_ident(field))
+                    .with_receiver(Receiver::BorrowedMut)
+                    .with_param(Var::from((
+                        "value",
+                        self.field_getter_type(field, Form::Native, ""),
+                    )))
+            };
             let setter: Function = self
                 .gen_fallible_setter(context, field, signature)
                 .with_literal(self.message_set_expression(field));
             fields.add_function(setter);
+            if is_source {
+                fields.add_function(self.gen_message_buf_clear(field));
+            }
         }
         for setter in self.gen_message_buf_element_setters(context) {
             fields.add_function(setter);
@@ -69,13 +79,24 @@ impl RustGenerator {
     /// - The `value` is optional, & a number or an enum in it is borrowed here.
     fn message_set_expression(&self, field: &MessageFieldContext) -> String {
         let value: &str = match field.kind() {
+            _ if self.is_source_setter(field) => "Some(value)",
             FieldKind::Value | FieldKind::Enum => "value.as_ref()",
             _ => "value",
         };
         format!(
             "unsafe {{ {}::set_field_unchecked(&mut self.bytes, {}, {value}) }}",
-            Self::MESSAGE,
-            field.tag_number()
+            Self::SUPPORT,
+            self.tag_number_expression(field.tag_number())
         )
+    }
+
+    /// Generates the function that clears the `field`, which removes it from the message.
+    fn gen_message_buf_clear(&self, field: &MessageFieldContext) -> Function {
+        self.gen_clear_function(field, |io: &str| {
+            vec![format!(
+                "{io}::clear_field_unchecked(&mut self.bytes, {})",
+                self.tag_number_expression(field.tag_number())
+            )]
+        })
     }
 }

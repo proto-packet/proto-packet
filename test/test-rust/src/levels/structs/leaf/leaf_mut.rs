@@ -48,7 +48,7 @@ impl LeafMut<'_> {
 
     /// Sets the `value` field.
     pub fn set_value(&mut self, value: u32) {
-        unsafe { proto_packet::io::write_value_unchecked(&value, self.bytes, 0) };
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 0) };
     }
 }
 
@@ -70,7 +70,7 @@ impl LeafMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

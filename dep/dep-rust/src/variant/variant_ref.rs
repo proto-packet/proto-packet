@@ -1,6 +1,6 @@
 use crate::Error;
 use crate::io::Element;
-use crate::io::{check_len, decode_u16_unchecked};
+use crate::support::{check_len, decode_u16_unchecked};
 use std::num::NonZeroU16;
 
 /// An encoded variant, as the tag number of its case & the bytes of its value.

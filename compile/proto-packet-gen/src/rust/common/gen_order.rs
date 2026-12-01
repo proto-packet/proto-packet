@@ -70,7 +70,7 @@ impl RustGenerator {
         )
         .with_literal(format!(
             "{}::cmp_encoded_to_bytes(self, element.as_bytes())",
-            Self::IO
+            Self::SUPPORT
         ));
         let cmp_refs: Function = Function::from(
             Signature::from("cmp_refs")

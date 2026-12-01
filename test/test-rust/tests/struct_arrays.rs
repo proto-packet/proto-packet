@@ -305,7 +305,7 @@ fn setters() {
     ];
     for (seven, eight) in test_cases {
         let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&present()).unwrap();
-        buf.set_six(&[[5, 6], [7, 8]]).unwrap();
+        buf.set_six(&[[5u32, 6], [7, 8]][..]).unwrap();
         buf.set_seven(&seven).unwrap();
         buf.set_eight(eight.as_ref()).unwrap();
         let expected: ArrayFields = present()

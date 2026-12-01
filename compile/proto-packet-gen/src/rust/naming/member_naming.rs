@@ -52,6 +52,19 @@ impl RustGenerator {
         format!("set_{rust_name}")
     }
 
+    /// Gets the Rust identifier of the function that clears the `field` in a buf.
+    pub(crate) fn clear_ident<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        self.field_clear_ident(field.rust_name())
+    }
+
+    /// Gets the Rust identifier of the function that clears the field with the `rust_name`.
+    pub(crate) fn field_clear_ident(&self, rust_name: &str) -> String {
+        format!("clear_{rust_name}")
+    }
+
     /// Gets the Rust identifier of the builder setter of the field with the `rust_name`.
     pub(crate) fn field_builder_ident(&self, rust_name: &str) -> String {
         format!("with_{rust_name}")

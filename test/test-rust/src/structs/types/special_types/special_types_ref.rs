@@ -15,10 +15,10 @@ impl SpecialTypesRef<'_> {
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+        use proto_packet::support;
 
-        io::check_tail(bytes, 16, 0)?;
-        io::check_utf8(unsafe { io::read_tail_unchecked(bytes, 16, 0, 0) })?;
+        support::check_tail(bytes, 16, 0)?;
+        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 16, 0, 0) })?;
         Ok(())
     }
 }
@@ -78,14 +78,14 @@ impl<'a> SpecialTypesRef<'a> {
     #[must_use]
     pub fn one(&self) -> proto_packet::types::Uuid {
         unsafe {
-            proto_packet::io::read_value_unchecked::<proto_packet::types::Uuid>(self.bytes, 0)
+            proto_packet::support::read_value_unchecked::<proto_packet::types::Uuid>(self.bytes, 0)
         }
     }
 
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> &'a str {
-        unsafe { proto_packet::io::read_tail_value_unchecked::<String>(self.bytes, 16, 0, 0) }
+        unsafe { proto_packet::support::read_tail_value_unchecked::<String>(self.bytes, 16, 0, 0) }
     }
 }
 
@@ -107,7 +107,7 @@ impl SpecialTypesRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

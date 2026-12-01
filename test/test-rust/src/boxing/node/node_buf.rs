@@ -88,18 +88,28 @@ impl NodeBuf {
     ///
     /// # Errors
     /// Returns an error if the struct would be too large or have too many levels.
-    pub fn set_next(
-        &mut self,
-        value: Option<&crate::boxing::Node>,
-    ) -> Result<(), proto_packet::Error> {
-        use proto_packet::io;
+    pub fn set_next<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::boxing::Node> + ?Sized,
+    {
+        use proto_packet::support;
 
         unsafe {
-            io::set_tail_value_unchecked(&mut self.bytes, 5, 0, 0, value)?;
-            io::encode_bool_bit_unchecked(value.is_some(), &mut self.bytes, 4, 0);
+            support::set_tail_value_unchecked(&mut self.bytes, 5, 0, 0, Some(value))?;
+            support::encode_bool_bit_unchecked(true, &mut self.bytes, 4, 0);
         }
 
         Ok(())
+    }
+
+    /// Clears the `next` field, so it is absent.
+    pub fn clear_next(&mut self) {
+        use proto_packet::support;
+
+        unsafe {
+            support::clear_tail_unchecked(&mut self.bytes, 5, 0, 0);
+            support::encode_bool_bit_unchecked(false, &mut self.bytes, 4, 0);
+        }
     }
 }
 
@@ -121,7 +131,7 @@ impl NodeBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded or the `target` is too short.
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
-        proto_packet::io::check_len(target, self.encoded_len()?)?;
+        proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
     }
 

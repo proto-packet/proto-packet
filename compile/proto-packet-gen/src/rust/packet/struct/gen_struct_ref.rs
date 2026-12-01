@@ -42,7 +42,7 @@ impl RustGenerator {
     /// - A variable-size struct is at least its header, with a valid end list.
     /// - The unused bits are in the last byte of the bits, right before the end list.
     fn gen_ref_validation(&self, context: &StructContext) -> ImplBlock {
-        let io: &str = Self::IO_LOCAL;
+        let io: &str = Self::SUPPORT_LOCAL;
         let size: usize = context.layout().size();
         let used_bits: usize = context.layout().bit_count() % 8;
         let check_len: String = if context.layout().is_fixed_size() {
@@ -78,7 +78,7 @@ impl RustGenerator {
     /// - A field with a presence bit is checked when the bit is 1.
     /// - A field whose presence bit is 0 is checked to be zeros or an empty entry.
     fn field_check(&self, context: &StructContext, field: &StructFieldContext) -> Option<String> {
-        let io: &str = Self::IO_LOCAL;
+        let io: &str = Self::SUPPORT_LOCAL;
         let type_check: Option<String> = self.type_check(context, field);
         let FieldPresence::Bit { offset, bit } = field.presence() else {
             return type_check.map(|check: String| format!("{check};"));
@@ -111,7 +111,7 @@ impl RustGenerator {
     /// - A struct, a list, an array or a map is checked by the validation of its own ref.
     /// - An enum is never 0. An enum that is absent when it is 0 has no check.
     fn type_check(&self, context: &StructContext, field: &StructFieldContext) -> Option<String> {
-        let io: &str = Self::IO_LOCAL;
+        let io: &str = Self::SUPPORT_LOCAL;
         if *field.kind() == FieldKind::Enum {
             return match (field.presence(), field.layout()) {
                 (FieldPresence::Zero, _) => None,
@@ -149,9 +149,9 @@ impl RustGenerator {
     /// - A value & a string have no ref, so they have no such function.
     /// - The ref of a type that doesn't count its levels has no function that takes levels.
     /// - The `Element` impl checks the levels of a type that doesn't count its levels.
-    /// - The `io` module is imported in the validation.
+    /// - The `support` module is imported in the validation.
     fn validate_path(&self, field: &StructFieldContext, is_nested: bool) -> Option<String> {
-        let io: &str = Self::IO_LOCAL;
+        let io: &str = Self::SUPPORT_LOCAL;
         let validate: &str = if is_nested {
             "validate_nested"
         } else {
@@ -195,7 +195,7 @@ impl RustGenerator {
             {
                 let entry: String = format!(
                     "unsafe {{ {}::read_optional_tail_unchecked(bytes, {ends}, {count}, {index}) }}",
-                    Self::IO_LOCAL
+                    Self::SUPPORT_LOCAL
                 );
                 Some(if is_nested {
                     format!("{entry}.map_or(Ok(()), |entry: &[u8]| {validate}(entry{levels}))?")
@@ -209,7 +209,7 @@ impl RustGenerator {
             )),
             FieldLayout::Tail { ends, count, index } => Some(format!(
                 "{validate}(unsafe {{ {} }}{levels})?",
-                self.tail_entry_expression("bytes", Self::IO_LOCAL, ends, count, index)
+                self.tail_entry_expression("bytes", Self::SUPPORT_LOCAL, ends, count, index)
             )),
             FieldLayout::Bit { .. } => None,
         }
@@ -241,7 +241,7 @@ impl RustGenerator {
         match field.presence() {
             FieldPresence::Bit { offset, bit } => format!(
                 "if unsafe {{ {}::decode_bool_bit_unchecked(self.bytes, {offset}, {bit}) }} {{ Some({read}) }} else {{ None }}",
-                Self::IO
+                Self::SUPPORT
             ),
             FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => read,
         }

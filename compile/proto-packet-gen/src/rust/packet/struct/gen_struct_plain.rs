@@ -203,7 +203,7 @@ impl RustGenerator {
             )
             .with_literal(format!(
                 "unsafe {{ {}::decode_plain_elements_unchecked(bytes) }}",
-                Self::IO
+                Self::SUPPORT
             )),
         ));
         functions.push((
@@ -217,7 +217,7 @@ impl RustGenerator {
             )
             .with_literal(format!(
                 "unsafe {{ {}::encode_plain_elements_unchecked(sources, target) }}",
-                Self::IO
+                Self::SUPPORT
             )),
         ));
         functions
