@@ -1,3 +1,27 @@
 # proto-packet-cli
 
-This crate provides the ProtoPacket command-line interface.
+[![Crates.io](https://img.shields.io/crates/v/proto-packet-cli.svg)](https://crates.io/crates/proto-packet-cli)
+[![Docs.rs](https://docs.rs/proto-packet-cli/badge.svg)](https://docs.rs/proto-packet-cli)
+[![License: MIT](https://img.shields.io/crates/l/proto-packet-cli.svg)](https://opensource.org/licenses/MIT)
+
+This crate provides the ProtoPacket command-line interface, the `packet` command.
+
+```sh
+cargo install proto-packet-cli
+```
+
+## Commands
+
+| Command                            | Use                                                                             |
+|------------------------------------|---------------------------------------------------------------------------------|
+| `packet compile <source> <target>` | Compiles the project in the source folder to Rust code in the target folder.    |
+| `packet gen <file>`                | Generates the Rust code of a schema file & prints its files.                    |
+| `packet validate <file>`           | Validates a schema file & prints its semantic tree.                             |
+| `packet parse <file>`              | Parses a schema file & prints its syntax tree.                                  |
+
+With `--serde`, `compile` & `gen` also implement serde for the generated types.
+
+The generated code depends on the [proto-packet](https://crates.io/crates/proto-packet) crate.
+The code of a version of the compiler needs the same version of that crate.
+
+The guide to the compiler is at [protopacket.com](https://protopacket.com/schema/compiler).

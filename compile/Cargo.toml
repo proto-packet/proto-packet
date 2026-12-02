@@ -11,7 +11,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.0.0"
+version = "0.1.0"
 repository = "https://github.com/proto-packet/proto-packet"
 edition = "2024"
 license = "MIT"
@@ -20,12 +20,12 @@ license = "MIT"
 module_inception = "allow"
 
 [workspace.dependencies]
-proto-packet-compile = { path = "proto-packet-compile" }
-proto-packet-gen = { path = "proto-packet-gen" }
-proto-packet-link = { path = "proto-packet-link" }
-proto-packet-parse = { path = "proto-packet-parse" }
-proto-packet-tree = { path = "proto-packet-tree" }
-proto-packet-validate = { path = "proto-packet-validate" }
+proto-packet-compile = { path = "proto-packet-compile", version = "0.1.0" }
+proto-packet-gen = { path = "proto-packet-gen", version = "0.1.0" }
+proto-packet-link = { path = "proto-packet-link", version = "0.1.0" }
+proto-packet-parse = { path = "proto-packet-parse", version = "0.1.0" }
+proto-packet-tree = { path = "proto-packet-tree", version = "0.1.0" }
+proto-packet-validate = { path = "proto-packet-validate", version = "0.1.0" }
 
 clap = "4.6.9"
 clerr = "0.12.0"
