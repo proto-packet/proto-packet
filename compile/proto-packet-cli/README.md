@@ -16,11 +16,12 @@ cargo install proto-packet-cli
 |------------------------------------|---------------------------------------------------------------------------------|
 | `packet compile <source> <target>` | Compiles the project in the source folder to Rust code in the target folder.    |
 | `packet gen <file>`                | Generates the Rust code of a schema file & prints its files.                    |
+| `packet check <source>`            | Checks the project in the source folder & prints its warnings.                  |
 | `packet validate <file>`           | Validates a schema file & prints its semantic tree.                             |
 | `packet parse <file>`              | Parses a schema file & prints its syntax tree.                                  |
 
 With `--serde`, `compile` & `gen` also implement serde for the generated types.
-With `--deny-warnings`, `compile` & `gen` fail on any warning, & `compile` writes nothing.
+With `--deny-warnings`, `compile`, `check` & `gen` fail on any warning, & `compile` writes nothing.
 
 The generated code depends on the [proto-packet](https://crates.io/crates/proto-packet) crate.
 The code of a version of the compiler needs the same version of that crate.
