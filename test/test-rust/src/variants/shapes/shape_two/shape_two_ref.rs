@@ -125,23 +125,13 @@ impl<'a> ShapeTwoRef<'a> {
     pub fn case(&self) -> ShapeTwoRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => ShapeTwoRefCase::Circle(unsafe {
-                <u32 as proto_packet::io::Element>::read_element_unchecked(variant.value())
+            1 => ShapeTwoRefCase::Circle(unsafe { variant.read_value_unchecked::<u32>() }),
+            2 => ShapeTwoRefCase::Square(unsafe {
+                variant.read_value_unchecked::<crate::structs::nested::Point>()
             }),
-            2 => {
-                ShapeTwoRefCase::Square(unsafe {
-                    <crate::structs::nested::Point as proto_packet::io::Element>::read_element_unchecked(variant.value())
-                })
-            }
-            3 => ShapeTwoRefCase::Text(unsafe {
-                <String as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            4 => ShapeTwoRefCase::Flag(unsafe {
-                <bool as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            5 => ShapeTwoRefCase::Polygon(unsafe {
-                <Vec<u32> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            3 => ShapeTwoRefCase::Text(unsafe { variant.read_value_unchecked::<String>() }),
+            4 => ShapeTwoRefCase::Flag(unsafe { variant.read_value_unchecked::<bool>() }),
+            5 => ShapeTwoRefCase::Polygon(unsafe { variant.read_value_unchecked::<Vec<u32>>() }),
             _ => ShapeTwoRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

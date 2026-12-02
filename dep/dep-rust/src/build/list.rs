@@ -1,7 +1,7 @@
 use crate::Error;
-use crate::io::{Element, MAX_NESTED_LEVELS, Source};
+use crate::io::{Element, ListRef, MAX_NESTED_LEVELS, Source};
 use crate::support::{
-    elements_len, elements_len_nested, encode_sources_unchecked, is_within_levels, packed_size,
+    elements_len_nested, encode_slice_unchecked, encode_sources_unchecked, is_within_levels,
 };
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;
@@ -150,6 +150,25 @@ unsafe impl<S> Send for List<'_, S> where S: Sync {}
 // SAFETY: See the `Send` impl.
 unsafe impl<S> Sync for List<'_, S> where S: Sync {}
 
+impl<S> List<'_, S> {
+    //! Properties
+
+    /// Gets the number of elements.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        match self.sources {
+            Sources::Slice(sources) => sources.len(),
+            Sources::Mapped(mapped) => mapped.len,
+        }
+    }
+
+    /// Checks if there are no elements.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+}
+
 impl<S> List<'_, S>
 where
     S: Source,
@@ -158,45 +177,33 @@ where
 
     /// Gets the encoded length, with every level left for each element.
     ///
-    /// # Note
-    /// - Back-to-back elements aren't mapped, since their length is their count times their size.
-    /// - Elements of a type with more levels than a value nests are mapped, for their levels.
-    ///
     /// # Errors
     /// - An element can't be encoded.
     /// - A list of variable-size elements would be more than `u32::MAX` bytes.
     #[inline]
     pub(crate) fn encoded_len(&self) -> Result<usize, Error> {
-        match self.sources {
-            Sources::Slice(sources) => elements_len::<S, _>(sources.iter()),
-            Sources::Mapped(mapped) => match packed_size::<S>() {
-                Some(size) if is_within_levels(MAX_NESTED_LEVELS, S::Native::LEVELS) => {
-                    mapped.len.checked_mul(size).ok_or(Error::TooLarge)
-                }
-                _ => unsafe {
-                    (mapped.sources_len)(mapped.elements, mapped.len, MAX_NESTED_LEVELS)
-                },
-            },
-        }
+        self.encoded_len_nested(MAX_NESTED_LEVELS)
     }
 
     /// Gets the encoded length, with the `levels` that are left for each element.
     ///
     /// # Note
     /// - The levels of an element are only counted when the most levels of its type don't fit.
+    /// - Back-to-back elements aren't mapped, since their length is their count times their size.
+    /// - Elements whose levels are counted are mapped, for their levels.
     ///
     /// # Errors
     /// - An element can't be encoded or needs more than the `levels`.
     /// - A list of variable-size elements would be more than `u32::MAX` bytes.
     #[inline]
     pub(crate) fn encoded_len_nested(&self, levels: usize) -> Result<usize, Error> {
-        if is_within_levels(levels, S::Native::LEVELS) {
-            return self.encoded_len();
-        }
         match self.sources {
             Sources::Slice(sources) => elements_len_nested::<S, _>(sources.iter(), levels),
-            Sources::Mapped(mapped) => unsafe {
-                (mapped.sources_len)(mapped.elements, mapped.len, levels)
+            Sources::Mapped(mapped) => match ListRef::<S::Native>::PACKED_SIZE {
+                Some(size) if is_within_levels(levels, S::Native::LEVELS) => {
+                    mapped.len.checked_mul(size).ok_or(Error::TooLarge)
+                }
+                _ => unsafe { (mapped.sources_len)(mapped.elements, mapped.len, levels) },
             },
         }
     }
@@ -209,13 +216,7 @@ where
     #[inline]
     pub(crate) unsafe fn encode_unchecked(&self, bytes: &mut [u8], offset: usize) -> usize {
         match self.sources {
-            Sources::Slice(sources) if packed_size::<S>().is_some() => {
-                let target: &mut [u8] = unsafe { bytes.get_unchecked_mut(offset..) };
-                offset + unsafe { S::encode_sources_unchecked(sources, target) }
-            }
-            Sources::Slice(sources) => unsafe {
-                encode_sources_unchecked::<S, _>(sources.iter(), bytes, offset)
-            },
+            Sources::Slice(sources) => unsafe { encode_slice_unchecked(sources, bytes, offset) },
             Sources::Mapped(mapped) => unsafe {
                 (mapped.encode_sources)(mapped.elements, mapped.len, bytes, offset)
             },

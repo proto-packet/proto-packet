@@ -19,10 +19,10 @@ impl GeneralFieldsRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<Option<bool>>()?,
-                2 => field.validate::<Option<proto_packet::types::Uuid>>()?,
-                3 => field.validate::<Option<char>>()?,
-                4 => field.validate::<Option<String>>()?,
+                1 => field.validate_value::<Option<bool>>()?,
+                2 => field.validate_value::<Option<proto_packet::types::Uuid>>()?,
+                3 => field.validate_value::<Option<char>>()?,
+                4 => field.validate_value::<Option<String>>()?,
                 _ => {}
             }
         }

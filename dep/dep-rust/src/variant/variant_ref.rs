@@ -1,5 +1,6 @@
 use crate::Error;
 use crate::io::Element;
+use crate::message::MessageRef;
 use crate::support::{check_len, decode_u16_unchecked};
 use std::num::NonZeroU16;
 
@@ -19,8 +20,8 @@ pub struct VariantRef<'a> {
 impl VariantRef<'_> {
     //! Layout
 
-    /// The size of the tag.
-    pub(crate) const TAG_SIZE: usize = 2;
+    /// The size of the tag, which is the size of a tag of a message.
+    pub(crate) const TAG_SIZE: usize = MessageRef::TAG_SIZE;
 }
 
 impl VariantRef<'_> {
@@ -132,6 +133,19 @@ impl<'a> VariantRef<'a> {
         T::validate_nested_element(self.value(), levels)
     }
 
+    /// Reads the value as the type `T`.
+    ///
+    /// # Safety
+    /// The value must be a valid `T`.
+    #[inline]
+    #[must_use]
+    pub unsafe fn read_value_unchecked<T>(&self) -> T::Ref<'a>
+    where
+        T: Element,
+    {
+        unsafe { T::read_element_unchecked(self.value()) }
+    }
+
     /// Reads the value as the type `T`, if the variant holds the case with the `tag`.
     ///
     /// # Safety
@@ -143,7 +157,7 @@ impl<'a> VariantRef<'a> {
         T: Element,
     {
         if self.tag().get() == tag {
-            Some(unsafe { T::read_element_unchecked(self.value()) })
+            Some(unsafe { self.read_value_unchecked::<T>() })
         } else {
             None
         }
@@ -159,7 +173,7 @@ impl<'a> VariantRef<'a> {
     where
         T: Element,
     {
-        T::decode_element(unsafe { T::read_element_unchecked(self.value()) })
+        T::decode_element(unsafe { self.read_value_unchecked::<T>() })
     }
 
     /// Decodes the value as the type `T` into a `Box`.
@@ -172,6 +186,6 @@ impl<'a> VariantRef<'a> {
     where
         T: Element,
     {
-        T::decode_element_boxed(unsafe { T::read_element_unchecked(self.value()) })
+        T::decode_element_boxed(unsafe { self.read_value_unchecked::<T>() })
     }
 }

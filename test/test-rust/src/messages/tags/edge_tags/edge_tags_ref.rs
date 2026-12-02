@@ -19,8 +19,8 @@ impl EdgeTagsRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<u32>()?,
-                65535 => field.validate::<u32>()?,
+                1 => field.validate_value::<u32>()?,
+                65535 => field.validate_value::<u32>()?,
                 _ => {}
             }
         }

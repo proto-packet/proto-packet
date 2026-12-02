@@ -1,8 +1,8 @@
 use crate::Error;
-use crate::io::{ArrayRef, ArrayView, Element, Source};
+use crate::io::{ArrayRef, ArrayView, Element, MAX_NESTED_LEVELS, Source};
 use crate::support::{
-    array_len, array_len_nested, cmp_packed_bytes, cmp_variable_bytes, cmp_written_bytes,
-    encode_tail_array_unchecked,
+    array_elements_len_nested, cmp_packed_bytes, cmp_sequences, cmp_variable_bytes,
+    cmp_written_bytes, encode_array_elements_unchecked,
 };
 use std::cmp::Ordering;
 
@@ -15,17 +15,17 @@ where
 
     #[inline]
     fn source_len(&self) -> Result<usize, Error> {
-        array_len(Some(self))
+        array_elements_len_nested::<S, _>(self.iter(), MAX_NESTED_LEVELS)
     }
 
     #[inline]
     fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
-        array_len_nested(Some(self), levels)
+        array_elements_len_nested::<S, _>(self.iter(), levels)
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { encode_tail_array_unchecked(Some(self), target, 0) }
+        unsafe { encode_array_elements_unchecked::<S, _>(self.iter(), target, 0) }
     }
 }
 
@@ -74,26 +74,16 @@ where
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> Ordering {
-        for (a, b) in self.iter().zip(element.iter()) {
-            let order: Ordering = a.cmp_element(b);
-            if order != Ordering::Equal {
-                return order;
-            }
-        }
-        Ordering::Equal
+        cmp_sequences(self.iter(), element.iter(), |a: &T, b: T::Ref<'_>| {
+            a.cmp_element(b)
+        })
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> Ordering {
-        for (a, b) in a.iter().zip(b.iter()) {
-            let order: Ordering = T::cmp_refs(a, b);
-            if order != Ordering::Equal {
-                return order;
-            }
-        }
-        Ordering::Equal
+        cmp_sequences(a.iter(), b.iter(), T::cmp_refs)
     }
 
-    fn cmp_bytes(&self, other: &Self) -> Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> Ordering {
         // an array of bits is written to compare, & an array of elements of no size is no bytes
         let order: Option<Ordering> = match T::SIZE {
             _ if T::IS_BIT => None,

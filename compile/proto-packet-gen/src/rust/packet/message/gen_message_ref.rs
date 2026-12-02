@@ -82,11 +82,11 @@ impl RustGenerator {
         let check = |field: &MessageFieldContext| -> String {
             if self.is_nested_field(context, field) {
                 format!(
-                    "field.validate_nested::<{}>(levels - 1)?",
+                    "field.validate_value_nested::<{}>(levels - 1)?",
                     field.value_type()
                 )
             } else {
-                format!("field.validate::<{}>()?", field.value_type())
+                format!("field.validate_value::<{}>()?", field.value_type())
             }
         };
         match fields {

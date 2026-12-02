@@ -121,56 +121,34 @@ unsafe fn add_field_unchecked(
 ) -> Result<(), Error> {
     let count: usize = unsafe { MessageRef::new_unchecked(bytes.as_slice()) }.len();
     if count == 0 {
-        let len: usize = check_struct_len(MessageRef::header_size(1) + value.len())?;
-        reserve(bytes, len)?;
-        bytes.extend_from_slice(&1u16.to_le_bytes());
-        bytes.extend_from_slice(&tag.to_le_bytes());
-        bytes.extend_from_slice(value);
-        return Ok(());
+        return add_first_field(bytes, tag, value);
     }
-    let old_len: usize = bytes.len();
+    let layout: Layout = Layout::new(bytes, count);
     let added: usize = MessageRef::TAG_SIZE + MessageRef::END_SIZE;
-    let new_len: usize = check_struct_len(old_len + added + value.len())?;
-    let ends: usize = MessageRef::ends_offset(count);
-    let values: usize = MessageRef::header_size(count);
-    let old_end = |bytes: &[u8], field: usize| -> usize {
-        if field + 1 < count {
-            unsafe { decode_u32_unchecked(bytes, ends + MessageRef::END_SIZE * field) as usize }
-        } else {
-            old_len - ends
-        }
-    };
-    let start: usize = if index == 0 {
-        values - ends
-    } else {
-        old_end(bytes, index - 1)
-    };
-    let at: usize = ends + start;
+    let new_len: usize = check_struct_len(layout.len + added + value.len())?;
+    let start: usize = layout.start(bytes, index);
+    let at: usize = layout.ends + start;
 
     reserve(bytes, new_len)?;
     bytes.resize(new_len, 0);
-    bytes.copy_within(at..old_len, at + added + value.len());
+    bytes.copy_within(at..layout.len, at + added + value.len());
     bytes[at + added..at + added + value.len()].copy_from_slice(value);
-    bytes.copy_within(values..at, values + added);
+    bytes.copy_within(layout.values..at, layout.values + added);
+    unsafe { layout.write_added_ends(bytes, index, start, value.len()) };
+    unsafe { layout.write_added_tag(bytes, index, tag) };
+    Ok(())
+}
 
-    // - each new end is a tag later than its old end
-    // - so the ends are written from the last, & no old end is written over before it is read
-    let shift: usize = MessageRef::END_SIZE;
-    for field in (0..count).rev() {
-        let end: usize = match field.cmp(&index) {
-            Ordering::Less => old_end(bytes, field) + shift,
-            Ordering::Equal => start + shift + value.len(),
-            Ordering::Greater => old_end(bytes, field - 1) + shift + value.len(),
-        };
-        let offset: usize = ends + MessageRef::TAG_SIZE + MessageRef::END_SIZE * field;
-        unsafe { encode_u32_unchecked(end as u32, bytes, offset) };
-    }
-
-    let tags: usize = MessageRef::TAG_SIZE;
-    let tag_offset: usize = tags + MessageRef::TAG_SIZE * index;
-    bytes.copy_within(tag_offset..ends, tag_offset + MessageRef::TAG_SIZE);
-    unsafe { encode_u16_unchecked(tag, bytes, tag_offset) };
-    unsafe { encode_u16_unchecked((count + 1) as u16, bytes, 0) };
+/// Adds the field with the `tag` & the encoded `value` to the empty message of the `bytes`.
+///
+/// # Errors
+/// Returns an error if the message would be more than `u32::MAX` bytes, or can't be allocated.
+fn add_first_field(bytes: &mut Vec<u8>, tag: u16, value: &[u8]) -> Result<(), Error> {
+    let len: usize = check_struct_len(MessageRef::header_size(1) + value.len())?;
+    reserve(bytes, len)?;
+    bytes.extend_from_slice(&1u16.to_le_bytes());
+    bytes.extend_from_slice(&tag.to_le_bytes());
+    bytes.extend_from_slice(value);
     Ok(())
 }
 
@@ -192,46 +170,145 @@ unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize) {
         bytes.clear();
         return;
     }
-    let old_len: usize = bytes.len();
+    let layout: Layout = Layout::new(bytes, count);
     let removed: usize = MessageRef::TAG_SIZE + MessageRef::END_SIZE;
-    let ends: usize = MessageRef::ends_offset(count);
-    let values: usize = MessageRef::header_size(count);
-    let old_end = |bytes: &[u8], field: usize| -> usize {
-        if field + 1 < count {
-            unsafe { decode_u32_unchecked(bytes, ends + MessageRef::END_SIZE * field) as usize }
-        } else {
-            old_len - ends
+    let start: usize = layout.start(bytes, index);
+    let len: usize = layout.end(bytes, index) - start;
+    let (from, to): (usize, usize) = (layout.ends + start, layout.ends + start + len);
+
+    unsafe { layout.write_removed_tag(bytes, index) };
+    unsafe { layout.write_removed_ends(bytes, index, len) };
+    bytes.copy_within(layout.values..from, layout.values - removed);
+    bytes.copy_within(to..layout.len, from - removed);
+    bytes.truncate(layout.len - removed - len);
+}
+
+/// The layout of an encoded message with fields, before a field is added or removed.
+///
+/// # Note
+/// - The end of a value counts from the start of the end list, as each end does.
+#[derive(Copy, Clone, Debug)]
+struct Layout {
+    count: usize,
+    ends: usize,
+    values: usize,
+    len: usize,
+}
+
+impl Layout {
+    //! Construction
+
+    /// Creates the layout of the message of the `bytes` with the `count` of fields.
+    fn new(bytes: &[u8], count: usize) -> Self {
+        debug_assert!(count > 0);
+
+        Self {
+            count,
+            ends: MessageRef::ends_offset(count),
+            values: MessageRef::header_size(count),
+            len: bytes.len(),
         }
-    };
-    let start: usize = if index == 0 {
-        values - ends
-    } else {
-        old_end(bytes, index - 1)
-    };
-    let len: usize = old_end(bytes, index) - start;
-    let (from, to): (usize, usize) = (ends + start, ends + start + len);
+    }
+}
 
-    let tag_offset: usize = MessageRef::TAG_SIZE + MessageRef::TAG_SIZE * index;
-    bytes.copy_within(tag_offset + MessageRef::TAG_SIZE..ends, tag_offset);
+impl Layout {
+    //! Values
 
-    // - each new end is a tag earlier than its old end
-    // - so the ends are written from the first, & no old end is written over before it is read
-    let shift: usize = MessageRef::END_SIZE;
-    for field in 0..count - 2 {
-        let old: usize = if field < index { field } else { field + 1 };
-        let end: usize = if old > index {
-            old_end(bytes, old) - shift - len
+    /// Gets the end of the value of the `field` from the end list of the `bytes`.
+    ///
+    /// # Note
+    /// - The value of the last field ends at the end of the message.
+    fn end(&self, bytes: &[u8], field: usize) -> usize {
+        if field + 1 < self.count {
+            let offset: usize = self.ends + MessageRef::END_SIZE * field;
+            unsafe { decode_u32_unchecked(bytes, offset) as usize }
         } else {
-            old_end(bytes, old) - shift
-        };
-        let offset: usize = ends - MessageRef::TAG_SIZE + MessageRef::END_SIZE * field;
-        unsafe { encode_u32_unchecked(end as u32, bytes, offset) };
+            self.len - self.ends
+        }
     }
 
-    bytes.copy_within(values..from, values - removed);
-    bytes.copy_within(to..old_len, from - removed);
-    unsafe { encode_u16_unchecked((count - 1) as u16, bytes, 0) };
-    bytes.truncate(old_len - removed - len);
+    /// Gets the start of the value of the field at the `index` from the end list of the `bytes`.
+    fn start(&self, bytes: &[u8], index: usize) -> usize {
+        if index == 0 {
+            self.values - self.ends
+        } else {
+            self.end(bytes, index - 1)
+        }
+    }
+}
+
+impl Layout {
+    //! Add
+
+    /// Writes the ends of the `bytes` once the value at the `start` of the `len` is added.
+    ///
+    /// # Note
+    /// - The value is added at the `index`, & the end list moves a tag later.
+    /// - Each new end is a tag later than its old end, & the value later after the `index`.
+    /// - So the ends are written from the last, & no old end is written over before it is read.
+    ///
+    /// # Safety
+    /// The `bytes` must have the room for the end list of the added field.
+    unsafe fn write_added_ends(&self, bytes: &mut [u8], index: usize, start: usize, len: usize) {
+        let shift: usize = MessageRef::END_SIZE;
+        for field in (0..self.count).rev() {
+            let end: usize = match field.cmp(&index) {
+                Ordering::Less => self.end(bytes, field) + shift,
+                Ordering::Equal => start + shift + len,
+                Ordering::Greater => self.end(bytes, field - 1) + shift + len,
+            };
+            let offset: usize = self.ends + MessageRef::TAG_SIZE + MessageRef::END_SIZE * field;
+            unsafe { encode_u32_unchecked(end as u32, bytes, offset) };
+        }
+    }
+
+    /// Writes the `tag` of the field added at the `index` of the `bytes`, & the count.
+    ///
+    /// # Safety
+    /// The end list must have moved a tag later already.
+    unsafe fn write_added_tag(&self, bytes: &mut [u8], index: usize, tag: u16) {
+        let tag_offset: usize = MessageRef::TAG_SIZE + MessageRef::TAG_SIZE * index;
+        bytes.copy_within(tag_offset..self.ends, tag_offset + MessageRef::TAG_SIZE);
+        unsafe { encode_u16_unchecked(tag, bytes, tag_offset) };
+        unsafe { encode_u16_unchecked((self.count + 1) as u16, bytes, 0) };
+    }
+}
+
+impl Layout {
+    //! Remove
+
+    /// Removes the tag of the field at the `index` of the `bytes`, & writes the count.
+    ///
+    /// # Safety
+    /// The `index` must be less than the count.
+    unsafe fn write_removed_tag(&self, bytes: &mut [u8], index: usize) {
+        let tag_offset: usize = MessageRef::TAG_SIZE + MessageRef::TAG_SIZE * index;
+        bytes.copy_within(tag_offset + MessageRef::TAG_SIZE..self.ends, tag_offset);
+        unsafe { encode_u16_unchecked((self.count - 1) as u16, bytes, 0) };
+    }
+
+    /// Writes the ends of the `bytes` once the value of the `len` at the `index` is removed.
+    ///
+    /// # Note
+    /// - The end list moves a tag earlier, & loses the end of the field.
+    /// - Each new end is a tag earlier than its old end, & the value earlier after the `index`.
+    /// - So the ends are written from the first, & no old end is written over before it is read.
+    ///
+    /// # Safety
+    /// The `index` must be less than the count, which is more than 1.
+    unsafe fn write_removed_ends(&self, bytes: &mut [u8], index: usize, len: usize) {
+        let shift: usize = MessageRef::END_SIZE;
+        for field in 0..self.count - 2 {
+            let old: usize = if field < index { field } else { field + 1 };
+            let end: usize = if old > index {
+                self.end(bytes, old) - shift - len
+            } else {
+                self.end(bytes, old) - shift
+            };
+            let offset: usize = self.ends - MessageRef::TAG_SIZE + MessageRef::END_SIZE * field;
+            unsafe { encode_u32_unchecked(end as u32, bytes, offset) };
+        }
+    }
 }
 
 /// Reserves the capacity for the `bytes` to have the `len`.

@@ -37,7 +37,7 @@ impl<T> Clone for ListView<'_, T> {
     }
 }
 
-impl<T> Eq for ListView<'_, T> where T: Element + Eq {}
+impl<T> Eq for ListView<'_, T> where T: Element {}
 
 impl<T> PartialEq for ListView<'_, T>
 where

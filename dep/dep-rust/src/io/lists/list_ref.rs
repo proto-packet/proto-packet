@@ -38,7 +38,7 @@ where
     };
 
     /// The size of the count of a list that stores it.
-    const COUNT_SIZE: usize = 4;
+    pub(crate) const COUNT_SIZE: usize = 4;
 }
 
 impl<T> ListRef<'_, T>

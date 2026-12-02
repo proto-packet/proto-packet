@@ -19,7 +19,7 @@ impl BitsetMessageRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             if field.tag() == 1 {
-                field.validate::<proto_packet::types::Bitset>()?;
+                field.validate_value::<proto_packet::types::Bitset>()?;
             }
         }
         Ok(())

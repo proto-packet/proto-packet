@@ -63,7 +63,7 @@ impl Ord for Value {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Number(a), Self::Number(b)) => {
-                <u32 as proto_packet::io::Element>::cmp_bytes(a, b)
+                <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::None, Self::None) => std::cmp::Ordering::Equal,
             (Self::Unknown, Self::Unknown) => std::cmp::Ordering::Equal,
@@ -299,7 +299,7 @@ unsafe impl proto_packet::io::Element for Value {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

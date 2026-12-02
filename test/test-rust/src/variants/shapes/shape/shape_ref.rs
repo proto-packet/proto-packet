@@ -118,20 +118,12 @@ impl<'a> ShapeRef<'a> {
     pub fn case(&self) -> ShapeRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => ShapeRefCase::Circle(unsafe {
-                <u32 as proto_packet::io::Element>::read_element_unchecked(variant.value())
+            1 => ShapeRefCase::Circle(unsafe { variant.read_value_unchecked::<u32>() }),
+            2 => ShapeRefCase::Square(unsafe {
+                variant.read_value_unchecked::<crate::structs::nested::Point>()
             }),
-            2 => {
-                ShapeRefCase::Square(unsafe {
-                    <crate::structs::nested::Point as proto_packet::io::Element>::read_element_unchecked(variant.value())
-                })
-            }
-            3 => ShapeRefCase::Text(unsafe {
-                <String as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            4 => ShapeRefCase::Flag(unsafe {
-                <bool as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            3 => ShapeRefCase::Text(unsafe { variant.read_value_unchecked::<String>() }),
+            4 => ShapeRefCase::Flag(unsafe { variant.read_value_unchecked::<bool>() }),
             _ => ShapeRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

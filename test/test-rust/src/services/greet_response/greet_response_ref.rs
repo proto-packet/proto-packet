@@ -19,7 +19,7 @@ impl GreetResponseRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             if field.tag() == 1 {
-                field.validate::<String>()?;
+                field.validate_value::<String>()?;
             }
         }
         Ok(())

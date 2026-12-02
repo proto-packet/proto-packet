@@ -1,6 +1,6 @@
 use crate::Error;
-use crate::io::{Element, Source};
-use crate::support::{check_utf8, encode_string_unchecked};
+use crate::io::{Element, EncodedEndList, Source};
+use crate::support::{check_exact_len, check_utf8, encode_string_unchecked};
 use std::cmp::Ordering;
 
 /// A `string` is written from its text.
@@ -52,11 +52,14 @@ unsafe impl Element for String {
 
     const LEVELS: Option<usize> = Some(0);
 
-    const IS_TEXT: bool = true;
-
     #[inline]
     fn validate_element(bytes: &[u8]) -> Result<(), Error> {
         check_utf8(bytes)
+    }
+
+    #[inline]
+    fn validate_ended_elements(bytes: &[u8], count: usize) -> Result<(), Error> {
+        validate_text_run(bytes, count)
     }
 
     #[inline]
@@ -95,7 +98,34 @@ unsafe impl Element for String {
     }
 
     #[inline]
-    fn cmp_bytes(&self, other: &Self) -> Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> Ordering {
         self.as_bytes().cmp(other.as_bytes())
+    }
+}
+
+/// Validates the `count` strings of the `bytes` that follow their end list, as one run of text.
+///
+/// # Note
+/// - The run is UTF-8, so each string is UTF-8 when each end is the start of a character.
+/// - The start of a character isn't a continuation byte of the form `10xxxxxx`.
+/// - No strings are no bytes. Any other count starts with its end list.
+#[inline]
+fn validate_text_run(bytes: &[u8], count: usize) -> Result<(), Error> {
+    if count == 0 {
+        return check_exact_len(bytes, 0);
+    }
+    let ends: EncodedEndList<'_> = EncodedEndList::new(bytes, count)?;
+    let len: usize = bytes.len();
+    let start: usize = unsafe { ends.range_unchecked(0, len) }.start;
+    check_utf8(unsafe { bytes.get_unchecked(start..) })?;
+    let is_split = |end: usize| {
+        bytes
+            .get(end)
+            .is_some_and(|byte: &u8| *byte & 0b1100_0000 == 0b1000_0000)
+    };
+    if (0..count - 1).any(|index: usize| is_split(unsafe { ends.end_unchecked(index, len) })) {
+        Err(Error::InvalidUtf8)
+    } else {
+        Ok(())
     }
 }

@@ -19,12 +19,12 @@ impl FunctionNamesRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<u8>()?,
-                2 => field.validate::<u8>()?,
-                3 => field.validate::<u8>()?,
-                4 => field.validate::<u8>()?,
-                5 => field.validate::<u8>()?,
-                6 => field.validate::<u8>()?,
+                1 => field.validate_value::<u8>()?,
+                2 => field.validate_value::<u8>()?,
+                3 => field.validate_value::<u8>()?,
+                4 => field.validate_value::<u8>()?,
+                5 => field.validate_value::<u8>()?,
+                6 => field.validate_value::<u8>()?,
                 _ => {}
             }
         }

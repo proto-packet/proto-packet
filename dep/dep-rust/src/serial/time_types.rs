@@ -1,30 +1,11 @@
 use crate::serial::{Serial, date_from_text, date_to_text};
-use crate::types::{Date, Duration, Microtime, Millitime, Nanotime, Uuid};
+use crate::types::{Date, Duration, Microtime, Millitime, Nanotime};
 use serde::de::{Error, Unexpected, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt::Formatter;
 
-/// A `uuid` is its string form in a text format & its 16 bytes in a binary one.
-impl Serial for Uuid {
-    const IS_TEXT_KEY: bool = true;
-
-    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: Serializer,
-    {
-        self.serialize(serializer)
-    }
-
-    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
-    where
-        D: Deserializer<'de>,
-    {
-        Uuid::deserialize(deserializer)
-    }
-}
-
 /// Implements [Serial] for each time type that is stored as an `i64`, which is the integer.
-macro_rules! impl_time {
+macro_rules! impl_serial_time {
     ($($type:ty),*) => {
         $(
             impl Serial for $type {
@@ -48,7 +29,7 @@ macro_rules! impl_time {
     };
 }
 
-impl_time!(Nanotime, Microtime, Millitime, Duration);
+impl_serial_time!(Nanotime, Microtime, Millitime, Duration);
 
 /// A `date` is its ISO 8601 calendar date in a text format, & its days in a binary one.
 impl Serial for Date {

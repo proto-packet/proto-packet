@@ -61,13 +61,13 @@ impl RustGenerator {
         } else {
             let mut cases: MatchStatement = MatchStatement::from("variant.tag().get()");
             for case in context.fields() {
-                cases.add_match_case(
-                    MatchCase::from(case.tag_number().to_string()).with_literal(format!(
-                        "{case_ident}::{}(unsafe {{ {}::read_element_unchecked(variant.value()) }})",
+                cases.add_match_case(MatchCase::from(case.tag_number().to_string()).with_literal(
+                    format!(
+                        "{case_ident}::{}(unsafe {{ variant.read_value_unchecked::<{}>() }})",
                         case.case_ident(),
-                        self.case_element(case)
-                    )),
-                );
+                        case.value_type()
+                    ),
+                ));
             }
             for case in context.empty_cases() {
                 cases.add_match_case(

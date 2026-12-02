@@ -115,18 +115,10 @@ impl<'a> FunctionNamesRef<'a> {
     pub fn case(&self) -> FunctionNamesRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => FunctionNamesRefCase::Bytes(unsafe {
-                <u8 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            2 => FunctionNamesRefCase::Ref(unsafe {
-                <u8 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            3 => FunctionNamesRefCase::Variant(unsafe {
-                <u8 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            4 => FunctionNamesRefCase::View(unsafe {
-                <u8 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            1 => FunctionNamesRefCase::Bytes(unsafe { variant.read_value_unchecked::<u8>() }),
+            2 => FunctionNamesRefCase::Ref(unsafe { variant.read_value_unchecked::<u8>() }),
+            3 => FunctionNamesRefCase::Variant(unsafe { variant.read_value_unchecked::<u8>() }),
+            4 => FunctionNamesRefCase::View(unsafe { variant.read_value_unchecked::<u8>() }),
             _ => FunctionNamesRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

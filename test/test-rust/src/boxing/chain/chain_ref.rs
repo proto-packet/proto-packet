@@ -111,11 +111,9 @@ impl<'a> ChainRef<'a> {
     pub fn case(&self) -> ChainRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            2 => ChainRefCase::Next(unsafe {
-                <crate::boxing::Link as proto_packet::io::Element>::read_element_unchecked(
-                    variant.value(),
-                )
-            }),
+            2 => {
+                ChainRefCase::Next(unsafe { variant.read_value_unchecked::<crate::boxing::Link>() })
+            }
             1 => ChainRefCase::End,
             _ => ChainRefCase::Unrecognized {
                 tag_number: variant.tag(),

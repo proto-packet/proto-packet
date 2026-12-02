@@ -19,9 +19,9 @@ impl VariantMessageRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<crate::variants::shapes::Shape>()?,
-                2 => field.validate::<Vec<crate::variants::shapes::Shape>>()?,
-                3 => field.validate::<std::collections::BTreeMap<
+                1 => field.validate_value::<crate::variants::shapes::Shape>()?,
+                2 => field.validate_value::<Vec<crate::variants::shapes::Shape>>()?,
+                3 => field.validate_value::<std::collections::BTreeMap<
                     crate::variants::shapes::Shape,
                     crate::variants::shapes::Shape,
                 >>()?,

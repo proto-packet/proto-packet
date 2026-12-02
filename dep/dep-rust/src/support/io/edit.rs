@@ -249,9 +249,53 @@ where
     V: Element,
     S: Source<Native = V>,
 {
-    let keys: ListRef<'_, K> = map.keys();
-    let values: ArrayElements<'_, V> = map.values();
-    let mut entries: Vec<(Edited<'_, K, K>, Edited<'_, V, S>)> = Vec::with_capacity(keys.len() + 1);
+    let entries: Vec<EditedEntry<'_, K, V, S>> = edited_entries(map, index, entry, is_new);
+    let keys = || {
+        entries
+            .iter()
+            .map(|(key, _): &EditedEntry<'_, K, V, S>| key)
+    };
+    let values = || {
+        entries
+            .iter()
+            .map(|(_, value): &EditedEntry<'_, K, V, S>| value)
+    };
+    let len: usize = entries_len_nested::<Edited<'_, K, K>, Edited<'_, V, S>, _, _>(
+        keys(),
+        values(),
+        FIELD_LEVELS,
+    )?;
+    let mut bytes: Vec<u8> = vec![0; len];
+    let end: usize = unsafe {
+        encode_entries_unchecked::<Edited<'_, K, K>, Edited<'_, V, S>, _, _>(
+            keys(),
+            values(),
+            &mut bytes,
+            0,
+        )
+    };
+    debug_assert_eq!(end, len);
+    Ok(bytes)
+}
+
+/// An entry of a map that is written again.
+type EditedEntry<'a, K, V, S> = (Edited<'a, K, K>, Edited<'a, V, S>);
+
+/// Gets the entries of the `map` with its entry at the `index` changed. (see [encode_map])
+fn edited_entries<'a, K, V, S>(
+    map: MapRef<'a, K, V>,
+    index: usize,
+    entry: Option<(&'a K, &'a S)>,
+    is_new: bool,
+) -> Vec<EditedEntry<'a, K, V, S>>
+where
+    K: Element,
+    V: Element,
+    S: Source<Native = V>,
+{
+    let keys: ListRef<'a, K> = map.keys();
+    let values: ArrayElements<'a, V> = map.values();
+    let mut entries: Vec<EditedEntry<'a, K, V, S>> = Vec::with_capacity(keys.len() + 1);
     for old in 0..keys.len() {
         if old == index {
             if let Some((key, value)) = entry {
@@ -271,32 +315,7 @@ where
     if let (true, Some((key, value))) = (index == keys.len(), entry) {
         entries.push((Edited::Value(key), Edited::Value(value)));
     }
-    let keys = || {
-        entries
-            .iter()
-            .map(|(key, _): &(Edited<'_, K, K>, Edited<'_, V, S>)| key)
-    };
-    let values = || {
-        entries
-            .iter()
-            .map(|(_, value): &(Edited<'_, K, K>, Edited<'_, V, S>)| value)
-    };
-    let len: usize = entries_len_nested::<Edited<'_, K, K>, Edited<'_, V, S>, _, _>(
-        keys(),
-        values(),
-        FIELD_LEVELS,
-    )?;
-    let mut bytes: Vec<u8> = vec![0; len];
-    let end: usize = unsafe {
-        encode_entries_unchecked::<Edited<'_, K, K>, Edited<'_, V, S>, _, _>(
-            keys(),
-            values(),
-            &mut bytes,
-            0,
-        )
-    };
-    debug_assert_eq!(end, len);
-    Ok(bytes)
+    entries
 }
 
 /// Gets the encoded `map` with the `key` set to the `value`.

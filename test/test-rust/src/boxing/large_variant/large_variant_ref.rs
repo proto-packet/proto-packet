@@ -95,9 +95,7 @@ impl<'a> LargeVariantRef<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
             1 => LargeVariantRefCase::Large(unsafe {
-                <[u8; 4194304] as proto_packet::io::Element>::read_element_unchecked(
-                    variant.value(),
-                )
+                variant.read_value_unchecked::<[u8; 4194304]>()
             }),
             _ => LargeVariantRefCase::Unrecognized {
                 tag_number: variant.tag(),

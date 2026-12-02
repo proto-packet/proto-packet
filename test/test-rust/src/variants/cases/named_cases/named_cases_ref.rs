@@ -98,7 +98,7 @@ impl<'a> NamedCasesRef<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
             1 => NamedCasesRefCase::One(unsafe {
-                <crate::variants::cases::GeneralCases as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<crate::variants::cases::GeneralCases>()
             }),
             _ => NamedCasesRefCase::Unrecognized {
                 tag_number: variant.tag(),

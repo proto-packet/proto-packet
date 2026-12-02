@@ -1,3 +1,5 @@
+use crate::serial::{ListVisitor, Ser};
+use serde::ser::{SerializeSeq, SerializeTuple};
 use serde::{Deserializer, Serializer};
 
 /// A value with a serde form, which every type of a field, an element or a case has.
@@ -15,9 +17,6 @@ use serde::{Deserializer, Serializer};
 pub trait Serial: Sized {
     /// If a value can be the key of a map in a text format, as text or as an integer.
     const IS_TEXT_KEY: bool = false;
-
-    /// If the type is `u8`, so a list or an array of it is bytes.
-    const IS_BYTE: bool = false;
 
     /// If the type is optional, so an optional value of it is a list of zero or one values.
     const IS_OPTIONAL: bool = false;
@@ -52,15 +51,56 @@ pub trait Serial: Sized {
         Self::deserialize_serial(deserializer).map(Box::new)
     }
 
-    /// Gets the byte of a value whose type `IS_BYTE`.
-    #[must_use]
-    fn serial_byte(&self) -> u8 {
-        0
+    /// Serializes the `values` of a list, or of an array when `is_array`, with the `serializer`.
+    ///
+    /// # Note
+    /// - A list is a sequence of its values, & an array is a tuple of them.
+    /// - A type overrides this when its values are written another way. (ex: bytes for `u8`)
+    ///
+    /// # Errors
+    /// Returns the error of the `serializer`.
+    fn serialize_values<S>(
+        values: &[Self],
+        is_array: bool,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        if is_array {
+            let mut tuple: S::SerializeTuple = serializer.serialize_tuple(values.len())?;
+            for value in values {
+                tuple.serialize_element(&Ser::new(value))?;
+            }
+            tuple.end()
+        } else {
+            let mut seq: S::SerializeSeq = serializer.serialize_seq(Some(values.len()))?;
+            for value in values {
+                seq.serialize_element(&Ser::new(value))?;
+            }
+            seq.end()
+        }
     }
 
-    /// Gets the value of the `byte`, for a type that `IS_BYTE`.
-    #[must_use]
-    fn from_serial_byte(_byte: u8) -> Option<Self> {
-        None
+    /// Deserializes the values of a list, or of an array of the `len`, with the `deserializer`.
+    ///
+    /// # Note
+    /// - A type overrides this when its values are read another way. (ex: bytes for `u8`)
+    /// - The length of an array is checked by the array.
+    ///
+    /// # Errors
+    /// Returns an error if the input isn't the values.
+    fn deserialize_values<'de, D>(
+        deserializer: D,
+        len: Option<usize>,
+    ) -> Result<Vec<Self>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let visitor: ListVisitor<Self> = ListVisitor::default();
+        match len {
+            Some(len) => deserializer.deserialize_tuple(len, visitor),
+            None => deserializer.deserialize_seq(visitor),
+        }
     }
 }

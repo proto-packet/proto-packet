@@ -69,16 +69,18 @@ impl Ord for GeneralCases {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::One(a), Self::One(b)) => {
-                <Option<bool> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<bool> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::Two(a), Self::Two(b)) => {
-                <Option<proto_packet::types::Uuid> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<proto_packet::types::Uuid> as proto_packet::io::Element>::cmp_element_bytes(
+                    a, b,
+                )
             }
             (Self::Three(a), Self::Three(b)) => {
-                <Option<char> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<char> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::Four(a), Self::Four(b)) => {
-                <Option<String> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<String> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
@@ -368,7 +370,7 @@ unsafe impl proto_packet::io::Element for GeneralCases {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

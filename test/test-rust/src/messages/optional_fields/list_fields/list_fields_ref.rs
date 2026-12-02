@@ -19,9 +19,9 @@ impl ListFieldsRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<Option<[u8; 3]>>()?,
-                2 => field.validate::<Option<Vec<u8>>>()?,
-                3 => field.validate::<Option<std::collections::BTreeMap<String, u8>>>()?,
+                1 => field.validate_value::<Option<[u8; 3]>>()?,
+                2 => field.validate_value::<Option<Vec<u8>>>()?,
+                3 => field.validate_value::<Option<std::collections::BTreeMap<String, u8>>>()?,
                 _ => {}
             }
         }

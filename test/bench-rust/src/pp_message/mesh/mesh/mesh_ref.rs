@@ -19,7 +19,7 @@ impl MeshRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             if field.tag() == 1 {
-                field.validate::<Vec<crate::pp_message::mesh::Triangle>>()?;
+                field.validate_value::<Vec<crate::pp_message::mesh::Triangle>>()?;
             }
         }
         Ok(())

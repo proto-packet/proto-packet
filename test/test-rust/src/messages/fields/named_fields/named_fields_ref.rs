@@ -19,7 +19,7 @@ impl NamedFieldsRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             if field.tag() == 1 {
-                field.validate::<crate::messages::fields::GeneralFields>()?;
+                field.validate_value::<crate::messages::fields::GeneralFields>()?;
             }
         }
         Ok(())

@@ -1,5 +1,8 @@
 use crate::types::{Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, Uuid};
 
+/// The length of the longest encoding that is written on the stack, not to a new vec.
+pub(crate) const STACK_LEN: usize = 64;
+
 /// Defines the function with the `fn_name` that encodes the `value_type`.
 macro_rules! impl_encode {
     ($fn_name:ident, $value_type:ty) => {

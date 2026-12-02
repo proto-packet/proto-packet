@@ -104,16 +104,36 @@ impl Ord for IntegerCases {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => <u8 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Two(a), Self::Two(b)) => <u16 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Three(a), Self::Three(b)) => <u32 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Four(a), Self::Four(b)) => <u64 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Five(a), Self::Five(b)) => <u128 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Six(a), Self::Six(b)) => <i8 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Seven(a), Self::Seven(b)) => <i16 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Eight(a), Self::Eight(b)) => <i32 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Nine(a), Self::Nine(b)) => <i64 as proto_packet::io::Element>::cmp_bytes(a, b),
-            (Self::Ten(a), Self::Ten(b)) => <i128 as proto_packet::io::Element>::cmp_bytes(a, b),
+            (Self::One(a), Self::One(b)) => {
+                <u8 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Two(a), Self::Two(b)) => {
+                <u16 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Three(a), Self::Three(b)) => {
+                <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Four(a), Self::Four(b)) => {
+                <u64 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Five(a), Self::Five(b)) => {
+                <u128 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Six(a), Self::Six(b)) => {
+                <i8 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Seven(a), Self::Seven(b)) => {
+                <i16 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Eight(a), Self::Eight(b)) => {
+                <i32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Nine(a), Self::Nine(b)) => {
+                <i64 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
+            (Self::Ten(a), Self::Ten(b)) => {
+                <i128 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
@@ -492,7 +512,7 @@ unsafe impl proto_packet::io::Element for IntegerCases {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

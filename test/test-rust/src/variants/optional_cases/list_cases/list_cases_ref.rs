@@ -115,18 +115,14 @@ impl<'a> ListCasesRef<'a> {
     pub fn case(&self) -> ListCasesRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => ListCasesRefCase::One(unsafe {
-                <Option<[u8; 3]> as proto_packet::io::Element>::read_element_unchecked(
-                    variant.value(),
-                )
-            }),
-            2 => ListCasesRefCase::Two(unsafe {
-                <Option<Vec<u8>> as proto_packet::io::Element>::read_element_unchecked(
-                    variant.value(),
-                )
-            }),
+            1 => {
+                ListCasesRefCase::One(unsafe { variant.read_value_unchecked::<Option<[u8; 3]>>() })
+            }
+            2 => {
+                ListCasesRefCase::Two(unsafe { variant.read_value_unchecked::<Option<Vec<u8>>>() })
+            }
             3 => ListCasesRefCase::Three(unsafe {
-                <Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Option<std::collections::BTreeMap<String, u8>>>()
             }),
             _ => ListCasesRefCase::Unrecognized {
                 tag_number: variant.tag(),

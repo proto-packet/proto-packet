@@ -74,18 +74,24 @@ impl Ord for Fruit {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::Seed(a), Self::Seed(b)) => <u32 as proto_packet::io::Element>::cmp_bytes(a, b),
+            (Self::Seed(a), Self::Seed(b)) => {
+                <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
             (Self::Leaf(a), Self::Leaf(b)) => {
-                <crate::levels::structs::Leaf as proto_packet::io::Element>::cmp_bytes(a, b)
+                <crate::levels::structs::Leaf as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::Bud(a), Self::Bud(b)) => {
-                <crate::levels::structs::Bud as proto_packet::io::Element>::cmp_bytes(a, b)
+                <crate::levels::structs::Bud as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::Buds(a), Self::Buds(b)) => {
-                <Vec<crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Vec<crate::levels::structs::Bud> as proto_packet::io::Element>::cmp_element_bytes(
+                    a, b,
+                )
             }
             (Self::Inner(a), Self::Inner(b)) => {
-                <crate::levels::variants::Fruit as proto_packet::io::Element>::cmp_bytes(a, b)
+                <crate::levels::variants::Fruit as proto_packet::io::Element>::cmp_element_bytes(
+                    a, b,
+                )
             }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
@@ -392,7 +398,7 @@ unsafe impl proto_packet::io::Element for Fruit {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

@@ -114,18 +114,12 @@ impl<'a> BoxedVariantRef<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
             1 => BoxedVariantRefCase::One(unsafe {
-                <crate::boxing::Point as proto_packet::io::Element>::read_element_unchecked(
-                    variant.value(),
-                )
+                variant.read_value_unchecked::<crate::boxing::Point>()
             }),
-            2 => BoxedVariantRefCase::Two(unsafe {
-                <[u8; 2] as proto_packet::io::Element>::read_element_unchecked(variant.value())
+            2 => BoxedVariantRefCase::Two(unsafe { variant.read_value_unchecked::<[u8; 2]>() }),
+            3 => BoxedVariantRefCase::Three(unsafe {
+                variant.read_value_unchecked::<Option<crate::boxing::Point>>()
             }),
-            3 => {
-                BoxedVariantRefCase::Three(unsafe {
-                    <Option<crate::boxing::Point> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-                })
-            }
             _ => BoxedVariantRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

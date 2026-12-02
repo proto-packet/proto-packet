@@ -1,6 +1,6 @@
 use crate::Error;
-use crate::build::Set;
-use crate::io::{Element, SetRef, SetView, Source};
+use crate::io::{Element, MAX_NESTED_LEVELS, SetRef, SetView, Source};
+use crate::support::{cmp_sequences, elements_len_nested, encode_sources_unchecked};
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
@@ -16,17 +16,17 @@ where
 
     #[inline]
     fn source_len(&self) -> Result<usize, Error> {
-        Set::from(self).encoded_len()
+        self.source_len_nested(MAX_NESTED_LEVELS)
     }
 
     #[inline]
     fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
-        Set::from(self).encoded_len_nested(levels)
+        elements_len_nested::<S, _>(self.iter(), levels)
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { Set::from(self).encode_unchecked(target, 0) }
+        unsafe { encode_sources_unchecked::<S, _>(self.iter(), target, 0) }
     }
 }
 
@@ -71,13 +71,9 @@ where
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> Ordering {
-        for (a, b) in self.iter().zip(element.iter()) {
-            let order: Ordering = a.cmp_element(b);
-            if order != Ordering::Equal {
-                return order;
-            }
-        }
-        self.len().cmp(&element.len())
+        cmp_sequences(self.iter(), element.iter(), |a: &T, b: T::Ref<'_>| {
+            a.cmp_element(b)
+        })
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> Ordering {

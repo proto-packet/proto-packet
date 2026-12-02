@@ -19,16 +19,16 @@ impl IntegerFieldsRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<u8>()?,
-                2 => field.validate::<u16>()?,
-                3 => field.validate::<u32>()?,
-                4 => field.validate::<u64>()?,
-                5 => field.validate::<u128>()?,
-                6 => field.validate::<i8>()?,
-                7 => field.validate::<i16>()?,
-                8 => field.validate::<i32>()?,
-                9 => field.validate::<i64>()?,
-                10 => field.validate::<i128>()?,
+                1 => field.validate_value::<u8>()?,
+                2 => field.validate_value::<u16>()?,
+                3 => field.validate_value::<u32>()?,
+                4 => field.validate_value::<u64>()?,
+                5 => field.validate_value::<u128>()?,
+                6 => field.validate_value::<i8>()?,
+                7 => field.validate_value::<i16>()?,
+                8 => field.validate_value::<i32>()?,
+                9 => field.validate_value::<i64>()?,
+                10 => field.validate_value::<i128>()?,
                 _ => {}
             }
         }

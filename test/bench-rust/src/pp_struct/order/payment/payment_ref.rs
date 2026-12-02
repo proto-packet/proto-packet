@@ -111,17 +111,11 @@ impl<'a> PaymentRef<'a> {
     pub fn case(&self) -> PaymentRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => {
-                PaymentRefCase::Card(unsafe {
-                    <crate::pp_struct::order::Card as proto_packet::io::Element>::read_element_unchecked(variant.value())
-                })
-            }
-            2 => PaymentRefCase::Bank(unsafe {
-                <String as proto_packet::io::Element>::read_element_unchecked(variant.value())
+            1 => PaymentRefCase::Card(unsafe {
+                variant.read_value_unchecked::<crate::pp_struct::order::Card>()
             }),
-            3 => PaymentRefCase::Cash(unsafe {
-                <i64 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            2 => PaymentRefCase::Bank(unsafe { variant.read_value_unchecked::<String>() }),
+            3 => PaymentRefCase::Cash(unsafe { variant.read_value_unchecked::<i64>() }),
             _ => PaymentRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

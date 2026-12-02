@@ -134,19 +134,15 @@ impl<'a> ExpressionRef<'a> {
     pub fn case(&self) -> ExpressionRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => ExpressionRefCase::Number(unsafe {
-                <i64 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            1 => ExpressionRefCase::Number(unsafe { variant.read_value_unchecked::<i64>() }),
             2 => ExpressionRefCase::Negate(unsafe {
-                <crate::boxing::Expression as proto_packet::io::Element>::read_element_unchecked(
-                    variant.value(),
-                )
+                variant.read_value_unchecked::<crate::boxing::Expression>()
             }),
             3 => ExpressionRefCase::Pair(unsafe {
-                <[crate::boxing::Expression; 2] as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<[crate::boxing::Expression; 2]>()
             }),
             4 => ExpressionRefCase::All(unsafe {
-                <Vec<crate::boxing::Expression> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Vec<crate::boxing::Expression>>()
             }),
             _ => ExpressionRefCase::Unrecognized {
                 tag_number: variant.tag(),

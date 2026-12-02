@@ -18,10 +18,14 @@ pub struct BitsetRef<'a> {
 }
 
 impl BitsetRef<'_> {
-    //! Validation
+    //! Layout
 
     /// The size of the count of unused bits.
     const UNUSED_SIZE: usize = 1;
+}
+
+impl BitsetRef<'_> {
+    //! Validation
 
     /// Validates the `bytes` of a bitset.
     ///
@@ -76,6 +80,18 @@ impl<'a> BitsetRef<'a> {
     /// Creates the encoded bitset of the `len` bits in the `bits`, whose unused bits are 0.
     pub(crate) const fn from_bits(bits: &'a [u8], len: usize) -> Self {
         Self { bits, len }
+    }
+}
+
+impl Ord for BitsetRef<'_> {
+    fn cmp(&self, other: &Self) -> Ordering {
+        self.iter().cmp(other.iter())
+    }
+}
+
+impl PartialOrd for BitsetRef<'_> {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
     }
 }
 
@@ -140,18 +156,6 @@ impl<'a> BitsetRef<'a> {
     /// Decodes the bitset.
     pub fn decode(&self) -> Bitset {
         Bitset::from_parts(self.bits.to_vec(), self.len)
-    }
-}
-
-impl Ord for BitsetRef<'_> {
-    fn cmp(&self, other: &Self) -> Ordering {
-        self.iter().cmp(other.iter())
-    }
-}
-
-impl PartialOrd for BitsetRef<'_> {
-    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        Some(self.cmp(other))
     }
 }
 

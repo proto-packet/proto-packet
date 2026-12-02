@@ -1,8 +1,9 @@
 use crate::Error;
+use crate::io::MAX_NESTED_LEVELS;
 use crate::io::{Element, ListRef, ListView, Source};
 use crate::support::{
-    cmp_packed_bytes, cmp_variable_bytes, cmp_written_bytes, encode_list_unchecked, list_len,
-    list_len_nested,
+    cmp_packed_bytes, cmp_sequences, cmp_variable_bytes, cmp_written_bytes, elements_len_nested,
+    encode_slice_unchecked,
 };
 use std::cmp::Ordering;
 
@@ -15,17 +16,17 @@ where
 
     #[inline]
     fn source_len(&self) -> Result<usize, Error> {
-        list_len(self)
+        elements_len_nested::<S, _>(self.iter(), MAX_NESTED_LEVELS)
     }
 
     #[inline]
     fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
-        list_len_nested(self, levels)
+        elements_len_nested::<S, _>(self.iter(), levels)
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { encode_list_unchecked(self, target, 0) }
+        unsafe { encode_slice_unchecked(self, target, 0) }
     }
 }
 
@@ -50,37 +51,6 @@ where
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.as_slice().encode_source_unchecked(target) }
     }
-}
-
-/// Compares the `list` to the read `element`, by their elements.
-///
-/// # Note
-/// - A list comes after the lists it extends.
-fn cmp_list_to_ref<T>(list: &[T], element: ListRef<'_, T>) -> Ordering
-where
-    T: Element,
-{
-    for (a, b) in list.iter().zip(element.iter()) {
-        let order: Ordering = a.cmp_element(b);
-        if order != Ordering::Equal {
-            return order;
-        }
-    }
-    list.len().cmp(&element.len())
-}
-
-/// Compares two read lists, by their elements. A list comes after the lists it extends.
-fn cmp_list_refs<T>(a: ListRef<'_, T>, b: ListRef<'_, T>) -> Ordering
-where
-    T: Element,
-{
-    for (a, b) in a.iter().zip(b.iter()) {
-        let order: Ordering = T::cmp_refs(a, b);
-        if order != Ordering::Equal {
-            return order;
-        }
-    }
-    a.len().cmp(&b.len())
 }
 
 unsafe impl<T> Element for Vec<T>
@@ -124,14 +94,16 @@ where
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> Ordering {
-        cmp_list_to_ref(self.as_slice(), element)
+        cmp_sequences(self.iter(), element.iter(), |a: &T, b: T::Ref<'_>| {
+            a.cmp_element(b)
+        })
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> Ordering {
-        cmp_list_refs(a, b)
+        cmp_sequences(a.iter(), b.iter(), T::cmp_refs)
     }
 
-    fn cmp_bytes(&self, other: &Self) -> Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> Ordering {
         let order: Option<Ordering> = match T::SIZE {
             Some(size) if size > 0 => Some(cmp_packed_bytes(self, other)),
             _ => cmp_variable_bytes(self, other, true),

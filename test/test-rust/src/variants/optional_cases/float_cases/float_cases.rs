@@ -53,16 +53,17 @@ impl Ord for FloatCases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
-                    .then_with(|| Ord::cmp(&a.value, &b.value))
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::One(a), Self::One(b)) => {
-                <Option<proto_packet::types::Float32> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<proto_packet::types::Float32> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::Two(a), Self::Two(b)) => {
-                <Option<proto_packet::types::Float64> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<proto_packet::types::Float64> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
-            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
+            _ => {
+                proto_packet::support::cmp_tags(self.tag_number(), other.tag_number())
+            }
         }
     }
 }
@@ -287,7 +288,7 @@ unsafe impl proto_packet::io::Element for FloatCases {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

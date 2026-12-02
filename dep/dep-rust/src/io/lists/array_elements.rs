@@ -2,7 +2,7 @@ use crate::Error;
 use crate::io::Element;
 use crate::io::EncodedEndList;
 use crate::support::{
-    check_exact_len, check_unused_bits, check_utf8, decode_bool_bit_unchecked, is_within_levels,
+    check_exact_len, check_unused_bits, decode_bool_bit_unchecked, is_within_levels,
 };
 use std::fmt::{Debug, Formatter};
 use std::marker::PhantomData;
@@ -28,25 +28,10 @@ pub(crate) struct ArrayElements<'a, T> {
     base: PhantomData<T>,
 }
 
-impl<T> Copy for ArrayElements<'_, T> {}
-
-impl<T> Clone for ArrayElements<'_, T> {
-    fn clone(&self) -> Self {
-        *self
-    }
-}
-
-impl<T> Debug for ArrayElements<'_, T> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ArrayElements")
-            .field("bytes", &self.bytes)
-            .field("count", &self.count)
-            .field("is_counted", &self.is_counted)
-            .finish()
-    }
-}
-
-impl<'a, T: Element> ArrayElements<'a, T> {
+impl<'a, T> ArrayElements<'a, T>
+where
+    T: Element,
+{
     //! Constants
 
     /// The bytes of a bit element that is 0, as the element is stored in a list.
@@ -64,7 +49,10 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     const BIT_SET: &'static [u8] = &[1];
 }
 
-impl<'a, T: Element> ArrayElements<'a, T> {
+impl<'a, T> ArrayElements<'a, T>
+where
+    T: Element,
+{
     //! Construction
 
     /// Creates a new [ArrayElements] of the `count` of elements in the `bytes`.
@@ -96,7 +84,18 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     }
 }
 
-impl<'a, T: Element> ArrayElements<'a, T> {
+impl<T> Copy for ArrayElements<'_, T> {}
+
+impl<T> Clone for ArrayElements<'_, T> {
+    fn clone(&self) -> Self {
+        *self
+    }
+}
+
+impl<'a, T> ArrayElements<'a, T>
+where
+    T: Element,
+{
     //! Size
 
     /// Gets the optional fixed size of the `count` of base elements.
@@ -109,7 +108,10 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     }
 }
 
-impl<'a, T: Element> ArrayElements<'a, T> {
+impl<'a, T> ArrayElements<'a, T>
+where
+    T: Element,
+{
     //! Validation
 
     /// Validates the array elements.
@@ -118,7 +120,11 @@ impl<'a, T: Element> ArrayElements<'a, T> {
     /// Returns an error if the bytes are not a valid encoding of the elements.
     #[inline]
     pub(crate) fn validate(&self) -> Result<(), Error> {
-        self.validate_with(T::validate_element, T::validate_elements)
+        self.validate_with(
+            T::validate_element,
+            T::validate_elements,
+            T::validate_ended_elements,
+        )
     }
 
     /// Validates the nested array elements, with the `levels` that are left for each element.
@@ -131,22 +137,33 @@ impl<'a, T: Element> ArrayElements<'a, T> {
             return self.validate();
         }
         let validate = move |element: &[u8]| T::validate_nested_element(element, levels);
-        self.validate_with(validate, |elements: &[u8]| match T::SIZE {
-            Some(size) if size > 0 => elements.chunks_exact(size).try_for_each(validate),
-            _ => Ok(()),
-        })
+        self.validate_with(
+            validate,
+            |elements: &[u8]| match T::SIZE {
+                Some(size) if size > 0 => elements.chunks_exact(size).try_for_each(validate),
+                _ => Ok(()),
+            },
+            |elements: &[u8], count: usize| validate_each_ended(elements, count, validate),
+        )
     }
 
-    /// Validates the elements with the `validate` & the `validate_all` functions.
+    /// Validates the elements with the `validate`, `validate_all` & `validate_ended` functions.
     ///
     /// # Note
     /// - The `validate` function validates an element.
     /// - The `validate_all` function validates back-to-back elements.
+    /// - The `validate_ended` function validates variable-size elements, given their count.
     #[inline]
-    fn validate_with<F, G>(&self, validate: F, validate_all: G) -> Result<(), Error>
+    fn validate_with<F, G, H>(
+        &self,
+        validate: F,
+        validate_all: G,
+        validate_ended: H,
+    ) -> Result<(), Error>
     where
         F: Fn(&[u8]) -> Result<(), Error>,
         G: FnOnce(&[u8]) -> Result<(), Error>,
+        H: FnOnce(&[u8], usize) -> Result<(), Error>,
     {
         match T::SIZE {
             Some(_) if T::IS_BIT => self.validate_bits(),
@@ -155,37 +172,9 @@ impl<'a, T: Element> ArrayElements<'a, T> {
                 check_exact_len(self.bytes, size.saturating_mul(self.count))?;
                 validate_all(self.bytes)
             }
-            None if T::IS_TEXT => self.validate_text(),
-            Some(_) | None => self.validate_variable(validate),
+            Some(_) => validate_each_ended(self.bytes, self.count, validate),
+            None => validate_ended(self.bytes, self.count),
         }
-    }
-
-    /// Validates the elements of text, as one run of text that each end splits.
-    ///
-    /// # Note
-    /// - The run is UTF-8, so each element is UTF-8 when each end is the start of a character.
-    /// - The start of a character isn't a continuation byte of the form `10xxxxxx`.
-    /// - No elements are no bytes. Any other count starts with its end list.
-    #[inline]
-    fn validate_text(&self) -> Result<(), Error> {
-        if self.count == 0 {
-            return check_exact_len(self.bytes, 0);
-        }
-        let ends: EncodedEndList<'_> = EncodedEndList::new(self.bytes, self.count)?;
-        let len: usize = self.bytes.len();
-        let start: usize = unsafe { ends.range_unchecked(0, len) }.start;
-        check_utf8(unsafe { self.bytes.get_unchecked(start..) })?;
-        for index in 0..self.count - 1 {
-            let end: usize = unsafe { ends.end_unchecked(index, len) };
-            if self
-                .bytes
-                .get(end)
-                .is_some_and(|byte: &u8| *byte & 0b1100_0000 == 0b1000_0000)
-            {
-                return Err(Error::InvalidUtf8);
-            }
-        }
-        Ok(())
     }
 
     /// Validates the elements of no size, where the `validate` function validates an element.
@@ -216,28 +205,12 @@ impl<'a, T: Element> ArrayElements<'a, T> {
             _ => Ok(()),
         }
     }
-
-    /// Validates the variable-size elements, where the `validate` function validates an element.
-    ///
-    /// # Note
-    /// - No elements are no bytes. Any other count starts with its end list.
-    #[inline]
-    fn validate_variable<F>(&self, validate: F) -> Result<(), Error>
-    where
-        F: Fn(&[u8]) -> Result<(), Error>,
-    {
-        if self.count == 0 {
-            return check_exact_len(self.bytes, 0);
-        }
-        let ends: EncodedEndList<'_> = EncodedEndList::new(self.bytes, self.count)?;
-        for index in 0..self.count {
-            validate(unsafe { ends.element_unchecked(self.bytes, index) })?;
-        }
-        Ok(())
-    }
 }
 
-impl<'a, T: Element> ArrayElements<'a, T> {
+impl<'a, T> ArrayElements<'a, T>
+where
+    T: Element,
+{
     //! Elements
 
     /// Reads the element at the `index`.
@@ -280,4 +253,36 @@ impl<'a, T: Element> ArrayElements<'a, T> {
             },
         }
     }
+}
+
+impl<T> Debug for ArrayElements<'_, T> {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ArrayElements")
+            .field("bytes", &self.bytes)
+            .field("count", &self.count)
+            .field("is_counted", &self.is_counted)
+            .finish()
+    }
+}
+
+/// Validates the `count` elements of the `bytes` that follow their end list, each with `validate`.
+///
+/// # Note
+/// - No elements are no bytes. Any other count starts with its end list.
+///
+/// # Errors
+/// Returns an error if the end list or an element is not valid.
+#[inline]
+pub(crate) fn validate_each_ended<F>(bytes: &[u8], count: usize, validate: F) -> Result<(), Error>
+where
+    F: Fn(&[u8]) -> Result<(), Error>,
+{
+    if count == 0 {
+        return check_exact_len(bytes, 0);
+    }
+    let ends: EncodedEndList<'_> = EncodedEndList::new(bytes, count)?;
+    for index in 0..count {
+        validate(unsafe { ends.element_unchecked(bytes, index) })?;
+    }
+    Ok(())
 }

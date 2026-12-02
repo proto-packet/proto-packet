@@ -99,11 +99,9 @@ impl<'a> BitsetVariantRef<'a> {
     pub fn case(&self) -> BitsetVariantRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => {
-                BitsetVariantRefCase::Bits(unsafe {
-                    <proto_packet::types::Bitset as proto_packet::io::Element>::read_element_unchecked(variant.value())
-                })
-            }
+            1 => BitsetVariantRefCase::Bits(unsafe {
+                variant.read_value_unchecked::<proto_packet::types::Bitset>()
+            }),
             _ => BitsetVariantRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

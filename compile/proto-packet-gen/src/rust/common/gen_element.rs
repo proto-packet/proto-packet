@@ -30,7 +30,7 @@ impl RustGenerator {
         "eq_element",
         "cmp_element",
         "cmp_refs",
-        "cmp_bytes",
+        "cmp_element_bytes",
     ];
 }
 

@@ -19,9 +19,9 @@ impl BoxedMessageRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<crate::boxing::Point>()?,
-                2 => field.validate::<[u8; 2]>()?,
-                3 => field.validate::<Option<crate::boxing::Point>>()?,
+                1 => field.validate_value::<crate::boxing::Point>()?,
+                2 => field.validate_value::<[u8; 2]>()?,
+                3 => field.validate_value::<Option<crate::boxing::Point>>()?,
                 _ => {}
             }
         }

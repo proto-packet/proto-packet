@@ -19,14 +19,14 @@ impl OrderRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<u64>()?,
-                2 => field.validate::<crate::pp_message::order::Customer>()?,
-                3 => field.validate::<Vec<crate::pp_message::order::LineItem>>()?,
-                4 => field.validate::<std::collections::BTreeMap<String, String>>()?,
-                5 => field.validate::<crate::pp_message::order::Status>()?,
-                6 => field.validate::<crate::pp_message::order::Payment>()?,
-                7 => field.validate::<proto_packet::types::Millitime>()?,
-                8 => field.validate::<String>()?,
+                1 => field.validate_value::<u64>()?,
+                2 => field.validate_value::<crate::pp_message::order::Customer>()?,
+                3 => field.validate_value::<Vec<crate::pp_message::order::LineItem>>()?,
+                4 => field.validate_value::<std::collections::BTreeMap<String, String>>()?,
+                5 => field.validate_value::<crate::pp_message::order::Status>()?,
+                6 => field.validate_value::<crate::pp_message::order::Payment>()?,
+                7 => field.validate_value::<proto_packet::types::Millitime>()?,
+                8 => field.validate_value::<String>()?,
                 _ => {}
             }
         }
