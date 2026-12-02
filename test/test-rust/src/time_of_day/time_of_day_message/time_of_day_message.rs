@@ -302,6 +302,9 @@ impl proto_packet::serde::Serialize for TimeOfDayMessage {
     where
         S: proto_packet::serde::Serializer,
     {
+        if !serializer.is_human_readable() {
+            return proto_packet::support::serialize_encoded_message(self, serializer);
+        }
         let len: usize = usize::from(self.one.is_some()) + self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
         if self.one.is_some() {
