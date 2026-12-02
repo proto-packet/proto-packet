@@ -14,4 +14,5 @@ This folder holds the ProtoPacket end-to-end tests.
   binary formats. (see its `README.md`)
 
 Run `build.sh` to compile the schema, check each schema file & project of `errors/` fails with its
-error, then format, lint, document & test the Rust project, which records the test vectors.
+error, then format, lint, document & test the Rust project, which records the test vectors, &
+generate, format & lint the benchmarks.

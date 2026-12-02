@@ -5,6 +5,7 @@ set -euo pipefail
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
 RUST_DIR="$TEST_DIR/test-rust"
+BENCH_DIR="$TEST_DIR/bench-rust"
 
 # Compile Schema
 cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
@@ -97,3 +98,16 @@ vectors="$(mktemp)"
 PACKET_VECTORS="$vectors" cargo test --manifest-path "$RUST_DIR/Cargo.toml"
 LC_ALL=C sort -u "$vectors" > "$TEST_DIR/vectors/encodings.jsonl"
 rm "$vectors"
+
+# Benchmarks: Generate, Format & Lint. The compiler writes a whole crate, so its two modules are
+# copied into `src/`.
+generated="$(mktemp -d)"
+cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+    compile "$BENCH_DIR/schema/proto-packet" "$generated"
+for module in pp_message pp_struct; do
+    rm -rf "${BENCH_DIR:?}/src/$module"
+    cp -R "$generated/$module" "$BENCH_DIR/src/$module"
+done
+rm -r "$generated"
+cargo fmt --manifest-path "$BENCH_DIR/Cargo.toml" --all
+cargo clippy --manifest-path "$BENCH_DIR/Cargo.toml" --all-targets -- -D warnings

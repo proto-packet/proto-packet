@@ -61,6 +61,10 @@ impl<'a> MessageValidator<'a> {
     ///
     /// Returns `None` after the last field.
     ///
+    /// # Note
+    /// - The end is added up as a `u64`, so it can't wrap where a `usize` is 32 bits.
+    /// - Where a `usize` is 64 bits, the end is checked once.
+    ///
     /// # Errors
     /// - The tag isn't more than the tag before it.
     /// - The end is before the end ahead of it, or past the end of the bytes.
@@ -74,20 +78,17 @@ impl<'a> MessageValidator<'a> {
         if tag <= self.tag {
             return Err(Error::InvalidMessage);
         }
-        let end: usize = if self.index + 1 == self.count {
-            self.bytes.len()
+        let end: u64 = if self.index + 1 == self.count {
+            self.bytes.len() as u64
         } else {
             let ends: usize = MessageRef::ends_offset(self.count);
             let end_offset: usize = ends + MessageRef::END_SIZE * self.index;
-            let end: usize = unsafe { decode_u32_unchecked(self.bytes, end_offset) } as usize;
-            if end > self.bytes.len() - ends {
-                return Err(Error::InvalidEnd);
-            }
-            ends + end
+            ends as u64 + u64::from(unsafe { decode_u32_unchecked(self.bytes, end_offset) })
         };
-        if end < self.start || end > self.bytes.len() {
+        if end < self.start as u64 || end > self.bytes.len() as u64 {
             return Err(Error::InvalidEnd);
         }
+        let end: usize = end as usize;
         let value: &'a [u8] = unsafe { self.bytes.get_unchecked(self.start..end) };
         self.tag = tag;
         self.start = end;
