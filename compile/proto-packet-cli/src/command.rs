@@ -52,11 +52,15 @@ pub enum Command {
 
     /// Checks a new version of a project for changes that break the data of an old version.
     Breaking {
-        /// The folder of the old version of the project.
+        /// The folder of the old version of the project, or of the project with `--against`.
         old: PathBuf,
 
         /// The folder of the new version of the project.
-        new: PathBuf,
+        new: Option<PathBuf>,
+
+        /// The git ref of the old version, instead of an old folder. (ex: `master`) [default: HEAD]
+        #[arg(long, value_name = "REF", conflicts_with = "new")]
+        against: Option<String>,
 
         /// Doesn't report a renamed field or case, which only JSON, YAML & the generated code see.
         #[arg(long)]
@@ -94,8 +98,16 @@ impl Command {
             Self::Breaking {
                 old,
                 new,
+                against,
                 ignore_renames,
-            } => self.breaking(old.as_path(), new.as_path(), *ignore_renames),
+            } => match new {
+                Some(new) => self.breaking(old.as_path(), new.as_path(), *ignore_renames),
+                None => self.breaking_against(
+                    old.as_path(),
+                    against.as_deref().unwrap_or("HEAD"),
+                    *ignore_renames,
+                ),
+            },
             Self::Compile { source, target, .. } => {
                 self.compile(source.as_path(), target.as_path())
             }

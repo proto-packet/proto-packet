@@ -161,6 +161,25 @@ for case in "$TEST_DIR/breaking/"*/; do
     fi
 done
 
+# Breaking Changes Against a Git Ref: the old project of a case is committed to a new repository,
+# & the new project in its place is checked against the commit, with the removed type reported at
+# its path after the ref
+repo="$(mktemp -d)"
+git -C "$repo" init --quiet
+cp -R "$TEST_DIR/breaking/type_removed/old" "$repo/schema"
+git -C "$repo" add --all
+git -C "$repo" -c user.name=test -c user.email=test@example.com commit --quiet --message old
+rm -r "$repo/schema"
+cp -R "$TEST_DIR/breaking/type_removed/new" "$repo/schema"
+if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
+    -p proto-packet-cli -- breaking --against HEAD "$repo/schema" 2>&1)" ||
+    [[ "$output" != *"error[B_TYPE_REMOVED]"* || "$output" != *"HEAD:$repo/schema/a.pps"* ]]; then
+    echo "expected B_TYPE_REMOVED against HEAD: $repo" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -rf "$repo"
+
 # Rust: Format, Lint, Document & Test, which records the test vectors
 cargo fmt --manifest-path "$RUST_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$RUST_DIR/Cargo.toml" --all-targets -- -D warnings

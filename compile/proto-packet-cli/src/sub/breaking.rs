@@ -18,12 +18,20 @@ impl Command {
         new: &Path,
         ignore_renames: bool,
     ) -> Result<(), Vec<Report>> {
-        let checker: BreakingChecker =
-            BreakingChecker::default().with_renames_breaking(!ignore_renames);
         let changes: Vec<FileChanges> = self
             .compiler()
-            .breaking_changes(old, new, &checker)
+            .breaking_changes(old, new, &self.checker(ignore_renames))
             .map_err(|error: CompileError| error.reports())?;
+        self.report_changes(changes.as_slice())
+    }
+
+    /// Creates the checker of breaking changes, which ignores renames if `ignore_renames` is set.
+    pub(crate) fn checker(&self, ignore_renames: bool) -> BreakingChecker {
+        BreakingChecker::default().with_renames_breaking(!ignore_renames)
+    }
+
+    /// Fails with the report of each of the `changes`, if there are any.
+    pub(crate) fn report_changes(&self, changes: &[FileChanges]) -> Result<(), Vec<Report>> {
         let reports: Vec<Report> = changes
             .iter()
             .flat_map(|file: &FileChanges| file.reports(Severity::Error))
