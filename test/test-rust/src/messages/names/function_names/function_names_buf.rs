@@ -143,6 +143,20 @@ impl FunctionNamesBuf {
             )
         }
     }
+
+    /// Sets the `encode_to_vec` field.
+    ///
+    /// # Errors
+    /// Returns an error if the message would be too large.
+    pub fn set_encode_to_vec(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(6).unwrap() },
+                value.as_ref(),
+            )
+        }
+    }
 }
 
 impl FunctionNamesBuf {

@@ -14,12 +14,14 @@ fn function_names() {
         .with_new(Some(2))
         .with_validate(Some(3))
         .with_as_bytes(Some(4))
-        .with_unknown_fields(Some(5));
+        .with_unknown_fields(Some(5))
+        .with_encode_to_vec(Some(6));
     assert_eq!(value.default_(), Some(1));
     assert_eq!(value.new_(), Some(2));
     assert_eq!(value.validate_(), Some(3));
     assert_eq!(value.as_bytes_(), Some(4));
     assert_eq!(value.unknown_fields_(), Some(5));
+    assert_eq!(value.encode_to_vec_(), Some(6));
     assert_eq!(value.unknown_fields().iter().len(), 0);
 
     let bytes: Vec<u8> = check_forms!(
@@ -36,5 +38,6 @@ fn function_names() {
     assert_eq!(encoded.new_(), Some(2));
     assert_eq!(encoded.validate_(), Some(3));
     assert_eq!(encoded.as_bytes_(), Some(4));
+    assert_eq!(encoded.encode_to_vec_(), Some(6));
     assert_eq!(FunctionNamesView::from(encoded).default_(), Some(1));
 }

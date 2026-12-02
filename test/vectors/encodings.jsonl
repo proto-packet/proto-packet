@@ -85,7 +85,7 @@
 {"type":"messages.fields.NamedFields","json":"{}","hex":""}
 {"type":"messages.fields.TimeFields","json":"{\"one\":\"1\",\"two\":\"2\",\"three\":\"3\",\"four\":\"1970-01-05\",\"five\":\"5\"}","hex":"0500010002000300040005001800000020000000280000002c000000010000000000000002000000000000000300000000000000040000000500000000000000"}
 {"type":"messages.fields.TimeFields","json":"{}","hex":""}
-{"type":"messages.names.FunctionNames","json":"{\"default\":1,\"new\":2,\"validate\":3,\"as_bytes\":4,\"unknown_fields\":5}","hex":"050001000200030004000500110000001200000013000000140000000102030405"}
+{"type":"messages.names.FunctionNames","json":"{\"default\":1,\"new\":2,\"validate\":3,\"as_bytes\":4,\"unknown_fields\":5,\"encode_to_vec\":6}","hex":"06000100020003000400050006001500000016000000170000001800000019000000010203040506"}
 {"type":"messages.nested.Label","json":"{\"text\":\"\"}","hex":"01000100"}
 {"type":"messages.nested.Label","json":"{\"text\":\"a\"}","hex":"0100010061"}
 {"type":"messages.nested.Label","json":"{\"text\":\"longer text\"}","hex":"010001006c6f6e6765722074657874"}
