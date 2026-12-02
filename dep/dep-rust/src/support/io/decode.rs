@@ -1,5 +1,7 @@
 use crate::io::Element;
-use crate::types::{Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, Uuid};
+use crate::types::{
+    Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, TimeOfDay, Uuid,
+};
 use std::num::NonZeroU16;
 
 /// Defines the little-endian read of an integer type.
@@ -85,6 +87,15 @@ impl_decode_time!(
     decode_i64_unchecked,
     "duration"
 );
+
+/// Reads the `timeofday` at the `offset`, which is stored as its little-endian `u64`.
+///
+/// # Safety
+/// The value must be within the `bytes`, & it must be less than a day.
+#[inline]
+pub(crate) unsafe fn decode_time_of_day_unchecked(bytes: &[u8], offset: usize) -> TimeOfDay {
+    unsafe { TimeOfDay::new_unchecked(decode_u64_unchecked(bytes, offset)) }
+}
 
 /// Reads the `char` at the `offset`, which is stored as a little-endian `u32`.
 ///

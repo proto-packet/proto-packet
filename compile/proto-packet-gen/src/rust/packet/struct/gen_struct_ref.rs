@@ -7,7 +7,7 @@ use code_gen::rust::{
     WithReceiver, WithResult,
 };
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{GeneralType, TypeTag};
+use proto_packet_tree::{GeneralType, TimeType, TypeTag};
 
 impl RustGenerator {
     //! Struct Refs
@@ -131,6 +131,9 @@ impl RustGenerator {
             }
             (TypeTag::General(GeneralType::Character), FieldLayout::Bytes { offset, .. }) => {
                 Some(format!("{io}::check_char(bytes, {offset})?"))
+            }
+            (TypeTag::Time(TimeType::TimeOfDay), FieldLayout::Bytes { offset, .. }) => {
+                Some(format!("{io}::check_time_of_day(bytes, {offset})?"))
             }
             (TypeTag::General(GeneralType::String), FieldLayout::Tail { ends, count, index }) => {
                 Some(format!(

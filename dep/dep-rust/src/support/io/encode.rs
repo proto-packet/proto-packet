@@ -1,4 +1,6 @@
-use crate::types::{Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, Uuid};
+use crate::types::{
+    Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, TimeOfDay, Uuid,
+};
 
 /// The length of the longest encoding that is written on the stack, not to a new vec.
 pub(crate) const STACK_LEN: usize = 64;
@@ -70,6 +72,11 @@ impl_encode_time!(encode_microtime_unchecked, Microtime, encode_i64_unchecked);
 impl_encode_time!(encode_millitime_unchecked, Millitime, encode_i64_unchecked);
 impl_encode_time!(encode_date_unchecked, Date, encode_i32_unchecked);
 impl_encode_time!(encode_duration_unchecked, Duration, encode_i64_unchecked);
+impl_encode_time!(
+    encode_time_of_day_unchecked,
+    TimeOfDay,
+    encode_u64_unchecked
+);
 
 /// Encodes the `value` to the `target` at the `offset`.
 ///

@@ -1,0 +1,42 @@
+// The hours of a shop, a plain struct of times of day.
+struct Hours {
+
+    // The time it opens.
+    opens: timeofday;
+
+    // The time it closes.
+    closes: timeofday;
+}
+
+// A struct with `timeofday` fields of each kind.
+struct TimeOfDayFields {
+
+    // A `timeofday` field.
+    one: timeofday;
+
+    // An optional `timeofday` field.
+    two: option<timeofday>;
+
+    // A list of times of day.
+    three: []timeofday;
+
+    // An array of times of day.
+    four: [2]timeofday;
+
+    // A list of plain structs of times of day.
+    five: []Hours;
+}
+
+// A message with a `timeofday` field.
+message TimeOfDayMessage {
+
+    // A `timeofday` field.
+    one: timeofday = 1;
+}
+
+// A variant with a `timeofday` case.
+variant TimeOfDayCase {
+
+    // A `timeofday` case.
+    One: timeofday = 1;
+}
