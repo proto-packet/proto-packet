@@ -10,10 +10,6 @@
 - Add a time of day value.
 - Add variant cases without a value.
 
-## Compiler
-
-- Add a language server.
-
 ## Editors
 
 - Add the JetBrains and TextMate plugins.

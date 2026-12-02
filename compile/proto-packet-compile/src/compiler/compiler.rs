@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// The path of the schema file of each mod path, a linked project & its warnings.
-pub(crate) type Linked = (BTreeMap<ModPath, PathBuf>, LinkedProject, Vec<LinkWarning>);
+pub type Linked = (BTreeMap<ModPath, PathBuf>, LinkedProject, Vec<LinkWarning>);
 
 /// A compiler of projects.
 #[must_use]
@@ -110,7 +110,7 @@ impl Compiler {
         &self,
         schema_sources: Vec<SchemaSource>,
     ) -> Result<(GeneratedFileQueue, Vec<FileWarnings>), CompileError> {
-        let (file_paths, project, warnings): Linked = self.linked_project(schema_sources)?;
+        let (file_paths, project, warnings): Linked = self.link_sources(schema_sources)?;
         let queue: GeneratedFileQueue = GeneratedFileQueue::default();
         self.generator
             .generate(&project, &queue)
@@ -137,7 +137,7 @@ impl Compiler {
         &self,
         schema_sources: Vec<SchemaSource>,
     ) -> Result<Vec<FileWarnings>, CompileError> {
-        let (file_paths, project, warnings): Linked = self.linked_project(schema_sources)?;
+        let (file_paths, project, warnings): Linked = self.link_sources(schema_sources)?;
         self.generator
             .check(&project)
             .map_err(|error: GenError| self.gen_error(&file_paths, error))?;
@@ -150,12 +150,8 @@ impl Compiler {
 
     /// Creates & links the project of the `schema_sources`, & checks its structs.
     ///
-    /// # Note
-    /// - Returns the path of the schema file of each mod path, the linked project & its warnings.
-    pub(crate) fn linked_project(
-        &self,
-        schema_sources: Vec<SchemaSource>,
-    ) -> Result<Linked, CompileError> {
+    /// Returns the path of the schema file of each mod path, the linked project & its warnings.
+    pub fn link_sources(&self, schema_sources: Vec<SchemaSource>) -> Result<Linked, CompileError> {
         let file_paths: BTreeMap<ModPath, PathBuf> = self.file_paths(&schema_sources);
         let project: Project = self.project_reader.create_project(schema_sources)?;
         let (project, warnings): (LinkedProject, Vec<LinkWarning>) = self

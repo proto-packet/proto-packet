@@ -29,7 +29,7 @@ impl Compiler {
     fn linked_folder(&self, source: &Path) -> Result<Linked, CompileError> {
         let schema_sources: Vec<SchemaSource> =
             self.project_reader().read_schema_sources(source)?;
-        self.linked_project(schema_sources)
+        self.link_sources(schema_sources)
     }
 
     /// Gets the `changes` of each schema file with changes, with its path & its source.

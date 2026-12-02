@@ -4,5 +4,6 @@ mod check;
 mod compile;
 mod format;
 mod generate;
+mod lsp;
 mod parse;
 mod validate;

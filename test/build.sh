@@ -220,3 +220,15 @@ done
 rm -r "$generated"
 cargo fmt --manifest-path "$BENCH_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$BENCH_DIR/Cargo.toml" --all-targets -- -D warnings
+
+# Language Server: Format, Lint, Document & Test, with the compiler built & the project valid
+LSP_DIR="$TEST_DIR/test-lsp"
+cargo build --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli
+cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+    check --deny-warnings "$LSP_DIR/project"
+cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+    fmt --check "$LSP_DIR/project"
+cargo fmt --manifest-path "$LSP_DIR/Cargo.toml" --all
+cargo clippy --manifest-path "$LSP_DIR/Cargo.toml" --all-targets -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$LSP_DIR/Cargo.toml" --no-deps
+cargo test --manifest-path "$LSP_DIR/Cargo.toml"

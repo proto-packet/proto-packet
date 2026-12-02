@@ -19,13 +19,26 @@ impl ProjectReader {
         source: &Path,
         path: PathBuf,
     ) -> Result<SchemaSource, CompileError> {
-        let mod_path: ModPath = self.mod_path(source, path.as_path())?;
         let text: String = std::fs::read_to_string(path.as_path()).map_err(|error: Error| {
             CompileError::ReadSchemaFile {
                 path: path.clone(),
                 error,
             }
         })?;
+        self.parse_schema_source(source, path, text)
+    }
+
+    /// Parses & validates the `text` of the schema file at the `path` in the `source` folder.
+    ///
+    /// # Note
+    /// - The `text` isn't read from the file. (ex: the text of a file an editor has open)
+    pub fn parse_schema_source(
+        &self,
+        source: &Path,
+        path: PathBuf,
+        text: String,
+    ) -> Result<SchemaSource, CompileError> {
+        let mod_path: ModPath = self.mod_path(source, path.as_path())?;
         let schema_file: SchemaFile = self.schema_file(path.as_path(), text)?;
         Ok(SchemaSource::new(path, mod_path, schema_file))
     }

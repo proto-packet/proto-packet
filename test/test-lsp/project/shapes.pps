@@ -1,0 +1,25 @@
+import colors.Color as Shade;
+import points.Point;
+
+// A shape.
+message Shape {
+
+    // The center.
+    center: Point = 1;
+
+    // The color.
+    color: Shade = 2;
+
+    // A corner.
+    corner: points.Point = 3;
+}
+
+// The outline of a shape.
+variant Outline {
+
+    // A thin outline.
+    Thin: u8 = 1;
+
+    // A thick outline.
+    Thick: u16 = 2;
+}

@@ -93,6 +93,9 @@ pub enum Command {
         #[arg(long)]
         deny_warnings: bool,
     },
+
+    /// Runs the language server, which an editor starts to check, format & navigate schema files.
+    Lsp,
 }
 
 impl Command {
@@ -106,6 +109,7 @@ impl Command {
             Self::Gen { file, root, .. } => self.generate(file.as_path(), root.as_deref()),
             Self::Check { source, .. } => self.check(source.as_path()),
             Self::Fmt { paths, check } => self.format(paths.as_slice(), *check),
+            Self::Lsp => self.lsp(),
             Self::Breaking {
                 old,
                 new,
