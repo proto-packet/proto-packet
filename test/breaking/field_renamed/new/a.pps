@@ -1,0 +1,5 @@
+// error: B_FIELD_RENAMED
+
+message A {
+    y: u8 = 1;
+}

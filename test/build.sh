@@ -139,12 +139,17 @@ for folder in "$TEST_DIR/warnings/"*/; do
 done
 
 # Breaking Changes: each case is an old & a new project, & the new one breaks the old one with the
-# error code on the first line of its first schema file, or breaks nothing without one.
+# error code on the first line of its first schema file, or breaks nothing without one. The `args`
+# file of a case has more arguments of the command.
 for case in "$TEST_DIR/breaking/"*/; do
     case="${case%/}"
     code="$(head -n 1 "$(find "$case/new" -name '*.pps' | sort | head -n 1)" | sed -n 's|^// error: ||p')"
+    args=()
+    if [[ -f "$case/args" ]]; then
+        read -r -a args < "$case/args"
+    fi
     if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-        -p proto-packet-cli -- breaking "$case/old" "$case/new" 2>&1)"; then
+        -p proto-packet-cli -- breaking ${args[@]+"${args[@]}"} "$case/old" "$case/new" 2>&1)"; then
         if [[ -n "$code" ]]; then
             echo "expected $code: $case" >&2
             exit 1

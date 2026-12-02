@@ -1,0 +1,5 @@
+// error: B_FIELD_RENAMED
+
+struct A {
+    y: u8;
+}

@@ -45,6 +45,12 @@ impl BreakingChecker {
                 field_name: new.field_name().into_owned(),
                 tag_number: old.tag_number(),
             });
+        } else if self.is_renames_breaking() && new.field_name() != old.field_name() {
+            changes.push(BreakingChange::FieldRenamed {
+                name: name.clone(),
+                old: old.field_name().into_owned(),
+                new: new.field_name().into_owned(),
+            });
         }
     }
 }

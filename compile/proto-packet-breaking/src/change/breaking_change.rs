@@ -54,6 +54,18 @@ pub enum BreakingChange {
         tag_number: NonZeroU16,
     },
 
+    /// A struct or a message field has a different name.
+    FieldRenamed {
+        /// The name of the struct or the message.
+        name: QualifiedName,
+
+        /// The old name of the field.
+        old: FieldName,
+
+        /// The new name of the field.
+        new: FieldName,
+    },
+
     /// A tag number range of a type isn't reserved anymore.
     ReservedTagRemoved {
         /// The name of the type.
@@ -99,6 +111,18 @@ pub enum BreakingChange {
         new: NonZeroU16,
     },
 
+    /// An enum or a variant case has a different name.
+    CaseRenamed {
+        /// The name of the enum or the variant.
+        name: QualifiedName,
+
+        /// The old name of the case.
+        old: CaseName,
+
+        /// The new name of the case.
+        new: CaseName,
+    },
+
     /// A variant case has a different type for its tag number.
     CaseTypeChanged {
         /// The name of the variant.
@@ -141,11 +165,13 @@ impl BreakingChange {
             Self::StructChanged { .. } => "B_STRUCT_CHANGED",
             Self::TagNotReserved { .. } => "B_TAG_NOT_RESERVED",
             Self::FieldTypeChanged { .. } => "B_FIELD_TYPE_CHANGED",
+            Self::FieldRenamed { .. } => "B_FIELD_RENAMED",
             Self::ReservedTagRemoved { .. } | Self::ReservedNameRemoved { .. } => {
                 "B_RESERVED_REMOVED"
             }
             Self::CaseRemoved { .. } => "B_CASE_REMOVED",
             Self::CaseTagChanged { .. } => "B_CASE_TAG_CHANGED",
+            Self::CaseRenamed { .. } => "B_CASE_RENAMED",
             Self::CaseTypeChanged { .. } => "B_CASE_TYPE_CHANGED",
             Self::CallRemoved { .. } => "B_CALL_REMOVED",
             Self::CallTypeChanged { .. } => "B_CALL_TYPE_CHANGED",
@@ -160,10 +186,12 @@ impl BreakingChange {
             | Self::StructChanged { name }
             | Self::TagNotReserved { name, .. }
             | Self::FieldTypeChanged { name, .. }
+            | Self::FieldRenamed { name, .. }
             | Self::ReservedTagRemoved { name, .. }
             | Self::ReservedNameRemoved { name, .. }
             | Self::CaseRemoved { name, .. }
             | Self::CaseTagChanged { name, .. }
+            | Self::CaseRenamed { name, .. }
             | Self::CaseTypeChanged { name, .. }
             | Self::CallRemoved { name, .. }
             | Self::CallTypeChanged { name, .. } => name,
@@ -195,6 +223,9 @@ impl Display for BreakingChange {
             Self::FieldTypeChanged {
                 name, field_name, ..
             } => write!(f, "the field `{name}.{field_name}` has a different type"),
+            Self::FieldRenamed { name, old, new } => {
+                write!(f, "the field `{name}.{old}` is now named `{new}`")
+            }
             Self::ReservedTagRemoved { name, tag_range } => {
                 write!(f, "`{tag_range}` isn't reserved in `{name}` anymore")
             }
@@ -214,6 +245,9 @@ impl Display for BreakingChange {
                 f,
                 "the tag number of the case `{name}.{case_name}` changed from {old} to {new}"
             ),
+            Self::CaseRenamed { name, old, new } => {
+                write!(f, "the case `{name}.{old}` is now named `{new}`")
+            }
             Self::CaseTypeChanged {
                 name, case_name, ..
             } => write!(f, "the case `{name}.{case_name}` has a different type"),

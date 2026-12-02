@@ -11,6 +11,8 @@ A change is breaking when the data that one version writes isn't read the same w
   case has a different type.
 - A call of a service is removed, or has a different request or response type.
 - A reserved tag number or name isn't reserved anymore.
+- A field or a case is renamed. Its name isn't in the binary data, but it is in the JSON & YAML data
+  & in the generated code, so renames can be ignored.
 
 A type, a message field, a case or a call that is added isn't breaking, & neither is a message
 field that is removed with its tag number reserved.

@@ -8,7 +8,7 @@ impl BreakingChecker {
     ///
     /// # Note
     /// - A case is found by its name, since a value is a case & the tag number is how it's stored.
-    /// - A case with a new name for its tag number isn't removed.
+    /// - A case with a new name for its tag number is renamed, not removed.
     pub(crate) fn check_enum(
         &self,
         name: &QualifiedName,
@@ -19,12 +19,14 @@ impl BreakingChecker {
         for case in old.cases() {
             match new.case_with_name(case.case_name().value()) {
                 Some(new_case) => self.check_enum_case(name, case, new_case, changes),
-                None if new.case_with_tag_number(case.tag_number()).is_some() => {}
-                None => changes.push(BreakingChange::CaseRemoved {
-                    name: name.clone(),
-                    case_name: case.case_name().into_owned(),
-                    tag_number: case.tag_number(),
-                }),
+                None => match new.case_with_tag_number(case.tag_number()) {
+                    Some(new_case) => self.check_case_name(name, case, new_case, changes),
+                    None => changes.push(BreakingChange::CaseRemoved {
+                        name: name.clone(),
+                        case_name: case.case_name().into_owned(),
+                        tag_number: case.tag_number(),
+                    }),
+                },
             }
         }
     }

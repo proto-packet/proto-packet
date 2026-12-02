@@ -57,6 +57,10 @@ pub enum Command {
 
         /// The folder of the new version of the project.
         new: PathBuf,
+
+        /// Doesn't report a renamed field or case, which only JSON, YAML & the generated code see.
+        #[arg(long)]
+        ignore_renames: bool,
     },
 
     /// Compiles the project in a source folder to Rust code in a target folder.
@@ -87,7 +91,11 @@ impl Command {
             Self::Validate { file } => self.validate(file.as_path()),
             Self::Gen { file, root, .. } => self.generate(file.as_path(), root.as_deref()),
             Self::Check { source, .. } => self.check(source.as_path()),
-            Self::Breaking { old, new } => self.breaking(old.as_path(), new.as_path()),
+            Self::Breaking {
+                old,
+                new,
+                ignore_renames,
+            } => self.breaking(old.as_path(), new.as_path(), *ignore_renames),
             Self::Compile { source, target, .. } => {
                 self.compile(source.as_path(), target.as_path())
             }

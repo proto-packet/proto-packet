@@ -23,6 +23,7 @@ cargo install proto-packet-cli
 
 With `--serde`, `compile` & `gen` also implement serde for the generated types.
 With `--deny-warnings`, `compile`, `check` & `gen` fail on any warning, & `compile` writes nothing.
+With `--ignore-renames`, `breaking` doesn't report a renamed field or case.
 
 The generated code depends on the [proto-packet](https://crates.io/crates/proto-packet) crate.
 The code of a version of the compiler needs the same version of that crate.
