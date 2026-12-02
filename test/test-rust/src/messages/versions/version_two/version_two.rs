@@ -482,6 +482,9 @@ impl proto_packet::serde::Serialize for VersionTwo {
     where
         S: proto_packet::serde::Serializer,
     {
+        if !serializer.is_human_readable() {
+            return proto_packet::support::serialize_encoded_message(self, serializer);
+        }
         let len: usize = usize::from(self.is_new.is_some())
             + usize::from(self.id.is_some())
             + usize::from(self.score.is_some())

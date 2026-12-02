@@ -1,9 +1,10 @@
+use crate::io::{Element, encode_to_vec};
 use crate::message::UnknownFields;
-use crate::serial::{Bytes, Level, Ser, Serial};
-use crate::support::{parse_tag, skip_value};
-use serde::Deserializer;
+use crate::serial::{Bytes, Level, Ser, Serial, serialize_bytes};
+use crate::support::{decode_encoded, parse_tag, skip_value};
 use serde::de::{Error, MapAccess, Visitor};
-use serde::ser::SerializeMap;
+use serde::ser::{Error as _, SerializeMap};
+use serde::{Deserialize, Deserializer, Serializer};
 
 /// Serializes the entry of a field of a message, with its `name` & its `value`.
 ///
@@ -40,18 +41,41 @@ where
     Ok(())
 }
 
+/// Serializes the `message` as its encoded bytes, which is a message in a binary format.
+///
+/// # Note
+/// - A binary format can't skip a field it doesn't know. (ex: postcard)
+/// - So a message is its encoding there, which keeps the fields a reader doesn't know.
+///
+/// # Errors
+/// Returns an error if the `message` can't be encoded, or the error of the `serializer`.
+pub fn serialize_encoded_message<T, S>(message: &T, serializer: S) -> Result<S::Ok, S::Error>
+where
+    T: Element,
+    S: Serializer,
+{
+    let bytes: Vec<u8> = encode_to_vec(message).map_err(S::Error::custom)?;
+    serialize_bytes(bytes.as_slice(), serializer)
+}
+
 /// Deserializes a message with the `visitor`, which visits the map of its fields.
 ///
 /// # Note
 /// - A message is a level, so it is an error past the most levels.
+/// - In a binary format, a message is its encoded bytes. (see [serialize_encoded_message])
 ///
 /// # Errors
-/// Returns an error if the input isn't a map, or if it has too many levels.
+/// - The input isn't a map, or bytes in a binary format.
+/// - The message is invalid, or has too many levels.
 pub fn deserialize_message<'de, V, D>(deserializer: D, visitor: V) -> Result<V::Value, D::Error>
 where
     V: Visitor<'de>,
+    V::Value: Element,
     D: Deserializer<'de>,
 {
+    if !deserializer.is_human_readable() {
+        return decode_encoded(Bytes::deserialize(deserializer)?.into_vec().as_slice());
+    }
     let _level: Level = Level::enter()?;
     deserializer.deserialize_map(visitor)
 }

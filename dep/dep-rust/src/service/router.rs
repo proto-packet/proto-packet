@@ -19,7 +19,7 @@ const FORMAT_PARAM: &str = "fmt";
 /// - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
 /// - The format is binary without either.
 /// - A format that isn't supported is `UnsupportedMediaType`.
-/// - An error is its HTTP status, with its reason phrase as the body.
+/// - An error is its HTTP status, with its reason phrase & its message as the body.
 /// - The body limit is axum's default, so add a `DefaultBodyLimit` layer for larger calls.
 ///
 /// # Panics

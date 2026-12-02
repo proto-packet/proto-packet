@@ -62,6 +62,22 @@ fn unknown_names() {
 }
 
 #[test]
+fn binary_formats() {
+    // in a binary format a message is its encoding, so a reader keeps the fields it doesn't know
+    let two: VersionTwo = version_two();
+    let bytes: Vec<u8> = postcard::to_stdvec(&two).unwrap();
+    let one: VersionOne = postcard::from_bytes(&bytes).unwrap();
+    assert_eq!(one, VersionOne::decode_from_slice(&encode!(&two)).unwrap());
+    assert_eq!(postcard::to_stdvec(&one).unwrap(), bytes);
+    assert_eq!(postcard::from_bytes::<VersionTwo>(&bytes).unwrap(), two);
+
+    // the encoding is checked, as it is when it is decoded
+    let mut invalid: Vec<u8> = bytes.clone();
+    *invalid.last_mut().unwrap() = 0xFF;
+    assert!(postcard::from_bytes::<VersionTwo>(&invalid).is_err());
+}
+
+#[test]
 fn unknown_fields() {
     // a field the message doesn't know is the text of its tag number & its encoded bytes:
     // `notes` is [count: 2][end: 5][a][b], since the end counts from the end list
