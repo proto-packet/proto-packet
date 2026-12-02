@@ -40,6 +40,16 @@ pub enum Command {
         deny_warnings: bool,
     },
 
+    /// Checks the project in a source folder & prints its warnings, without generating code.
+    Check {
+        /// The source folder.
+        source: PathBuf,
+
+        /// Reports the warnings as errors, so the command fails when there are any.
+        #[arg(long)]
+        deny_warnings: bool,
+    },
+
     /// Compiles the project in a source folder to Rust code in a target folder.
     Compile {
         /// The source folder.
@@ -67,6 +77,7 @@ impl Command {
             Self::Parse { file } => self.parse(file.as_path()),
             Self::Validate { file } => self.validate(file.as_path()),
             Self::Gen { file, root, .. } => self.generate(file.as_path(), root.as_deref()),
+            Self::Check { source, .. } => self.check(source.as_path()),
             Self::Compile { source, target, .. } => {
                 self.compile(source.as_path(), target.as_path())
             }
@@ -82,6 +93,9 @@ impl Command {
         let deny_warnings: bool = matches!(
             self,
             Self::Gen {
+                deny_warnings: true,
+                ..
+            } | Self::Check {
                 deny_warnings: true,
                 ..
             } | Self::Compile {

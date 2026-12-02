@@ -11,6 +11,15 @@ BENCH_DIR="$TEST_DIR/bench-rust"
 cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
     compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
 
+# Check Schema: its only warning is the deprecated struct that a struct holds
+output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+    check "$TEST_DIR/schema" 2>&1)"
+if [[ "$(grep -c '^warning\[' <<< "$output")" != 1 || "$output" != *"warning[W_DEPRECATED]"* ]]; then
+    echo "expected one W_DEPRECATED: $TEST_DIR/schema" >&2
+    echo "$output" >&2
+    exit 1
+fi
+
 # Target Folder: a file that didn't change keeps its modified time
 stamp="$(mktemp)"
 cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
@@ -60,7 +69,7 @@ rm -r "$target"
 
 # Schema Errors: each schema file fails with the error code on its first line, & each folder is a
 # project whose first schema file has the error code on its first line, & fails it when it is
-# generated & when it is compiled. The first argument is the file with the code, & the rest are the
+# generated, checked & compiled. The first argument is the file with the code, & the rest are the
 # arguments of the command.
 check_error() {
     local file="$1"
@@ -86,13 +95,14 @@ for folder in "$TEST_DIR/errors/"*/; do
     first="$(find "$folder" -name '*.pps' | sort | head -n 1)"
     target="$(mktemp -d)"
     check_error "$first" gen "$first" --root "$folder"
+    check_error "$first" check "$folder"
     check_error "$first" compile "$folder" "$target"
     rm -r "$target"
 done
 
 # Warnings: each folder is a project whose first schema file has the warning code on its first
-# line, or has no warnings without one. A gen & a compile print the warning, & fail with it when
-# warnings are denied. The first argument is the folder, & the rest are the arguments of the
+# line, or has no warnings without one. A gen, a check & a compile print the warning, & fail with
+# it when warnings are denied. The first argument is the folder, & the rest are the arguments of the
 # command.
 check_warnings() {
     local folder="$1"
@@ -123,6 +133,7 @@ for folder in "$TEST_DIR/warnings/"*/; do
     folder="${folder%/}"
     target="$(mktemp -d)"
     check_warnings "$folder" gen "$(find "$folder" -name '*.pps' | sort | head -n 1)" --root "$folder"
+    check_warnings "$folder" check "$folder"
     check_warnings "$folder" compile "$folder" "$target"
     rm -r "$target"
 done
