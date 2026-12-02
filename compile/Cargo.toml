@@ -21,7 +21,6 @@ license = "MIT"
 module_inception = "allow"
 
 [workspace.dependencies]
-proto-packet-breaking = { path = "proto-packet-breaking", version = "0.1.0" }
 proto-packet-compile = { path = "proto-packet-compile", version = "0.1.0" }
 proto-packet-gen = { path = "proto-packet-gen", version = "0.1.0" }
 proto-packet-link = { path = "proto-packet-link", version = "0.1.0" }
