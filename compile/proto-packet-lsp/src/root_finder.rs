@@ -1,5 +1,7 @@
 use proto_packet_compile::ProjectReader;
-use proto_packet_tree::{ModPathRef, SchemaFile, TypeDec, TypeTag, WithQualifiedName, WithTypeTag};
+use proto_packet_tree::{
+    ModPathRef, SchemaFile, TypeDec, TypeTag, VariantCase, WithQualifiedName, WithTypeTag,
+};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -73,8 +75,8 @@ impl RootFinder {
                 }
                 TypeDec::Enum(_) => {}
                 TypeDec::Variant(variant) => {
-                    for case in variant.cases() {
-                        self.add_named_files(case.type_tag(), &mut files);
+                    for type_tag in variant.cases().iter().filter_map(VariantCase::type_tag) {
+                        self.add_named_files(type_tag, &mut files);
                     }
                 }
                 TypeDec::Service(service) => {

@@ -1,7 +1,21 @@
 use crate::TypeLevels;
-use crate::rust::{Form, TypeDecContext, VariantCaseContext};
+use crate::rust::{EmptyCaseContext, Form, TypeDecContext, VariantCaseContext};
+
+/// A case of a variant, with a value or without one.
+#[derive(Copy, Clone, Debug)]
+pub(crate) enum CaseContext<'a> {
+    /// A case with a value.
+    Value(&'a VariantCaseContext),
+
+    /// A case without a value.
+    Empty(&'a EmptyCaseContext),
+}
 
 /// What the generator knows about a variant.
+///
+/// # Note
+/// - The cases with a value are the fields of the variant, & the others are its empty cases.
+/// - The declared order of the cases is kept, as whether each case is empty.
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct VariantContext {
@@ -9,6 +23,8 @@ pub(crate) struct VariantContext {
     rust_name: String,
     schema: String,
     cases: Vec<VariantCaseContext>,
+    empty_cases: Vec<EmptyCaseContext>,
+    is_empty_order: Vec<bool>,
     levels: TypeLevels,
     is_builder_borrowed: bool,
     is_deprecated: bool,
@@ -23,6 +39,8 @@ impl VariantContext {
         rust_name: String,
         schema: String,
         cases: Vec<VariantCaseContext>,
+        empty_cases: Vec<EmptyCaseContext>,
+        is_empty_order: Vec<bool>,
         levels: TypeLevels,
     ) -> Self {
         Self {
@@ -30,6 +48,8 @@ impl VariantContext {
             rust_name,
             schema,
             cases,
+            empty_cases,
+            is_empty_order,
             levels,
             is_builder_borrowed: false,
             is_deprecated: false,
@@ -55,6 +75,32 @@ impl VariantContext {
     /// Gets the declaration of the variant in the schema.
     pub(crate) fn schema(&self) -> &str {
         self.schema.as_str()
+    }
+
+    /// Gets the cases without a value.
+    pub(crate) fn empty_cases(&self) -> &[EmptyCaseContext] {
+        self.empty_cases.as_slice()
+    }
+
+    /// Gets the cases, with a value or without one, in the order they are declared.
+    pub(crate) fn declared_cases(&self) -> Vec<CaseContext<'_>> {
+        let mut cases = self.cases.iter();
+        let mut empty_cases = self.empty_cases.iter();
+        self.is_empty_order
+            .iter()
+            .filter_map(|is_empty: &bool| {
+                if *is_empty {
+                    empty_cases.next().map(CaseContext::Empty)
+                } else {
+                    cases.next().map(CaseContext::Value)
+                }
+            })
+            .collect()
+    }
+
+    /// Checks if the variant has a case, with a value or without one.
+    pub(crate) fn has_cases(&self) -> bool {
+        !self.cases.is_empty() || !self.empty_cases.is_empty()
     }
 }
 

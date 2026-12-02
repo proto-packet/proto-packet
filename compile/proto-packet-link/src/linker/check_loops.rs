@@ -1,5 +1,7 @@
 use crate::{LinkError, ProjectLinker};
-use proto_packet_tree::{ModPath, Project, QualifiedName, TypeDec, TypeTag, WithTypeTag};
+use proto_packet_tree::{
+    ModPath, Project, QualifiedName, TypeDec, TypeTag, VariantCase, WithTypeTag,
+};
 use std::collections::BTreeMap;
 
 /// A type declaration of a project, with its name.
@@ -71,7 +73,12 @@ impl ProjectLinker {
             TypeDec::Struct(structure) => self.unboxed(structure.fields()),
             TypeDec::Message(message) => self.unboxed(message.fields()),
             TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
-            TypeDec::Variant(variant) => self.unboxed(variant.cases()),
+            TypeDec::Variant(variant) => variant
+                .cases()
+                .iter()
+                .filter(|case: &&VariantCase| !case.is_boxed())
+                .filter_map(VariantCase::type_tag)
+                .collect(),
         }
     }
 
@@ -92,6 +99,7 @@ impl ProjectLinker {
     /// # Note
     /// - Every field of a message is optional, & an enum & a service have no fields.
     /// - A variant has one of its cases, so all of them are here.
+    /// - A case without a value holds no type.
     fn required_type_tags<'a>(&self, type_dec: &'a TypeDec) -> Vec<&'a TypeTag> {
         match type_dec {
             TypeDec::Struct(structure) => structure
@@ -100,9 +108,11 @@ impl ProjectLinker {
                 .map(WithTypeTag::type_tag)
                 .collect(),
             TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
-            TypeDec::Variant(variant) => {
-                variant.cases().iter().map(WithTypeTag::type_tag).collect()
-            }
+            TypeDec::Variant(variant) => variant
+                .cases()
+                .iter()
+                .filter_map(VariantCase::type_tag)
+                .collect(),
         }
     }
 

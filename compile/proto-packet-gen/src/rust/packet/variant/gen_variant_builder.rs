@@ -1,9 +1,9 @@
 use crate::rust::{
-    Form, RustGenerator, TypeDecContext, TypedField, VariantCaseContext, VariantContext,
+    EmptyCaseContext, Form, RustGenerator, TypeDecContext, VariantCaseContext, VariantContext,
 };
 use code_gen::rust::{
-    Access, Enum as RustEnum, EnumCase as RustCase, EnumFields, Function, MatchCase,
-    MatchStatement, WithAccess, WithAttributes, WithComments, WithDerives, WithGenerics,
+    Access, Enum as RustEnum, Function, MatchCase, MatchStatement, WithAccess, WithAttributes,
+    WithComments, WithDerives, WithGenerics,
 };
 use code_gen::{Block, WithStatements};
 
@@ -51,13 +51,10 @@ impl RustGenerator {
             dec.add_derive(derive);
         }
         dec.set_access(Access::Public);
-        for case in context.fields() {
-            let builder_case: RustCase = RustCase::from(case.case_ident())
-                .with_comment(format!(" The `{}` case.", case.name()))
-                .with_fields(EnumFields::Unnamed(vec![
-                    self.builder_field_type(case, false).into(),
-                ]));
-            dec.add_case(self.with_deprecated(builder_case, case.is_deprecated()));
+        for case in self.gen_enum_cases(context, |case: &VariantCaseContext| {
+            self.builder_field_type(case, false)
+        }) {
+            dec.add_case(case);
         }
         dec
     }
@@ -65,16 +62,28 @@ impl RustGenerator {
     /// Gets the statement of the builder that is the `expression` for the value of each case.
     ///
     /// # Note
+    /// - A case without a value is the `empty` expression instead.
     /// - A variant without cases has no builder that can exist, so there is nothing to match.
-    fn variant_builder_match<F>(&self, context: &VariantContext, expression: F) -> MatchStatement
+    fn variant_builder_match<F, E>(
+        &self,
+        context: &VariantContext,
+        expression: F,
+        empty: E,
+    ) -> MatchStatement
     where
         F: Fn(&VariantCaseContext) -> String,
+        E: Fn(&EmptyCaseContext) -> String,
     {
         let mut statement: MatchStatement = MatchStatement::from("*self");
         for case in context.fields() {
             statement.add_match_case(
                 MatchCase::from(format!("Self::{}(ref value)", case.case_ident()))
                     .with_literal(expression(case)),
+            );
+        }
+        for case in context.empty_cases() {
+            statement.add_match_case(
+                MatchCase::from(format!("Self::{}", case.case_ident())).with_literal(empty(case)),
             );
         }
         statement
@@ -87,7 +96,7 @@ impl RustGenerator {
     /// - The value of a case that is read & written with its levels has the levels left for it.
     /// - The levels left for a value are one less than the variant has.
     fn variant_builder_len(&self, context: &VariantContext) -> MatchStatement {
-        self.variant_builder_match(context, |case: &VariantCaseContext| {
+        let len = |case: &VariantCaseContext| {
             if self.is_nested_field(context, case) {
                 format!(
                     "{}::variant_len_nested(value, {})",
@@ -97,7 +106,8 @@ impl RustGenerator {
             } else {
                 format!("{}::variant_len(value)", Self::SUPPORT)
             }
-        })
+        };
+        self.variant_builder_match(context, len, |_: &EmptyCaseContext| self.empty_case_len())
     }
 
     /// Generates the `encode_to_slice_unchecked` function.
@@ -105,18 +115,21 @@ impl RustGenerator {
     /// # Note
     /// - The function writes the tag & the value of the case.
     fn variant_builder_encode(&self, context: &VariantContext) -> Function {
-        let target: &str = if context.fields().is_empty() {
-            "_target"
-        } else {
+        let target: &str = if context.has_cases() {
             "target"
+        } else {
+            "_target"
+        };
+        let encode_value = |case: &VariantCaseContext| {
+            format!(
+                "unsafe {{ {}::encode_variant_unchecked({}, value, target) }}",
+                Self::SUPPORT,
+                self.tag_number_expression(case.tag_number())
+            )
         };
         let encode: MatchStatement =
-            self.variant_builder_match(context, |case: &VariantCaseContext| {
-                format!(
-                    "unsafe {{ {}::encode_variant_unchecked({}, value, target) }}",
-                    Self::SUPPORT,
-                    self.tag_number_expression(case.tag_number())
-                )
+            self.variant_builder_match(context, encode_value, |case: &EmptyCaseContext| {
+                self.empty_case_encode(case)
             });
         self.gen_encode_to_slice_unchecked("builder", target)
             .with_statement(encode)

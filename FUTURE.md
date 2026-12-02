@@ -8,7 +8,6 @@
 - Add a big integer value.
 - Add a set value.
 - Add a time of day value.
-- Add variant cases without a value.
 
 ## Docs
 

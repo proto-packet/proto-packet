@@ -98,6 +98,15 @@ impl AmountBuf {
             &value,
         )
     }
+
+    /// Sets the `Nothing` case.
+    #[deprecated]
+    pub fn set_nothing(&mut self) {
+        proto_packet::support::set_empty_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(3).unwrap() },
+        )
+    }
 }
 
 impl AmountBuf {

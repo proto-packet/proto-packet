@@ -26,7 +26,7 @@ impl RustGenerator {
             self.gen_ref_conversions(context)
                 .with_function(self.gen_ref_as_variant()),
         );
-        if !context.fields().is_empty() {
+        if context.has_cases() {
             block.add_empty_line();
             block.add_statement(self.gen_variant_ref_cases(context));
         }
@@ -49,9 +49,10 @@ impl RustGenerator {
     /// - The tag is checked first.
     /// - The value of a case the variant has is checked as its type, a level below the variant.
     /// - The value of an unrecognized case isn't checked, since its type isn't known.
+    /// - The value of a case without a value has no bytes.
     fn gen_variant_validation(&self, context: &VariantContext) -> ImplBlock {
         let mut validate: Function = self.gen_ref_validate(context, false);
-        if context.fields().is_empty() {
+        if !context.has_cases() {
             validate.add_literal(format!("{}::VariantRef::validate(bytes)", Self::VARIANT));
         } else {
             validate.add_semi(format!(
@@ -70,6 +71,12 @@ impl RustGenerator {
                 };
                 cases.add_match_case(
                     MatchCase::from(case.tag_number().to_string()).with_literal(check),
+                );
+            }
+            for case in context.empty_cases() {
+                cases.add_match_case(
+                    MatchCase::from(case.tag_number().to_string())
+                        .with_literal("variant.validate_empty_value()"),
                 );
             }
             cases.add_match_case(MatchCase::from("_").with_literal("Ok(())"));
@@ -98,10 +105,11 @@ impl RustGenerator {
             ))
     }
 
-    /// Generates the impl block with the getters of the cases.
+    /// Generates the impl block with the getters & the checks of the cases.
     ///
     /// # Note
     /// - A getter gives the value when the variant holds its case.
+    /// - A case without a value has a check, not a getter.
     fn gen_variant_ref_cases(&self, context: &VariantContext) -> ImplBlock {
         let mut cases: ImplBlock = ImplBlock::from(self.ref_type(context, "'a"))
             .with_generic("'a")
@@ -118,6 +126,12 @@ impl RustGenerator {
                         case.tag_number()
                     )),
             );
+        }
+        for case in context.empty_cases() {
+            cases.add_function(self.gen_case_check(case).with_literal(format!(
+                "self.as_variant().tag().get() == {}",
+                case.tag_number()
+            )));
         }
         cases
     }

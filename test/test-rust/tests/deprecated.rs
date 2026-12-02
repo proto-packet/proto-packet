@@ -115,6 +115,12 @@ fn deprecated_variant_case() {
 
 #[test]
 #[expect(deprecated)]
+fn deprecated_variant_case_without_value() {
+    assert!(Amount::Nothing.is_nothing());
+}
+
+#[test]
+#[expect(deprecated)]
 fn deprecated_service() {
     let wrapper: proto_packet_test::deprecated::OldGreeterService<u8> =
         proto_packet_test::deprecated::OldGreeterService::new(1);

@@ -21,8 +21,8 @@ pub struct VariantCaseTree {
     /// The `box` keyword.
     pub boxed: Option<Span>,
 
-    /// The type tag.
-    pub type_tag: TypeTagTree,
+    /// The type tag, or `None` when the case has no value.
+    pub type_tag: Option<TypeTagTree>,
 
     /// The tag number.
     pub tag_number: Span,
@@ -37,7 +37,7 @@ impl MemberTree for VariantCaseTree {
     }
 
     fn type_tags(&self) -> Vec<&TypeTagTree> {
-        vec![&self.type_tag]
+        self.type_tag.iter().collect()
     }
 
     fn config(&self) -> &[ConfigTree] {
@@ -47,7 +47,7 @@ impl MemberTree for VariantCaseTree {
 
 impl ParseMember for VariantCaseTree {
     //! # Note
-    //! - A missing type gets its own error, clearer than expecting a `:`.
+    //! - A case without a `:` has no type, so it has no value. (ex: `None = 1;`)
 
     const TYPE_KEYWORD: &'static str = "variant";
 
@@ -55,15 +55,12 @@ impl ParseMember for VariantCaseTree {
         let comments: Vec<Span> = p.leading_comments();
         let deprecated: Option<Span> = parse_deprecated(p)?;
         let case_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedCaseName)?;
-        if p.check(Kind::Equals) {
-            return Err(ParseError::new(
-                case_name,
-                ParseErrorReason::MissingCaseType,
-            ));
-        }
-        expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
-        let boxed: Option<Span> = parse_box(p)?;
-        let type_tag: TypeTagTree = TypeTagTree::parse(p)?;
+        let (boxed, type_tag): (Option<Span>, Option<TypeTagTree>) = if p.check(Kind::Colon) {
+            expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
+            (parse_box(p)?, Some(TypeTagTree::parse(p)?))
+        } else {
+            (None, None)
+        };
         let tag_number: Span =
             parse_tag_number(p, case_name, ParseErrorReason::MissingCaseTagNumber)?;
         let config: Vec<ConfigTree> = ConfigTree::parse_block(p)?;

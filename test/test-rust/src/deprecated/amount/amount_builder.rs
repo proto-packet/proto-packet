@@ -10,6 +10,10 @@ pub enum AmountBuilder {
     /// The `OldNumber` case.
     #[deprecated]
     OldNumber(u16),
+
+    /// The `Nothing` case.
+    #[deprecated]
+    Nothing,
 }
 
 impl AmountBuilder {
@@ -24,6 +28,7 @@ impl AmountBuilder {
         match *self {
             Self::Number(ref value) => proto_packet::support::variant_len(value),
             Self::OldNumber(ref value) => proto_packet::support::variant_len(value),
+            Self::Nothing => proto_packet::support::variant_bytes_len(0),
         }
     }
 
@@ -70,6 +75,13 @@ impl AmountBuilder {
                 proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(2).unwrap() },
                     value,
+                    target,
+                )
+            },
+            Self::Nothing => unsafe {
+                proto_packet::support::encode_variant_bytes_unchecked(
+                    const { std::num::NonZeroU16::new(3).unwrap() },
+                    &[],
                     target,
                 )
             },

@@ -1,6 +1,6 @@
 // error: G_CASE_NAME_CONFLICT
 
-// Two cases with the same snake case, which make the same getter.
+// Two cases with the same snake case, which make the same setter.
 variant Bad {
     FooBar: u8 = 1;
     Foo_Bar: u8 = 2;

@@ -23,7 +23,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A view is a native value or an encoded one. The mut & the buf are views through the ref.
-    pub(crate) fn gen_view<C>(&self, context: &C, block: &mut Block)
+    /// - The `checks` go with the getters, for the cases of a variant without a value.
+    pub(crate) fn gen_view<C>(&self, context: &C, checks: Vec<Function>, block: &mut Block)
     where
         C: TypeDecContext,
     {
@@ -64,9 +65,9 @@ impl RustGenerator {
         block.add_statement(self.gen_view_eq(context));
         block.add_empty_line();
         block.add_statement(ImplBlock::from(view.as_str()).with_for_trait("Eq"));
-        if !context.fields().is_empty() {
+        if !context.fields().is_empty() || !checks.is_empty() {
             block.add_empty_line();
-            block.add_statement(self.gen_view_fields(context));
+            block.add_statement(self.gen_view_fields(context, checks));
         }
         block.add_empty_line();
         block.add_statement(self.gen_view_encoding(context));
@@ -147,14 +148,14 @@ impl RustGenerator {
             .with_function(Function::from(signature).with_statement(eq))
     }
 
-    /// Generates the impl block with the getters of the fields.
+    /// Generates the impl block with the getters of the fields, & the `checks`.
     ///
     /// # Note
     /// - A field that isn't `Copy` is borrowed for the lifetime of the view.
     /// - The getter of the native value is called through its type.
     /// - The view holds a borrow of a borrow of the native value.
     /// - A method call on the double borrow finds a trait method first. (ex: a field named `min`)
-    fn gen_view_fields<C>(&self, context: &C) -> ImplBlock
+    fn gen_view_fields<C>(&self, context: &C, checks: Vec<Function>) -> ImplBlock
     where
         C: TypeDecContext,
     {
@@ -176,6 +177,9 @@ impl RustGenerator {
                 self.gen_field_getter(field, Form::View, signature)
                     .with_statement(self.view_match(native_arm, encoded_arm)),
             );
+        }
+        for check in checks {
+            fields.add_function(check);
         }
         fields
     }

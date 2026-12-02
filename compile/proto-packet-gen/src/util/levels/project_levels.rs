@@ -100,9 +100,11 @@ impl ProjectLevels {
                 .map(MessageField::type_tag)
                 .collect(),
             TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
-            TypeDec::Variant(variant) => {
-                variant.cases().iter().map(VariantCase::type_tag).collect()
-            }
+            TypeDec::Variant(variant) => variant
+                .cases()
+                .iter()
+                .filter_map(VariantCase::type_tag)
+                .collect(),
         }
     }
 

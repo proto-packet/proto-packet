@@ -1,9 +1,10 @@
 use crate::rust::{
-    FieldKind, Form, RustGenerator, TypeDecContext, TypedField, VariantCaseContext, VariantContext,
+    EmptyCaseContext, FieldKind, Form, RustGenerator, TypeDecContext, TypedField,
+    VariantCaseContext, VariantContext,
 };
 use code_gen::rust::{
-    Function, ImplBlock, Receiver, Signature, Var, WithComments, WithFunctions, WithReceiver,
-    WithVarParams,
+    Access, Function, ImplBlock, Receiver, Signature, Var, WithAccess, WithComments, WithFunctions,
+    WithReceiver, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
@@ -28,7 +29,7 @@ impl RustGenerator {
         block.add_statement(self.gen_buf_eq_ref(context));
         block.add_empty_line();
         block.add_statement(self.gen_buf_conversions(context));
-        if !context.fields().is_empty() {
+        if context.has_cases() {
             block.add_empty_line();
             block.add_statement(self.gen_variant_buf_cases(context));
         }
@@ -47,6 +48,9 @@ impl RustGenerator {
             .with_comment(format!(" {}", context.fields_title()));
         for case in context.fields() {
             cases.add_function(self.gen_variant_buf_setter(context, case));
+        }
+        for case in context.empty_cases() {
+            cases.add_function(self.gen_variant_buf_empty_setter(case));
         }
         cases
     }
@@ -85,5 +89,23 @@ impl RustGenerator {
                 Self::SUPPORT,
                 self.tag_number_expression(case.tag_number())
             ))
+    }
+
+    /// Generates the setter of the `case` without a value of the buf.
+    ///
+    /// # Note
+    /// - The variant is only the tag of the case, which fits the bytes the buf has.
+    fn gen_variant_buf_empty_setter(&self, case: &EmptyCaseContext) -> Function {
+        let signature: Signature = Signature::from(self.case_setter_ident(case.rust_name()))
+            .with_receiver(Receiver::BorrowedMut);
+        let setter: Function = Function::from(signature)
+            .with_comment(format!(" Sets the `{}` case.", case.name()))
+            .with_access(Access::Public)
+            .with_literal(format!(
+                "{}::set_empty_case(&mut self.bytes, {})",
+                Self::SUPPORT,
+                self.tag_number_expression(case.tag_number())
+            ));
+        self.with_deprecated(setter, case.is_deprecated())
     }
 }

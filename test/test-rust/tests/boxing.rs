@@ -5,10 +5,11 @@ use proto_packet::io::Element;
 use proto_packet_test::boxing::{
     BoxedFields, BoxedFieldsBuf, BoxedFieldsRef, BoxedFieldsView, BoxedMessage, BoxedMessageBuf,
     BoxedMessageRef, BoxedMessageView, BoxedPoint, BoxedPoints, BoxedPointsBuf, BoxedPointsRef,
-    BoxedPointsView, BoxedVariant, BoxedVariantBuf, BoxedVariantRef, BoxedVariantView, Color,
-    Expression, ExpressionBuf, ExpressionBuilder, ExpressionRef, ExpressionView, Fork, ForkBuf,
-    ForkRef, ForkView, LargeMessage, LargeStruct, LargeVariant, Node, NodeBuf, NodeBuilder,
-    NodeRef, NodeView, Point, Tree, TreeBuf, TreeRef, TreeView,
+    BoxedPointsView, BoxedVariant, BoxedVariantBuf, BoxedVariantRef, BoxedVariantView, Chain,
+    ChainBuf, ChainRef, ChainView, Color, Expression, ExpressionBuf, ExpressionBuilder,
+    ExpressionRef, ExpressionView, Fork, ForkBuf, ForkRef, ForkView, LargeMessage, LargeStruct,
+    LargeVariant, Link, Node, NodeBuf, NodeBuilder, NodeRef, NodeView, Point, Tree, TreeBuf,
+    TreeRef, TreeView,
 };
 use support::{join, le16};
 
@@ -108,6 +109,19 @@ fn fork() {
         ),
     ] {
         check_forms!(&value, Fork, ForkRef, ForkBuf, ForkView);
+    }
+}
+
+#[test]
+fn chain() {
+    // a loop of types ends at a case without a value
+    let link = |value: u32, rest: Chain| -> Chain { Chain::Next(Box::new(Link::new(value, rest))) };
+    for value in [
+        Chain::End,
+        link(1, Chain::End),
+        link(1, link(2, Chain::End)),
+    ] {
+        check_forms!(&value, Chain, ChainRef, ChainBuf, ChainView);
     }
 }
 

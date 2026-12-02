@@ -52,7 +52,7 @@ enum Level {
     deprecated Medium = 2;
 }
 
-// A variant with a deprecated case.
+// A variant with deprecated cases, with a value & without one.
 variant Amount {
 
     // A number.
@@ -60,6 +60,9 @@ variant Amount {
 
     // An old number. Use a number instead.
     deprecated OldNumber: u16 = 2;
+
+    // No amount. Use a number of 0 instead.
+    deprecated Nothing = 3;
 }
 
 // A deprecated service. Use a greeter instead.

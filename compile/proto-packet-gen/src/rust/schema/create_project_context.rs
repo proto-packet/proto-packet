@@ -116,7 +116,7 @@ impl RustGenerator {
             TypeDec::Variant(variant) => variant
                 .cases()
                 .iter()
-                .map(|case: &VariantCase| (case.type_tag(), case.is_boxed()))
+                .filter_map(|case: &VariantCase| Some((case.type_tag()?, case.is_boxed())))
                 .collect(),
             TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
         }

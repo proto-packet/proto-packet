@@ -83,11 +83,14 @@ impl OutlineBuilder<'_> {
                     .members
                     .iter()
                     .map(|case| {
-                        let detail: String = format!(
-                            "{} = {}",
-                            self.text(case.type_tag.span()),
-                            self.text(case.tag_number)
-                        );
+                        let detail: String = match &case.type_tag {
+                            Some(type_tag) => format!(
+                                "{} = {}",
+                                self.text(type_tag.span()),
+                                self.text(case.tag_number)
+                            ),
+                            None => format!("= {}", self.text(case.tag_number)),
+                        };
                         let span: Span = case.case_name.combine(case.tag_number);
                         self.member(case.case_name, detail, SymbolKind::ENUM_MEMBER, span)
                     })

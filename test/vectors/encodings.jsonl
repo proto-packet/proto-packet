@@ -9,6 +9,9 @@
 {"type":"boxing.BoxedVariant","json":"{\"Three\":null}","hex":"0300000000000000000000"}
 {"type":"boxing.BoxedVariant","json":"{\"Three\":{\"x\":5,\"y\":6}}","hex":"0300010500000006000000"}
 {"type":"boxing.BoxedVariant","json":"{\"Two\":\"AwQ=\"}","hex":"02000304"}
+{"type":"boxing.Chain","json":"\"End\"","hex":"0100"}
+{"type":"boxing.Chain","json":"{\"Next\":{\"value\":1,\"rest\":\"End\"}}","hex":"0200010000000100"}
+{"type":"boxing.Chain","json":"{\"Next\":{\"value\":1,\"rest\":{\"Next\":{\"value\":2,\"rest\":\"End\"}}}}","hex":"0200010000000200020000000100"}
 {"type":"boxing.Expression","json":"{\"Negate\":{\"Number\":\"1\"}}","hex":"020001000100000000000000"}
 {"type":"boxing.Expression","json":"{\"Number\":\"1\"}","hex":"01000100000000000000"}
 {"type":"boxing.Expression","json":"{\"Pair\":[{\"Negate\":{\"Number\":\"1\"}},{\"Number\":\"-2\"}]}","hex":"0300100000000200010001000000000000000100feffffffffffffff"}
@@ -244,6 +247,11 @@
 {"type":"variants.cases.TimeCases","json":"{\"One\":\"1\"}","hex":"01000100000000000000"}
 {"type":"variants.cases.TimeCases","json":"{\"Three\":\"3\"}","hex":"03000300000000000000"}
 {"type":"variants.cases.TimeCases","json":"{\"Two\":\"2\"}","hex":"02000200000000000000"}
+{"type":"variants.empty_cases.Signal","json":"\"Start\"","hex":"0100"}
+{"type":"variants.empty_cases.Signal","json":"\"Stop\"","hex":"0200"}
+{"type":"variants.empty_cases.Value","json":"\"None\"","hex":"0100"}
+{"type":"variants.empty_cases.Value","json":"\"Unknown\"","hex":"0300"}
+{"type":"variants.empty_cases.Value","json":"{\"Number\":5}","hex":"020005000000"}
 {"type":"variants.fields.VariantFields","json":"{\"one\":{\"Circle\":5},\"three\":9}","hex":"090a000000010005000000"}
 {"type":"variants.fields.VariantFields","json":"{\"one\":{\"Circle\":5},\"two\":{\"Flag\":true},\"three\":9}","hex":"090a000000010005000000040001"}
 {"type":"variants.fields.VariantFields","json":"{\"one\":{\"Square\":{\"x\":1,\"y\":2}},\"two\":{\"Text\":\"a longer text\"},\"three\":255}","hex":"ff0e00000002000100000002000000030061206c6f6e6765722074657874"}

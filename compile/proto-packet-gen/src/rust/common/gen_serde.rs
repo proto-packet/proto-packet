@@ -84,6 +84,14 @@ impl RustGenerator {
             Self::SERDE
         )
     }
+
+    /// Generates the `visit_str` function of a visitor, with its `body` of the `text`.
+    pub(crate) fn gen_visit_str(&self, body: &str) -> String {
+        format!(
+            "fn visit_str<E>(self, text: &str) -> Result<Self::Value, E> where E: {}::de::Error, {{ {body} }}",
+            Self::SERDE
+        )
+    }
 }
 
 impl RustGenerator {

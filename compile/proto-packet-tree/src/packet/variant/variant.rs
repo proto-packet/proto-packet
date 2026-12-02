@@ -63,6 +63,7 @@ impl Variant {
     ///
     /// # Note
     /// - The `map` function gets the name of the type, the name of the case & its type tag.
+    /// - A case without a value has no type tag to map.
     ///
     /// # Errors
     /// Returns the first error of the `map` function.
@@ -71,9 +72,10 @@ impl Variant {
         F: FnMut(TypeNameRef<'_>, &str, &TypeTag) -> Result<TypeTag, E>,
     {
         for case in &mut self.cases {
-            let type_tag: TypeTag =
-                map(self.type_name.to_ref(), &case.case_name(), &case.type_tag)?;
-            case.type_tag = type_tag;
+            if let Some(type_tag) = &case.type_tag {
+                let type_tag: TypeTag = map(self.type_name.to_ref(), &case.case_name(), type_tag)?;
+                case.type_tag = Some(type_tag);
+            }
         }
         Ok(())
     }

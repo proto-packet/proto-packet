@@ -2,6 +2,7 @@
 mod support;
 
 use proto_packet_test::structs::nested::Point;
+use proto_packet_test::variants::empty_cases::{Signal, Value};
 use proto_packet_test::variants::fields::VariantFields;
 use proto_packet_test::variants::optional_cases::GeneralCases;
 use proto_packet_test::variants::shapes::{Empty, Shape, ShapeTwo};
@@ -62,6 +63,36 @@ fn unrecognized() {
     // a variant without cases has only unrecognized ones
     let value: Empty = Empty::decode_from_slice(&encode!(&Shape::Circle(5))).unwrap();
     assert_eq!(check_serde(&value), r#"{"1":"BQAAAA=="}"#);
+}
+
+#[test]
+fn empty_cases() {
+    // in a text format, a case without a value is its name
+    let test_cases: &[(Value, &str)] = &[
+        (Value::None, r#""None""#),
+        (Value::Number(5), r#"{"Number":5}"#),
+        (Value::Unknown, r#""Unknown""#),
+    ];
+    for (value, json) in test_cases {
+        assert_eq!(check_serde(value), *json, "{value:?}");
+    }
+    assert_eq!(yaml(&Value::None), "None\n");
+    assert_eq!(check_serde(&Signal::Stop), r#""Stop""#);
+
+    // it is read as a map of its name to a unit value too, & by its tag number it has no bytes
+    assert_eq!(from_json::<Value>(r#"{"None":null}"#).unwrap(), Value::None);
+    assert_eq!(from_json::<Value>(r#"{"3":""}"#).unwrap(), Value::Unknown);
+
+    let test_cases: &[&str] = &[
+        r#""Number""#,
+        r#""Stop""#,
+        r#""1""#,
+        r#"{"None":1}"#,
+        r#"{"3":"AA=="}"#,
+    ];
+    for json in test_cases {
+        assert!(from_json::<Value>(json).is_err(), "json: {json}");
+    }
 }
 
 #[test]

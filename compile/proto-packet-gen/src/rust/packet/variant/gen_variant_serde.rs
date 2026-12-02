@@ -1,5 +1,6 @@
 use crate::rust::{
-    Form, RustGenerator, TypeDecContext, TypedField, VariantCaseContext, VariantContext,
+    EmptyCaseContext, Form, RustGenerator, TypeDecContext, TypedField, VariantCaseContext,
+    VariantContext,
 };
 use code_gen::{Block, WithStatements};
 
@@ -10,6 +11,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A variant is a map of the name of its case to its value. (ex: `{"Circle": 5}`)
+    /// - In a text format, a case without a value is its name. (ex: `"None"`)
+    /// - In a binary format, it is a map of its name to a unit value, as the other cases are.
     /// - An unrecognized case is a map of the text of its tag number to its encoded bytes.
     /// - Such a case is written back unchanged, & a reader that knows the case decodes it.
     /// - A case with a name the reader doesn't know is an error.
@@ -23,7 +26,11 @@ impl RustGenerator {
         self.add_serde_impls(block, &type_ident, &serialize, &deserialize, false);
         block.add_empty_line();
         let body: String = self.variant_visit_map_body(context, type_ident.as_str());
-        let functions: [String; 1] = [self.gen_visit_map(body.as_str())];
+        let mut functions: Vec<String> = vec![self.gen_visit_map(body.as_str())];
+        if !context.empty_cases().is_empty() {
+            let body: String = self.variant_visit_str_body(context, type_ident.as_str());
+            functions.push(self.gen_visit_str(body.as_str()));
+        }
         block.add_literal(self.gen_serde_visitor(&type_ident, context.name(), &functions));
     }
 
@@ -42,6 +49,14 @@ impl RustGenerator {
                 case.name()
             ));
         }
+        for case in context.empty_cases() {
+            arms.push(format!(
+                "Self::{} => {}::serialize_empty_case(\"{}\", serializer),",
+                case.case_ident(),
+                Self::SUPPORT,
+                case.name()
+            ));
+        }
         format!("match self {{ {} }}", arms.join(" "))
     }
 
@@ -51,7 +66,7 @@ impl RustGenerator {
             "let key: {0}::Key<'de> = {0}::case_key(&mut map)?;",
             Self::SUPPORT
         )];
-        if context.fields().is_empty() {
+        if !context.has_cases() {
             lines.push(self.next_unrecognized_case("key.as_str()"));
             let unrecognized: String = self.unrecognized_case_value(type_ident);
             lines.push(format!("let value: {type_ident} = {unrecognized};"));
@@ -65,6 +80,26 @@ impl RustGenerator {
         lines.push(format!("{}::end_case(&mut map)?;", Self::SUPPORT));
         lines.push("Ok(value)".to_string());
         lines.join("\n")
+    }
+
+    /// Gets the body of the `visit_str` function of the visitor, for the cases without a value.
+    fn variant_visit_str_body(&self, context: &VariantContext, type_ident: &str) -> String {
+        let mut arms: Vec<String> = context
+            .empty_cases()
+            .iter()
+            .map(|case: &EmptyCaseContext| {
+                format!(
+                    "\"{}\" => Ok({type_ident}::{}),",
+                    case.name(),
+                    case.case_ident()
+                )
+            })
+            .collect();
+        arms.push(format!(
+            "text => Err({}::unknown_case(text)),",
+            Self::SUPPORT
+        ));
+        format!("match text {{ {} }}", arms.join(" "))
     }
 
     /// Gets the match arms that read each case by its name & by the text of its tag number.
@@ -84,6 +119,9 @@ impl RustGenerator {
             ));
             arms.push(self.variant_encoded_arm(case, type_ident));
         }
+        for case in context.empty_cases() {
+            arms.extend(self.empty_case_arms(case, type_ident));
+        }
         arms.push(format!(
             "key => {{ {} {} }}",
             self.next_unrecognized_case("key"),
@@ -100,6 +138,26 @@ impl RustGenerator {
             case.tag_number(),
             case.case_ident()
         )
+    }
+
+    /// Gets the match arms that read the `case` without a value by its name & by its tag number.
+    ///
+    /// # Note
+    /// - By its name, the case is a unit value, & by its tag number it is bytes without any.
+    fn empty_case_arms(&self, case: &EmptyCaseContext, type_ident: &str) -> [String; 2] {
+        let value: String = format!("{type_ident}::{}", case.case_ident());
+        [
+            format!(
+                "\"{}\" => {{ {}::next_empty_value(&mut map)?; {value} }}",
+                case.name(),
+                Self::SUPPORT
+            ),
+            format!(
+                "\"{}\" => {{ {}::next_encoded_empty_value(&mut map)?; {value} }}",
+                case.tag_number(),
+                Self::SUPPORT
+            ),
+        ]
     }
 
     /// Gets the statement that reads the tag number & the value of an unrecognized case.

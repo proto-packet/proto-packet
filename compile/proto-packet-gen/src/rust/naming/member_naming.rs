@@ -80,11 +80,25 @@ impl RustGenerator {
     /// # Note
     /// - A getter named like a function of the generated types gets a trailing `_`.
     pub(crate) fn case_getter_ident(&self, case_name: &str) -> String {
-        let getter: String = format!("as_{}", self.snake_case(case_name));
-        if self.is_function_name(getter.as_str()) {
-            format!("{getter}_")
+        self.case_function_ident("as", case_name)
+    }
+
+    /// Gets the Rust identifier of the check of the case with the `case_name`. (ex: `is_none`)
+    ///
+    /// # Note
+    /// - A case without a value has a check, not a getter.
+    /// - A check named like a function of the generated types gets a trailing `_`.
+    pub(crate) fn case_check_ident(&self, case_name: &str) -> String {
+        self.case_function_ident("is", case_name)
+    }
+
+    /// Gets the Rust identifier of the function of the case with the `case_name` & the `prefix`.
+    fn case_function_ident(&self, prefix: &str, case_name: &str) -> String {
+        let function: String = format!("{prefix}_{}", self.snake_case(case_name));
+        if self.is_function_name(function.as_str()) {
+            format!("{function}_")
         } else {
-            getter
+            function
         }
     }
 
