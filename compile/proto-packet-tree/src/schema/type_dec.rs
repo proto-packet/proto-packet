@@ -1,6 +1,6 @@
 use crate::{
     Config, Enum, Message, Service, Struct, TypeNameRef, TypeTag, Variant, WithComments,
-    WithConfig, WithTypeName,
+    WithConfig, WithDeprecated, WithTypeName,
 };
 
 /// A type declaration.
@@ -133,6 +133,28 @@ impl WithConfig for TypeDec {
             Self::Enum(enumeration) => enumeration.set_config(config),
             Self::Variant(variant) => variant.set_config(config),
             Self::Service(service) => service.set_config(config),
+        }
+    }
+}
+
+impl WithDeprecated for TypeDec {
+    fn is_deprecated(&self) -> bool {
+        match self {
+            Self::Struct(structure) => structure.is_deprecated(),
+            Self::Message(message) => message.is_deprecated(),
+            Self::Enum(enumeration) => enumeration.is_deprecated(),
+            Self::Variant(variant) => variant.is_deprecated(),
+            Self::Service(service) => service.is_deprecated(),
+        }
+    }
+
+    fn set_deprecated(&mut self, is_deprecated: bool) {
+        match self {
+            Self::Struct(structure) => structure.set_deprecated(is_deprecated),
+            Self::Message(message) => message.set_deprecated(is_deprecated),
+            Self::Enum(enumeration) => enumeration.set_deprecated(is_deprecated),
+            Self::Variant(variant) => variant.set_deprecated(is_deprecated),
+            Self::Service(service) => service.set_deprecated(is_deprecated),
         }
     }
 }

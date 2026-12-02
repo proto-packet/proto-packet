@@ -1,11 +1,11 @@
 use crate::{SchemaFileValidator, ValidateError};
 use proto_packet_parse::{ParseMember, TypeBodyTree};
-use proto_packet_tree::{Config, TreeError, TypeName, WithComments, WithConfig};
+use proto_packet_tree::{Config, TreeError, TypeName, WithComments, WithConfig, WithDeprecated};
 
 /// A parsed member that validates to a member of a type declaration. (ex: a struct field)
 pub(crate) trait ValidateMember: ParseMember {
     /// The type declaration.
-    type TypeDec: WithComments + WithConfig;
+    type TypeDec: WithComments + WithConfig + WithDeprecated;
 
     /// The member.
     type Member;
@@ -56,7 +56,7 @@ impl SchemaFileValidator<'_> {
         let config: Config = self.validate_type_config(&tree.config, &mut errors);
         M::validate_reserved(self, type_dec.as_mut(), tree, &mut errors);
         self.add_members(tree, type_dec.as_mut(), &mut errors);
-        self.finish_type(type_dec, config, &tree.comments, errors)
+        self.finish_type(type_dec, config, &tree.comments, tree.deprecated, errors)
     }
 
     /// Validates the members of the `tree` & adds them to the `type_dec`.

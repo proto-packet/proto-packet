@@ -1,0 +1,6 @@
+// error: P_DUPLICATE_DEPRECATED
+
+// A field with two deprecated keywords.
+struct Bad {
+    deprecated deprecated one: u8;
+}

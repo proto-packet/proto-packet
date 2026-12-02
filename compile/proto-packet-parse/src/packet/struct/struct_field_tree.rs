@@ -1,6 +1,6 @@
 use crate::{
     ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ParseMember, TypeTagTree, expect,
-    parse_box,
+    parse_box, parse_deprecated,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -11,6 +11,9 @@ use lex::parser::Parser;
 pub struct StructFieldTree {
     /// The comments above the field.
     pub comments: Vec<Span>,
+
+    /// The `deprecated` keyword.
+    pub deprecated: Option<Span>,
 
     /// The name of the field.
     pub field_name: Span,
@@ -47,6 +50,7 @@ impl ParseMember for StructFieldTree {
 
     fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();
+        let deprecated: Option<Span> = parse_deprecated(p)?;
         let field_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedFieldName)?;
         expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
         let boxed: Option<Span> = parse_box(p)?;
@@ -61,6 +65,7 @@ impl ParseMember for StructFieldTree {
         expect(p, Kind::Semi, ParseErrorReason::ExpectedSemicolon)?;
         Ok(Self {
             comments,
+            deprecated,
             field_name,
             boxed,
             type_tag,

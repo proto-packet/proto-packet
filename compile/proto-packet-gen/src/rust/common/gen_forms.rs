@@ -54,6 +54,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A getter is `#[must_use]`, unless the type it returns already is.
+    /// - The getter of a deprecated field is deprecated.
     pub(crate) fn gen_field_getter<F>(
         &self,
         field: &F,
@@ -71,6 +72,7 @@ impl RustGenerator {
         if !self.is_getter_type_must_use(field, form) {
             getter.add_attribute("must_use");
         }
+        self.add_deprecated(&mut getter, field.is_deprecated());
         getter.with_access(Access::Public)
     }
 

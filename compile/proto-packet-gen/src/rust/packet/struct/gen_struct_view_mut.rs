@@ -1,4 +1,6 @@
-use crate::rust::{FieldKind, Form, RustGenerator, StructContext, StructFieldContext, TypedField};
+use crate::rust::{
+    FieldKind, Form, RustGenerator, StructContext, StructFieldContext, TypeDecContext, TypedField,
+};
 use code_gen::rust::{
     Access, Enum, Function, ImplBlock, MatchCase, MatchStatement, Receiver, Signature, Var,
     WithAccess, WithAttributes, WithComments, WithDerives, WithFunctions, WithGenerics,
@@ -65,6 +67,7 @@ impl RustGenerator {
                 format!("super::{mut_ident}<'a>"),
             ));
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         dec.add_derive("Debug");
         dec.set_access(Access::Public);
         dec
@@ -148,10 +151,11 @@ impl RustGenerator {
                 MatchCase::from(format!("Self::{}(encoded)", Self::VIEW_ENCODED))
                     .with_semi(format!("encoded.{setter}({argument})")),
             );
-        Function::from(signature)
+        let setter: Function = Function::from(signature)
             .with_comment(format!(" Sets the `{}` field.", field.name()))
             .with_access(Access::Public)
-            .with_statement(set)
+            .with_statement(set);
+        self.with_deprecated(setter, field.is_deprecated())
     }
 
     /// Gets the type of the view mut with an anonymous lifetime.

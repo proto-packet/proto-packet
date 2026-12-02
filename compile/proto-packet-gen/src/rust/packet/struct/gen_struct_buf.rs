@@ -110,10 +110,11 @@ impl RustGenerator {
 
     /// Generates the setter of the `field` in the header, with the `signature`.
     fn gen_buf_header_setter(&self, field: &StructFieldContext, signature: Signature) -> Function {
-        Function::from(signature)
+        let setter: Function = Function::from(signature)
             .with_comment(format!(" Sets the `{}` field.", field.name()))
             .with_access(Access::Public)
-            .with_semi(format!("self.as_mut().{}(value)", self.setter_ident(field)))
+            .with_semi(format!("self.as_mut().{}(value)", self.setter_ident(field)));
+        self.with_deprecated(setter, field.is_deprecated())
     }
 
     /// Generates the setter of the `field` in the tail, with the `signature`.

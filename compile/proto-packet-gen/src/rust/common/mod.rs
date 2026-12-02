@@ -10,6 +10,7 @@ mod typed_field;
 
 mod gen_buf;
 mod gen_builder;
+mod gen_deprecated;
 mod gen_element;
 mod gen_element_setters;
 mod gen_encoding;

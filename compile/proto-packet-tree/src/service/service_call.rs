@@ -6,6 +6,7 @@ use crate::{CallName, CallNameRef, Config, TypeTag, WithCallName};
 pub struct ServiceCall {
     pub(crate) comments: Vec<String>,
     pub(crate) config: Config,
+    pub(crate) is_deprecated: bool,
     call_name: CallName,
     pub(crate) request: TypeTag,
     pub(crate) response: TypeTag,
@@ -19,6 +20,7 @@ impl ServiceCall {
         Self {
             comments: Vec::default(),
             config: Config::default(),
+            is_deprecated: false,
             call_name,
             request,
             response,

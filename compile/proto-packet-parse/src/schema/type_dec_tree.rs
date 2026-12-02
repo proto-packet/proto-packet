@@ -2,7 +2,7 @@ use crate::{
     ConfigTree, EnumTree, Kind, MemberTree, MessageTree, ParseError, ParseErrorReason, ServiceTree,
     StructTree, VariantTree, expected,
 };
-use lex::lexer::Span;
+use lex::lexer::{Span, Token};
 use lex::parser::Parser;
 
 /// A parsed type declaration.
@@ -36,6 +36,9 @@ impl TypeDecTree {
         VariantTree::KEYWORD,
         ServiceTree::KEYWORD,
     ];
+
+    /// The keyword in front of a deprecated type declaration or member.
+    pub const DEPRECATED_KEYWORD: &'static str = "deprecated";
 }
 
 impl TypeDecTree {
@@ -49,6 +52,17 @@ impl TypeDecTree {
             Self::Enum(enumeration) => enumeration.type_name,
             Self::Variant(variant) => variant.type_name,
             Self::Service(service) => service.type_name,
+        }
+    }
+
+    /// Gets the `deprecated` keyword.
+    pub const fn deprecated(&self) -> Option<Span> {
+        match self {
+            Self::Struct(structure) => structure.deprecated,
+            Self::Message(message) => message.deprecated,
+            Self::Enum(enumeration) => enumeration.deprecated,
+            Self::Variant(variant) => variant.deprecated,
+            Self::Service(service) => service.deprecated,
         }
     }
 
@@ -81,9 +95,37 @@ impl TypeDecTree {
     /// Checks if a type declaration is next.
     #[must_use]
     pub fn is_next(p: &Parser<'_, Kind>) -> bool {
-        Self::KEYWORDS
-            .iter()
-            .any(|keyword: &&str| p.check_text(Kind::Ident, keyword))
+        Self::next_keyword(p).is_some()
+    }
+
+    /// Gets the keyword of the type declaration that is next, after its `deprecated` keywords.
+    ///
+    /// # Note
+    /// - A second `deprecated` is skipped here, so the type declaration reports it.
+    fn next_keyword<'a>(p: &Parser<'a, Kind>) -> Option<&'a str> {
+        let token_at = |offset: usize| -> Option<Token<Kind>> {
+            if offset == 0 {
+                Some(p.peek())
+            } else {
+                p.lookahead(offset)
+            }
+        };
+        let is_name = |token: &Token<Kind>| -> bool { token.kind() == Kind::Ident };
+        let mut offset: usize = 0;
+        loop {
+            let token: Token<Kind> = token_at(offset)?;
+            let text: &'a str = p.text(token.span());
+            if !is_name(&token) {
+                return None;
+            }
+            if text == Self::DEPRECATED_KEYWORD
+                && token_at(offset + 1).is_some_and(|next: Token<Kind>| is_name(&next))
+            {
+                offset += 1;
+                continue;
+            }
+            return Self::KEYWORDS.contains(&text).then_some(text);
+        }
     }
 
     /// Parses a type declaration.
@@ -94,18 +136,13 @@ impl TypeDecTree {
         p: &mut Parser<'_, Kind>,
         errors: &mut Vec<ParseError>,
     ) -> Result<Self, ParseError> {
-        if p.check_text(Kind::Ident, StructTree::KEYWORD) {
-            Ok(Self::Struct(StructTree::parse(p, errors)?))
-        } else if p.check_text(Kind::Ident, MessageTree::KEYWORD) {
-            Ok(Self::Message(MessageTree::parse(p, errors)?))
-        } else if p.check_text(Kind::Ident, EnumTree::KEYWORD) {
-            Ok(Self::Enum(EnumTree::parse(p, errors)?))
-        } else if p.check_text(Kind::Ident, VariantTree::KEYWORD) {
-            Ok(Self::Variant(VariantTree::parse(p, errors)?))
-        } else if p.check_text(Kind::Ident, ServiceTree::KEYWORD) {
-            Ok(Self::Service(ServiceTree::parse(p, errors)?))
-        } else {
-            Err(expected(p, ParseErrorReason::ExpectedTypeDeclaration))
+        match Self::next_keyword(p) {
+            Some(StructTree::KEYWORD) => Ok(Self::Struct(StructTree::parse(p, errors)?)),
+            Some(MessageTree::KEYWORD) => Ok(Self::Message(MessageTree::parse(p, errors)?)),
+            Some(EnumTree::KEYWORD) => Ok(Self::Enum(EnumTree::parse(p, errors)?)),
+            Some(VariantTree::KEYWORD) => Ok(Self::Variant(VariantTree::parse(p, errors)?)),
+            Some(ServiceTree::KEYWORD) => Ok(Self::Service(ServiceTree::parse(p, errors)?)),
+            _ => Err(expected(p, ParseErrorReason::ExpectedTypeDeclaration)),
         }
     }
 }

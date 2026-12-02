@@ -77,6 +77,9 @@ pub enum ParseErrorReason {
     /// A `box` is inside a type, not in front of the type of a field or a case.
     MisplacedBox,
 
+    /// A type declaration or a member has more than one `deprecated`.
+    DuplicateDeprecated,
+
     /// Expected an import.
     ExpectedImport,
 
@@ -139,6 +142,7 @@ impl ParseErrorReason {
             Self::MissingCaseType => "P_MISSING_CASE_TYPE",
             Self::DuplicateBox => "P_DUPLICATE_BOX",
             Self::MisplacedBox => "P_MISPLACED_BOX",
+            Self::DuplicateDeprecated => "P_DUPLICATE_DEPRECATED",
             Self::ExpectedImport => "P_EXPECTED_IMPORT",
             Self::ExpectedConfig => "P_EXPECTED_CONFIG",
             Self::ExpectedConfigName => "P_EXPECTED_CONFIG_NAME",
@@ -182,6 +186,7 @@ impl ParseErrorReason {
             Self::MissingCaseType => "variant cases need a type",
             Self::DuplicateBox => "a field or a case can only be a `box` once",
             Self::MisplacedBox => "a `box` goes in front of the type of a field or a case",
+            Self::DuplicateDeprecated => "a type or a member can only be `deprecated` once",
             Self::ExpectedImport => "expected an import",
             Self::ExpectedConfig => "expected a config statement",
             Self::ExpectedConfigName => "expected a config name",
