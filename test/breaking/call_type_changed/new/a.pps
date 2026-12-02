@@ -1,0 +1,5 @@
+// error: B_CALL_TYPE_CHANGED
+
+service S {
+    call: u8 returns u16;
+}

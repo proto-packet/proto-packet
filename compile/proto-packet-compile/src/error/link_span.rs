@@ -1,4 +1,4 @@
-use crate::CompileError;
+use crate::{CompileError, Finding};
 use lex::lexer::Span;
 use proto_packet_link::{LinkError, LinkWarning};
 use proto_packet_parse::{ImportTree, NameTree, SchemaFileTree, TypeTagTree};
@@ -43,22 +43,22 @@ impl CompileError {
     }
 }
 
-/// Finds the span of the link `warning` in the `source`.
-///
-/// # Note
-/// - The linked tree has no spans, so the span of a link warning is found in its parsed source.
-pub(crate) fn link_warning_span(source: &str, warning: &LinkWarning) -> Option<Span> {
-    let tree: SchemaFileTree = SchemaFileTree::parse_source(source).ok()?;
-    match warning {
-        LinkWarning::UnusedImport { qualified_name, .. } => {
-            import_span(&tree, source, qualified_name)
+impl Finding for LinkWarning {
+    fn code(&self) -> &'static str {
+        LinkWarning::code(self)
+    }
+
+    fn span_in(&self, source: &str) -> Option<Span> {
+        let tree: SchemaFileTree = SchemaFileTree::parse_source(source).ok()?;
+        match self {
+            Self::UnusedImport { qualified_name, .. } => import_span(&tree, source, qualified_name),
+            Self::DeprecatedType {
+                type_name,
+                member_name,
+                qualified_name,
+                ..
+            } => member_type_span(&tree, source, type_name, member_name, qualified_name),
         }
-        LinkWarning::DeprecatedType {
-            type_name,
-            member_name,
-            qualified_name,
-            ..
-        } => member_type_span(&tree, source, type_name, member_name, qualified_name),
     }
 }
 

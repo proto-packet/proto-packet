@@ -1,0 +1,7 @@
+// error: B_RESERVED_REMOVED
+
+message A {
+    reserved 2, 4, old;
+
+    x: u8 = 1;
+}

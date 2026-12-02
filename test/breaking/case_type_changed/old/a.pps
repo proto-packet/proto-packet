@@ -1,0 +1,3 @@
+variant A {
+    One: u8 = 1;
+}

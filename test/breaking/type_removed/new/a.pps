@@ -1,0 +1,3 @@
+// error: B_TYPE_REMOVED
+
+struct A {}

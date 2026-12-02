@@ -2,12 +2,12 @@
 
 pub use compiler::*;
 pub use error::*;
+pub use finding::*;
 pub use project_reader::*;
 pub use target_writer::*;
-pub use warning::*;
 
 mod compiler;
 mod error;
+mod finding;
 mod project_reader;
 mod target_writer;
-mod warning;

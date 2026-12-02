@@ -7,6 +7,8 @@ This folder holds the ProtoPacket end-to-end tests.
   whose first schema file has its error code on its first line.
 - `warnings/`: projects whose first schema file has its warning code on its first line, or that
   have no warnings without one.
+- `breaking/`: cases of an old & a new project, whose new project has the code of the change that
+  breaks the old one on the first line of its first schema file, or breaks nothing without one.
 - `test-rust/`: the Rust project, with its `src/` folder generated from the schema & its tests
   in `tests/`.
 - `vectors/`: the test vectors that every language checks against, which the Rust tests record:
@@ -16,5 +18,6 @@ This folder holds the ProtoPacket end-to-end tests.
   binary formats. (see its `README.md`)
 
 Run `build.sh` to compile the schema, check each schema file & project of `errors/` fails with its
-error, check the warnings of each project of `warnings/`, then format, lint, document & test the
-Rust project, which records the test vectors, & generate, format & lint the benchmarks.
+error, check the warnings of each project of `warnings/` & the changes of each case of `breaking/`,
+then format, lint, document & test the Rust project, which records the test vectors, & generate,
+format & lint the benchmarks.

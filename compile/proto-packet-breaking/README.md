@@ -1,3 +1,16 @@
 # proto-packet-breaking
 
 This library aids in finding the breaking changes between versions of ProtoPacket projects.
+
+A change is breaking when the data that one version writes isn't read the same way by the other.
+
+- A type is removed, or is a different kind of type.
+- A struct has different fields, which changes its layout.
+- A message field has a different type, or is removed without reserving its tag number.
+- An enum or a variant case is removed, an enum case has a different tag number, or a variant
+  case has a different type.
+- A call of a service is removed, or has a different request or response type.
+- A reserved tag number or name isn't reserved anymore.
+
+A type, a message field, a case or a call that is added isn't breaking, & neither is a message
+field that is removed with its tag number reserved.
