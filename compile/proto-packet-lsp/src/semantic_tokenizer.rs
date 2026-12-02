@@ -4,8 +4,8 @@ use lsp_types::{
     Range, SemanticToken, SemanticTokenModifier, SemanticTokenType, SemanticTokensLegend,
 };
 use proto_packet_parse::{
-    ConfigTree, ConfigValueTree, ImportTree, Kind, NameTree, ReservedItemTree, ReservedTree,
-    SchemaFileTree, TypeDecTree, TypeTagTree,
+    ConfigTree, ConfigValueTree, ImportTree, Kind, MemberTree, NameTree, ReservedItemTree,
+    ReservedTree, SchemaFileTree, TypeDecTree, TypeTagTree,
 };
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
 use std::collections::HashSet;
@@ -170,76 +170,12 @@ impl SemanticTokenizer<'_> {
         let modifiers: u32 = Self::DECLARATION | self.deprecated(type_dec.deprecated());
         found.push((type_dec.type_name(), kind, modifiers));
         self.add_config(type_dec.config(), found);
-        let (member_kind, reserved): (TokenKind, &[ReservedTree]) = match type_dec {
-            TypeDecTree::Struct(structure) => {
-                for field in &structure.members {
-                    self.add_member(
-                        field.field_name,
-                        TokenKind::Property,
-                        field.deprecated,
-                        &field.config,
-                        found,
-                    );
-                    self.add_type_tag(file, &field.type_tag, found);
-                }
-                (TokenKind::Property, structure.reserved.as_slice())
-            }
-            TypeDecTree::Message(message) => {
-                for field in &message.members {
-                    self.add_member(
-                        field.field_name,
-                        TokenKind::Property,
-                        field.deprecated,
-                        &field.config,
-                        found,
-                    );
-                    self.add_type_tag(file, &field.type_tag, found);
-                }
-                (TokenKind::Property, message.reserved.as_slice())
-            }
-            TypeDecTree::Enum(enumeration) => {
-                for case in &enumeration.members {
-                    self.add_member(
-                        case.case_name,
-                        TokenKind::EnumMember,
-                        case.deprecated,
-                        &case.config,
-                        found,
-                    );
-                }
-                (TokenKind::EnumMember, enumeration.reserved.as_slice())
-            }
-            TypeDecTree::Variant(variant) => {
-                for case in &variant.members {
-                    self.add_member(
-                        case.case_name,
-                        TokenKind::EnumMember,
-                        case.deprecated,
-                        &case.config,
-                        found,
-                    );
-                    if let Some(type_tag) = &case.type_tag {
-                        self.add_type_tag(file, type_tag, found);
-                    }
-                }
-                (TokenKind::EnumMember, variant.reserved.as_slice())
-            }
-            TypeDecTree::Service(service) => {
-                for call in &service.members {
-                    self.add_member(
-                        call.call_name,
-                        TokenKind::Method,
-                        call.deprecated,
-                        &call.config,
-                        found,
-                    );
-                    self.add_type_tag(file, &call.request, found);
-                    self.add_type_tag(file, &call.response, found);
-                }
-                (TokenKind::Method, service.reserved.as_slice())
-            }
-        };
-        for item in reserved
+        let member_kind: TokenKind = self.member_kind(type_dec);
+        for member in type_dec.members() {
+            self.add_member(file, member, member_kind, found);
+        }
+        for item in type_dec
+            .reserved()
             .iter()
             .flat_map(|tree: &ReservedTree| tree.items.iter())
         {
@@ -249,21 +185,23 @@ impl SemanticTokenizer<'_> {
         }
     }
 
-    /// Adds the tokens of a member with the `name` of the `kind` to the `found` tokens.
+    /// Adds the tokens of the `member` of the `kind` in the `file` to the `found` tokens.
     ///
     /// # Note
-    /// - The member has its `deprecated` keyword & its `config`.
+    /// - The member has its name, its config & its types.
     fn add_member(
         &self,
-        name: Span,
+        file: &IndexedFile,
+        member: &dyn MemberTree,
         kind: TokenKind,
-        deprecated: Option<Span>,
-        config: &[ConfigTree],
         found: &mut Vec<(Span, TokenKind, u32)>,
     ) {
-        let modifiers: u32 = Self::DECLARATION | self.deprecated(deprecated);
-        found.push((name, kind, modifiers));
-        self.add_config(config, found);
+        let modifiers: u32 = Self::DECLARATION | self.deprecated(member.deprecated());
+        found.push((member.member_name(), kind, modifiers));
+        self.add_config(member.config(), found);
+        for type_tag in member.type_tags() {
+            self.add_type_tag(file, type_tag, found);
+        }
     }
 
     /// Adds the name & the value word of each statement of the `config` to the `found` tokens.
@@ -372,6 +310,15 @@ impl SemanticTokenizer<'_> {
             TypeDecTree::Message(_) => TokenKind::Class,
             TypeDecTree::Enum(_) | TypeDecTree::Variant(_) => TokenKind::Enum,
             TypeDecTree::Service(_) => TokenKind::Interface,
+        }
+    }
+
+    /// Gets the token kind of the members of the `type_dec`.
+    const fn member_kind(&self, type_dec: &TypeDecTree) -> TokenKind {
+        match type_dec {
+            TypeDecTree::Struct(_) | TypeDecTree::Message(_) => TokenKind::Property,
+            TypeDecTree::Enum(_) | TypeDecTree::Variant(_) => TokenKind::EnumMember,
+            TypeDecTree::Service(_) => TokenKind::Method,
         }
     }
 

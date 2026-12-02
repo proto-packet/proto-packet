@@ -1,10 +1,11 @@
-use crate::{IndexedFile, LineIndex, ProjectIndex, SchemaFileChecker};
+use crate::{IndexedFile, LineIndex, ProjectIndex, SchemaFileChecker, spans_overlap};
 use lex::lexer::{Span, Token};
 use lsp_types::{Position, Range, TextEdit};
 use proto_packet_compile::Finding;
 use proto_packet_link::LinkWarning;
 use proto_packet_parse::{
-    Kind, ParseError, ParseErrorReason, ReservedItemTree, ReservedTree, SchemaFileTree, TypeDecTree,
+    Kind, MemberTree, ParseError, ParseErrorReason, ReservedItemTree, ReservedTree, SchemaFileTree,
+    TypeDecTree,
 };
 use proto_packet_validate::{SchemaFileValidator, ValidateError, ValidateErrorReason};
 use std::path::Path;
@@ -92,7 +93,7 @@ impl QuickFixer<'_> {
         let lines: LineIndex<'_> = LineIndex::new(file.source());
         for error in errors
             .iter()
-            .filter(|error: &&ValidateError| overlaps(error.span(), span))
+            .filter(|error: &&ValidateError| spans_overlap(error.span(), span))
         {
             if let ValidateErrorReason::UnknownType {
                 suggestion: Some(suggestion),
@@ -117,7 +118,8 @@ impl QuickFixer<'_> {
                 continue;
             };
             let local: &str = ident.text(file.source());
-            if !overlaps(name.span(), span) || !is_named(local) || file.resolve(name).is_some() {
+            if !spans_overlap(name.span(), span) || !is_named(local) || file.resolve(name).is_some()
+            {
                 continue;
             }
             let declared: Vec<String> = self.declared(file, local);
@@ -141,7 +143,7 @@ impl QuickFixer<'_> {
             let Some(warning_span) = warning.span_in(file.source()) else {
                 continue;
             };
-            if !overlaps(warning_span, span) {
+            if !spans_overlap(warning_span, span) {
                 continue;
             }
             let line: u32 = lines.range(warning_span).start.line;
@@ -161,44 +163,27 @@ impl QuickFixer<'_> {
     /// Adds a fix that gives a member in the `span` of the `file` a tag number to the `fixes`.
     ///
     /// A member is a message field or a case without a tag number.
-    ///
-    /// # Note
-    /// - The tag number goes after the type of the member, or its name.
-    /// - So it goes before the `;` or the config block of the member.
     fn add_tag_numbers(&self, file: &IndexedFile, span: Span, fixes: &mut Vec<QuickFix>) {
         let (_, errors): (SchemaFileTree, Vec<ParseError>) =
             SchemaFileTree::parse_source_partial(file.source());
-        let tokens: Vec<Token<Kind>> = Kind::lexer().lex(file.source());
-        let lines: LineIndex<'_> = LineIndex::new(file.source());
         for error in errors.iter().filter(|error: &&ParseError| {
             matches!(
                 error.reason(),
                 ParseErrorReason::MissingFieldTagNumber | ParseErrorReason::MissingCaseTagNumber
-            ) && overlaps(error.span(), span)
+            ) && spans_overlap(error.span(), span)
         }) {
             let Some(type_dec) = file
                 .tree()
                 .type_decs
                 .iter()
-                .find(|type_dec: &&TypeDecTree| overlaps(type_dec.span(), error.span()))
+                .find(|type_dec: &&TypeDecTree| spans_overlap(type_dec.span(), error.span()))
             else {
                 continue;
             };
             let Some(tag_number) = self.next_tag_number(file.source(), type_dec) else {
                 continue;
             };
-            let end: u32 = tokens
-                .iter()
-                .filter(|token: &&Token<Kind>| token.span().offset() >= error.span().end())
-                .take_while(|token: &&Token<Kind>| {
-                    !matches!(token.kind(), Kind::Semi | Kind::LBrace)
-                })
-                .filter(|token: &&Token<Kind>| {
-                    !matches!(token.kind(), Kind::Whitespace | Kind::LineComment)
-                })
-                .last()
-                .map_or(error.span().end(), |token: &Token<Kind>| token.span().end());
-            let at: Position = lines.range(Span::new(end, 0)).start;
+            let at: Position = self.tag_number_position(file, error.span());
             fixes.push(QuickFix {
                 title: format!("Add the tag number `{tag_number}`"),
                 edit: TextEdit::new(Range::new(at, at), format!(" = {tag_number}")),
@@ -207,36 +192,41 @@ impl QuickFixer<'_> {
         }
     }
 
+    /// Gets the position in the `file` where the tag number of the member with the `name` goes.
+    ///
+    /// # Note
+    /// - The tag number goes after the type of the member, or its name.
+    /// - So it goes before the `;` or the config block of the member.
+    fn tag_number_position(&self, file: &IndexedFile, name: Span) -> Position {
+        let end: u32 = Kind::lexer()
+            .lex(file.source())
+            .iter()
+            .filter(|token: &&Token<Kind>| token.span().offset() >= name.end())
+            .take_while(|token: &&Token<Kind>| !matches!(token.kind(), Kind::Semi | Kind::LBrace))
+            .filter(|token: &&Token<Kind>| {
+                !matches!(token.kind(), Kind::Whitespace | Kind::LineComment)
+            })
+            .last()
+            .map_or(name.end(), |token: &Token<Kind>| token.span().end());
+        LineIndex::new(file.source()).range(Span::new(end, 0)).start
+    }
+
     /// Gets the next tag number of the `type_dec` in the `source`.
     ///
     /// # Note
     /// - The next tag number is after the highest one that is used or reserved.
     /// - It is `1` without one, & `None` past the highest tag number.
+    /// - A struct & a service have no tag numbers.
     fn next_tag_number(&self, source: &str, type_dec: &TypeDecTree) -> Option<u32> {
-        let (used, reserved): (Vec<Span>, &[ReservedTree]) = match type_dec {
-            TypeDecTree::Message(message) => (
-                message
-                    .members
-                    .iter()
-                    .map(|field| field.tag_number)
-                    .collect(),
-                message.reserved.as_slice(),
-            ),
-            TypeDecTree::Enum(enumeration) => (
-                enumeration
-                    .members
-                    .iter()
-                    .map(|case| case.tag_number)
-                    .collect(),
-                enumeration.reserved.as_slice(),
-            ),
-            TypeDecTree::Variant(variant) => (
-                variant.members.iter().map(|case| case.tag_number).collect(),
-                variant.reserved.as_slice(),
-            ),
-            TypeDecTree::Struct(_) | TypeDecTree::Service(_) => return None,
-        };
-        let reserved = reserved
+        if matches!(type_dec, TypeDecTree::Struct(_) | TypeDecTree::Service(_)) {
+            return None;
+        }
+        let used = type_dec
+            .members()
+            .into_iter()
+            .filter_map(|member: &dyn MemberTree| member.tag_number());
+        let reserved = type_dec
+            .reserved()
             .iter()
             .flat_map(|tree: &ReservedTree| tree.items.iter())
             .filter_map(|item: &ReservedItemTree| match item {
@@ -244,7 +234,6 @@ impl QuickFixer<'_> {
                 ReservedItemTree::Name(_) => None,
             });
         let highest: u32 = used
-            .into_iter()
             .chain(reserved)
             .filter_map(|tag: Span| tag.text(source).parse::<u32>().ok())
             .max()
@@ -268,11 +257,6 @@ impl QuickFixer<'_> {
             .map(|other: &IndexedFile| other.qualified(type_name))
             .collect()
     }
-}
-
-/// Checks if the spans `a` & `b` overlap, where a span overlaps an empty span at its end.
-fn overlaps(a: Span, b: Span) -> bool {
-    a.offset() <= b.end() && b.offset() <= a.end()
 }
 
 /// Checks if the `name` is a named type, which starts with an uppercase letter.

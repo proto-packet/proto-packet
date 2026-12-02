@@ -36,6 +36,14 @@ impl MemberTree for VariantCaseTree {
         self.case_name
     }
 
+    fn deprecated(&self) -> Option<Span> {
+        self.deprecated
+    }
+
+    fn tag_number(&self) -> Option<Span> {
+        Some(self.tag_number)
+    }
+
     fn type_tags(&self) -> Vec<&TypeTagTree> {
         self.type_tag.iter().collect()
     }

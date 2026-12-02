@@ -1,7 +1,7 @@
-use crate::LineIndex;
+use crate::{LineIndex, span_holds};
 use lex::lexer::Span;
 use lsp_types::{Position, Range, TextEdit};
-use proto_packet_parse::{ImportTree, NameTree, SchemaFileTree, TypeDecTree, TypeTagTree};
+use proto_packet_parse::{ImportTree, NameTree, ParseError, SchemaFileTree, TypeDecTree};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -22,7 +22,8 @@ impl IndexedFile {
     /// The file is in the project in the `root` folder.
     pub(crate) fn new(root: &Path, path: PathBuf, source: String) -> Self {
         let mod_path: String = mod_path(root, path.as_path()).unwrap_or_default();
-        let (tree, _) = SchemaFileTree::parse_source_partial(source.as_str());
+        let (tree, _): (SchemaFileTree, Vec<ParseError>) =
+            SchemaFileTree::parse_source_partial(source.as_str());
         Self {
             path,
             source,
@@ -138,25 +139,23 @@ impl IndexedFile {
     /// - The type is the one a name names, or the one whose declaration has its name at the offset.
     /// - The span is the alias of an import when the offset is in it.
     pub(crate) fn target_at(&self, offset: usize) -> Option<(Span, String)> {
-        let contains =
-            |span: Span| span.offset() as usize <= offset && offset <= span.end() as usize;
         for import in &self.tree.imports {
             if let Some(alias) = import.alias
-                && contains(alias)
+                && span_holds(alias, offset)
             {
                 return Some((alias, import.name.to_text(self.source())));
             }
         }
         for type_dec in &self.tree.type_decs {
             let type_name: Span = type_dec.type_name();
-            if contains(type_name) {
+            if span_holds(type_name, offset) {
                 return Some((type_name, self.qualified(type_name.text(self.source()))));
             }
         }
         let name: &NameTree = self
             .names()
             .into_iter()
-            .find(|name: &&NameTree| contains(name.span()))?;
+            .find(|name: &&NameTree| span_holds(name.span(), offset))?;
         Some((name.span(), self.resolve(name)?))
     }
 }
@@ -216,36 +215,11 @@ fn names(tree: &SchemaFileTree) -> Vec<&NameTree> {
         .map(|import: &ImportTree| &import.name)
         .collect();
     for type_dec in &tree.type_decs {
-        for type_tag in type_tags(type_dec) {
-            names.extend(type_tag.names());
+        for member in type_dec.members() {
+            for type_tag in member.type_tags() {
+                names.extend(type_tag.names());
+            }
         }
     }
     names
-}
-
-/// Gets the type tag of each field, case & call of the `type_dec`.
-fn type_tags(type_dec: &TypeDecTree) -> Vec<&TypeTagTree> {
-    match type_dec {
-        TypeDecTree::Struct(structure) => structure
-            .members
-            .iter()
-            .map(|field| &field.type_tag)
-            .collect(),
-        TypeDecTree::Message(message) => message
-            .members
-            .iter()
-            .map(|field| &field.type_tag)
-            .collect(),
-        TypeDecTree::Enum(_) => Vec::default(),
-        TypeDecTree::Variant(variant) => variant
-            .members
-            .iter()
-            .filter_map(|case| case.type_tag.as_ref())
-            .collect(),
-        TypeDecTree::Service(service) => service
-            .members
-            .iter()
-            .flat_map(|call| [&call.request, &call.response])
-            .collect(),
-    }
 }

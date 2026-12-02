@@ -39,6 +39,16 @@ impl LineIndex<'_> {
         )
     }
 
+    /// Gets the span of the `range`.
+    ///
+    /// # Note
+    /// - A range that ends before it starts is empty at its start.
+    pub(crate) fn span(&self, range: Range) -> Span {
+        let start: usize = self.offset(range.start);
+        let end: usize = self.offset(range.end).max(start);
+        Span::new(start as u32, (end - start) as u32)
+    }
+
     /// Gets the byte offset of the `position`.
     ///
     /// # Note

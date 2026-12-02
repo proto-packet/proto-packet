@@ -1,6 +1,6 @@
-use crate::IndexedFile;
+use crate::{IndexedFile, span_holds};
 use lex::lexer::Span;
-use proto_packet_parse::{ReservedItemTree, ReservedTree, TypeDecTree};
+use proto_packet_parse::{MemberTree, ReservedItemTree, ReservedTree, TypeDecTree};
 use proto_packet_tree::{CallName, CaseName, FieldName};
 
 /// A renamer of the fields, cases & calls of the types of a schema file.
@@ -10,19 +10,6 @@ use proto_packet_tree::{CallName, CaseName, FieldName};
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct MemberRenamer<'a> {
     file: &'a IndexedFile,
-}
-
-/// The kind of the members of a type.
-#[derive(Copy, Clone, Eq, PartialEq, Debug)]
-enum MemberKind {
-    /// A field of a struct or a message.
-    Field,
-
-    /// A case of an enum or a variant.
-    Case,
-
-    /// A call of a service.
-    Call,
 }
 
 impl<'a> MemberRenamer<'a> {
@@ -55,39 +42,15 @@ impl MemberRenamer<'_> {
         let Some((name, type_dec)) = self.member_at(offset) else {
             return Ok(None);
         };
-        let (kind, names): (MemberKind, Vec<Span>) = members(type_dec);
-        let checked: Result<(), String> = match kind {
-            MemberKind::Field => FieldName::new(new_name).map(|_| ()),
-            MemberKind::Case => CaseName::new(new_name).map(|_| ()),
-            MemberKind::Call => CallName::new(new_name).map(|_| ()),
+        self.check_name(type_dec, new_name)?;
+        let type_name: &str = type_dec.type_name().text(self.file.source());
+        if self.is_reserved(type_dec, new_name) {
+            return Err(format!("`{new_name}` is reserved in `{type_name}`"));
         }
-        .map_err(|error| error.to_string());
-        checked?;
-        let source: &str = self.file.source();
-        if reserved(type_dec)
-            .iter()
-            .flat_map(|tree: &ReservedTree| tree.items.iter())
-            .any(|item: &ReservedItemTree| {
-                matches!(item, ReservedItemTree::Name(span) if span.text(source) == new_name)
-            })
-        {
+        if self.is_named(type_dec, name, new_name) {
+            let noun: &str = self.noun(type_dec);
             return Err(format!(
-                "`{new_name}` is reserved in `{}`",
-                type_dec.type_name().text(source)
-            ));
-        }
-        if names
-            .iter()
-            .any(|other: &Span| *other != name && other.text(source) == new_name)
-        {
-            let kind: &str = match kind {
-                MemberKind::Field => "field",
-                MemberKind::Case => "case",
-                MemberKind::Call => "call",
-            };
-            return Err(format!(
-                "`{new_name}` already names a {kind} of `{}`",
-                type_dec.type_name().text(source)
+                "`{new_name}` already names a {noun} of `{type_name}`"
             ));
         }
         Ok(Some(name))
@@ -95,67 +58,60 @@ impl MemberRenamer<'_> {
 
     /// Gets the name of the member at the byte `offset`, with its type declaration.
     fn member_at(&self, offset: usize) -> Option<(Span, &TypeDecTree)> {
-        let contains =
-            |span: &Span| span.offset() as usize <= offset && offset <= span.end() as usize;
         self.file
             .tree()
             .type_decs
             .iter()
             .find_map(|type_dec: &TypeDecTree| {
-                let (_, names): (MemberKind, Vec<Span>) = members(type_dec);
-                names
+                type_dec
+                    .members()
                     .into_iter()
-                    .find(contains)
+                    .map(|member: &dyn MemberTree| member.member_name())
+                    .find(|name: &Span| span_holds(*name, offset))
                     .map(|name: Span| (name, type_dec))
             })
     }
-}
 
-/// Gets the reserved statements of the `type_dec`.
-fn reserved(type_dec: &TypeDecTree) -> &[ReservedTree] {
-    match type_dec {
-        TypeDecTree::Struct(structure) => structure.reserved.as_slice(),
-        TypeDecTree::Message(message) => message.reserved.as_slice(),
-        TypeDecTree::Enum(enumeration) => enumeration.reserved.as_slice(),
-        TypeDecTree::Variant(variant) => variant.reserved.as_slice(),
-        TypeDecTree::Service(service) => service.reserved.as_slice(),
+    /// Checks that the `new_name` is a name of the members of the `type_dec`.
+    ///
+    /// # Errors
+    /// Returns the message of why the `new_name` isn't such a name.
+    fn check_name(&self, type_dec: &TypeDecTree, new_name: &str) -> Result<(), String> {
+        match type_dec {
+            TypeDecTree::Struct(_) | TypeDecTree::Message(_) => FieldName::new(new_name).map(drop),
+            TypeDecTree::Enum(_) | TypeDecTree::Variant(_) => CaseName::new(new_name).map(drop),
+            TypeDecTree::Service(_) => CallName::new(new_name).map(drop),
+        }
+        .map_err(|error| error.to_string())
     }
-}
 
-/// Gets the kind of the members of the `type_dec`, & the name of each.
-fn members(type_dec: &TypeDecTree) -> (MemberKind, Vec<Span>) {
-    match type_dec {
-        TypeDecTree::Struct(structure) => (
-            MemberKind::Field,
-            structure
-                .members
-                .iter()
-                .map(|field| field.field_name)
-                .collect(),
-        ),
-        TypeDecTree::Message(message) => (
-            MemberKind::Field,
-            message
-                .members
-                .iter()
-                .map(|field| field.field_name)
-                .collect(),
-        ),
-        TypeDecTree::Enum(enumeration) => (
-            MemberKind::Case,
-            enumeration
-                .members
-                .iter()
-                .map(|case| case.case_name)
-                .collect(),
-        ),
-        TypeDecTree::Variant(variant) => (
-            MemberKind::Case,
-            variant.members.iter().map(|case| case.case_name).collect(),
-        ),
-        TypeDecTree::Service(service) => (
-            MemberKind::Call,
-            service.members.iter().map(|call| call.call_name).collect(),
-        ),
+    /// Checks if the `type_dec` reserves the `new_name`.
+    fn is_reserved(&self, type_dec: &TypeDecTree, new_name: &str) -> bool {
+        let source: &str = self.file.source();
+        type_dec
+            .reserved()
+            .iter()
+            .flat_map(|tree: &ReservedTree| tree.items.iter())
+            .any(|item: &ReservedItemTree| {
+                matches!(item, ReservedItemTree::Name(span) if span.text(source) == new_name)
+            })
+    }
+
+    /// Checks if a member of the `type_dec` other than the one with the `name` has the `new_name`.
+    fn is_named(&self, type_dec: &TypeDecTree, name: Span, new_name: &str) -> bool {
+        type_dec
+            .members()
+            .into_iter()
+            .map(|member: &dyn MemberTree| member.member_name())
+            .any(|other: Span| other != name && other.text(self.file.source()) == new_name)
+    }
+
+    /// Gets the word for a member of the `type_dec` in a message. (ex: `field`)
+    const fn noun(&self, type_dec: &TypeDecTree) -> &'static str {
+        match type_dec {
+            TypeDecTree::Struct(_) | TypeDecTree::Message(_) => "field",
+            TypeDecTree::Enum(_) | TypeDecTree::Variant(_) => "case",
+            TypeDecTree::Service(_) => "call",
+        }
     }
 }
