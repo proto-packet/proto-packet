@@ -29,8 +29,10 @@ where
     T: Element,
 {
     match format {
-        Format::Binary => encode_to_vec(response)
-            .map_err(|_: Error| ServiceError::from(ServiceErrorReason::InternalServerError)),
+        Format::Binary => encode_to_vec(response).map_err(|error: Error| {
+            ServiceError::from(ServiceErrorReason::InternalServerError)
+                .with_message(error.to_string())
+        }),
         Format::Json => Err(ServiceErrorReason::UnsupportedMediaType.into()),
     }
 }
@@ -71,8 +73,12 @@ where
     match format {
         Format::Binary => encode_response(format, response),
         #[cfg(feature = "json")]
-        Format::Json => serde_json::to_vec(&crate::serial::Ser::new(response))
-            .map_err(|_: serde_json::Error| ServiceErrorReason::InternalServerError.into()),
+        Format::Json => serde_json::to_vec(&crate::serial::Ser::new(response)).map_err(
+            |error: serde_json::Error| {
+                ServiceError::from(ServiceErrorReason::InternalServerError)
+                    .with_message(error.to_string())
+            },
+        ),
         #[cfg(not(feature = "json"))]
         Format::Json => Err(ServiceErrorReason::UnsupportedMediaType.into()),
     }

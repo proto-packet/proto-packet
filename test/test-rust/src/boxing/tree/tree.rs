@@ -405,6 +405,9 @@ impl proto_packet::serde::Serialize for Tree {
     where
         S: proto_packet::serde::Serializer,
     {
+        if !serializer.is_human_readable() {
+            return proto_packet::support::serialize_encoded_message(self, serializer);
+        }
         let len: usize = usize::from(self.value.is_some())
             + usize::from(self.left.is_some())
             + usize::from(self.right.is_some())

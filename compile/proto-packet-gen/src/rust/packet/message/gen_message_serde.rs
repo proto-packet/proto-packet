@@ -11,6 +11,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A message is a map by field name, with the fields that are present.
+    /// - In a binary format, a message is its encoded bytes, since it can't skip unknown fields.
     /// - A field the message doesn't know is the text of its tag number & its encoded bytes.
     /// - Such a field is written back unchanged, & a reader that knows the field decodes it.
     /// - A field with a name the reader doesn't know is skipped.
@@ -40,6 +41,10 @@ impl RustGenerator {
             .collect();
         len.push(format!("self.{}.len()", Self::UNKNOWN_FIELDS));
         let mut lines: Vec<String> = vec![
+            format!(
+                "if !serializer.is_human_readable() {{ return {}::serialize_encoded_message(self, serializer); }}",
+                Self::SUPPORT
+            ),
             format!("let len: usize = {};", len.join(" + ")),
             "let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;".to_string(),
         ];

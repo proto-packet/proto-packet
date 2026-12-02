@@ -341,6 +341,9 @@ impl proto_packet::serde::Serialize for Entry {
     where
         S: proto_packet::serde::Serializer,
     {
+        if !serializer.is_human_readable() {
+            return proto_packet::support::serialize_encoded_message(self, serializer);
+        }
         let len: usize = usize::from(self.key.is_some())
             + usize::from(self.value.is_some())
             + self.unknown_fields_.len();

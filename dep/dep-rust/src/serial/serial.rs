@@ -10,6 +10,8 @@ use serde::{Deserializer, Serializer};
 /// - In a text format, a number that a parser could read as a float is text. (ex: a `u64`)
 /// - So no reader loses its precision, & a reader takes it as text or as a number.
 /// - A list or an array of bytes is base-64 text in a text format, & bytes in a binary one.
+/// - A message is its encoded bytes in a binary format, which can't skip a field it doesn't know.
+/// - So a reader of a newer message keeps the fields it doesn't know there too.
 /// - An optional value is none or its value.
 /// - An optional value of an optional type is a list of zero or one values.
 /// - None can't tell the two absences of an optional type apart.

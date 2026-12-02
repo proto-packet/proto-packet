@@ -186,8 +186,10 @@ where
         error.contains(&Error::NestedTooDeep.to_string()),
         "{name}: {error}"
     );
-    let bytes: Vec<u8> = postcard::to_stdvec(deeper).unwrap();
-    assert!(postcard::from_bytes::<T>(&bytes).is_err(), "{name}");
+    // a message is its encoding in a binary format, so a deeper one isn't even written
+    let read: Result<Result<T, postcard::Error>, postcard::Error> =
+        postcard::to_stdvec(deeper).map(|bytes: Vec<u8>| postcard::from_bytes::<T>(&bytes));
+    assert!(!matches!(read, Ok(Ok(_))), "{name}");
 }
 
 /// Creates the builder of the `tree`, with its children mapped by this function.

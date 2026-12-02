@@ -390,6 +390,9 @@ impl proto_packet::serde::Serialize for UnorderedTags {
     where
         S: proto_packet::serde::Serializer,
     {
+        if !serializer.is_human_readable() {
+            return proto_packet::support::serialize_encoded_message(self, serializer);
+        }
         let len: usize = usize::from(self.three.is_some())
             + usize::from(self.one.is_some())
             + usize::from(self.two.is_some())

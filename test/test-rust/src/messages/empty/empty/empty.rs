@@ -222,6 +222,9 @@ impl proto_packet::serde::Serialize for Empty {
     where
         S: proto_packet::serde::Serializer,
     {
+        if !serializer.is_human_readable() {
+            return proto_packet::support::serialize_encoded_message(self, serializer);
+        }
         let len: usize = self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
         proto_packet::support::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
