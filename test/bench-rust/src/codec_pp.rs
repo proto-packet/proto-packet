@@ -1193,8 +1193,8 @@ pub mod experiments {
                 .to_string(),
             harness.measure(|| {
                 let mut is_valid: bool = true;
-                for chunk in black_box(bytes.as_slice()).chunks_exact(4) {
-                    let bits: u32 = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
+                for chunk in black_box(bytes.as_slice()).as_chunks::<4>().0 {
+                    let bits: u32 = u32::from_le_bytes(*chunk);
                     is_valid &= Float32::is_valid_bits(bits);
                 }
                 is_valid
