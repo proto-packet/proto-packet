@@ -1,0 +1,5 @@
+// error: B_CASE_RENAMED
+
+enum A {
+    First = 1;
+}

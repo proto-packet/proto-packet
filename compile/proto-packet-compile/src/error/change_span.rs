@@ -22,6 +22,8 @@ impl Finding for BreakingChange {
                 Some(case_name.value())
             }
             Self::CallTypeChanged { call_name, .. } => Some(call_name.value()),
+            Self::FieldRenamed { new, .. } => Some(new.value()),
+            Self::CaseRenamed { new, .. } => Some(new.value()),
             _ => None,
         };
         let member: Option<&dyn MemberTree> = member_name

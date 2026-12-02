@@ -11,10 +11,18 @@ impl Command {
     ///
     /// # Note
     /// - Each breaking change is reported as an error.
-    pub(crate) fn breaking(&self, old: &Path, new: &Path) -> Result<(), Vec<Report>> {
+    /// - A renamed field or case is reported unless renames are ignored.
+    pub(crate) fn breaking(
+        &self,
+        old: &Path,
+        new: &Path,
+        ignore_renames: bool,
+    ) -> Result<(), Vec<Report>> {
+        let checker: BreakingChecker =
+            BreakingChecker::default().with_renames_breaking(!ignore_renames);
         let changes: Vec<FileChanges> = self
             .compiler()
-            .breaking_changes(old, new, &BreakingChecker::default())
+            .breaking_changes(old, new, &checker)
             .map_err(|error: CompileError| error.reports())?;
         let reports: Vec<Report> = changes
             .iter()

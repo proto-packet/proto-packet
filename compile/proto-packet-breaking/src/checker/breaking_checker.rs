@@ -1,7 +1,7 @@
 use crate::BreakingChange;
 use proto_packet_tree::{
-    LinkedProject, ModPath, QualifiedName, SchemaFile, Struct, StructField, TypeDec, WithReserved,
-    WithTypeName, WithTypeTag,
+    LinkedProject, ModPath, QualifiedName, SchemaFile, Struct, StructField, TypeDec, WithFieldName,
+    WithReserved, WithTypeName, WithTypeTag,
 };
 
 /// A checker of the changes from one version of a project to the next.
@@ -9,10 +9,42 @@ use proto_packet_tree::{
 /// # Note
 /// - A change is breaking when the data one version writes isn't read the same way by the other.
 /// - A type, a message field, a case or a call that is added isn't breaking.
+/// - A renamed field or case is breaking unless renames are ignored.
+/// - A name isn't in the binary data, but it is in the JSON & YAML data & in the generated code.
 #[must_use]
-#[non_exhaustive]
-#[derive(Copy, Clone, Debug, Default)]
-pub struct BreakingChecker;
+#[derive(Copy, Clone, Debug)]
+pub struct BreakingChecker {
+    is_renames_breaking: bool,
+}
+
+impl Default for BreakingChecker {
+    fn default() -> Self {
+        Self {
+            is_renames_breaking: true,
+        }
+    }
+}
+
+impl BreakingChecker {
+    //! Renames
+
+    /// Checks if a renamed field or case is a breaking change.
+    #[must_use]
+    pub const fn is_renames_breaking(&self) -> bool {
+        self.is_renames_breaking
+    }
+
+    /// Sets if a renamed field or case `is_breaking`.
+    pub const fn set_renames_breaking(&mut self, is_breaking: bool) {
+        self.is_renames_breaking = is_breaking;
+    }
+
+    /// Sets if a renamed field or case `is_breaking`. Returns the checker itself.
+    pub const fn with_renames_breaking(mut self, is_breaking: bool) -> Self {
+        self.is_renames_breaking = is_breaking;
+        self
+    }
+}
 
 impl BreakingChecker {
     //! Check
@@ -66,7 +98,9 @@ impl BreakingChecker {
     ) {
         match (old, new) {
             (TypeDec::Struct(old), TypeDec::Struct(new)) => {
-                if !self.is_same_layout(old, new) {
+                if self.is_same_layout(old, new) {
+                    self.check_struct_names(&name, old, new, changes);
+                } else {
                     changes.push(BreakingChange::StructChanged { name });
                 }
             }
@@ -117,5 +151,30 @@ impl BreakingChecker {
                 .iter()
                 .zip(new.fields())
                 .all(|(old, new): (&StructField, &StructField)| old.type_tag() == new.type_tag())
+    }
+
+    /// Adds each field of the `old` struct with the `name` that the `new` one renamed.
+    ///
+    /// # Note
+    /// - The structs have the same layout, so their fields are matched by their places.
+    fn check_struct_names(
+        &self,
+        name: &QualifiedName,
+        old: &Struct,
+        new: &Struct,
+        changes: &mut Vec<BreakingChange>,
+    ) {
+        if !self.is_renames_breaking {
+            return;
+        }
+        for (old, new) in old.fields().iter().zip(new.fields()) {
+            if old.field_name() != new.field_name() {
+                changes.push(BreakingChange::FieldRenamed {
+                    name: name.clone(),
+                    old: old.field_name().into_owned(),
+                    new: new.field_name().into_owned(),
+                });
+            }
+        }
     }
 }

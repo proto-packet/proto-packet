@@ -1,0 +1,5 @@
+// error: B_CASE_RENAMED
+
+variant A {
+    First: u8 = 1;
+}

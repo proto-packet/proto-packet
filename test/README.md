@@ -8,7 +8,8 @@ This folder holds the ProtoPacket end-to-end tests.
 - `warnings/`: projects whose first schema file has its warning code on its first line, or that
   have no warnings without one.
 - `breaking/`: cases of an old & a new project, whose new project has the code of the change that
-  breaks the old one on the first line of its first schema file, or breaks nothing without one.
+  breaks the old one on the first line of its first schema file, or breaks nothing without one. The
+  `args` file of a case has more arguments of the command.
 - `test-rust/`: the Rust project, with its `src/` folder generated from the schema & its tests
   in `tests/`.
 - `vectors/`: the test vectors that every language checks against, which the Rust tests record:

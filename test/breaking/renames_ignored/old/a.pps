@@ -1,0 +1,15 @@
+struct A {
+    x: u8;
+}
+
+message B {
+    x: u8 = 1;
+}
+
+enum C {
+    One = 1;
+}
+
+variant D {
+    One: u8 = 1;
+}
