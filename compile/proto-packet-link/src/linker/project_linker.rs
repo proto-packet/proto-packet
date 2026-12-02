@@ -1,4 +1,4 @@
-use crate::LinkError;
+use crate::{LinkError, LinkWarning};
 use proto_packet_tree::{LinkedProject, Project, QualifiedName, TypeDec};
 use std::collections::BTreeMap;
 
@@ -11,14 +11,22 @@ pub struct ProjectLinker;
 impl ProjectLinker {
     //! Link
 
-    /// Links the `project`.
-    pub fn link(&self, mut project: Project) -> Result<LinkedProject, LinkError> {
+    /// Links the `project`. Returns the linked project & its warnings.
+    ///
+    /// # Note
+    /// - The warnings are found as the project is linked, since they come from its names.
+    pub fn link(
+        &self,
+        mut project: Project,
+    ) -> Result<(LinkedProject, Vec<LinkWarning>), LinkError> {
         let declared: BTreeMap<QualifiedName, bool> = self.declared_names(&project);
+        let mut warnings: Vec<LinkWarning> = Vec::default();
         for (mod_path, schema_file) in project.schema_files_mut() {
-            self.link_schema_file(&declared, mod_path, schema_file)?;
+            warnings.extend(self.link_schema_file(&declared, mod_path, schema_file)?);
         }
         self.check_loops(&project)?;
-        Ok(unsafe { LinkedProject::new_unchecked(project) })
+        warnings.extend(self.deprecated_uses(&project));
+        Ok((unsafe { LinkedProject::new_unchecked(project) }, warnings))
     }
 
     /// Gets the name of each type the `project` declares, & whether the type is a service.

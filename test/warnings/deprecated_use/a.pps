@@ -1,0 +1,10 @@
+// warning: W_DEPRECATED
+
+import b.OldPoint;
+
+// A struct that uses a deprecated struct.
+struct Line {
+
+    // The start.
+    start: OldPoint;
+}

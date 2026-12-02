@@ -1,0 +1,10 @@
+// warning: W_UNUSED_IMPORT
+
+import b.Point;
+
+// A struct that names the point by its mod path, so the import isn't used.
+struct Line {
+
+    // The start.
+    start: b.Point;
+}
