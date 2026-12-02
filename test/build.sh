@@ -90,6 +90,43 @@ for folder in "$TEST_DIR/errors/"*/; do
     rm -r "$target"
 done
 
+# Warnings: each folder is a project whose first schema file has the warning code on its first
+# line, or has no warnings without one. A gen & a compile print the warning, & fail with it when
+# warnings are denied. The first argument is the folder, & the rest are the arguments of the
+# command.
+check_warnings() {
+    local folder="$1"
+    shift
+    local code
+    local output
+    code="$(head -n 1 "$(find "$folder" -name '*.pps' | sort | head -n 1)" | sed -n 's|^// warning: ||p')"
+    output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
+        -p proto-packet-cli -- "$@" 2>&1 >/dev/null)"
+    if [[ -n "$code" && "$output" != *"warning[$code]"* || -z "$code" && -n "$output" ]]; then
+        echo "expected ${code:-no warnings}: $folder" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+    if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
+        -p proto-packet-cli -- "$@" --deny-warnings 2>&1 >/dev/null)"; then
+        if [[ -n "$code" ]]; then
+            echo "expected $code denied: $folder" >&2
+            exit 1
+        fi
+    elif [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected ${code:-no warnings}: $folder" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+}
+for folder in "$TEST_DIR/warnings/"*/; do
+    folder="${folder%/}"
+    target="$(mktemp -d)"
+    check_warnings "$folder" gen "$(find "$folder" -name '*.pps' | sort | head -n 1)" --root "$folder"
+    check_warnings "$folder" compile "$folder" "$target"
+    rm -r "$target"
+done
+
 # Rust: Format, Lint, Document & Test, which records the test vectors
 cargo fmt --manifest-path "$RUST_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$RUST_DIR/Cargo.toml" --all-targets -- -D warnings

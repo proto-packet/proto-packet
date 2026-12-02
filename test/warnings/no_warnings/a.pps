@@ -1,0 +1,22 @@
+import b.OldPoint as Old;
+import b.Point;
+
+// A deprecated struct, whose fields can use deprecated types.
+deprecated struct OldLine {
+
+    // The start.
+    start: Old;
+}
+
+// A struct with a deprecated field, which can use deprecated types, & fields of imported types.
+struct Line {
+
+    // The old start.
+    deprecated old_start: Old;
+
+    // The start.
+    start: Point;
+
+    // The end.
+    end: [2]b.Point;
+}

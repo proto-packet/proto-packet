@@ -2,7 +2,7 @@ use crate::{CliError, Command};
 use clerr::Report;
 use clerr::colored;
 use clerr::colored::Colorize;
-use proto_packet_compile::{CompileError, Compiler, SchemaSource};
+use proto_packet_compile::{CompileError, Compiler, FileWarnings, SchemaSource};
 use proto_packet_gen::rust::RustGenerator;
 use proto_packet_gen::{GeneratedFile, GeneratedFileQueue};
 use proto_packet_tree::TypeDec;
@@ -18,11 +18,13 @@ impl Command {
     /// - With a `root` folder, the schema file is a part of the project in it.
     /// - Without one, the schema file is a project of its own.
     /// - The separators have colors only when the standard output is a terminal.
+    /// - The warnings of the project are printed to the standard error.
     pub(crate) fn generate(&self, file: &Path, root: Option<&Path>) -> Result<(), Vec<Report>> {
-        let files: Vec<GeneratedFile> = match root {
+        let (files, warnings): (Vec<GeneratedFile>, Vec<FileWarnings>) = match root {
             Some(root) => self.generate_in_root(root, file)?,
             None => self.generate_alone(file)?,
         };
+        self.print_warnings(warnings.as_slice());
         colored::control::set_override(std::io::stdout().is_terminal());
         let mut output: String = String::default();
         for generated in files {
@@ -61,7 +63,7 @@ impl Command {
         &self,
         root: &Path,
         file: &Path,
-    ) -> Result<Vec<GeneratedFile>, Vec<Report>> {
+    ) -> Result<(Vec<GeneratedFile>, Vec<FileWarnings>), Vec<Report>> {
         let path: PathBuf = self.path_in_root(root, file)?;
         let compiler: Compiler = self.compiler();
         let schema_sources: Vec<SchemaSource> = compiler
@@ -71,7 +73,7 @@ impl Command {
         let type_paths: Vec<PathBuf> = self
             .type_paths(&schema_sources, path.as_path())
             .ok_or_else(|| self.not_in_project(root, file))?;
-        let queue: GeneratedFileQueue = compiler
+        let (queue, warnings): (GeneratedFileQueue, Vec<FileWarnings>) = compiler
             .generate_sources(schema_sources)
             .map_err(|error: CompileError| error.reports())?;
         let mut files: Vec<GeneratedFile> = self.sorted_files(&queue);
@@ -80,7 +82,7 @@ impl Command {
                 .iter()
                 .any(|type_path: &PathBuf| generated.path().starts_with(type_path))
         });
-        Ok(files)
+        Ok((files, warnings))
     }
 
     /// Gets the path of the files of each type of the schema file at the `path`.
@@ -154,16 +156,19 @@ impl Command {
     /// # Note
     /// - The folder of the schema file is the root, so its mod path is its file name.
     /// - An import of another schema file doesn't link.
-    fn generate_alone(&self, file: &Path) -> Result<Vec<GeneratedFile>, Vec<Report>> {
+    fn generate_alone(
+        &self,
+        file: &Path,
+    ) -> Result<(Vec<GeneratedFile>, Vec<FileWarnings>), Vec<Report>> {
         let root: &Path = file.parent().unwrap_or(file);
         let compiler: Compiler = self.compiler();
         let schema_source: SchemaSource = compiler
             .project_reader()
             .read_schema_source(root, file.to_path_buf())
             .map_err(|error: CompileError| error.reports())?;
-        let queue: GeneratedFileQueue = compiler
+        let (queue, warnings): (GeneratedFileQueue, Vec<FileWarnings>) = compiler
             .generate_sources(vec![schema_source])
             .map_err(|error: CompileError| error.reports())?;
-        Ok(self.sorted_files(&queue))
+        Ok((self.sorted_files(&queue), warnings))
     }
 }

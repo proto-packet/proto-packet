@@ -1,9 +1,12 @@
-use crate::{CompileError, ProjectReader, SchemaSource, TargetWriter};
+use crate::{CompileError, FileWarnings, ProjectReader, SchemaSource, TargetWriter};
 use proto_packet_gen::{GenError, GeneratedFileQueue, Generator};
-use proto_packet_link::{LinkError, ProjectLinker};
+use proto_packet_link::{LinkError, LinkWarning, ProjectLinker};
 use proto_packet_tree::{LinkedProject, ModPath, Project};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+
+/// The path of the schema file of each mod path, a linked project & its warnings.
+type Linked = (BTreeMap<ModPath, PathBuf>, LinkedProject, Vec<LinkWarning>);
 
 /// A compiler of projects.
 #[must_use]
@@ -12,6 +15,7 @@ pub struct Compiler {
     project_linker: ProjectLinker,
     generator: Box<dyn Generator>,
     target_writer: TargetWriter,
+    deny_warnings: bool,
 }
 
 impl Compiler {
@@ -24,7 +28,18 @@ impl Compiler {
             project_linker: ProjectLinker::default(),
             generator,
             target_writer: TargetWriter,
+            deny_warnings: false,
         }
+    }
+
+    /// Sets if the warnings are denied, so a project with warnings fails. Returns the compiler.
+    ///
+    /// # Note
+    /// - An error of the project comes before its denied warnings.
+    /// - A compile with denied warnings writes nothing.
+    pub const fn with_deny_warnings(mut self, deny_warnings: bool) -> Self {
+        self.deny_warnings = deny_warnings;
+        self
     }
 }
 
@@ -42,13 +57,16 @@ impl Compiler {
 
     /// Compiles the project in the `source` folder to code in the `target` folder.
     ///
+    /// Returns the warnings of each schema file with warnings.
+    ///
     /// # Note
     /// - All code is generated before the `target` folder is written.
     /// - The files of the `target` folder are replaced. (see [TargetWriter::write])
-    pub fn compile(&self, source: &Path, target: &Path) -> Result<(), CompileError> {
+    pub fn compile(&self, source: &Path, target: &Path) -> Result<Vec<FileWarnings>, CompileError> {
         self.check_source_outside_target(source, target)?;
-        let queue: GeneratedFileQueue = self.generate(source)?;
-        self.target_writer.write(target, &queue)
+        let (queue, warnings): (GeneratedFileQueue, Vec<FileWarnings>) = self.generate(source)?;
+        self.target_writer.write(target, &queue)?;
+        Ok(warnings)
     }
 
     /// Checks that the `target` folder doesn't hold the `source` folder.
@@ -75,23 +93,29 @@ impl Compiler {
     }
 
     /// Generates the code of the project in the `source` folder.
-    pub fn generate(&self, source: &Path) -> Result<GeneratedFileQueue, CompileError> {
+    ///
+    /// Returns the code, & the warnings of each schema file with warnings.
+    pub fn generate(
+        &self,
+        source: &Path,
+    ) -> Result<(GeneratedFileQueue, Vec<FileWarnings>), CompileError> {
         let schema_sources: Vec<SchemaSource> = self.project_reader.read_schema_sources(source)?;
         self.generate_sources(schema_sources)
     }
 
     /// Generates the code of the project of the `schema_sources`.
+    ///
+    /// Returns the code, & the warnings of each schema file with warnings.
     pub fn generate_sources(
         &self,
         schema_sources: Vec<SchemaSource>,
-    ) -> Result<GeneratedFileQueue, CompileError> {
-        let (file_paths, project): (BTreeMap<ModPath, PathBuf>, LinkedProject) =
-            self.linked_project(schema_sources)?;
+    ) -> Result<(GeneratedFileQueue, Vec<FileWarnings>), CompileError> {
+        let (file_paths, project, warnings): Linked = self.linked_project(schema_sources)?;
         let queue: GeneratedFileQueue = GeneratedFileQueue::default();
         self.generator
             .generate(&project, &queue)
             .map_err(|error: GenError| self.gen_error(&file_paths, error))?;
-        Ok(queue)
+        Ok((queue, self.file_warnings(&file_paths, warnings)?))
     }
 }
 
@@ -99,18 +123,25 @@ impl Compiler {
     //! Check
 
     /// Checks that the code of the project in the `source` folder can be generated.
-    pub fn check(&self, source: &Path) -> Result<(), CompileError> {
+    ///
+    /// Returns the warnings of each schema file with warnings.
+    pub fn check(&self, source: &Path) -> Result<Vec<FileWarnings>, CompileError> {
         let schema_sources: Vec<SchemaSource> = self.project_reader.read_schema_sources(source)?;
         self.check_sources(schema_sources)
     }
 
     /// Checks that the code of the project of the `schema_sources` can be generated.
-    pub fn check_sources(&self, schema_sources: Vec<SchemaSource>) -> Result<(), CompileError> {
-        let (file_paths, project): (BTreeMap<ModPath, PathBuf>, LinkedProject) =
-            self.linked_project(schema_sources)?;
+    ///
+    /// Returns the warnings of each schema file with warnings.
+    pub fn check_sources(
+        &self,
+        schema_sources: Vec<SchemaSource>,
+    ) -> Result<Vec<FileWarnings>, CompileError> {
+        let (file_paths, project, warnings): Linked = self.linked_project(schema_sources)?;
         self.generator
             .check(&project)
-            .map_err(|error: GenError| self.gen_error(&file_paths, error))
+            .map_err(|error: GenError| self.gen_error(&file_paths, error))?;
+        self.file_warnings(&file_paths, warnings)
     }
 }
 
@@ -120,19 +151,46 @@ impl Compiler {
     /// Creates & links the project of the `schema_sources`, & checks its structs.
     ///
     /// # Note
-    /// - Returns the path of the schema file of each mod path, & the linked project.
-    fn linked_project(
-        &self,
-        schema_sources: Vec<SchemaSource>,
-    ) -> Result<(BTreeMap<ModPath, PathBuf>, LinkedProject), CompileError> {
+    /// - Returns the path of the schema file of each mod path, the linked project & its warnings.
+    fn linked_project(&self, schema_sources: Vec<SchemaSource>) -> Result<Linked, CompileError> {
         let file_paths: BTreeMap<ModPath, PathBuf> = self.file_paths(&schema_sources);
         let project: Project = self.project_reader.create_project(schema_sources)?;
-        let project: LinkedProject = self
+        let (project, warnings): (LinkedProject, Vec<LinkWarning>) = self
             .project_linker
             .link(project)
             .map_err(|error: LinkError| self.link_error(&file_paths, error))?;
         self.check_structs(&file_paths, &project)?;
-        Ok((file_paths, project))
+        Ok((file_paths, project, warnings))
+    }
+
+    /// Gets the link `warnings` of each schema file with warnings, with its path & its source.
+    ///
+    /// # Errors
+    /// Returns an error if the warnings are denied & there are any.
+    fn file_warnings(
+        &self,
+        file_paths: &BTreeMap<ModPath, PathBuf>,
+        warnings: Vec<LinkWarning>,
+    ) -> Result<Vec<FileWarnings>, CompileError> {
+        let mut by_file: BTreeMap<ModPath, Vec<LinkWarning>> = BTreeMap::default();
+        for warning in warnings {
+            by_file
+                .entry(warning.mod_path().clone())
+                .or_default()
+                .push(warning);
+        }
+        let warnings: Vec<FileWarnings> = by_file
+            .into_iter()
+            .map(|(mod_path, warnings): (ModPath, Vec<LinkWarning>)| {
+                let path: PathBuf = self.file_path(file_paths, &mod_path);
+                FileWarnings::new(path.clone(), self.read_source(&path), warnings)
+            })
+            .collect();
+        if self.deny_warnings && !warnings.is_empty() {
+            Err(CompileError::Warnings { warnings })
+        } else {
+            Ok(warnings)
+        }
     }
 
     /// Gets the path of the schema file of each mod path of the `schema_sources`.

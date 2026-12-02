@@ -1,0 +1,6 @@
+// A point.
+struct Point {
+
+    // The x coordinate.
+    x: u8;
+}
