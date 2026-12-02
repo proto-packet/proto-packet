@@ -16,6 +16,15 @@ pub enum CliError {
         error: io::Error,
     },
 
+    /// A temporary folder could not be created.
+    CreateTempFolder {
+        /// The path of the folder.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+
     /// A schema file could not be written. (ex: to a temporary folder)
     WriteSchemaFile {
         /// The path of the schema file.
@@ -72,6 +81,7 @@ impl CliError {
     pub const fn code(&self) -> &'static str {
         match self {
             Self::ReadSchemaFile { .. } => "CLI_READ_SCHEMA_FILE",
+            Self::CreateTempFolder { .. } => "CLI_CREATE_TEMP_FOLDER",
             Self::WriteSchemaFile { .. } => "CLI_WRITE_SCHEMA_FILE",
             Self::NotFormatted { .. } => "CLI_NOT_FORMATTED",
             Self::WriteOutput { .. } => "CLI_WRITE_OUTPUT",
@@ -90,6 +100,7 @@ impl CliError {
         let mut properties: Properties = Properties::default();
         match self {
             Self::ReadSchemaFile { path, error }
+            | Self::CreateTempFolder { path, error }
             | Self::WriteSchemaFile { path, error }
             | Self::FindPath { path, error } => {
                 properties.add_property("path", path.display().to_string());
@@ -118,6 +129,7 @@ impl std::error::Error for CliError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::ReadSchemaFile { error, .. }
+            | Self::CreateTempFolder { error, .. }
             | Self::WriteSchemaFile { error, .. }
             | Self::WriteOutput { error }
             | Self::FindPath { error, .. } => Some(error),
@@ -130,6 +142,7 @@ impl Display for CliError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::ReadSchemaFile { .. } => f.write_str("could not read the schema file"),
+            Self::CreateTempFolder { .. } => f.write_str("could not create the temporary folder"),
             Self::WriteSchemaFile { .. } => f.write_str("could not write the schema file"),
             Self::NotFormatted { .. } => f.write_str("the schema file isn't formatted"),
             Self::WriteOutput { .. } => f.write_str("could not write the output"),

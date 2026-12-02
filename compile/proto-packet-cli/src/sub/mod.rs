@@ -1,3 +1,7 @@
+pub(crate) use temp_folder::*;
+
+mod temp_folder;
+
 mod breaking;
 mod breaking_against;
 mod check;

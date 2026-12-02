@@ -1,7 +1,6 @@
 use crate::BreakingChange;
 use proto_packet_tree::{
-    LinkedProject, ModPath, QualifiedName, SchemaFile, Struct, StructField, TypeDec, WithFieldName,
-    WithReserved, WithTypeName, WithTypeTag,
+    LinkedProject, ModPath, QualifiedName, SchemaFile, TypeDec, WithReserved, WithTypeName,
 };
 
 /// A checker of the changes from one version of a project to the next.
@@ -41,7 +40,7 @@ impl BreakingChecker {
 
     /// Sets if a renamed field or case `is_breaking`. Returns the checker itself.
     pub const fn with_renames_breaking(mut self, is_breaking: bool) -> Self {
-        self.is_renames_breaking = is_breaking;
+        self.set_renames_breaking(is_breaking);
         self
     }
 }
@@ -98,11 +97,7 @@ impl BreakingChecker {
     ) {
         match (old, new) {
             (TypeDec::Struct(old), TypeDec::Struct(new)) => {
-                if self.is_same_layout(old, new) {
-                    self.check_struct_names(&name, old, new, changes);
-                } else {
-                    changes.push(BreakingChange::StructChanged { name });
-                }
+                self.check_struct(&name, old, new, changes);
             }
             (TypeDec::Message(old), TypeDec::Message(new)) => {
                 self.check_reserved(&name, old.reserved(), new.reserved(), changes);
@@ -122,59 +117,9 @@ impl BreakingChecker {
             }
             _ => changes.push(BreakingChange::TypeKindChanged {
                 name,
-                old: self.kind(old),
-                new: self.kind(new),
+                old: old.keyword(),
+                new: new.keyword(),
             }),
-        }
-    }
-
-    /// Gets the keyword of the kind of the `type_dec`. (ex: `struct`)
-    const fn kind(&self, type_dec: &TypeDec) -> &'static str {
-        match type_dec {
-            TypeDec::Struct(_) => "struct",
-            TypeDec::Message(_) => "message",
-            TypeDec::Enum(_) => "enum",
-            TypeDec::Variant(_) => "variant",
-            TypeDec::Service(_) => "service",
-        }
-    }
-
-    /// Checks if the `old` struct & the `new` one have the same layout.
-    ///
-    /// # Note
-    /// - The layout is the types of the fields in their order, since a field is found by its place.
-    /// - A `box` only changes how a native struct holds a field, so it isn't compared.
-    fn is_same_layout(&self, old: &Struct, new: &Struct) -> bool {
-        old.fields().len() == new.fields().len()
-            && old
-                .fields()
-                .iter()
-                .zip(new.fields())
-                .all(|(old, new): (&StructField, &StructField)| old.type_tag() == new.type_tag())
-    }
-
-    /// Adds each field of the `old` struct with the `name` that the `new` one renamed.
-    ///
-    /// # Note
-    /// - The structs have the same layout, so their fields are matched by their places.
-    fn check_struct_names(
-        &self,
-        name: &QualifiedName,
-        old: &Struct,
-        new: &Struct,
-        changes: &mut Vec<BreakingChange>,
-    ) {
-        if !self.is_renames_breaking {
-            return;
-        }
-        for (old, new) in old.fields().iter().zip(new.fields()) {
-            if old.field_name() != new.field_name() {
-                changes.push(BreakingChange::FieldRenamed {
-                    name: name.clone(),
-                    old: old.field_name().into_owned(),
-                    new: new.field_name().into_owned(),
-                });
-            }
         }
     }
 }
