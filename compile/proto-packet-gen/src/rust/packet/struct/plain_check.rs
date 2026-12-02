@@ -14,6 +14,9 @@ pub(crate) enum PlainCheck {
     /// The values are only `char` values.
     Char,
 
+    /// The values are only `timeofday` values.
+    TimeOfDay,
+
     /// The values have more than one of the checks, so each one is checked on its own.
     Mixed,
 }

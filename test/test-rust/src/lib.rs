@@ -13,4 +13,5 @@ pub mod messages;
 pub mod renames;
 pub mod services;
 pub mod structs;
+pub mod time_of_day;
 pub mod variants;

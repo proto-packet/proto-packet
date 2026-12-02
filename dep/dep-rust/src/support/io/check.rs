@@ -1,6 +1,6 @@
 use crate::Error;
 use crate::support::{decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked};
-use crate::types::{Float32, Float64};
+use crate::types::{Float32, Float64, TimeOfDay};
 
 /// Checks the `bytes` can hold a value of the `size`.
 ///
@@ -128,6 +128,21 @@ pub fn check_char(bytes: &[u8], offset: usize) -> Result<(), Error> {
         Ok(())
     } else {
         Err(Error::InvalidChar)
+    }
+}
+
+/// Checks the `timeofday` at the `offset` is less than a day.
+///
+/// # Errors
+/// - The value is not within the `bytes`.
+/// - The value is a day or more.
+#[inline]
+pub fn check_time_of_day(bytes: &[u8], offset: usize) -> Result<(), Error> {
+    check_len_at(bytes, offset, 8)?;
+    if unsafe { decode_u64_unchecked(bytes, offset) } < TimeOfDay::DAY {
+        Ok(())
+    } else {
+        Err(Error::InvalidTimeOfDay)
     }
 }
 

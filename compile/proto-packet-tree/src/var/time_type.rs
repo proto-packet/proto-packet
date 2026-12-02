@@ -17,5 +17,8 @@ impl_type! {
 
         /// A span of time, in nanoseconds. (i64)
         Duration: "duration",
+
+        /// A time of day, in nanoseconds since midnight, which is less than a day. (u64)
+        TimeOfDay: "timeofday",
     }
 }

@@ -1,5 +1,7 @@
 use crate::serial::Serial;
-use crate::types::{Bitset, Date, Duration, Float32, Float64, Microtime, Millitime, Nanotime};
+use crate::types::{
+    Bitset, Date, Duration, Float32, Float64, Microtime, Millitime, Nanotime, TimeOfDay,
+};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 /// Implements serde's traits for each runtime type, in its [Serial] form.
@@ -31,5 +33,5 @@ macro_rules! impl_serde {
 }
 
 impl_serde!(
-    Float32, Float64, Nanotime, Microtime, Millitime, Date, Duration, Bitset
+    Float32, Float64, Nanotime, Microtime, Millitime, Date, Duration, TimeOfDay, Bitset
 );

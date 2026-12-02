@@ -8,6 +8,7 @@ pub(crate) use collections::*;
 pub(crate) use date::*;
 pub(crate) use level::*;
 pub(crate) use ser_de::*;
+pub(crate) use time_of_day::*;
 
 mod base64;
 mod bytes;
@@ -15,6 +16,7 @@ mod collections;
 mod date;
 mod level;
 mod ser_de;
+mod time_of_day;
 
 mod bitset;
 mod scalars;

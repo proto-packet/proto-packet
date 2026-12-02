@@ -141,14 +141,17 @@ impl TypeLayout {
     /// Gets the size of the `time` type.
     ///
     /// # Note
-    /// - A `date` is an `i32` of days & every other time type is an `i64`.
+    /// - A `date` is an `i32` of days, & a `timeofday` is a `u64` of nanoseconds.
+    /// - Every other time type is an `i64`.
     #[must_use]
     pub const fn time_size(time: TimeType) -> usize {
         match time {
             TimeType::Date => 4,
-            TimeType::Nanotime | TimeType::Microtime | TimeType::Millitime | TimeType::Duration => {
-                8
-            }
+            TimeType::Nanotime
+            | TimeType::Microtime
+            | TimeType::Millitime
+            | TimeType::Duration
+            | TimeType::TimeOfDay => 8,
         }
     }
 }
