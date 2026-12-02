@@ -1,0 +1,10 @@
+// warning: W_DEPRECATED
+
+import b.OldPoint as Old;
+
+// A message that uses a deprecated struct by the alias of its import, in a list.
+message Line {
+
+    // The points.
+    points: []Old = 1;
+}

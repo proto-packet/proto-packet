@@ -7,7 +7,9 @@ use code_gen::rust::{
     WithReceiver, WithResult, WithStructFields, WithTraitFunctions, WithVarParams,
 };
 use code_gen::{Block, Literal, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, WithCallName, WithTypeName};
+use proto_packet_tree::{
+    QualifiedNameRef, Service, ServiceCall, WithCallName, WithDeprecated, WithTypeName,
+};
 
 impl RustGenerator {
     //! Services
@@ -95,16 +97,16 @@ impl RustGenerator {
             .with_supertrait("Send")
             .with_supertrait("Sync");
         self.add_schema_docs(&mut result, SchemaWriter.service_text(service).as_str());
+        self.add_deprecated(&mut result, service.is_deprecated());
         result.set_access(Access::Public);
         for call in service.calls() {
             let signature: Signature = Signature::from(self.call_ident(call))
                 .with_receiver(Receiver::Borrowed)
                 .with_param(Var::from(("request", self.rust_type(call.request()))))
                 .with_result(self.call_future_type(call));
-            result.add_signature_dec(
-                SignatureDec::from(signature)
-                    .with_comment(format!(" The `{}` call.", call.call_name())),
-            );
+            let call_dec: SignatureDec = SignatureDec::from(signature)
+                .with_comment(format!(" The `{}` call.", call.call_name()));
+            result.add_signature_dec(self.with_deprecated(call_dec, call.is_deprecated()));
         }
         result
     }
@@ -132,6 +134,7 @@ impl RustGenerator {
                 ))
                 .with_field(RustField::from(("service", "S")));
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, service.is_deprecated());
         for derive in ["Clone", "Debug", "Default"] {
             dec.add_derive(derive);
         }

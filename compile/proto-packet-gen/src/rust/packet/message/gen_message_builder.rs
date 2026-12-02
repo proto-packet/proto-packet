@@ -53,6 +53,7 @@ impl RustGenerator {
             dec.add_generic(Self::BUILDER_LIFETIME);
         }
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         for derive in ["Copy", "Clone", "Debug", "Default"] {
             dec.add_derive(derive);
         }
@@ -64,7 +65,7 @@ impl RustGenerator {
             )))
             .with_comment(format!(" The `{}` field.", field.name()))
             .with_access(Access::Public);
-            dec.add_field(builder_field);
+            dec.add_field(self.with_deprecated(builder_field, field.is_deprecated()));
         }
         dec
     }

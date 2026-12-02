@@ -1,4 +1,4 @@
-use crate::rust::{Form, RustGenerator, StructContext, TypedField};
+use crate::rust::{Form, RustGenerator, StructContext, TypeDecContext, TypedField};
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, RustType, Signature, Struct as RustStruct,
     StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithDerives,
@@ -46,6 +46,7 @@ impl RustGenerator {
             .with_generic("'a")
             .with_field(RustField::from(("bytes", Self::MUT_BYTES)));
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         dec.add_derive("Debug");
         dec.set_access(Access::Public);
         dec
@@ -108,6 +109,7 @@ impl RustGenerator {
             let mut setter: Function = Function::from(signature)
                 .with_comment(format!(" Sets the `{}` field.", field.name()))
                 .with_access(Access::Public);
+            self.add_deprecated(&mut setter, field.is_deprecated());
             self.add_unsafe_run(&mut setter, |io: &str| {
                 self.setter_statements(field, "self.bytes", "value", io)
             });

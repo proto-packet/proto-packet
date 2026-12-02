@@ -6,6 +6,7 @@ use crate::{Config, FieldName, FieldNameRef, TypeTag, WithFieldName};
 pub struct StructField {
     pub(crate) comments: Vec<String>,
     pub(crate) config: Config,
+    pub(crate) is_deprecated: bool,
     field_name: FieldName,
     pub(crate) type_tag: TypeTag,
     pub(crate) is_boxed: bool,
@@ -19,6 +20,7 @@ impl StructField {
         Self {
             comments: Vec::default(),
             config: Config::default(),
+            is_deprecated: false,
             field_name,
             type_tag,
             is_boxed: false,

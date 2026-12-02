@@ -4,7 +4,8 @@ use crate::rust::{
 };
 use code_gen::Block;
 use proto_packet_tree::{
-    Message, MessageField, QualifiedNameRef, WithFieldName, WithTypeName, WithTypeTag,
+    Message, MessageField, QualifiedNameRef, WithDeprecated, WithFieldName, WithTypeName,
+    WithTypeTag,
 };
 
 impl RustGenerator {
@@ -108,5 +109,6 @@ impl RustGenerator {
             project_context.levels().named_levels(name),
         )
         .with_builder_borrowed(project_context.is_builder_borrowed(name))
+        .with_deprecated(message.is_deprecated())
     }
 }

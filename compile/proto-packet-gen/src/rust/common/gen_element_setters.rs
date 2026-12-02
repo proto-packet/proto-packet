@@ -46,7 +46,7 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        match field.kind() {
+        let setters: Vec<Function> = match field.kind() {
             FieldKind::List { base } | FieldKind::Array { base, .. } => {
                 vec![self.native_element_setter(field, base)]
             }
@@ -59,7 +59,19 @@ impl RustGenerator {
             | FieldKind::Enum
             | FieldKind::TypeDec { .. }
             | FieldKind::Element { .. } => Vec::default(),
-        }
+        };
+        self.with_field_deprecated(field, setters)
+    }
+
+    /// Adds the `deprecated` attribute to the `functions` of the `field`, if it is deprecated.
+    fn with_field_deprecated<F>(&self, field: &F, functions: Vec<Function>) -> Vec<Function>
+    where
+        F: TypedField,
+    {
+        functions
+            .into_iter()
+            .map(|function: Function| self.with_deprecated(function, field.is_deprecated()))
+            .collect()
     }
 
     /// Generates the setter of an element of the list or the array `field` of a native type.
@@ -323,7 +335,7 @@ impl RustGenerator {
     /// # Note
     /// - The setter takes the element by value, as the base Rust type.
     fn array_element_setter(&self, array: HeaderArray<'_>) -> Function {
-        Function::from(
+        let setter: Function = Function::from(
             Signature::from(self.element_setter_ident(array.field))
                 .with_receiver(Receiver::BorrowedMut)
                 .with_param(Var::from(("index", "usize")))
@@ -337,7 +349,8 @@ impl RustGenerator {
         .with_comment("")
         .with_comment(" # Errors")
         .with_comment(" Returns an error if the `index` is past the last element.")
-        .with_access(Access::Public)
+        .with_access(Access::Public);
+        self.with_deprecated(setter, array.field.is_deprecated())
     }
 
     /// Generates the setters of the elements of the list, the array or the map `field`.
@@ -348,7 +361,7 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        match (field.type_tag(), field.kind()) {
+        let setters: Vec<Function> = match (field.type_tag(), field.kind()) {
             (TypeTag::List { base: tag }, FieldKind::List { base })
             | (TypeTag::Array { base: tag, .. }, FieldKind::Array { base, .. }) => {
                 vec![self.rewritten_list_setter(field, rewrite, tag, base)]
@@ -358,7 +371,8 @@ impl RustGenerator {
                 self.rewritten_map_remover(field, rewrite, key, value),
             ],
             _ => Vec::default(),
-        }
+        };
+        self.with_field_deprecated(field, setters)
     }
 
     /// Generates the setter of an element of the list or the array `field`.

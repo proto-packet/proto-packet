@@ -1,6 +1,6 @@
 use crate::{
     ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ParseMember, TypeTagTree, expect,
-    expect_keyword,
+    expect_keyword, parse_deprecated,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -11,6 +11,9 @@ use lex::parser::Parser;
 pub struct ServiceCallTree {
     /// The comments above the call.
     pub comments: Vec<Span>,
+
+    /// The `deprecated` keyword.
+    pub deprecated: Option<Span>,
 
     /// The name of the call.
     pub call_name: Span,
@@ -51,6 +54,7 @@ impl ParseMember for ServiceCallTree {
 
     fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();
+        let deprecated: Option<Span> = parse_deprecated(p)?;
         let call_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedCallName)?;
         expect(p, Kind::Colon, ParseErrorReason::ExpectedColon)?;
         let request: TypeTagTree = TypeTagTree::parse(p)?;
@@ -60,6 +64,7 @@ impl ParseMember for ServiceCallTree {
         expect(p, Kind::Semi, ParseErrorReason::ExpectedSemicolon)?;
         Ok(Self {
             comments,
+            deprecated,
             call_name,
             request,
             response,

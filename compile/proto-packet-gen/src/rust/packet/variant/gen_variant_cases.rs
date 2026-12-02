@@ -34,9 +34,10 @@ impl RustGenerator {
                 case.case_ident(),
                 self.field_value_getter_type(case, form, "'a"),
             );
-            dec.add_case(view_case);
+            dec.add_case(self.with_deprecated(view_case, case.is_deprecated()));
         }
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         for derive in ["Copy", "Clone", "Debug"] {
             dec.add_derive(derive);
         }

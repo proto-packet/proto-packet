@@ -1,6 +1,6 @@
 use crate::{SchemaFileValidator, ValidateError};
 use proto_packet_parse::StructFieldTree;
-use proto_packet_tree::{FieldName, StructField, TypeTag, WithConfig, WithTypeTag};
+use proto_packet_tree::{FieldName, StructField, TypeTag, WithConfig, WithDeprecated, WithTypeTag};
 
 impl SchemaFileValidator<'_> {
     //! Struct Fields
@@ -15,7 +15,8 @@ impl SchemaFileValidator<'_> {
         let is_boxed: bool = self.validate_box(tree.boxed, &type_tag)?;
         let mut field: StructField = StructField::new(field_name, type_tag)
             .with_boxed(is_boxed)
-            .with_config(self.validate_config(&tree.config)?);
+            .with_config(self.validate_config(&tree.config)?)
+            .with_deprecated(tree.deprecated.is_some());
         self.add_comments(&mut field, &tree.comments);
         Ok(field)
     }

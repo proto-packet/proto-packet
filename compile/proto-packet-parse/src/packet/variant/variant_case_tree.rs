@@ -1,6 +1,6 @@
 use crate::{
     ConfigTree, Kind, MemberTree, ParseError, ParseErrorReason, ParseMember, TypeTagTree, expect,
-    parse_box, parse_tag_number,
+    parse_box, parse_deprecated, parse_tag_number,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -11,6 +11,9 @@ use lex::parser::Parser;
 pub struct VariantCaseTree {
     /// The comments above the case.
     pub comments: Vec<Span>,
+
+    /// The `deprecated` keyword.
+    pub deprecated: Option<Span>,
 
     /// The name of the case.
     pub case_name: Span,
@@ -50,6 +53,7 @@ impl ParseMember for VariantCaseTree {
 
     fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();
+        let deprecated: Option<Span> = parse_deprecated(p)?;
         let case_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedCaseName)?;
         if p.check(Kind::Equals) {
             return Err(ParseError::new(
@@ -66,6 +70,7 @@ impl ParseMember for VariantCaseTree {
         expect(p, Kind::Semi, ParseErrorReason::ExpectedSemicolon)?;
         Ok(Self {
             comments,
+            deprecated,
             case_name,
             boxed,
             type_tag,

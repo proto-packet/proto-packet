@@ -2,7 +2,7 @@ use crate::{SchemaFileValidator, ValidateError};
 use custom_string::ValidationError;
 use lex::lexer::Span;
 use proto_packet_parse::{ConfigTree, ReservedTree};
-use proto_packet_tree::{Config, TypeName, WithComments, WithConfig, WithReserved};
+use proto_packet_tree::{Config, TypeName, WithComments, WithConfig, WithDeprecated, WithReserved};
 
 impl SchemaFileValidator<'_> {
     //! Type Parts
@@ -63,20 +63,22 @@ impl SchemaFileValidator<'_> {
         }
     }
 
-    /// Sets the `config` & the `comments` of the `element`, unless there are `errors`.
+    /// Sets the `config`, the `comments` & the `deprecated` keyword, unless there are `errors`.
     pub(crate) fn finish_type<T>(
         &self,
         element: Option<T>,
         config: Config,
         comments: &[Span],
+        deprecated: Option<Span>,
         errors: Vec<ValidateError>,
     ) -> Result<T, Vec<ValidateError>>
     where
-        T: WithComments + WithConfig,
+        T: WithComments + WithConfig + WithDeprecated,
     {
         match element {
             Some(mut element) if errors.is_empty() => {
                 element.set_config(config);
+                element.set_deprecated(deprecated.is_some());
                 self.add_comments(&mut element, comments);
                 Ok(element)
             }

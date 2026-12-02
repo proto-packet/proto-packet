@@ -14,13 +14,13 @@ impl RustGenerator {
     /// - Every module is a folder with a `mod.rs` file, starting with the root as `lib.rs`.
     /// - Every type declaration is a folder with a `mod.rs` file, in the folder of its module.
     /// - An enum & a service are one file, so they have no `mod.rs` file.
-    /// - The `lib.rs` file starts with the version of the runtime the code needs.
     pub(crate) fn gen_mod_files(&self, project: &Project, queue: &GeneratedFileQueue) {
+        let lib_start: String = self.lib_start(project);
         for (folder, mod_file) in self.mod_files(project) {
             let path: PathBuf = self.mod_file_path(folder.as_path());
             let code: String = self.gen_mod_file(&mod_file).to_code();
             let code: String = if folder.as_os_str().is_empty() {
-                format!("{}\n\n{code}", self.runtime_comment())
+                format!("{lib_start}\n\n{code}")
             } else {
                 code
             };
@@ -28,15 +28,22 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the comment with the version of the runtime the code needs.
+    /// Gets the start of the `lib.rs` file of the `project`.
     ///
     /// # Note
-    /// - The compiler & the runtime have the same version.
-    fn runtime_comment(&self) -> String {
-        format!(
+    /// - It names the version of the runtime the code needs, which is the version of the compiler.
+    /// - A project with a deprecated element allows the `deprecated` lint, since its code uses it.
+    /// - Code that uses the crate is still warned.
+    fn lib_start(&self, project: &Project) -> String {
+        let runtime: String = format!(
             "// It needs the runtime of the same version: proto-packet = \"{}\"",
             env!("CARGO_PKG_VERSION")
-        )
+        );
+        if self.is_any_deprecated(project) {
+            format!("{runtime}\n\n#![allow(deprecated)]")
+        } else {
+            runtime
+        }
     }
 
     /// Gets the mod file of each folder of the `project`.

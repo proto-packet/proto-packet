@@ -1,9 +1,9 @@
 use crate::CliError;
 use clap::Subcommand;
-use clerr::Report;
-use proto_packet_compile::Compiler;
+use clerr::{Report, Severity, colored};
+use proto_packet_compile::{Compiler, FileWarnings};
 use proto_packet_gen::rust::RustGenerator;
-use std::io::{Error, ErrorKind, StdoutLock, Write};
+use std::io::{Error, ErrorKind, IsTerminal, StderrLock, StdoutLock, Write};
 use std::path::{Path, PathBuf};
 
 /// A command of the compiler.
@@ -34,6 +34,10 @@ pub enum Command {
         /// Also implements serde for the generated types. (see the `serde` feature of the runtime)
         #[arg(long)]
         serde: bool,
+
+        /// Reports the warnings as errors, so the command fails when there are any.
+        #[arg(long)]
+        deny_warnings: bool,
     },
 
     /// Compiles the project in a source folder to Rust code in a target folder.
@@ -47,6 +51,10 @@ pub enum Command {
         /// Also implements serde for the generated types. (see the `serde` feature of the runtime)
         #[arg(long)]
         serde: bool,
+
+        /// Reports the warnings as errors, so the command fails when there are any.
+        #[arg(long)]
+        deny_warnings: bool,
     },
 }
 
@@ -69,9 +77,19 @@ impl Command {
 impl Command {
     //! Compiler
 
-    /// Creates the compiler of Rust code.
+    /// Creates the compiler of Rust code, which denies the warnings when `--deny-warnings` is set.
     pub(crate) fn compiler(&self) -> Compiler {
-        Compiler::new(Box::new(self.generator()))
+        let deny_warnings: bool = matches!(
+            self,
+            Self::Gen {
+                deny_warnings: true,
+                ..
+            } | Self::Compile {
+                deny_warnings: true,
+                ..
+            }
+        );
+        Compiler::new(Box::new(self.generator())).with_deny_warnings(deny_warnings)
     }
 
     /// Creates the generator of Rust code, with serde when the `--serde` flag is set.
@@ -103,6 +121,24 @@ impl Command {
 
 impl Command {
     //! Print
+
+    /// Prints the `reports` to the standard error, with colors only when it is a terminal.
+    pub(crate) fn print_reports(&self, reports: &[Report]) {
+        colored::control::set_override(std::io::stderr().is_terminal());
+        let mut stderr: StderrLock<'_> = std::io::stderr().lock();
+        for report in reports {
+            let _: Result<(), Error> = writeln!(stderr, "{report}\n");
+        }
+    }
+
+    /// Prints the `warnings` to the standard error.
+    pub(crate) fn print_warnings(&self, warnings: &[FileWarnings]) {
+        let reports: Vec<Report> = warnings
+            .iter()
+            .flat_map(|file: &FileWarnings| file.reports(Severity::Warning))
+            .collect();
+        self.print_reports(reports.as_slice());
+    }
 
     /// Prints the `text` to the standard output.
     ///

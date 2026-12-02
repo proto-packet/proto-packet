@@ -72,13 +72,14 @@ impl RustGenerator {
             .with_receiver(Receiver::BorrowedMut)
             .with_param(Var::from((field.ident(), field.rust_type().clone())))
             .with_result(field.rust_type().clone());
-        Function::from(signature)
+        let setter: Function = Function::from(signature)
             .with_comment(format!(
                 " Sets the `{}` field. Returns the previous value.",
                 field.name()
             ))
             .with_access(Access::Public)
-            .with_literal(self.native_replace_expression(field))
+            .with_literal(self.native_replace_expression(field));
+        self.with_deprecated(setter, field.is_deprecated())
     }
 
     /// Generates the builder setter of the `field` of the native type.
@@ -91,7 +92,7 @@ impl RustGenerator {
             .with_receiver(Receiver::OwnedMut)
             .with_param(Var::from((ident, field.rust_type().clone())))
             .with_result("Self");
-        Function::from(signature)
+        let setter: Function = Function::from(signature)
             .with_comment(format!(
                 " Sets the `{}` field. Returns the {} itself.",
                 field.name(),
@@ -102,7 +103,8 @@ impl RustGenerator {
                 "self.{ident} = {}",
                 self.native_stored_expression(field, ident)
             ))
-            .with_literal("self")
+            .with_literal("self");
+        self.with_deprecated(setter, field.is_deprecated())
     }
 
     /// Gets the Rust type the native type holds the `field` as.

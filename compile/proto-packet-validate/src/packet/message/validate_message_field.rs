@@ -1,6 +1,8 @@
 use crate::{SchemaFileValidator, ValidateError};
 use proto_packet_parse::MessageFieldTree;
-use proto_packet_tree::{FieldName, MessageField, TypeTag, WithConfig, WithTypeTag};
+use proto_packet_tree::{
+    FieldName, MessageField, TypeTag, WithConfig, WithDeprecated, WithTypeTag,
+};
 use std::num::NonZeroU16;
 
 impl SchemaFileValidator<'_> {
@@ -17,7 +19,8 @@ impl SchemaFileValidator<'_> {
         let tag_number: NonZeroU16 = self.validate_tag_number(tree.tag_number)?;
         let mut field: MessageField = MessageField::new(field_name, type_tag, tag_number)
             .with_boxed(is_boxed)
-            .with_config(self.validate_config(&tree.config)?);
+            .with_config(self.validate_config(&tree.config)?)
+            .with_deprecated(tree.deprecated.is_some());
         self.add_comments(&mut field, &tree.comments);
         Ok(field)
     }

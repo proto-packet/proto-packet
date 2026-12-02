@@ -2,7 +2,10 @@
 
 // It needs the runtime of the same version: proto-packet = "0.1.0"
 
+#![allow(deprecated)]
+
 pub mod boxing;
+pub mod deprecated;
 pub mod enums;
 pub mod imports;
 pub mod levels;

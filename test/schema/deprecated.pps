@@ -1,0 +1,87 @@
+// A deprecated struct. Use a point instead.
+deprecated struct OldPoint {
+
+    // The x coordinate.
+    x: u8;
+}
+
+// A struct that holds a deprecated struct, which the generated code uses without a warning.
+struct Holder {
+
+    // The point.
+    point: OldPoint;
+}
+
+// A struct with deprecated fields.
+struct Sizes {
+
+    // The width.
+    width: u8;
+
+    // The old width. Use the width instead.
+    deprecated old_width: u8;
+
+    // The old names, with element setters.
+    deprecated old_names: []string;
+}
+
+// A deprecated message.
+deprecated message OldLabel {
+
+    // The text.
+    text: string = 1;
+}
+
+// A message with a deprecated field.
+message Label {
+
+    // The text.
+    text: string = 1;
+
+    // The old text. Use the text instead.
+    deprecated old_text: string = 2;
+}
+
+// An enum with a deprecated case.
+enum Level {
+
+    // Low.
+    Low = 1;
+
+    // Medium. Use low instead.
+    deprecated Medium = 2;
+}
+
+// A variant with a deprecated case.
+variant Amount {
+
+    // A number.
+    Number: u32 = 1;
+
+    // An old number. Use a number instead.
+    deprecated OldNumber: u16 = 2;
+}
+
+// A deprecated service. Use a greeter instead.
+deprecated service OldGreeter {
+
+    // Greets.
+    greet: u8 returns u8;
+}
+
+// A service with a deprecated call.
+service Pinger {
+
+    // Pings.
+    ping: u8 returns u8;
+
+    // An old ping. Use a ping instead.
+    deprecated old_ping: u8 returns u8;
+}
+
+// A struct with a field named like the keyword, which isn't deprecated.
+struct Keyword {
+
+    // The field.
+    deprecated: bool;
+}

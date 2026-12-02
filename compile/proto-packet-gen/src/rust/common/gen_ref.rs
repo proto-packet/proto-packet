@@ -37,6 +37,7 @@ impl RustGenerator {
             .with_generic("'a")
             .with_field(RustField::from(("bytes", Self::REF_BYTES)));
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         for derive in ["Copy", "Clone", "Eq", "PartialEq", "Hash", "Debug"] {
             dec.add_derive(derive);
         }

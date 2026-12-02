@@ -1,7 +1,8 @@
 use proto_packet_tree::{
     Config, ConfigName, ConfigValue, Enum, EnumCase, Message, MessageField, Reserved, Service,
     ServiceCall, Struct, StructField, TagRange, TypeTag, Variant, VariantCase, WithCallName,
-    WithCaseName, WithComments, WithConfig, WithFieldName, WithReserved, WithTypeName, WithTypeTag,
+    WithCaseName, WithComments, WithConfig, WithDeprecated, WithFieldName, WithReserved,
+    WithTypeName, WithTypeTag,
 };
 
 /// A writer of the schema text of the elements of a project.
@@ -74,9 +75,10 @@ impl SchemaWriter {
         members: &[String],
     ) -> String
     where
-        T: WithComments + WithConfig + WithTypeName,
+        T: WithComments + WithConfig + WithDeprecated + WithTypeName,
     {
         let mut text: String = self.comments_text(type_dec.comments());
+        text.push_str(self.deprecated_text(type_dec));
         text.push_str(format!("{keyword} {} ", type_dec.type_name()).as_str());
         text.push_str(
             self.body_text(type_dec.config(), reserved, members)
@@ -130,13 +132,26 @@ impl SchemaWriter {
     /// Gets the schema text of the `member` with the `head`, between its comments & its config.
     fn member_text<M>(&self, member: &M, head: &str) -> String
     where
-        M: WithComments + WithConfig,
+        M: WithComments + WithConfig + WithDeprecated,
     {
         let mut text: String = self.comments_text(member.comments());
+        text.push_str(self.deprecated_text(member));
         text.push_str(head);
         text.push_str(self.config_block_text(member.config()).as_str());
         text.push(';');
         text
+    }
+
+    /// Gets the `deprecated` keyword in front of the `element`, if it is deprecated.
+    fn deprecated_text<E>(&self, element: &E) -> &'static str
+    where
+        E: WithDeprecated,
+    {
+        if element.is_deprecated() {
+            "deprecated "
+        } else {
+            ""
+        }
     }
 
     /// Gets the schema text of the type of the `member`, with its `box`.

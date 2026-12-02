@@ -1,6 +1,6 @@
 use crate::{
     ConfigTree, Kind, ParseError, ParseErrorReason, ParseMember, ReservedTree, expect,
-    expect_keyword, parse_leading, parse_members,
+    expect_keyword, parse_deprecated, parse_leading, parse_members,
 };
 use lex::lexer::Span;
 use lex::parser::Parser;
@@ -12,8 +12,11 @@ pub struct TypeBodyTree<M> {
     /// The comments above the type declaration.
     pub comments: Vec<Span>,
 
-    /// The span from the keyword to the closing brace.
+    /// The span from the first keyword to the closing brace.
     pub span: Span,
+
+    /// The `deprecated` keyword.
+    pub deprecated: Option<Span>,
 
     /// The name of the type.
     pub type_name: Span,
@@ -67,8 +70,10 @@ where
         errors: &mut Vec<ParseError>,
     ) -> Result<Self, ParseError> {
         let comments: Vec<Span> = p.leading_comments();
-        let start: Span =
+        let deprecated: Option<Span> = parse_deprecated(p)?;
+        let keyword: Span =
             expect_keyword(p, Self::KEYWORD, ParseErrorReason::ExpectedTypeDeclaration)?;
+        let start: Span = deprecated.unwrap_or(keyword);
         let type_name: Span = expect(p, Kind::Ident, ParseErrorReason::ExpectedTypeName)?;
         expect(p, Kind::LBrace, ParseErrorReason::ExpectedOpenBrace)?;
         let (config, reserved): (Vec<ConfigTree>, Vec<ReservedTree>) = parse_leading(p)?;
@@ -77,6 +82,7 @@ where
         Ok(Self {
             comments,
             span: start.combine(end),
+            deprecated,
             type_name,
             config,
             reserved,

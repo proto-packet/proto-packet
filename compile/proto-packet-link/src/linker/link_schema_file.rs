@@ -1,9 +1,9 @@
-use crate::{LinkError, ProjectLinker};
+use crate::{LinkError, LinkWarning, ProjectLinker};
 use proto_packet_tree::{
     Import, ModPath, QualifiedName, SchemaFile, TypeDec, TypeName, TypeNameRef, TypeTag,
     WithQualifiedName, WithTypeName,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// A named type of a type tag that can't be linked.
 enum Unlinked {
@@ -17,30 +17,50 @@ enum Unlinked {
 impl ProjectLinker {
     //! Schema Files
 
-    /// Links the `schema_file` with the `mod_path`.
+    /// Links the `schema_file` with the `mod_path`. Returns the warnings of its unused imports.
     ///
     /// # Note
     /// - The `declared` names are of every type of the project, & whether the type is a service.
     /// - The imports are taken, since every named type gets its mod path.
     /// - Only the type tags of the fields, the cases & the calls are set, so no name changes.
+    /// - An import is used when a type tag names its type without a mod path.
     pub(crate) fn link_schema_file(
         &self,
         declared: &BTreeMap<QualifiedName, bool>,
         mod_path: &ModPath,
         schema_file: &mut SchemaFile,
-    ) -> Result<(), LinkError> {
+    ) -> Result<Vec<LinkWarning>, LinkError> {
         let imports: Vec<Import> = schema_file.take_imports();
         self.check_imports(declared, mod_path, &imports)?;
         let names: BTreeMap<TypeName, QualifiedName> =
             self.local_names(mod_path, schema_file, &imports);
+        let mut used: BTreeSet<TypeName> = BTreeSet::default();
         schema_file.try_map_type_tags(
             |type_name: TypeNameRef<'_>, member_name: &str, type_tag: &TypeTag| {
-                self.link_type_tag(declared, &names, type_tag)
+                self.link_type_tag(declared, &names, &mut used, type_tag)
                     .map_err(|unlinked: Unlinked| {
                         self.member_error(mod_path, type_name, member_name, unlinked)
                     })
             },
-        )
+        )?;
+        Ok(self.unused_imports(mod_path, &imports, &used))
+    }
+
+    /// Gets the warning of each of the `imports` whose type name isn't `used`.
+    fn unused_imports(
+        &self,
+        mod_path: &ModPath,
+        imports: &[Import],
+        used: &BTreeSet<TypeName>,
+    ) -> Vec<LinkWarning> {
+        imports
+            .iter()
+            .filter(|import: &&Import| !used.contains(import.type_name().value()))
+            .map(|import: &Import| LinkWarning::UnusedImport {
+                mod_path: mod_path.clone(),
+                qualified_name: import.qualified_name().into_owned(),
+            })
+            .collect()
     }
 
     /// Checks that each of the `imports` names a `declared` type that isn't a service.
@@ -148,17 +168,19 @@ impl ProjectLinker {
     ///
     /// # Note
     /// - Fails with the first named type that isn't `declared` or is a service.
+    /// - Each local name the `type_tag` uses is added to the `used` names.
     fn link_type_tag(
         &self,
         declared: &BTreeMap<QualifiedName, bool>,
         names: &BTreeMap<TypeName, QualifiedName>,
+        used: &mut BTreeSet<TypeName>,
         type_tag: &TypeTag,
     ) -> Result<TypeTag, Unlinked> {
-        let link = |base: &TypeTag| self.link_type_tag(declared, names, base);
+        let mut link = |base: &TypeTag| self.link_type_tag(declared, names, used, base);
         match type_tag {
             TypeTag::Named(name) => {
                 let resolved: QualifiedName = self
-                    .resolve(names, name)
+                    .resolve(names, used, name)
                     .ok_or_else(|| Unlinked::Unresolved(name.clone()))?;
                 Ok(TypeTag::Named(self.check_declared(declared, resolved)?))
             }
@@ -176,15 +198,19 @@ impl ProjectLinker {
     ///
     /// # Note
     /// - A name with a mod path is used as it is.
+    /// - A local name that resolves is added to the `used` names.
     fn resolve(
         &self,
         names: &BTreeMap<TypeName, QualifiedName>,
+        used: &mut BTreeSet<TypeName>,
         name: &QualifiedName,
     ) -> Option<QualifiedName> {
         if name.mod_path().is_some() {
-            Some(name.clone())
-        } else {
-            names.get(name.to_ref().type_name().value()).cloned()
+            return Some(name.clone());
         }
+        let type_name: TypeName = name.to_ref().type_name().into_owned();
+        let resolved: QualifiedName = names.get(&type_name)?.clone();
+        used.insert(type_name);
+        Some(resolved)
     }
 }

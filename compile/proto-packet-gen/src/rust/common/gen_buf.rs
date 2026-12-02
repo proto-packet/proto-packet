@@ -27,6 +27,7 @@ impl RustGenerator {
             .with_comment(format!(" An owned encoded [{native}](super::{native})."))
             .with_field(RustField::from(("bytes", Self::BUF_BYTES)));
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         for derive in ["Clone", "Eq", "PartialEq", "Hash", "Debug"] {
             dec.add_derive(derive);
         }
@@ -227,6 +228,7 @@ impl RustGenerator {
                 field.noun()
             ))
             .with_access(Access::Public);
+        self.add_deprecated(&mut function, field.is_deprecated());
         self.add_unsafe_run(&mut function, statements);
         function
     }
@@ -251,11 +253,13 @@ impl RustGenerator {
         } else {
             format!(" Returns an error if the {noun} would be too large.")
         };
-        Function::from(signature.with_result(format!("Result<(), {}>", Self::ERROR)))
-            .with_comment(format!(" Sets the `{}` {}.", field.name(), field.noun()))
-            .with_comment("")
-            .with_comment(" # Errors")
-            .with_comment(error)
-            .with_access(Access::Public)
+        let setter: Function =
+            Function::from(signature.with_result(format!("Result<(), {}>", Self::ERROR)))
+                .with_comment(format!(" Sets the `{}` {}.", field.name(), field.noun()))
+                .with_comment("")
+                .with_comment(" # Errors")
+                .with_comment(error)
+                .with_access(Access::Public);
+        self.with_deprecated(setter, field.is_deprecated())
     }
 }

@@ -11,6 +11,7 @@ use crate::{
 pub struct Struct {
     pub(crate) comments: Vec<String>,
     pub(crate) config: Config,
+    pub(crate) is_deprecated: bool,
     type_name: TypeName,
     fields: Vec<StructField>,
 }
@@ -23,6 +24,7 @@ impl Struct {
         Self {
             comments: Vec::default(),
             config: Config::default(),
+            is_deprecated: false,
             type_name,
             fields: Vec::default(),
         }

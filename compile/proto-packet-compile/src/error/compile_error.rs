@@ -1,7 +1,8 @@
-use clerr::{Code, Properties, Report};
+use crate::FileWarnings;
+use clerr::{Code, Properties, Report, Severity};
 use lex::lexer::Span;
 use proto_packet_gen::{GenError, ProjectLevels, StructLayout};
-use proto_packet_link::LinkError;
+use proto_packet_link::{LinkError, LinkWarning};
 use proto_packet_parse::{ParseError, SpanReport};
 use proto_packet_tree::{FieldName, TreeError, TypeName};
 use proto_packet_validate::ValidateError;
@@ -109,6 +110,12 @@ pub enum CompileError {
         error: Box<GenError>,
     },
 
+    /// The project has warnings, & the warnings are denied.
+    Warnings {
+        /// The warnings of each schema file with warnings, which are never empty.
+        warnings: Vec<FileWarnings>,
+    },
+
     /// A struct is more than `u32::MAX` bytes.
     StructTooLarge {
         /// The path of the schema file with the struct.
@@ -205,6 +212,9 @@ impl CompileError {
             Self::Tree { .. } => "C_INVALID_PROJECT",
             Self::Link { error, .. } => error.code(),
             Self::Gen { error, .. } => error.code(),
+            Self::Warnings { warnings } => self
+                .first_warning(warnings)
+                .map_or("C_WARNINGS", LinkWarning::code),
             Self::StructTooLarge { .. } => "C_STRUCT_TOO_LARGE",
             Self::StructTooDeep { .. } => "C_STRUCT_TOO_DEEP",
             Self::SourceInTarget { .. } => "C_SOURCE_IN_TARGET",
@@ -237,7 +247,17 @@ impl CompileError {
             | Self::Move { path, .. }
             | Self::RemoveFile { path, .. }
             | Self::WriteFile { path, .. } => path.as_path(),
+            Self::Warnings { warnings } => {
+                warnings.first().map_or(Path::new(""), FileWarnings::path)
+            }
         }
+    }
+
+    /// Gets the first of the `warnings`.
+    fn first_warning<'a>(&self, warnings: &'a [FileWarnings]) -> Option<&'a LinkWarning> {
+        warnings
+            .iter()
+            .find_map(|file: &FileWarnings| file.warnings().first())
     }
 }
 
@@ -248,6 +268,7 @@ impl CompileError {
     ///
     /// # Note
     /// - A parse or validate error has a report for each cause.
+    /// - Denied warnings have a report for each warning, as an error.
     ///
     /// # Panics
     /// Panics if a parse or validate error isn't from its source.
@@ -275,6 +296,10 @@ impl CompileError {
                     .map(|error: &ValidateError| error.report(file_name.as_str(), source.as_str()))
                     .collect()
             }
+            Self::Warnings { warnings } => warnings
+                .iter()
+                .flat_map(|file: &FileWarnings| file.reports(Severity::Error))
+                .collect(),
             _ => vec![self.report()],
         }
     }
@@ -282,7 +307,7 @@ impl CompileError {
     /// Creates the report of the error.
     ///
     /// # Note
-    /// - A parse or validate error reports its first cause.
+    /// - A parse or validate error reports its first cause, & denied warnings their first warning.
     ///
     /// # Panics
     /// Panics if a parse or validate error isn't from its source.
@@ -303,6 +328,10 @@ impl CompileError {
                     None => self.path_report(path, None),
                 }
             }
+            Self::Warnings { .. } => match self.reports().into_iter().next() {
+                Some(report) => report,
+                None => self.path_report(self.path(), None),
+            },
             Self::Tree { path, .. } => self.path_report(path, None),
             Self::Link {
                 path,
@@ -397,6 +426,10 @@ impl Display for CompileError {
             Self::Tree { error, .. } => Display::fmt(error, f),
             Self::Link { error, .. } => Display::fmt(error, f),
             Self::Gen { error, .. } => Display::fmt(error, f),
+            Self::Warnings { warnings } => match self.first_warning(warnings) {
+                Some(warning) => Display::fmt(warning, f),
+                None => f.write_str("the project has warnings"),
+            },
             Self::StructTooLarge { type_name, .. } => write!(
                 f,
                 "the struct `{type_name}` is more than {} bytes",

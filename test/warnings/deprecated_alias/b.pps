@@ -1,0 +1,6 @@
+// A deprecated point. Use a point instead.
+deprecated struct OldPoint {
+
+    // The x coordinate.
+    x: u8;
+}

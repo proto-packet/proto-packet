@@ -63,6 +63,7 @@ impl RustGenerator {
         let mut dec: RustEnum = RustEnum::from(self.form_ident(context, Form::Native));
         self.add_schema_docs(&mut dec, context.schema());
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         for derive in ["Clone", "Eq", "PartialEq", "Hash", "Debug"] {
             dec.add_derive(derive);
         }
@@ -80,7 +81,7 @@ impl RustGenerator {
                 .with_fields(EnumFields::Unnamed(vec![
                     self.case_stored_type(case).into(),
                 ]));
-            dec.add_case(native_case);
+            dec.add_case(self.with_deprecated(native_case, case.is_deprecated()));
         }
         dec
     }
