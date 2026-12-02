@@ -467,6 +467,9 @@ impl proto_packet::serde::Serialize for Aliases {
     where
         S: proto_packet::serde::Serializer,
     {
+        if !serializer.is_human_readable() {
+            return proto_packet::support::serialize_encoded_message(self, serializer);
+        }
         let len: usize = usize::from(self.empty_struct.is_some())
             + usize::from(self.empty_message.is_some())
             + usize::from(self.point.is_some())

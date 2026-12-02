@@ -55,10 +55,21 @@ where
     T: Element,
     A: MapAccess<'de>,
 {
-    let bytes: Vec<u8> = map.next_value::<Bytes>()?.into_vec();
-    T::validate_nested_element(bytes.as_slice(), Level::left()).map_err(A::Error::custom)?;
+    decode_encoded(map.next_value::<Bytes>()?.into_vec().as_slice())
+}
+
+/// Decodes the encoded `bytes` of a value of the type `T`, with the levels that are left.
+///
+/// # Errors
+/// Returns an error if the `bytes` aren't a valid encoding, or need more levels than are left.
+pub(crate) fn decode_encoded<T, E>(bytes: &[u8]) -> Result<T, E>
+where
+    T: Element,
+    E: Error,
+{
+    T::validate_nested_element(bytes, Level::left()).map_err(E::custom)?;
     Ok(T::decode_element(unsafe {
-        T::read_element_unchecked(bytes.as_slice())
+        T::read_element_unchecked(bytes)
     }))
 }
 

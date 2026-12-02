@@ -345,6 +345,9 @@ impl proto_packet::serde::Serialize for Label {
     where
         S: proto_packet::serde::Serializer,
     {
+        if !serializer.is_human_readable() {
+            return proto_packet::support::serialize_encoded_message(self, serializer);
+        }
         let len: usize = usize::from(self.text.is_some())
             + usize::from(self.old_text.is_some())
             + self.unknown_fields_.len();
