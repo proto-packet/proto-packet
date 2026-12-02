@@ -42,6 +42,25 @@ if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
 fi
 rm -r "$target"
 
+# Format: the schema & the projects of the tests are formatted, & each case formats its input to
+# its output, which stays as it is
+cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+    fmt --check "$TEST_DIR/schema" "$TEST_DIR/warnings" "$TEST_DIR/breaking"
+for case in "$TEST_DIR/format/"*/; do
+    case="${case%/}"
+    formatted="$(mktemp)"
+    cp "$case/input.pps" "$formatted"
+    cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+        fmt "$formatted"
+    if ! diff "$case/output.pps" "$formatted" >&2; then
+        echo "expected the output: $case" >&2
+        exit 1
+    fi
+    rm "$formatted"
+    cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+        fmt --check "$case/output.pps"
+done
+
 # Source Folder: a folder with no schema files isn't compiled
 empty="$(mktemp -d)"
 target="$(mktemp -d)"

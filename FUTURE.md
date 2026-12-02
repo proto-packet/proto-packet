@@ -12,7 +12,6 @@
 
 ## Compiler
 
-- Add a schema formatter and a `fmt` command.
 - Add a language server.
 
 ## Editors

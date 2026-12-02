@@ -1,0 +1,17 @@
+message Shape {
+config rust.name = "Form";
+reserved   4 ,7   to 9,size ;
+    // Removed.
+  reserved weight;
+    center: u8 = 1;
+}
+
+enum Color {
+    reserved 3;
+    Red = 1;
+}
+
+// A field named like the keyword.
+message Plain {
+    reserved :u8=1;
+}

@@ -1,0 +1,12 @@
+struct Vector {
+config rust.name="Vec3";
+    config   rust.copy = true ; // a trailing comment
+    // A comment above the first field.
+  x: f32 { config rust.name = "x_"; config rust.skip=false; };
+    y: f32{
+config rust.name = "y\"q\\";
+}  ;
+    z: f32 {};
+    config: u8;
+}
+service S { config rust.s = true; call: u8 returns u8 { config rust.c = true; }; }

@@ -25,6 +25,12 @@ pub enum CliError {
         error: io::Error,
     },
 
+    /// A schema file isn't formatted.
+    NotFormatted {
+        /// The path of the schema file.
+        path: PathBuf,
+    },
+
     /// The output could not be written.
     WriteOutput {
         /// The cause.
@@ -67,6 +73,7 @@ impl CliError {
         match self {
             Self::ReadSchemaFile { .. } => "CLI_READ_SCHEMA_FILE",
             Self::WriteSchemaFile { .. } => "CLI_WRITE_SCHEMA_FILE",
+            Self::NotFormatted { .. } => "CLI_NOT_FORMATTED",
             Self::WriteOutput { .. } => "CLI_WRITE_OUTPUT",
             Self::FindPath { .. } => "CLI_FIND_PATH",
             Self::FileNotInProject { .. } => "CLI_FILE_NOT_IN_PROJECT",
@@ -91,6 +98,9 @@ impl CliError {
             Self::WriteOutput { error } => {
                 properties.add_property("error", error.to_string());
             }
+            Self::NotFormatted { path } => {
+                properties.add_property("path", path.display().to_string());
+            }
             Self::FileNotInProject { path, root } => {
                 properties.add_property("path", path.display().to_string());
                 properties.add_property("root", root.display().to_string());
@@ -111,7 +121,7 @@ impl std::error::Error for CliError {
             | Self::WriteSchemaFile { error, .. }
             | Self::WriteOutput { error }
             | Self::FindPath { error, .. } => Some(error),
-            Self::FileNotInProject { .. } | Self::Git { .. } => None,
+            Self::NotFormatted { .. } | Self::FileNotInProject { .. } | Self::Git { .. } => None,
         }
     }
 }
@@ -121,6 +131,7 @@ impl Display for CliError {
         match self {
             Self::ReadSchemaFile { .. } => f.write_str("could not read the schema file"),
             Self::WriteSchemaFile { .. } => f.write_str("could not write the schema file"),
+            Self::NotFormatted { .. } => f.write_str("the schema file isn't formatted"),
             Self::WriteOutput { .. } => f.write_str("could not write the output"),
             Self::FindPath { .. } => f.write_str("could not find the path"),
             Self::FileNotInProject { .. } => {

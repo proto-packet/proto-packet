@@ -67,6 +67,16 @@ pub enum Command {
         ignore_renames: bool,
     },
 
+    /// Formats schema files in place.
+    Fmt {
+        /// The schema files, & the folders whose schema files are formatted.
+        paths: Vec<PathBuf>,
+
+        /// Only checks that the schema files are formatted, without changing them.
+        #[arg(long)]
+        check: bool,
+    },
+
     /// Compiles the project in a source folder to Rust code in a target folder.
     Compile {
         /// The source folder.
@@ -95,6 +105,7 @@ impl Command {
             Self::Validate { file } => self.validate(file.as_path()),
             Self::Gen { file, root, .. } => self.generate(file.as_path(), root.as_deref()),
             Self::Check { source, .. } => self.check(source.as_path()),
+            Self::Fmt { paths, check } => self.format(paths.as_slice(), *check),
             Self::Breaking {
                 old,
                 new,

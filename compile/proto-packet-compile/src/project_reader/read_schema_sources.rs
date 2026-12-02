@@ -10,14 +10,12 @@ impl ProjectReader {
 
     /// Reads the schema files in the `source` folder, the root of the project.
     pub fn read_schema_sources(&self, source: &Path) -> Result<Vec<SchemaSource>, CompileError> {
-        let mut paths: Vec<PathBuf> = Vec::default();
-        self.add_schema_file_paths(source, &mut paths)?;
+        let paths: Vec<PathBuf> = self.schema_file_paths(source)?;
         if paths.is_empty() {
             return Err(CompileError::NoSchemaFiles {
                 path: source.to_path_buf(),
             });
         }
-        paths.sort();
         self.read_schema_files(source, paths.as_slice())
     }
 
@@ -40,6 +38,14 @@ impl ProjectReader {
 
 impl ProjectReader {
     //! Schema File Paths
+
+    /// Gets the path of each schema file in the `folder` & its sub-folders, in order.
+    pub fn schema_file_paths(&self, folder: &Path) -> Result<Vec<PathBuf>, CompileError> {
+        let mut paths: Vec<PathBuf> = Vec::default();
+        self.add_schema_file_paths(folder, &mut paths)?;
+        paths.sort();
+        Ok(paths)
+    }
 
     /// Adds the path of each schema file in the `folder` & its sub-folders to the `paths`.
     ///

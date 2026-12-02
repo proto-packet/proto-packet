@@ -1,0 +1,14 @@
+deprecated struct Old {
+    x: u8;
+    deprecated old: u8;
+    deprecated: bool;
+}
+
+enum Level {
+    Low = 1;
+    deprecated Medium = 2;
+}
+
+deprecated service S {
+    deprecated call: u8 returns u8;
+}
