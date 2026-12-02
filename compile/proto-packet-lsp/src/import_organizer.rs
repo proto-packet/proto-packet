@@ -35,47 +35,19 @@ impl ImportOrganizer<'_> {
     ///
     /// # Note
     /// - There is no edit when the imports are organized already.
-    /// - There is no edit when a comment is on its own line between them, since it can't be moved.
+    /// - There is no edit when they can't be moved. (see [Self::import_lines])
     pub(crate) fn organize(&self, path: &Path) -> Option<TextEdit> {
         let file: &IndexedFile = self.index.file(path)?;
-        let imports: &[ImportTree] = file.tree().imports.as_slice();
         let lines: LineIndex<'_> = LineIndex::new(file.source());
-        let line_of = |import: &ImportTree| lines.range(import.name.span()).start.line;
-        let (first, last): (u32, u32) = (line_of(imports.first()?), line_of(imports.last()?));
-        let text: Vec<&str> = file.source().lines().collect();
-        let block: &[&str] = text.get(first as usize..=last as usize)?;
-        let import_lines: BTreeSet<u32> = imports.iter().map(line_of).collect();
-        if import_lines.len() != imports.len()
-            || block
-                .iter()
-                .any(|line: &&str| line.trim_start().starts_with("//"))
-        {
-            return None;
-        }
-        let unused: Vec<u32> = self
-            .warnings
-            .iter()
-            .filter(|warning: &&LinkWarning| matches!(warning, LinkWarning::UnusedImport { .. }))
-            .filter_map(|warning: &LinkWarning| warning.span_in(file.source()))
-            .map(|span: Span| lines.range(span).start.line)
-            .collect();
-        let mut kept: Vec<(String, &str)> = imports
-            .iter()
-            .filter(|import: &&ImportTree| !unused.contains(&line_of(import)))
-            .map(|import: &ImportTree| {
-                let line: &str = text[line_of(import) as usize].trim();
-                (import.name.to_text(file.source()), line)
-            })
-            .collect();
-        kept.sort();
-        kept.dedup_by(|a: &mut (String, &str), b: &mut (String, &str)| a.1 == b.1);
-        let organized: String = kept
-            .iter()
-            .map(|(_, line): &(String, &str)| format!("{line}\n"))
-            .collect();
-        let current: String = block
-            .iter()
-            .map(|line: &&str| format!("{line}\n"))
+        let (first, last): (u32, u32) = self.import_lines(file, &lines)?;
+        let kept: Vec<&str> = self.kept_imports(file, &lines);
+        let organized: String = kept.iter().map(|line: &&str| format!("{line}\n")).collect();
+        let current: String = file
+            .source()
+            .lines()
+            .skip(first as usize)
+            .take((last - first + 1) as usize)
+            .map(|line: &str| format!("{line}\n"))
             .collect();
         if organized == current {
             return None;
@@ -84,9 +56,60 @@ impl ImportOrganizer<'_> {
             true => last + 1 + lines.blank_lines_after(last),
             false => last + 1,
         };
-        Some(TextEdit::new(
-            Range::new(Position::new(first, 0), Position::new(end, 0)),
-            organized,
-        ))
+        let range: Range = Range::new(Position::new(first, 0), Position::new(end, 0));
+        Some(TextEdit::new(range, organized))
+    }
+
+    /// Gets the first & the last line of the imports of the `file`, with its `lines`.
+    ///
+    /// # Note
+    /// - There are none when two imports are on a line, since they can't be moved apart.
+    /// - Neither are there when a comment is on its own line between them.
+    fn import_lines(&self, file: &IndexedFile, lines: &LineIndex<'_>) -> Option<(u32, u32)> {
+        let imports: &[ImportTree] = file.tree().imports.as_slice();
+        let line_of = |import: &ImportTree| lines.range(import.name.span()).start.line;
+        let (first, last): (u32, u32) = (line_of(imports.first()?), line_of(imports.last()?));
+        let import_lines: BTreeSet<u32> = imports.iter().map(line_of).collect();
+        let has_comment: bool = file
+            .source()
+            .lines()
+            .skip(first as usize)
+            .take((last - first + 1) as usize)
+            .any(|line: &str| line.trim_start().starts_with("//"));
+        if import_lines.len() != imports.len() || has_comment {
+            return None;
+        }
+        Some((first, last))
+    }
+
+    /// Gets the line of each import of the `file` that is used, sorted by name without repeats.
+    fn kept_imports<'f>(&self, file: &'f IndexedFile, lines: &LineIndex<'_>) -> Vec<&'f str> {
+        let source: &'f str = file.source();
+        let line_of = |import: &ImportTree| lines.range(import.name.span()).start.line;
+        let unused: Vec<u32> = self
+            .warnings
+            .iter()
+            .filter(|warning: &&LinkWarning| matches!(warning, LinkWarning::UnusedImport { .. }))
+            .filter_map(|warning: &LinkWarning| warning.span_in(source))
+            .map(|span: Span| lines.range(span).start.line)
+            .collect();
+        let text: Vec<&'f str> = source.lines().collect();
+        let mut kept: Vec<(String, &'f str)> = file
+            .tree()
+            .imports
+            .iter()
+            .filter(|import: &&ImportTree| !unused.contains(&line_of(import)))
+            .map(|import: &ImportTree| {
+                (
+                    import.name.to_text(source),
+                    text[line_of(import) as usize].trim(),
+                )
+            })
+            .collect();
+        kept.sort();
+        kept.dedup_by(|a: &mut (String, &str), b: &mut (String, &str)| a.1 == b.1);
+        kept.into_iter()
+            .map(|(_, line): (String, &str)| line)
+            .collect()
     }
 }

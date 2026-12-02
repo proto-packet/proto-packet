@@ -1,5 +1,5 @@
 use proto_packet_gen::{FieldLayout, FieldPresence, ProjectLayout, StructLayout};
-use proto_packet_tree::{LinkedProject, StructField, TypeDec, WithFieldName};
+use proto_packet_tree::{LinkedProject, Struct, StructField, TypeDec, WithFieldName};
 
 /// A table of the layout of a struct, in Markdown.
 ///
@@ -37,42 +37,65 @@ impl LayoutTable<'_> {
             return None;
         };
         let layout: StructLayout = StructLayout::new(&ProjectLayout::new(self.project), structure);
-        let mut lines: Vec<String> = Vec::default();
-        if !structure.fields().is_empty() {
-            let has_presence: bool = layout
-                .presences()
-                .iter()
-                .any(|presence: &FieldPresence| presence.is_optional());
-            lines.push(self.row(["Field", "Offset", "Size", "Presence"], has_presence));
-            lines.push(self.row(["---", "---", "---", "---"], has_presence));
-            let fields = structure
-                .fields()
-                .iter()
-                .zip(layout.fields().iter().zip(layout.presences()));
-            for (field, (place, presence)) in fields {
-                let field: &StructField = field;
-                let (offset, size): (String, String) = match *place {
-                    FieldLayout::Bytes { offset, size } => (offset.to_string(), size.to_string()),
-                    FieldLayout::Bit { offset, bit } => {
-                        (format!("{offset}, bit {bit}"), "1 bit".to_string())
-                    }
-                    FieldLayout::Tail { index, .. } => {
-                        (format!("tail entry {index}"), "variable".to_string())
-                    }
-                };
-                let presence: String = match *presence {
-                    FieldPresence::Required => String::default(),
-                    FieldPresence::Bit { offset, bit } => format!("{offset}, bit {bit}"),
-                    FieldPresence::Zero => "zeros when absent".to_string(),
-                    FieldPresence::Empty => "empty when absent".to_string(),
-                };
-                let name: String = format!("`{}`", field.field_name());
-                lines.push(self.row([name.as_str(), &offset, &size, &presence], has_presence));
-            }
+        let mut lines: Vec<String> = self.field_rows(structure, &layout);
+        if !lines.is_empty() {
             lines.push(String::default());
         }
         lines.push(self.summary(&layout));
         Some(lines.join("\n"))
+    }
+
+    /// Gets the rows of the table of the fields of the `structure` with the `layout`.
+    ///
+    /// # Note
+    /// - A struct without fields has no table.
+    fn field_rows(&self, structure: &Struct, layout: &StructLayout) -> Vec<String> {
+        if structure.fields().is_empty() {
+            return Vec::default();
+        }
+        let has_presence: bool = layout
+            .presences()
+            .iter()
+            .any(|presence: &FieldPresence| presence.is_optional());
+        let mut rows: Vec<String> = vec![
+            self.row(["Field", "Offset", "Size", "Presence"], has_presence),
+            self.row(["---", "---", "---", "---"], has_presence),
+        ];
+        let fields = structure
+            .fields()
+            .iter()
+            .zip(layout.fields().iter().zip(layout.presences()));
+        for (field, (place, presence)) in fields {
+            let field: &StructField = field;
+            let name: String = format!("`{}`", field.field_name());
+            let (offset, size): (String, String) = self.place_cells(*place);
+            let presence: String = self.presence_cell(*presence);
+            rows.push(self.row([name.as_str(), &offset, &size, &presence], has_presence));
+        }
+        rows
+    }
+
+    /// Gets the offset & the size cells of a field with the `place`.
+    fn place_cells(&self, place: FieldLayout) -> (String, String) {
+        match place {
+            FieldLayout::Bytes { offset, size } => (offset.to_string(), size.to_string()),
+            FieldLayout::Bit { offset, bit } => {
+                (format!("{offset}, bit {bit}"), "1 bit".to_string())
+            }
+            FieldLayout::Tail { index, .. } => {
+                (format!("tail entry {index}"), "variable".to_string())
+            }
+        }
+    }
+
+    /// Gets the presence cell of a field with the `presence`.
+    fn presence_cell(&self, presence: FieldPresence) -> String {
+        match presence {
+            FieldPresence::Required => String::default(),
+            FieldPresence::Bit { offset, bit } => format!("{offset}, bit {bit}"),
+            FieldPresence::Zero => "zeros when absent".to_string(),
+            FieldPresence::Empty => "empty when absent".to_string(),
+        }
     }
 
     /// Gets the row of a table with the `cells`, without the last one unless it `has_presence`.

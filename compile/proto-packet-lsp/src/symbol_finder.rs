@@ -1,5 +1,7 @@
 use crate::{IndexedFile, LineIndex, OutlineBuilder, path_uri};
 use lsp_types::{DocumentSymbol, Location, OneOf, Uri, WorkspaceSymbol};
+use std::iter::Peekable;
+use std::slice::Iter;
 
 /// A finder of the types of schema files, & of their fields, cases & calls, by their names.
 #[derive(Clone, Debug)]
@@ -64,7 +66,7 @@ impl SymbolFinder<'_> {
 
 /// Checks if the `name` has the chars of the lowercase `query` in order, in any case.
 fn is_match(name: &str, query: &[char]) -> bool {
-    let mut rest = query.iter().peekable();
+    let mut rest: Peekable<Iter<'_, char>> = query.iter().peekable();
     for c in name.to_lowercase().chars() {
         if rest.peek() == Some(&&c) {
             rest.next();

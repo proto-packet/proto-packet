@@ -1,7 +1,7 @@
 use crate::{IndexedFile, RootFinder, SchemaFileChecker};
 use proto_packet_compile::ProjectReader;
 use proto_packet_parse::TypeDecTree;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 /// The schema files of a project, parsed, with the names they use.
@@ -49,13 +49,13 @@ impl ProjectIndex {
     /// Finds the root of the schema file at the `path`.
     fn find_root(path: &Path, sources: &HashMap<PathBuf, &str>) -> Option<PathBuf> {
         let own: String = read_source(path, sources)?;
-        if let Some(root) = root_of(path, own.as_str()) {
+        if let Some(root) = RootFinder.root(path, own.as_str()) {
             return Some(root);
         }
         sources
             .iter()
             .filter(|(other, _): &(&PathBuf, &&str)| other.as_path() != path)
-            .filter_map(|(other, source): (&PathBuf, &&str)| root_of(other, source))
+            .filter_map(|(other, source): (&PathBuf, &&str)| RootFinder.root(other, source))
             .filter(|root: &PathBuf| path.starts_with(root))
             .max_by_key(|root: &PathBuf| root.components().count())
     }
@@ -98,16 +98,4 @@ fn read_source(path: &Path, sources: &HashMap<PathBuf, &str>) -> Option<String> 
         Some(source) => Some(source.to_string()),
         None => std::fs::read_to_string(path).ok(),
     }
-}
-
-/// Finds the root of the schema file at the `path` with the `source`, from the files it names.
-fn root_of(path: &Path, source: &str) -> Option<PathBuf> {
-    let file: IndexedFile = IndexedFile::new(Path::new(""), path.to_path_buf(), source.to_string());
-    let finder: RootFinder = RootFinder;
-    let files: BTreeSet<PathBuf> = file
-        .named_mod_paths()
-        .iter()
-        .map(|mod_path: &String| finder.mod_file_path(mod_path))
-        .collect();
-    finder.root_of_files(path, &files)
 }

@@ -1,7 +1,7 @@
 use crate::LineIndex;
 use lex::lexer::Span;
 use lsp_types::{DocumentSymbol, SymbolKind};
-use proto_packet_parse::{SchemaFileTree, TypeDecTree};
+use proto_packet_parse::{MemberTree, SchemaFileTree, ServiceCallTree, TypeDecTree, TypeTagTree};
 
 /// A builder of the outline of a schema file: its types, with their fields, cases & calls.
 #[derive(Copy, Clone, Debug)]
@@ -36,89 +36,57 @@ impl OutlineBuilder<'_> {
             Some(first) => first.combine(type_dec.span()),
             None => type_dec.span(),
         };
-        let (kind, members): (SymbolKind, Vec<DocumentSymbol>) = match type_dec {
-            TypeDecTree::Struct(structure) => (
-                SymbolKind::STRUCT,
-                structure
-                    .members
-                    .iter()
-                    .map(|field| {
-                        let detail: String = self.text(field.type_tag.span()).to_string();
-                        let span: Span = field.field_name.combine(field.type_tag.span());
-                        self.member(field.field_name, detail, SymbolKind::FIELD, span)
-                    })
-                    .collect(),
-            ),
-            TypeDecTree::Message(message) => (
-                SymbolKind::CLASS,
-                message
-                    .members
-                    .iter()
-                    .map(|field| {
-                        let detail: String = format!(
-                            "{} = {}",
-                            self.text(field.type_tag.span()),
-                            self.text(field.tag_number)
-                        );
-                        let span: Span = field.field_name.combine(field.tag_number);
-                        self.member(field.field_name, detail, SymbolKind::FIELD, span)
-                    })
-                    .collect(),
-            ),
-            TypeDecTree::Enum(enumeration) => (
-                SymbolKind::ENUM,
-                enumeration
-                    .members
-                    .iter()
-                    .map(|case| {
-                        let detail: String = format!("= {}", self.text(case.tag_number));
-                        let span: Span = case.case_name.combine(case.tag_number);
-                        self.member(case.case_name, detail, SymbolKind::ENUM_MEMBER, span)
-                    })
-                    .collect(),
-            ),
-            TypeDecTree::Variant(variant) => (
-                SymbolKind::ENUM,
-                variant
-                    .members
-                    .iter()
-                    .map(|case| {
-                        let detail: String = match &case.type_tag {
-                            Some(type_tag) => format!(
-                                "{} = {}",
-                                self.text(type_tag.span()),
-                                self.text(case.tag_number)
-                            ),
-                            None => format!("= {}", self.text(case.tag_number)),
-                        };
-                        let span: Span = case.case_name.combine(case.tag_number);
-                        self.member(case.case_name, detail, SymbolKind::ENUM_MEMBER, span)
-                    })
-                    .collect(),
-            ),
-            TypeDecTree::Service(service) => (
-                SymbolKind::INTERFACE,
-                service
-                    .members
-                    .iter()
-                    .map(|call| {
-                        let detail: String = format!(
-                            "{} returns {}",
-                            self.text(call.request.span()),
-                            self.text(call.response.span())
-                        );
-                        let span: Span = call.call_name.combine(call.response.span());
-                        self.member(call.call_name, detail, SymbolKind::METHOD, span)
-                    })
-                    .collect(),
-            ),
-        };
+        let (kind, member_kind): (SymbolKind, SymbolKind) = self.kinds(type_dec);
+        let members: Vec<DocumentSymbol> = type_dec
+            .members()
+            .into_iter()
+            .map(|member: &dyn MemberTree| self.member(member, member_kind))
+            .collect();
         self.symbol(type_dec.type_name(), None, kind, span, Some(members))
     }
 
-    /// Builds the symbol of a member with the `name`, the `detail` & the `kind`, at the `span`.
-    fn member(&self, name: Span, detail: String, kind: SymbolKind, span: Span) -> DocumentSymbol {
-        self.symbol(name, Some(detail), kind, span, None)
+    /// Gets the symbol kind of the `type_dec`, & the symbol kind of its members.
+    const fn kinds(&self, type_dec: &TypeDecTree) -> (SymbolKind, SymbolKind) {
+        match type_dec {
+            TypeDecTree::Struct(_) => (SymbolKind::STRUCT, SymbolKind::FIELD),
+            TypeDecTree::Message(_) => (SymbolKind::CLASS, SymbolKind::FIELD),
+            TypeDecTree::Enum(_) | TypeDecTree::Variant(_) => {
+                (SymbolKind::ENUM, SymbolKind::ENUM_MEMBER)
+            }
+            TypeDecTree::Service(_) => (SymbolKind::INTERFACE, SymbolKind::METHOD),
+        }
+    }
+
+    /// Builds the symbol of the `member` of the `kind`, which spans its name to its tag or types.
+    fn member(&self, member: &dyn MemberTree, kind: SymbolKind) -> DocumentSymbol {
+        let name: Span = member.member_name();
+        let end: Span = member
+            .tag_number()
+            .or_else(|| member.type_tags().last().map(|type_tag| type_tag.span()))
+            .unwrap_or(name);
+        let detail: String = self.member_detail(member);
+        self.symbol(name, Some(detail), kind, name.combine(end), None)
+    }
+
+    /// Gets the detail of the `member`: its types & its tag number. (ex: `u8 = 1`)
+    ///
+    /// # Note
+    /// - The types of a call are its request & its response. (ex: `A returns B`)
+    fn member_detail(&self, member: &dyn MemberTree) -> String {
+        let returns: String = format!(" {} ", ServiceCallTree::RETURNS_KEYWORD);
+        let mut parts: Vec<String> = Vec::default();
+        let types: Vec<&str> = member
+            .type_tags()
+            .into_iter()
+            .map(|type_tag: &TypeTagTree| self.text(type_tag.span()))
+            .collect();
+        if !types.is_empty() {
+            parts.push(types.join(returns.as_str()));
+        }
+        if let Some(tag_number) = member.tag_number() {
+            parts.push(format!("= {}", self.text(tag_number)));
+        }
+        parts.join(" ")
     }
 
     /// Builds the symbol with the `name`, the `detail`, the `kind` & the `children`, at the `span`.

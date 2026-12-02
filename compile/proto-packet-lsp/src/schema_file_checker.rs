@@ -7,7 +7,6 @@ use proto_packet_compile::CompileError;
 use proto_packet_gen::Generator;
 use proto_packet_gen::rust::RustGenerator;
 use proto_packet_parse::{ParseError, SchemaFileTree};
-use proto_packet_tree::SchemaFile;
 use proto_packet_validate::{SchemaFileValidator, ValidateError};
 
 /// A checker of a schema file, which gives its errors as diagnostics.
@@ -50,28 +49,27 @@ impl SchemaFileChecker<'_> {
 impl SchemaFileChecker<'_> {
     //! Check
 
-    /// Checks the schema file alone.
-    ///
-    /// Returns the validated schema file, or the diagnostics of its errors.
+    /// Checks the schema file alone. Gets the diagnostics of its errors.
     ///
     /// # Note
     /// - A file that can't be parsed has only its parse errors.
-    pub(crate) fn check(&self) -> Result<SchemaFile, Vec<Diagnostic>> {
-        let tree: SchemaFileTree =
-            SchemaFileTree::parse_source(self.source).map_err(|errors: Vec<ParseError>| {
-                errors
+    pub(crate) fn check(&self) -> Vec<Diagnostic> {
+        let tree: SchemaFileTree = match SchemaFileTree::parse_source(self.source) {
+            Ok(tree) => tree,
+            Err(errors) => {
+                return errors
                     .iter()
                     .map(|error: &ParseError| self.parse_diagnostic(*error))
-                    .collect::<Vec<Diagnostic>>()
-            })?;
-        SchemaFileValidator::new(self.source, &Self::config_mods())
-            .validate(&tree)
-            .map_err(|errors: Vec<ValidateError>| {
-                errors
-                    .iter()
-                    .map(|error: &ValidateError| self.validate_diagnostic(error))
-                    .collect()
-            })
+                    .collect();
+            }
+        };
+        match SchemaFileValidator::new(self.source, &Self::config_mods()).validate(&tree) {
+            Ok(_) => Vec::default(),
+            Err(errors) => errors
+                .iter()
+                .map(|error: &ValidateError| self.validate_diagnostic(error))
+                .collect(),
+        }
     }
 
     /// Gets the diagnostics of the `error` of the project, which is an error of the schema file.
@@ -83,7 +81,7 @@ impl SchemaFileChecker<'_> {
             error,
             CompileError::Parse { .. } | CompileError::Validate { .. }
         ) {
-            return self.check().err().unwrap_or_default();
+            return self.check();
         }
         let span: Span = error.span_in(self.source).unwrap_or(Span::new(0, 0));
         vec![self.diagnostic(span, error.code(), error.to_string())]

@@ -60,14 +60,7 @@ impl WarningFinder<'_> {
                 .iter()
                 .any(|(warned, _): &(Span, &LinkWarning)| *warned == span)
             {
-                diagnostics.push(Diagnostic {
-                    range: lines.range(span),
-                    severity: Some(DiagnosticSeverity::HINT),
-                    source: Some(Self::SOURCE.to_string()),
-                    message,
-                    tags: Some(vec![DiagnosticTag::DEPRECATED]),
-                    ..Diagnostic::default()
-                });
+                diagnostics.push(self.deprecated_hint(&lines, span, message));
             }
         }
         diagnostics
@@ -91,6 +84,18 @@ impl WarningFinder<'_> {
             source: Some(Self::SOURCE.to_string()),
             message: warning.to_string(),
             tags: Some(vec![tag]),
+            ..Diagnostic::default()
+        }
+    }
+
+    /// Creates the hint with the `message` of a name of a deprecated type at the `span`.
+    fn deprecated_hint(&self, lines: &LineIndex<'_>, span: Span, message: String) -> Diagnostic {
+        Diagnostic {
+            range: lines.range(span),
+            severity: Some(DiagnosticSeverity::HINT),
+            source: Some(Self::SOURCE.to_string()),
+            message,
+            tags: Some(vec![DiagnosticTag::DEPRECATED]),
             ..Diagnostic::default()
         }
     }

@@ -40,6 +40,14 @@ impl MemberTree for ServiceCallTree {
         self.call_name
     }
 
+    fn deprecated(&self) -> Option<Span> {
+        self.deprecated
+    }
+
+    fn tag_number(&self) -> Option<Span> {
+        None
+    }
+
     fn type_tags(&self) -> Vec<&TypeTagTree> {
         vec![&self.request, &self.response]
     }

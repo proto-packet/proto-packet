@@ -1,7 +1,7 @@
 use crate::{IndexedFile, LineIndex, ProjectIndex};
 use lex::lexer::Span;
 use lsp_types::{CompletionItem, CompletionItemKind, CompletionTextEdit, Range, TextEdit};
-use proto_packet_parse::{ImportTree, TypeDecTree, TypeTagTree};
+use proto_packet_parse::{ImportTree, ServiceCallTree, TypeDecTree, TypeTagTree};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
 use std::path::Path;
 
@@ -47,15 +47,7 @@ impl TypeCompleter<'_> {
         let Some(file) = self.index.file(path) else {
             return Vec::default();
         };
-        let Some(before) = file.source().get(..offset) else {
-            return Vec::default();
-        };
-        let line: &str = before.rsplit('\n').next().unwrap_or(before);
-        let rest: &str =
-            line.trim_end_matches(|c: char| c.is_ascii_alphanumeric() || "_.".contains(c));
-        let len: usize = line.len() - rest.len();
-        let partial: Span = Span::new((offset - len) as u32, len as u32);
-        let Some(place) = self.place(rest.trim_end()) else {
+        let Some((partial, place)) = self.partial(file, offset) else {
             return Vec::default();
         };
         let range: Range = LineIndex::new(file.source()).range(partial);
@@ -72,6 +64,20 @@ impl TypeCompleter<'_> {
         items
     }
 
+    /// Gets the span of the name being written at the byte `offset` of the `file`, & its place.
+    ///
+    /// # Note
+    /// - The name is the name chars right before the offset, which can be none.
+    fn partial(&self, file: &IndexedFile, offset: usize) -> Option<(Span, Place)> {
+        let before: &str = file.source().get(..offset)?;
+        let line: &str = before.rsplit('\n').next().unwrap_or(before);
+        let rest: &str =
+            line.trim_end_matches(|c: char| c.is_ascii_alphanumeric() || "_.".contains(c));
+        let len: usize = line.len() - rest.len();
+        let place: Place = self.place(rest.trim_end())?;
+        Some((Span::new((offset - len) as u32, len as u32), place))
+    }
+
     /// Gets the place of a name after the `rest` of its line.
     fn place(&self, rest: &str) -> Option<Place> {
         let ends_with_word = |word: &str| {
@@ -79,13 +85,13 @@ impl TypeCompleter<'_> {
                 !before.ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
             })
         };
-        if rest.trim_start() == "import" {
+        if rest.trim_start() == ImportTree::KEYWORD {
             Some(Place::Import)
         } else if rest.ends_with(':') {
             Some(Place::Type { is_boxable: true })
         } else if rest.ends_with(['<', ',', ']'])
-            || ends_with_word("returns")
-            || ends_with_word("box")
+            || ends_with_word(ServiceCallTree::RETURNS_KEYWORD)
+            || ends_with_word(TypeTagTree::BOX_KEYWORD)
         {
             Some(Place::Type { is_boxable: false })
         } else {
