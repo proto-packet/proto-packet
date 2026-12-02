@@ -34,6 +34,7 @@ impl RustGenerator {
         "default",
         "encode_to_slice",
         "encode_to_slice_unchecked",
+        "encode_to_vec",
         "encoded_len",
         "from_tag_number",
         "into_bytes",

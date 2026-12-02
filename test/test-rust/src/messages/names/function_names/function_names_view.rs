@@ -88,6 +88,15 @@ impl<'a> FunctionNamesView<'a> {
             Self::Encoded(encoded) => encoded.unknown_fields_(),
         }
     }
+
+    /// Gets the `encode_to_vec` field.
+    #[must_use]
+    pub fn encode_to_vec_(&self) -> Option<u8> {
+        match self {
+            Self::Native(native) => super::FunctionNames::encode_to_vec_(native),
+            Self::Encoded(encoded) => encoded.encode_to_vec_(),
+        }
+    }
 }
 
 impl FunctionNamesView<'_> {
