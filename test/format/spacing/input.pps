@@ -1,0 +1,20 @@
+import  enums . colors.Color ;
+import structs.nested.Point;
+import boxing.Point   as	OtherPoint ;
+// A shape.
+variant   Shape{
+  // A circle.
+  Circle :u32=1;   // the radius
+
+
+
+  Square:Point = 2 ;
+  Lists : map< string ,[ ]u8 > = 3;
+  Boxed: box option<[3] Point>=4;
+
+}
+struct   Empty   {
+}
+// A service.
+service Greeter { greet : Point returns option< Color >; }
+message M { a: u8 = 1; b: u8 = 2; }

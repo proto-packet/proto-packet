@@ -1,3 +1,3 @@
 # proto-packet-parse
 
-This library aids in parsing ProtoPacket schema files.
+This library aids in parsing & formatting ProtoPacket schema files.

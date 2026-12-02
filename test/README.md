@@ -3,6 +3,7 @@
 This folder holds the ProtoPacket end-to-end tests.
 
 - `schema/`: the test schema project, with a folder per feature.
+- `format/`: cases of an input schema file & the output it formats to, which stays as it is.
 - `errors/`: schema files that must fail, each with its error code on its first line, & projects
   whose first schema file has its error code on its first line.
 - `warnings/`: projects whose first schema file has its warning code on its first line, or that
@@ -18,7 +19,7 @@ This folder holds the ProtoPacket end-to-end tests.
 - `bench-rust/`: the benchmarks, which compare the speed & the size of ProtoPacket with other
   binary formats. (see its `README.md`)
 
-Run `build.sh` to compile the schema, check each schema file & project of `errors/` fails with its
-error, check the warnings of each project of `warnings/` & the changes of each case of `breaking/`,
-then format, lint, document & test the Rust project, which records the test vectors, & generate,
-format & lint the benchmarks.
+Run `build.sh` to compile & format the schema, format each case of `format/`, check each schema file
+& project of `errors/` fails with its error, check the warnings of each project of `warnings/` & the
+changes of each case of `breaking/`, then format, lint, document & test the Rust project, which
+records the test vectors, & generate, format & lint the benchmarks.

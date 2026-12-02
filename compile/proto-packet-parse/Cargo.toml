@@ -1,6 +1,6 @@
 [package]
 name = "proto-packet-parse"
-description = "This library aids in parsing ProtoPacket schema files."
+description = "This library aids in parsing & formatting ProtoPacket schema files."
 homepage = "https://github.com/proto-packet/proto-packet/tree/master/compile/proto-packet-parse"
 readme = "README.md"
 version.workspace = true

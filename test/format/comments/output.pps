@@ -1,0 +1,18 @@
+// The file comment.
+
+import a.B; // a trailing comment
+
+// A comment above the struct.
+struct S {
+    // A comment above a field.
+    one: u8;
+    // A comment at the end of a block.
+}
+
+// A comment between declarations.
+enum E {
+    One = 1;
+    Two = 2;
+}
+
+// A comment at the end of the file.
