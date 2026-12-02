@@ -15,4 +15,7 @@ message FunctionNames {
 
     // A field named like the function that gets the unknown fields of a native message.
     unknown_fields: u8 = 5;
+
+    // A field named like the function that encodes a value to new bytes.
+    encode_to_vec: u8 = 6;
 }

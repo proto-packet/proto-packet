@@ -24,6 +24,7 @@ impl FunctionNamesRef<'_> {
                 3 => field.validate::<u8>()?,
                 4 => field.validate::<u8>()?,
                 5 => field.validate::<u8>()?,
+                6 => field.validate::<u8>()?,
                 _ => {}
             }
         }
@@ -115,6 +116,12 @@ impl<'a> FunctionNamesRef<'a> {
     #[must_use]
     pub fn unknown_fields_(&self) -> Option<u8> {
         unsafe { self.as_message().read_unchecked::<u8>(5, 4) }
+    }
+
+    /// Gets the `encode_to_vec` field.
+    #[must_use]
+    pub fn encode_to_vec_(&self) -> Option<u8> {
+        unsafe { self.as_message().read_unchecked::<u8>(6, 5) }
     }
 }
 
