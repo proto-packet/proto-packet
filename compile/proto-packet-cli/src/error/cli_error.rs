@@ -16,6 +16,15 @@ pub enum CliError {
         error: io::Error,
     },
 
+    /// A schema file could not be written. (ex: to a temporary folder)
+    WriteSchemaFile {
+        /// The path of the schema file.
+        path: PathBuf,
+
+        /// The cause.
+        error: io::Error,
+    },
+
     /// The output could not be written.
     WriteOutput {
         /// The cause.
@@ -39,6 +48,15 @@ pub enum CliError {
         /// The path of the root folder.
         root: PathBuf,
     },
+
+    /// A git command failed. (ex: the ref doesn't exist)
+    Git {
+        /// The arguments of the command.
+        command: String,
+
+        /// The error it wrote.
+        message: String,
+    },
 }
 
 impl CliError {
@@ -48,9 +66,11 @@ impl CliError {
     pub const fn code(&self) -> &'static str {
         match self {
             Self::ReadSchemaFile { .. } => "CLI_READ_SCHEMA_FILE",
+            Self::WriteSchemaFile { .. } => "CLI_WRITE_SCHEMA_FILE",
             Self::WriteOutput { .. } => "CLI_WRITE_OUTPUT",
             Self::FindPath { .. } => "CLI_FIND_PATH",
             Self::FileNotInProject { .. } => "CLI_FILE_NOT_IN_PROJECT",
+            Self::Git { .. } => "CLI_GIT",
         }
     }
 }
@@ -62,7 +82,9 @@ impl CliError {
     pub fn report(&self) -> Report {
         let mut properties: Properties = Properties::default();
         match self {
-            Self::ReadSchemaFile { path, error } | Self::FindPath { path, error } => {
+            Self::ReadSchemaFile { path, error }
+            | Self::WriteSchemaFile { path, error }
+            | Self::FindPath { path, error } => {
                 properties.add_property("path", path.display().to_string());
                 properties.add_property("error", error.to_string());
             }
@@ -73,6 +95,10 @@ impl CliError {
                 properties.add_property("path", path.display().to_string());
                 properties.add_property("root", root.display().to_string());
             }
+            Self::Git { command, message } => {
+                properties.add_property("command", format!("git {command}"));
+                properties.add_property("error", message.as_str());
+            }
         }
         Report::from(Code::error(self.code(), self.to_string())).with_entry(properties)
     }
@@ -82,9 +108,10 @@ impl std::error::Error for CliError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::ReadSchemaFile { error, .. }
+            | Self::WriteSchemaFile { error, .. }
             | Self::WriteOutput { error }
             | Self::FindPath { error, .. } => Some(error),
-            Self::FileNotInProject { .. } => None,
+            Self::FileNotInProject { .. } | Self::Git { .. } => None,
         }
     }
 }
@@ -93,11 +120,13 @@ impl Display for CliError {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::ReadSchemaFile { .. } => f.write_str("could not read the schema file"),
+            Self::WriteSchemaFile { .. } => f.write_str("could not write the schema file"),
             Self::WriteOutput { .. } => f.write_str("could not write the output"),
             Self::FindPath { .. } => f.write_str("could not find the path"),
             Self::FileNotInProject { .. } => {
                 f.write_str("the schema file is not part of the project in the root folder")
             }
+            Self::Git { .. } => f.write_str("the git command failed"),
         }
     }
 }

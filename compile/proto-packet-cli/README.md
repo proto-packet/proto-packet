@@ -12,14 +12,15 @@ cargo install proto-packet-cli
 
 ## Commands
 
-| Command                            | Use                                                                             |
-|------------------------------------|---------------------------------------------------------------------------------|
-| `packet compile <source> <target>` | Compiles the project in the source folder to Rust code in the target folder.    |
-| `packet gen <file>`                | Generates the Rust code of a schema file & prints its files.                    |
-| `packet check <source>`            | Checks the project in the source folder & prints its warnings.                  |
-| `packet breaking <old> <new>`      | Checks the new version of a project for changes that break the old one.         |
-| `packet validate <file>`           | Validates a schema file & prints its semantic tree.                             |
-| `packet parse <file>`              | Parses a schema file & prints its syntax tree.                                  |
+| Command                                    | Use                                                                          |
+|--------------------------------------------|------------------------------------------------------------------------------|
+| `packet compile <source> <target>`         | Compiles the project in the source folder to Rust code in the target folder. |
+| `packet gen <file>`                        | Generates the Rust code of a schema file & prints its files.                 |
+| `packet check <source>`                    | Checks the project in the source folder & prints its warnings.               |
+| `packet breaking <old> <new>`              | Checks the new version of a project for changes that break the old one.      |
+| `packet breaking <source> --against <ref>` | Checks the project for changes that break it at the git ref.                 |
+| `packet validate <file>`                   | Validates a schema file & prints its semantic tree.                          |
+| `packet parse <file>`                      | Parses a schema file & prints its syntax tree.                               |
 
 With `--serde`, `compile` & `gen` also implement serde for the generated types.
 With `--deny-warnings`, `compile`, `check` & `gen` fail on any warning, & `compile` writes nothing.

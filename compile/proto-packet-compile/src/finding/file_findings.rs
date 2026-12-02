@@ -49,6 +49,11 @@ impl<F> FileFindings<F> {
     pub fn findings(&self) -> &[F] {
         self.findings.as_slice()
     }
+
+    /// Sets the `path` of the schema file the findings are reported at. (ex: `master:a.pps`)
+    pub fn set_path(&mut self, path: PathBuf) {
+        self.path = path;
+    }
 }
 
 impl<F> FileFindings<F>
