@@ -143,3 +143,23 @@ variant LargeVariant {
     // An array of 4 MiB.
     Large: box [4194304]u8 = 1;
 }
+
+// A chain of links, which ends at a case without a value.
+variant Chain {
+
+    // The end of the chain.
+    End = 1;
+
+    // The next link.
+    Next: box Link = 2;
+}
+
+// A link of a chain, which holds the rest of the chain.
+struct Link {
+
+    // The value.
+    value: u32;
+
+    // The rest of the chain.
+    rest: Chain;
+}

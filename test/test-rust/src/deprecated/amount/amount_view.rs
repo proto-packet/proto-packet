@@ -62,6 +62,16 @@ impl<'a> AmountView<'a> {
             Self::Encoded(encoded) => encoded.as_old_number(),
         }
     }
+
+    /// Checks if the variant is the `Nothing` case.
+    #[must_use]
+    #[deprecated]
+    pub fn is_nothing(&self) -> bool {
+        match self {
+            Self::Native(native) => super::Amount::is_nothing(native),
+            Self::Encoded(encoded) => encoded.is_nothing(),
+        }
+    }
 }
 
 impl AmountView<'_> {
@@ -132,6 +142,7 @@ impl<'a> AmountView<'a> {
                 super::Amount::OldNumber(value) => AmountViewCase::OldNumber(
                     <u16 as proto_packet::io::Element>::element_view(value),
                 ),
+                super::Amount::Nothing => AmountViewCase::Nothing,
             },
             Self::Encoded(encoded) => match encoded.case() {
                 super::AmountRefCase::Unrecognized { tag_number, value } => {
@@ -143,6 +154,7 @@ impl<'a> AmountView<'a> {
                 super::AmountRefCase::OldNumber(value) => {
                     AmountViewCase::OldNumber(<u16 as proto_packet::io::Element>::ref_view(value))
                 }
+                super::AmountRefCase::Nothing => AmountViewCase::Nothing,
             },
         }
     }
@@ -164,4 +176,8 @@ pub enum AmountViewCase<'a> {
     /// The `OldNumber` case.
     #[deprecated]
     OldNumber(u16),
+
+    /// The `Nothing` case.
+    #[deprecated]
+    Nothing,
 }

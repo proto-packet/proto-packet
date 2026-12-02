@@ -57,7 +57,7 @@ impl RustGenerator {
     /// # Note
     /// - The first case is for the cases the variant doesn't have.
     /// - An unrecognized case is kept & written back unchanged.
-    /// - A boxed case holds its value in a `Box`.
+    /// - A boxed case holds its value in a `Box`, & a case without a value is a unit case.
     /// - The order isn't derived, since a variant is ordered by its encoded bytes.
     fn gen_variant_dec(&self, context: &VariantContext) -> RustEnum {
         let mut dec: RustEnum = RustEnum::from(self.form_ident(context, Form::Native));
@@ -75,13 +75,10 @@ impl RustGenerator {
                     format!("{}::UnrecognizedCase", Self::UNRECOGNIZED_MOD).into(),
                 ])),
         );
-        for case in context.fields() {
-            let native_case: RustCase = RustCase::from(case.case_ident())
-                .with_comment(format!(" The `{}` case.", case.name()))
-                .with_fields(EnumFields::Unnamed(vec![
-                    self.case_stored_type(case).into(),
-                ]));
-            dec.add_case(self.with_deprecated(native_case, case.is_deprecated()));
+        for case in self.gen_enum_cases(context, |case: &VariantCaseContext| {
+            self.case_stored_type(case)
+        }) {
+            dec.add_case(case);
         }
         dec
     }
@@ -181,6 +178,7 @@ impl RustGenerator {
     /// - The order of a variant is the order of its bytes.
     /// - The bytes of a variant are its tag number & then its value.
     /// - Two values of a case are compared by their bytes, & two cases by their tag numbers.
+    /// - A case without a value has no bytes to compare.
     fn gen_variant_ord(&self, context: &VariantContext) -> ImplBlock {
         let cmp_tags = |a: &str, b: &str| format!("{}::cmp_tags({a}, {b})", Self::SUPPORT);
         let mut by_cases: MatchStatement = MatchStatement::from("(self, other)").with_match_case(
@@ -208,7 +206,14 @@ impl RustGenerator {
                 )),
             );
         }
-        if !context.fields().is_empty() {
+        for case in context.empty_cases() {
+            let pattern: String = format!("Self::{}", case.case_ident());
+            by_cases.add_match_case(
+                MatchCase::from(format!("({pattern}, {pattern})"))
+                    .with_literal(format!("{}::Equal", Self::ORDERING)),
+            );
+        }
+        if context.has_cases() {
             by_cases.add_match_case(
                 MatchCase::from("_")
                     .with_literal(cmp_tags("self.tag_number()", "other.tag_number()")),
@@ -252,6 +257,12 @@ impl RustGenerator {
                 MatchCase::from(self.case_pattern(case, "value")).with_literal(equal),
             );
         }
+        for case in context.empty_cases() {
+            cases.add_match_case(
+                MatchCase::from(format!("Self::{}", case.case_ident()))
+                    .with_literal(format!("other.{}()", case.check_ident())),
+            );
+        }
         let signature: Signature = Signature::from("eq")
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("other", format!("&super::{ref_ident}<'_>"))))
@@ -270,6 +281,12 @@ impl RustGenerator {
         for case in context.fields() {
             tag_numbers.add_match_case(
                 MatchCase::from(self.case_pattern(case, "_"))
+                    .with_literal(self.tag_number_expression(case.tag_number())),
+            );
+        }
+        for case in context.empty_cases() {
+            tag_numbers.add_match_case(
+                MatchCase::from(format!("Self::{}", case.case_ident()))
                     .with_literal(self.tag_number_expression(case.tag_number())),
             );
         }
@@ -302,6 +319,13 @@ impl RustGenerator {
                 self.gen_field_getter(case, Form::Native, signature)
                     .with_statement(value),
             );
+        }
+        for case in context.empty_cases() {
+            let check: Function = self
+                .gen_case_check(case)
+                .with_const(true)
+                .with_literal(format!("matches!(self, Self::{})", case.case_ident()));
+            cases.add_function(check);
         }
         cases
     }
@@ -350,6 +374,12 @@ impl RustGenerator {
                 ),
             );
         }
+        for case in context.empty_cases() {
+            len.add_match_case(
+                MatchCase::from(format!("Self::{}", case.case_ident()))
+                    .with_literal(self.empty_case_len()),
+            );
+        }
         len
     }
 
@@ -372,6 +402,12 @@ impl RustGenerator {
                     self.tag_number_expression(case.tag_number()),
                     self.case_element_expression(case, "value")
                 )),
+            );
+        }
+        for case in context.empty_cases() {
+            encode.add_match_case(
+                MatchCase::from(format!("Self::{}", case.case_ident()))
+                    .with_literal(self.empty_case_encode(case)),
             );
         }
         self.gen_encode_to_slice_unchecked(context.noun(), "target")
@@ -408,7 +444,7 @@ impl RustGenerator {
                 "let variant: {0}::VariantRef<'_> = unsafe {{ {0}::VariantRef::new_unchecked(bytes) }}",
                 Self::VARIANT
             ));
-        if context.fields().is_empty() {
+        if !context.has_cases() {
             decode_unchecked.add_literal(unrecognized);
         } else {
             let mut cases: MatchStatement = MatchStatement::from("variant.tag().get()");
@@ -419,6 +455,12 @@ impl RustGenerator {
                 cases.add_match_case(
                     MatchCase::from(case.tag_number().to_string())
                         .with_literal(format!("Self::{}({value})", case.case_ident())),
+                );
+            }
+            for case in context.empty_cases() {
+                cases.add_match_case(
+                    MatchCase::from(case.tag_number().to_string())
+                        .with_literal(format!("Self::{}", case.case_ident())),
                 );
             }
             cases.add_match_case(MatchCase::from("_").with_literal(unrecognized));

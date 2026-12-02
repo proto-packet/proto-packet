@@ -35,7 +35,7 @@ impl RustGenerator {
             Form::Ref => self.gen_struct_ref(context, &mut block),
             Form::Mut => self.gen_struct_mut(context, &mut block),
             Form::Buf => self.gen_struct_buf(context, &mut block),
-            Form::View => self.gen_view(context, &mut block),
+            Form::View => self.gen_view(context, Vec::default(), &mut block),
             Form::ViewMut => self.gen_struct_view_mut(context, &mut block),
             Form::Builder => self.gen_struct_builder(context, &mut block),
         }

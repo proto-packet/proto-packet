@@ -127,16 +127,17 @@ impl RustGenerator {
     ///
     /// # Note
     /// - No case can be named like the case of unrecognized tag numbers.
-    /// - With `has_getters`, two cases can't make the same getter.
-    /// - Two cases can make the same getter. (ex: `FooBar` & `Foo_Bar` make `as_foo_bar`)
+    /// - With `has_functions`, two cases can't make the same function of a case.
+    /// - Two cases can make the same function. (ex: `FooBar` & `Foo_Bar` make `set_foo_bar`)
+    /// - Every case of a variant has a setter in the buf, so the setters are checked.
     fn check_case_names(
         &self,
         mod_path: &ModPath,
         type_name: TypeNameRef<'_>,
         cases: &[CaseNames<'_>],
-        has_getters: bool,
+        has_functions: bool,
     ) -> Result<(), GenError> {
-        let mut getters: BTreeMap<String, CaseNameRef<'_>> = BTreeMap::default();
+        let mut setters: BTreeMap<String, CaseNameRef<'_>> = BTreeMap::default();
         for (case_name, name) in cases {
             if *name == Self::UNRECOGNIZED {
                 return Err(GenError::ReservedCaseName {
@@ -146,21 +147,21 @@ impl RustGenerator {
                     case_name: case_name.into_owned(),
                 });
             }
-            if !has_getters {
+            if !has_functions {
                 continue;
             }
-            let getter: String = self.case_getter_ident(name);
-            if let Some(first) = getters.get(&getter) {
+            let setter: String = self.case_setter_ident(name);
+            if let Some(first) = setters.get(&setter) {
                 return Err(GenError::CaseNameConflict {
                     language: Self::LANGUAGE,
                     mod_path: mod_path.clone(),
                     type_name: type_name.into_owned(),
                     first: first.into_owned(),
                     second: case_name.into_owned(),
-                    name: getter,
+                    name: setter,
                 });
             }
-            getters.insert(getter, *case_name);
+            setters.insert(setter, *case_name);
         }
         Ok(())
     }

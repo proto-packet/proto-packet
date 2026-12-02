@@ -1,0 +1,22 @@
+// A value, with cases without values around a case with one.
+variant Value {
+
+    // No value.
+    None = 1;
+
+    // A number.
+    Number: u32 = 2;
+
+    // A value that isn't known.
+    Unknown = 3;
+}
+
+// A signal, with only cases without values.
+variant Signal {
+
+    // A start.
+    Start = 1;
+
+    // A stop.
+    Stop = 2;
+}

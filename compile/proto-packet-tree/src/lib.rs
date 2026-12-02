@@ -55,4 +55,3 @@ impl_with_reserved!(Variant, cases);
 
 impl_with_type_tag!(MessageField);
 impl_with_type_tag!(StructField);
-impl_with_type_tag!(VariantCase);

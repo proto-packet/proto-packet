@@ -49,22 +49,4 @@ impl RustGenerator {
             .collect();
         self.gen_lints(&[context.rust_name()], &fields)
     }
-
-    /// Generates the start of a file of the type declaration with cases.
-    ///
-    /// # Note
-    /// - The cases are linted as camel case, since they are cases of a Rust enum.
-    pub(crate) fn gen_case_lints<C>(&self, context: &C) -> Block
-    where
-        C: TypeDecContext,
-    {
-        let mut names: Vec<&str> = vec![context.rust_name()];
-        names.extend(
-            context
-                .fields()
-                .iter()
-                .map(|case: &C::Field| case.rust_name()),
-        );
-        self.gen_lints(&names, &[])
-    }
 }

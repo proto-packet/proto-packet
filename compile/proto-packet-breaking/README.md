@@ -8,7 +8,7 @@ A change is breaking when the data that one version writes isn't read the same w
 - A struct has different fields, which changes its layout.
 - A message field has a different type, or is removed without reserving its tag number.
 - An enum or a variant case is removed, an enum case has a different tag number, or a variant
-  case has a different type.
+  case has a different type, or gains or loses its value.
 - A call of a service is removed, or has a different request or response type.
 - A reserved tag number or name isn't reserved anymore.
 - A field or a case is renamed. Its name isn't in the binary data, but it is in the JSON & YAML data

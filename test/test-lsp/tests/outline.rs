@@ -60,6 +60,27 @@ fn types_and_members() {
 }
 
 #[test]
+fn empty_cases() {
+    // a case without a value has only its tag number
+    let mut client: LspClient = LspClient::start();
+    let text: String = client.text("shapes.pps").replace(
+        "    Thick: u16 = 2;\n",
+        "    Thick: u16 = 2;\n\n    // No outline.\n    None = 3;\n",
+    );
+    client.open_with("shapes.pps", text.as_str());
+    let symbols: Vec<DocumentSymbol> = outline(&mut client, "shapes.pps");
+    let cases: &[DocumentSymbol] = symbols[1].children.as_deref().expect("cases");
+    assert_eq!(
+        parts(cases),
+        [
+            ("Thin", SymbolKind::ENUM_MEMBER, Some("u8 = 1")),
+            ("Thick", SymbolKind::ENUM_MEMBER, Some("u16 = 2")),
+            ("None", SymbolKind::ENUM_MEMBER, Some("= 3")),
+        ]
+    );
+}
+
+#[test]
 fn ranges() {
     // a type spans its comments to its closing brace
     let mut client: LspClient = LspClient::start();

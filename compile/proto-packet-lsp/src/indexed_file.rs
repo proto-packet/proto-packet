@@ -237,9 +237,11 @@ fn type_tags(type_dec: &TypeDecTree) -> Vec<&TypeTagTree> {
             .map(|field| &field.type_tag)
             .collect(),
         TypeDecTree::Enum(_) => Vec::default(),
-        TypeDecTree::Variant(variant) => {
-            variant.members.iter().map(|case| &case.type_tag).collect()
-        }
+        TypeDecTree::Variant(variant) => variant
+            .members
+            .iter()
+            .filter_map(|case| case.type_tag.as_ref())
+            .collect(),
         TypeDecTree::Service(service) => service
             .members
             .iter()

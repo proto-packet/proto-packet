@@ -20,6 +20,7 @@ impl AmountRef<'_> {
         match variant.tag().get() {
             1 => variant.validate_value::<u32>(),
             2 => variant.validate_value::<u16>(),
+            3 => variant.validate_empty_value(),
             _ => Ok(()),
         }
     }
@@ -93,6 +94,13 @@ impl<'a> AmountRef<'a> {
     pub fn as_old_number(&self) -> Option<u16> {
         unsafe { self.as_variant().read_unchecked::<u16>(2) }
     }
+
+    /// Checks if the variant is the `Nothing` case.
+    #[must_use]
+    #[deprecated]
+    pub fn is_nothing(&self) -> bool {
+        self.as_variant().tag().get() == 3
+    }
 }
 
 impl<'a> AmountRef<'a> {
@@ -108,6 +116,7 @@ impl<'a> AmountRef<'a> {
             2 => AmountRefCase::OldNumber(unsafe {
                 <u16 as proto_packet::io::Element>::read_element_unchecked(variant.value())
             }),
+            3 => AmountRefCase::Nothing,
             _ => AmountRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),
@@ -186,4 +195,8 @@ pub enum AmountRefCase<'a> {
     /// The `OldNumber` case.
     #[deprecated]
     OldNumber(u16),
+
+    /// The `Nothing` case.
+    #[deprecated]
+    Nothing,
 }

@@ -108,6 +108,16 @@ where
     Ok(())
 }
 
+/// Replaces the `bytes` of a variant with the case with the `tag`, which has no value.
+///
+/// # Note
+/// - The variant is only the tag, which fits the allocation of the `bytes` of any variant.
+pub fn set_empty_case(bytes: &mut Vec<u8>, tag: NonZeroU16) {
+    bytes.clear();
+    bytes.resize(VariantRef::TAG_SIZE, 0);
+    unsafe { encode_u16_unchecked(tag.get(), bytes.as_mut_slice(), 0) };
+}
+
 /// Compares the tag numbers `a` & `b` of two variants by their encoded bytes.
 #[inline]
 #[must_use]

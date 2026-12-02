@@ -124,6 +124,9 @@ pub enum BreakingChange {
     },
 
     /// A variant case has a different type for its tag number.
+    ///
+    /// # Note
+    /// - A case that gains or loses its value has a different type.
     CaseTypeChanged {
         /// The name of the variant.
         name: QualifiedName,

@@ -27,7 +27,7 @@ enum Color {
     Green = 2;
 }
 
-// A variant with an added case.
+// A variant with added cases, with a value & without one.
 variant Shape {
 
     // A circle.
@@ -35,6 +35,9 @@ variant Shape {
 
     // A square.
     Square: u16 = 2;
+
+    // No shape.
+    None = 3;
 }
 
 // A service with an added call.

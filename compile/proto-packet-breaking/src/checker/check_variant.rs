@@ -1,5 +1,5 @@
 use crate::{BreakingChange, BreakingChecker};
-use proto_packet_tree::{QualifiedName, Variant, VariantCase, WithCaseName, WithTypeTag};
+use proto_packet_tree::{QualifiedName, Variant, VariantCase, WithCaseName};
 
 impl BreakingChecker {
     //! Variants

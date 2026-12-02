@@ -104,13 +104,17 @@ impl SchemaWriter {
 
     /// Gets the schema text of the struct `field`.
     fn struct_field_text(&self, field: &StructField) -> String {
-        let head: String = format!("{}: {}", field.field_name(), self.member_type_text(field));
+        let head: String = format!(
+            "{}: {}",
+            field.field_name(),
+            self.member_type_text(field.type_tag(), field.is_boxed())
+        );
         self.member_text(field, head.as_str())
     }
 
     /// Gets the schema text of the message `field`.
     fn message_field_text(&self, field: &MessageField) -> String {
-        let type_tag: String = self.member_type_text(field);
+        let type_tag: String = self.member_type_text(field.type_tag(), field.is_boxed());
         let head: String = format!(
             "{}: {type_tag} = {}",
             field.field_name(),
@@ -126,9 +130,19 @@ impl SchemaWriter {
     }
 
     /// Gets the schema text of the variant `case`.
+    ///
+    /// # Note
+    /// - A case without a value has no type. (ex: `None = 1`)
     fn variant_case_text(&self, case: &VariantCase) -> String {
-        let type_tag: String = self.member_type_text(case);
-        let head: String = format!("{}: {type_tag} = {}", case.case_name(), case.tag_number());
+        let head: String = match case.type_tag() {
+            Some(type_tag) => format!(
+                "{}: {} = {}",
+                case.case_name(),
+                self.member_type_text(type_tag, case.is_boxed()),
+                case.tag_number()
+            ),
+            None => format!("{} = {}", case.case_name(), case.tag_number()),
+        };
         self.member_text(case, head.as_str())
     }
 
@@ -165,13 +179,10 @@ impl SchemaWriter {
         }
     }
 
-    /// Gets the schema text of the type of the `member`, with its `box`.
-    fn member_type_text<M>(&self, member: &M) -> String
-    where
-        M: WithTypeTag,
-    {
-        let boxed: &str = if member.is_boxed() { "box " } else { "" };
-        format!("{boxed}{}", self.type_tag_text(member.type_tag()))
+    /// Gets the schema text of the `type_tag` of a member, with its `box` if it `is_boxed`.
+    fn member_type_text(&self, type_tag: &TypeTag, is_boxed: bool) -> String {
+        let boxed: &str = if is_boxed { "box " } else { "" };
+        format!("{boxed}{}", self.type_tag_text(type_tag))
     }
 }
 

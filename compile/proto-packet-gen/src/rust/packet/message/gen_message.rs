@@ -63,7 +63,7 @@ impl RustGenerator {
             Form::Native => self.gen_message_native(context, &mut block),
             Form::Ref => self.gen_message_ref(context, &mut block),
             Form::Buf => self.gen_message_buf(context, &mut block),
-            Form::View => self.gen_view(context, &mut block),
+            Form::View => self.gen_view(context, Vec::default(), &mut block),
             Form::Builder => self.gen_message_builder(context, &mut block),
             Form::Mut | Form::ViewMut => {}
         }

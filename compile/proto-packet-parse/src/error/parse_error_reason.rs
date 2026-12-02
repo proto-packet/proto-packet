@@ -68,9 +68,6 @@ pub enum ParseErrorReason {
     /// An enum or a variant case has no tag number.
     MissingCaseTagNumber,
 
-    /// A variant case has no type.
-    MissingCaseType,
-
     /// A field or a case has more than one `box`.
     DuplicateBox,
 
@@ -139,7 +136,6 @@ impl ParseErrorReason {
             Self::UnexpectedCaseType => "P_UNEXPECTED_CASE_TYPE",
             Self::MissingFieldTagNumber => "P_MISSING_FIELD_TAG_NUMBER",
             Self::MissingCaseTagNumber => "P_MISSING_CASE_TAG_NUMBER",
-            Self::MissingCaseType => "P_MISSING_CASE_TYPE",
             Self::DuplicateBox => "P_DUPLICATE_BOX",
             Self::MisplacedBox => "P_MISPLACED_BOX",
             Self::DuplicateDeprecated => "P_DUPLICATE_DEPRECATED",
@@ -183,7 +179,6 @@ impl ParseErrorReason {
             Self::UnexpectedCaseType => "enum cases have no types",
             Self::MissingFieldTagNumber => "message fields need a tag number",
             Self::MissingCaseTagNumber => "enum & variant cases need a tag number",
-            Self::MissingCaseType => "variant cases need a type",
             Self::DuplicateBox => "a field or a case can only be a `box` once",
             Self::MisplacedBox => "a `box` goes in front of the type of a field or a case",
             Self::DuplicateDeprecated => "a type or a member can only be `deprecated` once",

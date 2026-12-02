@@ -105,6 +105,21 @@ impl<'a> VariantRef<'a> {
         T::validate_element(self.value())
     }
 
+    /// Validates the value as the value of a case without a value, which has no bytes.
+    ///
+    /// # Errors
+    /// Returns an error if the value has any bytes.
+    #[inline]
+    pub fn validate_empty_value(&self) -> Result<(), Error> {
+        match self.value().len() {
+            0 => Ok(()),
+            actual => Err(Error::TooLong {
+                expected: 0,
+                actual,
+            }),
+        }
+    }
+
     /// Validates the value as the type `T`, with the `levels` that are left for it.
     ///
     /// # Errors

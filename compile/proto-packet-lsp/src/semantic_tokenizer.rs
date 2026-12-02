@@ -218,7 +218,9 @@ impl SemanticTokenizer<'_> {
                         &case.config,
                         found,
                     );
-                    self.add_type_tag(file, &case.type_tag, found);
+                    if let Some(type_tag) = &case.type_tag {
+                        self.add_type_tag(file, type_tag, found);
+                    }
                 }
                 (TokenKind::EnumMember, variant.reserved.as_slice())
             }

@@ -67,42 +67,45 @@ impl ProjectLinker {
         match type_dec {
             TypeDec::Struct(structure) => self
                 .typed_members(structure.fields(), |field: &StructField| {
-                    field.field_name().to_string()
+                    (field.field_name().to_string(), vec![field.type_tag()])
                 }),
             TypeDec::Message(message) => self
                 .typed_members(message.fields(), |field: &MessageField| {
-                    field.field_name().to_string()
+                    (field.field_name().to_string(), vec![field.type_tag()])
                 }),
             TypeDec::Enum(_) => Vec::default(),
-            TypeDec::Variant(variant) => self
-                .typed_members(variant.cases(), |case: &VariantCase| {
-                    case.case_name().to_string()
-                }),
-            TypeDec::Service(service) => service
-                .calls()
-                .iter()
-                .filter(|call: &&ServiceCall| !call.is_deprecated())
-                .map(|call: &ServiceCall| {
-                    let type_tags: Vec<&TypeTag> = vec![call.request(), call.response()];
-                    (call.call_name().to_string(), type_tags)
+            TypeDec::Variant(variant) => {
+                self.typed_members(variant.cases(), |case: &VariantCase| {
+                    (
+                        case.case_name().to_string(),
+                        case.type_tag().into_iter().collect(),
+                    )
                 })
-                .collect(),
+            }
+            TypeDec::Service(service) => {
+                self.typed_members(service.calls(), |call: &ServiceCall| {
+                    (
+                        call.call_name().to_string(),
+                        vec![call.request(), call.response()],
+                    )
+                })
+            }
         }
     }
 
-    /// Gets the name & the type tag of each of the `members` that isn't deprecated.
+    /// Gets the name & the type tags of each of the `members` that isn't deprecated.
     ///
     /// # Note
-    /// - The `name` fn gets the name of a member.
-    fn typed_members<'a, M, N>(&self, members: &'a [M], name: N) -> Vec<(String, Vec<&'a TypeTag>)>
+    /// - The `typed` fn gets the name & the type tags of a member.
+    fn typed_members<'a, M, T>(&self, members: &'a [M], typed: T) -> Vec<(String, Vec<&'a TypeTag>)>
     where
-        M: WithDeprecated + WithTypeTag,
-        N: Fn(&M) -> String,
+        M: WithDeprecated,
+        T: Fn(&'a M) -> (String, Vec<&'a TypeTag>),
     {
         members
             .iter()
             .filter(|member: &&M| !member.is_deprecated())
-            .map(|member: &M| (name(member), vec![member.type_tag()]))
+            .map(typed)
             .collect()
     }
 

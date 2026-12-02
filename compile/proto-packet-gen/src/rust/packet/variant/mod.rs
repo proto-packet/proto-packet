@@ -1,6 +1,8 @@
+pub(crate) use empty_case_context::*;
 pub(crate) use variant_case_context::*;
 pub(crate) use variant_context::*;
 
+mod empty_case_context;
 mod variant_case_context;
 mod variant_context;
 

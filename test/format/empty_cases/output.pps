@@ -1,0 +1,8 @@
+// A variant with cases without values.
+variant Value {
+    None = 1;
+    Number: u32 = 2;
+    deprecated Unknown = 3 {
+        config rust.name = "Other";
+    };
+}
