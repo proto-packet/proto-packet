@@ -138,6 +138,24 @@ for folder in "$TEST_DIR/warnings/"*/; do
     rm -r "$target"
 done
 
+# Breaking Changes: each case is an old & a new project, & the new one breaks the old one with the
+# error code on the first line of its first schema file, or breaks nothing without one.
+for case in "$TEST_DIR/breaking/"*/; do
+    case="${case%/}"
+    code="$(head -n 1 "$(find "$case/new" -name '*.pps' | sort | head -n 1)" | sed -n 's|^// error: ||p')"
+    if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
+        -p proto-packet-cli -- breaking "$case/old" "$case/new" 2>&1)"; then
+        if [[ -n "$code" ]]; then
+            echo "expected $code: $case" >&2
+            exit 1
+        fi
+    elif [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected ${code:-no breaking change}: $case" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+
 # Rust: Format, Lint, Document & Test, which records the test vectors
 cargo fmt --manifest-path "$RUST_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$RUST_DIR/Cargo.toml" --all-targets -- -D warnings

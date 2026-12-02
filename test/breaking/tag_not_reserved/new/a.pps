@@ -1,0 +1,5 @@
+// error: B_TAG_NOT_RESERVED
+
+message A {
+    x: u8 = 1;
+}

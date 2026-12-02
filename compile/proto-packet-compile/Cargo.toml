@@ -12,6 +12,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
+proto-packet-breaking = { workspace = true }
 proto-packet-gen = { workspace = true }
 proto-packet-link = { workspace = true }
 proto-packet-parse = { workspace = true }

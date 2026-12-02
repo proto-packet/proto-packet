@@ -17,6 +17,7 @@ cargo install proto-packet-cli
 | `packet compile <source> <target>` | Compiles the project in the source folder to Rust code in the target folder.    |
 | `packet gen <file>`                | Generates the Rust code of a schema file & prints its files.                    |
 | `packet check <source>`            | Checks the project in the source folder & prints its warnings.                  |
+| `packet breaking <old> <new>`      | Checks the new version of a project for changes that break the old one.         |
 | `packet validate <file>`           | Validates a schema file & prints its semantic tree.                             |
 | `packet parse <file>`              | Parses a schema file & prints its syntax tree.                                  |
 

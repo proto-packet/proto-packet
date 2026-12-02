@@ -257,7 +257,7 @@ impl CompileError {
     fn first_warning<'a>(&self, warnings: &'a [FileWarnings]) -> Option<&'a LinkWarning> {
         warnings
             .iter()
-            .find_map(|file: &FileWarnings| file.warnings().first())
+            .find_map(|file: &FileWarnings| file.findings().first())
     }
 }
 

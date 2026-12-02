@@ -1,0 +1,5 @@
+// error: B_CASE_REMOVED
+
+enum A {
+    One = 1;
+}

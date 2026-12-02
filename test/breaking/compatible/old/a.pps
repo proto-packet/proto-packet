@@ -1,0 +1,38 @@
+// A struct.
+struct Point {
+
+    // The x coordinate.
+    x: u8;
+}
+
+// A message.
+message Label {
+
+    // The text.
+    text: string = 1;
+
+    // The size.
+    size: u8 = 2;
+}
+
+// An enum.
+enum Color {
+    reserved 5 to 6;
+
+    // Red.
+    Red = 1;
+}
+
+// A variant.
+variant Shape {
+
+    // A circle.
+    Circle: u8 = 1;
+}
+
+// A service.
+service Greeter {
+
+    // Greets.
+    greet: Label returns Label;
+}

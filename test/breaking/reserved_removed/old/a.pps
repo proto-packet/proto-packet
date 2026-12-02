@@ -1,0 +1,5 @@
+message A {
+    reserved 2 to 4, old;
+
+    x: u8 = 1;
+}

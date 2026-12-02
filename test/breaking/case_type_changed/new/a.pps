@@ -1,0 +1,5 @@
+// error: B_CASE_TYPE_CHANGED
+
+variant A {
+    One: string = 1;
+}

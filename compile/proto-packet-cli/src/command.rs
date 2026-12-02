@@ -50,6 +50,15 @@ pub enum Command {
         deny_warnings: bool,
     },
 
+    /// Checks a new version of a project for changes that break the data of an old version.
+    Breaking {
+        /// The folder of the old version of the project.
+        old: PathBuf,
+
+        /// The folder of the new version of the project.
+        new: PathBuf,
+    },
+
     /// Compiles the project in a source folder to Rust code in a target folder.
     Compile {
         /// The source folder.
@@ -78,6 +87,7 @@ impl Command {
             Self::Validate { file } => self.validate(file.as_path()),
             Self::Gen { file, root, .. } => self.generate(file.as_path(), root.as_deref()),
             Self::Check { source, .. } => self.check(source.as_path()),
+            Self::Breaking { old, new } => self.breaking(old.as_path(), new.as_path()),
             Self::Compile { source, target, .. } => {
                 self.compile(source.as_path(), target.as_path())
             }

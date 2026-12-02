@@ -1,0 +1,5 @@
+// error: B_STRUCT_CHANGED
+
+struct A {
+    x: u16;
+}

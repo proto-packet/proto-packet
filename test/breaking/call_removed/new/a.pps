@@ -1,0 +1,3 @@
+// error: B_CALL_REMOVED
+
+service S {}

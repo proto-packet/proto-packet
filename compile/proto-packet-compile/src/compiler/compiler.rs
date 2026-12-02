@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 /// The path of the schema file of each mod path, a linked project & its warnings.
-type Linked = (BTreeMap<ModPath, PathBuf>, LinkedProject, Vec<LinkWarning>);
+pub(crate) type Linked = (BTreeMap<ModPath, PathBuf>, LinkedProject, Vec<LinkWarning>);
 
 /// A compiler of projects.
 #[must_use]
@@ -152,7 +152,10 @@ impl Compiler {
     ///
     /// # Note
     /// - Returns the path of the schema file of each mod path, the linked project & its warnings.
-    fn linked_project(&self, schema_sources: Vec<SchemaSource>) -> Result<Linked, CompileError> {
+    pub(crate) fn linked_project(
+        &self,
+        schema_sources: Vec<SchemaSource>,
+    ) -> Result<Linked, CompileError> {
         let file_paths: BTreeMap<ModPath, PathBuf> = self.file_paths(&schema_sources);
         let project: Project = self.project_reader.create_project(schema_sources)?;
         let (project, warnings): (LinkedProject, Vec<LinkWarning>) = self

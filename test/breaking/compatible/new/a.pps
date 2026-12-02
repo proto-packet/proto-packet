@@ -1,0 +1,51 @@
+// A struct.
+struct Point {
+
+    // The x coordinate.
+    x: u8;
+}
+
+// A message with a removed field, whose tag number is reserved, & an added field.
+message Label {
+    reserved 2;
+
+    // The text.
+    text: string = 1;
+
+    // The weight.
+    weight: u16 = 3;
+}
+
+// An enum with an added case, & a reserved range that is split.
+enum Color {
+    reserved 5, 6;
+
+    // Red.
+    Red = 1;
+
+    // Green.
+    Green = 2;
+}
+
+// A variant with an added case.
+variant Shape {
+
+    // A circle.
+    Circle: u8 = 1;
+
+    // A square.
+    Square: u16 = 2;
+}
+
+// A service with an added call.
+service Greeter {
+
+    // Greets.
+    greet: Label returns Label;
+
+    // Waves.
+    wave: u8 returns u8;
+}
+
+// An added type.
+struct Extra {}

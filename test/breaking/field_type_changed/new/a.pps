@@ -1,0 +1,5 @@
+// error: B_FIELD_TYPE_CHANGED
+
+message A {
+    x: u16 = 1;
+}
