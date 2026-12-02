@@ -98,7 +98,10 @@ impl RootFinder {
                     files.insert(self.file_path(mod_path));
                 }
             }
-            TypeTag::List { base } | TypeTag::Array { base, .. } | TypeTag::Option { base } => {
+            TypeTag::List { base }
+            | TypeTag::Array { base, .. }
+            | TypeTag::Set { base }
+            | TypeTag::Option { base } => {
                 self.add_named_files(base, files);
             }
             TypeTag::Map { key, value } => {

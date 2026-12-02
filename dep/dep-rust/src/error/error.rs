@@ -53,6 +53,9 @@ pub enum Error {
     /// The keys & the values of a map do not match, or its keys are not strictly increasing.
     InvalidMap,
 
+    /// The elements of a set are not strictly increasing.
+    InvalidSet,
+
     /// The count of a message is 0, a tag is 0, or its tags are not strictly increasing.
     InvalidMessage,
 
@@ -88,6 +91,7 @@ impl Display for Error {
             Self::InvalidBool => f.write_str("invalid bool"),
             Self::InvalidList => f.write_str("invalid list"),
             Self::InvalidMap => f.write_str("invalid map"),
+            Self::InvalidSet => f.write_str("invalid set"),
             Self::InvalidMessage => f.write_str("invalid message"),
             Self::InvalidEnum => f.write_str("invalid enum"),
             Self::InvalidVariant => f.write_str("invalid variant"),

@@ -21,6 +21,7 @@ impl ListCasesRef<'_> {
             1 => variant.validate_value::<[u8; 3]>(),
             2 => variant.validate_value::<Vec<u8>>(),
             3 => variant.validate_value::<std::collections::BTreeMap<String, u8>>(),
+            4 => variant.validate_value::<std::collections::BTreeSet<String>>(),
             _ => Ok(()),
         }
     }
@@ -102,6 +103,15 @@ impl<'a> ListCasesRef<'a> {
                 .read_unchecked::<std::collections::BTreeMap<String, u8>>(3)
         }
     }
+
+    /// Gets the `Four` case.
+    #[must_use]
+    pub fn as_four(&self) -> Option<proto_packet::io::SetRef<'a, String>> {
+        unsafe {
+            self.as_variant()
+                .read_unchecked::<std::collections::BTreeSet<String>>(4)
+        }
+    }
 }
 
 impl<'a> ListCasesRef<'a> {
@@ -119,6 +129,9 @@ impl<'a> ListCasesRef<'a> {
             }),
             3 => ListCasesRefCase::Three(unsafe {
                 <std::collections::BTreeMap<String, u8> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+            }),
+            4 => ListCasesRefCase::Four(unsafe {
+                <std::collections::BTreeSet<String> as proto_packet::io::Element>::read_element_unchecked(variant.value())
             }),
             _ => ListCasesRefCase::Unrecognized {
                 tag_number: variant.tag(),
@@ -200,4 +213,7 @@ pub enum ListCasesRefCase<'a> {
 
     /// The `Three` case.
     Three(proto_packet::io::MapRef<'a, String, u8>),
+
+    /// The `Four` case.
+    Four(proto_packet::io::SetRef<'a, String>),
 }

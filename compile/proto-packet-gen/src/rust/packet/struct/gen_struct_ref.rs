@@ -166,6 +166,7 @@ impl RustGenerator {
             FieldKind::Array { base, len, .. } => {
                 Some(format!("{io}::ArrayRef::<{base}, {len}>::{validate}"))
             }
+            FieldKind::Set { base, .. } => Some(format!("{io}::SetRef::<{base}>::{validate}")),
             FieldKind::Map { key, value, .. } => {
                 Some(format!("{io}::MapRef::<{key}, {value}>::{validate}"))
             }

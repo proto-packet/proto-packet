@@ -5,4 +5,5 @@ mod lists;
 mod maps;
 mod options;
 mod scalars;
+mod sets;
 mod strings;

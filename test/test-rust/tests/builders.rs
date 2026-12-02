@@ -1,7 +1,7 @@
 #[macro_use]
 mod support;
 
-use proto_packet::build::{List, Map};
+use proto_packet::build::{List, Map, Set};
 use proto_packet::message;
 use proto_packet::types::{Date, Duration, Float32, Float64, Microtime, Millitime, Nanotime, Uuid};
 use proto_packet_test::boxing::{
@@ -50,7 +50,7 @@ use proto_packet_test::variants::fields::{
     VariantFields, VariantFieldsBuilder, VariantMessage, VariantMessageBuilder,
 };
 use proto_packet_test::variants::shapes::{Shape, ShapeBuilder, ShapeTwo, ShapeTwoBuilder};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use support::uuid;
 
 /// Checks that the `builder` is encoded to the bytes of the native `value`.
@@ -265,6 +265,7 @@ fn message_collections() {
         (Entry::default(), Entry::default()),
     ]);
     let nine: [Entry; 2] = [entry("a", 1), Entry::default()];
+    let ten: BTreeSet<Entry> = BTreeSet::from([entry("k", 1), Entry::default()]);
 
     // an array & a map hold the sources of their values, & a map's slice is in key order
     let six_text: [&str; 2] = ["x", "yz"];
@@ -287,6 +288,7 @@ fn message_collections() {
         seven: Some(Map::from(&seven_entries)),
         eight: Some(Map::from(&eight_entries)),
         nine: Some(&nine_builders),
+        ten: Some(Set::from(&ten)),
     };
     let native: Collections = Collections::default()
         .with_one(Some(vec![1, 2]))
@@ -297,7 +299,8 @@ fn message_collections() {
         .with_six(Some(six.clone()))
         .with_seven(Some(seven.clone()))
         .with_eight(Some(eight.clone()))
-        .with_nine(Some(nine.clone()));
+        .with_nine(Some(nine.clone()))
+        .with_ten(Some(ten.clone()));
     check_builder!(&builder, &native);
 
     // a collection without elements is still present

@@ -13,4 +13,5 @@ pub mod nested;
 pub mod optional_fields;
 pub mod optional_values;
 pub mod plain;
+pub mod sets;
 pub mod types;

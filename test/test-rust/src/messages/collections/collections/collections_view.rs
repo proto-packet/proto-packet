@@ -154,6 +154,19 @@ impl<'a> CollectionsView<'a> {
             Self::Encoded(encoded) => encoded.nine().map(proto_packet::io::ArrayView::from),
         }
     }
+
+    /// Gets the `ten` field.
+    #[must_use]
+    pub fn ten(
+        &self,
+    ) -> Option<proto_packet::io::SetView<'a, crate::messages::collections::Entry>> {
+        match self {
+            Self::Native(native) => {
+                super::Collections::ten(native).map(proto_packet::io::SetView::from)
+            }
+            Self::Encoded(encoded) => encoded.ten().map(proto_packet::io::SetView::from),
+        }
+    }
 }
 
 impl CollectionsView<'_> {

@@ -105,7 +105,7 @@ impl RustGenerator {
             type_tag @ TypeTag::Array { .. } => {
                 form != Form::Native || self.is_type_must_use(type_tag)
             }
-            TypeTag::Map { .. } => form != Form::Native,
+            TypeTag::Set { .. } | TypeTag::Map { .. } => form != Form::Native,
             TypeTag::Option { .. } => false,
         }
     }
@@ -124,6 +124,7 @@ impl RustGenerator {
             TypeTag::General(_)
             | TypeTag::Integer(_)
             | TypeTag::List { .. }
+            | TypeTag::Set { .. }
             | TypeTag::Map { .. }
             | TypeTag::Option { .. } => false,
         }
@@ -192,6 +193,11 @@ impl RustGenerator {
     fn getter_form_types(&self, kind: &FieldKind, life: &str) -> Option<[String; 3]> {
         let io: &str = Self::IO;
         Some(match kind {
+            FieldKind::Set { set, base } => [
+                set.clone(),
+                format!("{io}::SetRef<{life}, {base}>"),
+                format!("{io}::SetView<{life}, {base}>"),
+            ],
             FieldKind::Map { map, key, value } => [
                 map.clone(),
                 format!("{io}::MapRef<{life}, {key}, {value}>"),
@@ -245,6 +251,7 @@ impl RustGenerator {
             (
                 FieldKind::TypeDec { .. }
                 | FieldKind::Array { .. }
+                | FieldKind::Set { .. }
                 | FieldKind::Map { .. }
                 | FieldKind::Element { .. },
                 false,
@@ -252,6 +259,7 @@ impl RustGenerator {
             (
                 FieldKind::TypeDec { .. }
                 | FieldKind::Array { .. }
+                | FieldKind::Set { .. }
                 | FieldKind::Map { .. }
                 | FieldKind::Element { .. },
                 true,
@@ -270,13 +278,14 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The function converts from a native type if `is_native` & from an encoded form if not.
-    /// - A struct, a list, an array, a map & an optional value have a view.
+    /// - A struct, a list, an array, a set, a map & an optional value have a view.
     /// - A field with a view is a native value in one form & a ref in the other.
     /// - A value & a string are the same in both forms.
     /// - An optional value has its view from its `Element` impl, with a function for each form.
     pub(crate) fn view_from(&self, kind: &FieldKind, is_native: bool) -> Option<String> {
         match kind {
             FieldKind::TypeDec { view_from, .. } => Some(view_from.clone()),
+            FieldKind::Set { .. } => Some(format!("{}::SetView::from", Self::IO)),
             FieldKind::Map { .. } => Some(format!("{}::MapView::from", Self::IO)),
             FieldKind::Array { .. } => Some(format!("{}::ArrayView::from", Self::IO)),
             FieldKind::List { .. } => Some(format!("{}::ListView::from", Self::IO)),

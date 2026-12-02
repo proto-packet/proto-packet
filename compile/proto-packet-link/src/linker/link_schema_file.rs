@@ -186,6 +186,7 @@ impl ProjectLinker {
             }
             TypeTag::List { base } => Ok(link(base)?.to_list()),
             TypeTag::Array { len, base } => Ok(link(base)?.to_array(*len)),
+            TypeTag::Set { base } => Ok(link(base)?.to_set()),
             TypeTag::Map { key, value } => Ok(TypeTag::map(link(key)?, link(value)?)),
             TypeTag::Option { base } => Ok(link(base)?.to_option()),
             TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {

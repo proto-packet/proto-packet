@@ -44,6 +44,15 @@ pub(crate) enum FieldKind {
         len: u32,
     },
 
+    /// A set.
+    Set {
+        /// The Rust type of the set.
+        set: String,
+
+        /// The Rust type of the base element type.
+        base: String,
+    },
+
     /// A map.
     Map {
         /// The Rust type of the map.

@@ -47,6 +47,7 @@ impl RustGenerator {
                 "&{lifetime} Option<{}>",
                 self.builder_element_type(project_context, base)
             ),
+            TypeTag::Set { base } => self.builder_set_type(base),
             TypeTag::Map { key, value } => self.builder_map_type(project_context, key, value),
             TypeTag::General(_)
             | TypeTag::Integer(_)
@@ -89,6 +90,7 @@ impl RustGenerator {
             TypeTag::Array { .. } | TypeTag::Option { .. } => {
                 self.builder_type(project_context, type_tag, false)
             }
+            TypeTag::Set { base } => self.builder_set_type(base),
             TypeTag::Map { key, value } => self.builder_map_type(project_context, key, value),
             TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
                 self.rust_type(type_tag).to_string()
@@ -96,28 +98,43 @@ impl RustGenerator {
         }
     }
 
+    /// Gets the type of a set of the `base` type in a builder, as a runtime `Set`.
+    fn builder_set_type(&self, base: &TypeTag) -> String {
+        format!(
+            "{}::Set<{}, {}>",
+            Self::BUILD,
+            Self::BUILDER_LIFETIME,
+            self.builder_key_type(base)
+        )
+    }
+
     /// Gets the type of a map of the `key` & the `value` in a builder, as a runtime `Map`.
-    ///
-    /// # Note
-    /// - A key is in the order of its type.
-    /// - A `&str` is in the order of text, & a native value is in the order of any other type.
-    /// - A key is never a builder.
     fn builder_map_type(
         &self,
         project_context: &ProjectContext,
         key: &TypeTag,
         value: &TypeTag,
     ) -> String {
-        let lifetime: &str = Self::BUILDER_LIFETIME;
-        let key: String = match key {
-            TypeTag::General(GeneralType::String) => format!("&{lifetime} str"),
-            _ => self.rust_type(key).to_string(),
-        };
         format!(
-            "{}::Map<{lifetime}, {key}, {}>",
+            "{}::Map<{}, {}, {}>",
             Self::BUILD,
+            Self::BUILDER_LIFETIME,
+            self.builder_key_type(key),
             self.builder_element_type(project_context, value)
         )
+    }
+
+    /// Gets the type of a key of a map or an element of a set of the `type_tag`, in a builder.
+    ///
+    /// # Note
+    /// - A key is in the order of its type.
+    /// - A `&str` is in the order of text, & a native value is in the order of any other type.
+    /// - A key is never a builder.
+    fn builder_key_type(&self, type_tag: &TypeTag) -> String {
+        match type_tag {
+            TypeTag::General(GeneralType::String) => format!("&{} str", Self::BUILDER_LIFETIME),
+            _ => self.rust_type(type_tag).to_string(),
+        }
     }
 
     /// Checks if a value of the `type_tag` is its native value in a builder.
@@ -133,7 +150,7 @@ impl RustGenerator {
                 true
             }
             TypeTag::Named(name) => project_context.copy_types().contains(name),
-            TypeTag::Array { base, .. } | TypeTag::Option { base } => {
+            TypeTag::Array { base, .. } | TypeTag::Set { base } | TypeTag::Option { base } => {
                 self.is_builder_native(project_context, base)
             }
             TypeTag::Map { key, value } => {
@@ -165,6 +182,7 @@ impl RustGenerator {
             TypeTag::Named(name) => is_boxed || borrowed.contains(name),
             TypeTag::List { .. }
             | TypeTag::Array { .. }
+            | TypeTag::Set { .. }
             | TypeTag::Map { .. }
             | TypeTag::Option { .. } => true,
         }

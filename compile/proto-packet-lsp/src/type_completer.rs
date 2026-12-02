@@ -1,7 +1,7 @@
 use crate::{IndexedFile, LineIndex, ProjectIndex};
 use lex::lexer::Span;
 use lsp_types::{CompletionItem, CompletionItemKind, CompletionTextEdit, Range, TextEdit};
-use proto_packet_parse::{ImportTree, TypeDecTree};
+use proto_packet_parse::{ImportTree, TypeDecTree, TypeTagTree};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
 use std::path::Path;
 
@@ -133,8 +133,12 @@ impl TypeCompleter<'_> {
             .chain(IntegerType::ALL.iter().map(|t: &IntegerType| t.name()))
             .chain(FloatType::ALL.iter().map(|t: &FloatType| t.name()))
             .chain(TimeType::ALL.iter().map(|t: &TimeType| t.name()))
-            .chain(["map", "optional"])
-            .chain(is_boxable.then_some("box"));
+            .chain([
+                TypeTagTree::SET_KEYWORD,
+                TypeTagTree::MAP_KEYWORD,
+                TypeTagTree::OPTION_KEYWORD,
+            ])
+            .chain(is_boxable.then_some(TypeTagTree::BOX_KEYWORD));
         for name in names {
             items.push(self.item(
                 name.to_string(),

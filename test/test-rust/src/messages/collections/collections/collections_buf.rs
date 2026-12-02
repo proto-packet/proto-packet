@@ -273,6 +273,35 @@ impl CollectionsBuf {
         }
     }
 
+    /// Sets the `ten` field.
+    ///
+    /// # Errors
+    /// Returns an error if the message would be too large.
+    pub fn set_ten<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<
+                Native = std::collections::BTreeSet<crate::messages::collections::Entry>,
+            > + ?Sized,
+    {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(10).unwrap() },
+                Some(value),
+            )
+        }
+    }
+
+    /// Clears the `ten` field, so it is absent.
+    pub fn clear_ten(&mut self) {
+        unsafe {
+            proto_packet::support::clear_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(10).unwrap() },
+            )
+        };
+    }
+
     /// Sets the element at the `index` of the `one` field.
     ///
     /// # Errors
@@ -591,6 +620,71 @@ impl CollectionsBuf {
                 const { std::num::NonZeroU16::new(9).unwrap() },
                 Some(&encoded),
             )
+        }
+    }
+
+    /// Adds the `value` to the `ten` field. Returns if it wasn't in the set.
+    ///
+    /// # Errors
+    /// Returns an error if the value can't be encoded or has too many levels.
+    /// Returns an error if the message would be too large.
+    pub fn add_ten_element(
+        &mut self,
+        value: &crate::messages::collections::Entry,
+    ) -> Result<bool, proto_packet::Error> {
+        match unsafe {
+            proto_packet::support::set_with_element_unchecked::<crate::messages::collections::Entry>(
+                match self.as_ref().ten() {
+                    Some(value) => value.as_bytes(),
+                    None => &[],
+                },
+                value,
+            )
+        }? {
+            Some(encoded) => {
+                unsafe {
+                    proto_packet::support::set_field_value_unchecked(
+                        &mut self.bytes,
+                        const { std::num::NonZeroU16::new(10).unwrap() },
+                        Some(&encoded),
+                    )
+                }?;
+                Ok(true)
+            }
+            None => Ok(false),
+        }
+    }
+
+    /// Removes the `value` from the `ten` field. Returns if it was in the set.
+    ///
+    /// # Errors
+    /// Returns an error if the message can't be encoded again.
+    pub fn remove_ten_element(
+        &mut self,
+        value: &crate::messages::collections::Entry,
+    ) -> Result<bool, proto_packet::Error> {
+        match unsafe {
+            proto_packet::support::set_without_element_unchecked::<
+                crate::messages::collections::Entry,
+            >(
+                match self.as_ref().ten() {
+                    Some(value) => value.as_bytes(),
+                    None => &[],
+                },
+                value,
+            )
+        }? {
+            Some(encoded) => {
+                unsafe {
+                    proto_packet::support::set_field_value_unchecked(
+                        &mut self.bytes,
+                        const { std::num::NonZeroU16::new(10).unwrap() },
+                        Some(&encoded),
+                    )
+                }?;
+                Ok(true)
+            }
+            None => Ok(false),
         }
     }
 }

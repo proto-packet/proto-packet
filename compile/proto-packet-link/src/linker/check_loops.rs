@@ -18,7 +18,7 @@ impl ProjectLinker {
     //! - A loop of types needs a way to end, or a value of the loop would never end.
     //! - An option ends a loop, as does a case of a variant that isn't part of the loop.
     //! - An array always has elements, so a field of an array holds the base type of the array.
-    //! - A list or a map can be empty, so it isn't part of a loop.
+    //! - A list, a set or a map can be empty, so it isn't part of a loop.
     //! - An option has the place of its base type even when it is absent, so it holds its base.
 
     /// Checks the loops of types in the linked `project`.
@@ -257,6 +257,7 @@ impl ProjectLinker {
             | TypeTag::Float(_)
             | TypeTag::Time(_)
             | TypeTag::List { .. }
+            | TypeTag::Set { .. }
             | TypeTag::Map { .. } => None,
         }
     }
@@ -271,6 +272,7 @@ impl ProjectLinker {
             | TypeTag::Float(_)
             | TypeTag::Time(_)
             | TypeTag::List { .. }
+            | TypeTag::Set { .. }
             | TypeTag::Map { .. }
             | TypeTag::Option { .. } => None,
         }

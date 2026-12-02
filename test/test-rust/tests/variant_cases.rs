@@ -9,7 +9,7 @@ use proto_packet_test::variants::cases::{
     NamedCasesBuf, NamedCasesRef, NamedCasesView, TimeCases, TimeCasesBuf, TimeCasesRef,
     TimeCasesView,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use support::uuid;
 
 #[test]
@@ -85,6 +85,8 @@ fn list_cases() {
         ListCases::One([1, 2, 3]),
         ListCases::Two(vec![4, 5]),
         ListCases::Three(BTreeMap::from([("a".to_string(), 1)])),
+        ListCases::Four(BTreeSet::from(["b".to_string(), "a".to_string()])),
+        ListCases::Four(BTreeSet::default()),
     ] {
         check_forms!(&value, ListCases, ListCasesRef, ListCasesBuf, ListCasesView);
     }

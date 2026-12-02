@@ -80,6 +80,7 @@ impl RustGenerator {
             FieldKind::TypeDec { .. }
             | FieldKind::List { .. }
             | FieldKind::Array { .. }
+            | FieldKind::Set { .. }
             | FieldKind::Map { .. }
             | FieldKind::Element { .. } => "value".to_string(),
         };

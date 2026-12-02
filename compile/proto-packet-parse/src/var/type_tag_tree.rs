@@ -38,6 +38,18 @@ pub enum TypeTagTree {
         base: Box<TypeTagTree>,
     },
 
+    /// A set type. (ex: `set<string>`)
+    Set {
+        /// The `set` keyword.
+        set: Span,
+
+        /// The base type tag.
+        base: Box<TypeTagTree>,
+
+        /// The `>` of the set.
+        close: Span,
+    },
+
     /// A map type. (ex: `map<string, u8>`)
     Map {
         /// The `map` keyword.
@@ -72,6 +84,9 @@ impl TypeTagTree {
     /// The keyword in front of the type tag of a boxed field or case.
     pub const BOX_KEYWORD: &'static str = "box";
 
+    /// The keyword that starts a set type.
+    pub const SET_KEYWORD: &'static str = "set";
+
     /// The keyword that starts a map type.
     pub const MAP_KEYWORD: &'static str = "map";
 
@@ -89,6 +104,7 @@ impl TypeTagTree {
             Self::List { open, base, .. } | Self::Array { open, base, .. } => {
                 open.combine(base.span())
             }
+            Self::Set { set, close, .. } => set.combine(*close),
             Self::Map { map, close, .. } => map.combine(*close),
             Self::Option { option, close, .. } => option.combine(*close),
         }
@@ -98,9 +114,10 @@ impl TypeTagTree {
     pub fn names(&self) -> Vec<&NameTree> {
         match self {
             Self::Name(name) => vec![name],
-            Self::List { base, .. } | Self::Array { base, .. } | Self::Option { base, .. } => {
-                base.names()
-            }
+            Self::List { base, .. }
+            | Self::Array { base, .. }
+            | Self::Set { base, .. }
+            | Self::Option { base, .. } => base.names(),
             Self::Map { key, value, .. } => {
                 let mut names: Vec<&NameTree> = key.names();
                 names.extend(value.names());
@@ -117,6 +134,8 @@ impl TypeTagTree {
     pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
         if p.check(Kind::LBracket) {
             Self::parse_list(p)
+        } else if is_keyword_next(p, Self::SET_KEYWORD) {
+            Self::parse_set(p)
         } else if is_keyword_next(p, Self::MAP_KEYWORD) {
             Self::parse_map(p)
         } else if is_keyword_next(p, Self::OPTION_KEYWORD) {
@@ -147,6 +166,15 @@ impl TypeTagTree {
             },
             None => Self::List { open, close, base },
         })
+    }
+
+    /// Parses a set type.
+    fn parse_set(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+        let set: Span = expect_keyword(p, Self::SET_KEYWORD, ParseErrorReason::ExpectedTypeTag)?;
+        expect(p, Kind::LAngle, ParseErrorReason::ExpectedOpenAngle)?;
+        let base: Box<Self> = Box::new(Self::parse(p)?);
+        let close: Span = expect(p, Kind::RAngle, ParseErrorReason::ExpectedCloseAngle)?;
+        Ok(Self::Set { set, base, close })
     }
 
     /// Parses a map type.

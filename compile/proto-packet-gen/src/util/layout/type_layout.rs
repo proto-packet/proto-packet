@@ -33,7 +33,7 @@ impl TypeLayout {
     ///
     /// # Note
     /// - A struct is in the header when it is fixed-size, & in the tail when it isn't.
-    /// - A list or a map is in the tail.
+    /// - A list, a set or a map is in the tail.
     /// - An array is in the header when its elements are fixed-size, & in the tail otherwise.
     /// - An option is in the header when its base type is fixed-size, & in the tail otherwise.
     pub fn new(project_layout: &ProjectLayout, type_tag: &TypeTag) -> Self {
@@ -42,7 +42,7 @@ impl TypeLayout {
                 Some(size) => Self::bytes(size),
                 None => Self::Tail,
             },
-            TypeTag::List { .. } | TypeTag::Map { .. } => Self::Tail,
+            TypeTag::List { .. } | TypeTag::Set { .. } | TypeTag::Map { .. } => Self::Tail,
             TypeTag::Array { len, base } => Self::array(project_layout, *len, base),
             TypeTag::Option { base } => Self::option(project_layout, base),
             TypeTag::General(general) => Self::general(*general),
