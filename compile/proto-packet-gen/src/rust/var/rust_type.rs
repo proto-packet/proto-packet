@@ -41,6 +41,7 @@ impl RustGenerator {
             TimeType::Millitime => "Millitime",
             TimeType::Date => "Date",
             TimeType::Duration => "Duration",
+            TimeType::TimeOfDay => "TimeOfDay",
         };
         RustType::from(format!("{}::{name}", Self::TYPES))
     }

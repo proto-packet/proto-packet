@@ -3,7 +3,7 @@ use crate::{ProjectLayout, StructLayout, StructOrder, TypeLayout};
 use code_gen::WithStatements;
 use code_gen::rust::{Function, Signature, Var, WithResult, WithUnsafeFlag, WithVarParams};
 use proto_packet_tree::{
-    FloatType, GeneralType, LinkedProject, QualifiedName, Struct, TypeTag, WithTypeTag,
+    FloatType, GeneralType, LinkedProject, QualifiedName, Struct, TimeType, TypeTag, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -106,7 +106,11 @@ impl RustGenerator {
             }
             TypeTag::Time(time) => {
                 let size: usize = TypeLayout::time_size(*time);
-                Some((size, size, PlainCheck::None))
+                let check: PlainCheck = match time {
+                    TimeType::TimeOfDay => PlainCheck::TimeOfDay,
+                    _ => PlainCheck::None,
+                };
+                Some((size, size, check))
             }
             TypeTag::Named(name) => {
                 let plain: &PlainStruct = plain_structs.get(name.value())?;
@@ -181,6 +185,10 @@ impl RustGenerator {
                 self.plain_check(format!("{}::Float64", Self::TYPES).as_str()),
             )),
             PlainCheck::Char => Some(("bytes", self.plain_check("char"))),
+            PlainCheck::TimeOfDay => Some((
+                "bytes",
+                self.plain_check(format!("{}::TimeOfDay", Self::TYPES).as_str()),
+            )),
             PlainCheck::Mixed => None,
         };
         if let Some((bytes, expression)) = check

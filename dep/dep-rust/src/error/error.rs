@@ -41,6 +41,9 @@ pub enum Error {
     /// A float is `-0.0`, or a NaN with the wrong bits.
     InvalidFloat,
 
+    /// A time of day is not less than a day.
+    InvalidTimeOfDay,
+
     /// An absent optional value is not zeros or not empty, or a presence byte is not 0 or 1.
     InvalidOptional,
 
@@ -86,6 +89,7 @@ impl Display for Error {
             Self::InvalidEnd => f.write_str("invalid end"),
             Self::InvalidUtf8 => f.write_str("invalid UTF-8"),
             Self::InvalidChar => f.write_str("invalid char"),
+            Self::InvalidTimeOfDay => f.write_str("invalid time of day"),
             Self::InvalidFloat => f.write_str("invalid float"),
             Self::InvalidOptional => f.write_str("invalid optional"),
             Self::InvalidBool => f.write_str("invalid bool"),
