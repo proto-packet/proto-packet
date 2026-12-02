@@ -54,6 +54,21 @@ impl From<Service> for TypeDec {
 }
 
 impl TypeDec {
+    //! Properties
+
+    /// Gets the keyword of the kind of the type declaration. (ex: `struct`)
+    pub const fn keyword(&self) -> &'static str {
+        match self {
+            Self::Struct(_) => "struct",
+            Self::Message(_) => "message",
+            Self::Enum(_) => "enum",
+            Self::Variant(_) => "variant",
+            Self::Service(_) => "service",
+        }
+    }
+}
+
+impl TypeDec {
     //! Type Tags
 
     /// Maps the type tag of each member with the `map` function.

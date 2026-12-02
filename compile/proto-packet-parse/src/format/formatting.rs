@@ -98,6 +98,9 @@ impl Formatting<'_> {
     }
 
     /// Adds the `token` at the `index`, which isn't whitespace or a comment.
+    ///
+    /// # Note
+    /// - A `{` starts a block, which its `}` ends, so the lines between are indented once more.
     fn add_token(&mut self, index: usize, token: Token<Kind>) {
         let kind: Kind = token.kind();
         if kind == Kind::RBrace {
@@ -113,6 +116,9 @@ impl Formatting<'_> {
             self.statement = statement;
         }
         self.out.push_str(token.span().text(self.source));
+        if kind == Kind::LBrace {
+            self.depth += 1;
+        }
         self.is_code_line = true;
         self.is_line_ended = self.is_line_end(index, kind);
         self.previous = Some(token);
@@ -124,12 +130,9 @@ impl Formatting<'_> {
     /// # Note
     /// - A `{` opens a block, unless the block is empty. (ex: `struct Empty {}`)
     /// - A `}` ends its line, unless a `;` ends the member of its block. (ex: a config block)
-    fn is_line_end(&mut self, index: usize, kind: Kind) -> bool {
+    fn is_line_end(&self, index: usize, kind: Kind) -> bool {
         match kind {
-            Kind::LBrace => {
-                self.depth += 1;
-                self.next_kind(index) != Some(Kind::RBrace)
-            }
+            Kind::LBrace => self.next_kind(index) != Some(Kind::RBrace),
             Kind::RBrace => self.next_kind(index) != Some(Kind::Semi),
             Kind::Semi => true,
             _ => false,

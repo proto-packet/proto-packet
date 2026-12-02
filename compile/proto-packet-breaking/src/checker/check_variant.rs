@@ -45,23 +45,4 @@ impl BreakingChecker {
             self.check_case_name(name, old, new, changes);
         }
     }
-
-    /// Adds the renamed case of the `old` case of the type with the `name` & its `new` case.
-    pub(crate) fn check_case_name<C>(
-        &self,
-        name: &QualifiedName,
-        old: &C,
-        new: &C,
-        changes: &mut Vec<BreakingChange>,
-    ) where
-        C: WithCaseName,
-    {
-        if self.is_renames_breaking() && new.case_name() != old.case_name() {
-            changes.push(BreakingChange::CaseRenamed {
-                name: name.clone(),
-                old: old.case_name().into_owned(),
-                new: new.case_name().into_owned(),
-            });
-        }
-    }
 }

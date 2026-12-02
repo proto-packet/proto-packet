@@ -1,20 +1,10 @@
+use crate::sub::TempFolder;
 use crate::{CliError, Command};
 use clerr::Report;
 use proto_packet_compile::{CompileError, FileChanges, ProjectReader};
 use std::io::Error;
 use std::path::{Path, PathBuf};
 use std::process::Output;
-
-/// A temporary folder, which is removed when it is dropped.
-struct TempFolder {
-    path: PathBuf,
-}
-
-impl Drop for TempFolder {
-    fn drop(&mut self) {
-        let _: Result<(), Error> = std::fs::remove_dir_all(self.path.as_path());
-    }
-}
 
 impl Command {
     //! Breaking Against a Git Ref
@@ -31,48 +21,42 @@ impl Command {
         git_ref: &str,
         ignore_renames: bool,
     ) -> Result<(), Vec<Report>> {
-        let temp: TempFolder = self
-            .temp_folder()
-            .map_err(|error: CliError| vec![error.report()])?;
+        let temp: TempFolder = TempFolder::new().map_err(|error: CliError| vec![error.report()])?;
         let count: usize = self
-            .write_at_ref(source, git_ref, temp.path.as_path())
+            .write_at_ref(source, git_ref, temp.path())
             .map_err(|error: CliError| vec![error.report()])?;
         if count == 0 {
             return Ok(());
         }
         let mut changes: Vec<FileChanges> = self
             .compiler()
-            .breaking_changes(temp.path.as_path(), source, &self.checker(ignore_renames))
+            .breaking_changes(temp.path(), source, &self.checker(ignore_renames))
             .map_err(|error: CompileError| error.reports())?;
         for file in &mut changes {
-            let shown: Option<PathBuf> =
-                file.path()
-                    .strip_prefix(temp.path.as_path())
-                    .ok()
-                    .map(|relative: &Path| {
-                        PathBuf::from(format!("{git_ref}:{}", source.join(relative).display()))
-                    });
-            if let Some(shown) = shown {
+            if let Some(shown) = self.path_at_ref(file.path(), temp.path(), source, git_ref) {
                 file.set_path(shown);
             }
         }
         self.report_changes(changes.as_slice())
     }
 
-    /// Creates a new temporary folder.
-    fn temp_folder(&self) -> Result<TempFolder, CliError> {
-        let nanos: u128 = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0, |since: std::time::Duration| since.as_nanos());
-        let path: PathBuf =
-            std::env::temp_dir().join(format!("packet-{}-{nanos}", std::process::id()));
-        std::fs::create_dir_all(path.as_path()).map_err(|error: Error| {
-            CliError::WriteSchemaFile {
-                path: path.clone(),
-                error,
-            }
-        })?;
-        Ok(TempFolder { path })
+    /// Gets the path that shows the schema file at the `path` in the `temp` folder at the ref.
+    ///
+    /// # Note
+    /// - The file is shown at its path in the `source` folder, after the `git_ref`.
+    /// - A file that isn't in the `temp` folder has no such path.
+    fn path_at_ref(
+        &self,
+        path: &Path,
+        temp: &Path,
+        source: &Path,
+        git_ref: &str,
+    ) -> Option<PathBuf> {
+        let relative: &Path = path.strip_prefix(temp).ok()?;
+        Some(PathBuf::from(format!(
+            "{git_ref}:{}",
+            source.join(relative).display()
+        )))
     }
 }
 
