@@ -46,6 +46,7 @@ impl RustGenerator {
             dec.add_generic(Self::BUILDER_LIFETIME);
         }
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         for derive in ["Copy", "Clone", "Debug"] {
             dec.add_derive(derive);
         }
@@ -56,7 +57,7 @@ impl RustGenerator {
                 .with_fields(EnumFields::Unnamed(vec![
                     self.builder_field_type(case, false).into(),
                 ]));
-            dec.add_case(builder_case);
+            dec.add_case(self.with_deprecated(builder_case, case.is_deprecated()));
         }
         dec
     }

@@ -14,6 +14,7 @@ use crate::{
 pub struct Service {
     pub(crate) comments: Vec<String>,
     pub(crate) config: Config,
+    pub(crate) is_deprecated: bool,
     reserved: Reserved,
     type_name: TypeName,
     calls: Vec<ServiceCall>,
@@ -27,6 +28,7 @@ impl Service {
         Self {
             comments: Vec::default(),
             config: Config::default(),
+            is_deprecated: false,
             reserved: Reserved::default(),
             type_name,
             calls: Vec::default(),

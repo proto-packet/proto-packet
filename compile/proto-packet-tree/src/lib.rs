@@ -38,6 +38,17 @@ impl_with_config!(StructField);
 impl_with_config!(Variant);
 impl_with_config!(VariantCase);
 
+impl_with_deprecated!(Enum);
+impl_with_deprecated!(EnumCase);
+impl_with_deprecated!(Message);
+impl_with_deprecated!(MessageField);
+impl_with_deprecated!(Service);
+impl_with_deprecated!(ServiceCall);
+impl_with_deprecated!(Struct);
+impl_with_deprecated!(StructField);
+impl_with_deprecated!(Variant);
+impl_with_deprecated!(VariantCase);
+
 impl_with_reserved!(Enum, cases);
 impl_with_reserved!(Message, fields);
 impl_with_reserved!(Variant, cases);

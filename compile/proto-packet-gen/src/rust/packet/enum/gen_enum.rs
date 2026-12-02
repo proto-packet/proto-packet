@@ -6,7 +6,7 @@ use code_gen::rust::{
     WithDerives, WithFunctions, WithReceiver, WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{Enum, EnumCase, WithCaseName, WithTypeName};
+use proto_packet_tree::{Enum, EnumCase, WithCaseName, WithDeprecated, WithTypeName};
 
 impl RustGenerator {
     //! Enums
@@ -77,6 +77,7 @@ impl RustGenerator {
         let mut dec: RustEnum = RustEnum::from(self.enum_ident(enumeration));
         self.add_schema_docs(&mut dec, SchemaWriter.enum_text(enumeration).as_str());
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, enumeration.is_deprecated());
         for derive in ["Copy", "Clone", "Eq", "PartialEq", "Hash", "Debug"] {
             dec.add_derive(derive);
         }
@@ -89,10 +90,9 @@ impl RustGenerator {
                 ])),
         );
         for case in enumeration.cases() {
-            dec.add_case(
-                RustCase::from(self.case_ident(case))
-                    .with_comment(format!(" The `{}` case.", case.case_name())),
-            );
+            let rust_case: RustCase = RustCase::from(self.case_ident(case))
+                .with_comment(format!(" The `{}` case.", case.case_name()));
+            dec.add_case(self.with_deprecated(rust_case, case.is_deprecated()));
         }
         dec
     }

@@ -1,7 +1,8 @@
 use crate::{
-    Kind, ParseError, ParseErrorReason, TypeTagTree, expect, expect_keyword, is_keyword_next,
+    Kind, ParseError, ParseErrorReason, TypeDecTree, TypeTagTree, expect, expect_keyword,
+    is_keyword_next,
 };
-use lex::lexer::Span;
+use lex::lexer::{Span, Token};
 use lex::parser::Parser;
 
 /// Parses the `=` & the tag number of the member with the `member_name`.
@@ -37,4 +38,31 @@ pub(crate) fn parse_box(p: &mut Parser<'_, Kind>) -> Result<Option<Span>, ParseE
         ));
     }
     Ok(Some(boxed))
+}
+
+/// Checks if the `deprecated` keyword is next.
+///
+/// # Note
+/// - Keywords are lexed as names, so `deprecated` is the keyword only when a name follows it.
+/// - So a field or a case can be named `deprecated`.
+pub(crate) fn is_deprecated_next(p: &Parser<'_, Kind>) -> bool {
+    p.check_text(Kind::Ident, TypeDecTree::DEPRECATED_KEYWORD)
+        && p.lookahead(1)
+            .is_some_and(|next: Token<Kind>| next.kind() == Kind::Ident)
+}
+
+/// Parses the `deprecated` keyword in front of a type declaration or a member.
+pub(crate) fn parse_deprecated(p: &mut Parser<'_, Kind>) -> Result<Option<Span>, ParseError> {
+    if !is_deprecated_next(p) {
+        return Ok(None);
+    }
+    let deprecated: Span = p.peek().span();
+    p.advance();
+    if is_deprecated_next(p) {
+        return Err(ParseError::new(
+            p.peek().span(),
+            ParseErrorReason::DuplicateDeprecated,
+        ));
+    }
+    Ok(Some(deprecated))
 }

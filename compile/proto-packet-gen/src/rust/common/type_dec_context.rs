@@ -35,6 +35,9 @@ pub(crate) trait TypeDecContext {
     /// Checks if the builder borrows data, so it has a lifetime.
     fn is_builder_borrowed(&self) -> bool;
 
+    /// Checks if the type declaration is deprecated.
+    fn is_deprecated(&self) -> bool;
+
     /// Gets the field with the `name` in Rust.
     fn field_with_rust_name(&self, name: &str) -> Option<&Self::Field> {
         self.fields()

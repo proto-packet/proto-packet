@@ -12,7 +12,6 @@
 
 ## Compiler
 
-- Add deprecated types, fields, cases and calls.
 - Add warnings and a `check` command.
 - Add a schema formatter and a `fmt` command.
 - Add breaking change checks and a `breaking` command.

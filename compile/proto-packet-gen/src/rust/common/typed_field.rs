@@ -67,4 +67,9 @@ pub(crate) trait TypedField {
     fn is_boxed(&self) -> bool {
         self.member().is_boxed()
     }
+
+    /// Checks if the field is deprecated.
+    fn is_deprecated(&self) -> bool {
+        self.member().is_deprecated()
+    }
 }

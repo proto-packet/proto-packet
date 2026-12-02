@@ -15,6 +15,7 @@ use std::num::NonZeroU16;
 pub struct Variant {
     pub(crate) comments: Vec<String>,
     pub(crate) config: Config,
+    pub(crate) is_deprecated: bool,
     pub(crate) reserved: Reserved,
     pub(crate) type_name: TypeName,
     pub(crate) cases: Vec<VariantCase>,
@@ -28,6 +29,7 @@ impl Variant {
         Self {
             comments: Vec::default(),
             config: Config::default(),
+            is_deprecated: false,
             reserved: Reserved::default(),
             type_name,
             cases: Vec::default(),

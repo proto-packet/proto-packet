@@ -180,6 +180,7 @@ impl RustGenerator {
         let mut dec: RustStruct = RustStruct::from(self.form_ident(context, Form::Native));
         self.add_schema_docs(&mut dec, context.schema());
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         if context.fields().is_empty() {
             dec.add_attribute("non_exhaustive");
         }

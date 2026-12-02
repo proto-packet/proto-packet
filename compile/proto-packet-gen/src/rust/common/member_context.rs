@@ -1,7 +1,7 @@
 use crate::TypeLevels;
 use crate::rust::{FieldKind, ProjectContext, RustGenerator};
 use code_gen::rust::RustType;
-use proto_packet_tree::{TypeTag, WithConfig};
+use proto_packet_tree::{TypeTag, WithConfig, WithDeprecated};
 
 /// What the generator knows about a field or a case, whatever its type declaration.
 #[must_use]
@@ -18,6 +18,7 @@ pub(crate) struct MemberContext {
     builder_type: String,
     is_optional: bool,
     is_boxed: bool,
+    is_deprecated: bool,
 }
 
 impl RustGenerator {
@@ -26,7 +27,7 @@ impl RustGenerator {
     /// Creates the context of the `member` with the `name` & the `type_tag`.
     ///
     /// # Note
-    /// - The `member` has the config of the field or the case.
+    /// - The `member` has the config of the field or the case, & if it is deprecated.
     /// - The member `is_boxed` in the schema, & its Rust type is an `Option` if it `is_optional`.
     /// - An enum is never held in a box.
     pub(crate) fn member_context<M>(
@@ -39,7 +40,7 @@ impl RustGenerator {
         is_optional: bool,
     ) -> MemberContext
     where
-        M: WithConfig,
+        M: WithConfig + WithDeprecated,
     {
         let rust_name: &str = self.rust_name(member, name);
         let rust_type: RustType = self.rust_type(type_tag);
@@ -60,6 +61,7 @@ impl RustGenerator {
             builder_type: self.builder_type(project_context, type_tag, is_boxed),
             is_optional,
             is_boxed,
+            is_deprecated: member.is_deprecated(),
         }
     }
 }
@@ -120,5 +122,10 @@ impl MemberContext {
     /// Checks if the native type holds the value in a `Box`.
     pub(crate) fn is_boxed(&self) -> bool {
         self.is_boxed
+    }
+
+    /// Checks if the field or the case is deprecated.
+    pub(crate) const fn is_deprecated(&self) -> bool {
+        self.is_deprecated
     }
 }

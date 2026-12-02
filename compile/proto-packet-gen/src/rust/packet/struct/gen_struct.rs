@@ -4,7 +4,8 @@ use crate::rust::{
 use crate::{FieldLayout, FieldPresence, SchemaWriter, StructLayout};
 use code_gen::Block;
 use proto_packet_tree::{
-    QualifiedNameRef, Struct, StructField, TypeTag, WithFieldName, WithTypeName, WithTypeTag,
+    QualifiedNameRef, Struct, StructField, TypeTag, WithDeprecated, WithFieldName, WithTypeName,
+    WithTypeTag,
 };
 
 impl RustGenerator {
@@ -73,6 +74,7 @@ impl RustGenerator {
         )
         .with_copy(project_context.copy_types().contains(name.value()))
         .with_builder_borrowed(project_context.is_builder_borrowed(name))
+        .with_deprecated(structure.is_deprecated())
     }
 
     /// Creates the context of the struct `field` with its `layout` & its `presence`.

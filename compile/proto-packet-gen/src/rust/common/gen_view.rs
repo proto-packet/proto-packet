@@ -93,6 +93,7 @@ impl RustGenerator {
                 format!("super::{ref_ident}<'a>"),
             ));
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         for derive in ["Copy", "Clone", "Debug"] {
             dec.add_derive(derive);
         }

@@ -11,6 +11,7 @@ pub(crate) struct VariantContext {
     cases: Vec<VariantCaseContext>,
     levels: TypeLevels,
     is_builder_borrowed: bool,
+    is_deprecated: bool,
 }
 
 impl VariantContext {
@@ -31,12 +32,19 @@ impl VariantContext {
             cases,
             levels,
             is_builder_borrowed: false,
+            is_deprecated: false,
         }
     }
 
     /// Sets if the builder borrows data. Returns the context itself.
     pub(crate) const fn with_builder_borrowed(mut self, is_builder_borrowed: bool) -> Self {
         self.is_builder_borrowed = is_builder_borrowed;
+        self
+    }
+
+    /// Sets if the type `is_deprecated`. Returns the context itself.
+    pub(crate) const fn with_deprecated(mut self, is_deprecated: bool) -> Self {
+        self.is_deprecated = is_deprecated;
         self
     }
 }
@@ -87,5 +95,9 @@ impl TypeDecContext for VariantContext {
 
     fn is_builder_borrowed(&self) -> bool {
         self.is_builder_borrowed
+    }
+
+    fn is_deprecated(&self) -> bool {
+        self.is_deprecated
     }
 }

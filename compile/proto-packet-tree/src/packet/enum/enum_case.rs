@@ -7,6 +7,7 @@ use std::num::NonZeroU16;
 pub struct EnumCase {
     pub(crate) comments: Vec<String>,
     pub(crate) config: Config,
+    pub(crate) is_deprecated: bool,
     case_name: CaseName,
     tag_number: NonZeroU16,
 }
@@ -19,6 +20,7 @@ impl EnumCase {
         Self {
             comments: Vec::default(),
             config: Config::default(),
+            is_deprecated: false,
             case_name,
             tag_number,
         }

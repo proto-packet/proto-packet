@@ -19,8 +19,13 @@ impl RustGenerator {
     pub(crate) fn gen_struct_builder(&self, context: &StructContext, block: &mut Block) {
         if context.is_copy() {
             let native: String = self.form_ident(context, Form::Native);
+            let deprecated: &str = if context.is_deprecated() {
+                "#[deprecated]\n"
+            } else {
+                ""
+            };
             block.add_literal(format!(
-                "/// The builder of a [{native}](super::{native}) is the native struct, since it is `Copy`.\npub type {} = super::{native};",
+                "/// The builder of a [{native}](super::{native}) is the native struct, since it is `Copy`.\n{deprecated}pub type {} = super::{native};",
                 self.form_ident(context, Form::Builder)
             ));
             return;
@@ -59,6 +64,7 @@ impl RustGenerator {
             dec.add_generic(Self::BUILDER_LIFETIME);
         }
         dec.add_attribute("must_use");
+        self.add_deprecated(&mut dec, context.is_deprecated());
         for derive in ["Copy", "Clone", "Debug"] {
             dec.add_derive(derive);
         }
@@ -70,7 +76,7 @@ impl RustGenerator {
             )))
             .with_comment(format!(" The `{}` field.", field.name()))
             .with_access(Access::Public);
-            dec.add_field(builder_field);
+            dec.add_field(self.with_deprecated(builder_field, field.is_deprecated()));
         }
         dec
     }
