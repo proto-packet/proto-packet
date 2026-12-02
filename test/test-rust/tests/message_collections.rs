@@ -6,7 +6,7 @@ use proto_packet_test::messages::collections::{
     Collections, CollectionsBuf, CollectionsRef, CollectionsView, Entry, EntryBuf, EntryRef,
     EntryView,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use support::{join, le16, le32};
 
 /// Creates a `String` with the `text`.
@@ -38,6 +38,7 @@ fn filled() -> Collections {
             (Entry::default(), Entry::default()),
         ])))
         .with_nine(Some([entry("a", 1), Entry::default()]))
+        .with_ten(Some(BTreeSet::from([entry("k", 1), Entry::default()])))
 }
 
 #[test]
@@ -60,7 +61,8 @@ fn forms() {
             .with_one(Some(Vec::default()))
             .with_three(Some(Vec::default()))
             .with_seven(Some(BTreeMap::default()))
-            .with_eight(Some(BTreeMap::default())),
+            .with_eight(Some(BTreeMap::default()))
+            .with_ten(Some(BTreeSet::default())),
         Collections::default().with_three(Some(vec![Entry::default(); 3])),
         filled().with_two(None).with_six(None).with_eight(None),
     ];
@@ -225,6 +227,7 @@ fn getters() {
         assert_eq!(view.seven().unwrap().get_borrowed("a"), Some(1), "{view:?}");
         assert_eq!(view.seven().unwrap().get_borrowed("c"), None, "{view:?}");
         assert_eq!(view.eight().unwrap().len(), 2, "{view:?}");
+        assert!(view.ten().unwrap().contains(&entry("k", 1)), "{view:?}");
     }
 }
 
@@ -232,6 +235,7 @@ fn getters() {
 fn setters() {
     let value: Collections = filled();
     let mut buf: CollectionsBuf = CollectionsBuf::try_from(&Collections::default()).unwrap();
+    buf.set_ten(value.ten().unwrap()).unwrap();
     buf.set_nine(value.nine()).unwrap();
     buf.set_eight(value.eight().unwrap()).unwrap();
     buf.set_seven(value.seven().unwrap()).unwrap();

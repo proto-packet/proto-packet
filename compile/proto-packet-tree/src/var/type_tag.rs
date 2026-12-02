@@ -35,6 +35,12 @@ pub enum TypeTag {
         base: Box<TypeTag>,
     },
 
+    /// A set of the `base` type.
+    Set {
+        /// The base type.
+        base: Box<TypeTag>,
+    },
+
     /// A map of the `key` type to the `value` type.
     Map {
         /// The type of a key.
@@ -107,6 +113,13 @@ impl TypeTag {
     pub fn to_array(self, len: NonZeroU32) -> Self {
         Self::Array {
             len,
+            base: Box::new(self),
+        }
+    }
+
+    /// Converts the type tag to a set of itself.
+    pub fn to_set(self) -> Self {
+        Self::Set {
             base: Box::new(self),
         }
     }

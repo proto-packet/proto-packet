@@ -76,6 +76,17 @@ impl<'a> ListCasesView<'a> {
             Self::Encoded(encoded) => encoded.as_three().map(proto_packet::io::MapView::from),
         }
     }
+
+    /// Gets the `Four` case.
+    #[must_use]
+    pub fn as_four(&self) -> Option<proto_packet::io::SetView<'a, String>> {
+        match self {
+            Self::Native(native) => {
+                super::ListCases::as_four(native).map(proto_packet::io::SetView::from)
+            }
+            Self::Encoded(encoded) => encoded.as_four().map(proto_packet::io::SetView::from),
+        }
+    }
 }
 
 impl ListCasesView<'_> {
@@ -149,6 +160,9 @@ impl<'a> ListCasesView<'a> {
                     super::ListCases::Three(value) => {
                         ListCasesViewCase::Three(<std::collections::BTreeMap<String, u8> as proto_packet::io::Element>::element_view(value))
                     }
+                    super::ListCases::Four(value) => {
+                        ListCasesViewCase::Four(<std::collections::BTreeSet<String> as proto_packet::io::Element>::element_view(value))
+                    }
                 }
             }
             Self::Encoded(encoded) => {
@@ -164,6 +178,9 @@ impl<'a> ListCasesView<'a> {
                     }
                     super::ListCasesRefCase::Three(value) => {
                         ListCasesViewCase::Three(<std::collections::BTreeMap<String, u8> as proto_packet::io::Element>::ref_view(value))
+                    }
+                    super::ListCasesRefCase::Four(value) => {
+                        ListCasesViewCase::Four(<std::collections::BTreeSet<String> as proto_packet::io::Element>::ref_view(value))
                     }
                 }
             }
@@ -189,4 +206,7 @@ pub enum ListCasesViewCase<'a> {
 
     /// The `Three` case.
     Three(proto_packet::io::MapView<'a, String, u8>),
+
+    /// The `Four` case.
+    Four(proto_packet::io::SetView<'a, String>),
 }

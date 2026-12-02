@@ -88,6 +88,9 @@ variant ListCases {
 
     // A map case.
     Three: map<string, u8> = 3;
+
+    // A set case.
+    Four: set<string> = 4;
 }
 
 // A variant with named cases.

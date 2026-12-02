@@ -12,6 +12,9 @@ pub enum ListCasesBuilder<'a> {
 
     /// The `Three` case.
     Three(proto_packet::build::Map<'a, &'a str, u8>),
+
+    /// The `Four` case.
+    Four(proto_packet::build::Set<'a, &'a str>),
 }
 
 impl ListCasesBuilder<'_> {
@@ -27,6 +30,7 @@ impl ListCasesBuilder<'_> {
             Self::One(ref value) => proto_packet::support::variant_len(value),
             Self::Two(ref value) => proto_packet::support::variant_len(value),
             Self::Three(ref value) => proto_packet::support::variant_len(value),
+            Self::Four(ref value) => proto_packet::support::variant_len(value),
         }
     }
 
@@ -79,6 +83,13 @@ impl ListCasesBuilder<'_> {
             Self::Three(ref value) => unsafe {
                 proto_packet::support::encode_variant_unchecked(
                     const { std::num::NonZeroU16::new(3).unwrap() },
+                    value,
+                    target,
+                )
+            },
+            Self::Four(ref value) => unsafe {
+                proto_packet::support::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(4).unwrap() },
                     value,
                     target,
                 )

@@ -180,7 +180,7 @@ impl RustGenerator {
     /// Checks if the buf setter of the `field` takes any source of its value.
     ///
     /// # Note
-    /// - A struct, a message, a variant, a list or a map is set from any form of it.
+    /// - A struct, a message, a variant, a list, a set or a map is set from any form of it.
     /// - So it is set from borrowed data or a builder, without a native value.
     /// - Any other value is set from the value itself.
     pub(crate) fn is_source_setter<F>(&self, field: &F) -> bool
@@ -189,7 +189,10 @@ impl RustGenerator {
     {
         matches!(
             field.kind(),
-            FieldKind::TypeDec { .. } | FieldKind::List { .. } | FieldKind::Map { .. }
+            FieldKind::TypeDec { .. }
+                | FieldKind::List { .. }
+                | FieldKind::Set { .. }
+                | FieldKind::Map { .. }
         )
     }
 

@@ -2,7 +2,7 @@ use crate::serial::{Bytes, De, Ser, Serial, serialize_bytes};
 use serde::de::{Error, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::ser::{SerializeMap, SerializeSeq, SerializeTuple};
 use serde::{Deserialize, Deserializer, Serializer};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Formatter;
 use std::marker::PhantomData;
 
@@ -234,6 +234,63 @@ where
             }
         }
         Ok(map)
+    }
+}
+
+/// A set is a sequence of its elements, in their order.
+impl<T> Serial for BTreeSet<T>
+where
+    T: Serial + Ord,
+{
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        let mut seq: S::SerializeSeq = serializer.serialize_seq(Some(self.len()))?;
+        for element in self {
+            seq.serialize_element(&Ser::new(element))?;
+        }
+        seq.end()
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        deserializer.deserialize_seq(SetVisitor::<T> {
+            marker: PhantomData,
+        })
+    }
+}
+
+/// The visitor of a set.
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+struct SetVisitor<T> {
+    marker: PhantomData<T>,
+}
+
+impl<'de, T> Visitor<'de> for SetVisitor<T>
+where
+    T: Serial + Ord,
+{
+    type Value = BTreeSet<T>;
+
+    fn expecting(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        f.write_str("a set")
+    }
+
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
+    where
+        A: SeqAccess<'de>,
+    {
+        let mut set: BTreeSet<T> = BTreeSet::default();
+        while let Some(element) = seq.next_element::<De<T>>()? {
+            if !set.insert(element.into_value()) {
+                return Err(A::Error::custom("a repeated element"));
+            }
+        }
+        Ok(set)
     }
 }
 

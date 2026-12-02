@@ -115,6 +115,21 @@ impl ListCasesBuf {
             value,
         )
     }
+
+    /// Sets the `Four` case.
+    ///
+    /// # Errors
+    /// Returns an error if the variant would be too large.
+    pub fn set_four<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = std::collections::BTreeSet<String>> + ?Sized,
+    {
+        proto_packet::support::set_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            value,
+        )
+    }
 }
 
 impl ListCasesBuf {

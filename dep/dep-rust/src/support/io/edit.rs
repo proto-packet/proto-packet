@@ -1,5 +1,5 @@
 use crate::Error;
-use crate::io::{ArrayElements, Element, ListRef, MapRef, Source};
+use crate::io::{ArrayElements, Element, ListRef, MapRef, SetRef, Source};
 use crate::support::{
     FIELD_LEVELS, array_elements_len_nested, elements_len_nested, encode_array_elements_unchecked,
     encode_bool_bit_unchecked, encode_entries_unchecked, encode_sources_unchecked,
@@ -8,7 +8,7 @@ use crate::support::{
 use std::cmp::Ordering;
 use std::marker::PhantomData;
 
-/// An element of a list, an array or a map that is written again.
+/// An element of a list, an array, a map or a set that is written again.
 ///
 /// # Note
 /// - The element is its encoding or a new value of the type `T`.
@@ -228,17 +228,8 @@ where
     K: Element,
     V: Element,
 {
-    let keys: ListRef<'_, K> = map.keys();
-    let (mut low, mut high): (usize, usize) = (0, keys.len());
-    while low < high {
-        let middle: usize = low + (high - low) / 2;
-        match key.cmp_element(unsafe { keys.get_unchecked(middle) }) {
-            Ordering::Greater => low = middle + 1,
-            Ordering::Less => high = middle,
-            Ordering::Equal => return Ok(middle),
-        }
-    }
-    Err(low)
+    map.keys()
+        .search(|probe: K::Ref<'_>| key.cmp_element(probe).reverse())
 }
 
 /// Encodes the `map` with its entry at the `index` changed.
@@ -364,4 +355,79 @@ where
         Ok(index) => encode_map::<K, V, V>(map, index, None, false).map(Some),
         Err(_) => Ok(None),
     }
+}
+
+/// Finds the `element` in the `set`. Gets its index, or the index where it would be.
+fn find_element<T>(set: SetRef<'_, T>, element: &T) -> Result<usize, usize>
+where
+    T: Element,
+{
+    set.elements()
+        .search(|probe: T::Ref<'_>| element.cmp_element(probe).reverse())
+}
+
+/// Gets the encoded `set` with the `element` added.
+///
+/// Gets `None` if the `element` is in the set.
+///
+/// # Note
+/// - The `set` of the elements `T` is a field of a value that nothing holds.
+/// - The `element` is added in the order of the elements.
+///
+/// # Errors
+/// - The `element` can't be encoded or needs too many levels.
+/// - The set would be too large.
+///
+/// # Safety
+/// The `set` must be valid.
+pub unsafe fn set_with_element_unchecked<T>(
+    set: &[u8],
+    element: &T,
+) -> Result<Option<Vec<u8>>, Error>
+where
+    T: Element,
+{
+    check_value(element)?;
+    let set: SetRef<'_, T> = unsafe { SetRef::new_unchecked(set) };
+    let Err(index) = find_element(set, element) else {
+        return Ok(None);
+    };
+    let elements: ListRef<'_, T> = set.elements();
+    encode_list::<T, T, _>(elements.len() + 1, |new: usize| match new.cmp(&index) {
+        Ordering::Less => Edited::encoded(unsafe { elements.element_bytes_unchecked(new) }),
+        Ordering::Equal => Edited::Value(element),
+        Ordering::Greater => Edited::encoded(unsafe { elements.element_bytes_unchecked(new - 1) }),
+    })
+    .map(Some)
+}
+
+/// Gets the encoded `set` without the `element`.
+///
+/// Gets `None` if the `element` isn't in the set.
+///
+/// # Note
+/// - The `set` of the elements `T` is a field of a value that nothing holds.
+///
+/// # Errors
+/// Returns an error if the set can't be encoded again.
+///
+/// # Safety
+/// The `set` must be valid.
+pub unsafe fn set_without_element_unchecked<T>(
+    set: &[u8],
+    element: &T,
+) -> Result<Option<Vec<u8>>, Error>
+where
+    T: Element,
+{
+    let set: SetRef<'_, T> = unsafe { SetRef::new_unchecked(set) };
+    let Ok(index) = find_element(set, element) else {
+        return Ok(None);
+    };
+    let elements: ListRef<'_, T> = set.elements();
+    encode_list::<T, T, _>(elements.len() - 1, |new: usize| {
+        let old: usize = if new < index { new } else { new + 1 };
+        Edited::encoded(unsafe { elements.element_bytes_unchecked(old) })
+    })
+    .map(Some)
 }

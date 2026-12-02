@@ -115,7 +115,10 @@ impl ProjectLinker {
             TypeTag::Named(name) => {
                 names.insert(name);
             }
-            TypeTag::List { base } | TypeTag::Array { base, .. } | TypeTag::Option { base } => {
+            TypeTag::List { base }
+            | TypeTag::Array { base, .. }
+            | TypeTag::Set { base }
+            | TypeTag::Option { base } => {
                 self.add_named_types(base, names);
             }
             TypeTag::Map { key, value } => {

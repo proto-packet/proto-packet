@@ -118,15 +118,28 @@ impl RustGenerator {
         self.field_entry_remover_ident(field.rust_name())
     }
 
+    /// Gets the Rust identifier of the element remover of the set `field`.
+    pub(crate) fn element_remover_ident<F>(&self, field: &F) -> String
+    where
+        F: TypedField,
+    {
+        self.field_element_remover_ident(field.rust_name())
+    }
+
     /// Gets the Rust identifiers of the element setters of a field with the `rust_name` & the `type_tag`.
     ///
     /// # Note
     /// - A list or an array has an element setter, & a map has an entry setter & an entry remover.
+    /// - A set has an element adder & an element remover.
     pub(crate) fn element_setter_idents(&self, rust_name: &str, type_tag: &TypeTag) -> Vec<String> {
         match type_tag {
             TypeTag::List { .. } | TypeTag::Array { .. } => {
                 vec![self.field_element_setter_ident(rust_name, type_tag)]
             }
+            TypeTag::Set { .. } => vec![
+                self.field_element_setter_ident(rust_name, type_tag),
+                self.field_element_remover_ident(rust_name),
+            ],
             TypeTag::Map { .. } => vec![
                 self.field_element_setter_ident(rust_name, type_tag),
                 self.field_entry_remover_ident(rust_name),
@@ -140,11 +153,18 @@ impl RustGenerator {
     /// # Note
     /// - The element setter of a list named `names` is `set_names_at`.
     /// - The entry setter of a map named `names` is `set_names_entry`.
+    /// - The element adder of a set named `names` is `add_names_element`.
     fn field_element_setter_ident(&self, rust_name: &str, type_tag: &TypeTag) -> String {
         match type_tag {
+            TypeTag::Set { .. } => format!("add_{rust_name}_element"),
             TypeTag::Map { .. } => format!("set_{rust_name}_entry"),
             _ => format!("set_{rust_name}_at"),
         }
+    }
+
+    /// Gets the Rust identifier of the element remover of a set field with the `rust_name`.
+    fn field_element_remover_ident(&self, rust_name: &str) -> String {
+        format!("remove_{rust_name}_element")
     }
 
     /// Gets the Rust identifier of the entry remover of a map field with the `rust_name`.

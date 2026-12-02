@@ -139,7 +139,7 @@ fn deprecated() {
 fn keywords_comments_strings_numbers() {
     // the keywords are tokens, so an editor needs no grammar of them, & a name like a keyword isn't
     let mut client: LspClient = LspClient::start();
-    let text: &str = "// A shape.\ndeprecated message Shape {\n    config rust.name = \"Form\";\n    reserved 4 to 6;\n\n    config: box option<map<u8, [2]u8>> = 1 {\n        config rust.skip = true;\n    };\n}\n";
+    let text: &str = "// A shape.\ndeprecated message Shape {\n    config rust.name = \"Form\";\n    reserved 4 to 6;\n\n    config: box option<map<u8, set<[2]u8>>> = 1 {\n        config rust.skip = true;\n    };\n}\n";
     client.open_with("shapes.pps", text);
     let expected: &[(&str, &str, &[&str])] = &[
         ("// A shape.", "comment", &[]),
@@ -158,6 +158,7 @@ fn keywords_comments_strings_numbers() {
         ("option", "keyword", &[]),
         ("map", "keyword", &[]),
         ("u8", "type", &["defaultLibrary"]),
+        ("set", "keyword", &[]),
         ("2", "number", &[]),
         ("u8", "type", &["defaultLibrary"]),
         ("1", "number", &[]),

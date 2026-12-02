@@ -113,9 +113,10 @@ impl ProjectLevels {
         match type_tag {
             TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {}
             TypeTag::Named(name) => names.push(name),
-            TypeTag::List { base } | TypeTag::Array { base, .. } | TypeTag::Option { base } => {
-                Self::add_names(base, names)
-            }
+            TypeTag::List { base }
+            | TypeTag::Array { base, .. }
+            | TypeTag::Set { base }
+            | TypeTag::Option { base } => Self::add_names(base, names),
             TypeTag::Map { key, value } => {
                 Self::add_names(key, names);
                 Self::add_names(value, names);
@@ -181,7 +182,7 @@ impl ProjectLevels {
     /// # Note
     /// - The `named` fn gets the levels of a type by its name.
     /// - An array always has elements.
-    /// - A list or a map can be empty & an option can be absent, so it can have no levels.
+    /// - A list, a set or a map can be empty & an option can be absent, so it can have no levels.
     /// - A type tag counts its levels when a type it holds does.
     fn type_tag_levels<F>(type_tag: &TypeTag, named: &F) -> TypeLevels
     where
@@ -193,7 +194,7 @@ impl ProjectLevels {
             }
             TypeTag::Named(name) => named(name),
             TypeTag::Array { base, .. } => Self::type_tag_levels(base, named),
-            TypeTag::List { base } | TypeTag::Option { base } => {
+            TypeTag::List { base } | TypeTag::Set { base } | TypeTag::Option { base } => {
                 let base: TypeLevels = Self::type_tag_levels(base, named);
                 TypeLevels::new(base.most(), 0).with_counted(base.is_counted())
             }

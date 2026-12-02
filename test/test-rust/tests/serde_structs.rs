@@ -11,8 +11,9 @@ use proto_packet_test::structs::maps::MapFields;
 use proto_packet_test::structs::nested::{Point, StructFields};
 use proto_packet_test::structs::optional_fields::IntegerFields as OptionalIntegerFields;
 use proto_packet_test::structs::optional_values::{Color, OptionalValues, Shape};
+use proto_packet_test::structs::sets::SetFields;
 use proto_packet_test::structs::types::SpecialTypes;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use support::{check_serde, from_json, uuid, yaml};
 
 #[test]
@@ -224,6 +225,37 @@ fn maps() {
             uuid()
         )
     );
+}
+
+#[test]
+fn sets() {
+    // a set is a list of its elements, in their order
+    let value: SetFields = SetFields::new(
+        BTreeSet::from([2, 1]),
+        BTreeSet::from(["b".to_string(), "a".to_string()]),
+        BTreeSet::from([Point::new(1, 2)]),
+        BTreeSet::from([vec![1]]),
+        BTreeSet::from([BTreeSet::from([3])]),
+        None,
+        BTreeSet::from([Empty::new()]),
+        BTreeSet::from([true]),
+    );
+    assert_eq!(
+        check_serde(&value),
+        concat!(
+            r#"{"one":[1,2],"two":["a","b"],"three":[{"x":1,"y":2}],"four":["AQ=="],"#,
+            r#""five":[[3]],"seven":[{}],"eight":[true]}"#
+        )
+    );
+
+    // a set is read in any order, but an element is only in it once
+    let json: &str = concat!(
+        r#"{"one":[2,1],"two":["b","a"],"three":[{"x":1,"y":2}],"four":["AQ=="],"#,
+        r#""five":[[3]],"seven":[{}],"eight":[true]}"#
+    );
+    assert_eq!(from_json::<SetFields>(json).unwrap(), value);
+    let json: String = json.replace(r#""one":[2,1]"#, r#""one":[2,2]"#);
+    assert!(from_json::<SetFields>(&json).is_err());
 }
 
 #[test]

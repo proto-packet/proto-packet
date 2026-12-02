@@ -83,14 +83,11 @@ where
         validate_keys(keys)?;
         let keys: ListRef<'_, K> = unsafe { ListRef::new_unchecked(keys) };
         validate_values(&bytes[keys_end..], keys.len())?;
-        for index in 1..keys.len() {
-            let (previous, key): (K::Ref<'_>, K::Ref<'_>) =
-                unsafe { (keys.get_unchecked(index - 1), keys.get_unchecked(index)) };
-            if K::cmp_refs(previous, key) != Ordering::Less {
-                return Err(Error::InvalidMap);
-            }
+        if keys.is_strictly_increasing() {
+            Ok(())
+        } else {
+            Err(Error::InvalidMap)
         }
-        Ok(())
     }
 }
 
@@ -254,17 +251,8 @@ where
     where
         F: Fn(K::Ref<'a>) -> Ordering,
     {
-        let keys: ListRef<'a, K> = self.keys();
-        let (mut low, mut high): (usize, usize) = (0, keys.len());
-        while low < high {
-            let middle: usize = low + (high - low) / 2;
-            match compare(unsafe { keys.get_unchecked(middle) }) {
-                Ordering::Less => low = middle + 1,
-                Ordering::Greater => high = middle,
-                Ordering::Equal => return Some(unsafe { self.values().read_unchecked(middle) }),
-            }
-        }
-        None
+        let index: usize = self.keys().search(compare).ok()?;
+        Some(unsafe { self.values().read_unchecked(index) })
     }
 
     /// Gets the iterator of the entries, in the order of their keys.

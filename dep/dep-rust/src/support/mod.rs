@@ -4,7 +4,7 @@
 //! - They aren't part of the API, & they can change in any version.
 //! - The traits & the refs of the values are here too, so generated code needs one import.
 
-pub use crate::io::{ArrayRef, BitsetRef, Element, ListRef, MapRef, Source};
+pub use crate::io::{ArrayRef, BitsetRef, Element, ListRef, MapRef, SetRef, Source};
 
 pub use io::*;
 pub use message::*;

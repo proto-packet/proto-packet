@@ -8,7 +8,7 @@ message Entry {
     value: u32 = 2;
 }
 
-// A message with list, array & map fields.
+// A message with list, array, map & set fields.
 message Collections {
 
     // A list of fixed-size elements.
@@ -37,4 +37,7 @@ message Collections {
 
     // A boxed array of messages.
     nine: box [2]Entry = 9;
+
+    // A set of messages.
+    ten: set<Entry> = 10;
 }

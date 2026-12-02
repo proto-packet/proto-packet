@@ -245,6 +245,7 @@ impl RustGenerator {
             (
                 FieldKind::TypeDec { .. }
                 | FieldKind::List { .. }
+                | FieldKind::Set { .. }
                 | FieldKind::Map { .. }
                 | FieldKind::Array { .. },
                 false,
@@ -252,6 +253,7 @@ impl RustGenerator {
             (
                 FieldKind::TypeDec { .. }
                 | FieldKind::List { .. }
+                | FieldKind::Set { .. }
                 | FieldKind::Map { .. }
                 | FieldKind::Array { .. },
                 true,

@@ -17,6 +17,7 @@ impl SchemaFileValidator<'_> {
                     self.validate_number(*len, ValidateErrorReason::InvalidArrayLength)?;
                 Ok(self.validate_type_tag(base)?.to_array(len))
             }
+            TypeTagTree::Set { base, .. } => Ok(self.validate_type_tag(base)?.to_set()),
             TypeTagTree::Map { key, value, .. } => Ok(TypeTag::map(
                 self.validate_type_tag(key)?,
                 self.validate_type_tag(value)?,

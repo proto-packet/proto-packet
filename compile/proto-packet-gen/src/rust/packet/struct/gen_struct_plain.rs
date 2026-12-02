@@ -121,7 +121,10 @@ impl RustGenerator {
                     self.plain_type(layout, plain_structs, base)?;
                 Some((size.checked_mul(len.get() as usize)?, align, check))
             }
-            TypeTag::List { .. } | TypeTag::Map { .. } | TypeTag::Option { .. } => None,
+            TypeTag::List { .. }
+            | TypeTag::Set { .. }
+            | TypeTag::Map { .. }
+            | TypeTag::Option { .. } => None,
         }
     }
 }

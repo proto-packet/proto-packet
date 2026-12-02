@@ -20,6 +20,10 @@ impl RustGenerator {
             TypeTag::Array { len, base } => {
                 RustType::from(format!("[{}; {len}]", self.rust_type(base)))
             }
+            TypeTag::Set { base } => RustType::from(format!(
+                "std::collections::BTreeSet<{}>",
+                self.rust_type(base)
+            )),
             TypeTag::Map { key, value } => RustType::from(format!(
                 "std::collections::BTreeMap<{}, {}>",
                 self.rust_type(key),
@@ -145,6 +149,10 @@ impl RustGenerator {
                 base: self.rust_type(base).to_string(),
                 len: len.get(),
             },
+            TypeTag::Set { base } => FieldKind::Set {
+                set: self.rust_type(type_tag).to_string(),
+                base: self.rust_type(base).to_string(),
+            },
             TypeTag::Map { key, value } => FieldKind::Map {
                 map: self.rust_type(type_tag).to_string(),
                 key: self.rust_type(key).to_string(),
@@ -193,7 +201,7 @@ impl RustGenerator {
             TypeTag::General(GeneralType::String | GeneralType::Bitset) => false,
             TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => true,
             TypeTag::Named(name) => copy_types.contains(name.value()),
-            TypeTag::List { .. } | TypeTag::Map { .. } => false,
+            TypeTag::List { .. } | TypeTag::Set { .. } | TypeTag::Map { .. } => false,
             TypeTag::Array { base, .. } | TypeTag::Option { base } => {
                 self.is_type_copy(copy_types, base)
             }

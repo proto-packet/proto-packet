@@ -37,11 +37,11 @@ struct HeaderArray<'a> {
 impl RustGenerator {
     //! Element Setters
 
-    /// Generates the setters of the elements of the list, array or map `field` of a native type.
+    /// Generates the element setters of the list, array, set or map `field` of a native type.
     ///
     /// # Note
     /// - The setters set the elements in place.
-    /// - An absent field has no elements, & a map that is absent gets its first entry.
+    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
     pub(crate) fn gen_native_element_setters<F>(&self, field: &F) -> Vec<Function>
     where
         F: TypedField,
@@ -50,6 +50,10 @@ impl RustGenerator {
             FieldKind::List { base } | FieldKind::Array { base, .. } => {
                 vec![self.native_element_setter(field, base)]
             }
+            FieldKind::Set { base, .. } => vec![
+                self.native_element_adder(field, base),
+                self.native_element_remover(field, base),
+            ],
             FieldKind::Map { key, value, .. } => vec![
                 self.native_entry_setter(field, key, value),
                 self.native_entry_remover(field, key, value),
@@ -170,6 +174,64 @@ impl RustGenerator {
         ))
         .with_access(Access::Public)
         .with_literal(format!("{}.remove(key)", self.native_mut_expression(field)))
+    }
+
+    /// Generates the adder of an element of the set `field` of a native type.
+    ///
+    /// # Note
+    /// - The elements have the `base` Rust type.
+    fn native_element_adder<F>(&self, field: &F, base: &str) -> Function
+    where
+        F: TypedField,
+    {
+        Function::from(
+            Signature::from(self.element_setter_ident(field))
+                .with_receiver(Receiver::BorrowedMut)
+                .with_param(Var::from(("value", base)))
+                .with_result("bool"),
+        )
+        .with_comment(format!(
+            " Adds the `value` to the `{}` field. Returns if it wasn't in the set.",
+            field.name()
+        ))
+        .with_access(Access::Public)
+        .with_literal(if field.is_optional() {
+            format!(
+                "self.{}.get_or_insert_default().insert(value)",
+                field.ident()
+            )
+        } else {
+            format!("self.{}.insert(value)", field.ident())
+        })
+    }
+
+    /// Generates the remover of an element of the set `field` of a native type.
+    ///
+    /// # Note
+    /// - The elements have the `base` Rust type.
+    fn native_element_remover<F>(&self, field: &F, base: &str) -> Function
+    where
+        F: TypedField,
+    {
+        Function::from(
+            Signature::from(self.element_remover_ident(field))
+                .with_receiver(Receiver::BorrowedMut)
+                .with_param(Var::from(("value", format!("&{base}"))))
+                .with_result("bool"),
+        )
+        .with_comment(format!(
+            " Removes the `value` from the `{}` field. Returns if it was in the set.",
+            field.name()
+        ))
+        .with_access(Access::Public)
+        .with_literal(if field.is_optional() {
+            format!(
+                "self.{}.as_mut().is_some_and(|set| set.remove(value))",
+                field.ident()
+            )
+        } else {
+            format!("self.{}.remove(value)", field.ident())
+        })
     }
 
     /// Generates the setters of the elements of the fixed-size arrays of a struct mut.
@@ -353,7 +415,7 @@ impl RustGenerator {
         self.with_deprecated(setter, array.field.is_deprecated())
     }
 
-    /// Generates the setters of the elements of the list, the array or the map `field`.
+    /// Generates the setters of the elements of the list, the array, the set or the map `field`.
     ///
     /// # Note
     /// - The setters write the whole field again, as the `rewrite` says.
@@ -366,6 +428,10 @@ impl RustGenerator {
             | (TypeTag::Array { base: tag, .. }, FieldKind::Array { base, .. }) => {
                 vec![self.rewritten_list_setter(field, rewrite, tag, base)]
             }
+            (TypeTag::Set { .. }, FieldKind::Set { base, .. }) => vec![
+                self.rewritten_set_adder(field, rewrite, base),
+                self.rewritten_set_remover(field, rewrite, base),
+            ],
             (TypeTag::Map { value: tag, .. }, FieldKind::Map { key, value, .. }) => vec![
                 self.rewritten_map_setter(field, rewrite, tag, key, value),
                 self.rewritten_map_remover(field, rewrite, key, value),
@@ -490,6 +556,76 @@ impl RustGenerator {
         .with_access(Access::Public)
         .with_literal(format!(
             "match unsafe {{ {io}::map_without_entry_unchecked::<{key}, {value}>({bytes}, key) }}? {{ Some(encoded) => {{ {set}?; Ok(true) }} None => Ok(false), }}"
+        ))
+    }
+
+    /// Generates the adder of an element of the set `field`.
+    ///
+    /// # Note
+    /// - The elements have the `base` Rust type.
+    fn rewritten_set_adder<F>(&self, field: &F, rewrite: &Rewrite<'_>, base: &str) -> Function
+    where
+        F: TypedField,
+    {
+        let ident: String = self.element_setter_ident(field);
+        self.rewritten_set_editor(rewrite, ident, "set_with_element_unchecked", base)
+            .with_comment(format!(
+                " Adds the `value` to the `{}` field. Returns if it wasn't in the set.",
+                field.name()
+            ))
+            .with_comment("")
+            .with_comment(" # Errors")
+            .with_comment(" Returns an error if the value can't be encoded or has too many levels.")
+            .with_comment(format!(
+                " Returns an error if the {} would be too large.",
+                rewrite.noun
+            ))
+    }
+
+    /// Generates the remover of an element of the set `field`.
+    ///
+    /// # Note
+    /// - The elements have the `base` Rust type.
+    fn rewritten_set_remover<F>(&self, field: &F, rewrite: &Rewrite<'_>, base: &str) -> Function
+    where
+        F: TypedField,
+    {
+        let ident: String = self.element_remover_ident(field);
+        self.rewritten_set_editor(rewrite, ident, "set_without_element_unchecked", base)
+            .with_comment(format!(
+                " Removes the `value` from the `{}` field. Returns if it was in the set.",
+                field.name()
+            ))
+            .with_comment("")
+            .with_comment(" # Errors")
+            .with_comment(format!(
+                " Returns an error if the {} can't be encoded again.",
+                rewrite.noun
+            ))
+    }
+
+    /// Generates the set editor `ident`, which calls the runtime `function`, without its comments.
+    ///
+    /// # Note
+    /// - The elements have the `base` Rust type.
+    /// - The set is only written again when it changes.
+    fn rewritten_set_editor(
+        &self,
+        rewrite: &Rewrite<'_>,
+        ident: String,
+        function: &str,
+        base: &str,
+    ) -> Function {
+        let (io, bytes, set): (&str, &str, &str) = (Self::SUPPORT, rewrite.bytes, rewrite.set);
+        Function::from(
+            Signature::from(ident)
+                .with_receiver(Receiver::BorrowedMut)
+                .with_param(Var::from(("value", format!("&{base}"))))
+                .with_result(format!("Result<bool, {}>", Self::ERROR)),
+        )
+        .with_access(Access::Public)
+        .with_literal(format!(
+            "match unsafe {{ {io}::{function}::<{base}>({bytes}, value) }}? {{ Some(encoded) => {{ {set}?; Ok(true) }} None => Ok(false), }}"
         ))
     }
 

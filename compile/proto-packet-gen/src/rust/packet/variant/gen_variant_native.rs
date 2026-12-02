@@ -165,6 +165,7 @@ impl RustGenerator {
             FieldKind::List { .. } => format!("{value}.as_slice()"),
             FieldKind::TypeDec { .. }
             | FieldKind::Array { .. }
+            | FieldKind::Set { .. }
             | FieldKind::Map { .. }
             | FieldKind::Element { .. } => value.to_string(),
         }

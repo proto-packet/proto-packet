@@ -40,6 +40,9 @@ pub struct CollectionsBuilder<'a> {
 
     /// The `nine` field.
     pub nine: Option<&'a [crate::messages::collections::EntryBuilder<'a>; 2]>,
+
+    /// The `ten` field.
+    pub ten: Option<proto_packet::build::Set<'a, crate::messages::collections::Entry>>,
 }
 
 impl CollectionsBuilder<'_> {
@@ -59,7 +62,8 @@ impl CollectionsBuilder<'_> {
             + usize::from(self.six.is_some())
             + usize::from(self.seven.is_some())
             + usize::from(self.eight.is_some())
-            + usize::from(self.nine.is_some());
+            + usize::from(self.nine.is_some())
+            + usize::from(self.ten.is_some());
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::with_count(count);
         len.add_value(self.one.as_ref())?;
@@ -71,6 +75,7 @@ impl CollectionsBuilder<'_> {
         len.add_value(self.seven.as_ref())?;
         len.add_value(self.eight.as_ref())?;
         len.add_value(self.nine.as_ref())?;
+        len.add_value(self.ten.as_ref())?;
         len.encoded_len()
     }
 
@@ -113,7 +118,8 @@ impl CollectionsBuilder<'_> {
             + usize::from(self.six.is_some())
             + usize::from(self.seven.is_some())
             + usize::from(self.eight.is_some())
-            + usize::from(self.nine.is_some());
+            + usize::from(self.nine.is_some())
+            + usize::from(self.ten.is_some());
         let mut encoder: proto_packet::support::MessageEncoder<'_> =
             unsafe { proto_packet::support::MessageEncoder::new(target, count) };
         unsafe {
@@ -152,6 +158,10 @@ impl CollectionsBuilder<'_> {
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(9).unwrap() },
                 self.nine.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(10).unwrap() },
+                self.ten.as_ref(),
             );
         }
 

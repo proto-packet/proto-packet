@@ -1,0 +1,30 @@
+import structs.empty.Empty;
+import structs.nested.Point;
+
+// A struct with set fields of each kind of element.
+struct SetFields {
+
+    // A set of fixed-size elements.
+    one: set<u32>;
+
+    // A set of variable-size elements.
+    two: set<string>;
+
+    // A set of structs.
+    three: set<Point>;
+
+    // A set of lists.
+    four: set<[]u8>;
+
+    // A set of sets.
+    five: set<set<u8>>;
+
+    // An optional set.
+    six: option<set<uuid>>;
+
+    // A set of elements of no size.
+    seven: set<Empty>;
+
+    // A set of `bool` elements.
+    eight: set<bool>;
+}

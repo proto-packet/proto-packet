@@ -199,6 +199,7 @@ impl SchemaWriter {
             TypeTag::Named(name) => name.to_string(),
             TypeTag::List { base } => format!("[]{}", self.type_tag_text(base)),
             TypeTag::Array { len, base } => format!("[{len}]{}", self.type_tag_text(base)),
+            TypeTag::Set { base } => format!("set<{}>", self.type_tag_text(base)),
             TypeTag::Map { key, value } => format!(
                 "map<{}, {}>",
                 self.type_tag_text(key),

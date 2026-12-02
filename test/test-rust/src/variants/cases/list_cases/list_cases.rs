@@ -11,6 +11,9 @@
 ///
 ///     // A map case.
 ///     Three: map<string, u8> = 3;
+///
+///     // A set case.
+///     Four: set<string> = 4;
 /// }
 /// ```
 #[must_use]
@@ -27,6 +30,9 @@ pub enum ListCases {
 
     /// The `Three` case.
     Three(std::collections::BTreeMap<String, u8>),
+
+    /// The `Four` case.
+    Four(std::collections::BTreeSet<String>),
 }
 
 mod unrecognized {
@@ -69,6 +75,9 @@ impl Ord for ListCases {
                     a, b,
                 )
             }
+            (Self::Four(a), Self::Four(b)) => {
+                <std::collections::BTreeSet<String> as proto_packet::io::Element>::cmp_bytes(a, b)
+            }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
@@ -99,6 +108,10 @@ impl PartialEq<super::ListCasesRef<'_>> for ListCases {
                 other.as_three().map(proto_packet::io::MapView::from)
                     == Some(proto_packet::io::MapView::from(value))
             }
+            Self::Four(value) => {
+                other.as_four().map(proto_packet::io::SetView::from)
+                    == Some(proto_packet::io::SetView::from(value))
+            }
         }
     }
 }
@@ -120,6 +133,7 @@ impl ListCases {
             Self::One(_) => const { std::num::NonZeroU16::new(1).unwrap() },
             Self::Two(_) => const { std::num::NonZeroU16::new(2).unwrap() },
             Self::Three(_) => const { std::num::NonZeroU16::new(3).unwrap() },
+            Self::Four(_) => const { std::num::NonZeroU16::new(4).unwrap() },
         }
     }
 
@@ -149,6 +163,15 @@ impl ListCases {
             _ => None,
         }
     }
+
+    /// Gets the `Four` case.
+    #[must_use]
+    pub fn as_four(&self) -> Option<&std::collections::BTreeSet<String>> {
+        match self {
+            Self::Four(value) => Some(value),
+            _ => None,
+        }
+    }
 }
 
 impl ListCases {
@@ -166,6 +189,7 @@ impl ListCases {
             Self::One(value) => proto_packet::support::variant_len(value),
             Self::Two(value) => proto_packet::support::variant_len(value),
             Self::Three(value) => proto_packet::support::variant_len(value),
+            Self::Four(value) => proto_packet::support::variant_len(value),
         }
     }
 
@@ -226,6 +250,13 @@ impl ListCases {
                     target,
                 )
             },
+            Self::Four(value) => unsafe {
+                proto_packet::support::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(4).unwrap() },
+                    value,
+                    target,
+                )
+            },
         }
     }
 }
@@ -253,6 +284,9 @@ impl ListCases {
             2 => Self::Two(unsafe { variant.decode_unchecked::<Vec<u8>>() }),
             3 => Self::Three(unsafe {
                 variant.decode_unchecked::<std::collections::BTreeMap<String, u8>>()
+            }),
+            4 => Self::Four(unsafe {
+                variant.decode_unchecked::<std::collections::BTreeSet<String>>()
             }),
             _ => Self::Unrecognized(unrecognized::UnrecognizedCase {
                 tag_number: variant.tag(),
@@ -337,6 +371,7 @@ impl proto_packet::serde::Serialize for ListCases {
             Self::One(value) => proto_packet::support::serialize_case("One", value, serializer),
             Self::Two(value) => proto_packet::support::serialize_case("Two", value, serializer),
             Self::Three(value) => proto_packet::support::serialize_case("Three", value, serializer),
+            Self::Four(value) => proto_packet::support::serialize_case("Four", value, serializer),
         }
     }
 }
@@ -398,6 +433,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListCasesVisitor {
             >(&mut map)?),
             "3" => ListCases::Three(proto_packet::support::next_encoded_value::<
                 std::collections::BTreeMap<String, u8>,
+                _,
+            >(&mut map)?),
+            "Four" => ListCases::Four(proto_packet::support::next_value::<
+                std::collections::BTreeSet<String>,
+                _,
+            >(&mut map)?),
+            "4" => ListCases::Four(proto_packet::support::next_encoded_value::<
+                std::collections::BTreeSet<String>,
                 _,
             >(&mut map)?),
             key => {

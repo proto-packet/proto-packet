@@ -77,6 +77,7 @@ impl<'a> StructOrder<'a> {
             | TypeTag::Float(_)
             | TypeTag::Time(_)
             | TypeTag::List { .. }
+            | TypeTag::Set { .. }
             | TypeTag::Map { .. } => None,
         }
     }

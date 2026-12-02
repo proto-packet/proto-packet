@@ -37,7 +37,7 @@ fn types() {
     let items: Vec<CompletionItem> = complete(&mut client, "shapes.pps", "size: ", 6);
     let labels: Vec<&str> = labels(&items);
     for expected in [
-        "Outline", "Shape", "Point", "Shade", "u8", "string", "map", "box", "Lone",
+        "Outline", "Shape", "Point", "Shade", "u8", "string", "set", "map", "option", "box", "Lone",
     ] {
         assert!(
             labels.contains(&expected),

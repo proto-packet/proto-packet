@@ -12,6 +12,9 @@ pub use map_iter::*;
 pub use map_ref::*;
 pub use map_view::*;
 pub use map_view_iter::*;
+pub use set_ref::*;
+pub use set_view::*;
+pub use set_view_iter::*;
 pub use source::*;
 
 mod array_iter;
@@ -28,6 +31,9 @@ mod map_iter;
 mod map_ref;
 mod map_view;
 mod map_view_iter;
+mod set_ref;
+mod set_view;
+mod set_view_iter;
 mod source;
 
 pub(crate) use array_elements::*;

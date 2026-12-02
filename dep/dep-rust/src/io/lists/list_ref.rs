@@ -1,6 +1,7 @@
 use crate::Error;
 use crate::io::{ArrayElements, Element, ListIter};
 use crate::support::{check_len, decode_u32_unchecked, is_within_levels};
+use std::cmp::Ordering;
 use std::fmt::{Debug, Formatter};
 use std::hash::{Hash, Hasher};
 use std::marker::PhantomData;
@@ -247,6 +248,37 @@ where
     /// Gets the iterator of the elements.
     pub fn iter(&self) -> ListIter<'a, T> {
         ListIter::new(*self)
+    }
+
+    /// Checks if each element is before the next, in the order of their encodings.
+    pub(crate) fn is_strictly_increasing(&self) -> bool {
+        (1..self.len()).all(|index: usize| {
+            let (previous, element): (T::Ref<'a>, T::Ref<'a>) =
+                unsafe { (self.get_unchecked(index - 1), self.get_unchecked(index)) };
+            T::cmp_refs(previous, element) == Ordering::Less
+        })
+    }
+
+    /// Searches the elements, which are in order, with the `compare` function.
+    ///
+    /// Gets the index of the element that is equal, or the index where it would be.
+    ///
+    /// # Note
+    /// - The `compare` function compares an element of the list to the one to find.
+    pub(crate) fn search<F>(&self, compare: F) -> Result<usize, usize>
+    where
+        F: Fn(T::Ref<'a>) -> Ordering,
+    {
+        let (mut low, mut high): (usize, usize) = (0, self.len());
+        while low < high {
+            let middle: usize = low + (high - low) / 2;
+            match compare(unsafe { self.get_unchecked(middle) }) {
+                Ordering::Less => low = middle + 1,
+                Ordering::Greater => high = middle,
+                Ordering::Equal => return Ok(middle),
+            }
+        }
+        Err(low)
     }
 
     /// Decodes the list.

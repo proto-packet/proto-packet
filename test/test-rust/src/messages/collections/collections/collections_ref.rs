@@ -31,6 +31,9 @@ impl CollectionsRef<'_> {
                     crate::messages::collections::Entry,
                 >>()?,
                 9 => field.validate::<[crate::messages::collections::Entry; 2]>()?,
+                10 => field
+                    .validate::<std::collections::BTreeSet<crate::messages::collections::Entry>>(
+                    )?,
                 _ => {}
             }
         }
@@ -172,6 +175,17 @@ impl<'a> CollectionsRef<'a> {
         unsafe {
             self.as_message()
                 .read_unchecked::<[crate::messages::collections::Entry; 2]>(9, 8)
+        }
+    }
+
+    /// Gets the `ten` field.
+    #[must_use]
+    pub fn ten(&self) -> Option<proto_packet::io::SetRef<'a, crate::messages::collections::Entry>> {
+        unsafe {
+            self.as_message()
+                .read_unchecked::<std::collections::BTreeSet<crate::messages::collections::Entry>>(
+                    10, 9,
+                )
         }
     }
 }
