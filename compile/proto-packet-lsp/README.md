@@ -19,7 +19,8 @@ It colors each name by what it names, with the standard kinds of semantic tokens
 message (a class), an enum or a variant (an enum), a service (an interface), a mod path (a
 namespace), a built-in type (a type of the default library), a field (a property), a case (an enum
 member), a call (a method), & a config name (a decorator). A declaration & a deprecated name have
-their modifiers.
+their modifiers. It also colors the keywords, the comments, the strings & the numbers, so an editor
+needs no grammar of the language, & a new keyword needs no change of an editor.
 
 The root folder of a project is found from the schema files a file names: it is the folder above
 the file where the most of them are found. A file that names no other schema file, or whose names

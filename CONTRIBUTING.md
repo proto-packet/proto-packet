@@ -26,6 +26,8 @@ The project:
 - `[dep/{language}]`: the runtime libraries, when working on a specific language.
 - `[test]`: the tests, when working on the tests as a whole or the shared test schema.
 - `[test/{language}]`: the tests, when working on a specific language.
+- `[plugins]`: the editor plugins, when working on the plugins as a whole.
+- `[plugins/{editor}]`: the editor plugins, when working on the plugin of a specific editor.
 
 ## Builds
 
