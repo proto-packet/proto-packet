@@ -1,0 +1,239 @@
+use crate::{IndexedFile, LineIndex, ProjectIndex};
+use lex::lexer::Span;
+use lsp_types::{CompletionItem, CompletionItemKind, CompletionTextEdit, Range, TextEdit};
+use proto_packet_parse::{ImportTree, TypeDecTree};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
+use std::path::Path;
+
+/// A completer of the type names of a schema file.
+///
+/// A type name is completed in an import, & in the type of a field, a case or a call.
+#[derive(Copy, Clone, Debug)]
+pub(crate) struct TypeCompleter<'a> {
+    index: &'a ProjectIndex,
+}
+
+/// The place of a name that is being written.
+#[derive(Copy, Clone, Eq, PartialEq, Debug)]
+enum Place {
+    /// The name of an import.
+    Import,
+
+    /// A type, which can be `box`ed after a `:` when `is_boxable`.
+    Type { is_boxable: bool },
+}
+
+impl<'a> TypeCompleter<'a> {
+    //! Construction
+
+    /// Creates a new [TypeCompleter] with the types of the project of the `index`.
+    pub(crate) const fn new(index: &'a ProjectIndex) -> Self {
+        Self { index }
+    }
+}
+
+impl TypeCompleter<'_> {
+    //! Complete
+
+    /// Gets the completions of the name being written at the `offset` of the file at the `path`.
+    ///
+    /// # Note
+    /// - An import completes the qualified name of each type of the other schema files.
+    /// - A type that is imported already isn't completed.
+    /// - A type completes the built-in types, & the types of the schema file & its imports.
+    /// - A type also completes the types of the other schema files, which add their import.
+    /// - Anywhere else has no completions.
+    pub(crate) fn complete(&self, path: &Path, offset: usize) -> Vec<CompletionItem> {
+        let Some(file) = self.index.file(path) else {
+            return Vec::default();
+        };
+        let Some(before) = file.source().get(..offset) else {
+            return Vec::default();
+        };
+        let line: &str = before.rsplit('\n').next().unwrap_or(before);
+        let rest: &str =
+            line.trim_end_matches(|c: char| c.is_ascii_alphanumeric() || "_.".contains(c));
+        let len: usize = line.len() - rest.len();
+        let partial: Span = Span::new((offset - len) as u32, len as u32);
+        let Some(place) = self.place(rest.trim_end()) else {
+            return Vec::default();
+        };
+        let range: Range = LineIndex::new(file.source()).range(partial);
+        let mut items: Vec<CompletionItem> = Vec::default();
+        match place {
+            Place::Import => self.add_imports(file, range, &mut items),
+            Place::Type { is_boxable } => {
+                self.add_local_types(file, range, &mut items);
+                self.add_built_in_types(is_boxable, range, &mut items);
+                let is_qualified: bool = partial.text(file.source()).contains('.');
+                self.add_project_types(file, is_qualified, range, &mut items);
+            }
+        }
+        items
+    }
+
+    /// Gets the place of a name after the `rest` of its line.
+    fn place(&self, rest: &str) -> Option<Place> {
+        let ends_with_word = |word: &str| {
+            rest.strip_suffix(word).is_some_and(|before: &str| {
+                !before.ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
+            })
+        };
+        if rest.trim_start() == "import" {
+            Some(Place::Import)
+        } else if rest.ends_with(':') {
+            Some(Place::Type { is_boxable: true })
+        } else if rest.ends_with(['<', ',', ']'])
+            || ends_with_word("returns")
+            || ends_with_word("box")
+        {
+            Some(Place::Type { is_boxable: false })
+        } else {
+            None
+        }
+    }
+
+    /// Adds the qualified name of each type of the other schema files to the `items`.
+    ///
+    /// A type that the `file` imports already isn't added.
+    fn add_imports(&self, file: &IndexedFile, range: Range, items: &mut Vec<CompletionItem>) {
+        for (other, type_dec) in self.other_types(file) {
+            let type_name: &str = type_dec.type_name().text(other.source());
+            let qualified: String = other.qualified(type_name);
+            if !self.is_imported(file, qualified.as_str()) {
+                items.push(self.item(qualified, self.kind(type_dec), None, "0", range));
+            }
+        }
+    }
+
+    /// Adds the types of the `file` & its imports to the `items`.
+    fn add_local_types(&self, file: &IndexedFile, range: Range, items: &mut Vec<CompletionItem>) {
+        for type_dec in &file.tree().type_decs {
+            let type_name: &str = type_dec.type_name().text(file.source());
+            items.push(self.item(type_name.to_string(), self.kind(type_dec), None, "0", range));
+        }
+        for import in &file.tree().imports {
+            let qualified: String = import.name.to_text(file.source());
+            let kind: CompletionItemKind = self
+                .index
+                .declaration(qualified.as_str())
+                .map_or(CompletionItemKind::CLASS, |(_, type_dec)| {
+                    self.kind(type_dec)
+                });
+            let local: String = file.import_name(import).to_string();
+            items.push(self.item(local, kind, Some(qualified), "0", range));
+        }
+    }
+
+    /// Adds the built-in types to the `items`, with `box` when it `is_boxable`.
+    fn add_built_in_types(&self, is_boxable: bool, range: Range, items: &mut Vec<CompletionItem>) {
+        let names = GeneralType::ALL
+            .iter()
+            .map(|t: &GeneralType| t.name())
+            .chain(IntegerType::ALL.iter().map(|t: &IntegerType| t.name()))
+            .chain(FloatType::ALL.iter().map(|t: &FloatType| t.name()))
+            .chain(TimeType::ALL.iter().map(|t: &TimeType| t.name()))
+            .chain(["map", "optional"])
+            .chain(is_boxable.then_some("box"));
+        for name in names {
+            items.push(self.item(
+                name.to_string(),
+                CompletionItemKind::KEYWORD,
+                None,
+                "1",
+                range,
+            ));
+        }
+    }
+
+    /// Adds the types of the other schema files that the `file` doesn't import to the `items`.
+    ///
+    /// # Note
+    /// - A type is its name with an edit that imports it.
+    /// - It is its qualified name when the name `is_qualified`, or a type of the file has its name.
+    fn add_project_types(
+        &self,
+        file: &IndexedFile,
+        is_qualified: bool,
+        range: Range,
+        items: &mut Vec<CompletionItem>,
+    ) {
+        for (other, type_dec) in self.other_types(file) {
+            let type_name: &str = type_dec.type_name().text(other.source());
+            let qualified: String = other.qualified(type_name);
+            if self.is_imported(file, qualified.as_str()) {
+                continue;
+            }
+            let kind: CompletionItemKind = self.kind(type_dec);
+            if is_qualified || file.is_local_name(type_name) {
+                items.push(self.item(qualified, kind, None, "2", range));
+            } else {
+                let import: TextEdit = file.import_edit(qualified.as_str());
+                let mut item: CompletionItem =
+                    self.item(type_name.to_string(), kind, Some(qualified), "2", range);
+                item.additional_text_edits = Some(vec![import]);
+                items.push(item);
+            }
+        }
+    }
+
+    /// Gets each type declaration of the schema files of the project other than the `file`.
+    fn other_types<'f>(
+        &'f self,
+        file: &'f IndexedFile,
+    ) -> impl Iterator<Item = (&'f IndexedFile, &'f TypeDecTree)> {
+        self.index
+            .files()
+            .iter()
+            .filter(move |other: &&IndexedFile| other.path() != file.path())
+            .flat_map(|other: &IndexedFile| {
+                other
+                    .tree()
+                    .type_decs
+                    .iter()
+                    .map(move |type_dec: &TypeDecTree| (other, type_dec))
+            })
+    }
+
+    /// Checks if the `file` imports the type with the `qualified` name.
+    fn is_imported(&self, file: &IndexedFile, qualified: &str) -> bool {
+        file.tree()
+            .imports
+            .iter()
+            .any(|import: &ImportTree| import.name.to_text(file.source()) == qualified)
+    }
+
+    /// Gets the completion item kind of the `type_dec`.
+    const fn kind(&self, type_dec: &TypeDecTree) -> CompletionItemKind {
+        match type_dec {
+            TypeDecTree::Struct(_) => CompletionItemKind::STRUCT,
+            TypeDecTree::Message(_) => CompletionItemKind::CLASS,
+            TypeDecTree::Enum(_) | TypeDecTree::Variant(_) => CompletionItemKind::ENUM,
+            TypeDecTree::Service(_) => CompletionItemKind::INTERFACE,
+        }
+    }
+
+    /// Creates the completion item that replaces the `range` with the `label`.
+    ///
+    /// The item has the `kind` & the `detail`, & it is sorted in the `group`.
+    fn item(
+        &self,
+        label: String,
+        kind: CompletionItemKind,
+        detail: Option<String>,
+        group: &str,
+        range: Range,
+    ) -> CompletionItem {
+        CompletionItem {
+            sort_text: Some(format!("{group}{label}")),
+            text_edit: Some(CompletionTextEdit::Edit(TextEdit::new(
+                range,
+                label.clone(),
+            ))),
+            label,
+            kind: Some(kind),
+            detail,
+            ..CompletionItem::default()
+        }
+    }
+}

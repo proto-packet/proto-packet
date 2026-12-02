@@ -39,19 +39,36 @@ impl SchemaFileTree {
         Self::parse(&mut p)
     }
 
-    /// Parses a schema file to the end of the tokens.
+    /// Parses the `source` of a schema file, keeping the parts without errors. Returns the errors.
     ///
     /// # Note
-    /// - After an error the parser goes on after the import, the member or the type declaration.
+    /// - An editor uses the parts of a file that is being written. (ex: to complete a name)
+    pub fn parse_source_partial(source: &str) -> (Self, Vec<ParseError>) {
+        let mut p: Parser<'_, Kind> = parser(source);
+        Self::parse_partial(&mut p)
+    }
+
+    /// Parses a schema file to the end of the tokens.
     pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, Vec<ParseError>> {
-        let mut errors: Vec<ParseError> = Vec::default();
-        let imports: Vec<ImportTree> = Self::parse_imports(p, &mut errors);
-        let type_decs: Vec<TypeDecTree> = Self::parse_type_decs(p, &mut errors);
+        let (tree, errors): (Self, Vec<ParseError>) = Self::parse_partial(p);
         if errors.is_empty() {
-            Ok(Self { imports, type_decs })
+            Ok(tree)
         } else {
             Err(errors)
         }
+    }
+
+    /// Parses a schema file to the end of the tokens, keeping the parts without errors.
+    ///
+    /// Returns the errors.
+    ///
+    /// # Note
+    /// - After an error the parser goes on after the import, the member or the type declaration.
+    pub fn parse_partial(p: &mut Parser<'_, Kind>) -> (Self, Vec<ParseError>) {
+        let mut errors: Vec<ParseError> = Vec::default();
+        let imports: Vec<ImportTree> = Self::parse_imports(p, &mut errors);
+        let type_decs: Vec<TypeDecTree> = Self::parse_type_decs(p, &mut errors);
+        (Self { imports, type_decs }, errors)
     }
 
     /// Parses the imports at the start of the file.

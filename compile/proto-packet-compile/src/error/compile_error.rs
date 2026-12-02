@@ -333,34 +333,37 @@ impl CompileError {
                 None => self.path_report(self.path(), None),
             },
             Self::Tree { path, .. } => self.path_report(path, None),
-            Self::Link {
-                path,
-                source,
-                error,
-            } => self.source_report(path, source, self.link_span(source, error)),
-            Self::Gen {
-                path,
-                source,
-                error,
-            } => self.source_report(path, source, self.gen_span(source, error)),
-            Self::StructTooLarge {
-                path,
-                source,
-                type_name,
-            } => self.source_report(path, source, self.struct_span(source, type_name)),
-            Self::StructTooDeep {
-                path,
-                source,
-                type_name,
-                field_name,
-            } => {
-                let span: Option<Span> = self.field_span(source, type_name, field_name);
-                self.source_report(path, source, span)
+            Self::Link { path, source, .. }
+            | Self::Gen { path, source, .. }
+            | Self::StructTooLarge { path, source, .. }
+            | Self::StructTooDeep { path, source, .. } => {
+                self.source_report(path, source, self.span_in(source))
             }
             Self::LinkedFolder { path }
             | Self::NoSchemaFiles { path }
             | Self::SourceInTarget { path }
             | Self::TargetNotGenerated { path } => self.path_report(path, None),
+        }
+    }
+
+    /// Finds the span of the error in the `source` of its schema file.
+    ///
+    /// # Note
+    /// - The `source` can be newer than the one of the error. (ex: the text an editor has open)
+    /// - An error that isn't of a part of a schema file has no span. (ex: a folder can't be read)
+    pub fn span_in(&self, source: &str) -> Option<Span> {
+        match self {
+            Self::Parse { errors, .. } => errors.first().map(|error: &ParseError| error.span()),
+            Self::Validate { errors, .. } => errors.first().map(ValidateError::span),
+            Self::Link { error, .. } => self.link_span(source, error),
+            Self::Gen { error, .. } => self.gen_span(source, error),
+            Self::StructTooLarge { type_name, .. } => self.struct_span(source, type_name),
+            Self::StructTooDeep {
+                type_name,
+                field_name,
+                ..
+            } => self.field_span(source, type_name, field_name),
+            _ => None,
         }
     }
 

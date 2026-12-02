@@ -1,0 +1,8 @@
+import shapes.Shape;
+
+// A canvas.
+service Canvas {
+
+    // Draws a shape.
+    draw: Shape returns u8;
+}

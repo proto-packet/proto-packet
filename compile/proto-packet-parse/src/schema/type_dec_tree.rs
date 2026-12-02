@@ -55,6 +55,28 @@ impl TypeDecTree {
         }
     }
 
+    /// Gets the comments above the type declaration.
+    pub fn comments(&self) -> &[Span] {
+        match self {
+            Self::Struct(structure) => structure.comments.as_slice(),
+            Self::Message(message) => message.comments.as_slice(),
+            Self::Enum(enumeration) => enumeration.comments.as_slice(),
+            Self::Variant(variant) => variant.comments.as_slice(),
+            Self::Service(service) => service.comments.as_slice(),
+        }
+    }
+
+    /// Gets the span from the first keyword to the closing brace.
+    pub const fn span(&self) -> Span {
+        match self {
+            Self::Struct(structure) => structure.span,
+            Self::Message(message) => message.span,
+            Self::Enum(enumeration) => enumeration.span,
+            Self::Variant(variant) => variant.span,
+            Self::Service(service) => service.span,
+        }
+    }
+
     /// Gets the `deprecated` keyword.
     pub const fn deprecated(&self) -> Option<Span> {
         match self {

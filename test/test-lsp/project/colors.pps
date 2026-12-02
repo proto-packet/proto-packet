@@ -1,0 +1,10 @@
+// A color.
+enum Color {
+    reserved 3, Blue;
+
+    // Red.
+    Red = 1;
+
+    // Green.
+    Green = 2;
+}

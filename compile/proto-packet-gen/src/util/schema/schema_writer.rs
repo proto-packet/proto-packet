@@ -1,8 +1,8 @@
 use proto_packet_tree::{
     Config, ConfigName, ConfigValue, Enum, EnumCase, Message, MessageField, Reserved, Service,
-    ServiceCall, Struct, StructField, TagRange, TypeTag, Variant, VariantCase, WithCallName,
-    WithCaseName, WithComments, WithConfig, WithDeprecated, WithFieldName, WithReserved,
-    WithTypeName, WithTypeTag,
+    ServiceCall, Struct, StructField, TagRange, TypeDec, TypeTag, Variant, VariantCase,
+    WithCallName, WithCaseName, WithComments, WithConfig, WithDeprecated, WithFieldName,
+    WithReserved, WithTypeName, WithTypeTag,
 };
 
 /// A writer of the schema text of the elements of a project.
@@ -15,6 +15,17 @@ pub struct SchemaWriter;
 
 impl SchemaWriter {
     //! Type Declarations
+
+    /// Gets the schema text of the `type_dec`.
+    pub fn text(&self, type_dec: &TypeDec) -> String {
+        match type_dec {
+            TypeDec::Struct(structure) => self.struct_text(structure),
+            TypeDec::Message(message) => self.message_text(message),
+            TypeDec::Enum(enumeration) => self.enum_text(enumeration),
+            TypeDec::Variant(variant) => self.variant_text(variant),
+            TypeDec::Service(service) => self.service_text(service),
+        }
+    }
 
     /// Gets the schema text of the `structure`.
     pub fn struct_text(&self, structure: &Struct) -> String {

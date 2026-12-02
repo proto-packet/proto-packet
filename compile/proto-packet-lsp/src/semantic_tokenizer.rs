@@ -1,0 +1,359 @@
+use crate::{IndexedFile, LineIndex, ProjectIndex};
+use lex::lexer::Span;
+use lsp_types::{
+    Range, SemanticToken, SemanticTokenModifier, SemanticTokenType, SemanticTokensLegend,
+};
+use proto_packet_parse::{
+    ConfigTree, ImportTree, NameTree, ReservedItemTree, ReservedTree, TypeDecTree, TypeTagTree,
+};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
+use std::path::Path;
+
+/// A tokenizer of the names of a schema file by what they name.
+///
+/// An editor colors the names by their meaning.
+///
+/// # Note
+/// - A type is colored by its kind, where it is declared & where it is named.
+/// - A struct is a struct, a message a class, an enum & a variant an enum, a service an interface.
+/// - A mod path is a namespace, & a built-in type is a type of the default library.
+/// - A field is a property, a case an enum member, a call a method, & a config name a decorator.
+/// - A declaration has the `declaration` modifier.
+/// - A deprecated type or member has the `deprecated` modifier wherever it is named.
+/// - Keywords, comments, numbers & strings are left to the grammar of the editor.
+#[derive(Copy, Clone, Debug)]
+pub(crate) struct SemanticTokenizer<'a> {
+    index: &'a ProjectIndex,
+}
+
+/// The kind of a token, which is its index in the legend.
+#[derive(Copy, Clone, Eq, PartialEq, Debug)]
+enum TokenKind {
+    /// A mod path.
+    Namespace,
+
+    /// A built-in type, or a type that isn't declared.
+    Type,
+
+    /// A message.
+    Class,
+
+    /// An enum or a variant.
+    Enum,
+
+    /// A service.
+    Interface,
+
+    /// A struct.
+    Struct,
+
+    /// A field.
+    Property,
+
+    /// A case.
+    EnumMember,
+
+    /// A call.
+    Method,
+
+    /// A config name.
+    Decorator,
+}
+
+impl SemanticTokenizer<'_> {
+    //! Constants
+
+    /// The `declaration` modifier.
+    const DECLARATION: u32 = 1;
+
+    /// The `deprecated` modifier.
+    const DEPRECATED: u32 = 1 << 1;
+
+    /// The `defaultLibrary` modifier.
+    const DEFAULT_LIBRARY: u32 = 1 << 2;
+}
+
+impl<'a> SemanticTokenizer<'a> {
+    //! Construction
+
+    /// Creates a new [SemanticTokenizer] of the schema files of the project of the `index`.
+    pub(crate) const fn new(index: &'a ProjectIndex) -> Self {
+        Self { index }
+    }
+
+    /// Gets the legend of the tokens: their kinds & their modifiers, in the order of their numbers.
+    pub(crate) fn legend() -> SemanticTokensLegend {
+        SemanticTokensLegend {
+            token_types: vec![
+                SemanticTokenType::NAMESPACE,
+                SemanticTokenType::TYPE,
+                SemanticTokenType::CLASS,
+                SemanticTokenType::ENUM,
+                SemanticTokenType::INTERFACE,
+                SemanticTokenType::STRUCT,
+                SemanticTokenType::PROPERTY,
+                SemanticTokenType::ENUM_MEMBER,
+                SemanticTokenType::METHOD,
+                SemanticTokenType::DECORATOR,
+            ],
+            token_modifiers: vec![
+                SemanticTokenModifier::DECLARATION,
+                SemanticTokenModifier::DEPRECATED,
+                SemanticTokenModifier::DEFAULT_LIBRARY,
+            ],
+        }
+    }
+}
+
+impl SemanticTokenizer<'_> {
+    //! Tokenize
+
+    /// Gets the tokens of the schema file at the `path`, encoded as the protocol sends them.
+    pub(crate) fn tokens(&self, path: &Path) -> Vec<SemanticToken> {
+        let Some(file) = self.index.file(path) else {
+            return Vec::default();
+        };
+        let mut found: Vec<(Span, TokenKind, u32)> = Vec::default();
+        for import in &file.tree().imports {
+            self.add_import(file, import, &mut found);
+        }
+        for type_dec in &file.tree().type_decs {
+            self.add_type_dec(file, type_dec, &mut found);
+        }
+        found.sort_by_key(|(span, _, _): &(Span, TokenKind, u32)| span.offset());
+        self.encode(file, found.as_slice())
+    }
+
+    /// Adds the tokens of the `import` of the `file` to the `found` tokens.
+    fn add_import(
+        &self,
+        file: &IndexedFile,
+        import: &ImportTree,
+        found: &mut Vec<(Span, TokenKind, u32)>,
+    ) {
+        self.add_name(file, &import.name, found);
+        if let Some(alias) = import.alias {
+            let (kind, modifiers): (TokenKind, u32) = self.named_kind(file, &import.name);
+            found.push((alias, kind, modifiers | Self::DECLARATION));
+        }
+    }
+
+    /// Adds the tokens of the `type_dec` of the `file` to the `found` tokens.
+    fn add_type_dec(
+        &self,
+        file: &IndexedFile,
+        type_dec: &TypeDecTree,
+        found: &mut Vec<(Span, TokenKind, u32)>,
+    ) {
+        let kind: TokenKind = self.type_dec_kind(type_dec);
+        let modifiers: u32 = Self::DECLARATION | self.deprecated(type_dec.deprecated());
+        found.push((type_dec.type_name(), kind, modifiers));
+        self.add_config(type_dec.config(), found);
+        let (member_kind, reserved): (TokenKind, &[ReservedTree]) = match type_dec {
+            TypeDecTree::Struct(structure) => {
+                for field in &structure.members {
+                    self.add_member(
+                        field.field_name,
+                        TokenKind::Property,
+                        field.deprecated,
+                        &field.config,
+                        found,
+                    );
+                    self.add_type_tag(file, &field.type_tag, found);
+                }
+                (TokenKind::Property, structure.reserved.as_slice())
+            }
+            TypeDecTree::Message(message) => {
+                for field in &message.members {
+                    self.add_member(
+                        field.field_name,
+                        TokenKind::Property,
+                        field.deprecated,
+                        &field.config,
+                        found,
+                    );
+                    self.add_type_tag(file, &field.type_tag, found);
+                }
+                (TokenKind::Property, message.reserved.as_slice())
+            }
+            TypeDecTree::Enum(enumeration) => {
+                for case in &enumeration.members {
+                    self.add_member(
+                        case.case_name,
+                        TokenKind::EnumMember,
+                        case.deprecated,
+                        &case.config,
+                        found,
+                    );
+                }
+                (TokenKind::EnumMember, enumeration.reserved.as_slice())
+            }
+            TypeDecTree::Variant(variant) => {
+                for case in &variant.members {
+                    self.add_member(
+                        case.case_name,
+                        TokenKind::EnumMember,
+                        case.deprecated,
+                        &case.config,
+                        found,
+                    );
+                    self.add_type_tag(file, &case.type_tag, found);
+                }
+                (TokenKind::EnumMember, variant.reserved.as_slice())
+            }
+            TypeDecTree::Service(service) => {
+                for call in &service.members {
+                    self.add_member(
+                        call.call_name,
+                        TokenKind::Method,
+                        call.deprecated,
+                        &call.config,
+                        found,
+                    );
+                    self.add_type_tag(file, &call.request, found);
+                    self.add_type_tag(file, &call.response, found);
+                }
+                (TokenKind::Method, service.reserved.as_slice())
+            }
+        };
+        for item in reserved
+            .iter()
+            .flat_map(|tree: &ReservedTree| tree.items.iter())
+        {
+            if let ReservedItemTree::Name(name) = item {
+                found.push((*name, member_kind, 0));
+            }
+        }
+    }
+
+    /// Adds the tokens of a member with the `name` of the `kind` to the `found` tokens.
+    ///
+    /// # Note
+    /// - The member has its `deprecated` keyword & its `config`.
+    fn add_member(
+        &self,
+        name: Span,
+        kind: TokenKind,
+        deprecated: Option<Span>,
+        config: &[ConfigTree],
+        found: &mut Vec<(Span, TokenKind, u32)>,
+    ) {
+        let modifiers: u32 = Self::DECLARATION | self.deprecated(deprecated);
+        found.push((name, kind, modifiers));
+        self.add_config(config, found);
+    }
+
+    /// Adds the name of each statement of the `config` to the `found` tokens.
+    fn add_config(&self, config: &[ConfigTree], found: &mut Vec<(Span, TokenKind, u32)>) {
+        for statement in config {
+            found.push((statement.name.span(), TokenKind::Decorator, 0));
+        }
+    }
+
+    /// Adds the tokens of each name in the `type_tag` of the `file` to the `found` tokens.
+    fn add_type_tag(
+        &self,
+        file: &IndexedFile,
+        type_tag: &TypeTagTree,
+        found: &mut Vec<(Span, TokenKind, u32)>,
+    ) {
+        for name in type_tag.names() {
+            self.add_name(file, name, found);
+        }
+    }
+
+    /// Adds the tokens of the `name` of the `file` to the `found` tokens.
+    ///
+    /// Each name of its mod path is a namespace, & its last name is its type.
+    fn add_name(
+        &self,
+        file: &IndexedFile,
+        name: &NameTree,
+        found: &mut Vec<(Span, TokenKind, u32)>,
+    ) {
+        let Some((last, mod_names)) = name.idents().split_last() else {
+            return;
+        };
+        for mod_name in mod_names {
+            found.push((*mod_name, TokenKind::Namespace, 0));
+        }
+        let (kind, modifiers): (TokenKind, u32) = self.named_kind(file, name);
+        found.push((*last, kind, modifiers));
+    }
+
+    /// Gets the kind & the modifiers of the type the `name` of the `file` names.
+    ///
+    /// # Note
+    /// - A built-in type is of the default library, & a type that isn't declared is a plain type.
+    fn named_kind(&self, file: &IndexedFile, name: &NameTree) -> (TokenKind, u32) {
+        let text: String = name.to_text(file.source());
+        if self.is_built_in(text.as_str()) {
+            return (TokenKind::Type, Self::DEFAULT_LIBRARY);
+        }
+        let declared: Option<(&IndexedFile, &TypeDecTree)> = file
+            .resolve(name)
+            .and_then(|qualified: String| self.index.declaration(qualified.as_str()));
+        match declared {
+            Some((_, type_dec)) => (
+                self.type_dec_kind(type_dec),
+                self.deprecated(type_dec.deprecated()),
+            ),
+            None => (TokenKind::Type, 0),
+        }
+    }
+
+    /// Checks if the `name` is a built-in type.
+    fn is_built_in(&self, name: &str) -> bool {
+        GeneralType::from_name(name).is_some()
+            || IntegerType::from_name(name).is_some()
+            || FloatType::from_name(name).is_some()
+            || TimeType::from_name(name).is_some()
+    }
+
+    /// Gets the kind of the `type_dec`.
+    const fn type_dec_kind(&self, type_dec: &TypeDecTree) -> TokenKind {
+        match type_dec {
+            TypeDecTree::Struct(_) => TokenKind::Struct,
+            TypeDecTree::Message(_) => TokenKind::Class,
+            TypeDecTree::Enum(_) | TypeDecTree::Variant(_) => TokenKind::Enum,
+            TypeDecTree::Service(_) => TokenKind::Interface,
+        }
+    }
+
+    /// Gets the `deprecated` modifier if an element has its `deprecated` keyword.
+    const fn deprecated(&self, deprecated: Option<Span>) -> u32 {
+        match deprecated {
+            Some(_) => Self::DEPRECATED,
+            None => 0,
+        }
+    }
+
+    /// Encodes the `found` tokens of the `file`, in order, as the protocol sends them.
+    ///
+    /// Each token is from the line & the start of the token before it.
+    ///
+    /// # Note
+    /// - A token is on one line, since a name is.
+    fn encode(&self, file: &IndexedFile, found: &[(Span, TokenKind, u32)]) -> Vec<SemanticToken> {
+        let lines: LineIndex<'_> = LineIndex::new(file.source());
+        let (mut line, mut start): (u32, u32) = (0, 0);
+        let mut tokens: Vec<SemanticToken> = Vec::with_capacity(found.len());
+        for (span, kind, modifiers) in found {
+            let range: Range = lines.range(*span);
+            let delta_line: u32 = range.start.line - line;
+            let delta_start: u32 = match delta_line {
+                0 => range.start.character - start,
+                _ => range.start.character,
+            };
+            tokens.push(SemanticToken {
+                delta_line,
+                delta_start,
+                length: range.end.character.saturating_sub(range.start.character),
+                token_type: *kind as u32,
+                token_modifiers_bitset: *modifiers,
+            });
+            (line, start) = (range.start.line, range.start.character);
+        }
+        tokens
+    }
+}

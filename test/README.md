@@ -16,10 +16,12 @@ This folder holds the ProtoPacket end-to-end tests.
 - `vectors/`: the test vectors that every language checks against, which the Rust tests record:
   a line of JSON for each value they check, with the schema name of its type, its JSON & the hex
   of its bytes.
+- `test-lsp/`: the tests of the language server, which open & edit the schema project in its
+  `project/` folder.
 - `bench-rust/`: the benchmarks, which compare the speed & the size of ProtoPacket with other
   binary formats. (see its `README.md`)
 
 Run `build.sh` to compile & format the schema, format each case of `format/`, check each schema file
 & project of `errors/` fails with its error, check the warnings of each project of `warnings/` & the
 changes of each case of `breaking/`, then format, lint, document & test the Rust project, which
-records the test vectors, & generate, format & lint the benchmarks.
+records the test vectors, generate, format & lint the benchmarks, & test the language server.

@@ -22,6 +22,7 @@ cargo install proto-packet-cli
 | `packet fmt <paths>`                       | Formats the schema files & the schema files of the folders in place.         |
 | `packet validate <file>`                   | Validates a schema file & prints its semantic tree.                          |
 | `packet parse <file>`                      | Parses a schema file & prints its syntax tree.                               |
+| `packet lsp`                               | Runs the language server, which an editor starts for schema files.           |
 
 With `--serde`, `compile` & `gen` also implement serde for the generated types.
 With `--deny-warnings`, `compile`, `check` & `gen` fail on any warning, & `compile` writes nothing.

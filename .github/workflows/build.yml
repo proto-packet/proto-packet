@@ -22,6 +22,7 @@ jobs:
             dep/dep-rust
             test/test-rust
             test/bench-rust
+            test/test-lsp
       - name: Build
         run: ./build.sh
       - name: Check Changed Files
