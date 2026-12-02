@@ -19,7 +19,7 @@ impl LargeMessageRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             if field.tag() == 1 {
-                field.validate::<[u8; 4194304]>()?;
+                field.validate_value::<[u8; 4194304]>()?;
             }
         }
         Ok(())

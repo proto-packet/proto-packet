@@ -29,11 +29,11 @@ impl VineRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<u32>()?,
-                2 => field.validate_nested::<crate::levels::structs::Leaf>(levels - 1)?,
-                3 => field.validate_nested::<crate::levels::structs::Bud>(levels - 1)?,
-                4 => field.validate_nested::<Vec<crate::levels::structs::Bud>>(levels - 1)?,
-                5 => field.validate_nested::<crate::levels::messages::Vine>(levels - 1)?,
+                1 => field.validate_value::<u32>()?,
+                2 => field.validate_value_nested::<crate::levels::structs::Leaf>(levels - 1)?,
+                3 => field.validate_value_nested::<crate::levels::structs::Bud>(levels - 1)?,
+                4 => field.validate_value_nested::<Vec<crate::levels::structs::Bud>>(levels - 1)?,
+                5 => field.validate_value_nested::<crate::levels::messages::Vine>(levels - 1)?,
                 _ => {}
             }
         }

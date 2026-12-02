@@ -150,19 +150,19 @@ impl<'a> TimeCasesRef<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
             1 => TimeCasesRefCase::One(unsafe {
-                <Option<proto_packet::types::Nanotime> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Option<proto_packet::types::Nanotime>>()
             }),
             2 => TimeCasesRefCase::Two(unsafe {
-                <Option<proto_packet::types::Microtime> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Option<proto_packet::types::Microtime>>()
             }),
             3 => TimeCasesRefCase::Three(unsafe {
-                <Option<proto_packet::types::Millitime> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Option<proto_packet::types::Millitime>>()
             }),
             4 => TimeCasesRefCase::Four(unsafe {
-                <Option<proto_packet::types::Date> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Option<proto_packet::types::Date>>()
             }),
             5 => TimeCasesRefCase::Five(unsafe {
-                <Option<proto_packet::types::Duration> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Option<proto_packet::types::Duration>>()
             }),
             _ => TimeCasesRefCase::Unrecognized {
                 tag_number: variant.tag(),

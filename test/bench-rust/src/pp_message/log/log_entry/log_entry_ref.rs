@@ -19,13 +19,13 @@ impl LogEntryRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<proto_packet::types::Millitime>()?,
-                2 => field.validate::<String>()?,
-                3 => field.validate::<String>()?,
-                4 => field.validate::<String>()?,
-                5 => field.validate::<u16>()?,
-                6 => field.validate::<u32>()?,
-                7 => field.validate::<String>()?,
+                1 => field.validate_value::<proto_packet::types::Millitime>()?,
+                2 => field.validate_value::<String>()?,
+                3 => field.validate_value::<String>()?,
+                4 => field.validate_value::<String>()?,
+                5 => field.validate_value::<u16>()?,
+                6 => field.validate_value::<u32>()?,
+                7 => field.validate_value::<String>()?,
                 _ => {}
             }
         }

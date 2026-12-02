@@ -145,32 +145,15 @@ impl<'a> MessageRef<'a> {
     /// # Note
     /// - The index of a field the message doesn't have is where the field would be.
     pub(crate) fn search(&self, tag: u16) -> Result<usize, usize> {
-        let (mut low, mut high): (usize, usize) = (0, self.len());
-        while low < high {
-            let middle: usize = low + (high - low) / 2;
-            match unsafe { self.tag_unchecked(middle) }.cmp(&tag) {
-                Ordering::Less => low = middle + 1,
-                Ordering::Greater => high = middle,
-                Ordering::Equal => return Ok(middle),
-            }
-        }
-        Err(low)
+        self.search_between(tag, 0, self.len())
     }
 
     /// Gets the field with the `tag`, by a binary search.
     #[inline]
     #[must_use]
     pub fn field(&self, tag: u16) -> Option<FieldRef<'a>> {
-        let (mut low, mut high): (usize, usize) = (0, self.len());
-        while low < high {
-            let middle: usize = low + (high - low) / 2;
-            match unsafe { self.tag_unchecked(middle) }.cmp(&tag) {
-                Ordering::Less => low = middle + 1,
-                Ordering::Greater => high = middle,
-                Ordering::Equal => return Some(unsafe { self.get_unchecked(middle) }),
-            }
-        }
-        None
+        let index: usize = self.search(tag).ok()?;
+        Some(unsafe { self.get_unchecked(index) })
     }
 
     /// Gets the field with the `tag`, by a binary search that starts at the `index`.
@@ -186,31 +169,31 @@ impl<'a> MessageRef<'a> {
     pub(crate) fn field_near(&self, tag: u16, index: usize) -> Option<FieldRef<'a>> {
         let count: usize = self.len();
         let start: usize = index.min(count.checked_sub(1)?);
-        let probe: u16 = unsafe { self.tag_unchecked(start) };
-        let index: usize = if probe == tag {
-            start
-        } else {
-            let (mut low, mut high): (usize, usize) = if probe < tag {
-                (start + 1, count)
-            } else {
-                (0, start)
-            };
-            loop {
-                if low >= high {
-                    return None;
-                }
-                let middle: usize = low + (high - low) / 2;
-                let probe: u16 = unsafe { self.tag_unchecked(middle) };
-                if probe == tag {
-                    break middle;
-                } else if probe < tag {
-                    low = middle + 1;
-                } else {
-                    high = middle;
-                }
-            }
+        let index: usize = match unsafe { self.tag_unchecked(start) }.cmp(&tag) {
+            Ordering::Equal => start,
+            Ordering::Less => self.search_between(tag, start + 1, count).ok()?,
+            Ordering::Greater => self.search_between(tag, 0, start).ok()?,
         };
         Some(unsafe { self.get_unchecked(index) })
+    }
+
+    /// Gets the index of the field with the `tag`, by a binary search of the fields `low..high`.
+    ///
+    /// # Note
+    /// - The index of a field the message doesn't have is where the field would be.
+    #[inline(always)]
+    fn search_between(&self, tag: u16, mut low: usize, mut high: usize) -> Result<usize, usize> {
+        debug_assert!(high <= self.len());
+
+        while low < high {
+            let middle: usize = low + (high - low) / 2;
+            match unsafe { self.tag_unchecked(middle) }.cmp(&tag) {
+                Ordering::Less => low = middle + 1,
+                Ordering::Greater => high = middle,
+                Ordering::Equal => return Ok(middle),
+            }
+        }
+        Err(low)
     }
 
     /// Reads the field with the `tag` as the type `T`, if the message has the field.

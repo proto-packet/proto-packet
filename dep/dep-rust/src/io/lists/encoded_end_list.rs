@@ -1,4 +1,5 @@
 use crate::Error;
+use crate::support::{check_len, check_struct_len};
 use std::ops::Range;
 
 /// The list of ends of variable-size elements, which is stored before the elements.
@@ -37,15 +38,21 @@ impl EncodedEndList<'_> {
     #[inline]
     pub const fn validate(bytes: &[u8], count: usize) -> Result<(), Error> {
         let size: usize = Self::size(count);
-        if bytes.len() < size {
-            return Err(Error::TooShort {
-                expected: size,
-                actual: bytes.len(),
-            });
+        if let Err(error) = check_len(bytes, size) {
+            return Err(error);
         }
-        if bytes.len() > u32::MAX as usize {
-            return Err(Error::TooLarge);
+        if let Err(error) = check_struct_len(bytes.len()) {
+            return Err(error);
         }
+        Self::validate_ends(bytes, size)
+    }
+
+    /// Validates the ends of the end list of the `size` at the start of the `bytes`.
+    ///
+    /// # Errors
+    /// Returns an error if an end is before the start of its element, or past the `bytes`.
+    #[inline]
+    const fn validate_ends(bytes: &[u8], size: usize) -> Result<(), Error> {
         let mut start: usize = size;
         let mut offset: usize = 0;
         while offset < size {

@@ -144,24 +144,18 @@ impl<'a> FruitRef<'a> {
     pub fn case(&self) -> FruitRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => FruitRefCase::Seed(unsafe {
-                <u32 as proto_packet::io::Element>::read_element_unchecked(variant.value())
+            1 => FruitRefCase::Seed(unsafe { variant.read_value_unchecked::<u32>() }),
+            2 => FruitRefCase::Leaf(unsafe {
+                variant.read_value_unchecked::<crate::levels::structs::Leaf>()
             }),
-            2 => {
-                FruitRefCase::Leaf(unsafe {
-                    <crate::levels::structs::Leaf as proto_packet::io::Element>::read_element_unchecked(variant.value())
-                })
-            }
-            3 => {
-                FruitRefCase::Bud(unsafe {
-                    <crate::levels::structs::Bud as proto_packet::io::Element>::read_element_unchecked(variant.value())
-                })
-            }
+            3 => FruitRefCase::Bud(unsafe {
+                variant.read_value_unchecked::<crate::levels::structs::Bud>()
+            }),
             4 => FruitRefCase::Buds(unsafe {
-                <Vec<crate::levels::structs::Bud> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Vec<crate::levels::structs::Bud>>()
             }),
             5 => FruitRefCase::Inner(unsafe {
-                <crate::levels::variants::Fruit as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<crate::levels::variants::Fruit>()
             }),
             _ => FruitRefCase::Unrecognized {
                 tag_number: variant.tag(),

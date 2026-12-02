@@ -118,20 +118,12 @@ impl<'a> GeneralCasesRef<'a> {
     pub fn case(&self) -> GeneralCasesRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => GeneralCasesRefCase::One(unsafe {
-                <bool as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            1 => GeneralCasesRefCase::One(unsafe { variant.read_value_unchecked::<bool>() }),
             2 => GeneralCasesRefCase::Two(unsafe {
-                <proto_packet::types::Uuid as proto_packet::io::Element>::read_element_unchecked(
-                    variant.value(),
-                )
+                variant.read_value_unchecked::<proto_packet::types::Uuid>()
             }),
-            3 => GeneralCasesRefCase::Three(unsafe {
-                <char as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            4 => GeneralCasesRefCase::Four(unsafe {
-                <String as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            3 => GeneralCasesRefCase::Three(unsafe { variant.read_value_unchecked::<char>() }),
+            4 => GeneralCasesRefCase::Four(unsafe { variant.read_value_unchecked::<String>() }),
             _ => GeneralCasesRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

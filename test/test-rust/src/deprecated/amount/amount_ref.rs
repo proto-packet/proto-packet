@@ -110,12 +110,8 @@ impl<'a> AmountRef<'a> {
     pub fn case(&self) -> AmountRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => AmountRefCase::Number(unsafe {
-                <u32 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            2 => AmountRefCase::OldNumber(unsafe {
-                <u16 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            1 => AmountRefCase::Number(unsafe { variant.read_value_unchecked::<u32>() }),
+            2 => AmountRefCase::OldNumber(unsafe { variant.read_value_unchecked::<u16>() }),
             3 => AmountRefCase::Nothing,
             _ => AmountRefCase::Unrecognized {
                 tag_number: variant.tag(),

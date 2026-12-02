@@ -50,7 +50,7 @@ impl Ord for NamedCases {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::One(a), Self::One(b)) => {
-                <Option<crate::variants::optional_cases::GeneralCases> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<crate::variants::optional_cases::GeneralCases> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             _ => {
                 proto_packet::support::cmp_tags(self.tag_number(), other.tag_number())
@@ -255,7 +255,7 @@ unsafe impl proto_packet::io::Element for NamedCases {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

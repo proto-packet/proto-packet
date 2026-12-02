@@ -19,9 +19,9 @@ impl EnumMessageRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<crate::enums::colors::Color>()?,
-                2 => field.validate::<Vec<crate::enums::colors::Color>>()?,
-                3 => field.validate::<std::collections::BTreeMap<
+                1 => field.validate_value::<crate::enums::colors::Color>()?,
+                2 => field.validate_value::<Vec<crate::enums::colors::Color>>()?,
+                3 => field.validate_value::<std::collections::BTreeMap<
                     crate::enums::colors::Color,
                     crate::enums::colors::Level,
                 >>()?,

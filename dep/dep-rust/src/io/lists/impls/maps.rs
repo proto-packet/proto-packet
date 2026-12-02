@@ -1,6 +1,7 @@
 use crate::Error;
+use crate::io::MAX_NESTED_LEVELS;
 use crate::io::{Element, MapRef, MapView, Source};
-use crate::support::{encode_map_unchecked, map_len, map_len_nested, most_levels};
+use crate::support::{cmp_sequences, encode_entries_unchecked, entries_len_nested, most_levels};
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
@@ -17,17 +18,17 @@ where
 
     #[inline]
     fn source_len(&self) -> Result<usize, Error> {
-        map_len(Some(self))
+        self.source_len_nested(MAX_NESTED_LEVELS)
     }
 
     #[inline]
     fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
-        map_len_nested(Some(self), levels)
+        entries_len_nested::<K, V, _, _>(self.keys(), self.values(), levels)
     }
 
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
-        unsafe { encode_map_unchecked(Some(self), target, 0) }
+        unsafe { encode_entries_unchecked::<K, V, _, _>(self.keys(), self.values(), target, 0) }
     }
 }
 
@@ -73,25 +74,23 @@ where
     }
 
     fn cmp_element(&self, element: Self::Ref<'_>) -> Ordering {
-        for ((key, value), (key_ref, value_ref)) in self.iter().zip(element.iter()) {
-            let order: Ordering = key
-                .cmp_element(key_ref)
-                .then_with(|| value.cmp_element(value_ref));
-            if order != Ordering::Equal {
-                return order;
-            }
-        }
-        self.len().cmp(&element.len())
+        cmp_sequences(
+            self.iter(),
+            element.iter(),
+            |(key, value): (&K, &V), (key_ref, value_ref): (K::Ref<'_>, V::Ref<'_>)| {
+                key.cmp_element(key_ref)
+                    .then_with(|| value.cmp_element(value_ref))
+            },
+        )
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> Ordering {
-        for ((a_key, a_value), (b_key, b_value)) in a.iter().zip(b.iter()) {
-            let order: Ordering =
-                K::cmp_refs(a_key, b_key).then_with(|| V::cmp_refs(a_value, b_value));
-            if order != Ordering::Equal {
-                return order;
-            }
-        }
-        a.len().cmp(&b.len())
+        cmp_sequences(
+            a.iter(),
+            b.iter(),
+            |(a_key, a_value): (K::Ref<'_>, V::Ref<'_>), (b_key, b_value)| {
+                K::cmp_refs(a_key, b_key).then_with(|| V::cmp_refs(a_value, b_value))
+            },
+        )
     }
 }

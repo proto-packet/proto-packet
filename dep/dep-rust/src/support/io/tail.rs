@@ -1,7 +1,7 @@
 use crate::Error;
 use crate::io::{EncodedEndList, Source};
 use crate::support::{
-    check_len_at, check_struct_len, decode_u32_unchecked, encode_bool_bit_unchecked,
+    STACK_LEN, check_len_at, check_struct_len, decode_u32_unchecked, encode_bool_bit_unchecked,
     encode_end_unchecked,
 };
 use std::collections::TryReserveError;
@@ -177,13 +177,10 @@ where
     S: Source + ?Sized,
     F: FnOnce(&[u8]) -> Result<(), Error>,
 {
-    /// The length of the longest value that is written on the stack.
-    const SHORT: usize = 64;
-
     if let Some(encoded) = value.source_bytes() {
         set(encoded)
-    } else if len <= SHORT {
-        let mut encoded: [u8; SHORT] = [0; SHORT];
+    } else if len <= STACK_LEN {
+        let mut encoded: [u8; STACK_LEN] = [0; STACK_LEN];
         unsafe { value.encode_source_unchecked(&mut encoded[..len]) };
         set(&encoded[..len])
     } else {

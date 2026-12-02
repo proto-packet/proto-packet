@@ -1,5 +1,5 @@
-use crate::serial::Serial;
-use crate::types::{Float32, Float64};
+use crate::serial::{Bytes, Serial, serialize_bytes};
+use crate::types::{Float32, Float64, Uuid};
 use serde::de::{Error, Unexpected, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt::Formatter;
@@ -34,8 +34,6 @@ impl_plain!(u16, u32, i8, i16, i32, char, String);
 impl Serial for u8 {
     const IS_TEXT_KEY: bool = true;
 
-    const IS_BYTE: bool = true;
-
     fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
@@ -50,12 +48,25 @@ impl Serial for u8 {
         u8::deserialize(deserializer)
     }
 
-    fn serial_byte(&self) -> u8 {
-        *self
+    fn serialize_values<S>(
+        values: &[Self],
+        _is_array: bool,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serialize_bytes(values, serializer)
     }
 
-    fn from_serial_byte(byte: u8) -> Option<Self> {
-        Some(byte)
+    fn deserialize_values<'de, D>(
+        deserializer: D,
+        _len: Option<usize>,
+    ) -> Result<Vec<Self>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        Ok(Bytes::deserialize(deserializer)?.into_vec())
     }
 }
 
@@ -179,7 +190,7 @@ impl_quoted!(u64, i64, u128, i128);
 ///
 /// # Note
 /// - In a text format, a float that isn't finite is the text of its name. (ex: `NaN`)
-macro_rules! impl_float {
+macro_rules! impl_serial_float {
     ($($type:ty => $float:ty),*) => {
         $(
             impl Serial for $type {
@@ -274,4 +285,23 @@ impl<T> Default for FloatVisitor<T> {
     }
 }
 
-impl_float!(Float32 => f32, Float64 => f64);
+impl_serial_float!(Float32 => f32, Float64 => f64);
+
+/// A `uuid` is its string form in a text format & its 16 bytes in a binary one.
+impl Serial for Uuid {
+    const IS_TEXT_KEY: bool = true;
+
+    fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        self.serialize(serializer)
+    }
+
+    fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        Uuid::deserialize(deserializer)
+    }
+}

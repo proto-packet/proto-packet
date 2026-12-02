@@ -19,8 +19,8 @@ impl LabelRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<String>()?,
-                2 => field.validate::<String>()?,
+                1 => field.validate_value::<String>()?,
+                2 => field.validate_value::<String>()?,
                 _ => {}
             }
         }

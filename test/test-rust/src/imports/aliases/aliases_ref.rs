@@ -19,10 +19,10 @@ impl AliasesRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<crate::structs::empty::Empty>()?,
-                2 => field.validate::<crate::messages::empty::Empty>()?,
-                3 => field.validate::<crate::structs::nested::Point>()?,
-                4 => field.validate::<crate::boxing::Point>()?,
+                1 => field.validate_value::<crate::structs::empty::Empty>()?,
+                2 => field.validate_value::<crate::messages::empty::Empty>()?,
+                3 => field.validate_value::<crate::structs::nested::Point>()?,
+                4 => field.validate_value::<crate::boxing::Point>()?,
                 _ => {}
             }
         }

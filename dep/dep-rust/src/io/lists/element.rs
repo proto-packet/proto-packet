@@ -1,5 +1,5 @@
 use crate::Error;
-use crate::io::Source;
+use crate::io::{Source, validate_each_ended};
 use crate::support::{check_nested_levels, cmp_written_bytes};
 use std::cmp::Ordering;
 
@@ -12,7 +12,8 @@ use std::cmp::Ordering;
 /// # Safety
 /// - Every encoded element of a type with a [Element::SIZE] has that size.
 /// - [Element::validate_element] only accepts bytes that [Element::read_element_unchecked] can read.
-/// - So do [Element::validate_nested_element] & [Element::validate_elements], for each element.
+/// - So do [Element::validate_nested_element], [Element::validate_elements] &
+///   [Element::validate_ended_elements], for each element.
 /// - The flags of the type are only set when its encoding is stored that way.
 pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// The element read from its encoded bytes. (ex: `&str` for a `String`)
@@ -37,12 +38,6 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// # Note
     /// - A `bool` is still a byte in a list, where it is 0 or 1.
     const IS_BIT: bool = false;
-
-    /// If an element is UTF-8 text, which only a `string` is.
-    ///
-    /// # Note
-    /// - The elements of a list or an array of text are checked as one run of text.
-    const IS_TEXT: bool = false;
 
     /// If the order of the type is the order of its encoded bytes.
     ///
@@ -111,6 +106,20 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
             }
         }
         Ok(())
+    }
+
+    /// Validates the `bytes` of the `count` elements that follow their end list, with every level.
+    ///
+    /// # Note
+    /// - Variable-size elements follow an end list, with the end of each element but the last.
+    /// - The default validates the end list, & then each element.
+    /// - A type overrides this when it can check its elements faster together than one at a time.
+    /// - A string overrides it, since its elements are checked as one run of text.
+    ///
+    /// # Errors
+    /// Returns an error if the end list or an element is not valid.
+    fn validate_ended_elements(bytes: &[u8], count: usize) -> Result<(), Error> {
+        validate_each_ended(bytes, count, Self::validate_element)
     }
 
     /// Reads the element from its `bytes`.
@@ -186,7 +195,7 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// - An element of a fixed size of at most 64 bytes is written to the stack to compare.
     /// - Any other element is written to the heap to compare.
     /// - A type overrides this when it can compare its bytes without writing them.
-    fn cmp_bytes(&self, other: &Self) -> Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> Ordering {
         cmp_written_bytes(self, other)
     }
 }

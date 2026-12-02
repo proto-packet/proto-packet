@@ -201,7 +201,7 @@ impl RustGenerator {
                     self.case_pattern(case, "b")
                 ))
                 .with_literal(format!(
-                    "<{} as {}::Element>::cmp_bytes(a, b)",
+                    "<{} as {}::Element>::cmp_element_bytes(a, b)",
                     case.value_type(),
                     Self::IO
                 )),

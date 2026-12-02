@@ -29,9 +29,9 @@ impl TreeRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<u32>()?,
-                2 => field.validate_nested::<crate::boxing::Tree>(levels - 1)?,
-                3 => field.validate_nested::<crate::boxing::Tree>(levels - 1)?,
+                1 => field.validate_value::<u32>()?,
+                2 => field.validate_value_nested::<crate::boxing::Tree>(levels - 1)?,
+                3 => field.validate_value_nested::<crate::boxing::Tree>(levels - 1)?,
                 _ => {}
             }
         }

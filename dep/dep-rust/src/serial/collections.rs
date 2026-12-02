@@ -1,32 +1,10 @@
-use crate::serial::{Bytes, De, Ser, Serial, serialize_bytes};
+use crate::serial::{De, Ser, Serial};
 use serde::de::{Error, IgnoredAny, MapAccess, SeqAccess, Visitor};
-use serde::ser::{SerializeMap, SerializeSeq, SerializeTuple};
-use serde::{Deserialize, Deserializer, Serializer};
+use serde::ser::{SerializeMap, SerializeSeq};
+use serde::{Deserializer, Serializer};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Formatter;
 use std::marker::PhantomData;
-
-/// Serializes the bytes of the `elements`, which are of a type that `IS_BYTE`.
-fn serialize_element_bytes<T, S>(elements: &[T], serializer: S) -> Result<S::Ok, S::Error>
-where
-    T: Serial,
-    S: Serializer,
-{
-    let bytes: Vec<u8> = elements.iter().map(T::serial_byte).collect();
-    serialize_bytes(bytes.as_slice(), serializer)
-}
-
-/// Gets the elements of the `bytes`, of a type that `IS_BYTE`.
-fn element_bytes<T, E>(bytes: Vec<u8>) -> Result<Vec<T>, E>
-where
-    T: Serial,
-    E: Error,
-{
-    bytes
-        .into_iter()
-        .map(|byte: u8| T::from_serial_byte(byte).ok_or_else(|| E::custom("not a byte")))
-        .collect()
-}
 
 /// A list is a sequence of its elements, or bytes when its elements are bytes.
 impl<T> Serial for Vec<T>
@@ -37,34 +15,30 @@ where
     where
         S: Serializer,
     {
-        if T::IS_BYTE {
-            return serialize_element_bytes(self.as_slice(), serializer);
-        }
-        let mut seq: S::SerializeSeq = serializer.serialize_seq(Some(self.len()))?;
-        for element in self {
-            seq.serialize_element(&Ser::new(element))?;
-        }
-        seq.end()
+        T::serialize_values(self.as_slice(), false, serializer)
     }
 
     fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
     {
-        if T::IS_BYTE {
-            return element_bytes(Bytes::deserialize(deserializer)?.into_vec());
-        }
-        deserializer.deserialize_seq(ListVisitor::<T> {
-            marker: PhantomData,
-        })
+        T::deserialize_values(deserializer, None)
     }
 }
 
 /// The visitor of a list.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
-struct ListVisitor<T> {
+pub(crate) struct ListVisitor<T> {
     marker: PhantomData<T>,
+}
+
+impl<T> Default for ListVisitor<T> {
+    fn default() -> Self {
+        Self {
+            marker: PhantomData,
+        }
+    }
 }
 
 impl<'de, T> Visitor<'de> for ListVisitor<T>
@@ -98,21 +72,14 @@ where
     where
         S: Serializer,
     {
-        if T::IS_BYTE {
-            return serialize_element_bytes(self.as_slice(), serializer);
-        }
-        let mut tuple: S::SerializeTuple = serializer.serialize_tuple(N)?;
-        for element in self {
-            tuple.serialize_element(&Ser::new(element))?;
-        }
-        tuple.end()
+        T::serialize_values(self.as_slice(), true, serializer)
     }
 
     fn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
     {
-        let elements: Vec<T> = array_elements::<T, D, N>(deserializer)?;
+        let elements: Vec<T> = T::deserialize_values(deserializer, Some(N))?;
         let len: usize = elements.len();
         <[T; N]>::try_from(elements).map_err(|_| D::Error::invalid_length(len, &"the array length"))
     }
@@ -121,31 +88,10 @@ where
     where
         D: Deserializer<'de>,
     {
-        let elements: Vec<T> = array_elements::<T, D, N>(deserializer)?;
+        let elements: Vec<T> = T::deserialize_values(deserializer, Some(N))?;
         let len: usize = elements.len();
         Box::<[T; N]>::try_from(elements)
             .map_err(|_| D::Error::invalid_length(len, &"the array length"))
-    }
-}
-
-/// Deserializes the elements of an array of the length `N` with the `deserializer`.
-///
-/// # Errors
-/// Returns an error if the input isn't a sequence of elements, or bytes for an array of bytes.
-fn array_elements<'de, T, D, const N: usize>(deserializer: D) -> Result<Vec<T>, D::Error>
-where
-    T: Serial,
-    D: Deserializer<'de>,
-{
-    if T::IS_BYTE {
-        element_bytes(Bytes::deserialize(deserializer)?.into_vec())
-    } else {
-        deserializer.deserialize_tuple(
-            N,
-            ListVisitor::<T> {
-                marker: PhantomData,
-            },
-        )
     }
 }
 

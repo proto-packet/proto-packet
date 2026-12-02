@@ -19,11 +19,11 @@ impl TimeFieldsRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<Option<proto_packet::types::Nanotime>>()?,
-                2 => field.validate::<Option<proto_packet::types::Microtime>>()?,
-                3 => field.validate::<Option<proto_packet::types::Millitime>>()?,
-                4 => field.validate::<Option<proto_packet::types::Date>>()?,
-                5 => field.validate::<Option<proto_packet::types::Duration>>()?,
+                1 => field.validate_value::<Option<proto_packet::types::Nanotime>>()?,
+                2 => field.validate_value::<Option<proto_packet::types::Microtime>>()?,
+                3 => field.validate_value::<Option<proto_packet::types::Millitime>>()?,
+                4 => field.validate_value::<Option<proto_packet::types::Date>>()?,
+                5 => field.validate_value::<Option<proto_packet::types::Duration>>()?,
                 _ => {}
             }
         }

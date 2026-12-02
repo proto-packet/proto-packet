@@ -60,9 +60,11 @@ impl Ord for Value {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::Int(a), Self::Int(b)) => <u32 as proto_packet::io::Element>::cmp_bytes(a, b),
+            (Self::Int(a), Self::Int(b)) => {
+                <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
             (Self::Unknown(a), Self::Unknown(b)) => {
-                <u8 as proto_packet::io::Element>::cmp_bytes(a, b)
+                <u8 as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
@@ -282,7 +284,7 @@ unsafe impl proto_packet::io::Element for Value {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

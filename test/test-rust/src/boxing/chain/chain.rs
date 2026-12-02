@@ -57,7 +57,7 @@ impl Ord for Chain {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Next(a), Self::Next(b)) => {
-                <crate::boxing::Link as proto_packet::io::Element>::cmp_bytes(a, b)
+                <crate::boxing::Link as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::End, Self::End) => std::cmp::Ordering::Equal,
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
@@ -287,7 +287,7 @@ unsafe impl proto_packet::io::Element for Chain {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

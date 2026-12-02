@@ -29,11 +29,13 @@ impl NamedFieldsRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate_nested::<crate::structs::nested::Point>(levels - 1)?,
-                2 => field.validate_nested::<crate::structs::types::SpecialTypes>(levels - 1)?,
-                3 => field.validate_nested::<crate::messages::nested::Label>(levels - 1)?,
-                4 => field.validate_nested::<crate::structs::empty::Empty>(levels - 1)?,
-                5 => field.validate_nested::<crate::messages::nested::NamedFields>(levels - 1)?,
+                1 => field.validate_value_nested::<crate::structs::nested::Point>(levels - 1)?,
+                2 => field
+                    .validate_value_nested::<crate::structs::types::SpecialTypes>(levels - 1)?,
+                3 => field.validate_value_nested::<crate::messages::nested::Label>(levels - 1)?,
+                4 => field.validate_value_nested::<crate::structs::empty::Empty>(levels - 1)?,
+                5 => field
+                    .validate_value_nested::<crate::messages::nested::NamedFields>(levels - 1)?,
                 _ => {}
             }
         }

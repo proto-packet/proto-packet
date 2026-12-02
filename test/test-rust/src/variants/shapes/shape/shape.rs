@@ -72,15 +72,19 @@ impl Ord for Shape {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Circle(a), Self::Circle(b)) => {
-                <u32 as proto_packet::io::Element>::cmp_bytes(a, b)
+                <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::Square(a), Self::Square(b)) => {
-                <crate::structs::nested::Point as proto_packet::io::Element>::cmp_bytes(a, b)
+                <crate::structs::nested::Point as proto_packet::io::Element>::cmp_element_bytes(
+                    a, b,
+                )
             }
             (Self::Text(a), Self::Text(b)) => {
-                <String as proto_packet::io::Element>::cmp_bytes(a, b)
+                <String as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
-            (Self::Flag(a), Self::Flag(b)) => <bool as proto_packet::io::Element>::cmp_bytes(a, b),
+            (Self::Flag(a), Self::Flag(b)) => {
+                <bool as proto_packet::io::Element>::cmp_element_bytes(a, b)
+            }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
@@ -346,7 +350,7 @@ unsafe impl proto_packet::io::Element for Shape {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

@@ -148,10 +148,10 @@ where
     }
 
     #[inline]
-    fn cmp_bytes(&self, other: &Self) -> Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> Ordering {
         // an absent value is a `0` byte, zeros or no bytes, which are before any present value
         match (self, other) {
-            (Some(a), Some(b)) => a.cmp_bytes(b),
+            (Some(a), Some(b)) => a.cmp_element_bytes(b),
             (None, None) => Ordering::Equal,
             (None, Some(_)) => Ordering::Less,
             (Some(_), None) => Ordering::Greater,

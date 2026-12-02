@@ -1,5 +1,5 @@
 use crate::Error;
-use crate::io::{ArrayElements, Element, ListRef, MapIter, encode_to_vec};
+use crate::io::{ArrayElements, Element, EncodedEndList, ListRef, MapIter, encode_to_vec};
 use crate::support::{check_len, decode_u32_unchecked};
 use std::borrow::Borrow;
 use std::cmp::Ordering;
@@ -26,10 +26,18 @@ where
     K: Element,
     V: Element,
 {
-    //! Validation
+    //! Layout
 
     /// The size of the offset where the keys end.
-    pub(crate) const KEYS_END_SIZE: usize = 4;
+    pub(crate) const KEYS_END_SIZE: usize = EncodedEndList::END_SIZE;
+}
+
+impl<K, V> MapRef<'_, K, V>
+where
+    K: Element,
+    V: Element,
+{
+    //! Validation
 
     /// Validates the `bytes` of a map.
     ///

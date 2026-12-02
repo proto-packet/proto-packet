@@ -19,11 +19,11 @@ impl VersionTwoRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<bool>()?,
-                2 => field.validate::<u32>()?,
-                3 => field.validate::<proto_packet::types::Float32>()?,
-                4 => field.validate::<String>()?,
-                5 => field.validate::<Vec<String>>()?,
+                1 => field.validate_value::<bool>()?,
+                2 => field.validate_value::<u32>()?,
+                3 => field.validate_value::<proto_packet::types::Float32>()?,
+                4 => field.validate_value::<String>()?,
+                5 => field.validate_value::<Vec<String>>()?,
                 _ => {}
             }
         }

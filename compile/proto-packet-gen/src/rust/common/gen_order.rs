@@ -79,8 +79,8 @@ impl RustGenerator {
                 .with_result(Self::ORDERING),
         )
         .with_literal("Ord::cmp(a.as_bytes(), b.as_bytes())");
-        let cmp_bytes: Function = Function::from(
-            Signature::from("cmp_bytes")
+        let cmp_element_bytes: Function = Function::from(
+            Signature::from("cmp_element_bytes")
                 .with_receiver(Receiver::Borrowed)
                 .with_param(Var::from(("other", "&Self")))
                 .with_result(Self::ORDERING),
@@ -89,7 +89,7 @@ impl RustGenerator {
         vec![
             ("cmp_element", cmp_element),
             ("cmp_refs", cmp_refs),
-            ("cmp_bytes", cmp_bytes),
+            ("cmp_element_bytes", cmp_element_bytes),
         ]
     }
 

@@ -27,7 +27,7 @@ where
     T: Element,
 {
     match (a, b) {
-        (Some(a), Some(b)) => a.cmp_bytes(b),
+        (Some(a), Some(b)) => a.cmp_element_bytes(b),
         _ => Ordering::Equal,
     }
 }
@@ -37,8 +37,8 @@ where
 /// # Note
 /// - The `tags` are the tag numbers of the fields of the message type, in order.
 /// - Each message is given as the lengths of the fields it has, & its unknown fields.
-/// - The `cmp_values` function compares the values of the field at an index of the `tags`.
-/// - Both messages have the field that `cmp_values` compares.
+/// - The `cmp_known` function compares the values of the field at an index of the `tags`.
+/// - Both messages have the field that `cmp_known` compares.
 /// - The bytes are compared in their order: the count, the tags, the ends & then the values.
 /// - So the values are only compared when both messages have the same fields & ends.
 /// - With the same ends, every value but the last has the same length in both messages.
@@ -46,58 +46,67 @@ pub fn cmp_messages<const N: usize, F>(
     tags: &[u16; N],
     a: (&[Option<usize>; N], &UnknownFields),
     b: (&[Option<usize>; N], &UnknownFields),
-    cmp_values: F,
+    cmp_known: F,
 ) -> Ordering
 where
     F: Fn(usize) -> Ordering,
 {
     let a_fields: Fields<'_> = Fields::new(tags, a.0, a.1);
     let b_fields: Fields<'_> = Fields::new(tags, b.0, b.1);
-    let fields = || a_fields.clone().zip(b_fields.clone());
-
-    // the count, where no fields are no bytes
     let (a_count, b_count): (usize, usize) = (a_fields.clone().count(), b_fields.clone().count());
     if a_count == 0 || b_count == 0 {
         return a_count.min(1).cmp(&b_count.min(1));
     }
-    let count: Ordering = cmp_le_bytes(a_count as u64, b_count as u64, MessageRef::TAG_SIZE);
-    if count != Ordering::Equal {
-        return count;
-    }
+    cmp_le_bytes(a_count as u64, b_count as u64, MessageRef::TAG_SIZE)
+        .then_with(|| cmp_tags(a_fields.clone(), b_fields.clone()))
+        .then_with(|| cmp_ends(a_fields.clone(), b_fields.clone(), a_count - 1))
+        .then_with(|| cmp_values(a_fields, b_fields, cmp_known))
+}
 
-    // the tags
-    for (a, b) in fields() {
-        let tag: Ordering = cmp_le_bytes(u64::from(a.tag), u64::from(b.tag), MessageRef::TAG_SIZE);
-        if tag != Ordering::Equal {
-            return tag;
-        }
-    }
+/// Compares the tags of the fields `a` & `b` of two messages, which have as many, by their bytes.
+fn cmp_tags(a: Fields<'_>, b: Fields<'_>) -> Ordering {
+    a.zip(b)
+        .map(|(a, b): (Field<'_>, Field<'_>)| {
+            cmp_le_bytes(u64::from(a.tag), u64::from(b.tag), MessageRef::TAG_SIZE)
+        })
+        .find(|order: &Ordering| order.is_ne())
+        .unwrap_or(Ordering::Equal)
+}
 
-    // the ends, which count from the start of the end list
-    let ends: usize = a_count - 1;
+/// Compares the `ends` of the fields `a` & `b` of two messages by their bytes.
+///
+/// # Note
+/// - The ends count from the start of the end list.
+fn cmp_ends(a: Fields<'_>, b: Fields<'_>, ends: usize) -> Ordering {
     let start: u64 = (MessageRef::END_SIZE * ends) as u64;
     let (mut a_end, mut b_end): (u64, u64) = (start, start);
-    for (a, b) in fields().take(ends) {
-        a_end += a.len as u64;
-        b_end += b.len as u64;
-        let end: Ordering = cmp_le_bytes(a_end, b_end, MessageRef::END_SIZE);
-        if end != Ordering::Equal {
-            return end;
-        }
-    }
+    a.zip(b)
+        .take(ends)
+        .map(|(a, b): (Field<'_>, Field<'_>)| {
+            a_end += a.len as u64;
+            b_end += b.len as u64;
+            cmp_le_bytes(a_end, b_end, MessageRef::END_SIZE)
+        })
+        .find(|order: &Ordering| order.is_ne())
+        .unwrap_or(Ordering::Equal)
+}
 
-    // the values, of the same fields
-    for (a, b) in fields() {
-        let value: Ordering = match (a.value, b.value) {
-            (Value::Known(index), Value::Known(_)) => cmp_values(index),
+/// Compares the values of the fields `a` & `b` of two messages, which have the same fields.
+///
+/// # Note
+/// - The `cmp_known` function compares the values of the field at an index of the tags.
+fn cmp_values<F>(a: Fields<'_>, b: Fields<'_>, cmp_known: F) -> Ordering
+where
+    F: Fn(usize) -> Ordering,
+{
+    a.zip(b)
+        .map(|(a, b): (Field<'_>, Field<'_>)| match (a.value, b.value) {
+            (Value::Known(index), Value::Known(_)) => cmp_known(index),
             (Value::Unknown(a), Value::Unknown(b)) => a.cmp(b),
             _ => Ordering::Equal,
-        };
-        if value != Ordering::Equal {
-            return value;
-        }
-    }
-    Ordering::Equal
+        })
+        .find(|order: &Ordering| order.is_ne())
+        .unwrap_or(Ordering::Equal)
 }
 
 /// A field of a native message, with its encoded length.

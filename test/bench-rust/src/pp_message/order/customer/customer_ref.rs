@@ -19,10 +19,10 @@ impl CustomerRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<u64>()?,
-                2 => field.validate::<String>()?,
-                3 => field.validate::<String>()?,
-                4 => field.validate::<crate::pp_message::order::Address>()?,
+                1 => field.validate_value::<u64>()?,
+                2 => field.validate_value::<String>()?,
+                3 => field.validate_value::<String>()?,
+                4 => field.validate_value::<crate::pp_message::order::Address>()?,
                 _ => {}
             }
         }

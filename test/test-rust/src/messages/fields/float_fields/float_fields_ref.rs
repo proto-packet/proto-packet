@@ -19,8 +19,8 @@ impl FloatFieldsRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<proto_packet::types::Float32>()?,
-                2 => field.validate::<proto_packet::types::Float64>()?,
+                1 => field.validate_value::<proto_packet::types::Float32>()?,
+                2 => field.validate_value::<proto_packet::types::Float64>()?,
                 _ => {}
             }
         }

@@ -62,13 +62,13 @@ impl Ord for ListCases {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::One(a), Self::One(b)) => {
-                <Option<[u8; 3]> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<[u8; 3]> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::Two(a), Self::Two(b)) => {
-                <Option<Vec<u8>> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<Vec<u8>> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             (Self::Three(a), Self::Three(b)) => {
-                <Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::cmp_bytes(a, b)
+                <Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
             _ => {
                 proto_packet::support::cmp_tags(self.tag_number(), other.tag_number())
@@ -317,7 +317,7 @@ unsafe impl proto_packet::io::Element for ListCases {
         Ord::cmp(a.as_bytes(), b.as_bytes())
     }
 
-    fn cmp_bytes(&self, other: &Self) -> std::cmp::Ordering {
+    fn cmp_element_bytes(&self, other: &Self) -> std::cmp::Ordering {
         Ord::cmp(self, other)
     }
 }

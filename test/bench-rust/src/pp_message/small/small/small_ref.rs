@@ -19,14 +19,14 @@ impl SmallRef<'_> {
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
             match field.tag() {
-                1 => field.validate::<u64>()?,
-                2 => field.validate::<u32>()?,
-                3 => field.validate::<proto_packet::types::Millitime>()?,
-                4 => field.validate::<String>()?,
-                5 => field.validate::<String>()?,
-                6 => field.validate::<crate::pp_message::small::Role>()?,
-                7 => field.validate::<bool>()?,
-                8 => field.validate::<u32>()?,
+                1 => field.validate_value::<u64>()?,
+                2 => field.validate_value::<u32>()?,
+                3 => field.validate_value::<proto_packet::types::Millitime>()?,
+                4 => field.validate_value::<String>()?,
+                5 => field.validate_value::<String>()?,
+                6 => field.validate_value::<crate::pp_message::small::Role>()?,
+                7 => field.validate_value::<bool>()?,
+                8 => field.validate_value::<u32>()?,
                 _ => {}
             }
         }

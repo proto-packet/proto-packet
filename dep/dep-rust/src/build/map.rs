@@ -227,9 +227,7 @@ where
     pub(crate) fn encoded_len_nested(&self, levels: usize) -> Result<usize, Error> {
         match self.entries {
             Entries::Slice(entries) => {
-                let is_ordered: bool = entries
-                    .windows(2)
-                    .all(|pair: &[(K, V)]| pair[0].0 < pair[1].0);
+                let is_ordered: bool = entries.is_sorted_by(|a: &(K, V), b: &(K, V)| a.0 < b.0);
                 if !is_ordered {
                     return Err(Error::InvalidMap);
                 }
@@ -315,16 +313,12 @@ where
         F: Fn(&'a KP, &'a VP) -> (K, V) + 'a,
     {
         let (map, map_entry): (&'a BTreeMap<KP, VP>, &'a F) = unsafe { Self::parts(map) };
-        let mut keys = map
+        let is_ordered: bool = map
             .iter()
-            .map(|(key, value): (&KP, &VP)| map_entry(key, value).0);
-        if let Some(mut previous) = keys.next() {
-            for key in keys {
-                if previous >= key {
-                    return Err(Error::InvalidMap);
-                }
-                previous = key;
-            }
+            .map(|(key, value): (&KP, &VP)| map_entry(key, value).0)
+            .is_sorted_by(|a: &K, b: &K| a < b);
+        if !is_ordered {
+            return Err(Error::InvalidMap);
         }
         entries_len_nested::<K, V, _, _>(
             map.iter()

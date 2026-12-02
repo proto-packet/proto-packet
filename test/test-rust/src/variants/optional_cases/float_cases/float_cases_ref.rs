@@ -112,10 +112,10 @@ impl<'a> FloatCasesRef<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
             1 => FloatCasesRefCase::One(unsafe {
-                <Option<proto_packet::types::Float32> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Option<proto_packet::types::Float32>>()
             }),
             2 => FloatCasesRefCase::Two(unsafe {
-                <Option<proto_packet::types::Float64> as proto_packet::io::Element>::read_element_unchecked(variant.value())
+                variant.read_value_unchecked::<Option<proto_packet::types::Float64>>()
             }),
             _ => FloatCasesRefCase::Unrecognized {
                 tag_number: variant.tag(),

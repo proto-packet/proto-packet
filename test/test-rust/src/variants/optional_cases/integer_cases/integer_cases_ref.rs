@@ -157,36 +157,30 @@ impl<'a> IntegerCasesRef<'a> {
     pub fn case(&self) -> IntegerCasesRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => IntegerCasesRefCase::One(unsafe {
-                <Option<u8> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            2 => IntegerCasesRefCase::Two(unsafe {
-                <Option<u16> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            3 => IntegerCasesRefCase::Three(unsafe {
-                <Option<u32> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            4 => IntegerCasesRefCase::Four(unsafe {
-                <Option<u64> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            5 => IntegerCasesRefCase::Five(unsafe {
-                <Option<u128> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            6 => IntegerCasesRefCase::Six(unsafe {
-                <Option<i8> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            7 => IntegerCasesRefCase::Seven(unsafe {
-                <Option<i16> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            8 => IntegerCasesRefCase::Eight(unsafe {
-                <Option<i32> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            9 => IntegerCasesRefCase::Nine(unsafe {
-                <Option<i64> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            10 => IntegerCasesRefCase::Ten(unsafe {
-                <Option<i128> as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            1 => IntegerCasesRefCase::One(unsafe { variant.read_value_unchecked::<Option<u8>>() }),
+            2 => IntegerCasesRefCase::Two(unsafe { variant.read_value_unchecked::<Option<u16>>() }),
+            3 => {
+                IntegerCasesRefCase::Three(unsafe { variant.read_value_unchecked::<Option<u32>>() })
+            }
+            4 => {
+                IntegerCasesRefCase::Four(unsafe { variant.read_value_unchecked::<Option<u64>>() })
+            }
+            5 => {
+                IntegerCasesRefCase::Five(unsafe { variant.read_value_unchecked::<Option<u128>>() })
+            }
+            6 => IntegerCasesRefCase::Six(unsafe { variant.read_value_unchecked::<Option<i8>>() }),
+            7 => {
+                IntegerCasesRefCase::Seven(unsafe { variant.read_value_unchecked::<Option<i16>>() })
+            }
+            8 => {
+                IntegerCasesRefCase::Eight(unsafe { variant.read_value_unchecked::<Option<i32>>() })
+            }
+            9 => {
+                IntegerCasesRefCase::Nine(unsafe { variant.read_value_unchecked::<Option<i64>>() })
+            }
+            10 => {
+                IntegerCasesRefCase::Ten(unsafe { variant.read_value_unchecked::<Option<i128>>() })
+            }
             _ => IntegerCasesRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

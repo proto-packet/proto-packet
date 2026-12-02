@@ -1,4 +1,5 @@
-use crate::io::{Element, encode_to_vec};
+use crate::io::{Element, EncodedEndList, ListRef, encode_to_vec};
+use crate::support::STACK_LEN;
 use std::cmp::Ordering;
 
 /// Compares the values `a` & `b` by their encoded bytes.
@@ -46,12 +47,10 @@ pub(crate) fn cmp_written_bytes<T>(a: &T, b: &T) -> Ordering
 where
     T: Element,
 {
-    const STACK_SIZE: usize = 64;
-
     match T::SIZE {
-        Some(size) if size <= STACK_SIZE => {
-            let mut a_bytes: [u8; STACK_SIZE] = [0; STACK_SIZE];
-            let mut b_bytes: [u8; STACK_SIZE] = [0; STACK_SIZE];
+        Some(size) if size <= STACK_LEN => {
+            let mut a_bytes: [u8; STACK_LEN] = [0; STACK_LEN];
+            let mut b_bytes: [u8; STACK_LEN] = [0; STACK_LEN];
             unsafe {
                 a.encode_source_unchecked(&mut a_bytes);
                 b.encode_source_unchecked(&mut b_bytes);
@@ -82,7 +81,7 @@ where
     T: Element,
 {
     for (a, b) in a.iter().zip(b) {
-        let order: Ordering = a.cmp_bytes(b);
+        let order: Ordering = a.cmp_element_bytes(b);
         if order != Ordering::Equal {
             return order;
         }
@@ -102,30 +101,52 @@ pub(crate) fn cmp_variable_bytes<T>(a: &[T], b: &[T], is_counted: bool) -> Optio
 where
     T: Element,
 {
-    const SIZE: usize = 4;
-
     if is_counted {
-        if a.is_empty() || b.is_empty() {
-            return Some(a.len().min(1).cmp(&b.len().min(1)));
-        }
-        let order: Ordering = cmp_le_bytes(a.len() as u64, b.len() as u64, SIZE);
-        if order != Ordering::Equal {
+        let order: Ordering = cmp_counts::<T>(a.len(), b.len());
+        if order != Ordering::Equal || a.is_empty() {
             return Some(order);
         }
     }
     debug_assert_eq!(a.len(), b.len());
+    match cmp_ends(a, b)? {
+        Ordering::Equal => Some(cmp_packed_bytes(a, b)),
+        order => Some(order),
+    }
+}
 
+/// Compares the counts `a` & `b` of two lists of the elements `T` by their encoded bytes.
+///
+/// # Note
+/// - A list without elements is no bytes, so it has no count & it is first.
+fn cmp_counts<T>(a: usize, b: usize) -> Ordering
+where
+    T: Element,
+{
+    if a == 0 || b == 0 {
+        return a.min(1).cmp(&b.min(1));
+    }
+    cmp_le_bytes(a as u64, b as u64, ListRef::<T>::COUNT_SIZE)
+}
+
+/// Compares the ends of the variable-size elements `a` & `b`, which are as many, by their bytes.
+///
+/// Returns `None` when an element can't be encoded.
+fn cmp_ends<T>(a: &[T], b: &[T]) -> Option<Ordering>
+where
+    T: Element,
+{
+    let size: usize = EncodedEndList::END_SIZE;
     let ends: usize = a.len().saturating_sub(1);
-    let (mut a_end, mut b_end): (u64, u64) = ((SIZE * ends) as u64, (SIZE * ends) as u64);
+    let (mut a_end, mut b_end): (u64, u64) = ((size * ends) as u64, (size * ends) as u64);
     for (a, b) in a.iter().zip(b).take(ends) {
         a_end += a.source_len().ok()? as u64;
         b_end += b.source_len().ok()? as u64;
-        let order: Ordering = cmp_le_bytes(a_end, b_end, SIZE);
+        let order: Ordering = cmp_le_bytes(a_end, b_end, size);
         if order != Ordering::Equal {
             return Some(order);
         }
     }
-    Some(cmp_packed_bytes(a, b))
+    Some(Ordering::Equal)
 }
 
 /// Compares the read elements `a` & `b` of the `T` type, in the order of the type.
@@ -154,4 +175,24 @@ where
         (None, Some(_)) => Ordering::Less,
         (Some(_), None) => Ordering::Greater,
     }
+}
+
+/// Compares the sequences `a` & `b` by their pairs of items with the `cmp` fn, & then by length.
+///
+/// # Note
+/// - A sequence comes after the sequences it extends.
+pub(crate) fn cmp_sequences<A, B, F>(a: A, b: B, mut cmp: F) -> Ordering
+where
+    A: ExactSizeIterator,
+    B: ExactSizeIterator,
+    F: FnMut(A::Item, B::Item) -> Ordering,
+{
+    let (a_len, b_len): (usize, usize) = (a.len(), b.len());
+    for (a, b) in a.zip(b) {
+        let order: Ordering = cmp(a, b);
+        if order != Ordering::Equal {
+            return order;
+        }
+    }
+    a_len.cmp(&b_len)
 }

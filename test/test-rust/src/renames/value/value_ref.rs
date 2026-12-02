@@ -101,12 +101,8 @@ impl<'a> ValueRef<'a> {
     pub fn case(&self) -> ValueRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            1 => ValueRefCase::Int(unsafe {
-                <u32 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
-            2 => ValueRefCase::Unknown(unsafe {
-                <u8 as proto_packet::io::Element>::read_element_unchecked(variant.value())
-            }),
+            1 => ValueRefCase::Int(unsafe { variant.read_value_unchecked::<u32>() }),
+            2 => ValueRefCase::Unknown(unsafe { variant.read_value_unchecked::<u8>() }),
             _ => ValueRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),
