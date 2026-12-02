@@ -1,0 +1,30 @@
+{
+  "name": "ProtoPacket Schema",
+  "scopeName": "source.pps",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#number" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-slash.pps",
+      "match": "//.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.pps",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        {
+          "name": "constant.character.escape.pps",
+          "match": "\\\\[\"\\\\]"
+        }
+      ]
+    },
+    "number": {
+      "name": "constant.numeric.pps",
+      "match": "\\b[0-9]+\\b"
+    }
+  }
+}

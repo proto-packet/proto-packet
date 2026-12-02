@@ -1,0 +1,29 @@
+<idea-plugin>
+    <id>io.github.protopacket</id>
+    <name>ProtoPacket</name>
+    <vendor url="https://github.com/proto-packet/proto-packet">ProtoPacket</vendor>
+    <description><![CDATA[
+        Support for ProtoPacket schema files, from the language server of the <code>packet</code>
+        compiler.
+        <ul>
+            <li>Colors the keywords & the names of the <code>.pps</code> files by what they are.</li>
+            <li>Shows the errors & the warnings of a schema file & of its project as it is edited.</li>
+            <li>Formats a schema file, & outlines its types.</li>
+            <li>Goes to the declaration of a type, shows it on hover, finds its usages & renames it.</li>
+            <li>Completes the names of types & imports, & fixes errors with context actions.</li>
+        </ul>
+        The language server does the work, so a new version of the language only needs a new
+        <code>packet</code>, installed with <code>cargo install proto-packet-cli</code>.
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.lsp</depends>
+    <depends>org.jetbrains.plugins.textmate</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <textmate.bundleProvider
+                implementation="io.github.protopacket.jetbrains.SchemaBundleProvider"/>
+        <platform.lsp.integrationProvider
+                implementation="io.github.protopacket.jetbrains.SchemaLspProvider"/>
+    </extensions>
+</idea-plugin>

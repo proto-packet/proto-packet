@@ -21,6 +21,7 @@ The code of a version of the compiler needs the same version of the `proto-packe
 - `compile/`: the compiler, with the `packet` command in `proto-packet-cli`.
 - `dep/dep-rust/`: the `proto-packet` crate.
 - `test/`: the end-to-end tests & the benchmarks.
+- `plugins/`: the editor plugins, which start the language server of the `packet` command.
 
 ## License
 

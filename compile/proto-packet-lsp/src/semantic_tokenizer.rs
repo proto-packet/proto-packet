@@ -4,9 +4,11 @@ use lsp_types::{
     Range, SemanticToken, SemanticTokenModifier, SemanticTokenType, SemanticTokensLegend,
 };
 use proto_packet_parse::{
-    ConfigTree, ImportTree, NameTree, ReservedItemTree, ReservedTree, TypeDecTree, TypeTagTree,
+    ConfigTree, ConfigValueTree, ImportTree, Kind, NameTree, ReservedItemTree, ReservedTree,
+    SchemaFileTree, TypeDecTree, TypeTagTree,
 };
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
+use std::collections::HashSet;
 use std::path::Path;
 
 /// A tokenizer of the names of a schema file by what they name.
@@ -20,7 +22,9 @@ use std::path::Path;
 /// - A field is a property, a case an enum member, a call a method, & a config name a decorator.
 /// - A declaration has the `declaration` modifier.
 /// - A deprecated type or member has the `deprecated` modifier wherever it is named.
-/// - Keywords, comments, numbers & strings are left to the grammar of the editor.
+/// - Keywords, comments, strings & numbers are tokens too, so an editor needs no grammar of them.
+/// - So a new keyword of the language needs no change of an editor.
+/// - A word of a config value is a keyword. (ex: `true`)
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct SemanticTokenizer<'a> {
     index: &'a ProjectIndex,
@@ -58,6 +62,18 @@ enum TokenKind {
 
     /// A config name.
     Decorator,
+
+    /// A keyword, or a word of a config value.
+    Keyword,
+
+    /// A comment.
+    Comment,
+
+    /// A string of a config value.
+    String,
+
+    /// A tag number, an array length or a reserved tag number.
+    Number,
 }
 
 impl SemanticTokenizer<'_> {
@@ -95,6 +111,10 @@ impl<'a> SemanticTokenizer<'a> {
                 SemanticTokenType::ENUM_MEMBER,
                 SemanticTokenType::METHOD,
                 SemanticTokenType::DECORATOR,
+                SemanticTokenType::KEYWORD,
+                SemanticTokenType::COMMENT,
+                SemanticTokenType::STRING,
+                SemanticTokenType::NUMBER,
             ],
             token_modifiers: vec![
                 SemanticTokenModifier::DECLARATION,
@@ -120,6 +140,7 @@ impl SemanticTokenizer<'_> {
         for type_dec in &file.tree().type_decs {
             self.add_type_dec(file, type_dec, &mut found);
         }
+        self.add_lexical(file, &mut found);
         found.sort_by_key(|(span, _, _): &(Span, TokenKind, u32)| span.offset());
         self.encode(file, found.as_slice())
     }
@@ -243,10 +264,42 @@ impl SemanticTokenizer<'_> {
         self.add_config(config, found);
     }
 
-    /// Adds the name of each statement of the `config` to the `found` tokens.
+    /// Adds the name & the value word of each statement of the `config` to the `found` tokens.
     fn add_config(&self, config: &[ConfigTree], found: &mut Vec<(Span, TokenKind, u32)>) {
         for statement in config {
             found.push((statement.name.span(), TokenKind::Decorator, 0));
+            if let ConfigValueTree::Word(word) = statement.value {
+                found.push((word, TokenKind::Keyword, 0));
+            }
+        }
+    }
+
+    /// Adds the keywords, comments, strings & numbers of the `file` to the `found` tokens.
+    ///
+    /// # Note
+    /// - A keyword is a name that the grammar didn't make a name of a type or a member.
+    /// - A comment is a token without the end of its line.
+    fn add_lexical(&self, file: &IndexedFile, found: &mut Vec<(Span, TokenKind, u32)>) {
+        let named: HashSet<u32> = found
+            .iter()
+            .map(|(span, _, _): &(Span, TokenKind, u32)| span.offset())
+            .collect();
+        for token in Kind::lexer().lex(file.source()) {
+            let span: Span = token.span();
+            let text: &str = span.text(file.source());
+            let kind: Option<TokenKind> = match token.kind() {
+                Kind::LineComment => Some(TokenKind::Comment),
+                Kind::String => Some(TokenKind::String),
+                Kind::Digits => Some(TokenKind::Number),
+                Kind::Ident if SchemaFileTree::KEYWORDS.contains(&text) => Some(TokenKind::Keyword),
+                _ => None,
+            };
+            if let Some(kind) = kind
+                && !named.contains(&span.offset())
+            {
+                let len: u32 = text.trim_end().len() as u32;
+                found.push((Span::new(span.offset(), len), kind, 0));
+            }
         }
     }
 
@@ -333,7 +386,7 @@ impl SemanticTokenizer<'_> {
     /// Each token is from the line & the start of the token before it.
     ///
     /// # Note
-    /// - A token is on one line, since a name is.
+    /// - A token is on one line, since a name, a keyword, a comment, a string & a number are.
     fn encode(&self, file: &IndexedFile, found: &[(Span, TokenKind, u32)]) -> Vec<SemanticToken> {
         let lines: LineIndex<'_> = LineIndex::new(file.source());
         let (mut line, mut start): (u32, u32) = (0, 0);

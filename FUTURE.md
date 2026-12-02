@@ -10,10 +10,6 @@
 - Add a time of day value.
 - Add variant cases without a value.
 
-## Editors
-
-- Add the JetBrains and TextMate plugins.
-
 ## Docs
 
 - Add the binary format docs.

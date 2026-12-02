@@ -1,4 +1,8 @@
-use crate::{ImportTree, Kind, ParseError, ParseErrorReason, TypeDecTree, parser};
+use crate::{
+    ConfigTree, EnumTree, ImportTree, Kind, MessageTree, ParseError, ParseErrorReason,
+    ReservedItemTree, ReservedTree, ServiceCallTree, ServiceTree, StructTree, TypeDecTree,
+    TypeTagTree, VariantTree, parser,
+};
 use lex::parser::Parser;
 
 /// A parsed schema file.
@@ -10,6 +14,33 @@ pub struct SchemaFileTree {
 
     /// The type declarations.
     pub type_decs: Vec<TypeDecTree>,
+}
+
+impl SchemaFileTree {
+    //! Constants
+
+    /// The keywords of the schema language.
+    ///
+    /// # Note
+    /// - A keyword is lexed as a name, so it is a keyword only where the grammar has one.
+    /// - So a field or a case can be named like a keyword. (ex: `config: u8;`)
+    pub const KEYWORDS: [&'static str; 15] = [
+        ImportTree::KEYWORD,
+        ImportTree::AS_KEYWORD,
+        StructTree::KEYWORD,
+        MessageTree::KEYWORD,
+        EnumTree::KEYWORD,
+        VariantTree::KEYWORD,
+        ServiceTree::KEYWORD,
+        TypeDecTree::DEPRECATED_KEYWORD,
+        ConfigTree::KEYWORD,
+        ReservedTree::KEYWORD,
+        ReservedItemTree::TO_KEYWORD,
+        TypeTagTree::BOX_KEYWORD,
+        TypeTagTree::MAP_KEYWORD,
+        TypeTagTree::OPTION_KEYWORD,
+        ServiceCallTree::RETURNS_KEYWORD,
+    ];
 }
 
 impl SchemaFileTree {
