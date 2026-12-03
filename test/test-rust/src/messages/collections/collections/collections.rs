@@ -394,7 +394,7 @@ impl Collections {
     }
 
     /// Removes the entry of the `key` from the `seven` field. Returns its value.
-    pub fn remove_seven_entry(&mut self, key: &String) -> Option<u32> {
+    pub fn remove_seven_entry(&mut self, key: &str) -> Option<u32> {
         self.seven.as_mut()?.remove(key)
     }
 }

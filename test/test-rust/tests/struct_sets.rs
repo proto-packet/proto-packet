@@ -148,9 +148,12 @@ fn element_setters() {
     // a buf writes the set again when it changes
     let mut buf: SetFieldsBuf = SetFieldsBuf::try_from(&filled()).unwrap();
     let mut expected: SetFields = filled();
-    assert!(buf.add_two_element(&s("b")).unwrap());
-    assert!(!buf.add_two_element(&s("b")).unwrap());
+    assert!(buf.add_two_element("b").unwrap());
+    assert!(!buf.add_two_element("b").unwrap());
     expected.add_two_element(s("b"));
+    assert!(buf.add_two_element("c").unwrap());
+    assert!(buf.remove_two_element("c").unwrap());
+    assert!(!buf.remove_two_element("c").unwrap());
     assert!(buf.remove_one_element(&7).unwrap());
     assert!(!buf.remove_one_element(&7).unwrap());
     expected.remove_one_element(&7);

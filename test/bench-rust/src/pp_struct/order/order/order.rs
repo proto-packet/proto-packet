@@ -187,7 +187,7 @@ impl Order {
     }
 
     /// Removes the entry of the `key` from the `attributes` field. Returns its value.
-    pub fn remove_attributes_entry(&mut self, key: &String) -> Option<String> {
+    pub fn remove_attributes_entry(&mut self, key: &str) -> Option<String> {
         self.attributes.remove(key)
     }
 }

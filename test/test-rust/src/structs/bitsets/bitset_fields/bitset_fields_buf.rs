@@ -176,6 +176,7 @@ impl BitsetFieldsBuf {
                 proto_packet::types::Bitset,
                 proto_packet::types::Bitset,
                 _,
+                _,
             >(self.as_ref().four().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 3, 3, &encoded)
         }
@@ -193,6 +194,7 @@ impl BitsetFieldsBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 proto_packet::types::Bitset,
                 proto_packet::types::Bitset,
+                _,
             >(self.as_ref().four().as_bytes(), key)?
             {
                 Some(encoded) => {

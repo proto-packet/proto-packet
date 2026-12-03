@@ -141,7 +141,7 @@ impl RustGenerator {
         Function::from(
             Signature::from(self.entry_remover_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
-                .with_param(Var::from(("key", format!("&{key}"))))
+                .with_param(Var::from(("key", self.key_param(field, key))))
                 .with_result(format!("Option<{value}>")),
         )
         .with_comment(format!(
@@ -192,7 +192,7 @@ impl RustGenerator {
         Function::from(
             Signature::from(self.element_remover_ident(field))
                 .with_receiver(Receiver::BorrowedMut)
-                .with_param(Var::from(("value", format!("&{base}"))))
+                .with_param(Var::from(("value", self.key_param(field, base))))
                 .with_result("bool"),
         )
         .with_comment(format!(
@@ -323,7 +323,7 @@ impl RustGenerator {
     {
         let (param, argument): (String, &str) = self.element_param(tag, value);
         let call: String = format!(
-            "map_with_entry_unchecked::<{key}, {value}, _>({}, key, {argument})",
+            "map_with_entry_unchecked::<{key}, {value}, _, _>({}, key, {argument})",
             rewrite.bytes()
         );
         let errors: Vec<String> = vec![
@@ -336,7 +336,7 @@ impl RustGenerator {
         ];
         self.rewritten_setter_start(
             Signature::from(self.element_setter_ident(field))
-                .with_param(Var::from(("key", format!("&{key}"))))
+                .with_param(Var::from(("key", self.key_param(field, key))))
                 .with_param(Var::from(("value", param))),
             format!(
                 " Sets the value of the `key` of the `{}` field.",
@@ -362,7 +362,7 @@ impl RustGenerator {
         F: TypedField,
     {
         let call: String = format!(
-            "map_without_entry_unchecked::<{key}, {value}>({}, key)",
+            "map_without_entry_unchecked::<{key}, {value}, _>({}, key)",
             rewrite.bytes()
         );
         let errors: Vec<String> = vec![format!(
@@ -371,7 +371,7 @@ impl RustGenerator {
         )];
         self.rewritten_editor_start(
             Signature::from(self.entry_remover_ident(field))
-                .with_param(Var::from(("key", format!("&{key}")))),
+                .with_param(Var::from(("key", self.key_param(field, key)))),
             format!(
                 " Removes the `key` from the `{}` field. Returns if it was in the map.",
                 field.name()
@@ -390,7 +390,7 @@ impl RustGenerator {
         F: TypedField,
     {
         let call: String = format!(
-            "set_with_element_unchecked::<{base}>({}, value)",
+            "set_with_element_unchecked::<{base}, _>({}, value)",
             rewrite.bytes()
         );
         let errors: Vec<String> = vec![
@@ -402,7 +402,7 @@ impl RustGenerator {
         ];
         self.rewritten_editor_start(
             Signature::from(self.element_setter_ident(field))
-                .with_param(Var::from(("value", format!("&{base}")))),
+                .with_param(Var::from(("value", self.key_param(field, base)))),
             format!(
                 " Adds the `value` to the `{}` field. Returns if it wasn't in the set.",
                 field.name()
@@ -421,7 +421,7 @@ impl RustGenerator {
         F: TypedField,
     {
         let call: String = format!(
-            "set_without_element_unchecked::<{base}>({}, value)",
+            "set_without_element_unchecked::<{base}, _>({}, value)",
             rewrite.bytes()
         );
         let errors: Vec<String> = vec![format!(
@@ -430,7 +430,7 @@ impl RustGenerator {
         )];
         self.rewritten_editor_start(
             Signature::from(self.element_remover_ident(field))
-                .with_param(Var::from(("value", format!("&{base}")))),
+                .with_param(Var::from(("value", self.key_param(field, base)))),
             format!(
                 " Removes the `value` from the `{}` field. Returns if it was in the set.",
                 field.name()
@@ -500,6 +500,22 @@ impl RustGenerator {
             Self::SUPPORT,
             rewrite.set()
         )
+    }
+
+    /// Gets the parameter type of a key of the map `field` or an element of the set `field`.
+    ///
+    /// # Note
+    /// - A key or an element of the `rust` type is borrowed, & text is a `&str`.
+    fn key_param<F>(&self, field: &F, rust: &str) -> String
+    where
+        F: TypedField,
+    {
+        match field.type_tag() {
+            TypeTag::Map { key: type_tag, .. } | TypeTag::Set { base: type_tag } => {
+                self.element_param(type_tag, rust).0
+            }
+            _ => format!("&{rust}"),
+        }
     }
 
     /// Gets the parameter type & the source expression of an element of the `type_tag`.

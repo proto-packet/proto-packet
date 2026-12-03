@@ -160,7 +160,7 @@ fn map_entries() {
         buf.set_one_entry(&key, &value).unwrap();
         expected.set_one_entry(key, value);
     }
-    buf.set_two_entry(&s("a"), "y").unwrap();
+    buf.set_two_entry("a", "y").unwrap();
     expected.set_two_entry(s("a"), s("y"));
     let special: SpecialTypes = SpecialTypes::new(uuid(), s("v"));
     buf.set_three_entry(&Point::new(1, 2), &special).unwrap();
@@ -174,8 +174,8 @@ fn map_entries() {
     assert_eq!(expected.remove_one_entry(&1), Some(10));
     assert_eq!(buf.remove_one_entry(&5), Ok(false));
     for key in ["a", "b"] {
-        assert_eq!(buf.remove_two_entry(&s(key)), Ok(true), "key: {key}");
-        expected.remove_two_entry(&s(key));
+        assert_eq!(buf.remove_two_entry(key), Ok(true), "key: {key}");
+        expected.remove_two_entry(key);
     }
     assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
     assert!(MapFieldsBuf::new(buf.into_bytes()).is_ok());
@@ -188,7 +188,7 @@ fn message_elements() {
     // an absent field has no elements, & an absent map gets its first entry
     assert_eq!(buf.set_one_at(0, &1), Err(Error::IndexOutOfRange));
     assert_eq!(buf.set_four_at(0, &1), Err(Error::IndexOutOfRange));
-    buf.set_seven_entry(&s("k"), &5).unwrap();
+    buf.set_seven_entry("k", &5).unwrap();
 
     buf.set_one(&[1u32, 2, 3][..]).unwrap();
     buf.set_one_at(2, &9).unwrap();
@@ -208,7 +208,7 @@ fn message_elements() {
     assert_eq!(buf, expected);
 
     // removing the last entry leaves an empty map
-    assert_eq!(buf.remove_seven_entry(&s("k")), Ok(true));
+    assert_eq!(buf.remove_seven_entry("k"), Ok(true));
     assert_eq!(buf, expected.with_seven(Some(BTreeMap::default())));
     assert!(CollectionsBuf::new(buf.into_bytes()).is_ok());
 }

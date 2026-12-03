@@ -238,6 +238,7 @@ impl OptionalValuesBuf {
                 Option<u8>,
                 Option<String>,
                 _,
+                _,
             >(self.as_ref().three().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 2, &encoded)
         }
@@ -249,7 +250,7 @@ impl OptionalValuesBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_three_entry(&mut self, key: &Option<u8>) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<Option<u8>, Option<String>>(
+            match proto_packet::support::map_without_entry_unchecked::<Option<u8>, Option<String>, _>(
                 self.as_ref().three().as_bytes(),
                 key,
             )? {

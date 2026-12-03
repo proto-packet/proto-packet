@@ -162,7 +162,7 @@ impl MapFields {
     }
 
     /// Removes the entry of the `key` from the `two` field. Returns its value.
-    pub fn remove_two_entry(&mut self, key: &String) -> Option<String> {
+    pub fn remove_two_entry(&mut self, key: &str) -> Option<String> {
         self.two.remove(key)
     }
 }

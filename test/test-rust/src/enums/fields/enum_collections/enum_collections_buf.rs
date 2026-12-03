@@ -180,6 +180,7 @@ impl EnumCollectionsBuf {
                 crate::enums::colors::Level,
                 crate::enums::colors::Color,
                 _,
+                _,
             >(self.as_ref().three().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 11, 1, 1, &encoded)
         }
@@ -197,6 +198,7 @@ impl EnumCollectionsBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::enums::colors::Level,
                 crate::enums::colors::Color,
+                _,
             >(self.as_ref().three().as_bytes(), key)?
             {
                 Some(encoded) => {

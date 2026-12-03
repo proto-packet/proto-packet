@@ -1,5 +1,5 @@
 use crate::Error;
-use crate::io::{ArrayElements, Element, ListRef, MapRef, SetRef, Source};
+use crate::io::{ArrayElements, Element, ListRef, MapRef, SetRef, Source, encode_to_vec};
 use crate::support::{
     FIELD_LEVELS, array_elements_len_nested, elements_len_nested, encode_array_elements_unchecked,
     encode_bool_bit_unchecked, encode_entries_unchecked, encode_sources_unchecked,
@@ -68,9 +68,34 @@ where
 /// - A value that nothing holds is a level, so its fields have one level less.
 fn check_value<S>(value: &S) -> Result<(), Error>
 where
-    S: Source,
+    S: Source + ?Sized,
 {
     value.source_len_nested(FIELD_LEVELS).map(|_: usize| ())
+}
+
+/// Encodes the `key` of a map or the element of a set, to find it & to write it.
+///
+/// # Note
+/// - The `key` is any source of the type `T`, so a `str` finds a `String`.
+fn encode_key<T, Q>(key: &Q) -> Result<Vec<u8>, Error>
+where
+    T: Element,
+    Q: Source<Native = T> + ?Sized,
+{
+    check_value(key)?;
+    encode_to_vec(key)
+}
+
+/// Finds the encoded `key` in the ordered `elements`. Gets its index, or where it would go.
+///
+/// # Safety
+/// The `key` must be a valid encoding of a `T`.
+unsafe fn find_encoded<T>(elements: ListRef<'_, T>, key: &[u8]) -> Result<usize, usize>
+where
+    T: Element,
+{
+    let key: T::Ref<'_> = unsafe { T::read_element_unchecked(key) };
+    elements.search(|probe: T::Ref<'_>| T::cmp_refs(probe, key))
 }
 
 /// Encodes the elements of a list, each of the `count` from its encoding or the new value.
@@ -222,26 +247,17 @@ where
     Ok(())
 }
 
-/// Finds the `key` in the `map`. Gets its index, or the index where it would be.
-fn find_key<K, V>(map: MapRef<'_, K, V>, key: &K) -> Result<usize, usize>
-where
-    K: Element,
-    V: Element,
-{
-    map.keys()
-        .search(|probe: K::Ref<'_>| key.cmp_element(probe).reverse())
-}
-
 /// Encodes the `map` with its entry at the `index` changed.
 ///
 /// # Note
 /// - The `map` is a field of a value that nothing holds.
 /// - The `entry` replaces the entry at the `index`, or is inserted there when it `is_new`.
+/// - The key of the `entry` is encoded.
 /// - No `entry` removes the entry at the `index`.
 fn encode_map<K, V, S>(
     map: MapRef<'_, K, V>,
     index: usize,
-    entry: Option<(&K, &S)>,
+    entry: Option<(&[u8], &S)>,
     is_new: bool,
 ) -> Result<Vec<u8>, Error>
 where
@@ -285,7 +301,7 @@ type EditedEntry<'a, K, V, S> = (Edited<'a, K, K>, Edited<'a, V, S>);
 fn edited_entries<'a, K, V, S>(
     map: MapRef<'a, K, V>,
     index: usize,
-    entry: Option<(&'a K, &'a S)>,
+    entry: Option<(&'a [u8], &'a S)>,
     is_new: bool,
 ) -> Vec<EditedEntry<'a, K, V, S>>
 where
@@ -299,7 +315,7 @@ where
     for old in 0..keys.len() {
         if old == index {
             if let Some((key, value)) = entry {
-                entries.push((Edited::Value(key), Edited::Value(value)));
+                entries.push((Edited::encoded(key), Edited::Value(value)));
             }
             if !is_new {
                 continue;
@@ -313,7 +329,7 @@ where
         });
     }
     if let (true, Some((key, value))) = (index == keys.len(), entry) {
-        entries.push((Edited::Value(key), Edited::Value(value)));
+        entries.push((Edited::encoded(key), Edited::Value(value)));
     }
     entries
 }
@@ -322,6 +338,7 @@ where
 ///
 /// # Note
 /// - The `map` of the keys `K` & the values `V` is a field of a value that nothing holds.
+/// - The `key` is any source of a `K`, so a `str` sets a `String` key.
 /// - A key that isn't in the map is added in the order of the keys.
 ///
 /// # Errors
@@ -330,22 +347,23 @@ where
 ///
 /// # Safety
 /// The `map` must be valid.
-pub unsafe fn map_with_entry_unchecked<K, V, S>(
+pub unsafe fn map_with_entry_unchecked<K, V, Q, S>(
     map: &[u8],
-    key: &K,
+    key: &Q,
     value: &S,
 ) -> Result<Vec<u8>, Error>
 where
     K: Element,
     V: Element,
+    Q: Source<Native = K> + ?Sized,
     S: Source<Native = V>,
 {
-    check_value(key)?;
+    let key: Vec<u8> = encode_key(key)?;
     check_value(value)?;
     let map: MapRef<'_, K, V> = unsafe { MapRef::new_unchecked(map) };
-    match find_key(map, key) {
-        Ok(index) => encode_map(map, index, Some((key, value)), false),
-        Err(index) => encode_map(map, index, Some((key, value)), true),
+    match unsafe { find_encoded(map.keys(), key.as_slice()) } {
+        Ok(index) => encode_map(map, index, Some((key.as_slice(), value)), false),
+        Err(index) => encode_map(map, index, Some((key.as_slice(), value)), true),
     }
 }
 
@@ -355,34 +373,31 @@ where
 ///
 /// # Note
 /// - The `map` of the keys `K` & the values `V` is a field of a value that nothing holds.
+/// - The `key` is any source of a `K`, so a `str` removes a `String` key.
+/// - A `key` that can't be encoded isn't in the map.
 ///
 /// # Errors
 /// Returns an error if the map can't be encoded again.
 ///
 /// # Safety
 /// The `map` must be valid.
-pub unsafe fn map_without_entry_unchecked<K, V>(
+pub unsafe fn map_without_entry_unchecked<K, V, Q>(
     map: &[u8],
-    key: &K,
+    key: &Q,
 ) -> Result<Option<Vec<u8>>, Error>
 where
     K: Element,
     V: Element,
+    Q: Source<Native = K> + ?Sized,
 {
+    let Ok(key) = encode_key(key) else {
+        return Ok(None);
+    };
     let map: MapRef<'_, K, V> = unsafe { MapRef::new_unchecked(map) };
-    match find_key(map, key) {
+    match unsafe { find_encoded(map.keys(), key.as_slice()) } {
         Ok(index) => encode_map::<K, V, V>(map, index, None, false).map(Some),
         Err(_) => Ok(None),
     }
-}
-
-/// Finds the `element` in the `set`. Gets its index, or the index where it would be.
-fn find_element<T>(set: SetRef<'_, T>, element: &T) -> Result<usize, usize>
-where
-    T: Element,
-{
-    set.elements()
-        .search(|probe: T::Ref<'_>| element.cmp_element(probe).reverse())
 }
 
 /// Gets the encoded `set` with the `element` added.
@@ -391,6 +406,7 @@ where
 ///
 /// # Note
 /// - The `set` of the elements `T` is a field of a value that nothing holds.
+/// - The `element` is any source of a `T`, so a `str` adds a `String` element.
 /// - The `element` is added in the order of the elements.
 ///
 /// # Errors
@@ -399,22 +415,23 @@ where
 ///
 /// # Safety
 /// The `set` must be valid.
-pub unsafe fn set_with_element_unchecked<T>(
+pub unsafe fn set_with_element_unchecked<T, Q>(
     set: &[u8],
-    element: &T,
+    element: &Q,
 ) -> Result<Option<Vec<u8>>, Error>
 where
     T: Element,
+    Q: Source<Native = T> + ?Sized,
 {
-    check_value(element)?;
+    let element: Vec<u8> = encode_key(element)?;
     let set: SetRef<'_, T> = unsafe { SetRef::new_unchecked(set) };
-    let Err(index) = find_element(set, element) else {
+    let elements: ListRef<'_, T> = set.elements();
+    let Err(index) = (unsafe { find_encoded(elements, element.as_slice()) }) else {
         return Ok(None);
     };
-    let elements: ListRef<'_, T> = set.elements();
     encode_list::<T, T, _>(elements.len() + 1, |new: usize| match new.cmp(&index) {
         Ordering::Less => Edited::encoded(unsafe { elements.element_bytes_unchecked(new) }),
-        Ordering::Equal => Edited::Value(element),
+        Ordering::Equal => Edited::encoded(element.as_slice()),
         Ordering::Greater => Edited::encoded(unsafe { elements.element_bytes_unchecked(new - 1) }),
     })
     .map(Some)
@@ -426,24 +443,30 @@ where
 ///
 /// # Note
 /// - The `set` of the elements `T` is a field of a value that nothing holds.
+/// - The `element` is any source of a `T`, so a `str` removes a `String` element.
+/// - An `element` that can't be encoded isn't in the set.
 ///
 /// # Errors
 /// Returns an error if the set can't be encoded again.
 ///
 /// # Safety
 /// The `set` must be valid.
-pub unsafe fn set_without_element_unchecked<T>(
+pub unsafe fn set_without_element_unchecked<T, Q>(
     set: &[u8],
-    element: &T,
+    element: &Q,
 ) -> Result<Option<Vec<u8>>, Error>
 where
     T: Element,
+    Q: Source<Native = T> + ?Sized,
 {
-    let set: SetRef<'_, T> = unsafe { SetRef::new_unchecked(set) };
-    let Ok(index) = find_element(set, element) else {
+    let Ok(element) = encode_key(element) else {
         return Ok(None);
     };
+    let set: SetRef<'_, T> = unsafe { SetRef::new_unchecked(set) };
     let elements: ListRef<'_, T> = set.elements();
+    let Ok(index) = (unsafe { find_encoded(elements, element.as_slice()) }) else {
+        return Ok(None);
+    };
     encode_list::<T, T, _>(elements.len() - 1, |new: usize| {
         let old: usize = if new < index { new } else { new + 1 };
         Edited::encoded(unsafe { elements.element_bytes_unchecked(old) })
