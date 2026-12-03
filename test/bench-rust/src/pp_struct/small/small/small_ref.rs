@@ -19,11 +19,17 @@ impl SmallRef<'_> {
 
         support::check_tail(bytes, 27, 1)?;
         support::check_unused_bits(bytes[26], 2)?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 27, 1, 0) })?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 27, 1, 1) })?;
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 27, 1, 0))?;
+        }
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 27, 1, 1))?;
+        }
         support::check_enum(bytes, 20)?;
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 26, 1) } {
-            support::check_absent(bytes, 22, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 26, 1) {
+                support::check_absent(bytes, 22, 4)?;
+            }
         }
         Ok(())
     }
@@ -131,10 +137,14 @@ impl<'a> SmallRef<'a> {
     /// Gets the `age` field.
     #[must_use]
     pub fn age(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 26, 1) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 22) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 26, 1) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 22,
+                ))
+            } else {
+                None
+            }
         }
     }
 }

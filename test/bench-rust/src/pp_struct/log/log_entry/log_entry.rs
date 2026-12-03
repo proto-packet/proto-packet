@@ -273,8 +273,7 @@ impl LogEntry {
             support::encode_end_unchecked(end - 14, target, 18);
             let end: usize = support::write_value_unchecked(self.path(), target, end);
             support::encode_end_unchecked(end - 14, target, 22);
-            let end: usize = support::write_value_unchecked(self.user_agent(), target, end);
-            end
+            support::write_value_unchecked(self.user_agent(), target, end)
         }
     }
 }

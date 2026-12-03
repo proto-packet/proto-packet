@@ -1,8 +1,7 @@
 use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
-use code_gen::WithStatements;
 use code_gen::rust::{
-    Function, ImplBlock, Receiver, Signature, Var, WithAttributes, WithComments, WithFunctions,
-    WithReceiver, WithResult, WithTypeDecs, WithUnsafeFlag, WithVarParams,
+    Function, ImplBlock, Var, WithAttributes, WithComments, WithFunctions, WithTypeDecs,
+    WithUnsafeFlag,
 };
 
 impl RustGenerator {
@@ -46,7 +45,7 @@ impl RustGenerator {
     /// Generates the impl block with the encoding of the builder.
     ///
     /// # Note
-    /// - Every function of the block is always inlined.
+    /// - Every function of the block but `encode_to_vec` is always inlined.
     /// - Inlined, a builder made where it is encoded is folded into its encoding.
     /// - A field that an inlined message builder isn't given then costs nothing.
     pub(crate) fn gen_builder_encoding<C>(
@@ -89,34 +88,10 @@ impl RustGenerator {
             .with_unsafe(true)
             .with_for_trait(format!("{}::Source", Self::IO).as_str())
             .with_type_dec(Var::from(("Native", format!("super::{native}"))));
-        source.add_function(self.builder_source_len());
+        source.add_function(self.gen_source_len().with_attribute("inline"));
         if let Some(len_nested) = len_nested {
             source.add_function(len_nested.with_attribute("inline"));
         }
-        source.with_function(self.builder_encode_source_unchecked())
-    }
-
-    /// Generates the `source_len` function of the builder.
-    fn builder_source_len(&self) -> Function {
-        Function::from(
-            Signature::from("source_len")
-                .with_receiver(Receiver::Borrowed)
-                .with_result(format!("Result<usize, {}>", Self::ERROR)),
-        )
-        .with_attribute("inline")
-        .with_literal("self.encoded_len()")
-    }
-
-    /// Generates the `encode_source_unchecked` function of the builder.
-    fn builder_encode_source_unchecked(&self) -> Function {
-        Function::from(
-            Signature::from("encode_source_unchecked")
-                .with_unsafe(true)
-                .with_receiver(Receiver::Borrowed)
-                .with_param(Var::from(("target", "&mut [u8]")))
-                .with_result("usize"),
-        )
-        .with_attribute("inline")
-        .with_literal("unsafe { self.encode_to_slice_unchecked(target) }")
+        source.with_function(self.gen_encode_source_unchecked().with_attribute("inline"))
     }
 }

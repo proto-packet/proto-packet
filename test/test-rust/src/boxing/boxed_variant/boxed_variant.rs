@@ -391,33 +391,37 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedVariantVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: BoxedVariant = match key.as_str() {
-            "One" => BoxedVariant::One(proto_packet::support::next_value::<
+        let value: super::BoxedVariant = match key.as_str() {
+            "One" => super::BoxedVariant::One(proto_packet::support::next_value::<
                 Box<crate::boxing::Point>,
                 _,
             >(&mut map)?),
-            "1" => BoxedVariant::One(proto_packet::support::next_encoded_boxed_value::<
+            "1" => super::BoxedVariant::One(proto_packet::support::next_encoded_boxed_value::<
                 crate::boxing::Point,
                 _,
             >(&mut map)?),
-            "Two" => BoxedVariant::Two(proto_packet::support::next_value::<Box<[u8; 2]>, _>(
-                &mut map,
-            )?),
-            "2" => BoxedVariant::Two(
-                proto_packet::support::next_encoded_boxed_value::<[u8; 2], _>(&mut map)?,
+            "Two" => super::BoxedVariant::Two(
+                proto_packet::support::next_value::<Box<[u8; 2]>, _>(&mut map)?,
             ),
-            "Three" => BoxedVariant::Three(proto_packet::support::next_value::<
+            "2" => super::BoxedVariant::Two(proto_packet::support::next_encoded_boxed_value::<
+                [u8; 2],
+                _,
+            >(&mut map)?),
+            "Three" => super::BoxedVariant::Three(proto_packet::support::next_value::<
                 Box<Option<crate::boxing::Point>>,
                 _,
             >(&mut map)?),
-            "3" => BoxedVariant::Three(proto_packet::support::next_encoded_boxed_value::<
+            "3" => super::BoxedVariant::Three(proto_packet::support::next_encoded_boxed_value::<
                 Option<crate::boxing::Point>,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                BoxedVariant::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::BoxedVariant::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

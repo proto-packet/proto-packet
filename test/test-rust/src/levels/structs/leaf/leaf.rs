@@ -270,7 +270,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LeafVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Leaf {
+        Ok(super::Leaf {
             value: proto_packet::support::required_field(value_, "value")?,
         })
     }
@@ -279,7 +279,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LeafVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Leaf {
+        Ok(super::Leaf {
             value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
         })
     }

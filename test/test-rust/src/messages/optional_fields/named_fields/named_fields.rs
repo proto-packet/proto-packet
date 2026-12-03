@@ -173,8 +173,8 @@ impl NamedFields {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -230,13 +230,14 @@ impl NamedFields {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            one: unsafe {
-                fields.decode_unchecked::<Option<crate::messages::optional_fields::GeneralFields>>(
-                    1, 0,
-                )
-            },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                one: fields
+                    .decode_unchecked::<Option<crate::messages::optional_fields::GeneralFields>>(
+                        1, 0,
+                    ),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len() != usize::from(message.one.is_some()) {
             message.unknown_fields_ =
@@ -364,7 +365,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: NamedFields = <NamedFields as Default>::default();
+        let mut message: super::NamedFields = <super::NamedFields as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(

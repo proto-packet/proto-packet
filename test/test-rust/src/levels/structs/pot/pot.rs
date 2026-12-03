@@ -145,8 +145,7 @@ impl Pot {
 
         unsafe {
             support::write_value_unchecked(self.bud(), target, 0);
-            let end: usize = support::write_value_unchecked(self.buds(), target, 5);
-            end
+            support::write_value_unchecked(self.buds(), target, 5)
         }
     }
 }
@@ -311,7 +310,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PotVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Pot {
+        Ok(super::Pot {
             bud: proto_packet::support::required_field(bud_, "bud")?,
             buds: proto_packet::support::required_field(buds_, "buds")?,
         })
@@ -321,7 +320,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PotVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Pot {
+        Ok(super::Pot {
             bud: proto_packet::support::next_element::<crate::levels::structs::Bud, _>(
                 &mut seq, 0, &self,
             )?,

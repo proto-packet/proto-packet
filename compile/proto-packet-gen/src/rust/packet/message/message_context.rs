@@ -9,6 +9,7 @@ pub(crate) struct MessageContext {
     rust_name: String,
     schema: String,
     fields: Vec<MessageFieldContext>,
+    by_tag: Vec<usize>,
     levels: TypeLevels,
     is_builder_borrowed: bool,
     is_deprecated: bool,
@@ -18,18 +19,21 @@ impl MessageContext {
     //! Construction
 
     /// Creates the [MessageContext].
-    pub(crate) const fn new(
+    pub(crate) fn new(
         name: String,
         rust_name: String,
         schema: String,
         fields: Vec<MessageFieldContext>,
         levels: TypeLevels,
     ) -> Self {
+        let mut by_tag: Vec<usize> = (0..fields.len()).collect();
+        by_tag.sort_by_key(|index: &usize| fields[*index].tag_number());
         Self {
             name,
             rust_name,
             schema,
             fields,
+            by_tag,
             levels,
             is_builder_borrowed: false,
             is_deprecated: false,
@@ -58,10 +62,8 @@ impl MessageContext {
     }
 
     /// Gets the fields in the order of their tag numbers, as they are stored.
-    pub(crate) fn fields_by_tag(&self) -> Vec<&MessageFieldContext> {
-        let mut fields: Vec<&MessageFieldContext> = self.fields.iter().collect();
-        fields.sort_by_key(|field: &&MessageFieldContext| field.tag_number());
-        fields
+    pub(crate) fn fields_by_tag(&self) -> impl Iterator<Item = &MessageFieldContext> {
+        self.by_tag.iter().map(|index: &usize| &self.fields[*index])
     }
 }
 

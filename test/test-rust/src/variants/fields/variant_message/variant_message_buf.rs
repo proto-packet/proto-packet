@@ -171,17 +171,18 @@ impl VariantMessageBuf {
         index: usize,
         value: &crate::variants::shapes::Shape,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::variants::shapes::Shape, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::variants::shapes::Shape,
+                _,
+            >(
                 match self.as_ref().two() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(2).unwrap() },
@@ -200,8 +201,8 @@ impl VariantMessageBuf {
         key: &crate::variants::shapes::Shape,
         value: &crate::variants::shapes::Shape,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 crate::variants::shapes::Shape,
                 crate::variants::shapes::Shape,
                 _,
@@ -212,9 +213,7 @@ impl VariantMessageBuf {
                 },
                 key,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(3).unwrap() },
@@ -223,7 +222,7 @@ impl VariantMessageBuf {
         }
     }
 
-    /// Removes the entry of the `key` from the `three` field. Returns if the key was in the map.
+    /// Removes the `key` from the `three` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
@@ -231,8 +230,8 @@ impl VariantMessageBuf {
         &mut self,
         key: &crate::variants::shapes::Shape,
     ) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<
                 crate::variants::shapes::Shape,
                 crate::variants::shapes::Shape,
             >(
@@ -241,19 +240,17 @@ impl VariantMessageBuf {
                     None => &[],
                 },
                 key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
+            )? {
+                Some(encoded) => {
                     proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
                         const { std::num::NonZeroU16::new(3).unwrap() },
                         Some(&encoded),
-                    )
-                }?;
-                Ok(true)
+                    )?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 }

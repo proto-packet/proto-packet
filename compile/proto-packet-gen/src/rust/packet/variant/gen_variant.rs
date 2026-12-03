@@ -3,8 +3,7 @@ use crate::rust::{
     EmptyCaseContext, Form, MemberContext, ProjectContext, RustGenerator, TypeDecContext,
     TypedField, VariantCaseContext, VariantContext,
 };
-use code_gen::rust::Function;
-use code_gen::{Block, WithStatements};
+use code_gen::Block;
 use proto_packet_tree::{
     QualifiedNameRef, TypeTag, Variant, VariantCase, WithCaseName, WithDeprecated, WithTypeName,
 };
@@ -30,21 +29,13 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A variant has no mut, so those forms have no code.
-    /// - The view is the same as that of a struct or a message, with a getter for each case & a `case` function.
     fn gen_variant_form(&self, context: &VariantContext, form: Form) -> Block {
         let mut block: Block = self.gen_variant_lints(context);
         match form {
             Form::Native => self.gen_variant_native(context, &mut block),
             Form::Ref => self.gen_variant_ref(context, &mut block),
             Form::Buf => self.gen_variant_buf(context, &mut block),
-            Form::View => {
-                let checks: Vec<Function> = self.gen_view_case_checks(context);
-                self.gen_view(context, checks, &mut block);
-                block.add_empty_line();
-                block.add_statement(self.gen_variant_view_case(context));
-                block.add_empty_line();
-                block.add_statement(self.gen_variant_case_enum(context, Form::View));
-            }
+            Form::View => self.gen_variant_view(context, &mut block),
             Form::Builder => self.gen_variant_builder(context, &mut block),
             Form::Mut | Form::ViewMut => {}
         }
@@ -74,26 +65,19 @@ impl RustGenerator {
         name: QualifiedNameRef<'_>,
         variant: &Variant,
     ) -> VariantContext {
-        let cases: Vec<VariantCaseContext> = variant
-            .cases()
-            .iter()
-            .filter_map(|case: &VariantCase| self.variant_case_context(project_context, case))
-            .collect();
-        let empty_cases: Vec<EmptyCaseContext> = variant
-            .cases()
-            .iter()
-            .filter(|case: &&VariantCase| case.type_tag().is_none())
-            .map(|case: &VariantCase| self.empty_case_context(case))
-            .collect();
-        let is_empty_order: Vec<bool> = variant
-            .cases()
-            .iter()
-            .map(|case: &VariantCase| case.type_tag().is_none())
-            .collect();
+        let mut cases: Vec<VariantCaseContext> = Vec::default();
+        let mut empty_cases: Vec<EmptyCaseContext> = Vec::default();
+        let mut is_empty_order: Vec<bool> = Vec::default();
+        for case in variant.cases() {
+            match self.variant_case_context(project_context, case) {
+                Some(context) => cases.push(context),
+                None => empty_cases.push(self.empty_case_context(case)),
+            }
+            is_empty_order.push(case.type_tag().is_none());
+        }
         VariantContext::new(
             variant.type_name().to_string(),
-            self.rust_name(variant, variant.type_name().value())
-                .to_string(),
+            self.type_rust_name(variant).to_string(),
             SchemaWriter.variant_text(variant),
             cases,
             empty_cases,

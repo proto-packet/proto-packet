@@ -44,4 +44,12 @@ pub(crate) trait TypeDecContext {
             .iter()
             .find(|field: &&Self::Field| field.rust_name() == name)
     }
+
+    /// Checks if a member of the type declaration has the `name` in Rust.
+    ///
+    /// # Note
+    /// - A variant replaces this, since its cases without a value aren't fields.
+    fn is_member_named(&self, name: &str) -> bool {
+        self.field_with_rust_name(name).is_some()
+    }
 }

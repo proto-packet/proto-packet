@@ -85,6 +85,7 @@ impl Log {
     /// Sets the element at the `index` of the `entries` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_entries_at(
         &mut self,
         index: usize,
@@ -184,8 +185,8 @@ impl Log {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -241,11 +242,11 @@ impl Log {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            entries: unsafe {
-                fields.decode_unchecked::<Vec<crate::pp_message::log::LogEntry>>(1, 0)
-            },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                entries: fields.decode_unchecked::<Vec<crate::pp_message::log::LogEntry>>(1, 0),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len() != usize::from(message.entries.is_some()) {
             message.unknown_fields_ =

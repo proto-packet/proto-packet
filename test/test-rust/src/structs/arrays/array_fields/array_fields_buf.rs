@@ -186,6 +186,7 @@ impl ArrayFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     pub fn set_five_at(&mut self, index: usize, value: u16) -> Result<(), proto_packet::Error> {
         self.as_mut().set_five_at(index, value)
     }
@@ -201,14 +202,14 @@ impl ArrayFieldsBuf {
         index: usize,
         value: &[u32; 2],
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<[u32; 2], _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<[u32; 2], _>(
                 self.as_ref().six().as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 44, 2, 0, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 44, 2, 0, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `seven` field.
@@ -218,20 +219,21 @@ impl ArrayFieldsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_seven_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<String, 2, _>(
-                self.as_ref().seven().as_bytes(),
-                index,
-                &value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 44, 2, 1, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::array_with_element_unchecked::<
+                String,
+                2,
+                _,
+            >(self.as_ref().seven().as_bytes(), index, &value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 44, 2, 1, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `eight` field.
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_eight_at(
@@ -239,17 +241,16 @@ impl ArrayFieldsBuf {
         index: usize,
         value: &Vec<u8>,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<Vec<u8>, 2, _>(
-                self.as_ref()
-                    .eight()
-                    .ok_or(proto_packet::Error::IndexOutOfRange)?
-                    .as_bytes(),
-                index,
-                value,
-            )
-        }?;
         unsafe {
+            let encoded: Vec<u8> =
+                proto_packet::support::array_with_element_unchecked::<Vec<u8>, 2, _>(
+                    self.as_ref()
+                        .eight()
+                        .ok_or(proto_packet::Error::IndexOutOfRange)?
+                        .as_bytes(),
+                    index,
+                    value,
+                )?;
             proto_packet::support::set_present_tail_unchecked(
                 &mut self.bytes,
                 44,

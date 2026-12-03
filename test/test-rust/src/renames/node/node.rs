@@ -270,7 +270,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Node {
+        Ok(super::Node {
             value: proto_packet::support::required_field(value_, "value")?,
         })
     }
@@ -279,7 +279,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Node {
+        Ok(super::Node {
             value: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
         })
     }

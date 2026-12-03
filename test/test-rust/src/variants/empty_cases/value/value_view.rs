@@ -134,20 +134,20 @@ impl<'a> ValueView<'a> {
                     tag_number: unrecognized.tag_number(),
                     value: unrecognized.value(),
                 },
+                super::Value::None => ValueViewCase::None,
                 super::Value::Number(value) => {
                     ValueViewCase::Number(<u32 as proto_packet::io::Element>::element_view(value))
                 }
-                super::Value::None => ValueViewCase::None,
                 super::Value::Unknown => ValueViewCase::Unknown,
             },
             Self::Encoded(encoded) => match encoded.case() {
                 super::ValueRefCase::Unrecognized { tag_number, value } => {
                     ValueViewCase::Unrecognized { tag_number, value }
                 }
+                super::ValueRefCase::None => ValueViewCase::None,
                 super::ValueRefCase::Number(value) => {
                     ValueViewCase::Number(<u32 as proto_packet::io::Element>::ref_view(value))
                 }
-                super::ValueRefCase::None => ValueViewCase::None,
                 super::ValueRefCase::Unknown => ValueViewCase::Unknown,
             },
         }

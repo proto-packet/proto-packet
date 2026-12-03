@@ -18,36 +18,50 @@ impl KeyOrderRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 0, 9)?;
-        support::MapRef::<i32, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 0)
-        })?;
-        support::MapRef::<char, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 1)
-        })?;
-        support::MapRef::<proto_packet::types::Float32, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 2)
-        })?;
-        support::MapRef::<proto_packet::types::Date, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 3)
-        })?;
-        support::MapRef::<proto_packet::types::Uuid, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 4)
-        })?;
-        support::MapRef::<Vec<u8>, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 5)
-        })?;
-        support::MapRef::<[u16; 2], u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 6)
-        })?;
-        support::MapRef::<std::collections::BTreeMap<u8, u8>, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 7)
-        })?;
-        support::MapRef::<crate::structs::keys::Pair, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 8)
-        })?;
-        support::MapRef::<crate::structs::keys::Labeled, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 9, 9)
-        })?;
+        unsafe {
+            support::MapRef::<i32, u8>::validate(support::read_tail_unchecked(bytes, 0, 9, 0))?;
+        }
+        unsafe {
+            support::MapRef::<char, u8>::validate(support::read_tail_unchecked(bytes, 0, 9, 1))?;
+        }
+        unsafe {
+            support::MapRef::<proto_packet::types::Float32, u8>::validate(
+                support::read_tail_unchecked(bytes, 0, 9, 2),
+            )?;
+        }
+        unsafe {
+            support::MapRef::<proto_packet::types::Date, u8>::validate(
+                support::read_tail_unchecked(bytes, 0, 9, 3),
+            )?;
+        }
+        unsafe {
+            support::MapRef::<proto_packet::types::Uuid, u8>::validate(
+                support::read_tail_unchecked(bytes, 0, 9, 4),
+            )?;
+        }
+        unsafe {
+            support::MapRef::<Vec<u8>, u8>::validate(support::read_tail_unchecked(bytes, 0, 9, 5))?;
+        }
+        unsafe {
+            support::MapRef::<[u16; 2], u8>::validate(support::read_tail_unchecked(
+                bytes, 0, 9, 6,
+            ))?;
+        }
+        unsafe {
+            support::MapRef::<std::collections::BTreeMap<u8, u8>, u8>::validate(
+                support::read_tail_unchecked(bytes, 0, 9, 7),
+            )?;
+        }
+        unsafe {
+            support::MapRef::<crate::structs::keys::Pair, u8>::validate(
+                support::read_tail_unchecked(bytes, 0, 9, 8),
+            )?;
+        }
+        unsafe {
+            support::MapRef::<crate::structs::keys::Labeled, u8>::validate(
+                support::read_tail_unchecked(bytes, 0, 9, 9),
+            )?;
+        }
         Ok(())
     }
 }

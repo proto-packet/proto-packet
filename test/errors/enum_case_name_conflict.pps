@@ -1,0 +1,9 @@
+// error: G_CASE_NAME_CONFLICT
+
+// Two cases of an enum with the same name in Rust.
+enum Bad {
+    Light = 1;
+    Dark = 2 {
+        config rust.name = "Light";
+    };
+}

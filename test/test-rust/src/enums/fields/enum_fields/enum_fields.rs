@@ -398,7 +398,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(EnumFields {
+        Ok(super::EnumFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -410,7 +410,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(EnumFields {
+        Ok(super::EnumFields {
             one: proto_packet::support::next_element::<crate::enums::colors::Color, _>(
                 &mut seq, 0, &self,
             )?,

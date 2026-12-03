@@ -325,7 +325,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HoursVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Hours {
+        Ok(super::Hours {
             opens: proto_packet::support::required_field(opens_, "opens")?,
             closes: proto_packet::support::required_field(closes_, "closes")?,
         })
@@ -335,7 +335,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HoursVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Hours {
+        Ok(super::Hours {
             opens: proto_packet::support::next_element::<proto_packet::types::TimeOfDay, _>(
                 &mut seq, 0, &self,
             )?,

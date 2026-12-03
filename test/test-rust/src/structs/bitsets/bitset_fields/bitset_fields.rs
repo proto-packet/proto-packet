@@ -247,8 +247,7 @@ impl BitsetFields {
             support::encode_end_unchecked(end - 1, target, 5);
             let end: usize = support::write_value_unchecked(self.three(), target, end);
             support::encode_end_unchecked(end - 1, target, 9);
-            let end: usize = support::write_value_unchecked(self.four(), target, end);
-            end
+            support::write_value_unchecked(self.four(), target, end)
         }
     }
 }
@@ -469,7 +468,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(BitsetFields {
+        Ok(super::BitsetFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -481,7 +480,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(BitsetFields {
+        Ok(super::BitsetFields {
             one: proto_packet::support::next_element::<proto_packet::types::Bitset, _>(
                 &mut seq, 0, &self,
             )?,

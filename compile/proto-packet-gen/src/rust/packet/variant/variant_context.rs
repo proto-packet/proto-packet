@@ -1,15 +1,5 @@
 use crate::TypeLevels;
-use crate::rust::{EmptyCaseContext, Form, TypeDecContext, VariantCaseContext};
-
-/// A case of a variant, with a value or without one.
-#[derive(Copy, Clone, Debug)]
-pub(crate) enum CaseContext<'a> {
-    /// A case with a value.
-    Value(&'a VariantCaseContext),
-
-    /// A case without a value.
-    Empty(&'a EmptyCaseContext),
-}
+use crate::rust::{CaseContext, EmptyCaseContext, Form, TypeDecContext, VariantCaseContext};
 
 /// What the generator knows about a variant.
 ///
@@ -84,8 +74,8 @@ impl VariantContext {
 
     /// Gets the cases, with a value or without one, in the order they are declared.
     pub(crate) fn declared_cases(&self) -> Vec<CaseContext<'_>> {
-        let mut cases = self.cases.iter();
-        let mut empty_cases = self.empty_cases.iter();
+        let mut cases: std::slice::Iter<'_, VariantCaseContext> = self.cases.iter();
+        let mut empty_cases: std::slice::Iter<'_, EmptyCaseContext> = self.empty_cases.iter();
         self.is_empty_order
             .iter()
             .filter_map(|is_empty: &bool| {
@@ -98,9 +88,9 @@ impl VariantContext {
             .collect()
     }
 
-    /// Checks if the variant has a case, with a value or without one.
-    pub(crate) fn has_cases(&self) -> bool {
-        !self.cases.is_empty() || !self.empty_cases.is_empty()
+    /// Checks if the variant has no cases, with a value or without one.
+    pub(crate) fn is_without_cases(&self) -> bool {
+        self.cases.is_empty() && self.empty_cases.is_empty()
     }
 }
 
@@ -145,5 +135,13 @@ impl TypeDecContext for VariantContext {
 
     fn is_deprecated(&self) -> bool {
         self.is_deprecated
+    }
+
+    fn is_member_named(&self, name: &str) -> bool {
+        self.field_with_rust_name(name).is_some()
+            || self
+                .empty_cases
+                .iter()
+                .any(|case: &EmptyCaseContext| case.rust_name() == name)
     }
 }

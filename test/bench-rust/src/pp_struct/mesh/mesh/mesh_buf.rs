@@ -103,14 +103,14 @@ impl MeshBuf {
         index: usize,
         value: &crate::pp_struct::mesh::Triangle,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::pp_struct::mesh::Triangle, _>(
-                self.as_ref().triangles().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 0, 0, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> =
+                proto_packet::support::list_with_element_unchecked::<
+                    crate::pp_struct::mesh::Triangle,
+                    _,
+                >(self.as_ref().triangles().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 0, 0, &encoded)
+        }
     }
 }
 

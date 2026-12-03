@@ -1,5 +1,6 @@
 use crate::rust::{
-    FieldKind, Form, MessageContext, MessageFieldContext, RustGenerator, TypeDecContext, TypedField,
+    FieldKind, Form, MessageContext, MessageFieldContext, Rewrite, RustGenerator, TypeDecContext,
+    TypedField,
 };
 use code_gen::rust::{
     Function, ImplBlock, Receiver, Signature, Var, WithComments, WithFunctions, WithReceiver,
@@ -41,7 +42,7 @@ impl RustGenerator {
     /// - A setter sets the field in place, & moves the bytes after it when its size changes.
     /// - A field that is added or removed changes the size of the tags & the ends.
     /// - A setter takes what the getter of the native message gives, & can fail.
-    /// - A struct, a message, a variant, a list or a map is set from any source of it.
+    /// - A struct, a message, a variant, a list, a set or a map is set from any source of it.
     /// - Such a field has a clear function, since its setter takes no `Option`.
     /// - An absent value removes the field.
     fn gen_message_buf_fields(&self, context: &MessageContext) -> ImplBlock {
@@ -77,11 +78,16 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `value` is optional, & a number or an enum in it is borrowed here.
+    /// - A field set from any source has a `value` that isn't optional.
+    /// - Such a field is a struct, a message, a variant, a list, a set or a map.
     fn message_set_expression(&self, field: &MessageFieldContext) -> String {
         let value: &str = match field.kind() {
-            _ if self.is_source_setter(field) => "Some(value)",
             FieldKind::Value | FieldKind::Enum => "value.as_ref()",
-            _ => "value",
+            FieldKind::String | FieldKind::Array { .. } | FieldKind::Element { .. } => "value",
+            FieldKind::TypeDec { .. }
+            | FieldKind::List { .. }
+            | FieldKind::Set { .. }
+            | FieldKind::Map { .. } => "Some(value)",
         };
         format!(
             "unsafe {{ {}::set_field_unchecked(&mut self.bytes, {}, {value}) }}",
@@ -92,11 +98,36 @@ impl RustGenerator {
 
     /// Generates the function that clears the `field`, which removes it from the message.
     fn gen_message_buf_clear(&self, field: &MessageFieldContext) -> Function {
-        self.gen_clear_function(field, |io: &str| {
+        self.gen_clear_function(field, |support: &str| {
             vec![format!(
-                "{io}::clear_field_unchecked(&mut self.bytes, {})",
+                "{support}::clear_field_unchecked(&mut self.bytes, {})",
                 self.tag_number_expression(field.tag_number())
             )]
         })
+    }
+
+    /// Generates the element setters of the list, array, set & map fields of a message buf.
+    ///
+    /// # Note
+    /// - An element is set by writing the field again, from the encodings of its other elements.
+    /// - A buf is a message that nothing holds, so the element is a level below the first.
+    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
+    fn gen_message_buf_element_setters(&self, context: &MessageContext) -> Vec<Function> {
+        let mut setters: Vec<Function> = Vec::default();
+        for field in context
+            .fields()
+            .iter()
+            .filter(|field| field.is_collection())
+        {
+            let bytes: String = self.optional_field_bytes(field);
+            let set: String = format!(
+                "{}::set_field_value_unchecked(&mut self.bytes, {}, Some(&encoded))",
+                Self::SUPPORT,
+                self.tag_number_expression(field.tag_number())
+            );
+            let rewrite: Rewrite<'_> = Rewrite::new(context.noun(), &bytes, &set);
+            setters.extend(self.rewritten_element_setters(field, &rewrite));
+        }
+        setters
     }
 }

@@ -19,9 +19,11 @@ impl PotRef<'_> {
 
         support::check_tail(bytes, 5, 0)?;
         crate::levels::structs::BudRef::validate(&bytes[0..5])?;
-        support::ListRef::<crate::levels::structs::Bud>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 5, 0, 0)
-        })?;
+        unsafe {
+            support::ListRef::<crate::levels::structs::Bud>::validate(
+                support::read_tail_unchecked(bytes, 5, 0, 0),
+            )?;
+        }
         Ok(())
     }
 }

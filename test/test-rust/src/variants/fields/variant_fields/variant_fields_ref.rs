@@ -18,11 +18,15 @@ impl VariantFieldsRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 1, 1)?;
-        crate::variants::shapes::ShapeRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 1, 0)
-        })?;
-        unsafe { support::read_optional_tail_unchecked(bytes, 1, 1, 1) }
-            .map_or(Ok(()), crate::variants::shapes::ShapeRef::validate)?;
+        unsafe {
+            crate::variants::shapes::ShapeRef::validate(support::read_tail_unchecked(
+                bytes, 1, 1, 0,
+            ))?;
+        }
+        unsafe {
+            support::read_optional_tail_unchecked(bytes, 1, 1, 1)
+                .map_or(Ok(()), crate::variants::shapes::ShapeRef::validate)?;
+        }
         Ok(())
     }
 }

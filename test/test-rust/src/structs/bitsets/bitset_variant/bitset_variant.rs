@@ -323,19 +323,22 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetVariantVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: BitsetVariant = match key.as_str() {
-            "Bits" => BitsetVariant::Bits(proto_packet::support::next_value::<
+        let value: super::BitsetVariant = match key.as_str() {
+            "Bits" => super::BitsetVariant::Bits(proto_packet::support::next_value::<
                 proto_packet::types::Bitset,
                 _,
             >(&mut map)?),
-            "1" => BitsetVariant::Bits(proto_packet::support::next_encoded_value::<
+            "1" => super::BitsetVariant::Bits(proto_packet::support::next_encoded_value::<
                 proto_packet::types::Bitset,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                BitsetVariant::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::BitsetVariant::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

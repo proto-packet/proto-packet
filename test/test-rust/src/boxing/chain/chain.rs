@@ -56,10 +56,10 @@ impl Ord for Chain {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
+            (Self::End, Self::End) => std::cmp::Ordering::Equal,
             (Self::Next(a), Self::Next(b)) => {
                 <crate::boxing::Link as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
-            (Self::End, Self::End) => std::cmp::Ordering::Equal,
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
@@ -78,11 +78,11 @@ impl PartialEq<super::ChainRef<'_>> for Chain {
                 other.as_variant().tag() == unrecognized.tag_number
                     && other.as_variant().value() == unrecognized.value.as_slice()
             }
+            Self::End => other.is_end(),
             Self::Next(value) => {
                 other.as_next().map(crate::boxing::LinkView::from)
                     == Some(crate::boxing::LinkView::from(&**value))
             }
-            Self::End => other.is_end(),
         }
     }
 }
@@ -101,9 +101,15 @@ impl Chain {
     pub const fn tag_number(&self) -> std::num::NonZeroU16 {
         match self {
             Self::Unrecognized(unrecognized) => unrecognized.tag_number,
-            Self::Next(_) => const { std::num::NonZeroU16::new(2).unwrap() },
             Self::End => const { std::num::NonZeroU16::new(1).unwrap() },
+            Self::Next(_) => const { std::num::NonZeroU16::new(2).unwrap() },
         }
+    }
+
+    /// Checks if the variant is the `End` case.
+    #[must_use]
+    pub const fn is_end(&self) -> bool {
+        matches!(self, Self::End)
     }
 
     /// Gets the `Next` case.
@@ -113,12 +119,6 @@ impl Chain {
             Self::Next(value) => Some(&**value),
             _ => None,
         }
-    }
-
-    /// Checks if the variant is the `End` case.
-    #[must_use]
-    pub const fn is_end(&self) -> bool {
-        matches!(self, Self::End)
     }
 }
 
@@ -169,17 +169,17 @@ impl Chain {
                     target,
                 )
             },
-            Self::Next(value) => unsafe {
-                proto_packet::support::encode_variant_unchecked(
-                    const { std::num::NonZeroU16::new(2).unwrap() },
-                    &**value,
-                    target,
-                )
-            },
             Self::End => unsafe {
                 proto_packet::support::encode_variant_bytes_unchecked(
                     const { std::num::NonZeroU16::new(1).unwrap() },
                     &[],
+                    target,
+                )
+            },
+            Self::Next(value) => unsafe {
+                proto_packet::support::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(2).unwrap() },
+                    &**value,
                     target,
                 )
             },
@@ -206,8 +206,8 @@ impl Chain {
         let variant: proto_packet::variant::VariantRef<'_> =
             unsafe { proto_packet::variant::VariantRef::new_unchecked(bytes) };
         match variant.tag().get() {
-            2 => Self::Next(unsafe { variant.decode_boxed_unchecked::<crate::boxing::Link>() }),
             1 => Self::End,
+            2 => Self::Next(unsafe { variant.decode_boxed_unchecked::<crate::boxing::Link>() }),
             _ => Self::Unrecognized(unrecognized::UnrecognizedCase {
                 tag_number: variant.tag(),
                 value: variant.value().to_vec(),
@@ -229,8 +229,8 @@ unsafe impl proto_packet::io::Source for Chain {
             Self::Unrecognized(unrecognized) => {
                 proto_packet::support::variant_bytes_len(unrecognized.value.len())
             }
-            Self::Next(value) => proto_packet::support::variant_len_nested(&**value, levels - 1),
             Self::End => proto_packet::support::variant_bytes_len(0),
+            Self::Next(value) => proto_packet::support::variant_len_nested(&**value, levels - 1),
         }
     }
 
@@ -303,8 +303,8 @@ impl proto_packet::serde::Serialize for Chain {
                 unrecognized.value.as_slice(),
                 serializer,
             ),
-            Self::Next(value) => proto_packet::support::serialize_case("Next", value, serializer),
             Self::End => proto_packet::support::serialize_empty_case("End", serializer),
+            Self::Next(value) => proto_packet::support::serialize_case("Next", value, serializer),
         }
     }
 }
@@ -351,27 +351,27 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ChainVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: Chain = match key.as_str() {
-            "Next" => Chain::Next(proto_packet::support::next_value::<
-                Box<crate::boxing::Link>,
-                _,
-            >(&mut map)?),
-            "2" => Chain::Next(proto_packet::support::next_encoded_boxed_value::<
-                crate::boxing::Link,
-                _,
-            >(&mut map)?),
+        let value: super::Chain = match key.as_str() {
             "End" => {
                 proto_packet::support::next_empty_value(&mut map)?;
-                Chain::End
+                super::Chain::End
             }
             "1" => {
                 proto_packet::support::next_encoded_empty_value(&mut map)?;
-                Chain::End
+                super::Chain::End
             }
+            "Next" => super::Chain::Next(proto_packet::support::next_value::<
+                Box<crate::boxing::Link>,
+                _,
+            >(&mut map)?),
+            "2" => super::Chain::Next(proto_packet::support::next_encoded_boxed_value::<
+                crate::boxing::Link,
+                _,
+            >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                Chain::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::Chain::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;
@@ -383,7 +383,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ChainVisitor {
         E: proto_packet::serde::de::Error,
     {
         match text {
-            "End" => Ok(Chain::End),
+            "End" => Ok(super::Chain::End),
             text => Err(proto_packet::support::unknown_case(text)),
         }
     }

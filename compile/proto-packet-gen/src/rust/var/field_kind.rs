@@ -1,3 +1,6 @@
+use crate::rust::{Form, ProjectContext, RustGenerator};
+use proto_packet_tree::{GeneralType, QualifiedNameRef, TypeTag};
+
 /// The kind of the type of a field, by how the generated code holds it.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Debug)]
@@ -74,4 +77,63 @@ pub(crate) enum FieldKind {
         /// The Rust type of the value.
         element: String,
     },
+}
+
+impl RustGenerator {
+    //! Field Kinds
+
+    /// Gets the kind of the `type_tag` of a field or a case, in the `project_context`.
+    pub(crate) fn field_kind(
+        &self,
+        project_context: &ProjectContext,
+        type_tag: &TypeTag,
+    ) -> FieldKind {
+        match type_tag {
+            TypeTag::General(GeneralType::String) => FieldKind::String,
+            TypeTag::General(GeneralType::Bitset) => FieldKind::Element {
+                element: self.rust_type(type_tag).to_string(),
+            },
+            TypeTag::Named(_) if project_context.layout().is_enum(type_tag) => FieldKind::Enum,
+            TypeTag::Named(name) => self.named_field_kind(project_context, name.to_ref()),
+            TypeTag::List { base } => FieldKind::List {
+                base: self.rust_type(base).to_string(),
+            },
+            TypeTag::Array { len, base } => FieldKind::Array {
+                array: self.rust_type(type_tag).to_string(),
+                base: self.rust_type(base).to_string(),
+                len: len.get(),
+            },
+            TypeTag::Set { base } => FieldKind::Set {
+                set: self.rust_type(type_tag).to_string(),
+                base: self.rust_type(base).to_string(),
+            },
+            TypeTag::Map { key, value } => FieldKind::Map {
+                map: self.rust_type(type_tag).to_string(),
+                key: self.rust_type(key).to_string(),
+                value: self.rust_type(value).to_string(),
+            },
+            TypeTag::Option { .. } => FieldKind::Element {
+                element: self.rust_type(type_tag).to_string(),
+            },
+            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
+                FieldKind::Value
+            }
+        }
+    }
+
+    /// Gets the kind of a struct, a message or a variant with the linked `name`.
+    fn named_field_kind(
+        &self,
+        project_context: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+    ) -> FieldKind {
+        let view_path: String = self.rust_form_path(name, Form::View);
+        let is_from_type: bool = project_context.is_from_type(name);
+        FieldKind::TypeDec {
+            path: self.rust_named_path(name),
+            ref_path: self.rust_form_path(name, Form::Ref),
+            view_from: self.view_from_path(view_path.as_str(), is_from_type),
+            view_path,
+        }
+    }
 }

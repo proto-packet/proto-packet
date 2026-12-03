@@ -1,6 +1,6 @@
 use crate::rust::{
-    EmptyCaseContext, Form, RustGenerator, TypeDecContext, TypedField, VariantCaseContext,
-    VariantContext,
+    CaseContext, EmptyCaseContext, Form, RustGenerator, TypeDecContext, TypedField,
+    VariantCaseContext, VariantContext,
 };
 use code_gen::{Block, WithStatements};
 
@@ -25,10 +25,11 @@ impl RustGenerator {
         );
         self.add_serde_impls(block, &type_ident, &serialize, &deserialize, false);
         block.add_empty_line();
-        let body: String = self.variant_visit_map_body(context, type_ident.as_str());
+        let value_path: String = self.serde_value_path(type_ident.as_str());
+        let body: String = self.variant_visit_map_body(context, value_path.as_str());
         let mut functions: Vec<String> = vec![self.gen_visit_map(body.as_str())];
         if !context.empty_cases().is_empty() {
-            let body: String = self.variant_visit_str_body(context, type_ident.as_str());
+            let body: String = self.variant_visit_str_body(context, value_path.as_str());
             functions.push(self.gen_visit_str(body.as_str()));
         }
         block.add_literal(self.gen_serde_visitor(&type_ident, context.name(), &functions));
@@ -41,39 +42,39 @@ impl RustGenerator {
             Self::UNRECOGNIZED,
             Self::SUPPORT
         )];
-        for case in context.fields() {
-            arms.push(format!(
-                "Self::{}(value) => {}::serialize_case(\"{}\", value, serializer),",
-                case.case_ident(),
-                Self::SUPPORT,
-                case.name()
-            ));
-        }
-        for case in context.empty_cases() {
-            arms.push(format!(
-                "Self::{} => {}::serialize_empty_case(\"{}\", serializer),",
-                case.case_ident(),
-                Self::SUPPORT,
-                case.name()
-            ));
+        for case in context.declared_cases() {
+            arms.push(match case {
+                CaseContext::Value(case) => format!(
+                    "Self::{}(value) => {}::serialize_case(\"{}\", value, serializer),",
+                    case.case_ident(),
+                    Self::SUPPORT,
+                    case.name()
+                ),
+                CaseContext::Empty(case) => format!(
+                    "Self::{} => {}::serialize_empty_case(\"{}\", serializer),",
+                    case.case_ident(),
+                    Self::SUPPORT,
+                    case.name()
+                ),
+            });
         }
         format!("match self {{ {} }}", arms.join(" "))
     }
 
     /// Gets the body of the `visit_map` function of the visitor of the variant.
-    fn variant_visit_map_body(&self, context: &VariantContext, type_ident: &str) -> String {
+    fn variant_visit_map_body(&self, context: &VariantContext, value_path: &str) -> String {
         let mut lines: Vec<String> = vec![format!(
             "let key: {0}::Key<'de> = {0}::case_key(&mut map)?;",
             Self::SUPPORT
         )];
-        if !context.has_cases() {
+        if context.is_without_cases() {
             lines.push(self.next_unrecognized_case("key.as_str()"));
-            let unrecognized: String = self.unrecognized_case_value(type_ident);
-            lines.push(format!("let value: {type_ident} = {unrecognized};"));
+            let unrecognized: String = self.unrecognized_case_value(value_path);
+            lines.push(format!("let value: {value_path} = {unrecognized};"));
         } else {
-            let arms: Vec<String> = self.variant_case_arms(context, type_ident);
+            let arms: Vec<String> = self.variant_case_arms(context, value_path);
             lines.push(format!(
-                "let value: {type_ident} = match key.as_str() {{ {} }};",
+                "let value: {value_path} = match key.as_str() {{ {} }};",
                 arms.join(" ")
             ));
         }
@@ -83,13 +84,13 @@ impl RustGenerator {
     }
 
     /// Gets the body of the `visit_str` function of the visitor, for the cases without a value.
-    fn variant_visit_str_body(&self, context: &VariantContext, type_ident: &str) -> String {
+    fn variant_visit_str_body(&self, context: &VariantContext, value_path: &str) -> String {
         let mut arms: Vec<String> = context
             .empty_cases()
             .iter()
             .map(|case: &EmptyCaseContext| {
                 format!(
-                    "\"{}\" => Ok({type_ident}::{}),",
+                    "\"{}\" => Ok({value_path}::{}),",
                     case.name(),
                     case.case_ident()
                 )
@@ -107,34 +108,41 @@ impl RustGenerator {
     /// # Note
     /// - By its tag number, a case is the encoded bytes of a case the writer didn't know.
     /// - Any other key is an unrecognized case.
-    fn variant_case_arms(&self, context: &VariantContext, type_ident: &str) -> Vec<String> {
+    fn variant_case_arms(&self, context: &VariantContext, value_path: &str) -> Vec<String> {
         let mut arms: Vec<String> = Vec::default();
-        for case in context.fields() {
-            let base: String = self.serde_boxed_type(case.value_type(), case.is_boxed());
-            arms.push(format!(
-                "\"{}\" => {type_ident}::{}({}::next_value::<{base}, _>(&mut map)?),",
-                case.name(),
-                case.case_ident(),
-                Self::SUPPORT
-            ));
-            arms.push(self.variant_encoded_arm(case, type_ident));
-        }
-        for case in context.empty_cases() {
-            arms.extend(self.empty_case_arms(case, type_ident));
+        for case in context.declared_cases() {
+            arms.extend(match case {
+                CaseContext::Value(case) => self.value_case_arms(case, value_path),
+                CaseContext::Empty(case) => self.empty_case_arms(case, value_path),
+            });
         }
         arms.push(format!(
             "key => {{ {} {} }}",
             self.next_unrecognized_case("key"),
-            self.unrecognized_case_value(type_ident)
+            self.unrecognized_case_value(value_path)
         ));
         arms
     }
 
+    /// Gets the match arms that read the `case` by its name & by the text of its tag number.
+    fn value_case_arms(&self, case: &VariantCaseContext, value_path: &str) -> [String; 2] {
+        let base: String = self.stored_value_type(case);
+        [
+            format!(
+                "\"{}\" => {value_path}::{}({}::next_value::<{base}, _>(&mut map)?),",
+                case.name(),
+                case.case_ident(),
+                Self::SUPPORT
+            ),
+            self.variant_encoded_arm(case, value_path),
+        ]
+    }
+
     /// Gets the match arm that reads the encoded bytes of the `case` by its tag number.
-    fn variant_encoded_arm(&self, case: &VariantCaseContext, type_ident: &str) -> String {
+    fn variant_encoded_arm(&self, case: &VariantCaseContext, value_path: &str) -> String {
         let encoded: String = self.serde_encoded_value(case.value_type(), case.is_boxed());
         format!(
-            "\"{}\" => {type_ident}::{}({encoded}),",
+            "\"{}\" => {value_path}::{}({encoded}),",
             case.tag_number(),
             case.case_ident()
         )
@@ -144,8 +152,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - By its name, the case is a unit value, & by its tag number it is bytes without any.
-    fn empty_case_arms(&self, case: &EmptyCaseContext, type_ident: &str) -> [String; 2] {
-        let value: String = format!("{type_ident}::{}", case.case_ident());
+    fn empty_case_arms(&self, case: &EmptyCaseContext, value_path: &str) -> [String; 2] {
+        let value: String = format!("{value_path}::{}", case.case_ident());
         [
             format!(
                 "\"{}\" => {{ {}::next_empty_value(&mut map)?; {value} }}",
@@ -169,10 +177,10 @@ impl RustGenerator {
         )
     }
 
-    /// Gets the expression of the unrecognized case of the variant with the `type_ident`.
-    fn unrecognized_case_value(&self, type_ident: &str) -> String {
+    /// Gets the expression of the unrecognized case of the variant with the `value_path`.
+    fn unrecognized_case_value(&self, value_path: &str) -> String {
         format!(
-            "{type_ident}::{}({}::UnrecognizedCase {{ tag_number, value }})",
+            "{value_path}::{}({}::UnrecognizedCase {{ tag_number, value }})",
             Self::UNRECOGNIZED,
             Self::UNRECOGNIZED_MOD
         )

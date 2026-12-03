@@ -2,8 +2,7 @@ use crate::rust::{
     EmptyCaseContext, Form, RustGenerator, TypeDecContext, VariantCaseContext, VariantContext,
 };
 use code_gen::rust::{
-    Access, Enum as RustEnum, Function, MatchCase, MatchStatement, WithAccess, WithAttributes,
-    WithComments, WithDerives, WithGenerics,
+    Enum as RustEnum, Function, MatchCase, MatchStatement, WithComments, WithGenerics,
 };
 use code_gen::{Block, WithStatements};
 
@@ -14,18 +13,13 @@ impl RustGenerator {
     pub(crate) fn gen_variant_builder(&self, context: &VariantContext, block: &mut Block) {
         block.add_statement(self.gen_variant_builder_dec(context));
         block.add_empty_line();
-        let len_nested: Option<Function> = context.levels().is_counted().then(|| {
-            self.gen_len_nested(Self::SOURCE_LEN_NESTED)
-                .with_statement(self.variant_builder_len(context))
-        });
-        let encoded_len: Function = self.gen_encoded_len("builder");
+        let (encoded_len, len_nested): (Function, Option<Function>) =
+            self.gen_len_functions(context, "builder", |len: &mut Function| {
+                len.add_statement(self.variant_builder_len(context));
+            });
         block.add_statement(self.gen_builder_encoding(
             context,
-            if len_nested.is_some() {
-                encoded_len.with_literal(self.len_with_levels())
-            } else {
-                encoded_len.with_statement(self.variant_builder_len(context))
-            },
+            encoded_len,
             self.variant_builder_encode(context),
         ));
         block.add_empty_line();
@@ -40,17 +34,16 @@ impl RustGenerator {
         let native: String = self.form_ident(context, Form::Native);
         let mut dec: RustEnum = RustEnum::from(self.form_ident(context, Form::Builder))
             .with_comment(format!(
-                " A case of a [{native}](super::{native}) as borrowed data, to encode without the native variant."
+                " A case of a [{native}](super::{native}), to encode without the native variant."
             ));
         if context.is_builder_borrowed() {
             dec.add_generic(Self::BUILDER_LIFETIME);
         }
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        for derive in ["Copy", "Clone", "Debug"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            context.is_deprecated(),
+            &["Copy", "Clone", "Debug"],
+        );
         for case in self.gen_enum_cases(context, |case: &VariantCaseContext| {
             self.builder_field_type(case, false)
         }) {
@@ -74,19 +67,18 @@ impl RustGenerator {
         F: Fn(&VariantCaseContext) -> String,
         E: Fn(&EmptyCaseContext) -> String,
     {
-        let mut statement: MatchStatement = MatchStatement::from("*self");
-        for case in context.fields() {
-            statement.add_match_case(
+        self.variant_case_match(
+            context,
+            "*self",
+            None,
+            |case: &VariantCaseContext| {
                 MatchCase::from(format!("Self::{}(ref value)", case.case_ident()))
-                    .with_literal(expression(case)),
-            );
-        }
-        for case in context.empty_cases() {
-            statement.add_match_case(
-                MatchCase::from(format!("Self::{}", case.case_ident())).with_literal(empty(case)),
-            );
-        }
-        statement
+                    .with_literal(expression(case))
+            },
+            |case: &EmptyCaseContext| {
+                MatchCase::from(format!("Self::{}", case.case_ident())).with_literal(empty(case))
+            },
+        )
     }
 
     /// Generates the statement that is the encoded length of the builder.
@@ -115,7 +107,7 @@ impl RustGenerator {
     /// # Note
     /// - The function writes the tag & the value of the case.
     fn variant_builder_encode(&self, context: &VariantContext) -> Function {
-        let target: &str = if context.has_cases() {
+        let target: &str = if !context.is_without_cases() {
             "target"
         } else {
             "_target"

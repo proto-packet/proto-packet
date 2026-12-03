@@ -18,11 +18,12 @@ impl RustGenerator {
         let type_ident: String = self.form_ident(context, Form::Native);
         let serialize: String = self.struct_serialize(context);
         let deserialize: String = self.struct_deserialize(context, type_ident.as_str());
+        let value_path: String = self.serde_value_path(type_ident.as_str());
         self.add_serde_impls(block, &type_ident, &serialize, &deserialize, false);
         block.add_empty_line();
         let functions: [String; 2] = [
-            self.struct_visit_map(type_ident.as_str(), context.fields()),
-            self.struct_visit_seq(type_ident.as_str(), context.fields()),
+            self.struct_visit_map(value_path.as_str(), context.fields()),
+            self.struct_visit_seq(value_path.as_str(), context.fields()),
         ];
         block.add_literal(self.gen_serde_visitor(&type_ident, context.name(), &functions));
     }
@@ -86,14 +87,15 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A text format reads a struct through it.
-    /// - Each field is set in a variable named after it with a trailing `_`.
-    /// - A name in a schema can't end with a `_`, so the variable is never a keyword.
-    fn struct_visit_map(&self, type_ident: &str, fields: &[StructFieldContext]) -> String {
+    /// - Each field is set in a variable named after its Rust name with a trailing `_`.
+    /// - So the variable is snake case like the field, & never a keyword.
+    /// - The struct is made through its `value_path`. (see [Self::serde_value_path])
+    fn struct_visit_map(&self, value_path: &str, fields: &[StructFieldContext]) -> String {
         let mut lines: Vec<String> = fields
             .iter()
             .map(|field: &StructFieldContext| {
-                let base: String = self.struct_serde_base_type(field);
-                format!("let mut {}_: Option<{base}> = None;", field.name())
+                let base: String = self.stored_value_type(field);
+                format!("let mut {}_: Option<{base}> = None;", field.rust_name())
             })
             .collect();
         lines.push(self.struct_visit_keys(fields));
@@ -101,7 +103,7 @@ impl RustGenerator {
             .iter()
             .map(|field: &StructFieldContext| self.struct_serde_field_value(field))
             .collect();
-        lines.push(format!("Ok({type_ident} {{ {} }})", values.join(", ")));
+        lines.push(format!("Ok({value_path} {{ {} }})", values.join(", ")));
         self.gen_visit_map(lines.join("\n").as_str())
     }
 
@@ -131,13 +133,14 @@ impl RustGenerator {
     /// Gets the match arm that reads the `field` into its variable.
     fn struct_serde_field_arm(&self, field: &StructFieldContext) -> String {
         let is_base_optional: bool = matches!(field.type_tag(), TypeTag::Option { .. });
-        let base: String = self.struct_serde_base_type(field);
+        let base: String = self.stored_value_type(field);
         let value: String =
             self.serde_field_value(base.as_str(), field.is_optional(), is_base_optional);
         format!(
-            "\"{0}\" => {1}::set_field(&mut {0}_, {value}, \"{0}\")?,",
+            "\"{0}\" => {1}::set_field(&mut {2}_, {value}, \"{0}\")?,",
             field.name(),
-            Self::SUPPORT
+            Self::SUPPORT,
+            field.rust_name()
         )
     }
 
@@ -147,12 +150,13 @@ impl RustGenerator {
     /// - A field that isn't optional must be present.
     fn struct_serde_field_value(&self, field: &StructFieldContext) -> String {
         if field.is_optional() {
-            format!("{}: {}_", field.ident(), field.name())
+            format!("{}: {}_", field.ident(), field.rust_name())
         } else {
             format!(
-                "{}: {}::required_field({2}_, \"{2}\")?",
+                "{}: {}::required_field({}_, \"{}\")?",
                 field.ident(),
                 Self::SUPPORT,
+                field.rust_name(),
                 field.name()
             )
         }
@@ -162,7 +166,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A binary format reads a struct through it, with the fields in the order they are declared.
-    fn struct_visit_seq(&self, type_ident: &str, fields: &[StructFieldContext]) -> String {
+    /// - The struct is made through its `value_path`. (see [Self::serde_value_path])
+    fn struct_visit_seq(&self, value_path: &str, fields: &[StructFieldContext]) -> String {
         let values: Vec<String> = fields
             .iter()
             .enumerate()
@@ -176,16 +181,10 @@ impl RustGenerator {
             })
             .collect();
         format!(
-            "fn visit_seq<A>(self, {}seq: A) -> Result<Self::Value, A::Error> where A: {}::de::SeqAccess<'de>, {{ Ok({type_ident} {{ {} }}) }}",
+            "fn visit_seq<A>(self, {}seq: A) -> Result<Self::Value, A::Error> where A: {}::de::SeqAccess<'de>, {{ Ok({value_path} {{ {} }}) }}",
             if fields.is_empty() { "_" } else { "mut " },
             Self::SERDE,
             values.join(", ")
         )
-    }
-
-    /// Gets the Rust type of the value of the `field` without its presence, as the struct holds it.
-    fn struct_serde_base_type(&self, field: &StructFieldContext) -> String {
-        let base: String = self.rust_type(field.type_tag()).to_string();
-        self.serde_boxed_type(base.as_str(), field.is_boxed())
     }
 }

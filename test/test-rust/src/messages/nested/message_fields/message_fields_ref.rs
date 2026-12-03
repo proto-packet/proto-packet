@@ -19,15 +19,19 @@ impl MessageFieldsRef<'_> {
 
         support::check_tail(bytes, 5, 1)?;
         support::check_unused_bits(bytes[4], 1)?;
-        crate::messages::nested::LabelRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 5, 1, 0)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 4, 0) } {
-            crate::messages::nested::LabelRef::validate(unsafe {
-                support::read_tail_unchecked(bytes, 5, 1, 1)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 5, 1, 1) })?;
+        unsafe {
+            crate::messages::nested::LabelRef::validate(support::read_tail_unchecked(
+                bytes, 5, 1, 0,
+            ))?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 4, 0) {
+                crate::messages::nested::LabelRef::validate(support::read_tail_unchecked(
+                    bytes, 5, 1, 1,
+                ))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 5, 1, 1))?;
+            }
         }
         Ok(())
     }
@@ -96,14 +100,14 @@ impl<'a> MessageFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<crate::messages::nested::LabelRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 4, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<crate::messages::nested::Label>(
-                    self.bytes, 5, 1, 1,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 4, 0) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
+                    crate::messages::nested::Label,
+                >(self.bytes, 5, 1, 1))
+            } else {
+                None
+            }
         }
     }
 

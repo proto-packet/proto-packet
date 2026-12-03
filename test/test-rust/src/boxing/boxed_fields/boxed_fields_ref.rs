@@ -20,18 +20,22 @@ impl BoxedFieldsRef<'_> {
         support::check_tail(bytes, 25, 0)?;
         support::check_unused_bits(bytes[24], 2)?;
         crate::boxing::PointRef::validate(&bytes[0..8])?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 24, 0) } {
-            crate::boxing::PointRef::validate(&bytes[8..16])?;
-        } else {
-            support::check_absent(bytes, 8, 8)?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 24, 0) {
+                crate::boxing::PointRef::validate(&bytes[8..16])?;
+            } else {
+                support::check_absent(bytes, 8, 8)?;
+            }
         }
         support::ArrayRef::<u16, 3>::validate(&bytes[16..22])?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 24, 1) } {
-            support::ArrayRef::<String, 2>::validate(unsafe {
-                support::read_tail_unchecked(bytes, 25, 0, 0)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 25, 0, 0) })?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 24, 1) {
+                support::ArrayRef::<String, 2>::validate(support::read_tail_unchecked(
+                    bytes, 25, 0, 0,
+                ))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 25, 0, 0))?;
+            }
         }
         support::check_enum(bytes, 22)?;
         Ok(())
@@ -99,12 +103,14 @@ impl<'a> BoxedFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<crate::boxing::PointRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 24, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<crate::boxing::Point>(self.bytes, 8)
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 24, 0) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    crate::boxing::Point,
+                >(self.bytes, 8))
+            } else {
+                None
+            }
         }
     }
 
@@ -116,14 +122,14 @@ impl<'a> BoxedFieldsRef<'a> {
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<proto_packet::io::ArrayRef<'a, String, 2>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 24, 1) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<[String; 2]>(
-                    self.bytes, 25, 0, 0,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 24, 1) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
+                    [String; 2],
+                >(self.bytes, 25, 0, 0))
+            } else {
+                None
+            }
         }
     }
 

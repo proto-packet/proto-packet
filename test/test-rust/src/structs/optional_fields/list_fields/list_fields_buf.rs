@@ -144,6 +144,7 @@ impl ListFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     pub fn set_one_at(&mut self, index: usize, value: u8) -> Result<(), proto_packet::Error> {
         self.as_mut().set_one_at(index, value)
     }
@@ -155,17 +156,15 @@ impl ListFieldsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_two_at(&mut self, index: usize, value: &u8) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<u8, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<u8, _>(
                 match self.as_ref().two() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_present_tail_unchecked(
                 &mut self.bytes,
                 4,
@@ -184,17 +183,15 @@ impl ListFieldsBuf {
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_three_entry(&mut self, key: &String, value: &u8) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<String, u8, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<String, u8, _>(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 key,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_present_tail_unchecked(
                 &mut self.bytes,
                 4,
@@ -207,22 +204,20 @@ impl ListFieldsBuf {
         }
     }
 
-    /// Removes the entry of the `key` from the `three` field. Returns if the key was in the map.
+    /// Removes the `key` from the `three` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_three_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<String, u8>(
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<String, u8>(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
+            )? {
+                Some(encoded) => {
                     proto_packet::support::set_present_tail_unchecked(
                         &mut self.bytes,
                         4,
@@ -231,11 +226,11 @@ impl ListFieldsBuf {
                         3,
                         2,
                         &encoded,
-                    )
-                }?;
-                Ok(true)
+                    )?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 }

@@ -362,8 +362,8 @@ impl FunctionNames {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -420,14 +420,16 @@ impl FunctionNames {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            default: unsafe { fields.decode_unchecked::<u8>(1, 0) },
-            new: unsafe { fields.decode_unchecked::<u8>(2, 1) },
-            validate: unsafe { fields.decode_unchecked::<u8>(3, 2) },
-            as_bytes: unsafe { fields.decode_unchecked::<u8>(4, 3) },
-            unknown_fields: unsafe { fields.decode_unchecked::<u8>(5, 4) },
-            encode_to_vec: unsafe { fields.decode_unchecked::<u8>(6, 5) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                default: fields.decode_unchecked::<u8>(1, 0),
+                new: fields.decode_unchecked::<u8>(2, 1),
+                validate: fields.decode_unchecked::<u8>(3, 2),
+                as_bytes: fields.decode_unchecked::<u8>(4, 3),
+                unknown_fields: fields.decode_unchecked::<u8>(5, 4),
+                encode_to_vec: fields.decode_unchecked::<u8>(6, 5),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.default.is_some())
@@ -588,7 +590,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: FunctionNames = <FunctionNames as Default>::default();
+        let mut message: super::FunctionNames = <super::FunctionNames as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "default" => proto_packet::support::set_field(

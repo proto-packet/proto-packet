@@ -1,3 +1,5 @@
+use crate::rust::ValueCheck;
+
 /// What back-to-back values of a plain type are checked for.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
@@ -5,20 +7,17 @@ pub(crate) enum PlainCheck {
     /// Every value is valid, so nothing is checked.
     None,
 
-    /// The values are only `f32` values.
-    Float32,
-
-    /// The values are only `f64` values.
-    Float64,
-
-    /// The values are only `char` values.
-    Char,
-
-    /// The values are only `timeofday` values.
-    TimeOfDay,
+    /// The values are all of one checked value type.
+    Value(ValueCheck),
 
     /// The values have more than one of the checks, so each one is checked on its own.
     Mixed,
+}
+
+impl From<Option<ValueCheck>> for PlainCheck {
+    fn from(check: Option<ValueCheck>) -> Self {
+        check.map_or(Self::None, Self::Value)
+    }
 }
 
 impl PlainCheck {

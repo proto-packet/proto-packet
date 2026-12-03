@@ -1,9 +1,7 @@
-use crate::rust::{
-    Form, MessageContext, MessageFieldContext, RustGenerator, TypeDecContext, TypedField,
-};
+use crate::rust::{Form, MessageContext, RustGenerator, TypeDecContext, TypedField};
 use code_gen::rust::{
-    Access, Function, Struct as RustStruct, StructField as RustField, Var, WithAccess,
-    WithAttributes, WithComments, WithDerives, WithGenerics, WithStructFields,
+    Access, Function, Struct as RustStruct, StructField as RustField, UnsafeBlock, Var, WithAccess,
+    WithComments, WithGenerics, WithStructFields,
 };
 use code_gen::{Block, WithStatements};
 
@@ -14,17 +12,10 @@ impl RustGenerator {
     pub(crate) fn gen_message_builder(&self, context: &MessageContext, block: &mut Block) {
         block.add_statement(self.gen_message_builder_dec(context));
         block.add_empty_line();
-        let len_nested: Option<Function> = context.levels().is_counted().then(|| {
-            let mut len: Function = self.gen_len_nested(Self::SOURCE_LEN_NESTED);
-            self.add_message_builder_len(context, &mut len);
-            len
-        });
-        let mut encoded_len: Function = self.gen_encoded_len("builder");
-        if len_nested.is_some() {
-            encoded_len.add_literal(self.len_with_levels());
-        } else {
-            self.add_message_builder_len(context, &mut encoded_len);
-        }
+        let (encoded_len, len_nested): (Function, Option<Function>) =
+            self.gen_len_functions(context, "builder", |len: &mut Function| {
+                self.add_message_builder_len(context, len);
+            });
         block.add_statement(self.gen_builder_encoding(
             context,
             encoded_len,
@@ -44,7 +35,7 @@ impl RustGenerator {
         let native: String = self.form_ident(context, Form::Native);
         let mut dec: RustStruct = RustStruct::from(self.form_ident(context, Form::Builder))
             .with_comment(format!(
-                " The fields of a [{native}](super::{native}) as borrowed data, to encode without the native message."
+                " The fields of a [{native}](super::{native}), to encode without the native message."
             ))
             .with_comment("")
             .with_comment(" # Note")
@@ -52,12 +43,11 @@ impl RustGenerator {
         if context.is_builder_borrowed() {
             dec.add_generic(Self::BUILDER_LIFETIME);
         }
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        for derive in ["Copy", "Clone", "Debug", "Default"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            context.is_deprecated(),
+            &["Copy", "Clone", "Debug", "Default"],
+        );
         for field in context.fields() {
             let builder_field: RustField = RustField::from(Var::from((
                 field.ident(),
@@ -85,7 +75,7 @@ impl RustGenerator {
         }
         len.add_semi(format!(
             "let count: usize = {}",
-            self.message_count_expression(context)
+            self.message_count_expression(context, "self")
         ));
         len.add_semi(format!(
             "let mut len: {0}::MessageLen = {0}::MessageLen::with_count(count)",
@@ -109,34 +99,29 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The fields are encoded in the order of their tag numbers.
+    /// - The encoder & the encoding of the fields are one unsafe block.
     fn message_builder_encode(&self, context: &MessageContext) -> Function {
         if context.fields().is_empty() {
             return self
                 .gen_encode_to_slice_unchecked("builder", "_target")
                 .with_literal("0");
         }
-        let mut encode: Function = self
-            .gen_encode_to_slice_unchecked("builder", "target")
+        let mut encode: UnsafeBlock = UnsafeBlock::default().with_semi(format!(
+            "let mut encoder: {0}::MessageEncoder<'_> = {0}::MessageEncoder::new(target, count)",
+            Self::SUPPORT
+        ));
+        for field in context.fields_by_tag() {
+            encode.add_semi(format!(
+                "encoder.encode_field({}, self.{}.as_ref())",
+                self.tag_number_expression(field.tag_number()),
+                field.ident()
+            ));
+        }
+        self.gen_encode_to_slice_unchecked("builder", "target")
             .with_semi(format!(
                 "let count: usize = {}",
-                self.message_count_expression(context)
+                self.message_count_expression(context, "self")
             ))
-            .with_semi(format!(
-                "let mut encoder: {0}::MessageEncoder<'_> = unsafe {{ {0}::MessageEncoder::new(target, count) }}",
-                Self::SUPPORT
-            ));
-        let statements: Vec<String> = context
-            .fields_by_tag()
-            .into_iter()
-            .map(|field: &MessageFieldContext| {
-                format!(
-                    "encoder.encode_field({}, self.{}.as_ref())",
-                    self.tag_number_expression(field.tag_number()),
-                    field.ident()
-                )
-            })
-            .collect();
-        self.add_unsafe_statements(&mut encode, statements);
-        encode.with_literal("encoder.finish()")
+            .with_statement(encode.with_literal("encoder.finish()"))
     }
 }

@@ -317,19 +317,22 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LargeVariantVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: LargeVariant = match key.as_str() {
-            "Large" => LargeVariant::Large(proto_packet::support::next_value::<
+        let value: super::LargeVariant = match key.as_str() {
+            "Large" => super::LargeVariant::Large(proto_packet::support::next_value::<
                 Box<[u8; 4194304]>,
                 _,
             >(&mut map)?),
-            "1" => LargeVariant::Large(proto_packet::support::next_encoded_boxed_value::<
+            "1" => super::LargeVariant::Large(proto_packet::support::next_encoded_boxed_value::<
                 [u8; 4194304],
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                LargeVariant::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::LargeVariant::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

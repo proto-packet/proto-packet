@@ -113,10 +113,7 @@ impl BoxedPoints {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         use proto_packet::support;
 
-        unsafe {
-            let end: usize = support::write_value_unchecked(self.points(), target, 0);
-            end
-        }
+        unsafe { support::write_value_unchecked(self.points(), target, 0) }
     }
 }
 
@@ -273,7 +270,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedPointsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(BoxedPoints {
+        Ok(super::BoxedPoints {
             points: proto_packet::support::required_field(points_, "points")?,
         })
     }
@@ -282,7 +279,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedPointsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(BoxedPoints {
+        Ok(super::BoxedPoints {
             points: proto_packet::support::next_element::<Vec<crate::boxing::BoxedPoint>, _>(
                 &mut seq, 0, &self,
             )?,

@@ -19,23 +19,33 @@ impl OrderRef<'_> {
 
         support::check_tail(bytes, 19, 4)?;
         support::check_unused_bits(bytes[18], 1)?;
-        crate::pp_struct::order::CustomerRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 19, 4, 0)
-        })?;
-        support::ListRef::<crate::pp_struct::order::LineItem>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 19, 4, 1)
-        })?;
-        support::MapRef::<String, String>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 19, 4, 2)
-        })?;
+        unsafe {
+            crate::pp_struct::order::CustomerRef::validate(support::read_tail_unchecked(
+                bytes, 19, 4, 0,
+            ))?;
+        }
+        unsafe {
+            support::ListRef::<crate::pp_struct::order::LineItem>::validate(
+                support::read_tail_unchecked(bytes, 19, 4, 1),
+            )?;
+        }
+        unsafe {
+            support::MapRef::<String, String>::validate(support::read_tail_unchecked(
+                bytes, 19, 4, 2,
+            ))?;
+        }
         support::check_enum(bytes, 8)?;
-        crate::pp_struct::order::PaymentRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 19, 4, 3)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 18, 0) } {
-            support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 19, 4, 4) })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 19, 4, 4) })?;
+        unsafe {
+            crate::pp_struct::order::PaymentRef::validate(support::read_tail_unchecked(
+                bytes, 19, 4, 3,
+            ))?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 18, 0) {
+                support::check_utf8(support::read_tail_unchecked(bytes, 19, 4, 4))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 19, 4, 4))?;
+            }
         }
         Ok(())
     }
@@ -155,12 +165,14 @@ impl<'a> OrderRef<'a> {
     /// Gets the `notes` field.
     #[must_use]
     pub fn notes(&self) -> Option<&'a str> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 18, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<String>(self.bytes, 19, 4, 4)
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 18, 0) {
+                Some(proto_packet::support::read_tail_value_unchecked::<String>(
+                    self.bytes, 19, 4, 4,
+                ))
+            } else {
+                None
+            }
         }
     }
 }

@@ -213,8 +213,7 @@ impl StructFields {
             );
             let end: usize = support::write_value_unchecked(self.three(), target, 21);
             support::encode_end_unchecked(end - 17, target, 17);
-            let end: usize = support::write_optional_value_unchecked(self.four(), target, end);
-            end
+            support::write_optional_value_unchecked(self.four(), target, end)
         }
     }
 }
@@ -425,7 +424,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for StructFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(StructFields {
+        Ok(super::StructFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -437,7 +436,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for StructFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(StructFields {
+        Ok(super::StructFields {
             one: proto_packet::support::next_element::<crate::structs::nested::Point, _>(
                 &mut seq, 0, &self,
             )?,

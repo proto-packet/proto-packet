@@ -445,8 +445,7 @@ impl SetFields {
             support::encode_end_unchecked(end - 1, target, 21);
             let end: usize = support::write_value_unchecked(self.seven(), target, end);
             support::encode_end_unchecked(end - 1, target, 25);
-            let end: usize = support::write_value_unchecked(self.eight(), target, end);
-            end
+            support::write_value_unchecked(self.eight(), target, end)
         }
     }
 }
@@ -727,7 +726,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(SetFields {
+        Ok(super::SetFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -743,7 +742,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(SetFields {
+        Ok(super::SetFields {
             one: proto_packet::support::next_element::<std::collections::BTreeSet<u32>, _>(
                 &mut seq, 0, &self,
             )?,

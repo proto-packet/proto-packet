@@ -1,0 +1,6 @@
+// A message named like the generic param of a visitor.
+message A {
+
+    // A field.
+    one: u8 = 1;
+}

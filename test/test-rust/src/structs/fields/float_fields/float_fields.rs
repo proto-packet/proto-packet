@@ -301,7 +301,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(FloatFields {
+        Ok(super::FloatFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
         })
@@ -311,7 +311,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(FloatFields {
+        Ok(super::FloatFields {
             one: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 0, &self,
             )?,

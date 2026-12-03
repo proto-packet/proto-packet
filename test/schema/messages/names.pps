@@ -19,3 +19,13 @@ message FunctionNames {
     // A field named like the function that encodes a value to new bytes.
     encode_to_vec: u8 = 6;
 }
+
+// A message with a field named like the clear function another field doesn't have.
+message ClearNames {
+
+    // A field without a clear function, since a buf sets it from its value.
+    name: u8 = 1;
+
+    // A field named like the clear function of `name`.
+    clear_name: u8 = 2;
+}

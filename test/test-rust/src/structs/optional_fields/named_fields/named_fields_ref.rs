@@ -19,12 +19,14 @@ impl NamedFieldsRef<'_> {
 
         support::check_tail(bytes, 1, 0)?;
         support::check_unused_bits(bytes[0], 1)?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 0, 0) } {
-            crate::structs::optional_fields::GeneralFieldsRef::validate(unsafe {
-                support::read_tail_unchecked(bytes, 1, 0, 0)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 1, 0, 0) })?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 0, 0) {
+                crate::structs::optional_fields::GeneralFieldsRef::validate(
+                    support::read_tail_unchecked(bytes, 1, 0, 0),
+                )?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 1, 0, 0))?;
+            }
         }
         Ok(())
     }
@@ -84,14 +86,14 @@ impl<'a> NamedFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> Option<crate::structs::optional_fields::GeneralFieldsRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
                     crate::structs::optional_fields::GeneralFields,
-                >(self.bytes, 1, 0, 0)
-            })
-        } else {
-            None
+                >(self.bytes, 1, 0, 0))
+            } else {
+                None
+            }
         }
     }
 }

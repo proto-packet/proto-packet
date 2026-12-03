@@ -5,11 +5,14 @@ use proto_packet_tree::{
 };
 use std::collections::BTreeMap;
 
+/// Gets the levels of the type with a name.
+type NamedLevels<'a> = dyn Fn(&QualifiedName) -> TypeLevels + 'a;
+
 /// The levels of the types of a linked project.
 ///
 /// # Note
 /// - A struct, a message or a variant is a level, & a value in it is a level below it.
-/// - A list, an array or a map isn't a level, & neither is an enum.
+/// - A collection, an optional value or an enum isn't a level.
 /// - A type in a loop holds itself, so its values have no most levels.
 /// - A type that holds a type with no most levels has none either.
 #[must_use]
@@ -137,12 +140,12 @@ impl ProjectLevels {
     ) -> Vec<TypeLevels> {
         let mut levels: Vec<TypeLevels> = vec![Self::NO_MOST; type_decs.len()];
         for index in post_order(held) {
-            let named = |name: &QualifiedName| -> TypeLevels {
+            let named: &NamedLevels<'_> = &|name: &QualifiedName| -> TypeLevels {
                 index_of
                     .get(name.value())
                     .map_or(Self::NO_MOST, |held_index: &usize| levels[*held_index])
             };
-            let type_levels: TypeLevels = Self::type_dec_levels(type_decs[index].1, &named);
+            let type_levels: TypeLevels = Self::type_dec_levels(type_decs[index].1, named);
             levels[index] = type_levels;
         }
         levels
@@ -155,10 +158,7 @@ impl ProjectLevels {
     /// - The least levels of a struct come from its required fields.
     /// - A message can have no fields, & a variant can hold an unrecognized case.
     /// - A value of a message or a variant can be one level.
-    fn type_dec_levels<F>(type_dec: &TypeDec, named: &F) -> TypeLevels
-    where
-        F: Fn(&QualifiedName) -> TypeLevels,
-    {
+    fn type_dec_levels(type_dec: &TypeDec, named: &NamedLevels<'_>) -> TypeLevels {
         if matches!(type_dec, TypeDec::Enum(_) | TypeDec::Service(_)) {
             return Self::NO_LEVELS;
         }
@@ -184,10 +184,7 @@ impl ProjectLevels {
     /// - An array always has elements.
     /// - A list, a set or a map can be empty & an option can be absent, so it can have no levels.
     /// - A type tag counts its levels when a type it holds does.
-    fn type_tag_levels<F>(type_tag: &TypeTag, named: &F) -> TypeLevels
-    where
-        F: Fn(&QualifiedName) -> TypeLevels,
-    {
+    fn type_tag_levels(type_tag: &TypeTag, named: &NamedLevels<'_>) -> TypeLevels {
         match type_tag {
             TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
                 Self::NO_LEVELS

@@ -22,6 +22,28 @@ impl RustGenerator {
 }
 
 impl RustGenerator {
+    //! Construction
+
+    /// Creates the generator of the linked `project`.
+    ///
+    /// # Note
+    /// - The generator knows the names in Rust of the renamed types of the project.
+    fn for_project(&self, project: &Project) -> Self {
+        let mut type_names: BTreeMap<String, String> = BTreeMap::default();
+        for (name, type_dec) in project.type_decs() {
+            let rust_name: &str = self.type_rust_name(type_dec);
+            if rust_name != type_dec.type_name().value() {
+                type_names.insert(name.to_string(), rust_name.to_string());
+            }
+        }
+        Self {
+            serde: self.serde,
+            type_names,
+        }
+    }
+}
+
+impl RustGenerator {
     //! Serde
 
     /// Checks if the generated types implement serde.
@@ -46,25 +68,7 @@ impl RustGenerator {
 }
 
 impl RustGenerator {
-    //! Project
-
-    /// Creates the generator of the linked `project`.
-    ///
-    /// # Note
-    /// - The generator knows the names in Rust of the renamed types of the project.
-    fn for_project(&self, project: &Project) -> Self {
-        let mut type_names: BTreeMap<String, String> = BTreeMap::default();
-        for (name, type_dec) in project.type_decs() {
-            let rust_name: &str = self.type_dec_rust_name(type_dec);
-            if rust_name != type_dec.type_name().value() {
-                type_names.insert(name.to_string(), rust_name.to_string());
-            }
-        }
-        Self {
-            serde: self.serde,
-            type_names,
-        }
-    }
+    //! Renamed Types
 
     /// Gets the name in Rust of the renamed type with the linked `name`.
     pub(crate) fn renamed_type(&self, name: &str) -> Option<&str> {

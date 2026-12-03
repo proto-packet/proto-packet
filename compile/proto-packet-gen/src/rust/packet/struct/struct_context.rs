@@ -92,6 +92,57 @@ impl StructContext {
     }
 }
 
+impl StructContext {
+    //! Stored Order
+
+    /// Gets the fields stored in the header, in the declared order.
+    pub(crate) fn header_fields(&self) -> impl Iterator<Item = &StructFieldContext> {
+        self.fields.iter().filter(|field: &&StructFieldContext| {
+            !matches!(field.layout(), FieldLayout::Tail { .. })
+        })
+    }
+
+    /// Checks if a field is stored in the header.
+    pub(crate) fn has_header_fields(&self) -> bool {
+        self.header_fields().next().is_some()
+    }
+
+    /// Gets the fields stored in the tail, in the order they are stored.
+    pub(crate) fn tail_fields(&self) -> impl Iterator<Item = &StructFieldContext> {
+        self.fields.iter().filter(|field: &&StructFieldContext| {
+            matches!(field.layout(), FieldLayout::Tail { .. })
+        })
+    }
+
+    /// Gets the fields stored in whole bytes.
+    ///
+    /// # Note
+    /// - The fields are stored in the declared order.
+    pub(crate) fn byte_fields(&self) -> impl Iterator<Item = &StructFieldContext> {
+        self.fields.iter().filter(|field: &&StructFieldContext| {
+            matches!(field.layout(), FieldLayout::Bytes { .. })
+        })
+    }
+
+    /// Gets the bits in each byte of the bits, with their bit numbers.
+    ///
+    /// # Note
+    /// - An optional field can have a presence bit, & a `bool` field has a value bit.
+    pub(crate) fn bits(&self) -> Vec<Vec<(u8, StructBit<'_>)>> {
+        let count: usize = self.layout.bit_count().div_ceil(8);
+        let mut bytes: Vec<Vec<(u8, StructBit<'_>)>> = vec![Vec::default(); count];
+        for field in &self.fields {
+            if let FieldPresence::Bit { offset, bit } = field.presence() {
+                bytes[offset - self.layout.bits_offset()].push((bit, StructBit::Presence(field)));
+            }
+            if let FieldLayout::Bit { offset, bit } = field.layout() {
+                bytes[offset - self.layout.bits_offset()].push((bit, StructBit::Value(field)));
+            }
+        }
+        bytes
+    }
+}
+
 impl TypeDecContext for StructContext {
     type Field = StructFieldContext;
 
@@ -129,60 +180,5 @@ impl TypeDecContext for StructContext {
 
     fn is_deprecated(&self) -> bool {
         self.is_deprecated
-    }
-}
-
-impl StructContext {
-    //! Stored Order
-
-    /// Gets the fields stored in the header, in the declared order.
-    pub(crate) fn header_fields(&self) -> Vec<&StructFieldContext> {
-        self.fields
-            .iter()
-            .filter(|field: &&StructFieldContext| {
-                !matches!(field.layout(), FieldLayout::Tail { .. })
-            })
-            .collect()
-    }
-
-    /// Gets the fields stored in the tail, in the order they are stored.
-    pub(crate) fn tail_fields(&self) -> Vec<&StructFieldContext> {
-        self.fields
-            .iter()
-            .filter(|field: &&StructFieldContext| {
-                matches!(field.layout(), FieldLayout::Tail { .. })
-            })
-            .collect()
-    }
-
-    /// Gets the fields stored in whole bytes.
-    ///
-    /// # Note
-    /// - The fields are stored in the declared order.
-    pub(crate) fn byte_fields(&self) -> Vec<&StructFieldContext> {
-        self.fields
-            .iter()
-            .filter(|field: &&StructFieldContext| {
-                matches!(field.layout(), FieldLayout::Bytes { .. })
-            })
-            .collect()
-    }
-
-    /// Gets the bits in each byte of the bits, with their bit numbers.
-    ///
-    /// # Note
-    /// - An optional field can have a presence bit, & a `bool` field has a value bit.
-    pub(crate) fn bits(&self) -> Vec<Vec<(u8, StructBit<'_>)>> {
-        let count: usize = self.layout.bit_count().div_ceil(8);
-        let mut bytes: Vec<Vec<(u8, StructBit<'_>)>> = vec![Vec::default(); count];
-        for field in &self.fields {
-            if let FieldPresence::Bit { offset, bit } = field.presence() {
-                bytes[offset - self.layout.bits_offset()].push((bit, StructBit::Presence(field)));
-            }
-            if let FieldLayout::Bit { offset, bit } = field.layout() {
-                bytes[offset - self.layout.bits_offset()].push((bit, StructBit::Value(field)));
-            }
-        }
-        bytes
     }
 }

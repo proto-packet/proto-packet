@@ -206,6 +206,7 @@ impl Vine {
     /// Sets the element at the `index` of the `buds` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_buds_at(
         &mut self,
         index: usize,
@@ -345,8 +346,8 @@ impl Vine {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -416,13 +417,15 @@ impl Vine {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            length: unsafe { fields.decode_unchecked::<u32>(1, 0) },
-            leaf: unsafe { fields.decode_unchecked::<crate::levels::structs::Leaf>(2, 1) },
-            bud: unsafe { fields.decode_unchecked::<crate::levels::structs::Bud>(3, 2) },
-            buds: unsafe { fields.decode_unchecked::<Vec<crate::levels::structs::Bud>>(4, 3) },
-            next: unsafe { fields.decode_boxed_unchecked::<crate::levels::messages::Vine>(5, 4) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                length: fields.decode_unchecked::<u32>(1, 0),
+                leaf: fields.decode_unchecked::<crate::levels::structs::Leaf>(2, 1),
+                bud: fields.decode_unchecked::<crate::levels::structs::Bud>(3, 2),
+                buds: fields.decode_unchecked::<Vec<crate::levels::structs::Bud>>(4, 3),
+                next: fields.decode_boxed_unchecked::<crate::levels::messages::Vine>(5, 4),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.length.is_some())
@@ -591,7 +594,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: Vine = <Vine as Default>::default();
+        let mut message: super::Vine = <super::Vine as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "length" => proto_packet::support::set_field(

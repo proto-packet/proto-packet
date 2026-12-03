@@ -1,17 +1,19 @@
-use crate::GenError;
 use crate::rust::RustGenerator;
-use proto_packet_tree::{ModNameRef, ModPath, Project, SchemaFile, TypeNameRef, WithTypeName};
+use crate::{GenError, ProjectLayout};
+use proto_packet_tree::{
+    LinkedProject, ModNameRef, ModPath, Project, SchemaFile, TypeNameRef, WithTypeName,
+};
 use std::collections::BTreeMap;
 
 impl RustGenerator {
     //! Constants
 
-    /// The names a schema file at the root can't have.
+    /// The names the first module of a schema file can't have.
     ///
     /// # Note
     /// - The module `lib` would be a second file of the root `lib.rs` module.
     /// - Cargo builds each file in the `bin` folder as a binary.
-    const RESERVED_ROOT_MODS: [&str; 2] = ["bin", "lib"];
+    const RESERVED_MODS: [&str; 2] = ["bin", "lib"];
 }
 
 impl RustGenerator {
@@ -21,24 +23,33 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A name that only conflicts with a function of a generated type is renamed. (ex: `new_`)
-    pub(crate) fn check_names(&self, project: &Project) -> Result<(), GenError> {
+    pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         let child_mods: BTreeMap<String, BTreeMap<&str, &ModPath>> = self.child_mods(project);
+        let project_layout: ProjectLayout = ProjectLayout::new(project);
         for (mod_path, schema_file) in project.schema_files() {
-            if Self::RESERVED_ROOT_MODS.contains(&mod_path.value()) {
-                return Err(GenError::ReservedModName {
-                    language: Self::LANGUAGE,
-                    mod_path: mod_path.clone(),
-                });
-            }
+            self.check_mod_path(mod_path)?;
             self.check_type_names(mod_path, schema_file)?;
             if let Some(children) = child_mods.get(mod_path.value()) {
                 self.check_mod_names(mod_path, schema_file, children)?;
             }
             for type_dec in schema_file.type_decs() {
-                self.check_member_names(mod_path, type_dec)?;
+                self.check_member_names(&project_layout, mod_path, type_dec)?;
             }
         }
         Ok(())
+    }
+
+    /// Checks that the first module of the `mod_path` isn't reserved.
+    fn check_mod_path(&self, mod_path: &ModPath) -> Result<(), GenError> {
+        let first: Option<ModNameRef<'_>> = mod_path.mod_names().next();
+        if first.is_some_and(|first: ModNameRef<'_>| Self::RESERVED_MODS.contains(&first.value())) {
+            Err(GenError::ReservedModName {
+                language: Self::LANGUAGE,
+                mod_path: mod_path.clone(),
+            })
+        } else {
+            Ok(())
+        }
     }
 
     /// Gets the child modules of each module of the `project`.
@@ -82,23 +93,36 @@ impl RustGenerator {
             .map(|(name, schema_file): (&&str, &&ModPath)| (self.mod_ident(name), *schema_file))
             .collect();
         for type_dec in schema_file.type_decs() {
-            let type_name: TypeNameRef<'_> = type_dec.type_name();
-            let ident: String = self.type_dec_mod_ident(self.type_dec_rust_name(type_dec));
+            let ident: String = self.type_dec_mod_ident_of(type_dec);
             if let Some(child) = child_idents.get(&ident) {
-                let mut names: Vec<String> = mod_path
-                    .mod_names()
-                    .map(|mod_name: ModNameRef<'_>| self.mod_ident(mod_name.value()))
-                    .collect();
-                names.push(ident);
-                return Err(GenError::ModNameConflict {
-                    language: Self::LANGUAGE,
-                    mod_path: mod_path.clone(),
-                    type_name: type_name.into_owned(),
-                    schema_file: (*child).clone(),
-                    name: names.join("::"),
-                });
+                return Err(self.mod_conflict_error(mod_path, type_dec.type_name(), ident, child));
             }
         }
         Ok(())
+    }
+
+    /// Creates the error of the type with the `type_name` that makes the module of a `child`.
+    ///
+    /// # Note
+    /// - The `ident` is the module of the type, in the module of the `mod_path`.
+    fn mod_conflict_error(
+        &self,
+        mod_path: &ModPath,
+        type_name: TypeNameRef<'_>,
+        ident: String,
+        child: &ModPath,
+    ) -> GenError {
+        let mut names: Vec<String> = mod_path
+            .mod_names()
+            .map(|mod_name: ModNameRef<'_>| self.mod_ident(mod_name.value()))
+            .collect();
+        names.push(ident);
+        GenError::ModNameConflict {
+            language: Self::LANGUAGE,
+            mod_path: mod_path.clone(),
+            type_name: type_name.into_owned(),
+            schema_file: child.clone(),
+            name: names.join("::"),
+        }
     }
 }

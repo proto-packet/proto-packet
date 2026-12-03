@@ -81,15 +81,16 @@ impl EnumCollectionsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     pub fn set_four_at(
         &mut self,
         index: usize,
         value: crate::enums::colors::Level,
     ) -> Result<(), proto_packet::Error> {
-        if !unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 10, 0) } {
-            return Err(proto_packet::Error::IndexOutOfRange);
-        }
         unsafe {
+            if !proto_packet::support::decode_bool_bit_unchecked(self.bytes, 10, 0) {
+                return Err(proto_packet::Error::IndexOutOfRange);
+            }
             proto_packet::support::set_array_element_unchecked::<crate::enums::colors::Level, 2>(
                 self.bytes, 6, index, value,
             )

@@ -3,9 +3,9 @@ use crate::rust::{
     FieldKind, Form, RustGenerator, StructContext, StructFieldContext, TypeDecContext, TypedField,
 };
 use code_gen::rust::{
-    Access, ConstInit, Function, ImplBlock, Receiver, Signature, Struct as RustStruct,
-    StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithDerives,
-    WithFunctions, WithReceiver, WithResult, WithStructFields, WithUnsafeFlag, WithVarParams,
+    Access, ConstInit, Function, ImplBlock, Receiver, RustType, Signature, Struct as RustStruct,
+    StructField as RustField, UnsafeBlock, Var, WithAccess, WithAttributes, WithComments,
+    WithDerives, WithFunctions, WithReceiver, WithResult, WithStructFields, WithVarParams,
 };
 use code_gen::{Block, Literal, WithStatements};
 
@@ -50,26 +50,48 @@ impl RustGenerator {
             block.add_statement(self.gen_native_field(context, field));
         }
         block.add_empty_line();
+        let len_nested: Option<Function> = self.add_struct_native_encoding(context, block);
+        block.add_empty_line();
+        let decode_unchecked: Function = self.gen_struct_decode_unchecked(context);
+        block.add_statement(self.gen_native_decoding(context, decode_unchecked));
+        block.add_empty_line();
+        self.add_struct_native_element(context, len_nested, block);
+        if self.is_serde() {
+            self.add_struct_serde(context, block);
+        }
+    }
+
+    /// Adds the impl block with the encoding to the `block`.
+    ///
+    /// # Note
+    /// - The length function with levels is returned, for the `Source` impl.
+    fn add_struct_native_encoding(
+        &self,
+        context: &StructContext,
+        block: &mut Block,
+    ) -> Option<Function> {
         let getter = |field: &StructFieldContext| format!("self.{}()", self.getter_ident(field));
-        let len_nested: Option<Function> = context
-            .levels()
-            .is_counted()
-            .then(|| self.gen_struct_len_nested(Self::SOURCE_LEN_NESTED, context, getter));
-        let encoded_len: Function =
-            self.gen_encoded_len(context.noun())
-                .with_literal(match len_nested {
-                    Some(_) => self.len_with_levels(),
-                    None => self.struct_encoded_len(context, getter),
-                });
+        let (encoded_len, len_nested): (Function, Option<Function>) =
+            self.gen_struct_len_functions(context, context.noun(), getter);
         block.add_statement(self.gen_encoding(
-            type_ident.as_str(),
+            self.form_ident(context, Form::Native),
             context.noun(),
             encoded_len,
             self.struct_encode_to_slice_function(context, context.noun(), getter),
         ));
-        block.add_empty_line();
-        block.add_statement(self.gen_native_decoding(context));
-        block.add_empty_line();
+        len_nested
+    }
+
+    /// Adds the `Source` & the `Element` impls to the `block`.
+    ///
+    /// # Note
+    /// - The `len_nested` function is the length function with levels, if the struct has one.
+    fn add_struct_native_element(
+        &self,
+        context: &StructContext,
+        len_nested: Option<Function>,
+        block: &mut Block,
+    ) {
         let mut element_functions: Vec<(&'static str, Function)> =
             self.plain_element_functions(context);
         element_functions.extend(self.struct_order_functions(context));
@@ -78,9 +100,6 @@ impl RustGenerator {
         block.add_statement(source);
         block.add_empty_line();
         block.add_statement(element);
-        if self.is_serde() {
-            self.add_struct_serde(context, block);
-        }
     }
 
     /// Generates the functions of the `Element` impl that compare structs.
@@ -95,33 +114,42 @@ impl RustGenerator {
             return Vec::default();
         }
         let ref_type: String = self.element_type(context, Form::Ref);
-        let element_terms: Vec<String> = context
+        let cmp_element: Signature = Signature::from("cmp_element")
+            .with_receiver(Receiver::Borrowed)
+            .with_param(Var::from(("element", ref_type.as_str())));
+        let cmp_refs: Signature = Signature::from("cmp_refs")
+            .with_param(Var::from(("a", ref_type.as_str())))
+            .with_param(Var::from(("b", ref_type.as_str())));
+        vec![
+            (
+                "cmp_element",
+                self.gen_order_function(context, cmp_element, Self::cmp_element_term),
+            ),
+            (
+                "cmp_refs",
+                self.gen_order_function(context, cmp_refs, Self::cmp_refs_term),
+            ),
+        ]
+    }
+
+    /// Generates the order function with the `signature`, from the `term` of each field.
+    ///
+    /// # Note
+    /// - The `support` module is imported.
+    fn gen_order_function(
+        &self,
+        context: &StructContext,
+        signature: Signature,
+        term: fn(&Self, &StructFieldContext) -> String,
+    ) -> Function {
+        let terms: Vec<String> = context
             .fields()
             .iter()
-            .map(|field: &StructFieldContext| self.cmp_element_term(field))
+            .map(|field: &StructFieldContext| term(self, field))
             .collect();
-        let ref_terms: Vec<String> = context
-            .fields()
-            .iter()
-            .map(|field: &StructFieldContext| self.cmp_refs_term(field))
-            .collect();
-        let mut cmp_element: Function = Function::from(
-            Signature::from("cmp_element")
-                .with_receiver(Receiver::Borrowed)
-                .with_param(Var::from(("element", ref_type.as_str())))
-                .with_result(Self::ORDERING),
-        );
-        self.add_support_import(&mut cmp_element);
-        cmp_element.add_literal(self.order_chain(element_terms));
-        let mut cmp_refs: Function = Function::from(
-            Signature::from("cmp_refs")
-                .with_param(Var::from(("a", ref_type.as_str())))
-                .with_param(Var::from(("b", ref_type.as_str())))
-                .with_result(Self::ORDERING),
-        );
-        self.add_support_import(&mut cmp_refs);
-        cmp_refs.add_literal(self.order_chain(ref_terms));
-        vec![("cmp_element", cmp_element), ("cmp_refs", cmp_refs)]
+        let mut function: Function = Function::from(signature.with_result(Self::ORDERING));
+        self.add_support_import(&mut function);
+        function.with_literal(self.order_chain(&terms))
     }
 
     /// Gets the expression that compares the `field` of the struct to the field of a read struct.
@@ -129,15 +157,17 @@ impl RustGenerator {
     /// # Note
     /// - The type of the field picks the impl, & the `support` module is imported.
     fn cmp_element_term(&self, field: &StructFieldContext) -> String {
-        let (io, ident): (&str, &str) = (Self::SUPPORT_LOCAL, field.ident());
+        let (support, ident): (&str, &str) = (Self::SUPPORT_LOCAL, field.ident());
         let getter: String = format!("element.{}()", self.getter_ident(field));
         match (field.is_optional(), field.is_boxed()) {
             (true, true) => {
-                format!("{io}::cmp_optional_element(self.{ident}.as_deref(), {getter})")
+                format!("{support}::cmp_optional_element(self.{ident}.as_deref(), {getter})")
             }
-            (true, false) => format!("{io}::cmp_optional_element(self.{ident}.as_ref(), {getter})"),
-            (false, true) => format!("{io}::Element::cmp_element(&*self.{ident}, {getter})"),
-            (false, false) => format!("{io}::Element::cmp_element(&self.{ident}, {getter})"),
+            (true, false) => {
+                format!("{support}::cmp_optional_element(self.{ident}.as_ref(), {getter})")
+            }
+            (false, true) => format!("{support}::Element::cmp_element(&*self.{ident}, {getter})"),
+            (false, false) => format!("{support}::Element::cmp_element(&self.{ident}, {getter})"),
         }
     }
 
@@ -204,7 +234,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A struct is `Copy` only if every field is.
-    /// - A struct without fields also derives `Default`, since clippy asks for it with a constructor.
+    /// - A struct without fields also derives `Default`.
+    /// - Clippy asks for `Default` next to a constructor without params.
     fn native_derives(&self, context: &StructContext) -> Vec<&'static str> {
         let mut derives: Vec<&str> = Vec::default();
         if context.is_copy() {
@@ -218,35 +249,47 @@ impl RustGenerator {
     }
 
     /// Generates the impl block with the constructor.
+    ///
+    /// # Note
+    /// - A constructor that boxes a field isn't `const`.
     fn gen_native_construction(&self, context: &StructContext) -> ImplBlock {
         let type_ident: String = self.form_ident(context, Form::Native);
         let mut signature: Signature = Signature::from(Self::CONSTRUCTOR).with_result("Self");
-        let mut fields: Vec<String> = Vec::default();
         for field in context.fields() {
             signature.add_param(Var::from((field.ident(), field.rust_type().clone())));
-            fields.push(if field.is_boxed() {
-                format!(
-                    "{}: {}",
-                    field.ident(),
-                    self.native_stored_expression(field, field.ident())
-                )
-            } else {
-                field.ident().to_string()
-            });
         }
         let is_const: bool = !context.fields().iter().any(StructFieldContext::is_boxed);
         let constructor: Function = Function::from(signature)
             .with_comment(format!(" Creates a new [{type_ident}]."))
             .with_access(Access::Public)
             .with_const(is_const)
-            .with_literal(if fields.is_empty() {
-                "Self {}".to_string()
-            } else {
-                format!("Self {{ {} }}", fields.join(", "))
-            });
+            .with_literal(self.native_construction_literal(context));
         ImplBlock::from(type_ident)
             .with_comment(" Construction")
             .with_function(constructor)
+    }
+
+    /// Gets the struct literal the constructor makes from its params.
+    ///
+    /// # Note
+    /// - A boxed field is put in its `Box`.
+    fn native_construction_literal(&self, context: &StructContext) -> String {
+        if context.fields().is_empty() {
+            return "Self {}".to_string();
+        }
+        let fields: Vec<String> = context
+            .fields()
+            .iter()
+            .map(|field: &StructFieldContext| {
+                if field.is_boxed() {
+                    let stored: String = self.native_stored_expression(field, field.ident());
+                    format!("{}: {stored}", field.ident())
+                } else {
+                    field.ident().to_string()
+                }
+            })
+            .collect();
+        format!("Self {{ {} }}", fields.join(", "))
     }
 
     /// Generates the equality of the native struct & the ref, field by field.
@@ -263,13 +306,8 @@ impl RustGenerator {
         } else {
             ("other", fields.join(" && "))
         };
-        let signature: Signature = Signature::from("eq")
-            .with_receiver(Receiver::Borrowed)
-            .with_param(Var::from((other, format!("&super::{ref_ident}<'_>"))))
-            .with_result("bool");
-        ImplBlock::from(type_ident)
-            .with_for_trait(format!("PartialEq<super::{ref_ident}<'_>>").as_str())
-            .with_function(Function::from(signature).with_literal(equal))
+        let ref_type: String = format!("super::{ref_ident}<'_>");
+        self.gen_partial_eq(type_ident, ref_type.as_str(), other, equal.as_str())
     }
 
     /// Gets the expression that decodes the `field` as the native type holds it.
@@ -283,7 +321,7 @@ impl RustGenerator {
         }
         let decode: String = format!(
             "<{} as {}::Element>::decode_element_boxed",
-            self.rust_type(field.type_tag()),
+            field.value_type(),
             Self::IO
         );
         if field.is_optional() {
@@ -299,7 +337,7 @@ impl RustGenerator {
     /// - The `value` gives what the getter of a field returns.
     /// - A variable-size struct is its header & the length of each entry of its tail.
     /// - The lengths are summed by the runtime, so the sum can't wrap.
-    pub(crate) fn struct_encoded_len<V>(&self, context: &StructContext, value: V) -> String
+    fn struct_encoded_len<V>(&self, context: &StructContext, value: V) -> String
     where
         V: Fn(&StructFieldContext) -> String,
     {
@@ -334,17 +372,17 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `getter` is what the getter of the field returns.
-    /// - A value & a string have no length expression.
+    /// - A value, a string & an enum have no length expression.
     /// - The length of a field that is read & written with its levels has the levels left for it.
     /// - The levels left for a field are one less than the struct has.
-    /// - A struct that isn't read & written with its levels gets its own length.
+    /// - A struct, a message or a variant that isn't nested gets its own length.
     fn field_len_expression(
         &self,
         context: &StructContext,
         field: &StructFieldContext,
         getter: &str,
     ) -> Option<String> {
-        let io: &str = Self::SUPPORT;
+        let support: &str = Self::SUPPORT;
         let levels: &str = Self::LEVELS_BELOW;
         let source: String = self.source_expression(field, getter);
         let is_nested: bool = self.is_nested_field(context, field);
@@ -353,30 +391,40 @@ impl RustGenerator {
             (FieldKind::TypeDec { .. }, false, false) => {
                 format!("{}.encoded_len()", self.method_receiver(getter))
             }
-            (_, false, false) => format!("{io}::Source::source_len({source})"),
-            (_, false, true) => format!("{io}::Source::source_len_nested({source}, {levels})"),
-            (_, true, false) => format!("{io}::optional_value_len({source})"),
-            (_, true, true) => format!("{io}::optional_value_len_nested({source}, {levels})"),
+            (_, false, false) => format!("{support}::Source::source_len({source})"),
+            (_, false, true) => format!("{support}::Source::source_len_nested({source}, {levels})"),
+            (_, true, false) => format!("{support}::optional_value_len({source})"),
+            (_, true, true) => format!("{support}::optional_value_len_nested({source}, {levels})"),
         })
     }
 
-    /// Generates the function with the `name` that gets the encoded length of a struct.
+    /// Generates the `encoded_len` function of a `noun`, & its length function with levels.
     ///
     /// # Note
-    /// - The struct counts its levels.
-    /// - The function takes the levels that are left for the struct.
     /// - The `value` gives what the getter of a field returns.
-    /// - A field in the header is fixed-size, so its length is only gotten to check its levels.
-    pub(crate) fn gen_struct_len_nested<V>(
+    pub(crate) fn gen_struct_len_functions<V>(
         &self,
-        name: &str,
         context: &StructContext,
+        noun: &str,
         value: V,
-    ) -> Function
+    ) -> (Function, Option<Function>)
     where
         V: Fn(&StructFieldContext) -> String,
     {
-        let mut len: Function = self.gen_len_nested(name);
+        self.gen_len_functions(context, noun, |len: &mut Function| {
+            self.add_struct_len(context, len, &value);
+        })
+    }
+
+    /// Adds the statements that get the encoded length of the struct to the `len` function.
+    ///
+    /// # Note
+    /// - The `value` gives what the getter of a field returns.
+    /// - A field in the header is fixed-size, so its length is only gotten to check its levels.
+    fn add_struct_len<V>(&self, context: &StructContext, len: &mut Function, value: V)
+    where
+        V: Fn(&StructFieldContext) -> String,
+    {
         for field in context.header_fields() {
             if self.is_nested_field(context, field)
                 && let Some(field_len) =
@@ -385,7 +433,7 @@ impl RustGenerator {
                 len.add_semi(format!("{field_len}?"));
             }
         }
-        len.with_literal(self.struct_encoded_len(context, value))
+        len.add_literal(self.struct_encoded_len(context, value));
     }
 
     /// Generates the `encode_to_slice_unchecked` function of a struct.
@@ -393,7 +441,7 @@ impl RustGenerator {
     /// # Note
     /// - The function encodes the header & then each entry of the tail.
     /// - The function encodes a `noun`, & the `value` gives what the getter of a field returns.
-    /// - The end of each entry except the last is encoded to the end table.
+    /// - The end of each entry except the last is encoded to the end list.
     /// - The unsafe block of a variable-size struct gives the end of its last entry.
     pub(crate) fn struct_encode_to_slice_function<V>(
         &self,
@@ -409,27 +457,32 @@ impl RustGenerator {
         if context.layout().is_fixed_size() {
             return self.gen_encode_to_slice_unchecked_with(noun, statements, size.to_string());
         }
-        for (index, field) in context.tail_fields().into_iter().enumerate() {
+        let mut last: String = String::default();
+        for (index, field) in context.tail_fields().enumerate() {
             let start: String = if index == 0 {
                 size.to_string()
             } else {
                 "end".to_string()
             };
-            statements.push(self.encode_tail_entry(field, value(field).as_str(), start.as_str()));
+            let entry: String =
+                self.encode_tail_entry(field, value(field).as_str(), start.as_str());
             if index < context.layout().ends_count() {
+                statements.push(format!("let end: usize = {entry}"));
                 statements.push(self.encode_tail_end(context, index));
+            } else {
+                last = entry;
             }
         }
-        self.encode_tail_function(noun, statements)
+        self.encode_tail_function(noun, statements, last)
     }
 
-    /// Gets the statement that encodes the entry of the tail `field` at the `start`.
+    /// Gets the call that encodes the entry of the tail `field` at the `start`, & gives its end.
     ///
     /// # Note
     /// - The `getter` gets what the getter of the field returns.
     fn encode_tail_entry(&self, field: &StructFieldContext, getter: &str, start: &str) -> String {
         format!(
-            "let end: usize = {}::{}({}, target, {start})",
+            "{}::{}({}, target, {start})",
             Self::SUPPORT_LOCAL,
             self.write_function(field),
             self.source_expression(field, getter)
@@ -454,61 +507,91 @@ impl RustGenerator {
     /// Generates the `encode_to_slice_unchecked` function of a variable-size `noun`.
     ///
     /// # Note
-    /// - The `statements` go in the unsafe block, & the block gives the end of the last entry.
-    fn encode_tail_function(&self, noun: &str, statements: Vec<String>) -> Function {
+    /// - The `statements` go in the unsafe block, & the `last` call gives the value of the block.
+    /// - The `last` call encodes the last entry, & gives its end.
+    fn encode_tail_function(&self, noun: &str, statements: Vec<String>, last: String) -> Function {
+        debug_assert!(!last.is_empty());
+
         let mut function: Function = self.gen_encode_to_slice_unchecked(noun, "target");
-        self.add_support_import_if_used(&mut function, &statements);
-        if let Some(mut block) = self.unsafe_block(statements) {
-            block.add_literal("end");
-            function.add_statement(block);
+        self.add_support_import(&mut function);
+        let mut block: UnsafeBlock = UnsafeBlock::default();
+        for statement in statements {
+            block.add_semi(statement);
         }
-        function
+        block.add_literal(last);
+        function.with_statement(block)
     }
 
-    /// Generates the impl block with the decoding.
-    fn gen_native_decoding(&self, context: &StructContext) -> ImplBlock {
-        let type_ident: String = self.form_ident(context, Form::Native);
-        let ref_ident: String = self.form_ident(context, Form::Ref);
-
-        let signature: Signature = Signature::from("decode_unchecked")
-            .with_unsafe(true)
-            .with_param(Var::from(("bytes", "&[u8]")))
-            .with_result("Self");
-        let decode_from_slice: Function = self.gen_decode_from_slice(
-            context.noun(),
-            format!("Ok(super::{ref_ident}::new(bytes)?.decode())"),
-        );
-        let mut decode_unchecked: Function = Function::from(signature)
-            .with_comment(" Decodes the struct from the `bytes`, without validating them.")
-            .with_comment("")
-            .with_comment(" # Safety")
-            .with_comment(" The `bytes` must be a valid encoding.")
-            .with_access(Access::Public);
+    /// Generates the `decode_unchecked` function.
+    ///
+    /// # Note
+    /// - Each field is decoded from the getter of the ref.
+    fn gen_struct_decode_unchecked(&self, context: &StructContext) -> Function {
+        let mut decode_unchecked: Function = self.gen_decode_unchecked(context.noun());
         if context.fields().is_empty() {
             decode_unchecked.add_semi("let _ = bytes");
-            decode_unchecked.add_literal("Self {}");
-        } else {
-            let fields: Vec<String> = context
-                .fields()
-                .iter()
-                .map(|field: &StructFieldContext| {
-                    let getter: String = format!("encoded.{}()", self.getter_ident(field));
-                    format!(
-                        "{}: {}",
-                        field.ident(),
-                        self.native_decode_expression(field, getter.as_str())
-                    )
-                })
-                .collect();
-            decode_unchecked.add_semi(format!(
-                "let encoded: super::{ref_ident}<'_> = unsafe {{ super::{ref_ident}::new_unchecked(bytes) }}"
-            ));
-            decode_unchecked.add_literal(format!("Self {{ {} }}", fields.join(", ")));
+            return decode_unchecked.with_literal("Self {}");
         }
+        let ref_ident: String = self.form_ident(context, Form::Ref);
+        decode_unchecked.add_semi(format!(
+            "let encoded: super::{ref_ident}<'_> = unsafe {{ super::{ref_ident}::new_unchecked(bytes) }}"
+        ));
+        decode_unchecked.with_literal(format!("Self {{ {} }}", self.native_decode_fields(context)))
+    }
 
-        ImplBlock::from(type_ident)
-            .with_comment(" Decoding")
-            .with_function(decode_from_slice)
-            .with_function(decode_unchecked)
+    /// Gets the fields of the struct literal that decodes the struct from the `encoded` ref.
+    fn native_decode_fields(&self, context: &StructContext) -> String {
+        let fields: Vec<String> = context
+            .fields()
+            .iter()
+            .map(|field: &StructFieldContext| {
+                let getter: String = format!("encoded.{}()", self.getter_ident(field));
+                format!(
+                    "{}: {}",
+                    field.ident(),
+                    self.native_decode_expression(field, getter.as_str())
+                )
+            })
+            .collect();
+        fields.join(", ")
+    }
+
+    /// Gets the expression that owns the `value` a getter of a ref returned for the `field`.
+    fn field_owned_expression(&self, field: &StructFieldContext, value: &str) -> String {
+        let is_optional: bool = field.is_optional();
+        match field.kind() {
+            FieldKind::Value | FieldKind::Enum => value.to_string(),
+            FieldKind::String if is_optional => format!("{value}.map(str::to_string)"),
+            FieldKind::String => format!("{value}.to_string()"),
+            FieldKind::TypeDec { .. }
+            | FieldKind::List { .. }
+            | FieldKind::Set { .. }
+            | FieldKind::Map { .. }
+            | FieldKind::Array { .. } => {
+                if is_optional {
+                    let ref_type: RustType = self.field_value_getter_type(field, Form::Ref, "'_");
+                    format!("{value}.map(|value: {ref_type}| value.decode())")
+                } else {
+                    format!("{value}.decode()")
+                }
+            }
+            FieldKind::Element { element } => {
+                let decode: String =
+                    format!("<{element} as {}::Element>::decode_element", Self::IO);
+                if is_optional {
+                    format!("{value}.map({decode})")
+                } else {
+                    format!("{decode}({value})")
+                }
+            }
+        }
+    }
+
+    /// Gets the receiver of a method call on the `value`, without its borrow.
+    ///
+    /// # Note
+    /// - A borrowed value would be the borrow of the call, since a method call binds tighter.
+    fn method_receiver<'a>(&self, value: &'a str) -> &'a str {
+        value.strip_prefix('&').unwrap_or(value)
     }
 }

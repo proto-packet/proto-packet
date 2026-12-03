@@ -4,8 +4,7 @@ use crate::rust::{
 use code_gen::rust::{
     Access, Function, ImplBlock, MatchCase, MatchStatement, Receiver, Signature,
     Struct as RustStruct, StructField as RustField, Var, WithAccess, WithAttributes, WithComments,
-    WithDerives, WithFunctions, WithReceiver, WithResult, WithStructFields, WithUnsafeFlag,
-    WithVarParams,
+    WithFunctions, WithReceiver, WithResult, WithStructFields, WithUnsafeFlag, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
@@ -32,15 +31,14 @@ impl RustGenerator {
         block.add_empty_line();
         block.add_statement(self.gen_message_unknown_fields(context));
         block.add_empty_line();
-        let len_nested: Option<Function> = context.levels().is_counted().then(|| {
-            let mut len: Function = self.gen_len_nested(Self::SOURCE_LEN_NESTED);
-            self.add_message_len(context, &mut len);
-            len
-        });
+        let (encoded_len, len_nested): (Function, Option<Function>) =
+            self.gen_len_functions(context, context.noun(), |len: &mut Function| {
+                self.add_message_len(context, len);
+            });
         block.add_statement(self.gen_encoding(
             type_ident.as_str(),
             context.noun(),
-            self.gen_message_encoded_len(context, len_nested.is_some()),
+            encoded_len,
             self.gen_message_encode_to_slice(context),
         ));
         block.add_empty_line();
@@ -82,12 +80,11 @@ impl RustGenerator {
     fn gen_message_dec(&self, context: &MessageContext) -> RustStruct {
         let mut dec: RustStruct = RustStruct::from(self.form_ident(context, Form::Native));
         self.add_schema_docs(&mut dec, context.schema());
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        for derive in ["Clone", "Eq", "PartialEq", "Hash", "Debug", "Default"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            context.is_deprecated(),
+            &["Clone", "Eq", "PartialEq", "Hash", "Debug", "Default"],
+        );
         for field in context.fields() {
             dec.add_field(RustField::from(Var::from((
                 field.ident(),
@@ -112,7 +109,7 @@ impl RustGenerator {
     /// - Two messages that can't be written are compared by their fields.
     /// - A field is compared through `Ord`, since a getter of the message can be named `cmp`.
     fn gen_message_ord(&self, context: &MessageContext) -> ImplBlock {
-        let fields: Vec<&MessageFieldContext> = context.fields_by_tag();
+        let fields: Vec<&MessageFieldContext> = context.fields_by_tag().collect();
         let signature: Signature = Signature::from("cmp")
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("other", "&Self")))
@@ -172,8 +169,12 @@ impl RustGenerator {
                     self.message_field_value(field, "other")
                 )
             })
-            .collect();
-        let values: String = format!("match index {{ {values} _ => {}::Equal, }}", Self::ORDERING);
+            .collect::<Vec<String>>()
+            .join("\n");
+        let values: String = format!(
+            "match index {{ {values}\n_ => {}::Equal, }}",
+            Self::ORDERING
+        );
         let unknown: String = format!("(&a, &self.{0}), (&b, &other.{0})", Self::UNKNOWN_FIELDS);
         MatchStatement::from("(lens(self), lens(other))")
             .with_match_case(MatchCase::from("(Ok(a), Ok(b))").with_literal(format!(
@@ -199,10 +200,10 @@ impl RustGenerator {
             .into_iter()
             .map(|ident: &str| format!("Ord::cmp(&self.{ident}, &other.{ident})"))
             .collect();
-        self.order_chain(terms)
+        self.order_chain(&terms)
     }
 
-    /// Gets the expression of the value of the `field` of the `message`, as an `Option` of a borrow.
+    /// Gets the value of the `field` of the `message`, as an `Option` of a borrow.
     fn message_field_value(&self, field: &MessageFieldContext, message: &str) -> String {
         let borrow: &str = if field.is_boxed() {
             "as_deref"
@@ -229,31 +230,30 @@ impl RustGenerator {
             Self::UNKNOWN_FIELDS,
             self.tag_numbers(context).join(", ")
         ));
-        let signature: Signature = Signature::from("eq")
-            .with_receiver(Receiver::Borrowed)
-            .with_param(Var::from(("other", format!("&super::{ref_ident}<'_>"))))
-            .with_result("bool");
-        ImplBlock::from(type_ident)
-            .with_for_trait(format!("PartialEq<super::{ref_ident}<'_>>").as_str())
-            .with_function(Function::from(signature).with_literal(terms.join(" && ")))
+        let ref_type: String = format!("super::{ref_ident}<'_>");
+        let equal: String = terms.join(" && ");
+        self.gen_partial_eq(type_ident, ref_type.as_str(), "other", equal.as_str())
     }
 
     /// Gets the tag number of each field of the message, from smallest to largest.
     fn tag_numbers(&self, context: &MessageContext) -> Vec<String> {
         context
             .fields_by_tag()
-            .into_iter()
             .map(|field: &MessageFieldContext| field.tag_number().to_string())
             .collect()
     }
 
-    /// Gets the expression of the count of the fields of the type that the message has.
-    pub(crate) fn message_count_expression(&self, context: &MessageContext) -> String {
+    /// Gets the expression of the count of the fields of the type that the `message` has.
+    pub(crate) fn message_count_expression(
+        &self,
+        context: &MessageContext,
+        message: &str,
+    ) -> String {
         let count: Vec<String> = context
             .fields()
             .iter()
             .map(|field: &MessageFieldContext| {
-                format!("usize::from(self.{}.is_some())", field.ident())
+                format!("usize::from({message}.{}.is_some())", field.ident())
             })
             .collect();
         if count.is_empty() {
@@ -261,21 +261,6 @@ impl RustGenerator {
         } else {
             count.join(" + ")
         }
-    }
-
-    /// Generates the function that gets the encoded length from the present fields.
-    ///
-    /// # Note
-    /// - A message that counts its levels adds up its fields where it has the levels left for it.
-    /// - A message that nothing holds has every level left.
-    fn gen_message_encoded_len(&self, context: &MessageContext, is_counted: bool) -> Function {
-        let mut encoded_len: Function = self.gen_encoded_len(context.noun());
-        if is_counted {
-            encoded_len.add_literal(self.len_with_levels());
-        } else {
-            self.add_message_len(context, &mut encoded_len);
-        }
-        encoded_len
     }
 
     /// Adds the statements that add up the fields that are present to the `len` function.
@@ -347,7 +332,6 @@ impl RustGenerator {
         .with_attribute("inline(always)");
         let statements: Vec<String> = context
             .fields_by_tag()
-            .into_iter()
             .map(|field: &MessageFieldContext| {
                 format!(
                     "encoder.encode_field({}, {})",
@@ -373,8 +357,8 @@ impl RustGenerator {
         .with_comment(" Encodes the message with its unknown fields to the `target`. Returns its length.")
         .with_comment("")
         .with_comment(" # Safety")
-        .with_comment(" The encoded message must be within the `target`.")
-        .with_comment(" The `count` must be the number of fields the message type has that are present.")
+        .with_comment(" - The encoded message must be within the `target`.")
+        .with_comment(" - The `count` must be the number of fields the message type has that are present.")
         .with_attribute("cold")
         .with_attribute("inline(never)")
         .with_semi(format!(
@@ -399,7 +383,7 @@ impl RustGenerator {
         self.gen_encode_to_slice_unchecked(context.noun(), "target")
             .with_semi(format!(
                 "let count: usize = {}",
-                self.message_count_expression(context)
+                self.message_count_expression(context, "self")
             ))
             .with_literal(format!(
                 "if self.{0}.is_empty() {{ unsafe {{ self.{1}({2}::MessageEncoder::new(target, count)) }} }} else {{ unsafe {{ self.{3}(target, count) }} }}",
@@ -422,52 +406,48 @@ impl RustGenerator {
     /// - A message with half of its fields is already faster by the pass.
     /// - A field with a tag number the message doesn't have is kept as its bytes.
     /// - The pass creates its message through `Default`.
-    /// - The test for a message with one field is that it isn't empty.
-    /// - Clippy lints a length that is compared to one.
     fn gen_message_decoding(&self, context: &MessageContext) -> ImplBlock {
-        let ref_ident: String = self.form_ident(context, Form::Ref);
-        let decode_from_slice: Function = self.gen_decode_from_slice(
-            context.noun(),
-            format!("Ok(super::{ref_ident}::new(bytes)?.decode())"),
-        );
-        let signature: Signature = Signature::from("decode_unchecked")
-            .with_unsafe(true)
-            .with_param(Var::from(("bytes", "&[u8]")))
-            .with_result("Self");
-        let mut decode_unchecked: Function = Function::from(signature)
-            .with_comment(" Decodes the message from the `bytes`, without validating them.")
-            .with_comment("")
-            .with_comment(" # Safety")
-            .with_comment(" The `bytes` must be a valid encoding.")
-            .with_access(Access::Public)
+        let decode_unchecked: Function = self.gen_message_decode_unchecked(context);
+        let mut decoding: ImplBlock = self.gen_native_decoding(context, decode_unchecked);
+        if !context.fields().is_empty() {
+            decoding.add_function(self.gen_message_decode_by_tag(context));
+        }
+        decoding
+    }
+
+    /// Generates the `decode_unchecked` function. (see [Self::gen_message_decoding])
+    fn gen_message_decode_unchecked(&self, context: &MessageContext) -> Function {
+        let mut decode_unchecked: Function = self
+            .gen_decode_unchecked(context.noun())
             .with_semi(format!(
                 "let fields: {0}::MessageRef<'_> = unsafe {{ {0}::MessageRef::new_unchecked(bytes) }}",
                 Self::MESSAGE
             ));
         if !context.fields().is_empty() {
-            let least: usize = (3 * context.fields().len()).div_ceil(4);
-            let is_mostly_full: String = if least == 1 {
-                "!fields.is_empty()".to_string()
-            } else {
-                format!("fields.len() >= {least}")
-            };
             decode_unchecked.add_literal(format!(
-                "if {is_mostly_full} {{ return unsafe {{ Self::{}(fields) }}; }}",
+                "if {} {{ return unsafe {{ Self::{}(fields) }}; }}",
+                self.is_mostly_full(context),
                 Self::DECODE_BY_TAG
             ));
         }
         decode_unchecked.add_semi("let mut message: Self = <Self as Default>::default()");
         decode_unchecked.add_literal(self.message_decode_pass(context));
-        decode_unchecked.add_literal("message");
+        decode_unchecked.with_literal("message")
+    }
 
-        let mut decoding: ImplBlock = ImplBlock::from(self.form_ident(context, Form::Native))
-            .with_comment(" Decoding")
-            .with_function(decode_from_slice)
-            .with_function(decode_unchecked);
-        if !context.fields().is_empty() {
-            decoding.add_function(self.gen_message_decode_by_tag(context));
+    /// Gets the expression that checks if the encoded `fields` has most of the fields.
+    ///
+    /// # Note
+    /// - Most fields are three of every four, rounded up.
+    /// - The test for a message with one field is that it isn't empty.
+    /// - Clippy lints a length that is compared to one.
+    fn is_mostly_full(&self, context: &MessageContext) -> String {
+        let least: usize = (3 * context.fields().len()).div_ceil(4);
+        if least == 1 {
+            "!fields.is_empty()".to_string()
+        } else {
+            format!("fields.len() >= {least}")
         }
-        decoding
     }
 
     /// Gets the statement that decodes the `fields` of an encoded message into the `message`.
@@ -484,7 +464,6 @@ impl RustGenerator {
         }
         let arms: String = context
             .fields_by_tag()
-            .into_iter()
             .map(|field: &MessageFieldContext| {
                 let decode: &str = self.decode_function(field.is_boxed());
                 let value: String =
@@ -495,8 +474,9 @@ impl RustGenerator {
                     field.ident()
                 )
             })
-            .collect();
-        format!("for field in fields {{ match field.tag() {{ {arms} _ => {keep}, }} }}")
+            .collect::<Vec<String>>()
+            .join("\n");
+        format!("for field in fields {{ match field.tag() {{ {arms}\n_ => {keep}, }} }}")
     }
 
     /// Generates the function that decodes each field of a message by its tag number.
@@ -508,39 +488,6 @@ impl RustGenerator {
     /// - A message with a field that isn't decoded has fields its type doesn't have instead.
     /// - The fields a type doesn't have are kept as their bytes.
     fn gen_message_decode_by_tag(&self, context: &MessageContext) -> Function {
-        let mut fields: Vec<String> = context
-            .fields_by_tag()
-            .into_iter()
-            .map(|field: &MessageFieldContext| {
-                let decode: &str = self.decode_function(field.is_boxed());
-                let value: String = format!(
-                    "unsafe {{ fields.{decode}::<{}>({}, {}) }}",
-                    field.value_type(),
-                    field.tag_number(),
-                    field.tag_index()
-                );
-                format!("{}: {value}", field.ident())
-            })
-            .collect();
-        fields.push(format!(
-            "{}: {}::UnknownFields::default()",
-            Self::UNKNOWN_FIELDS,
-            Self::MESSAGE
-        ));
-        let count: Vec<String> = context
-            .fields()
-            .iter()
-            .map(|field: &MessageFieldContext| {
-                format!("usize::from(message.{}.is_some())", field.ident())
-            })
-            .collect();
-        let keep: String = format!(
-            "if fields.len() != {} {{ message.{} = unsafe {{ {}::UnknownFields::decode_unchecked(fields, &[{}]) }}; }}",
-            count.join(" + "),
-            Self::UNKNOWN_FIELDS,
-            Self::MESSAGE,
-            self.tag_numbers(context).join(", ")
-        );
         Function::from(
             Signature::from(Self::DECODE_BY_TAG)
                 .with_unsafe(true)
@@ -556,10 +503,51 @@ impl RustGenerator {
         .with_comment(" The `fields` must be a valid encoding.")
         .with_attribute("inline")
         .with_semi(format!(
-            "let mut message: Self = Self {{ {} }}",
-            fields.join(", ")
+            "let mut message: Self = unsafe {{ {} }}",
+            self.decode_by_tag_literal(context)
         ))
-        .with_literal(keep)
+        .with_literal(self.decode_by_tag_keep(context))
         .with_literal("message")
+    }
+
+    /// Gets the struct literal that decodes each field of the `fields` by its tag number.
+    ///
+    /// # Note
+    /// - The decodes are unsafe calls, & the literal goes in one unsafe block.
+    /// - The unknown fields start empty.
+    fn decode_by_tag_literal(&self, context: &MessageContext) -> String {
+        let mut fields: Vec<String> = context
+            .fields_by_tag()
+            .map(|field: &MessageFieldContext| {
+                let decode: &str = self.decode_function(field.is_boxed());
+                format!(
+                    "{}: fields.{decode}::<{}>({}, {})",
+                    field.ident(),
+                    field.value_type(),
+                    field.tag_number(),
+                    field.tag_index()
+                )
+            })
+            .collect();
+        fields.push(format!(
+            "{}: {}::UnknownFields::default()",
+            Self::UNKNOWN_FIELDS,
+            Self::MESSAGE
+        ));
+        format!("Self {{ {} }}", fields.join(", "))
+    }
+
+    /// Gets the statement that keeps the fields of the `fields` that the type doesn't have.
+    ///
+    /// # Note
+    /// - The fields are only searched when the count of them isn't the count that was decoded.
+    fn decode_by_tag_keep(&self, context: &MessageContext) -> String {
+        format!(
+            "if fields.len() != {} {{ message.{} = unsafe {{ {}::UnknownFields::decode_unchecked(fields, &[{}]) }}; }}",
+            self.message_count_expression(context, "message"),
+            Self::UNKNOWN_FIELDS,
+            Self::MESSAGE,
+            self.tag_numbers(context).join(", ")
+        )
     }
 }

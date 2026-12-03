@@ -296,7 +296,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PaddedVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Padded {
+        Ok(super::Padded {
             small: proto_packet::support::required_field(small_, "small")?,
             large: proto_packet::support::required_field(large_, "large")?,
         })
@@ -306,7 +306,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PaddedVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Padded {
+        Ok(super::Padded {
             small: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             large: proto_packet::support::next_element::<u32, _>(&mut seq, 1, &self)?,
         })

@@ -19,22 +19,30 @@ impl BitsetFieldsRef<'_> {
 
         support::check_tail(bytes, 1, 3)?;
         support::check_unused_bits(bytes[0], 1)?;
-        <proto_packet::types::Bitset as support::Element>::validate_element(unsafe {
-            support::read_tail_unchecked(bytes, 1, 3, 0)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 0, 0) } {
-            <proto_packet::types::Bitset as support::Element>::validate_element(unsafe {
-                support::read_tail_unchecked(bytes, 1, 3, 1)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 1, 3, 1) })?;
+        unsafe {
+            <proto_packet::types::Bitset as support::Element>::validate_element(
+                support::read_tail_unchecked(bytes, 1, 3, 0),
+            )?;
         }
-        support::ListRef::<proto_packet::types::Bitset>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 3, 2)
-        })?;
-        support::MapRef::<proto_packet::types::Bitset, proto_packet::types::Bitset>::validate(
-            unsafe { support::read_tail_unchecked(bytes, 1, 3, 3) },
-        )?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 0, 0) {
+                <proto_packet::types::Bitset as support::Element>::validate_element(
+                    support::read_tail_unchecked(bytes, 1, 3, 1),
+                )?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 1, 3, 1))?;
+            }
+        }
+        unsafe {
+            support::ListRef::<proto_packet::types::Bitset>::validate(
+                support::read_tail_unchecked(bytes, 1, 3, 2),
+            )?;
+        }
+        unsafe {
+            support::MapRef::<proto_packet::types::Bitset, proto_packet::types::Bitset>::validate(
+                support::read_tail_unchecked(bytes, 1, 3, 3),
+            )?;
+        }
         Ok(())
     }
 }
@@ -104,14 +112,14 @@ impl<'a> BitsetFieldsRef<'a> {
     pub fn two(
         &self,
     ) -> Option<<proto_packet::types::Bitset as proto_packet::io::Element>::Ref<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<proto_packet::types::Bitset>(
-                    self.bytes, 1, 3, 1,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
+                    proto_packet::types::Bitset,
+                >(self.bytes, 1, 3, 1))
+            } else {
+                None
+            }
         }
     }
 

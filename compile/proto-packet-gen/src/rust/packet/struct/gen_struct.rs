@@ -50,7 +50,29 @@ impl RustGenerator {
         structure: &Struct,
     ) -> StructContext {
         let layout: StructLayout = StructLayout::new(project_context.layout(), structure);
-        let fields: Vec<StructFieldContext> = structure
+        let fields: Vec<StructFieldContext> =
+            self.struct_field_contexts(project_context, structure, &layout);
+        StructContext::new(
+            structure.type_name().to_string(),
+            self.type_rust_name(structure).to_string(),
+            SchemaWriter.struct_text(structure),
+            fields,
+            layout,
+            project_context.levels().named_levels(name),
+        )
+        .with_copy(project_context.copy_types().contains(name.value()))
+        .with_builder_borrowed(project_context.is_builder_borrowed(name))
+        .with_deprecated(structure.is_deprecated())
+    }
+
+    /// Creates the context of each field of the `structure` with the `layout`.
+    fn struct_field_contexts(
+        &self,
+        project_context: &ProjectContext,
+        structure: &Struct,
+        layout: &StructLayout,
+    ) -> Vec<StructFieldContext> {
+        structure
             .fields()
             .iter()
             .zip(layout.fields().iter().zip(layout.presences()))
@@ -62,19 +84,7 @@ impl RustGenerator {
                     self.struct_field_context(project_context, field, *field_layout, *presence)
                 },
             )
-            .collect();
-        StructContext::new(
-            structure.type_name().to_string(),
-            self.rust_name(structure, structure.type_name().value())
-                .to_string(),
-            SchemaWriter.struct_text(structure),
-            fields,
-            layout,
-            project_context.levels().named_levels(name),
-        )
-        .with_copy(project_context.copy_types().contains(name.value()))
-        .with_builder_borrowed(project_context.is_builder_borrowed(name))
-        .with_deprecated(structure.is_deprecated())
+            .collect()
     }
 
     /// Creates the context of the struct `field` with its `layout` & its `presence`.

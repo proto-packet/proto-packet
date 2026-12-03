@@ -79,3 +79,12 @@ service Lookup {
         config rust.name = "find";
     };
 }
+
+// A struct with a mixed-case field renamed to snake case in Rust.
+struct Camel {
+
+    // A field renamed to snake case.
+    fooBar: u8 {
+        config rust.name = "foo_bar";
+    };
+}

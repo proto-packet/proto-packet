@@ -18,9 +18,11 @@ impl NamedFieldsRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 0, 0)?;
-        crate::structs::fields::GeneralFieldsRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 0, 0)
-        })?;
+        unsafe {
+            crate::structs::fields::GeneralFieldsRef::validate(support::read_tail_unchecked(
+                bytes, 0, 0, 0,
+            ))?;
+        }
         Ok(())
     }
 }

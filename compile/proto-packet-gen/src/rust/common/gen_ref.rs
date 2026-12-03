@@ -2,8 +2,8 @@ use crate::rust::{Form, RustGenerator, TypeDecContext};
 use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, RustType, Signature, Struct as RustStruct,
-    StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithDerives,
-    WithFunctions, WithGenerics, WithReceiver, WithResult, WithStructFields, WithVarParams,
+    StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithFunctions,
+    WithGenerics, WithReceiver, WithResult, WithStructFields, WithVarParams,
 };
 
 impl RustGenerator {
@@ -36,12 +36,11 @@ impl RustGenerator {
             ))
             .with_generic("'a")
             .with_field(RustField::from(("bytes", Self::REF_BYTES)));
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        for derive in ["Copy", "Clone", "Eq", "PartialEq", "Hash", "Debug"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            context.is_deprecated(),
+            &["Copy", "Clone", "Eq", "PartialEq", "Hash", "Debug"],
+        );
         dec
     }
 
@@ -51,12 +50,13 @@ impl RustGenerator {
     /// - A type that counts its levels validates in `validate_nested`, with the levels left.
     /// - A struct, a message or a variant needs one of the levels, & each value in it has one less.
     /// - Any other type validates in `validate`, since its values fit wherever its type does.
-    /// - The `support` module is imported when the validation `uses_io` for more than its levels.
-    pub(crate) fn gen_ref_validate<C>(&self, context: &C, uses_io: bool) -> Function
+    /// - The `support` module is imported when the validation `uses_support`.
+    /// - Without the import, the levels are checked through the full path of the module.
+    pub(crate) fn gen_ref_validate<C>(&self, context: &C, uses_support: bool) -> Function
     where
         C: TypeDecContext,
     {
-        let io: &str = if uses_io {
+        let support: &str = if uses_support {
             Self::SUPPORT_LOCAL
         } else {
             Self::SUPPORT
@@ -67,11 +67,11 @@ impl RustGenerator {
         } else {
             self.gen_ref_validate_start()
         };
-        if uses_io {
+        if uses_support {
             self.add_support_import(&mut validate);
         }
         if is_counted {
-            validate.add_semi(format!("{io}::check_nested_levels(levels, 1)?"));
+            validate.add_semi(format!("{support}::check_nested_levels(levels, 1)?"));
         }
         validate
     }
@@ -152,14 +152,13 @@ impl RustGenerator {
     where
         C: TypeDecContext,
     {
-        let native: String = self.form_ident(context, Form::Native);
-        let signature: Signature = Signature::from("eq")
-            .with_receiver(Receiver::Borrowed)
-            .with_param(Var::from(("other", format!("&super::{native}"))))
-            .with_result("bool");
-        ImplBlock::from(self.ref_type(context, "'_"))
-            .with_for_trait(format!("PartialEq<super::{native}>").as_str())
-            .with_function(Function::from(signature).with_literal("other == self"))
+        let native: String = format!("super::{}", self.form_ident(context, Form::Native));
+        self.gen_partial_eq(
+            self.ref_type(context, "'_"),
+            native.as_str(),
+            "other",
+            "other == self",
+        )
     }
 
     /// Generates the equality of the ref & the buf.
@@ -167,14 +166,14 @@ impl RustGenerator {
     where
         C: TypeDecContext,
     {
-        let buf: String = self.form_ident(context, Form::Buf);
-        let signature: Signature = Signature::from("eq")
-            .with_receiver(Receiver::Borrowed)
-            .with_param(Var::from(("other", format!("&super::{buf}"))))
-            .with_result("bool");
-        ImplBlock::from(self.ref_type(context, "'_"))
-            .with_for_trait(format!("PartialEq<super::{buf}>").as_str())
-            .with_function(Function::from(signature).with_literal("self.bytes == other.as_bytes()"))
+        let buf: String = format!("super::{}", self.form_ident(context, Form::Buf));
+        let ref_type: RustType = self.ref_type(context, "'_");
+        self.gen_partial_eq(
+            ref_type,
+            buf.as_str(),
+            "other",
+            "self.bytes == other.as_bytes()",
+        )
     }
 
     /// Generates the impl block with the conversions.

@@ -58,6 +58,22 @@ pub(crate) trait TypedField {
         self.member().builder_type()
     }
 
+    /// Checks if the field is a list, an array, a set or a map, which has element setters.
+    fn is_collection(&self) -> bool {
+        matches!(
+            self.kind(),
+            FieldKind::List { .. }
+                | FieldKind::Array { .. }
+                | FieldKind::Set { .. }
+                | FieldKind::Map { .. }
+        )
+    }
+
+    /// Checks if the type of the value in a builder is a borrow. (ex: `&'a str`)
+    fn is_builder_borrow(&self) -> bool {
+        self.builder_type().starts_with('&')
+    }
+
     /// Checks if the field is optional.
     fn is_optional(&self) -> bool {
         self.member().is_optional()

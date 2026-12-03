@@ -139,8 +139,7 @@ impl Tree {
 
         unsafe {
             support::write_value_unchecked(&self.value(), target, 0);
-            let end: usize = support::write_value_unchecked(self.children(), target, 4);
-            end
+            support::write_value_unchecked(self.children(), target, 4)
         }
     }
 }
@@ -320,7 +319,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Tree {
+        Ok(super::Tree {
             value: proto_packet::support::required_field(value_, "value")?,
             children: proto_packet::support::required_field(children_, "children")?,
         })
@@ -330,7 +329,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Tree {
+        Ok(super::Tree {
             value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             children: proto_packet::support::next_element::<Vec<crate::structs::lists::Tree>, _>(
                 &mut seq, 1, &self,

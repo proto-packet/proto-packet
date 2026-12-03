@@ -62,45 +62,63 @@ impl RustGenerator {
         C: TypeDecContext,
     {
         let ref_type: String = self.element_type(context, Form::Ref);
-        let cmp_element: Function = Function::from(
-            Signature::from("cmp_element")
-                .with_receiver(Receiver::Borrowed)
-                .with_param(Var::from(("element", ref_type.as_str())))
-                .with_result(Self::ORDERING),
-        )
-        .with_literal(format!(
-            "{}::cmp_encoded_to_bytes(self, element.as_bytes())",
-            Self::SUPPORT
-        ));
-        let cmp_refs: Function = Function::from(
-            Signature::from("cmp_refs")
-                .with_param(Var::from(("a", ref_type.as_str())))
-                .with_param(Var::from(("b", ref_type.as_str())))
-                .with_result(Self::ORDERING),
-        )
-        .with_literal("Ord::cmp(a.as_bytes(), b.as_bytes())");
-        let cmp_element_bytes: Function = Function::from(
-            Signature::from("cmp_element_bytes")
-                .with_receiver(Receiver::Borrowed)
-                .with_param(Var::from(("other", "&Self")))
-                .with_result(Self::ORDERING),
-        )
-        .with_literal("Ord::cmp(self, other)");
         vec![
-            ("cmp_element", cmp_element),
-            ("cmp_refs", cmp_refs),
-            ("cmp_element_bytes", cmp_element_bytes),
+            self.cmp_element_by_bytes(ref_type.as_str()),
+            self.cmp_refs_by_bytes(ref_type.as_str()),
+            self.cmp_element_bytes_fn(),
         ]
     }
 
+    /// Generates the `Element` function that compares a value to a ref by their bytes.
+    fn cmp_element_by_bytes(&self, ref_type: &str) -> (&'static str, Function) {
+        let name: &'static str = "cmp_element";
+        let signature: Signature = Signature::from(name)
+            .with_receiver(Receiver::Borrowed)
+            .with_param(Var::from(("element", ref_type)))
+            .with_result(Self::ORDERING);
+        let body: String = format!(
+            "{}::cmp_encoded_to_bytes(self, element.as_bytes())",
+            Self::SUPPORT
+        );
+        (name, Function::from(signature).with_literal(body))
+    }
+
+    /// Generates the `Element` function that compares two refs by their bytes.
+    fn cmp_refs_by_bytes(&self, ref_type: &str) -> (&'static str, Function) {
+        let name: &'static str = "cmp_refs";
+        let signature: Signature = Signature::from(name)
+            .with_param(Var::from(("a", ref_type)))
+            .with_param(Var::from(("b", ref_type)))
+            .with_result(Self::ORDERING);
+        (
+            name,
+            Function::from(signature).with_literal("Ord::cmp(a.as_bytes(), b.as_bytes())"),
+        )
+    }
+
+    /// Generates the `Element` function that compares two values by their bytes.
+    fn cmp_element_bytes_fn(&self) -> (&'static str, Function) {
+        let name: &'static str = "cmp_element_bytes";
+        let signature: Signature = Signature::from(name)
+            .with_receiver(Receiver::Borrowed)
+            .with_param(Var::from(("other", "&Self")))
+            .with_result(Self::ORDERING);
+        (
+            name,
+            Function::from(signature).with_literal("Ord::cmp(self, other)"),
+        )
+    }
+
     /// Gets the expression that compares by each of the `terms` in turn.
-    pub(crate) fn order_chain(&self, terms: Vec<String>) -> String {
+    pub(crate) fn order_chain(&self, terms: &[String]) -> String {
         let Some((first, rest)) = terms.split_first() else {
             return format!("{}::Equal", Self::ORDERING);
         };
         let mut chain: String = first.clone();
         for term in rest {
-            chain.push_str(format!(".then_with(|| {term})").as_str());
+            chain.push_str(".then_with(|| ");
+            chain.push_str(term);
+            chain.push(')');
         }
         chain
     }

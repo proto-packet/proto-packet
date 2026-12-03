@@ -112,10 +112,7 @@ impl Log {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         use proto_packet::support;
 
-        unsafe {
-            let end: usize = support::write_value_unchecked(self.entries(), target, 0);
-            end
-        }
+        unsafe { support::write_value_unchecked(self.entries(), target, 0) }
     }
 }
 

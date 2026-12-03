@@ -273,7 +273,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HolderVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Holder {
+        Ok(super::Holder {
             point: proto_packet::support::required_field(point_, "point")?,
         })
     }
@@ -282,7 +282,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HolderVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Holder {
+        Ok(super::Holder {
             point: proto_packet::support::next_element::<crate::deprecated::OldPoint, _>(
                 &mut seq, 0, &self,
             )?,

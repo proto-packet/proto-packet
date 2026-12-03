@@ -77,6 +77,15 @@ impl RustGenerator {
         )
     }
 
+    /// Gets the path of the type with the `type_ident` in the functions of its visitor.
+    ///
+    /// # Note
+    /// - A visit function has a generic param, which hides a type with its name. (ex: `A`)
+    /// - So the type is named by its path from the module above.
+    pub(crate) fn serde_value_path(&self, type_ident: &str) -> String {
+        format!("super::{type_ident}")
+    }
+
     /// Generates the `visit_map` function of a visitor, with its `body`.
     pub(crate) fn gen_visit_map(&self, body: &str) -> String {
         format!(
@@ -96,15 +105,6 @@ impl RustGenerator {
 
 impl RustGenerator {
     //! Serde Values
-
-    /// Gets the Rust type of a value of the `value_type`, in a `Box` if it `is_boxed`.
-    pub(crate) fn serde_boxed_type(&self, value_type: &str, is_boxed: bool) -> String {
-        if is_boxed {
-            format!("Box<{value_type}>")
-        } else {
-            value_type.to_string()
-        }
-    }
 
     /// Gets the expression of the next value of a map of a field, as an `Option` of its `base`.
     ///

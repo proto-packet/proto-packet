@@ -99,6 +99,20 @@ impl ProjectLayout {
         matches!(type_tag, TypeTag::Named(name) if self.enums.contains(name.value()))
     }
 
+    /// Checks if a field or a case of the `type_tag` is in a `Box`, when the schema `is_boxed`.
+    ///
+    /// # Note
+    /// - An enum is never held in a `Box`, since it is small & can't hold itself.
+    /// - An optional value is boxed as its base type.
+    #[must_use]
+    pub fn is_held_boxed(&self, is_boxed: bool, type_tag: &TypeTag) -> bool {
+        let base: &TypeTag = match type_tag {
+            TypeTag::Option { base } => base,
+            _ => type_tag,
+        };
+        is_boxed && !self.is_enum(base)
+    }
+
     /// Checks if no value of the `type_tag` is zeros or no bytes, since it is an enum or a variant.
     #[must_use]
     pub fn is_never_zero(&self, type_tag: &TypeTag) -> bool {

@@ -74,6 +74,7 @@ impl ListFields {
     /// Sets the element at the `index` of the `one` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_one_at(&mut self, index: usize, value: u8) -> Option<u8> {
         let element: &mut u8 = self.one.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -103,6 +104,7 @@ impl ListFields {
     /// Sets the element at the `index` of the `two` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_two_at(&mut self, index: usize, value: u8) -> Option<u8> {
         let element: &mut u8 = self.two.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -199,8 +201,7 @@ impl ListFields {
             );
             let end: usize = support::write_optional_value_unchecked(self.two(), target, 8);
             support::encode_end_unchecked(end - 4, target, 4);
-            let end: usize = support::write_optional_value_unchecked(self.three(), target, end);
-            end
+            support::write_optional_value_unchecked(self.three(), target, end)
         }
     }
 }
@@ -396,7 +397,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(ListFields {
+        Ok(super::ListFields {
             one: one_,
             two: two_,
             three: three_,
@@ -407,7 +408,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(ListFields {
+        Ok(super::ListFields {
             one: proto_packet::support::next_element::<Option<[u8; 3]>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<Option<Vec<u8>>, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<

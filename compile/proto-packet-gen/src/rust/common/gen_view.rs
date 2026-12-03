@@ -1,8 +1,8 @@
 use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
 use code_gen::rust::{
-    Access, Enum, EnumCase, EnumFields, Function, ImplBlock, MatchCase, MatchStatement, Receiver,
-    RustType, Signature, Var, WithAccess, WithAttributes, WithComments, WithDerives, WithFunctions,
-    WithGenerics, WithReceiver, WithResult, WithVarParams,
+    Enum, EnumCase, EnumFields, Function, ImplBlock, MatchCase, MatchStatement, Receiver, RustType,
+    Signature, Var, WithComments, WithFunctions, WithGenerics, WithReceiver, WithResult,
+    WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
@@ -22,45 +22,19 @@ impl RustGenerator {
     /// Generates the code of the view enum of the type declaration into the `block`.
     ///
     /// # Note
-    /// - A view is a native value or an encoded one. The mut & the buf are views through the ref.
+    /// - A view is a native value or an encoded one.
+    /// - The mut & the buf are views through the ref.
     /// - The `checks` go with the getters, for the cases of a variant without a value.
     pub(crate) fn gen_view<C>(&self, context: &C, checks: Vec<Function>, block: &mut Block)
     where
         C: TypeDecContext,
     {
-        let native: String = self.form_ident(context, Form::Native);
-        let ref_ident: String = self.form_ident(context, Form::Ref);
-        let buf: String = self.form_ident(context, Form::Buf);
         let view: String = format!("{}<'_>", self.form_ident(context, Form::View));
-
         block.add_statement(self.gen_view_dec(context));
-        block.add_empty_line();
-        block.add_statement(self.gen_view_from(
-            context,
-            format!("&'a super::{native}"),
-            "Self::Native(value)",
-        ));
-        block.add_empty_line();
-        block.add_statement(self.gen_view_from(
-            context,
-            format!("super::{ref_ident}<'a>"),
-            "Self::Encoded(value)",
-        ));
-        if context.forms().contains(&Form::Mut) {
-            let mut_ident: String = self.form_ident(context, Form::Mut);
+        for from in self.gen_view_froms(context) {
             block.add_empty_line();
-            block.add_statement(self.gen_view_from(
-                context,
-                format!("&'a super::{mut_ident}<'_>"),
-                "Self::Encoded(value.as_ref())",
-            ));
+            block.add_statement(from);
         }
-        block.add_empty_line();
-        block.add_statement(self.gen_view_from(
-            context,
-            format!("&'a super::{buf}"),
-            "Self::Encoded(value.as_ref())",
-        ));
         block.add_empty_line();
         block.add_statement(self.gen_view_eq(context));
         block.add_empty_line();
@@ -93,13 +67,51 @@ impl RustGenerator {
                 Self::VIEW_ENCODED,
                 format!("super::{ref_ident}<'a>"),
             ));
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        for derive in ["Copy", "Clone", "Debug"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            context.is_deprecated(),
+            &["Copy", "Clone", "Debug"],
+        );
         dec
+    }
+
+    /// Generates the conversion from each form of the type, as a view of the form.
+    fn gen_view_froms<C>(&self, context: &C) -> Vec<ImplBlock>
+    where
+        C: TypeDecContext,
+    {
+        let (native, encoded): (&str, &str) = (Self::VIEW_NATIVE, Self::VIEW_ENCODED);
+        let mut froms: Vec<(String, String)> = vec![
+            (
+                format!("&'a super::{}", self.form_ident(context, Form::Native)),
+                self.view_case_expression(native, "value"),
+            ),
+            (
+                format!("super::{}<'a>", self.form_ident(context, Form::Ref)),
+                self.view_case_expression(encoded, "value"),
+            ),
+        ];
+        if context.forms().contains(&Form::Mut) {
+            froms.push((
+                format!("&'a super::{}<'_>", self.form_ident(context, Form::Mut)),
+                self.view_case_expression(encoded, "value.as_ref()"),
+            ));
+        }
+        froms.push((
+            format!("&'a super::{}", self.form_ident(context, Form::Buf)),
+            self.view_case_expression(encoded, "value.as_ref()"),
+        ));
+        froms
+            .into_iter()
+            .map(|(source, expression): (String, String)| {
+                self.gen_view_from(context, source, expression.as_str())
+            })
+            .collect()
+    }
+
+    /// Gets the expression of the view `case` that holds the `value`. (ex: `Self::Native(value)`)
+    pub(crate) fn view_case_expression(&self, case: &str, value: &str) -> String {
+        format!("Self::{case}({value})")
     }
 
     /// Generates the conversion from the `source` type, as the `expression` of the `value`.
@@ -130,18 +142,26 @@ impl RustGenerator {
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("other", "&Self")))
             .with_result("bool");
+        let native = |value: &str| self.view_case_expression(Self::VIEW_NATIVE, value);
+        let encoded = |value: &str| self.view_case_expression(Self::VIEW_ENCODED, value);
         let eq: MatchStatement = MatchStatement::from("(self, other)")
             .with_match_case(
-                MatchCase::from("(Self::Native(a), Self::Native(b))").with_literal("a == b"),
+                MatchCase::from(format!("({}, {})", native("a"), native("b")))
+                    .with_literal("a == b"),
             )
             .with_match_case(
-                MatchCase::from(
-                    "(Self::Native(a), Self::Encoded(b)) | (Self::Encoded(b), Self::Native(a))",
-                )
+                MatchCase::from(format!(
+                    "({}, {}) | ({}, {})",
+                    native("a"),
+                    encoded("b"),
+                    encoded("b"),
+                    native("a")
+                ))
                 .with_literal("**a == *b"),
             )
             .with_match_case(
-                MatchCase::from("(Self::Encoded(a), Self::Encoded(b))").with_literal("a == b"),
+                MatchCase::from(format!("({}, {})", encoded("a"), encoded("b")))
+                    .with_literal("a == b"),
             );
         ImplBlock::from(view)
             .with_for_trait("PartialEq")
@@ -189,7 +209,7 @@ impl RustGenerator {
     /// # Note
     /// - The `value` is what the getter of the value in the arm returns.
     /// - The value in the arm is a native value if `is_native`.
-    /// - A struct, a list, an array, a map or an optional value is returned as a view.
+    /// - A struct, a list, an array, a set, a map or an optional value is returned as a view.
     /// - A field with a view is a native value in one arm & a ref in the other.
     fn view_getter_arm<F>(&self, field: &F, value: String, is_native: bool) -> String
     where

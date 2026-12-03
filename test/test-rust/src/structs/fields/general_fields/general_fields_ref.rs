@@ -20,7 +20,9 @@ impl GeneralFieldsRef<'_> {
         support::check_tail(bytes, 21, 0)?;
         support::check_unused_bits(bytes[20], 1)?;
         support::check_char(bytes, 16)?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 21, 0, 0) })?;
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 21, 0, 0))?;
+        }
         Ok(())
     }
 }

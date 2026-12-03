@@ -109,7 +109,7 @@ impl ShapeTwoBuf {
         proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(3).unwrap() },
-            &value,
+            value,
         )
     }
 

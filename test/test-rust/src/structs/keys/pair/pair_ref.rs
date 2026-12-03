@@ -19,8 +19,10 @@ impl PairRef<'_> {
 
         support::check_exact_len(bytes, 4)?;
         support::check_unused_bits(bytes[3], 1)?;
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 3, 0) } {
-            support::check_absent(bytes, 0, 1)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 3, 0) {
+                support::check_absent(bytes, 0, 1)?;
+            }
         }
         Ok(())
     }
@@ -80,10 +82,14 @@ impl<'a> PairRef<'a> {
     /// Gets the `first` field.
     #[must_use]
     pub fn first(&self) -> Option<u8> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 0) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 0) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 0) {
+                Some(proto_packet::support::read_value_unchecked::<u8>(
+                    self.bytes, 0,
+                ))
+            } else {
+                None
+            }
         }
     }
 

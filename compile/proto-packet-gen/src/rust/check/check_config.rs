@@ -10,7 +10,7 @@ use proto_packet_tree::{
 type NameValidator = fn(&str) -> Result<&str, ValidationError>;
 
 /// The config of an element, with the name of its member & the validator of its name.
-type ElementConfig<'a> = (Option<String>, &'a Config, NameValidator);
+type ElementConfig<'a> = (Option<&'a str>, &'a Config, NameValidator);
 
 impl RustGenerator {
     //! Constants
@@ -45,6 +45,7 @@ impl RustGenerator {
                 for (member_name, config, validator) in self.type_dec_config(type_dec) {
                     self.check_element_config(config, validator).map_err(
                         |(config_name, message): (ConfigName, Option<&'static str>)| {
+                            let member_name: Option<String> = member_name.map(str::to_string);
                             self.config_error(mod_path, type_dec, member_name, config_name, message)
                         },
                     )?;
@@ -58,60 +59,42 @@ impl RustGenerator {
     fn type_dec_config<'a>(&self, type_dec: &'a TypeDec) -> Vec<ElementConfig<'a>> {
         let mut config: Vec<ElementConfig<'a>> = vec![(None, type_dec.config(), Self::TYPE_NAME)];
         match type_dec {
-            TypeDec::Struct(structure) => config.extend(self.fields_config(structure.fields())),
-            TypeDec::Message(message) => config.extend(self.fields_config(message.fields())),
-            TypeDec::Enum(enumeration) => config.extend(self.cases_config(enumeration.cases())),
-            TypeDec::Variant(variant) => config.extend(self.cases_config(variant.cases())),
-            TypeDec::Service(service) => config.extend(self.calls_config(service.calls())),
+            TypeDec::Struct(structure) => {
+                config.extend(self.members_config(
+                    structure.fields(),
+                    field_name,
+                    Self::FIELD_NAME,
+                ));
+            }
+            TypeDec::Message(message) => {
+                config.extend(self.members_config(message.fields(), field_name, Self::FIELD_NAME));
+            }
+            TypeDec::Enum(enumeration) => {
+                config.extend(self.members_config(enumeration.cases(), case_name, Self::CASE_NAME));
+            }
+            TypeDec::Variant(variant) => {
+                config.extend(self.members_config(variant.cases(), case_name, Self::CASE_NAME));
+            }
+            TypeDec::Service(service) => {
+                config.extend(self.members_config(service.calls(), call_name, Self::CALL_NAME));
+            }
         }
         config
     }
 
-    /// Gets the config of each of the `fields`.
-    fn fields_config<'a, F>(&self, fields: &'a [F]) -> Vec<ElementConfig<'a>>
+    /// Gets the config of each of the `members`, with its `name` & the `validator` of its name.
+    fn members_config<'a, M>(
+        &self,
+        members: &'a [M],
+        name: fn(&M) -> &str,
+        validator: NameValidator,
+    ) -> Vec<ElementConfig<'a>>
     where
-        F: WithConfig + WithFieldName,
+        M: WithConfig,
     {
-        fields
+        members
             .iter()
-            .map(|field: &F| {
-                (
-                    Some(field.field_name().to_string()),
-                    field.config(),
-                    Self::FIELD_NAME,
-                )
-            })
-            .collect()
-    }
-
-    /// Gets the config of each of the `cases`.
-    fn cases_config<'a, C>(&self, cases: &'a [C]) -> Vec<ElementConfig<'a>>
-    where
-        C: WithCaseName + WithConfig,
-    {
-        cases
-            .iter()
-            .map(|case: &C| {
-                (
-                    Some(case.case_name().to_string()),
-                    case.config(),
-                    Self::CASE_NAME,
-                )
-            })
-            .collect()
-    }
-
-    /// Gets the config of each of the `calls`.
-    fn calls_config<'a>(&self, calls: &'a [ServiceCall]) -> Vec<ElementConfig<'a>> {
-        calls
-            .iter()
-            .map(|call: &ServiceCall| {
-                (
-                    Some(call.call_name().to_string()),
-                    call.config(),
-                    Self::CALL_NAME,
-                )
-            })
+            .map(|member: &'a M| (Some(name(member)), member.config(), validator))
             .collect()
     }
 
@@ -137,7 +120,7 @@ impl RustGenerator {
             }
             let rust_name: &str = value
                 .as_str()
-                .ok_or((name.clone(), Some("the value must be a string")))?;
+                .ok_or_else(|| (name.clone(), Some("the value must be a string")))?;
             validator(rust_name)
                 .map_err(|error: ValidationError| (name.clone(), Some(error.message())))?;
         }
@@ -177,4 +160,25 @@ impl RustGenerator {
             },
         }
     }
+}
+
+/// Gets the name of the `field`.
+fn field_name<F>(field: &F) -> &str
+where
+    F: WithFieldName,
+{
+    field.field_name().value()
+}
+
+/// Gets the name of the `case`.
+fn case_name<C>(case: &C) -> &str
+where
+    C: WithCaseName,
+{
+    case.case_name().value()
+}
+
+/// Gets the name of the `call`.
+fn call_name(call: &ServiceCall) -> &str {
+    call.call_name().value()
 }

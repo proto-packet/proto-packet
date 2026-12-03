@@ -1,5 +1,5 @@
 use crate::rust::{RustGenerator, TypedField};
-use proto_packet_tree::TypeTag;
+use proto_packet_tree::{ServiceCall, TypeTag, WithCallName};
 
 impl RustGenerator {
     //! Member Naming
@@ -102,7 +102,10 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the Rust identifier of the element setter of the list, array or map `field`.
+    /// Gets the Rust identifier of the element setter of the collection `field`.
+    ///
+    /// # Note
+    /// - The element setter of a set is its element adder.
     pub(crate) fn element_setter_ident<F>(&self, field: &F) -> String
     where
         F: TypedField,
@@ -126,7 +129,7 @@ impl RustGenerator {
         self.field_element_remover_ident(field.rust_name())
     }
 
-    /// Gets the Rust identifiers of the element setters of a field with the `rust_name` & the `type_tag`.
+    /// Gets the Rust identifiers of the element functions of a field with the `rust_name`.
     ///
     /// # Note
     /// - A list or an array has an element setter, & a map has an entry setter & an entry remover.
@@ -148,7 +151,7 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the Rust identifier of the element setter of a field with the `rust_name` & the `type_tag`.
+    /// Gets the Rust identifier of the element setter of a field with the `rust_name`.
     ///
     /// # Note
     /// - The element setter of a list named `names` is `set_names_at`.
@@ -170,5 +173,22 @@ impl RustGenerator {
     /// Gets the Rust identifier of the entry remover of a map field with the `rust_name`.
     fn field_entry_remover_ident(&self, rust_name: &str) -> String {
         format!("remove_{rust_name}_entry")
+    }
+}
+
+impl RustGenerator {
+    //! Call Naming
+
+    /// Gets the Rust identifier of the function of the `call`.
+    ///
+    /// # Note
+    /// - A call named `new` gets a trailing `_`, since clippy lints a `new` that takes `self`.
+    pub(crate) fn call_ident(&self, call: &ServiceCall) -> String {
+        let name: &str = self.rust_name(call, call.call_name().value());
+        if name == Self::CONSTRUCTOR {
+            format!("{name}_")
+        } else {
+            self.ident(name)
+        }
     }
 }

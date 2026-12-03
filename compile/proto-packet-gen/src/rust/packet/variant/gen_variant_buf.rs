@@ -1,5 +1,5 @@
 use crate::rust::{
-    EmptyCaseContext, FieldKind, Form, RustGenerator, TypeDecContext, TypedField,
+    CaseContext, EmptyCaseContext, FieldKind, Form, RustGenerator, TypeDecContext, TypedField,
     VariantCaseContext, VariantContext,
 };
 use code_gen::rust::{
@@ -29,7 +29,7 @@ impl RustGenerator {
         block.add_statement(self.gen_buf_eq_ref(context));
         block.add_empty_line();
         block.add_statement(self.gen_buf_conversions(context));
-        if context.has_cases() {
+        if !context.is_without_cases() {
             block.add_empty_line();
             block.add_statement(self.gen_variant_buf_cases(context));
         }
@@ -46,11 +46,11 @@ impl RustGenerator {
     fn gen_variant_buf_cases(&self, context: &VariantContext) -> ImplBlock {
         let mut cases: ImplBlock = ImplBlock::from(self.form_ident(context, Form::Buf))
             .with_comment(format!(" {}", context.fields_title()));
-        for case in context.fields() {
-            cases.add_function(self.gen_variant_buf_setter(context, case));
-        }
-        for case in context.empty_cases() {
-            cases.add_function(self.gen_variant_buf_empty_setter(case));
+        for case in context.declared_cases() {
+            cases.add_function(match case {
+                CaseContext::Value(case) => self.gen_variant_buf_setter(context, case),
+                CaseContext::Empty(case) => self.gen_variant_buf_empty_setter(case),
+            });
         }
         cases
     }
@@ -59,7 +59,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A setter takes what the getter of the native variant gives, as the setters of other bufs.
-    /// - A struct, a message, a variant, a list or a map is set from any source of it.
+    /// - A struct, a message, a variant, a list, a set or a map is set from any source of it.
     fn gen_variant_buf_setter(
         &self,
         context: &VariantContext,
@@ -76,8 +76,9 @@ impl RustGenerator {
                 )))
         };
         let value: String = match case.kind() {
-            FieldKind::Value | FieldKind::String | FieldKind::Enum => "&value".to_string(),
-            FieldKind::TypeDec { .. }
+            FieldKind::Value | FieldKind::Enum => "&value".to_string(),
+            FieldKind::String
+            | FieldKind::TypeDec { .. }
             | FieldKind::List { .. }
             | FieldKind::Array { .. }
             | FieldKind::Set { .. }

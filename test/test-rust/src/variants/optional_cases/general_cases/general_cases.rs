@@ -436,38 +436,45 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralCasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: GeneralCases = match key.as_str() {
-            "One" => GeneralCases::One(proto_packet::support::next_value::<Option<bool>, _>(
-                &mut map,
-            )?),
-            "1" => GeneralCases::One(
-                proto_packet::support::next_encoded_value::<Option<bool>, _>(&mut map)?,
+        let value: super::GeneralCases = match key.as_str() {
+            "One" => super::GeneralCases::One(
+                proto_packet::support::next_value::<Option<bool>, _>(&mut map)?,
             ),
-            "Two" => GeneralCases::Two(proto_packet::support::next_value::<
+            "1" => super::GeneralCases::One(proto_packet::support::next_encoded_value::<
+                Option<bool>,
+                _,
+            >(&mut map)?),
+            "Two" => super::GeneralCases::Two(proto_packet::support::next_value::<
                 Option<proto_packet::types::Uuid>,
                 _,
             >(&mut map)?),
-            "2" => GeneralCases::Two(proto_packet::support::next_encoded_value::<
+            "2" => super::GeneralCases::Two(proto_packet::support::next_encoded_value::<
                 Option<proto_packet::types::Uuid>,
                 _,
             >(&mut map)?),
-            "Three" => GeneralCases::Three(proto_packet::support::next_value::<Option<char>, _>(
-                &mut map,
-            )?),
-            "3" => GeneralCases::Three(
-                proto_packet::support::next_encoded_value::<Option<char>, _>(&mut map)?,
-            ),
-            "Four" => GeneralCases::Four(proto_packet::support::next_value::<Option<String>, _>(
-                &mut map,
-            )?),
-            "4" => GeneralCases::Four(proto_packet::support::next_encoded_value::<
+            "Three" => super::GeneralCases::Three(proto_packet::support::next_value::<
+                Option<char>,
+                _,
+            >(&mut map)?),
+            "3" => super::GeneralCases::Three(proto_packet::support::next_encoded_value::<
+                Option<char>,
+                _,
+            >(&mut map)?),
+            "Four" => super::GeneralCases::Four(proto_packet::support::next_value::<
+                Option<String>,
+                _,
+            >(&mut map)?),
+            "4" => super::GeneralCases::Four(proto_packet::support::next_encoded_value::<
                 Option<String>,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                GeneralCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::GeneralCases::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

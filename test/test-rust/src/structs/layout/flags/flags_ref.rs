@@ -19,8 +19,10 @@ impl FlagsRef<'_> {
 
         support::check_exact_len(bytes, 2)?;
         support::check_unused_bits(bytes[1], 2)?;
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 1, 1) } {
-            support::check_absent(bytes, 0, 1)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 1, 1) {
+                support::check_absent(bytes, 0, 1)?;
+            }
         }
         Ok(())
     }
@@ -86,10 +88,14 @@ impl<'a> FlagsRef<'a> {
     /// Gets the `count` field.
     #[must_use]
     pub fn count(&self) -> Option<u8> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 1) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 0) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 1) {
+                Some(proto_packet::support::read_value_unchecked::<u8>(
+                    self.bytes, 0,
+                ))
+            } else {
+                None
+            }
         }
     }
 }

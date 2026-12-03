@@ -1,5 +1,5 @@
 use crate::rust::{Form, RustGenerator, TypeDecContext};
-use proto_packet_tree::TypeDec;
+use proto_packet_tree::{QualifiedNameRef, TypeDec};
 
 impl RustGenerator {
     //! Forms
@@ -17,7 +17,7 @@ impl RustGenerator {
 
     /// Gets the Rust identifier of the module of each form of the `type_dec`.
     pub(crate) fn type_dec_file_mod_idents(&self, type_dec: &TypeDec) -> Vec<String> {
-        let type_name: &str = self.type_dec_rust_name(type_dec);
+        let type_name: &str = self.type_rust_name(type_dec);
         self.type_dec_forms(type_dec)
             .iter()
             .map(|form: &Form| self.form_mod_ident(type_name, *form))
@@ -50,5 +50,44 @@ impl RustGenerator {
     /// Gets the Rust identifier of the cases of the `form` of a variant. (ex: `ShapeRefCase`)
     pub(crate) fn variant_case_ident(&self, type_name: &str, form: Form) -> String {
         self.ident(format!("{type_name}{}Case", form.type_suffix()).as_str())
+    }
+}
+
+impl RustGenerator {
+    //! Form Paths
+
+    /// Gets the Rust path of the native type of the type with the linked `name`.
+    pub(crate) fn rust_named_path(&self, name: QualifiedNameRef<'_>) -> String {
+        self.rust_form_path(name, Form::Native)
+    }
+
+    /// Gets the Rust path of the `form` of the type with the linked `name`.
+    ///
+    /// # Note
+    /// - The module of a schema file is the path of its mod names from the root of the crate.
+    pub(crate) fn rust_form_path(&self, name: QualifiedNameRef<'_>, form: Form) -> String {
+        let mut path: String = "crate".to_string();
+        if let Some(mod_path) = name.mod_path() {
+            for mod_name in mod_path.mod_names() {
+                path.push_str("::");
+                path.push_str(self.mod_ident(mod_name.value()).as_str());
+            }
+        }
+        path.push_str("::");
+        path.push_str(&self.form_type_ident(self.named_rust_name(name), form));
+        path
+    }
+
+    /// Gets the Rust path of the function that converts a form to the view at the `view_path`.
+    ///
+    /// # Note
+    /// - A type with a field named `from` has a getter named `from`.
+    /// - A `from` call through the view would find the getter first, so the path names `From`.
+    pub(crate) fn view_from_path(&self, view_path: &str, is_from_type: bool) -> String {
+        if is_from_type {
+            format!("<{view_path}<'_> as From<_>>::from")
+        } else {
+            format!("{view_path}::from")
+        }
     }
 }

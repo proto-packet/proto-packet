@@ -631,7 +631,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ManyBitsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(ManyBits {
+        Ok(super::ManyBits {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -649,7 +649,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ManyBitsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(ManyBits {
+        Ok(super::ManyBits {
             one: proto_packet::support::next_element::<bool, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<bool, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<bool, _>(&mut seq, 2, &self)?,

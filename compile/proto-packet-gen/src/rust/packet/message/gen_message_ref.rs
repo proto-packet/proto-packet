@@ -49,7 +49,8 @@ impl RustGenerator {
     /// - A field with an unknown tag number isn't checked, since its type isn't known.
     fn gen_message_validation(&self, context: &MessageContext) -> ImplBlock {
         let mut validate: Function = self.gen_ref_validate(context, false);
-        match context.fields_by_tag().as_slice() {
+        let fields: Vec<&MessageFieldContext> = context.fields_by_tag().collect();
+        match fields.as_slice() {
             [] => {
                 validate.add_literal(format!("{}::MessageRef::validate(bytes)", Self::MESSAGE));
             }
@@ -101,8 +102,9 @@ impl RustGenerator {
                     .map(|field: &&MessageFieldContext| {
                         format!("{} => {},", field.tag_number(), check(field))
                     })
-                    .collect();
-                format!("match field.tag() {{ {arms} _ => {{}} }}")
+                    .collect::<Vec<String>>()
+                    .join("\n");
+                format!("match field.tag() {{ {arms}\n_ => {{}} }}")
             }
         }
     }

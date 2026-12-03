@@ -1,0 +1,16 @@
+// A variant named like the generic param of a visitor.
+variant A {
+
+    // A case.
+    One: u8 = 1;
+}
+
+// A variant with a case without a value, named like the generic param of a visitor.
+variant E {
+
+    // A case without a value.
+    None = 1;
+
+    // A case.
+    One: u8 = 2;
+}

@@ -334,27 +334,27 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SignalVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: Signal = match key.as_str() {
+        let value: super::Signal = match key.as_str() {
             "Start" => {
                 proto_packet::support::next_empty_value(&mut map)?;
-                Signal::Start
+                super::Signal::Start
             }
             "1" => {
                 proto_packet::support::next_encoded_empty_value(&mut map)?;
-                Signal::Start
+                super::Signal::Start
             }
             "Stop" => {
                 proto_packet::support::next_empty_value(&mut map)?;
-                Signal::Stop
+                super::Signal::Stop
             }
             "2" => {
                 proto_packet::support::next_encoded_empty_value(&mut map)?;
-                Signal::Stop
+                super::Signal::Stop
             }
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                Signal::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::Signal::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;
@@ -366,8 +366,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SignalVisitor {
         E: proto_packet::serde::de::Error,
     {
         match text {
-            "Start" => Ok(Signal::Start),
-            "Stop" => Ok(Signal::Stop),
+            "Start" => Ok(super::Signal::Start),
+            "Stop" => Ok(super::Signal::Stop),
             text => Err(proto_packet::support::unknown_case(text)),
         }
     }

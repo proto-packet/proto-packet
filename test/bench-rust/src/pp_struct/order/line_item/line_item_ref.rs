@@ -19,10 +19,16 @@ impl LineItemRef<'_> {
 
         support::check_tail(bytes, 17, 1)?;
         support::check_unused_bits(bytes[16], 1)?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 17, 1, 0) })?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 17, 1, 1) })?;
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 16, 0) } {
-            support::check_absent(bytes, 12, 4)?;
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 17, 1, 0))?;
+        }
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 17, 1, 1))?;
+        }
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 16, 0) {
+                support::check_absent(bytes, 12, 4)?;
+            }
         }
         Ok(())
     }
@@ -106,10 +112,14 @@ impl<'a> LineItemRef<'a> {
     /// Gets the `discount` field.
     #[must_use]
     pub fn discount(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 16, 0) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 12) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 16, 0) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 12,
+                ))
+            } else {
+                None
+            }
         }
     }
 }

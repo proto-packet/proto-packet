@@ -315,8 +315,8 @@ impl LineItem {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -372,13 +372,15 @@ impl LineItem {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            sku: unsafe { fields.decode_unchecked::<String>(1, 0) },
-            description: unsafe { fields.decode_unchecked::<String>(2, 1) },
-            quantity: unsafe { fields.decode_unchecked::<u32>(3, 2) },
-            unit_price: unsafe { fields.decode_unchecked::<i64>(4, 3) },
-            discount: unsafe { fields.decode_unchecked::<u32>(5, 4) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                sku: fields.decode_unchecked::<String>(1, 0),
+                description: fields.decode_unchecked::<String>(2, 1),
+                quantity: fields.decode_unchecked::<u32>(3, 2),
+                unit_price: fields.decode_unchecked::<i64>(4, 3),
+                discount: fields.decode_unchecked::<u32>(5, 4),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.sku.is_some())

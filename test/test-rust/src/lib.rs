@@ -7,6 +7,7 @@
 pub mod boxing;
 pub mod deprecated;
 pub mod enums;
+pub mod generic_names;
 pub mod imports;
 pub mod levels;
 pub mod messages;

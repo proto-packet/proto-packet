@@ -2,7 +2,8 @@
 mod support;
 
 use proto_packet_test::variants::names::{
-    FunctionNames, FunctionNamesBuf, FunctionNamesRef, FunctionNamesView,
+    EmptyFormNames, EmptyFormNamesBuf, EmptyFormNamesRef, EmptyFormNamesView, FunctionNames,
+    FunctionNamesBuf, FunctionNamesRef, FunctionNamesView,
 };
 
 #[test]
@@ -48,5 +49,19 @@ fn function_names() {
         );
         let buf: FunctionNamesBuf = FunctionNamesBuf::new(bytes.clone()).unwrap();
         assert_eq!(buf.as_ref().as_bytes_(), getters[0], "{value:?}");
+    }
+}
+
+#[test]
+fn empty_form_names() {
+    // a case without a value can be named like a form too
+    for value in [EmptyFormNames::Ref, EmptyFormNames::View] {
+        check_forms!(
+            &value,
+            EmptyFormNames,
+            EmptyFormNamesRef,
+            EmptyFormNamesBuf,
+            EmptyFormNamesView
+        );
     }
 }

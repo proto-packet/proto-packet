@@ -14,3 +14,13 @@ variant FunctionNames {
     // A case named like the view of a type.
     View: u8 = 4;
 }
+
+// A variant with cases without values named like the forms of a type.
+variant EmptyFormNames {
+
+    // A case named like the ref of a type.
+    Ref = 1;
+
+    // A case named like the view of a type.
+    View = 2;
+}

@@ -341,7 +341,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagHolderVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(FlagHolder {
+        Ok(super::FlagHolder {
             first: proto_packet::support::required_field(first_, "first")?,
             flags: proto_packet::support::required_field(flags_, "flags")?,
             last: proto_packet::support::required_field(last_, "last")?,
@@ -352,7 +352,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagHolderVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(FlagHolder {
+        Ok(super::FlagHolder {
             first: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             flags: proto_packet::support::next_element::<crate::structs::layout::Flags, _>(
                 &mut seq, 1, &self,

@@ -421,35 +421,39 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListCasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: ListCases = match key.as_str() {
-            "One" => ListCases::One(proto_packet::support::next_value::<[u8; 3], _>(&mut map)?),
-            "1" => ListCases::One(proto_packet::support::next_encoded_value::<[u8; 3], _>(
+        let value: super::ListCases = match key.as_str() {
+            "One" => {
+                super::ListCases::One(proto_packet::support::next_value::<[u8; 3], _>(&mut map)?)
+            }
+            "1" => super::ListCases::One(proto_packet::support::next_encoded_value::<[u8; 3], _>(
                 &mut map,
             )?),
-            "Two" => ListCases::Two(proto_packet::support::next_value::<Vec<u8>, _>(&mut map)?),
-            "2" => ListCases::Two(proto_packet::support::next_encoded_value::<Vec<u8>, _>(
+            "Two" => {
+                super::ListCases::Two(proto_packet::support::next_value::<Vec<u8>, _>(&mut map)?)
+            }
+            "2" => super::ListCases::Two(proto_packet::support::next_encoded_value::<Vec<u8>, _>(
                 &mut map,
             )?),
-            "Three" => ListCases::Three(proto_packet::support::next_value::<
+            "Three" => super::ListCases::Three(proto_packet::support::next_value::<
                 std::collections::BTreeMap<String, u8>,
                 _,
             >(&mut map)?),
-            "3" => ListCases::Three(proto_packet::support::next_encoded_value::<
+            "3" => super::ListCases::Three(proto_packet::support::next_encoded_value::<
                 std::collections::BTreeMap<String, u8>,
                 _,
             >(&mut map)?),
-            "Four" => ListCases::Four(proto_packet::support::next_value::<
+            "Four" => super::ListCases::Four(proto_packet::support::next_value::<
                 std::collections::BTreeSet<String>,
                 _,
             >(&mut map)?),
-            "4" => ListCases::Four(proto_packet::support::next_encoded_value::<
+            "4" => super::ListCases::Four(proto_packet::support::next_encoded_value::<
                 std::collections::BTreeSet<String>,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                ListCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::ListCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;

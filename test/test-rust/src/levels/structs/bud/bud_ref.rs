@@ -29,13 +29,15 @@ impl BudRef<'_> {
         support::check_nested_levels(levels, 1)?;
         support::check_exact_len(bytes, 5)?;
         support::check_unused_bits(bytes[4], 1)?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 4, 0) } {
-            <crate::levels::structs::Leaf as support::Element>::validate_nested_element(
-                &bytes[0..4],
-                levels - 1,
-            )?;
-        } else {
-            support::check_absent(bytes, 0, 4)?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 4, 0) {
+                <crate::levels::structs::Leaf as support::Element>::validate_nested_element(
+                    &bytes[0..4],
+                    levels - 1,
+                )?;
+            } else {
+                support::check_absent(bytes, 0, 4)?;
+            }
         }
         Ok(())
     }
@@ -95,14 +97,14 @@ impl<'a> BudRef<'a> {
     /// Gets the `leaf` field.
     #[must_use]
     pub fn leaf(&self) -> Option<crate::levels::structs::LeafRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 4, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<crate::levels::structs::Leaf>(
-                    self.bytes, 0,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 4, 0) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    crate::levels::structs::Leaf,
+                >(self.bytes, 0))
+            } else {
+                None
+            }
         }
     }
 }

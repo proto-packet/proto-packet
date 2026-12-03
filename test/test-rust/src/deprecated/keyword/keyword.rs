@@ -260,7 +260,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeywordVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Keyword {
+        Ok(super::Keyword {
             deprecated: proto_packet::support::required_field(deprecated_, "deprecated")?,
         })
     }
@@ -269,7 +269,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeywordVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Keyword {
+        Ok(super::Keyword {
             deprecated: proto_packet::support::next_element::<bool, _>(&mut seq, 0, &self)?,
         })
     }

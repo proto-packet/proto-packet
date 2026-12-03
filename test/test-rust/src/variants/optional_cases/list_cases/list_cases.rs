@@ -382,33 +382,33 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListCasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: ListCases = match key.as_str() {
-            "One" => ListCases::One(proto_packet::support::next_value::<Option<[u8; 3]>, _>(
-                &mut map,
-            )?),
-            "1" => ListCases::One(proto_packet::support::next_encoded_value::<
+        let value: super::ListCases = match key.as_str() {
+            "One" => super::ListCases::One(
+                proto_packet::support::next_value::<Option<[u8; 3]>, _>(&mut map)?,
+            ),
+            "1" => super::ListCases::One(proto_packet::support::next_encoded_value::<
                 Option<[u8; 3]>,
                 _,
             >(&mut map)?),
-            "Two" => ListCases::Two(proto_packet::support::next_value::<Option<Vec<u8>>, _>(
-                &mut map,
-            )?),
-            "2" => ListCases::Two(proto_packet::support::next_encoded_value::<
+            "Two" => super::ListCases::Two(
+                proto_packet::support::next_value::<Option<Vec<u8>>, _>(&mut map)?,
+            ),
+            "2" => super::ListCases::Two(proto_packet::support::next_encoded_value::<
                 Option<Vec<u8>>,
                 _,
             >(&mut map)?),
-            "Three" => ListCases::Three(proto_packet::support::next_value::<
+            "Three" => super::ListCases::Three(proto_packet::support::next_value::<
                 Option<std::collections::BTreeMap<String, u8>>,
                 _,
             >(&mut map)?),
-            "3" => ListCases::Three(proto_packet::support::next_encoded_value::<
+            "3" => super::ListCases::Three(proto_packet::support::next_encoded_value::<
                 Option<std::collections::BTreeMap<String, u8>>,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                ListCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::ListCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;

@@ -344,27 +344,30 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatCasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: FloatCases = match key.as_str() {
-            "One" => FloatCases::One(proto_packet::support::next_value::<
+        let value: super::FloatCases = match key.as_str() {
+            "One" => super::FloatCases::One(proto_packet::support::next_value::<
                 proto_packet::types::Float32,
                 _,
             >(&mut map)?),
-            "1" => FloatCases::One(proto_packet::support::next_encoded_value::<
+            "1" => super::FloatCases::One(proto_packet::support::next_encoded_value::<
                 proto_packet::types::Float32,
                 _,
             >(&mut map)?),
-            "Two" => FloatCases::Two(proto_packet::support::next_value::<
+            "Two" => super::FloatCases::Two(proto_packet::support::next_value::<
                 proto_packet::types::Float64,
                 _,
             >(&mut map)?),
-            "2" => FloatCases::Two(proto_packet::support::next_encoded_value::<
+            "2" => super::FloatCases::Two(proto_packet::support::next_encoded_value::<
                 proto_packet::types::Float64,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                FloatCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::FloatCases::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

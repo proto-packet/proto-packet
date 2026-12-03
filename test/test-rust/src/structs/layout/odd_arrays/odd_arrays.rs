@@ -373,7 +373,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddArraysVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(OddArrays {
+        Ok(super::OddArrays {
             flags: proto_packet::support::required_field(flags_, "flags")?,
             empties: proto_packet::support::required_field(empties_, "empties")?,
             last: proto_packet::support::required_field(last_, "last")?,
@@ -384,7 +384,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddArraysVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(OddArrays {
+        Ok(super::OddArrays {
             flags: proto_packet::support::next_element::<[[bool; 3]; 2], _>(&mut seq, 0, &self)?,
             empties: proto_packet::support::next_element::<[crate::structs::empty::Empty; 2], _>(
                 &mut seq, 1, &self,

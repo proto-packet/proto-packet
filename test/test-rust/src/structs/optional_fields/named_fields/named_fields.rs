@@ -108,8 +108,7 @@ impl NamedFields {
 
         unsafe {
             support::write_value_unchecked(&u8::from(self.one().is_some()), target, 0);
-            let end: usize = support::write_optional_value_unchecked(self.one(), target, 1);
-            end
+            support::write_optional_value_unchecked(self.one(), target, 1)
         }
     }
 }
@@ -277,14 +276,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(NamedFields { one: one_ })
+        Ok(super::NamedFields { one: one_ })
     }
 
     fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(NamedFields {
+        Ok(super::NamedFields {
             one: proto_packet::support::next_element::<
                 Option<crate::structs::optional_fields::GeneralFields>,
                 _,

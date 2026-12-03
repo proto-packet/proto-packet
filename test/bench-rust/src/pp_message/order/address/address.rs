@@ -279,8 +279,8 @@ impl Address {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -335,12 +335,14 @@ impl Address {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            street: unsafe { fields.decode_unchecked::<String>(1, 0) },
-            city: unsafe { fields.decode_unchecked::<String>(2, 1) },
-            zip: unsafe { fields.decode_unchecked::<String>(3, 2) },
-            country: unsafe { fields.decode_unchecked::<String>(4, 3) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                street: fields.decode_unchecked::<String>(1, 0),
+                city: fields.decode_unchecked::<String>(2, 1),
+                zip: fields.decode_unchecked::<String>(3, 2),
+                country: fields.decode_unchecked::<String>(4, 3),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.street.is_some())

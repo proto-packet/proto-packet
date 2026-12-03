@@ -332,13 +332,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for Vec3Visitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut x_: Option<u32> = None;
+        let mut first_: Option<u32> = None;
         let mut y_: Option<u32> = None;
-        let mut set_y_: Option<u32> = None;
+        let mut y_setter_: Option<u32> = None;
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "x" => proto_packet::support::set_field(
-                    &mut x_,
+                    &mut first_,
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "x",
                 )?,
@@ -348,17 +348,17 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for Vec3Visitor {
                     "y",
                 )?,
                 "set_y" => proto_packet::support::set_field(
-                    &mut set_y_,
+                    &mut y_setter_,
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "set_y",
                 )?,
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Vec3 {
-            first: proto_packet::support::required_field(x_, "x")?,
+        Ok(super::Vec3 {
+            first: proto_packet::support::required_field(first_, "x")?,
             y: proto_packet::support::required_field(y_, "y")?,
-            y_setter: proto_packet::support::required_field(set_y_, "set_y")?,
+            y_setter: proto_packet::support::required_field(y_setter_, "set_y")?,
         })
     }
 
@@ -366,7 +366,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for Vec3Visitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Vec3 {
+        Ok(super::Vec3 {
             first: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             y: proto_packet::support::next_element::<u32, _>(&mut seq, 1, &self)?,
             y_setter: proto_packet::support::next_element::<u32, _>(&mut seq, 2, &self)?,

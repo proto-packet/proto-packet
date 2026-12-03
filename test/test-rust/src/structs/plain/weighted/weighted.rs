@@ -312,7 +312,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WeightedVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Weighted {
+        Ok(super::Weighted {
             id: proto_packet::support::required_field(id_, "id")?,
             weight: proto_packet::support::required_field(weight_, "weight")?,
         })
@@ -322,7 +322,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WeightedVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Weighted {
+        Ok(super::Weighted {
             id: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             weight: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 1, &self,

@@ -23,7 +23,8 @@ impl RustGenerator {
     /// The name of the function of a native message that encodes its fields with an encoder.
     ///
     /// # Note
-    /// - Only a field named like a function has a getter that ends with `_`, & `encode_fields` isn't.
+    /// - Only a field named like a function has a getter that ends with `_`.
+    /// - No field is named `encode_fields`, so the name can't conflict.
     pub(crate) const ENCODE_FIELDS: &str = "encode_fields_";
 
     /// The name of the function of a native message that encodes it with its unknown fields.
@@ -87,28 +88,41 @@ impl RustGenerator {
             .fields()
             .iter()
             .map(|field: &MessageField| {
-                let member: MemberContext = self.member_context(
-                    project_context,
-                    field,
-                    field.field_name().value(),
-                    field.type_tag(),
-                    field.is_boxed(),
-                    true,
-                );
-                let tag_number: u16 = field.tag_number().get();
-                let tag_index: usize = tag_numbers.partition_point(|tag: &u16| *tag < tag_number);
-                MessageFieldContext::new(member, tag_number, tag_index)
+                self.message_field_context(project_context, field, tag_numbers.as_slice())
             })
             .collect();
         MessageContext::new(
             message.type_name().to_string(),
-            self.rust_name(message, message.type_name().value())
-                .to_string(),
+            self.type_rust_name(message).to_string(),
             SchemaWriter.message_text(message),
             fields,
             project_context.levels().named_levels(name),
         )
         .with_builder_borrowed(project_context.is_builder_borrowed(name))
         .with_deprecated(message.is_deprecated())
+    }
+
+    /// Creates the context of the message `field`, in the `project_context`.
+    ///
+    /// # Note
+    /// - The `tag_numbers` are those of every field of the message, from smallest to largest.
+    /// - The index of the tag of a field is its place in the `tag_numbers`.
+    fn message_field_context(
+        &self,
+        project_context: &ProjectContext,
+        field: &MessageField,
+        tag_numbers: &[u16],
+    ) -> MessageFieldContext {
+        let member: MemberContext = self.member_context(
+            project_context,
+            field,
+            field.field_name().value(),
+            field.type_tag(),
+            field.is_boxed(),
+            true,
+        );
+        let tag_number: u16 = field.tag_number().get();
+        let tag_index: usize = tag_numbers.partition_point(|tag: &u16| *tag < tag_number);
+        MessageFieldContext::new(member, tag_number, tag_index)
     }
 }

@@ -1,0 +1,9 @@
+// error: G_CALL_NAME_CONFLICT
+
+// Two calls with the same name in Rust.
+service Bad {
+    get: u32 returns u32 {
+        config rust.name = "find";
+    };
+    find: u32 returns u32;
+}

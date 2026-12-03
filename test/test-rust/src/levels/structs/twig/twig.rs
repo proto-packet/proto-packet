@@ -273,7 +273,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TwigVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Twig {
+        Ok(super::Twig {
             leaf: proto_packet::support::required_field(leaf_, "leaf")?,
         })
     }
@@ -282,7 +282,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TwigVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Twig {
+        Ok(super::Twig {
             leaf: proto_packet::support::next_element::<crate::levels::structs::Leaf, _>(
                 &mut seq, 0, &self,
             )?,

@@ -192,8 +192,7 @@ impl ListFields {
             support::write_value_unchecked(self.one(), target, 0);
             let end: usize = support::write_value_unchecked(self.two(), target, 7);
             support::encode_end_unchecked(end - 3, target, 3);
-            let end: usize = support::write_value_unchecked(self.three(), target, end);
-            end
+            support::write_value_unchecked(self.three(), target, end)
         }
     }
 }
@@ -373,7 +372,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(ListFields {
+        Ok(super::ListFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -384,7 +383,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(ListFields {
+        Ok(super::ListFields {
             one: proto_packet::support::next_element::<[u8; 3], _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<Vec<u8>, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<std::collections::BTreeMap<String, u8>, _>(

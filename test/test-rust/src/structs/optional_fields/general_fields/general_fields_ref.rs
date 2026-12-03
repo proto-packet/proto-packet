@@ -19,21 +19,29 @@ impl GeneralFieldsRef<'_> {
 
         support::check_tail(bytes, 21, 0)?;
         support::check_unused_bits(bytes[20], 5)?;
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 20, 0) } {
-            support::check_absent_bit(bytes, 20, 1)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 20, 0) {
+                support::check_absent_bit(bytes, 20, 1)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 20, 2) } {
-            support::check_absent(bytes, 0, 16)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 20, 2) {
+                support::check_absent(bytes, 0, 16)?;
+            }
         }
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 20, 3) } {
-            support::check_char(bytes, 16)?;
-        } else {
-            support::check_absent(bytes, 16, 4)?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 20, 3) {
+                support::check_char(bytes, 16)?;
+            } else {
+                support::check_absent(bytes, 16, 4)?;
+            }
         }
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 20, 4) } {
-            support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 21, 0, 0) })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 21, 0, 0) })?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 20, 4) {
+                support::check_utf8(support::read_tail_unchecked(bytes, 21, 0, 0))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 21, 0, 0))?;
+            }
         }
         Ok(())
     }
@@ -93,46 +101,56 @@ impl<'a> GeneralFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> Option<bool> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 0) } {
-            Some(unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 1) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 0) {
+                Some(proto_packet::support::decode_bool_bit_unchecked(
+                    self.bytes, 20, 1,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<proto_packet::types::Uuid> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 2) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<proto_packet::types::Uuid>(
-                    self.bytes, 0,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 2) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    proto_packet::types::Uuid,
+                >(self.bytes, 0))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> Option<char> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 3) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<char>(self.bytes, 16) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 3) {
+                Some(proto_packet::support::read_value_unchecked::<char>(
+                    self.bytes, 16,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<&'a str> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 4) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<String>(self.bytes, 21, 0, 0)
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 20, 4) {
+                Some(proto_packet::support::read_tail_value_unchecked::<String>(
+                    self.bytes, 21, 0, 0,
+                ))
+            } else {
+                None
+            }
         }
     }
 }

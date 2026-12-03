@@ -415,29 +415,38 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: FunctionNames = match key.as_str() {
-            "Bytes" => FunctionNames::Bytes(proto_packet::support::next_value::<u8, _>(&mut map)?),
-            "1" => FunctionNames::Bytes(proto_packet::support::next_encoded_value::<u8, _>(
+        let value: super::FunctionNames = match key.as_str() {
+            "Bytes" => {
+                super::FunctionNames::Bytes(proto_packet::support::next_value::<u8, _>(&mut map)?)
+            }
+            "1" => super::FunctionNames::Bytes(proto_packet::support::next_encoded_value::<u8, _>(
                 &mut map,
             )?),
-            "Ref" => FunctionNames::Ref(proto_packet::support::next_value::<u8, _>(&mut map)?),
-            "2" => FunctionNames::Ref(proto_packet::support::next_encoded_value::<u8, _>(
+            "Ref" => {
+                super::FunctionNames::Ref(proto_packet::support::next_value::<u8, _>(&mut map)?)
+            }
+            "2" => super::FunctionNames::Ref(proto_packet::support::next_encoded_value::<u8, _>(
                 &mut map,
             )?),
             "Variant" => {
-                FunctionNames::Variant(proto_packet::support::next_value::<u8, _>(&mut map)?)
+                super::FunctionNames::Variant(proto_packet::support::next_value::<u8, _>(&mut map)?)
             }
-            "3" => FunctionNames::Variant(proto_packet::support::next_encoded_value::<u8, _>(
-                &mut map,
-            )?),
-            "View" => FunctionNames::View(proto_packet::support::next_value::<u8, _>(&mut map)?),
-            "4" => FunctionNames::View(proto_packet::support::next_encoded_value::<u8, _>(
+            "3" => super::FunctionNames::Variant(
+                proto_packet::support::next_encoded_value::<u8, _>(&mut map)?,
+            ),
+            "View" => {
+                super::FunctionNames::View(proto_packet::support::next_value::<u8, _>(&mut map)?)
+            }
+            "4" => super::FunctionNames::View(proto_packet::support::next_encoded_value::<u8, _>(
                 &mut map,
             )?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                FunctionNames::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::FunctionNames::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

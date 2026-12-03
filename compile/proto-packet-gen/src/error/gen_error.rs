@@ -1,5 +1,5 @@
 use crate::Language;
-use proto_packet_tree::{CaseName, ConfigName, FieldName, ModPath, TypeName};
+use proto_packet_tree::{CallName, CaseName, ConfigName, FieldName, ModPath, TypeName};
 use std::fmt::{Display, Formatter};
 
 /// An error generating the code of a linked project.
@@ -50,7 +50,9 @@ pub enum GenError {
         name: String,
     },
 
-    /// A schema file has a name the generated code has for another file. (ex: `lib` in Rust)
+    /// The first module of a schema file has a name the generated code has for another file.
+    ///
+    /// (ex: `lib` & `lib.x` in Rust)
     ReservedModName {
         /// The language.
         language: Language,
@@ -109,17 +111,17 @@ pub enum GenError {
         name: String,
     },
 
-    /// Two cases of a variant make the same function in the generated code.
+    /// Two cases of an enum or a variant make the same case or function in the generated code.
     ///
-    /// (ex: `FooBar` & `Foo_Bar` both make `as_foo_bar` in Rust)
+    /// (ex: `FooBar` & `Foo_Bar` both make `set_foo_bar` in Rust)
     CaseNameConflict {
         /// The language.
         language: Language,
 
-        /// The mod path of the schema file with the variant.
+        /// The mod path of the schema file with the enum or the variant.
         mod_path: ModPath,
 
-        /// The name of the variant.
+        /// The name of the enum or the variant.
         type_name: TypeName,
 
         /// The name of the first case.
@@ -127,6 +129,29 @@ pub enum GenError {
 
         /// The name of the second case.
         second: CaseName,
+
+        /// The name of the case or the function in the generated code.
+        name: String,
+    },
+
+    /// Two calls of a service make the same function in the generated code.
+    ///
+    /// (ex: `get` renamed to `find` & `find` both make `find` in Rust)
+    CallNameConflict {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the service.
+        mod_path: ModPath,
+
+        /// The name of the service.
+        type_name: TypeName,
+
+        /// The name of the first call.
+        first: CallName,
+
+        /// The name of the second call.
+        second: CallName,
 
         /// The name of the function in the generated code.
         name: String,
@@ -187,6 +212,7 @@ impl GenError {
             Self::ReservedCaseName { .. } => "G_RESERVED_CASE_NAME",
             Self::FieldNameConflict { .. } => "G_FIELD_NAME_CONFLICT",
             Self::CaseNameConflict { .. } => "G_CASE_NAME_CONFLICT",
+            Self::CallNameConflict { .. } => "G_CALL_NAME_CONFLICT",
             Self::UnknownConfig { .. } => "G_UNKNOWN_CONFIG",
             Self::InvalidConfig { .. } => "G_INVALID_CONFIG",
         }
@@ -202,6 +228,7 @@ impl GenError {
             | Self::ReservedCaseName { language, .. }
             | Self::FieldNameConflict { language, .. }
             | Self::CaseNameConflict { language, .. }
+            | Self::CallNameConflict { language, .. }
             | Self::UnknownConfig { language, .. }
             | Self::InvalidConfig { language, .. } => *language,
         }
@@ -217,6 +244,7 @@ impl GenError {
             | Self::ReservedCaseName { mod_path, .. }
             | Self::FieldNameConflict { mod_path, .. }
             | Self::CaseNameConflict { mod_path, .. }
+            | Self::CallNameConflict { mod_path, .. }
             | Self::UnknownConfig { mod_path, .. }
             | Self::InvalidConfig { mod_path, .. } => mod_path,
         }
@@ -249,7 +277,7 @@ impl Display for GenError {
             ),
             Self::ReservedModName { mod_path, .. } => write!(
                 f,
-                "the name of the schema file `{mod_path}` is reserved in {language}"
+                "the first module of the schema file `{mod_path}` is reserved in {language}"
             ),
             Self::ReservedTypeName { type_name, .. } => write!(
                 f,
@@ -282,6 +310,16 @@ impl Display for GenError {
             } => write!(
                 f,
                 "the cases `{first}` & `{second}` of `{type_name}` both make `{name}` in {language}"
+            ),
+            Self::CallNameConflict {
+                type_name,
+                first,
+                second,
+                name,
+                ..
+            } => write!(
+                f,
+                "the calls `{first}` & `{second}` of `{type_name}` both make `{name}` in {language}"
             ),
             Self::UnknownConfig { config_name, .. } => write!(
                 f,

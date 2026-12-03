@@ -19,27 +19,39 @@ impl MapFieldsRef<'_> {
 
         support::check_tail(bytes, 1, 6)?;
         support::check_unused_bits(bytes[0], 1)?;
-        support::MapRef::<u32, u64>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 6, 0)
-        })?;
-        support::MapRef::<String, String>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 6, 1)
-        })?;
-        support::MapRef::<crate::structs::nested::Point, crate::structs::types::SpecialTypes>::validate(unsafe { support::read_tail_unchecked(bytes, 1, 6, 2) })?;
-        support::MapRef::<Vec<u8>, Vec<String>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 6, 3)
-        })?;
-        support::MapRef::<u8, std::collections::BTreeMap<u8, bool>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 6, 4)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 0, 0) } {
-            support::MapRef::<proto_packet::types::Uuid, [proto_packet::types::Float32; 2]>::validate(unsafe { support::read_tail_unchecked(bytes, 1, 6, 5) })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 1, 6, 5) })?;
+        unsafe {
+            support::MapRef::<u32, u64>::validate(support::read_tail_unchecked(bytes, 1, 6, 0))?;
         }
-        support::MapRef::<u32, crate::structs::empty::Empty>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 6, 6)
-        })?;
+        unsafe {
+            support::MapRef::<String, String>::validate(support::read_tail_unchecked(
+                bytes, 1, 6, 1,
+            ))?;
+        }
+        unsafe {
+            support::MapRef::<crate::structs::nested::Point, crate::structs::types::SpecialTypes>::validate(support::read_tail_unchecked(bytes, 1, 6, 2))?;
+        }
+        unsafe {
+            support::MapRef::<Vec<u8>, Vec<String>>::validate(support::read_tail_unchecked(
+                bytes, 1, 6, 3,
+            ))?;
+        }
+        unsafe {
+            support::MapRef::<u8, std::collections::BTreeMap<u8, bool>>::validate(
+                support::read_tail_unchecked(bytes, 1, 6, 4),
+            )?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 0, 0) {
+                support::MapRef::<proto_packet::types::Uuid, [proto_packet::types::Float32; 2]>::validate(support::read_tail_unchecked(bytes, 1, 6, 5))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 1, 6, 5))?;
+            }
+        }
+        unsafe {
+            support::MapRef::<u32, crate::structs::empty::Empty>::validate(
+                support::read_tail_unchecked(bytes, 1, 6, 6),
+            )?;
+        }
         Ok(())
     }
 }
@@ -156,17 +168,17 @@ impl<'a> MapFieldsRef<'a> {
     ) -> Option<
         proto_packet::io::MapRef<'a, proto_packet::types::Uuid, [proto_packet::types::Float32; 2]>,
     > {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
                     std::collections::BTreeMap<
                         proto_packet::types::Uuid,
                         [proto_packet::types::Float32; 2],
                     >,
-                >(self.bytes, 1, 6, 5)
-            })
-        } else {
-            None
+                >(self.bytes, 1, 6, 5))
+            } else {
+                None
+            }
         }
     }
 

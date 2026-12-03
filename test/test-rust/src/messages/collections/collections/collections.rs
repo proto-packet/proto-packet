@@ -200,6 +200,7 @@ impl Collections {
     /// Sets the element at the `index` of the `one` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_one_at(&mut self, index: usize, value: u32) -> Option<u32> {
         let element: &mut u32 = self.one.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -229,6 +230,7 @@ impl Collections {
     /// Sets the element at the `index` of the `two` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_two_at(&mut self, index: usize, value: String) -> Option<String> {
         let element: &mut String = self.two.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -261,6 +263,7 @@ impl Collections {
     /// Sets the element at the `index` of the `three` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_three_at(
         &mut self,
         index: usize,
@@ -295,6 +298,7 @@ impl Collections {
     /// Sets the element at the `index` of the `four` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_four_at(&mut self, index: usize, value: u16) -> Option<u16> {
         let element: &mut u16 = self.four.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -324,6 +328,7 @@ impl Collections {
     /// Sets the element at the `index` of the `five` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_five_at(&mut self, index: usize, value: bool) -> Option<bool> {
         let element: &mut bool = self.five.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -353,6 +358,7 @@ impl Collections {
     /// Sets the element at the `index` of the `six` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_six_at(&mut self, index: usize, value: String) -> Option<String> {
         let element: &mut String = self.six.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -486,6 +492,7 @@ impl Collections {
     /// Sets the element at the `index` of the `nine` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_nine_at(
         &mut self,
         index: usize,
@@ -678,8 +685,8 @@ impl Collections {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -763,31 +770,8 @@ impl Collections {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            one: unsafe { fields.decode_unchecked::<Vec<u32>>(1, 0) },
-            two: unsafe { fields.decode_unchecked::<Vec<String>>(2, 1) },
-            three: unsafe {
-                fields.decode_unchecked::<Vec<crate::messages::collections::Entry>>(3, 2)
-            },
-            four: unsafe { fields.decode_unchecked::<[u16; 3]>(4, 3) },
-            five: unsafe { fields.decode_unchecked::<[bool; 10]>(5, 4) },
-            six: unsafe { fields.decode_unchecked::<[String; 2]>(6, 5) },
-            seven: unsafe {
-                fields.decode_unchecked::<std::collections::BTreeMap<String, u32>>(7, 6)
-            },
-            eight: unsafe {
-                fields.decode_unchecked::<std::collections::BTreeMap<
-                    crate::messages::collections::Entry,
-                    crate::messages::collections::Entry,
-                >>(8, 7)
-            },
-            nine: unsafe {
-                fields.decode_boxed_unchecked::<[crate::messages::collections::Entry; 2]>(9, 8)
-            },
-            ten: unsafe {
-                fields.decode_unchecked::<std::collections::BTreeSet<crate::messages::collections::Entry>>(10, 9)
-            },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self { one: fields.decode_unchecked::<Vec<u32>>(1, 0), two: fields.decode_unchecked::<Vec<String>>(2, 1), three: fields.decode_unchecked::<Vec<crate::messages::collections::Entry>>(3, 2), four: fields.decode_unchecked::<[u16; 3]>(4, 3), five: fields.decode_unchecked::<[bool; 10]>(5, 4), six: fields.decode_unchecked::<[String; 2]>(6, 5), seven: fields.decode_unchecked::<std::collections::BTreeMap<String, u32>>(7, 6), eight: fields.decode_unchecked::<std::collections::BTreeMap<crate::messages::collections::Entry, crate::messages::collections::Entry>>(8, 7), nine: fields.decode_boxed_unchecked::<[crate::messages::collections::Entry; 2]>(9, 8), ten: fields.decode_unchecked::<std::collections::BTreeSet<crate::messages::collections::Entry>>(10, 9), unknown_fields_: proto_packet::message::UnknownFields::default() }
         };
         if fields.len()
             != usize::from(message.one.is_some())
@@ -967,7 +951,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: Collections = <Collections as Default>::default();
+        let mut message: super::Collections = <super::Collections as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(

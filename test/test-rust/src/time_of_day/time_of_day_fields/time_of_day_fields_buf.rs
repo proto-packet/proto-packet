@@ -143,14 +143,13 @@ impl TimeOfDayFieldsBuf {
         index: usize,
         value: &proto_packet::types::TimeOfDay,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<proto_packet::types::TimeOfDay, _>(
-                self.as_ref().three().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 33, 1, 0, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                proto_packet::types::TimeOfDay,
+                _,
+            >(self.as_ref().three().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 33, 1, 0, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `five` field.
@@ -164,14 +163,13 @@ impl TimeOfDayFieldsBuf {
         index: usize,
         value: &crate::time_of_day::Hours,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::time_of_day::Hours, _>(
-                self.as_ref().five().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 33, 1, 1, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::time_of_day::Hours,
+                _,
+            >(self.as_ref().five().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 33, 1, 1, &encoded)
+        }
     }
 }
 

@@ -309,17 +309,15 @@ impl CollectionsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
     pub fn set_one_at(&mut self, index: usize, value: &u32) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<u32, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<u32, _>(
                 match self.as_ref().one() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(1).unwrap() },
@@ -335,17 +333,15 @@ impl CollectionsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
     pub fn set_two_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<String, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<String, _>(
                 match self.as_ref().two() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 index,
                 &value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(2).unwrap() },
@@ -365,8 +361,8 @@ impl CollectionsBuf {
         index: usize,
         value: &crate::messages::collections::Entry,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
                 crate::messages::collections::Entry,
                 _,
             >(
@@ -376,9 +372,7 @@ impl CollectionsBuf {
                 },
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(3).unwrap() },
@@ -391,20 +385,19 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
     pub fn set_four_at(&mut self, index: usize, value: &u16) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<u16, 3, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::array_with_element_unchecked::<u16, 3, _>(
                 self.as_ref()
                     .four()
                     .ok_or(proto_packet::Error::IndexOutOfRange)?
                     .as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(4).unwrap() },
@@ -417,20 +410,20 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
     pub fn set_five_at(&mut self, index: usize, value: &bool) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<bool, 10, _>(
-                self.as_ref()
-                    .five()
-                    .ok_or(proto_packet::Error::IndexOutOfRange)?
-                    .as_bytes(),
-                index,
-                value,
-            )
-        }?;
         unsafe {
+            let encoded: Vec<u8> =
+                proto_packet::support::array_with_element_unchecked::<bool, 10, _>(
+                    self.as_ref()
+                        .five()
+                        .ok_or(proto_packet::Error::IndexOutOfRange)?
+                        .as_bytes(),
+                    index,
+                    value,
+                )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(5).unwrap() },
@@ -443,20 +436,20 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
     pub fn set_six_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<String, 2, _>(
-                self.as_ref()
-                    .six()
-                    .ok_or(proto_packet::Error::IndexOutOfRange)?
-                    .as_bytes(),
-                index,
-                &value,
-            )
-        }?;
         unsafe {
+            let encoded: Vec<u8> =
+                proto_packet::support::array_with_element_unchecked::<String, 2, _>(
+                    self.as_ref()
+                        .six()
+                        .ok_or(proto_packet::Error::IndexOutOfRange)?
+                        .as_bytes(),
+                    index,
+                    &value,
+                )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(6).unwrap() },
@@ -475,17 +468,15 @@ impl CollectionsBuf {
         key: &String,
         value: &u32,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<String, u32, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<String, u32, _>(
                 match self.as_ref().seven() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 key,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(7).unwrap() },
@@ -494,31 +485,29 @@ impl CollectionsBuf {
         }
     }
 
-    /// Removes the entry of the `key` from the `seven` field. Returns if the key was in the map.
+    /// Removes the `key` from the `seven` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
     pub fn remove_seven_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<String, u32>(
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<String, u32>(
                 match self.as_ref().seven() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
+            )? {
+                Some(encoded) => {
                     proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
                         const { std::num::NonZeroU16::new(7).unwrap() },
                         Some(&encoded),
-                    )
-                }?;
-                Ok(true)
+                    )?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 
@@ -532,8 +521,8 @@ impl CollectionsBuf {
         key: &crate::messages::collections::Entry,
         value: &crate::messages::collections::Entry,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 crate::messages::collections::Entry,
                 crate::messages::collections::Entry,
                 _,
@@ -544,9 +533,7 @@ impl CollectionsBuf {
                 },
                 key,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(8).unwrap() },
@@ -555,7 +542,7 @@ impl CollectionsBuf {
         }
     }
 
-    /// Removes the entry of the `key` from the `eight` field. Returns if the key was in the map.
+    /// Removes the `key` from the `eight` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
@@ -563,8 +550,8 @@ impl CollectionsBuf {
         &mut self,
         key: &crate::messages::collections::Entry,
     ) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<
                 crate::messages::collections::Entry,
                 crate::messages::collections::Entry,
             >(
@@ -573,19 +560,17 @@ impl CollectionsBuf {
                     None => &[],
                 },
                 key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
+            )? {
+                Some(encoded) => {
                     proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
                         const { std::num::NonZeroU16::new(8).unwrap() },
                         Some(&encoded),
-                    )
-                }?;
-                Ok(true)
+                    )?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 
@@ -593,6 +578,7 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
     pub fn set_nine_at(
@@ -600,8 +586,8 @@ impl CollectionsBuf {
         index: usize,
         value: &crate::messages::collections::Entry,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::array_with_element_unchecked::<
                 crate::messages::collections::Entry,
                 2,
                 _,
@@ -612,9 +598,7 @@ impl CollectionsBuf {
                     .as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(9).unwrap() },
@@ -632,26 +616,26 @@ impl CollectionsBuf {
         &mut self,
         value: &crate::messages::collections::Entry,
     ) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::set_with_element_unchecked::<crate::messages::collections::Entry>(
+        unsafe {
+            match proto_packet::support::set_with_element_unchecked::<
+                crate::messages::collections::Entry,
+            >(
                 match self.as_ref().ten() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 value,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
+            )? {
+                Some(encoded) => {
                     proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
                         const { std::num::NonZeroU16::new(10).unwrap() },
                         Some(&encoded),
-                    )
-                }?;
-                Ok(true)
+                    )?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 
@@ -663,8 +647,8 @@ impl CollectionsBuf {
         &mut self,
         value: &crate::messages::collections::Entry,
     ) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::set_without_element_unchecked::<
+        unsafe {
+            match proto_packet::support::set_without_element_unchecked::<
                 crate::messages::collections::Entry,
             >(
                 match self.as_ref().ten() {
@@ -672,19 +656,17 @@ impl CollectionsBuf {
                     None => &[],
                 },
                 value,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
+            )? {
+                Some(encoded) => {
                     proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
                         const { std::num::NonZeroU16::new(10).unwrap() },
                         Some(&encoded),
-                    )
-                }?;
-                Ok(true)
+                    )?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 }

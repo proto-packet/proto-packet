@@ -19,8 +19,10 @@ impl ManyBitsRef<'_> {
 
         support::check_exact_len(bytes, 2)?;
         support::check_unused_bits(bytes[1], 3)?;
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 1, 1) } {
-            support::check_absent_bit(bytes, 1, 2)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 1, 1) {
+                support::check_absent_bit(bytes, 1, 2)?;
+            }
         }
         Ok(())
     }
@@ -134,10 +136,14 @@ impl<'a> ManyBitsRef<'a> {
     /// Gets the `ten` field.
     #[must_use]
     pub fn ten(&self) -> Option<bool> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 1) } {
-            Some(unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 2) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 1, 1) {
+                Some(proto_packet::support::decode_bool_bit_unchecked(
+                    self.bytes, 1, 2,
+                ))
+            } else {
+                None
+            }
         }
     }
 }

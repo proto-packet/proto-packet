@@ -199,8 +199,7 @@ impl GeneralFields {
                 target,
                 20,
             );
-            let end: usize = support::write_optional_value_unchecked(self.four(), target, 21);
-            end
+            support::write_optional_value_unchecked(self.four(), target, 21)
         }
     }
 }
@@ -395,7 +394,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(GeneralFields {
+        Ok(super::GeneralFields {
             one: one_,
             two: two_,
             three: three_,
@@ -407,7 +406,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(GeneralFields {
+        Ok(super::GeneralFields {
             one: proto_packet::support::next_element::<Option<bool>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<Option<proto_packet::types::Uuid>, _>(
                 &mut seq, 1, &self,

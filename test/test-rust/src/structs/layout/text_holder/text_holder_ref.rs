@@ -18,10 +18,14 @@ impl TextHolderRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 1, 1)?;
-        crate::structs::layout::TextsRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 1, 0)
-        })?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 1, 1, 1) })?;
+        unsafe {
+            crate::structs::layout::TextsRef::validate(support::read_tail_unchecked(
+                bytes, 1, 1, 0,
+            ))?;
+        }
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 1, 1, 1))?;
+        }
         Ok(())
     }
 }

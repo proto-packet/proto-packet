@@ -465,47 +465,47 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FruitVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: Fruit = match key.as_str() {
-            "Seed" => Fruit::Seed(proto_packet::support::next_value::<u32, _>(&mut map)?),
-            "1" => Fruit::Seed(proto_packet::support::next_encoded_value::<u32, _>(
+        let value: super::Fruit = match key.as_str() {
+            "Seed" => super::Fruit::Seed(proto_packet::support::next_value::<u32, _>(&mut map)?),
+            "1" => super::Fruit::Seed(proto_packet::support::next_encoded_value::<u32, _>(
                 &mut map,
             )?),
-            "Leaf" => Fruit::Leaf(proto_packet::support::next_value::<
+            "Leaf" => super::Fruit::Leaf(proto_packet::support::next_value::<
                 crate::levels::structs::Leaf,
                 _,
             >(&mut map)?),
-            "2" => Fruit::Leaf(proto_packet::support::next_encoded_value::<
+            "2" => super::Fruit::Leaf(proto_packet::support::next_encoded_value::<
                 crate::levels::structs::Leaf,
                 _,
             >(&mut map)?),
-            "Bud" => Fruit::Bud(proto_packet::support::next_value::<
+            "Bud" => super::Fruit::Bud(proto_packet::support::next_value::<
                 crate::levels::structs::Bud,
                 _,
             >(&mut map)?),
-            "3" => Fruit::Bud(proto_packet::support::next_encoded_value::<
+            "3" => super::Fruit::Bud(proto_packet::support::next_encoded_value::<
                 crate::levels::structs::Bud,
                 _,
             >(&mut map)?),
-            "Buds" => Fruit::Buds(proto_packet::support::next_value::<
+            "Buds" => super::Fruit::Buds(proto_packet::support::next_value::<
                 Vec<crate::levels::structs::Bud>,
                 _,
             >(&mut map)?),
-            "4" => Fruit::Buds(proto_packet::support::next_encoded_value::<
+            "4" => super::Fruit::Buds(proto_packet::support::next_encoded_value::<
                 Vec<crate::levels::structs::Bud>,
                 _,
             >(&mut map)?),
-            "Inner" => Fruit::Inner(proto_packet::support::next_value::<
+            "Inner" => super::Fruit::Inner(proto_packet::support::next_value::<
                 Box<crate::levels::variants::Fruit>,
                 _,
             >(&mut map)?),
-            "5" => Fruit::Inner(proto_packet::support::next_encoded_boxed_value::<
+            "5" => super::Fruit::Inner(proto_packet::support::next_encoded_boxed_value::<
                 crate::levels::variants::Fruit,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                Fruit::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::Fruit::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;

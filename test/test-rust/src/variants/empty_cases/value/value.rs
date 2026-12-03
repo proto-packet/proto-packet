@@ -62,10 +62,10 @@ impl Ord for Value {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
+            (Self::None, Self::None) => std::cmp::Ordering::Equal,
             (Self::Number(a), Self::Number(b)) => {
                 <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
             }
-            (Self::None, Self::None) => std::cmp::Ordering::Equal,
             (Self::Unknown, Self::Unknown) => std::cmp::Ordering::Equal,
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
@@ -85,8 +85,8 @@ impl PartialEq<super::ValueRef<'_>> for Value {
                 other.as_variant().tag() == unrecognized.tag_number
                     && other.as_variant().value() == unrecognized.value.as_slice()
             }
-            Self::Number(value) => other.as_number() == Some(*value),
             Self::None => other.is_none(),
+            Self::Number(value) => other.as_number() == Some(*value),
             Self::Unknown => other.is_unknown(),
         }
     }
@@ -106,10 +106,16 @@ impl Value {
     pub const fn tag_number(&self) -> std::num::NonZeroU16 {
         match self {
             Self::Unrecognized(unrecognized) => unrecognized.tag_number,
-            Self::Number(_) => const { std::num::NonZeroU16::new(2).unwrap() },
             Self::None => const { std::num::NonZeroU16::new(1).unwrap() },
+            Self::Number(_) => const { std::num::NonZeroU16::new(2).unwrap() },
             Self::Unknown => const { std::num::NonZeroU16::new(3).unwrap() },
         }
+    }
+
+    /// Checks if the variant is the `None` case.
+    #[must_use]
+    pub const fn is_none(&self) -> bool {
+        matches!(self, Self::None)
     }
 
     /// Gets the `Number` case.
@@ -119,12 +125,6 @@ impl Value {
             Self::Number(value) => Some(*value),
             _ => None,
         }
-    }
-
-    /// Checks if the variant is the `None` case.
-    #[must_use]
-    pub const fn is_none(&self) -> bool {
-        matches!(self, Self::None)
     }
 
     /// Checks if the variant is the `Unknown` case.
@@ -146,8 +146,8 @@ impl Value {
             Self::Unrecognized(unrecognized) => {
                 proto_packet::support::variant_bytes_len(unrecognized.value.len())
             }
-            Self::Number(value) => proto_packet::support::variant_len(value),
             Self::None => proto_packet::support::variant_bytes_len(0),
+            Self::Number(value) => proto_packet::support::variant_len(value),
             Self::Unknown => proto_packet::support::variant_bytes_len(0),
         }
     }
@@ -188,17 +188,17 @@ impl Value {
                     target,
                 )
             },
-            Self::Number(value) => unsafe {
-                proto_packet::support::encode_variant_unchecked(
-                    const { std::num::NonZeroU16::new(2).unwrap() },
-                    value,
-                    target,
-                )
-            },
             Self::None => unsafe {
                 proto_packet::support::encode_variant_bytes_unchecked(
                     const { std::num::NonZeroU16::new(1).unwrap() },
                     &[],
+                    target,
+                )
+            },
+            Self::Number(value) => unsafe {
+                proto_packet::support::encode_variant_unchecked(
+                    const { std::num::NonZeroU16::new(2).unwrap() },
+                    value,
                     target,
                 )
             },
@@ -232,8 +232,8 @@ impl Value {
         let variant: proto_packet::variant::VariantRef<'_> =
             unsafe { proto_packet::variant::VariantRef::new_unchecked(bytes) };
         match variant.tag().get() {
-            2 => Self::Number(unsafe { variant.decode_unchecked::<u32>() }),
             1 => Self::None,
+            2 => Self::Number(unsafe { variant.decode_unchecked::<u32>() }),
             3 => Self::Unknown,
             _ => Self::Unrecognized(unrecognized::UnrecognizedCase {
                 tag_number: variant.tag(),
@@ -315,10 +315,10 @@ impl proto_packet::serde::Serialize for Value {
                 unrecognized.value.as_slice(),
                 serializer,
             ),
+            Self::None => proto_packet::support::serialize_empty_case("None", serializer),
             Self::Number(value) => {
                 proto_packet::support::serialize_case("Number", value, serializer)
             }
-            Self::None => proto_packet::support::serialize_empty_case("None", serializer),
             Self::Unknown => proto_packet::support::serialize_empty_case("Unknown", serializer),
         }
     }
@@ -366,31 +366,33 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ValueVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: Value = match key.as_str() {
-            "Number" => Value::Number(proto_packet::support::next_value::<u32, _>(&mut map)?),
-            "2" => Value::Number(proto_packet::support::next_encoded_value::<u32, _>(
-                &mut map,
-            )?),
+        let value: super::Value = match key.as_str() {
             "None" => {
                 proto_packet::support::next_empty_value(&mut map)?;
-                Value::None
+                super::Value::None
             }
             "1" => {
                 proto_packet::support::next_encoded_empty_value(&mut map)?;
-                Value::None
+                super::Value::None
             }
+            "Number" => {
+                super::Value::Number(proto_packet::support::next_value::<u32, _>(&mut map)?)
+            }
+            "2" => super::Value::Number(proto_packet::support::next_encoded_value::<u32, _>(
+                &mut map,
+            )?),
             "Unknown" => {
                 proto_packet::support::next_empty_value(&mut map)?;
-                Value::Unknown
+                super::Value::Unknown
             }
             "3" => {
                 proto_packet::support::next_encoded_empty_value(&mut map)?;
-                Value::Unknown
+                super::Value::Unknown
             }
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                Value::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::Value::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;
@@ -402,8 +404,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ValueVisitor {
         E: proto_packet::serde::de::Error,
     {
         match text {
-            "None" => Ok(Value::None),
-            "Unknown" => Ok(Value::Unknown),
+            "None" => Ok(super::Value::None),
+            "Unknown" => Ok(super::Value::Unknown),
             text => Err(proto_packet::support::unknown_case(text)),
         }
     }

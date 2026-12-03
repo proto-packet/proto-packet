@@ -28,10 +28,12 @@ impl LinkRef<'_> {
 
         support::check_nested_levels(levels, 1)?;
         support::check_tail(bytes, 4, 0)?;
-        crate::boxing::ChainRef::validate_nested(
-            unsafe { support::read_tail_unchecked(bytes, 4, 0, 0) },
-            levels - 1,
-        )?;
+        unsafe {
+            crate::boxing::ChainRef::validate_nested(
+                support::read_tail_unchecked(bytes, 4, 0, 0),
+                levels - 1,
+            )?;
+        }
         Ok(())
     }
 }

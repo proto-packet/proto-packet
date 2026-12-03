@@ -41,7 +41,7 @@ impl RustGenerator {
 
     /// Gets the name of the folder of the `type_dec`, or of its file without the extension.
     fn type_dec_file_name(&self, type_dec: &TypeDec) -> String {
-        let ident: String = self.type_dec_mod_ident(self.type_dec_rust_name(type_dec));
+        let ident: String = self.type_dec_mod_ident_of(type_dec);
         self.mod_file_name(ident.as_str()).to_string()
     }
 }

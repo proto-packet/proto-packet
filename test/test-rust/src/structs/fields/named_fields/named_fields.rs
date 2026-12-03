@@ -99,10 +99,7 @@ impl NamedFields {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         use proto_packet::support;
 
-        unsafe {
-            let end: usize = support::write_value_unchecked(self.one(), target, 0);
-            end
-        }
+        unsafe { support::write_value_unchecked(self.one(), target, 0) }
     }
 }
 
@@ -259,7 +256,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(NamedFields {
+        Ok(super::NamedFields {
             one: proto_packet::support::required_field(one_, "one")?,
         })
     }
@@ -268,7 +265,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(NamedFields {
+        Ok(super::NamedFields {
             one: proto_packet::support::next_element::<crate::structs::fields::GeneralFields, _>(
                 &mut seq, 0, &self,
             )?,

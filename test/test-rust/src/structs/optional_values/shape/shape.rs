@@ -346,19 +346,21 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ShapeVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: Shape = match key.as_str() {
-            "Circle" => Shape::Circle(proto_packet::support::next_value::<u32, _>(&mut map)?),
-            "1" => Shape::Circle(proto_packet::support::next_encoded_value::<u32, _>(
+        let value: super::Shape = match key.as_str() {
+            "Circle" => {
+                super::Shape::Circle(proto_packet::support::next_value::<u32, _>(&mut map)?)
+            }
+            "1" => super::Shape::Circle(proto_packet::support::next_encoded_value::<u32, _>(
                 &mut map,
             )?),
-            "Name" => Shape::Name(proto_packet::support::next_value::<String, _>(&mut map)?),
-            "2" => Shape::Name(proto_packet::support::next_encoded_value::<String, _>(
+            "Name" => super::Shape::Name(proto_packet::support::next_value::<String, _>(&mut map)?),
+            "2" => super::Shape::Name(proto_packet::support::next_encoded_value::<String, _>(
                 &mut map,
             )?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                Shape::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::Shape::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;

@@ -302,7 +302,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PairVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Pair {
+        Ok(super::Pair {
             first: first_,
             second: proto_packet::support::required_field(second_, "second")?,
         })
@@ -312,7 +312,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PairVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Pair {
+        Ok(super::Pair {
             first: proto_packet::support::next_element::<Option<u8>, _>(&mut seq, 0, &self)?,
             second: proto_packet::support::next_element::<u16, _>(&mut seq, 1, &self)?,
         })

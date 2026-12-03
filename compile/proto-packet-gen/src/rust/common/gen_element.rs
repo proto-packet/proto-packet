@@ -5,6 +5,9 @@ use code_gen::rust::{
 };
 use code_gen::{Literal, WithStatements};
 
+/// The functions of an impl, each with its name.
+type NamedFunctions = Vec<(&'static str, Function)>;
+
 impl RustGenerator {
     //! Constants
 
@@ -47,7 +50,7 @@ impl RustGenerator {
         C: TypeDecContext,
     {
         let name: &str = form.type_suffix();
-        if context.field_with_rust_name(name).is_some() {
+        if context.is_member_named(name) {
             format!("<Self as {}::Element>::{name}<'_>", Self::IO)
         } else {
             format!("Self::{name}<'_>")
@@ -81,11 +84,8 @@ impl RustGenerator {
         all_functions
             .extend(len_nested.map(|len_nested: Function| (Self::SOURCE_LEN_NESTED, len_nested)));
         all_functions.extend(functions);
-        let (mut source_functions, mut element_functions): (Vec<_>, Vec<_>) = all_functions
-            .into_iter()
-            .partition(|(name, _): &(&str, Function)| Self::SOURCE_FUNCTIONS.contains(name));
-        self.sort_functions(&Self::SOURCE_FUNCTIONS, &mut source_functions);
-        self.sort_functions(&Self::ELEMENT_FUNCTIONS, &mut element_functions);
+        let (source_functions, element_functions): (NamedFunctions, NamedFunctions) =
+            self.split_trait_functions(all_functions);
         let mut source: ImplBlock = self.native_source_impl_block(context);
         for (_, function) in source_functions {
             source.add_function(function);
@@ -98,6 +98,16 @@ impl RustGenerator {
             element.add_function(function);
         }
         [source, element]
+    }
+
+    /// Splits the named functions of the `Source` & the `Element` impls, each in the trait order.
+    fn split_trait_functions(&self, functions: NamedFunctions) -> (NamedFunctions, NamedFunctions) {
+        let (mut source, mut element): (NamedFunctions, NamedFunctions) = functions
+            .into_iter()
+            .partition(|(name, _): &(&str, Function)| Self::SOURCE_FUNCTIONS.contains(name));
+        self.sort_functions(&Self::SOURCE_FUNCTIONS, &mut source);
+        self.sort_functions(&Self::ELEMENT_FUNCTIONS, &mut element);
+        (source, element)
     }
 
     /// Creates the `Source` impl block of the native type, which is the source of itself.
@@ -118,14 +128,8 @@ impl RustGenerator {
     {
         let ref_ident: String = self.form_ident(context, Form::Ref);
         let view: String = self.form_ident(context, Form::View);
-        let size: String = match context.fixed_size() {
-            Some(size) => format!("Some({size})"),
-            None => "None".to_string(),
-        };
-        let levels: String = match context.levels().most() {
-            Some(most) => format!("Some({most})"),
-            None => "None".to_string(),
-        };
+        let size: String = format!("{:?}", context.fixed_size());
+        let levels: String = format!("{:?}", context.levels().most());
         ImplBlock::from(self.form_ident(context, Form::Native))
             .with_unsafe(true)
             .with_for_trait(format!("{}::Element", Self::IO).as_str())
@@ -142,59 +146,69 @@ impl RustGenerator {
     }
 
     /// Generates the `Element` functions that validate, read & decode an encoded element.
-    fn element_decode_functions<C>(&self, context: &C) -> Vec<(&'static str, Function)>
+    fn element_decode_functions<C>(&self, context: &C) -> NamedFunctions
     where
         C: TypeDecContext,
     {
         let ref_ident: String = self.form_ident(context, Form::Ref);
         let ref_type: String = self.element_type(context, Form::Ref);
-        let validate: Function = Function::from(
-            Signature::from("validate_element")
-                .with_param(Var::from(("bytes", "&[u8]")))
-                .with_result(format!("Result<(), {}>", Self::ERROR)),
-        )
-        .with_literal(format!("super::{ref_ident}::validate(bytes)"));
-        let read: Function = Function::from(
-            Signature::from("read_element_unchecked")
-                .with_unsafe(true)
-                .with_param(Var::from(("bytes", "&[u8]")))
-                .with_result(ref_type.as_str()),
-        )
-        .with_literal(format!(
-            "unsafe {{ super::{ref_ident}::new_unchecked(bytes) }}"
-        ));
-        let decode: Function = Function::from(
-            Signature::from("decode_element")
-                .with_param(Var::from(("element", ref_type.as_str())))
-                .with_result("Self"),
-        )
-        .with_literal("element.decode()");
-        let mut functions: Vec<(&'static str, Function)> = vec![
-            ("validate_element", validate),
-            ("read_element_unchecked", read),
-            ("decode_element", decode),
+        let mut functions: NamedFunctions = vec![
+            self.validate_element_fn(ref_ident.as_str()),
+            self.read_element_fn(ref_ident.as_str(), ref_type.as_str()),
+            self.decode_element_fn(ref_type.as_str()),
         ];
         if context.levels().is_counted() {
-            functions.push(("validate_nested_element", self.validate_nested(&ref_ident)));
+            functions.push(self.validate_nested_element_fn(ref_ident.as_str()));
         }
         functions
     }
 
-    /// Generates the `Element` function that validates an element of the counted levels.
-    fn validate_nested(&self, ref_ident: &str) -> Function {
-        Function::from(
-            Signature::from("validate_nested_element")
-                .with_param(Var::from(("bytes", "&[u8]")))
-                .with_param(Var::from(("levels", "usize")))
-                .with_result(format!("Result<(), {}>", Self::ERROR)),
+    /// Generates the `Element` function that validates an element, through the ref.
+    fn validate_element_fn(&self, ref_ident: &str) -> (&'static str, Function) {
+        let name: &'static str = "validate_element";
+        let signature: Signature = Signature::from(name)
+            .with_param(Var::from(("bytes", "&[u8]")))
+            .with_result(format!("Result<(), {}>", Self::ERROR));
+        let body: String = format!("super::{ref_ident}::validate(bytes)");
+        (name, Function::from(signature).with_literal(body))
+    }
+
+    /// Generates the `Element` function that reads an element as the ref of the `ref_type`.
+    fn read_element_fn(&self, ref_ident: &str, ref_type: &str) -> (&'static str, Function) {
+        let name: &'static str = "read_element_unchecked";
+        let signature: Signature = Signature::from(name)
+            .with_unsafe(true)
+            .with_param(Var::from(("bytes", "&[u8]")))
+            .with_result(ref_type);
+        let body: String = format!("unsafe {{ super::{ref_ident}::new_unchecked(bytes) }}");
+        (name, Function::from(signature).with_literal(body))
+    }
+
+    /// Generates the `Element` function that decodes an element from the ref of the `ref_type`.
+    fn decode_element_fn(&self, ref_type: &str) -> (&'static str, Function) {
+        let name: &'static str = "decode_element";
+        let signature: Signature = Signature::from(name)
+            .with_param(Var::from(("element", ref_type)))
+            .with_result("Self");
+        (
+            name,
+            Function::from(signature).with_literal("element.decode()"),
         )
-        .with_literal(format!(
-            "super::{ref_ident}::validate_nested(bytes, levels)"
-        ))
+    }
+
+    /// Generates the `Element` function that validates an element with the levels left for it.
+    fn validate_nested_element_fn(&self, ref_ident: &str) -> (&'static str, Function) {
+        let name: &'static str = "validate_nested_element";
+        let signature: Signature = Signature::from(name)
+            .with_param(Var::from(("bytes", "&[u8]")))
+            .with_param(Var::from(("levels", "usize")))
+            .with_result(format!("Result<(), {}>", Self::ERROR));
+        let body: String = format!("super::{ref_ident}::validate_nested(bytes, levels)");
+        (name, Function::from(signature).with_literal(body))
     }
 
     /// Generates the functions that view, compare, measure & encode a value.
-    fn element_encode_functions<C>(&self, context: &C) -> Vec<(&'static str, Function)>
+    fn element_encode_functions<C>(&self, context: &C) -> NamedFunctions
     where
         C: TypeDecContext,
     {
@@ -204,39 +218,62 @@ impl RustGenerator {
             format!("super::{}", self.form_ident(context, Form::View)).as_str(),
             context.field_with_rust_name(Self::FROM).is_some(),
         );
-        let element_view: Function = Function::from(
-            Signature::from("element_view")
-                .with_receiver(Receiver::Borrowed)
-                .with_result(view_type.as_str()),
-        )
-        .with_literal(format!("{view_from}(self)"));
-        let ref_view: Function = Function::from(
-            Signature::from("ref_view")
-                .with_param(Var::from(("element", ref_type.as_str())))
-                .with_result(view_type.as_str()),
-        )
-        .with_literal(format!("{view_from}(element)"));
-        let eq: Function = Function::from(
-            Signature::from("eq_element")
-                .with_receiver(Receiver::Borrowed)
-                .with_param(Var::from(("element", ref_type.as_str())))
-                .with_result("bool"),
-        )
-        .with_literal("*self == element");
         vec![
-            ("element_view", element_view),
-            ("ref_view", ref_view),
-            ("eq_element", eq),
-            ("source_len", self.native_source_len()),
+            self.element_view_fn(view_type.as_str(), view_from.as_str()),
+            self.ref_view_fn(ref_type.as_str(), view_type.as_str(), view_from.as_str()),
+            self.eq_element_fn(ref_type.as_str()),
+            ("source_len", self.gen_source_len()),
             (
                 "encode_source_unchecked",
-                self.native_encode_source_unchecked(),
+                self.gen_encode_source_unchecked(),
             ),
         ]
     }
 
-    /// Generates the `Source` function that gets the encoded length of a native value.
-    fn native_source_len(&self) -> Function {
+    /// Generates the `Element` function that views a value, with the `view_from` function.
+    fn element_view_fn(&self, view_type: &str, view_from: &str) -> (&'static str, Function) {
+        let name: &'static str = "element_view";
+        let signature: Signature = Signature::from(name)
+            .with_receiver(Receiver::Borrowed)
+            .with_result(view_type);
+        (
+            name,
+            Function::from(signature).with_literal(format!("{view_from}(self)")),
+        )
+    }
+
+    /// Generates the `Element` function that views a ref, with the `view_from` function.
+    fn ref_view_fn(
+        &self,
+        ref_type: &str,
+        view_type: &str,
+        view_from: &str,
+    ) -> (&'static str, Function) {
+        let name: &'static str = "ref_view";
+        let signature: Signature = Signature::from(name)
+            .with_param(Var::from(("element", ref_type)))
+            .with_result(view_type);
+        (
+            name,
+            Function::from(signature).with_literal(format!("{view_from}(element)")),
+        )
+    }
+
+    /// Generates the `Element` function that checks if a value equals a ref.
+    fn eq_element_fn(&self, ref_type: &str) -> (&'static str, Function) {
+        let name: &'static str = "eq_element";
+        let signature: Signature = Signature::from(name)
+            .with_receiver(Receiver::Borrowed)
+            .with_param(Var::from(("element", ref_type)))
+            .with_result("bool");
+        (
+            name,
+            Function::from(signature).with_literal("*self == element"),
+        )
+    }
+
+    /// Generates the `Source` function that gets the encoded length of a value or a builder.
+    pub(crate) fn gen_source_len(&self) -> Function {
         Function::from(
             Signature::from("source_len")
                 .with_receiver(Receiver::Borrowed)
@@ -245,8 +282,8 @@ impl RustGenerator {
         .with_literal("Self::encoded_len(self)")
     }
 
-    /// Generates the `Source` function that encodes a native value.
-    fn native_encode_source_unchecked(&self) -> Function {
+    /// Generates the `Source` function that encodes a native value or a builder.
+    pub(crate) fn gen_encode_source_unchecked(&self) -> Function {
         Function::from(
             Signature::from("encode_source_unchecked")
                 .with_unsafe(true)

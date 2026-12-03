@@ -2,7 +2,8 @@
 mod support;
 
 use proto_packet_test::messages::names::{
-    FunctionNames, FunctionNamesBuf, FunctionNamesRef, FunctionNamesView,
+    ClearNames, ClearNamesBuf, ClearNamesRef, ClearNamesView, FunctionNames, FunctionNamesBuf,
+    FunctionNamesRef, FunctionNamesView,
 };
 
 #[test]
@@ -40,4 +41,20 @@ fn function_names() {
     assert_eq!(encoded.as_bytes_(), Some(4));
     assert_eq!(encoded.encode_to_vec_(), Some(6));
     assert_eq!(FunctionNamesView::from(encoded).default_(), Some(1));
+}
+
+#[test]
+fn clear_names() {
+    // a field can be named like the clear function a field doesn't have
+    let value: ClearNames = ClearNames::default()
+        .with_name(Some(1))
+        .with_clear_name(Some(2));
+    assert_eq!((value.name(), value.clear_name()), (Some(1), Some(2)));
+    check_forms!(
+        &value,
+        ClearNames,
+        ClearNamesRef,
+        ClearNamesBuf,
+        ClearNamesView
+    );
 }

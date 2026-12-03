@@ -185,8 +185,7 @@ impl Address {
             support::encode_end_unchecked(end, target, 4);
             let end: usize = support::write_value_unchecked(self.zip(), target, end);
             support::encode_end_unchecked(end, target, 8);
-            let end: usize = support::write_value_unchecked(self.country(), target, end);
-            end
+            support::write_value_unchecked(self.country(), target, end)
         }
     }
 }

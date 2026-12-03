@@ -207,6 +207,7 @@ impl Order {
     /// Sets the element at the `index` of the `items` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_items_at(
         &mut self,
         index: usize,
@@ -478,8 +479,8 @@ impl Order {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -561,22 +562,19 @@ impl Order {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            id: unsafe { fields.decode_unchecked::<u64>(1, 0) },
-            customer: unsafe {
-                fields.decode_unchecked::<crate::pp_message::order::Customer>(2, 1)
-            },
-            items: unsafe {
-                fields.decode_unchecked::<Vec<crate::pp_message::order::LineItem>>(3, 2)
-            },
-            attributes: unsafe {
-                fields.decode_unchecked::<std::collections::BTreeMap<String, String>>(4, 3)
-            },
-            status: unsafe { fields.decode_unchecked::<crate::pp_message::order::Status>(5, 4) },
-            payment: unsafe { fields.decode_unchecked::<crate::pp_message::order::Payment>(6, 5) },
-            created: unsafe { fields.decode_unchecked::<proto_packet::types::Millitime>(7, 6) },
-            notes: unsafe { fields.decode_unchecked::<String>(8, 7) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                id: fields.decode_unchecked::<u64>(1, 0),
+                customer: fields.decode_unchecked::<crate::pp_message::order::Customer>(2, 1),
+                items: fields.decode_unchecked::<Vec<crate::pp_message::order::LineItem>>(3, 2),
+                attributes: fields
+                    .decode_unchecked::<std::collections::BTreeMap<String, String>>(4, 3),
+                status: fields.decode_unchecked::<crate::pp_message::order::Status>(5, 4),
+                payment: fields.decode_unchecked::<crate::pp_message::order::Payment>(6, 5),
+                created: fields.decode_unchecked::<proto_packet::types::Millitime>(7, 6),
+                notes: fields.decode_unchecked::<String>(8, 7),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.id.is_some())

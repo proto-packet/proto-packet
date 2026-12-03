@@ -19,10 +19,12 @@ impl ListFieldsRef<'_> {
 
         support::check_tail(bytes, 3, 1)?;
         support::ArrayRef::<u8, 3>::validate(&bytes[0..3])?;
-        support::ListRef::<u8>::validate(unsafe { support::read_tail_unchecked(bytes, 3, 1, 0) })?;
-        support::MapRef::<String, u8>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 3, 1, 1)
-        })?;
+        unsafe {
+            support::ListRef::<u8>::validate(support::read_tail_unchecked(bytes, 3, 1, 0))?;
+        }
+        unsafe {
+            support::MapRef::<String, u8>::validate(support::read_tail_unchecked(bytes, 3, 1, 1))?;
+        }
         Ok(())
     }
 }

@@ -452,37 +452,44 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ShapeTwoVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: ShapeTwo = match key.as_str() {
-            "Circle" => ShapeTwo::Circle(proto_packet::support::next_value::<u32, _>(&mut map)?),
-            "1" => ShapeTwo::Circle(proto_packet::support::next_encoded_value::<u32, _>(
-                &mut map,
-            )?),
-            "Square" => ShapeTwo::Square(proto_packet::support::next_value::<
-                crate::structs::nested::Point,
-                _,
-            >(&mut map)?),
-            "2" => ShapeTwo::Square(proto_packet::support::next_encoded_value::<
-                crate::structs::nested::Point,
-                _,
-            >(&mut map)?),
-            "Text" => ShapeTwo::Text(proto_packet::support::next_value::<String, _>(&mut map)?),
-            "3" => ShapeTwo::Text(proto_packet::support::next_encoded_value::<String, _>(
-                &mut map,
-            )?),
-            "Flag" => ShapeTwo::Flag(proto_packet::support::next_value::<bool, _>(&mut map)?),
-            "4" => ShapeTwo::Flag(proto_packet::support::next_encoded_value::<bool, _>(
-                &mut map,
-            )?),
-            "Polygon" => {
-                ShapeTwo::Polygon(proto_packet::support::next_value::<Vec<u32>, _>(&mut map)?)
+        let value: super::ShapeTwo = match key.as_str() {
+            "Circle" => {
+                super::ShapeTwo::Circle(proto_packet::support::next_value::<u32, _>(&mut map)?)
             }
-            "5" => ShapeTwo::Polygon(proto_packet::support::next_encoded_value::<Vec<u32>, _>(
+            "1" => super::ShapeTwo::Circle(proto_packet::support::next_encoded_value::<u32, _>(
                 &mut map,
             )?),
+            "Square" => super::ShapeTwo::Square(proto_packet::support::next_value::<
+                crate::structs::nested::Point,
+                _,
+            >(&mut map)?),
+            "2" => super::ShapeTwo::Square(proto_packet::support::next_encoded_value::<
+                crate::structs::nested::Point,
+                _,
+            >(&mut map)?),
+            "Text" => {
+                super::ShapeTwo::Text(proto_packet::support::next_value::<String, _>(&mut map)?)
+            }
+            "3" => super::ShapeTwo::Text(proto_packet::support::next_encoded_value::<String, _>(
+                &mut map,
+            )?),
+            "Flag" => {
+                super::ShapeTwo::Flag(proto_packet::support::next_value::<bool, _>(&mut map)?)
+            }
+            "4" => super::ShapeTwo::Flag(proto_packet::support::next_encoded_value::<bool, _>(
+                &mut map,
+            )?),
+            "Polygon" => super::ShapeTwo::Polygon(
+                proto_packet::support::next_value::<Vec<u32>, _>(&mut map)?,
+            ),
+            "5" => super::ShapeTwo::Polygon(proto_packet::support::next_encoded_value::<
+                Vec<u32>,
+                _,
+            >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                ShapeTwo::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::ShapeTwo::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;

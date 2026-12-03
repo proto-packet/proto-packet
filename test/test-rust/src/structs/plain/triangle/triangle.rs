@@ -340,7 +340,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TriangleVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Triangle {
+        Ok(super::Triangle {
             corners: proto_packet::support::required_field(corners_, "corners")?,
             normal: proto_packet::support::required_field(normal_, "normal")?,
         })
@@ -350,7 +350,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TriangleVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Triangle {
+        Ok(super::Triangle {
             corners: proto_packet::support::next_element::<[crate::structs::plain::Vector; 3], _>(
                 &mut seq, 0, &self,
             )?,

@@ -19,32 +19,40 @@ impl ListFieldsRef<'_> {
 
         support::check_tail(bytes, 1, 7)?;
         support::check_unused_bits(bytes[0], 1)?;
-        support::ListRef::<u32>::validate(unsafe { support::read_tail_unchecked(bytes, 1, 7, 0) })?;
-        support::ListRef::<bool>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 1)
-        })?;
-        support::ListRef::<String>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 2)
-        })?;
-        support::ListRef::<crate::structs::nested::Point>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 3)
-        })?;
-        support::ListRef::<crate::structs::types::SpecialTypes>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 4)
-        })?;
-        support::ListRef::<Vec<u8>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 5)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 0, 0) } {
-            support::ListRef::<u16>::validate(unsafe {
-                support::read_tail_unchecked(bytes, 1, 7, 6)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 1, 7, 6) })?;
+        unsafe {
+            support::ListRef::<u32>::validate(support::read_tail_unchecked(bytes, 1, 7, 0))?;
         }
-        support::ListRef::<crate::structs::empty::Empty>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 7)
-        })?;
+        unsafe {
+            support::ListRef::<bool>::validate(support::read_tail_unchecked(bytes, 1, 7, 1))?;
+        }
+        unsafe {
+            support::ListRef::<String>::validate(support::read_tail_unchecked(bytes, 1, 7, 2))?;
+        }
+        unsafe {
+            support::ListRef::<crate::structs::nested::Point>::validate(
+                support::read_tail_unchecked(bytes, 1, 7, 3),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<crate::structs::types::SpecialTypes>::validate(
+                support::read_tail_unchecked(bytes, 1, 7, 4),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<Vec<u8>>::validate(support::read_tail_unchecked(bytes, 1, 7, 5))?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 0, 0) {
+                support::ListRef::<u16>::validate(support::read_tail_unchecked(bytes, 1, 7, 6))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 1, 7, 6))?;
+            }
+        }
+        unsafe {
+            support::ListRef::<crate::structs::empty::Empty>::validate(
+                support::read_tail_unchecked(bytes, 1, 7, 7),
+            )?;
+        }
         Ok(())
     }
 }
@@ -147,12 +155,16 @@ impl<'a> ListFieldsRef<'a> {
     /// Gets the `seven` field.
     #[must_use]
     pub fn seven(&self) -> Option<proto_packet::io::ListRef<'a, u16>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<Vec<u16>>(self.bytes, 1, 7, 6)
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) {
+                Some(
+                    proto_packet::support::read_tail_value_unchecked::<Vec<u16>>(
+                        self.bytes, 1, 7, 6,
+                    ),
+                )
+            } else {
+                None
+            }
         }
     }
 

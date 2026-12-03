@@ -1,8 +1,8 @@
-use crate::rust::{RustGenerator, TypeDecContext};
+use crate::rust::{Form, RustGenerator, TypeDecContext};
 use code_gen::WithStatements;
 use code_gen::rust::{
-    Access, Function, ImplBlock, Receiver, RustType, Signature, UnsafeBlock, Var, WithAccess,
-    WithComments, WithFunctions, WithReceiver, WithResult, WithUnsafeFlag, WithVarParams,
+    Access, Function, ImplBlock, Receiver, RustType, Signature, Var, WithAccess, WithComments,
+    WithFunctions, WithReceiver, WithResult, WithUnsafeFlag, WithVarParams,
 };
 
 impl RustGenerator {
@@ -127,112 +127,79 @@ impl RustGenerator {
         function
     }
 
-    /// Adds the unsafe `statements` to the `function`, as one unsafe block & an empty line.
-    ///
-    /// # Note
-    /// - The `support` module is imported before the block when the statements use it.
-    pub(crate) fn add_unsafe_statements(&self, function: &mut Function, statements: Vec<String>) {
-        self.add_support_import_if_used(function, &statements);
-        if let Some(block) = self.unsafe_block(statements) {
-            function.add_statement(block);
-            function.add_empty_line();
-        }
-    }
-
-    /// Generates the impl block with the encoding of the encoded `target` type, by copying its bytes.
+    /// Generates the impl block with the encoding of the encoded `target` type, by a copy of it.
     pub(crate) fn gen_encoded_form_encoding<C, T>(&self, context: &C, target: T) -> ImplBlock
     where
         C: TypeDecContext,
         T: Into<RustType>,
     {
         let noun: &str = context.noun();
-        match context.fixed_size() {
-            Some(size) => {
-                let encoded_len: Function = self
-                    .gen_encoded_len(noun)
-                    .with_literal(format!("Ok({size})"));
-                let unchecked: Function = self
-                    .gen_encode_to_slice_unchecked(noun, "target")
-                    .with_semi(format!("target[..{size}].copy_from_slice(self.as_bytes())"))
-                    .with_literal(size.to_string());
-                self.gen_encoding(target, noun, encoded_len, unchecked)
-            }
-            None => {
-                let encoded_len: Function = self
-                    .gen_encoded_len(noun)
-                    .with_literal("Ok(self.as_bytes().len())");
-                let unchecked: Function = self
-                    .gen_encode_to_slice_unchecked(noun, "target")
-                    .with_semi("let bytes: &[u8] = self.as_bytes()")
-                    .with_semi("target[..bytes.len()].copy_from_slice(bytes)")
-                    .with_literal("bytes.len()");
-                self.gen_encoding(target, noun, encoded_len, unchecked)
-            }
+        let (encoded_len, copy, len): (String, Vec<String>, String) = match context.fixed_size() {
+            Some(size) => (
+                format!("Ok({size})"),
+                vec![format!("target[..{size}].copy_from_slice(self.as_bytes())")],
+                size.to_string(),
+            ),
+            None => (
+                "Ok(self.as_bytes().len())".to_string(),
+                vec![
+                    "let bytes: &[u8] = self.as_bytes()".to_string(),
+                    "target[..bytes.len()].copy_from_slice(bytes)".to_string(),
+                ],
+                "bytes.len()".to_string(),
+            ),
+        };
+        let mut unchecked: Function = self.gen_encode_to_slice_unchecked(noun, "target");
+        for statement in copy {
+            unchecked.add_semi(statement);
         }
-    }
-
-    /// Adds the unsafe statements to the `function`, as one unsafe block.
-    ///
-    /// # Note
-    /// - The `statements` fn makes the statements with the path of the `support` module it is given.
-    /// - A single statement is one line with the full path of the `support` module.
-    /// - A run of statements is a block, & the `support` module is imported when they use it.
-    pub(crate) fn add_unsafe_run<S>(&self, function: &mut Function, statements: S)
-    where
-        S: Fn(&str) -> Vec<String>,
-    {
-        let run: Vec<String> = statements(Self::SUPPORT_LOCAL);
-        if run.len() == 1 {
-            for statement in statements(Self::SUPPORT) {
-                function.add_semi(format!("unsafe {{ {statement} }}"));
-            }
-        } else {
-            self.add_support_import_if_used(function, &run);
-            if let Some(block) = self.unsafe_block(run) {
-                function.add_statement(block);
-            }
-        }
-    }
-
-    /// Adds the import of the `support` module to the `function` if one of the `statements` uses it.
-    pub(crate) fn add_support_import_if_used(
-        &self,
-        function: &mut Function,
-        statements: &[String],
-    ) {
-        let prefix: String = format!("{}::", Self::SUPPORT_LOCAL);
-        if statements
-            .iter()
-            .any(|statement: &String| statement.contains(prefix.as_str()))
-        {
-            self.add_support_import(function);
-        }
-    }
-
-    /// Adds the import of the `support` module of the runtime to the start of the `function`.
-    ///
-    /// # Note
-    /// - The import is in the function, since the name could be taken in the file.
-    pub(crate) fn add_support_import(&self, function: &mut Function) {
-        function.add_semi(format!("use {}", Self::SUPPORT));
-        function.add_empty_line();
-    }
-
-    /// Gets the one unsafe block of the `statements`, if there are any.
-    pub(crate) fn unsafe_block(&self, statements: Vec<String>) -> Option<UnsafeBlock> {
-        if statements.is_empty() {
-            return None;
-        }
-        let mut block: UnsafeBlock = UnsafeBlock::default();
-        for statement in statements {
-            block.add_semi(statement);
-        }
-        Some(block)
+        let encoded_len: Function = self.gen_encoded_len(noun).with_literal(encoded_len);
+        self.gen_encoding(target, noun, encoded_len, unchecked.with_literal(len))
     }
 }
 
 impl RustGenerator {
     //! Decoding
+
+    /// Generates the impl block with the decoding of the native type of the `context`.
+    ///
+    /// # Note
+    /// - A slice is validated & decoded by the ref.
+    /// - The `decode_unchecked` function decodes bytes that are already validated.
+    pub(crate) fn gen_native_decoding<C>(
+        &self,
+        context: &C,
+        decode_unchecked: Function,
+    ) -> ImplBlock
+    where
+        C: TypeDecContext,
+    {
+        let ref_ident: String = self.form_ident(context, Form::Ref);
+        let decode_from_slice: Function = self.gen_decode_from_slice(
+            context.noun(),
+            format!("Ok(super::{ref_ident}::new(bytes)?.decode())"),
+        );
+        ImplBlock::from(self.form_ident(context, Form::Native))
+            .with_comment(" Decoding")
+            .with_function(decode_from_slice)
+            .with_function(decode_unchecked)
+    }
+
+    /// Generates the start of the `decode_unchecked` function of a native `noun`.
+    pub(crate) fn gen_decode_unchecked(&self, noun: &str) -> Function {
+        let signature: Signature = Signature::from("decode_unchecked")
+            .with_unsafe(true)
+            .with_param(Var::from(("bytes", "&[u8]")))
+            .with_result("Self");
+        Function::from(signature)
+            .with_comment(format!(
+                " Decodes the {noun} from the `bytes`, without validating them."
+            ))
+            .with_comment("")
+            .with_comment(" # Safety")
+            .with_comment(" The `bytes` must be a valid encoding.")
+            .with_access(Access::Public)
+    }
 
     /// Generates the function that decodes the `form` from a slice with the `expression`.
     pub(crate) fn gen_decode_from_slice(&self, form: &str, expression: String) -> Function {

@@ -20,20 +20,26 @@ impl StructFieldsRef<'_> {
         support::check_tail(bytes, 17, 1)?;
         support::check_unused_bits(bytes[16], 2)?;
         crate::structs::nested::PointRef::validate(&bytes[0..8])?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 16, 0) } {
-            crate::structs::nested::PointRef::validate(&bytes[8..16])?;
-        } else {
-            support::check_absent(bytes, 8, 8)?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 16, 0) {
+                crate::structs::nested::PointRef::validate(&bytes[8..16])?;
+            } else {
+                support::check_absent(bytes, 8, 8)?;
+            }
         }
-        crate::structs::types::SpecialTypesRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 17, 1, 0)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 16, 1) } {
-            crate::structs::types::SpecialTypesRef::validate(unsafe {
-                support::read_tail_unchecked(bytes, 17, 1, 1)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 17, 1, 1) })?;
+        unsafe {
+            crate::structs::types::SpecialTypesRef::validate(support::read_tail_unchecked(
+                bytes, 17, 1, 0,
+            ))?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 16, 1) {
+                crate::structs::types::SpecialTypesRef::validate(support::read_tail_unchecked(
+                    bytes, 17, 1, 1,
+                ))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 17, 1, 1))?;
+            }
         }
         Ok(())
     }
@@ -102,14 +108,14 @@ impl<'a> StructFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<crate::structs::nested::PointRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 16, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<crate::structs::nested::Point>(
-                    self.bytes, 8,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 16, 0) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    crate::structs::nested::Point,
+                >(self.bytes, 8))
+            } else {
+                None
+            }
         }
     }
 
@@ -125,14 +131,14 @@ impl<'a> StructFieldsRef<'a> {
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<crate::structs::types::SpecialTypesRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 16, 1) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 16, 1) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
                     crate::structs::types::SpecialTypes,
-                >(self.bytes, 17, 1, 1)
-            })
-        } else {
-            None
+                >(self.bytes, 17, 1, 1))
+            } else {
+                None
+            }
         }
     }
 }

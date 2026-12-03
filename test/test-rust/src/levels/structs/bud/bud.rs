@@ -279,14 +279,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BudVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Bud { leaf: leaf_ })
+        Ok(super::Bud { leaf: leaf_ })
     }
 
     fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Bud {
+        Ok(super::Bud {
             leaf: proto_packet::support::next_element::<Option<crate::levels::structs::Leaf>, _>(
                 &mut seq, 0, &self,
             )?,
