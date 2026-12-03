@@ -1,8 +1,6 @@
 use crate::Error;
-use crate::io::{ArrayElements, Element, EncodedEndList, ListRef, MapIter, encode_to_vec};
+use crate::io::{ArrayElements, Element, EncodedEndList, ListRef, Lookup, MapIter};
 use crate::support::{check_len, decode_u32_unchecked};
-use std::borrow::Borrow;
-use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::fmt::{Debug, Formatter};
 use std::hash::{Hash, Hasher};
@@ -213,53 +211,23 @@ where
     /// Gets the value of the `key`.
     ///
     /// # Note
-    /// - A key that is ordered by its encoded bytes is encoded once, & then found by its bytes.
-    /// - So the key isn't encoded again for each key it is compared to.
+    /// - The `key` is any value that finds a key. (ex: a `str` for a `String` key)
     #[must_use]
-    pub fn get(&self, key: &K) -> Option<V::Ref<'a>> {
-        if K::IS_ORDERED_BY_BYTES {
-            return self.get_by_encoded(key);
-        }
-        self.find(|probe: K::Ref<'a>| key.cmp_element(probe).reverse())
-    }
-
-    /// Gets the value of the `key`, by encoding the key & finding its bytes.
-    ///
-    /// # Note
-    /// - A key that can't be encoded isn't a key of an encoded map.
-    fn get_by_encoded(&self, key: &K) -> Option<V::Ref<'a>> {
-        let encoded: Vec<u8> = encode_to_vec(key).ok()?;
-        self.get_by_ref(unsafe { K::read_element_unchecked(encoded.as_slice()) })
+    pub fn get<Q>(&self, key: &Q) -> Option<V::Ref<'a>>
+    where
+        Q: Lookup<K> + ?Sized,
+    {
+        let index: usize = key.index_in(self.keys())?;
+        Some(unsafe { self.values().read_unchecked(index) })
     }
 
     /// Gets the value of the read `key`.
     #[must_use]
     pub fn get_by_ref(&self, key: K::Ref<'_>) -> Option<V::Ref<'a>> {
-        self.find(|probe: K::Ref<'a>| K::cmp_refs(probe, key))
-    }
-
-    /// Gets the value of the `key`, which a read key borrows as. (ex: a `&str` for a `String` key)
-    ///
-    /// # Note
-    /// - The order of `Q` must be the order of the keys, or the key isn't found.
-    #[must_use]
-    pub fn get_borrowed<Q>(&self, key: &Q) -> Option<V::Ref<'a>>
-    where
-        Q: Ord + ?Sized,
-        K::Ref<'a>: Borrow<Q>,
-    {
-        self.find(|probe: K::Ref<'a>| probe.borrow().cmp(key))
-    }
-
-    /// Finds the value of the key that the `compare` function says is equal, by a binary search.
-    ///
-    /// # Note
-    /// - The `compare` function compares a key of the map to the key to find.
-    fn find<F>(&self, compare: F) -> Option<V::Ref<'a>>
-    where
-        F: Fn(K::Ref<'a>) -> Ordering,
-    {
-        let index: usize = self.keys().search(compare).ok()?;
+        let index: usize = self
+            .keys()
+            .search(|probe: K::Ref<'a>| K::cmp_refs(probe, key))
+            .ok()?;
         Some(unsafe { self.values().read_unchecked(index) })
     }
 

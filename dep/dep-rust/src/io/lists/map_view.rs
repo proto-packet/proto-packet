@@ -1,5 +1,5 @@
 use crate::io::Element;
-use crate::io::{MapRef, MapViewIter};
+use crate::io::{Lookup, MapRef, MapViewIter};
 use std::borrow::Borrow;
 use std::collections::BTreeMap;
 use std::fmt::{Debug, Formatter};
@@ -91,25 +91,18 @@ where
     }
 
     /// Gets the value of the `key`.
+    ///
+    /// # Note
+    /// - The `key` is any value that finds a key. (ex: a `str` for a `String` key)
     #[must_use]
-    pub fn get(&self, key: &K) -> Option<V::View<'a>> {
-        match self {
-            Self::Native(native) => native.get(key).map(V::element_view),
-            Self::Encoded(encoded) => encoded.get(key).map(V::ref_view),
-        }
-    }
-
-    /// Gets the value of the `key`, which a key borrows as. (ex: a `&str` for a `String` key)
-    #[must_use]
-    pub fn get_borrowed<Q>(&self, key: &Q) -> Option<V::View<'a>>
+    pub fn get<Q>(&self, key: &Q) -> Option<V::View<'a>>
     where
-        Q: Ord + ?Sized,
+        Q: Lookup<K> + Ord + ?Sized,
         K: Borrow<Q>,
-        K::Ref<'a>: Borrow<Q>,
     {
         match self {
             Self::Native(native) => native.get(key).map(V::element_view),
-            Self::Encoded(encoded) => encoded.get_borrowed(key).map(V::ref_view),
+            Self::Encoded(encoded) => encoded.get(key).map(V::ref_view),
         }
     }
 

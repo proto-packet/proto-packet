@@ -203,8 +203,8 @@ fn getters() {
     assert_eq!(encoded.five().unwrap().decode(), *value.five().unwrap());
     assert_eq!(encoded.six().unwrap().decode(), [s("x"), s("yz")]);
     assert_eq!(encoded.seven().unwrap().get(&s("b")), Some(2));
-    assert_eq!(encoded.seven().unwrap().get_borrowed("b"), Some(2));
-    assert_eq!(encoded.seven().unwrap().get_borrowed("c"), None);
+    assert_eq!(encoded.seven().unwrap().get("b"), Some(2));
+    assert_eq!(encoded.seven().unwrap().get("c"), None);
     assert_eq!(
         encoded
             .eight()
@@ -224,8 +224,8 @@ fn getters() {
         assert_eq!(view.one().unwrap().len(), 2, "{view:?}");
         assert_eq!(view.three().unwrap().len(), 2, "{view:?}");
         assert_eq!(view.seven().unwrap().len(), 2, "{view:?}");
-        assert_eq!(view.seven().unwrap().get_borrowed("a"), Some(1), "{view:?}");
-        assert_eq!(view.seven().unwrap().get_borrowed("c"), None, "{view:?}");
+        assert_eq!(view.seven().unwrap().get("a"), Some(1), "{view:?}");
+        assert_eq!(view.seven().unwrap().get("c"), None, "{view:?}");
         assert_eq!(view.eight().unwrap().len(), 2, "{view:?}");
         assert!(view.ten().unwrap().contains(&entry("k", 1)), "{view:?}");
     }

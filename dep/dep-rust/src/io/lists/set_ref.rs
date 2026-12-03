@@ -1,6 +1,5 @@
 use crate::Error;
-use crate::io::{Element, ListIter, ListRef, encode_to_vec};
-use std::borrow::Borrow;
+use crate::io::{Element, ListIter, ListRef, Lookup};
 use std::collections::BTreeSet;
 use std::fmt::{Debug, Formatter};
 use std::hash::{Hash, Hasher};
@@ -143,27 +142,13 @@ where
     /// Checks if the set has the `element`.
     ///
     /// # Note
-    /// - An element ordered by its encoded bytes is encoded once, & then found by its bytes.
-    /// - So the element isn't encoded again for each element it is compared to.
+    /// - The `element` is any value that finds an element. (ex: a `str` for a `String` element)
     #[must_use]
-    pub fn contains(&self, element: &T) -> bool {
-        if T::IS_ORDERED_BY_BYTES {
-            return self.contains_encoded(element);
-        }
-        self.elements()
-            .search(|probe: T::Ref<'a>| element.cmp_element(probe).reverse())
-            .is_ok()
-    }
-
-    /// Checks if the set has the `element`, by encoding it & finding its bytes.
-    ///
-    /// # Note
-    /// - An element that can't be encoded isn't an element of an encoded set.
-    fn contains_encoded(&self, element: &T) -> bool {
-        let Ok(encoded) = encode_to_vec(element) else {
-            return false;
-        };
-        self.contains_ref(unsafe { T::read_element_unchecked(encoded.as_slice()) })
+    pub fn contains<Q>(&self, element: &Q) -> bool
+    where
+        Q: Lookup<T> + ?Sized,
+    {
+        element.index_in(self.elements()).is_some()
     }
 
     /// Checks if the set has the read `element`.
@@ -171,21 +156,6 @@ where
     pub fn contains_ref(&self, element: T::Ref<'_>) -> bool {
         self.elements()
             .search(|probe: T::Ref<'a>| T::cmp_refs(probe, element))
-            .is_ok()
-    }
-
-    /// Checks if the set has the `element`, which a read element borrows as. (ex: a `&str`)
-    ///
-    /// # Note
-    /// - The order of `Q` must be the order of the elements, or the element isn't found.
-    #[must_use]
-    pub fn contains_borrowed<Q>(&self, element: &Q) -> bool
-    where
-        Q: Ord + ?Sized,
-        T::Ref<'a>: Borrow<Q>,
-    {
-        self.elements()
-            .search(|probe: T::Ref<'a>| probe.borrow().cmp(element))
             .is_ok()
     }
 

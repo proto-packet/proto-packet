@@ -1,4 +1,4 @@
-use crate::io::{Element, SetRef, SetViewIter};
+use crate::io::{Element, Lookup, SetRef, SetViewIter};
 use std::borrow::Borrow;
 use std::collections::BTreeSet;
 use std::fmt::{Debug, Formatter};
@@ -78,25 +78,18 @@ where
     }
 
     /// Checks if the set has the `element`.
+    ///
+    /// # Note
+    /// - The `element` is any value that finds an element. (ex: a `str` for a `String` element)
     #[must_use]
-    pub fn contains(&self, element: &T) -> bool {
-        match self {
-            Self::Native(native) => native.contains(element),
-            Self::Encoded(encoded) => encoded.contains(element),
-        }
-    }
-
-    /// Checks if the set has the `element`, which an element borrows as. (ex: a `&str`)
-    #[must_use]
-    pub fn contains_borrowed<Q>(&self, element: &Q) -> bool
+    pub fn contains<Q>(&self, element: &Q) -> bool
     where
-        Q: Ord + ?Sized,
-        T: Borrow<Q> + Ord,
-        T::Ref<'a>: Borrow<Q>,
+        Q: Lookup<T> + Ord + ?Sized,
+        T: Borrow<Q>,
     {
         match self {
             Self::Native(native) => native.contains(element),
-            Self::Encoded(encoded) => encoded.contains_borrowed(element),
+            Self::Encoded(encoded) => encoded.contains(element),
         }
     }
 

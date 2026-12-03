@@ -111,8 +111,8 @@ fn getters() {
     assert!(!encoded.one().contains(&2));
     assert_eq!(encoded.one().iter().collect::<Vec<u32>>(), [1, 7, 256]);
     assert!(encoded.two().contains(&s("bc")));
-    assert!(encoded.two().contains_borrowed("a"));
-    assert!(!encoded.two().contains_borrowed("b"));
+    assert!(encoded.two().contains("a"));
+    assert!(!encoded.two().contains("b"));
     assert!(encoded.three().contains(&Point::new(0, 9)));
     assert!(encoded.four().contains(&vec![]));
     assert!(encoded.five().contains(&BTreeSet::from([1, 3])));
@@ -123,7 +123,7 @@ fn getters() {
     let views: [SetFieldsView<'_>; 2] = [SetFieldsView::from(&value), SetFieldsView::from(encoded)];
     for view in views {
         assert!(view.one().contains(&7));
-        assert!(view.two().contains_borrowed(""));
+        assert!(view.two().contains(""));
         assert_eq!(view.two().len(), 3);
         assert!(
             view.six()
