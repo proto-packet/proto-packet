@@ -68,20 +68,10 @@ impl Ord for GeneralCases {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <Option<bool> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Two(a), Self::Two(b)) => {
-                <Option<proto_packet::types::Uuid> as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
-            }
-            (Self::Three(a), Self::Three(b)) => {
-                <Option<char> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Four(a), Self::Four(b)) => {
-                <Option<String> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Three(a), Self::Three(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Four(a), Self::Four(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
@@ -101,36 +91,16 @@ impl PartialEq<super::GeneralCasesRef<'_>> for GeneralCases {
                     && other.as_variant().value() == unrecognized.value.as_slice()
             }
             Self::One(value) => {
-                other
-                    .as_one()
-                    .map(<Option<bool> as proto_packet::io::Element>::ref_view)
-                    == Some(<Option<bool> as proto_packet::io::Element>::element_view(
-                        value,
-                    ))
+                proto_packet::support::eq_optional_elements(Some(value), other.as_one())
             }
-            Self::Two(value) => other
-                .as_two()
-                .map(<Option<proto_packet::types::Uuid> as proto_packet::io::Element>::ref_view)
-                == Some(
-                    <Option<proto_packet::types::Uuid> as proto_packet::io::Element>::element_view(
-                        value,
-                    ),
-                ),
+            Self::Two(value) => {
+                proto_packet::support::eq_optional_elements(Some(value), other.as_two())
+            }
             Self::Three(value) => {
-                other
-                    .as_three()
-                    .map(<Option<char> as proto_packet::io::Element>::ref_view)
-                    == Some(<Option<char> as proto_packet::io::Element>::element_view(
-                        value,
-                    ))
+                proto_packet::support::eq_optional_elements(Some(value), other.as_three())
             }
             Self::Four(value) => {
-                other
-                    .as_four()
-                    .map(<Option<String> as proto_packet::io::Element>::ref_view)
-                    == Some(<Option<String> as proto_packet::io::Element>::element_view(
-                        value,
-                    ))
+                proto_packet::support::eq_optional_elements(Some(value), other.as_four())
             }
         }
     }

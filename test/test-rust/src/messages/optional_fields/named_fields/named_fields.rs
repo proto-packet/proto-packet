@@ -48,7 +48,8 @@ impl PartialOrd for NamedFields {
 
 impl PartialEq<super::NamedFieldsRef<'_>> for NamedFields {
     fn eq(&self, other: &super::NamedFieldsRef<'_>) -> bool {
-        self.one().map(<Option<crate::messages::optional_fields::GeneralFields> as proto_packet::io::Element>::element_view) == other.one().map(<Option<crate::messages::optional_fields::GeneralFields> as proto_packet::io::Element>::ref_view) && self.unknown_fields_.is_unknown_of(other.as_message(), &[1])
+        proto_packet::support::eq_optional_elements(self.one(), other.one())
+            && self.unknown_fields_.is_unknown_of(other.as_message(), &[1])
     }
 }
 
@@ -230,15 +231,13 @@ impl NamedFields {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = unsafe {
-            Self {
-                one: fields
-                    .decode_unchecked::<Option<crate::messages::optional_fields::GeneralFields>>(
-                        1, 0,
-                    ),
-                unknown_fields_: proto_packet::message::UnknownFields::default(),
-            }
-        };
+        let mut message: Self =
+            unsafe {
+                Self {
+one: fields.decode_unchecked::<Option<crate::messages::optional_fields::GeneralFields>>(1, 0),
+unknown_fields_: proto_packet::message::UnknownFields::default(),
+}
+            };
         if fields.len() != usize::from(message.one.is_some()) {
             message.unknown_fields_ =
                 unsafe { proto_packet::message::UnknownFields::decode_unchecked(fields, &[1]) };

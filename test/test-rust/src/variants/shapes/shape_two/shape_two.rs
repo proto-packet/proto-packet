@@ -75,21 +75,15 @@ impl Ord for ShapeTwo {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Circle(a), Self::Circle(b)) => {
-                <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(a, b)
             }
             (Self::Square(a), Self::Square(b)) => {
-                <crate::structs::nested::Point as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
+                proto_packet::io::Element::cmp_element_bytes(a, b)
             }
-            (Self::Text(a), Self::Text(b)) => {
-                <String as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Flag(a), Self::Flag(b)) => {
-                <bool as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
+            (Self::Text(a), Self::Text(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Flag(a), Self::Flag(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
             (Self::Polygon(a), Self::Polygon(b)) => {
-                <Vec<u32> as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(a, b)
             }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }

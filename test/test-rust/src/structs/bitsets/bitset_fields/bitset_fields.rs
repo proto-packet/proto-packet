@@ -46,14 +46,8 @@ impl BitsetFields {
 
 impl PartialEq<super::BitsetFieldsRef<'_>> for BitsetFields {
     fn eq(&self, other: &super::BitsetFieldsRef<'_>) -> bool {
-        <proto_packet::types::Bitset as proto_packet::io::Element>::element_view(self.one())
-            == <proto_packet::types::Bitset as proto_packet::io::Element>::ref_view(other.one())
-            && self
-                .two()
-                .map(<proto_packet::types::Bitset as proto_packet::io::Element>::element_view)
-                == other
-                    .two()
-                    .map(<proto_packet::types::Bitset as proto_packet::io::Element>::ref_view)
+        proto_packet::io::Element::eq_element(self.one(), other.one())
+            && proto_packet::support::eq_optional_elements(self.two(), other.two())
             && proto_packet::io::ListView::from(self.three())
                 == proto_packet::io::ListView::from(other.three())
             && proto_packet::io::MapView::from(self.four())

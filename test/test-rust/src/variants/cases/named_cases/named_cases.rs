@@ -47,14 +47,11 @@ impl Ord for NamedCases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                    .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <crate::variants::cases::GeneralCases as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            _ => {
-                proto_packet::support::cmp_tags(self.tag_number(), other.tag_number())
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }

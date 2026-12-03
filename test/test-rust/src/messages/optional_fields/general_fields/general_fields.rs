@@ -80,29 +80,10 @@ impl PartialOrd for GeneralFields {
 
 impl PartialEq<super::GeneralFieldsRef<'_>> for GeneralFields {
     fn eq(&self, other: &super::GeneralFieldsRef<'_>) -> bool {
-        self.one()
-            .map(<Option<bool> as proto_packet::io::Element>::element_view)
-            == other
-                .one()
-                .map(<Option<bool> as proto_packet::io::Element>::ref_view)
-            && self
-                .two()
-                .map(<Option<proto_packet::types::Uuid> as proto_packet::io::Element>::element_view)
-                == other
-                    .two()
-                    .map(<Option<proto_packet::types::Uuid> as proto_packet::io::Element>::ref_view)
-            && self
-                .three()
-                .map(<Option<char> as proto_packet::io::Element>::element_view)
-                == other
-                    .three()
-                    .map(<Option<char> as proto_packet::io::Element>::ref_view)
-            && self
-                .four()
-                .map(<Option<String> as proto_packet::io::Element>::element_view)
-                == other
-                    .four()
-                    .map(<Option<String> as proto_packet::io::Element>::ref_view)
+        proto_packet::support::eq_optional_elements(self.one(), other.one())
+            && proto_packet::support::eq_optional_elements(self.two(), other.two())
+            && proto_packet::support::eq_optional_elements(self.three(), other.three())
+            && proto_packet::support::eq_optional_elements(self.four(), other.four())
             && self
                 .unknown_fields_
                 .is_unknown_of(other.as_message(), &[1, 2, 3, 4])

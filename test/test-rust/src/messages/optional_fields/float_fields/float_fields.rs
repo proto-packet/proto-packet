@@ -60,16 +60,8 @@ impl PartialOrd for FloatFields {
 
 impl PartialEq<super::FloatFieldsRef<'_>> for FloatFields {
     fn eq(&self, other: &super::FloatFieldsRef<'_>) -> bool {
-        self.one()
-            .map(<Option<proto_packet::types::Float32> as proto_packet::io::Element>::element_view)
-            == other
-                .one()
-                .map(<Option<proto_packet::types::Float32> as proto_packet::io::Element>::ref_view)
-            && self.two().map(
-                <Option<proto_packet::types::Float64> as proto_packet::io::Element>::element_view,
-            ) == other
-                .two()
-                .map(<Option<proto_packet::types::Float64> as proto_packet::io::Element>::ref_view)
+        proto_packet::support::eq_optional_elements(self.one(), other.one())
+            && proto_packet::support::eq_optional_elements(self.two(), other.two())
             && self
                 .unknown_fields_
                 .is_unknown_of(other.as_message(), &[1, 2])

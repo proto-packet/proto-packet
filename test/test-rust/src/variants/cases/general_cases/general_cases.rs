@@ -68,18 +68,10 @@ impl Ord for GeneralCases {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <bool as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Two(a), Self::Two(b)) => {
-                <proto_packet::types::Uuid as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Three(a), Self::Three(b)) => {
-                <char as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Four(a), Self::Four(b)) => {
-                <String as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Three(a), Self::Three(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Four(a), Self::Four(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }

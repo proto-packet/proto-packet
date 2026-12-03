@@ -58,7 +58,7 @@ impl Ord for Chain {
             }
             (Self::End, Self::End) => std::cmp::Ordering::Equal,
             (Self::Next(a), Self::Next(b)) => {
-                <crate::boxing::Link as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
             }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }

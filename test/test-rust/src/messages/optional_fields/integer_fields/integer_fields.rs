@@ -140,65 +140,16 @@ impl PartialOrd for IntegerFields {
 
 impl PartialEq<super::IntegerFieldsRef<'_>> for IntegerFields {
     fn eq(&self, other: &super::IntegerFieldsRef<'_>) -> bool {
-        self.one()
-            .map(<Option<u8> as proto_packet::io::Element>::element_view)
-            == other
-                .one()
-                .map(<Option<u8> as proto_packet::io::Element>::ref_view)
-            && self
-                .two()
-                .map(<Option<u16> as proto_packet::io::Element>::element_view)
-                == other
-                    .two()
-                    .map(<Option<u16> as proto_packet::io::Element>::ref_view)
-            && self
-                .three()
-                .map(<Option<u32> as proto_packet::io::Element>::element_view)
-                == other
-                    .three()
-                    .map(<Option<u32> as proto_packet::io::Element>::ref_view)
-            && self
-                .four()
-                .map(<Option<u64> as proto_packet::io::Element>::element_view)
-                == other
-                    .four()
-                    .map(<Option<u64> as proto_packet::io::Element>::ref_view)
-            && self
-                .five()
-                .map(<Option<u128> as proto_packet::io::Element>::element_view)
-                == other
-                    .five()
-                    .map(<Option<u128> as proto_packet::io::Element>::ref_view)
-            && self
-                .six()
-                .map(<Option<i8> as proto_packet::io::Element>::element_view)
-                == other
-                    .six()
-                    .map(<Option<i8> as proto_packet::io::Element>::ref_view)
-            && self
-                .seven()
-                .map(<Option<i16> as proto_packet::io::Element>::element_view)
-                == other
-                    .seven()
-                    .map(<Option<i16> as proto_packet::io::Element>::ref_view)
-            && self
-                .eight()
-                .map(<Option<i32> as proto_packet::io::Element>::element_view)
-                == other
-                    .eight()
-                    .map(<Option<i32> as proto_packet::io::Element>::ref_view)
-            && self
-                .nine()
-                .map(<Option<i64> as proto_packet::io::Element>::element_view)
-                == other
-                    .nine()
-                    .map(<Option<i64> as proto_packet::io::Element>::ref_view)
-            && self
-                .ten()
-                .map(<Option<i128> as proto_packet::io::Element>::element_view)
-                == other
-                    .ten()
-                    .map(<Option<i128> as proto_packet::io::Element>::ref_view)
+        proto_packet::support::eq_optional_elements(self.one(), other.one())
+            && proto_packet::support::eq_optional_elements(self.two(), other.two())
+            && proto_packet::support::eq_optional_elements(self.three(), other.three())
+            && proto_packet::support::eq_optional_elements(self.four(), other.four())
+            && proto_packet::support::eq_optional_elements(self.five(), other.five())
+            && proto_packet::support::eq_optional_elements(self.six(), other.six())
+            && proto_packet::support::eq_optional_elements(self.seven(), other.seven())
+            && proto_packet::support::eq_optional_elements(self.eight(), other.eight())
+            && proto_packet::support::eq_optional_elements(self.nine(), other.nine())
+            && proto_packet::support::eq_optional_elements(self.ten(), other.ten())
             && self
                 .unknown_fields_
                 .is_unknown_of(other.as_message(), &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10])

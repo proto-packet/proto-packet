@@ -53,17 +53,12 @@ impl Ord for FloatCases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                    .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <Option<proto_packet::types::Float32> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Two(a), Self::Two(b)) => {
-                <Option<proto_packet::types::Float64> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            _ => {
-                proto_packet::support::cmp_tags(self.tag_number(), other.tag_number())
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }
@@ -78,13 +73,14 @@ impl PartialEq<super::FloatCasesRef<'_>> for FloatCases {
     fn eq(&self, other: &super::FloatCasesRef<'_>) -> bool {
         match self {
             Self::Unrecognized(unrecognized) => {
-                other.as_variant().tag() == unrecognized.tag_number && other.as_variant().value() == unrecognized.value.as_slice()
+                other.as_variant().tag() == unrecognized.tag_number
+                    && other.as_variant().value() == unrecognized.value.as_slice()
             }
             Self::One(value) => {
-                other.as_one().map(<Option<proto_packet::types::Float32> as proto_packet::io::Element>::ref_view) == Some(<Option<proto_packet::types::Float32> as proto_packet::io::Element>::element_view(value))
+                proto_packet::support::eq_optional_elements(Some(value), other.as_one())
             }
             Self::Two(value) => {
-                other.as_two().map(<Option<proto_packet::types::Float64> as proto_packet::io::Element>::ref_view) == Some(<Option<proto_packet::types::Float64> as proto_packet::io::Element>::element_view(value))
+                proto_packet::support::eq_optional_elements(Some(value), other.as_two())
             }
         }
     }

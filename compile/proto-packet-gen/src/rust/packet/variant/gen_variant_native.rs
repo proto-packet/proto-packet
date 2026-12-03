@@ -159,6 +159,7 @@ self.value.as_slice()
     /// - The order of a variant is the order of its bytes.
     /// - The bytes of a variant are its tag number & then its value.
     /// - Two values of a case are compared by their bytes, & two cases by their tag numbers.
+    /// - The type of a value is inferred, since a named type can be too long for rustfmt.
     /// - A case without a value has no bytes to compare.
     fn gen_variant_ord(&self, context: &VariantContext) -> ImplBlock {
         let cmp_tags = |a: &str, b: &str| format!("{}::cmp_tags({a}, {b})", Self::SUPPORT);
@@ -175,9 +176,10 @@ self.value.as_slice()
             let (a, b): (String, String) =
                 (self.case_pattern(case, "a"), self.case_pattern(case, "b"));
             MatchCase::from(format!("({a}, {b})")).with_literal(format!(
-                "<{} as {}::Element>::cmp_element_bytes(a, b)",
-                case.value_type(),
-                Self::IO
+                "{}::Element::cmp_element_bytes({}, {})",
+                Self::IO,
+                self.case_element_expression(case, "a"),
+                self.case_element_expression(case, "b")
             ))
         };
         let empty = |case: &EmptyCaseContext| {
@@ -236,9 +238,15 @@ self.value.as_slice()
     ///
     /// # Note
     /// - A value with a view is compared as views of the native value & the ref.
+    /// - An optional value or a bitset is compared by its `Element` impl.
     fn case_eq_ref(&self, case: &VariantCaseContext) -> String {
         let getter: String = self.getter_ident(case);
         let value: String = self.case_borrowed_expression(case, "value");
+        if let FieldKind::Element { .. } = case.kind() {
+            let (value, element): (String, String) =
+                (format!("Some({value})"), format!("other.{getter}()"));
+            return self.element_eq(true, value.as_str(), element.as_str());
+        }
         match self.view_froms(case.kind()) {
             Some((native, encoded)) => {
                 format!("other.{getter}().map({encoded}) == Some({native}({value}))")

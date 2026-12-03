@@ -69,21 +69,15 @@ impl Ord for Expression {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Number(a), Self::Number(b)) => {
-                <i64 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(a, b)
             }
             (Self::Negate(a), Self::Negate(b)) => {
-                <crate::boxing::Expression as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
             }
             (Self::Pair(a), Self::Pair(b)) => {
-                <[crate::boxing::Expression; 2] as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
+                proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
             }
-            (Self::All(a), Self::All(b)) => {
-                <Vec<crate::boxing::Expression> as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
-            }
+            (Self::All(a), Self::All(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }

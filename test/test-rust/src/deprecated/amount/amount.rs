@@ -65,10 +65,10 @@ impl Ord for Amount {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Number(a), Self::Number(b)) => {
-                <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(a, b)
             }
             (Self::OldNumber(a), Self::OldNumber(b)) => {
-                <u16 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(a, b)
             }
             (Self::Nothing, Self::Nothing) => std::cmp::Ordering::Equal,
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),

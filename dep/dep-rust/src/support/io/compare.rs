@@ -177,6 +177,22 @@ where
     }
 }
 
+/// Checks if the optional native `value` equals the optional encoded `element` of its type.
+///
+/// # Note
+/// - Two absent values are equal, & an absent value isn't equal to a present one.
+/// - The type is inferred from the `value`, so the generated code doesn't name it.
+pub fn eq_optional_elements<T>(value: Option<&T>, element: Option<T::Ref<'_>>) -> bool
+where
+    T: Element,
+{
+    match (value, element) {
+        (Some(value), Some(element)) => value.eq_element(element),
+        (None, None) => true,
+        (Some(_), None) | (None, Some(_)) => false,
+    }
+}
+
 /// Compares the sequences `a` & `b` by their pairs of items with the `cmp` fn, & then by length.
 ///
 /// # Note

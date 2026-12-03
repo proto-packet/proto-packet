@@ -65,23 +65,14 @@ impl Ord for ListCases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                    .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <[u8; 3] as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Two(a), Self::Two(b)) => {
-                <Vec<u8> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Three(a), Self::Three(b)) => {
-                <std::collections::BTreeMap<String, u8> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Four(a), Self::Four(b)) => {
-                <std::collections::BTreeSet<String> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            _ => {
-                proto_packet::support::cmp_tags(self.tag_number(), other.tag_number())
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Three(a), Self::Three(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Four(a), Self::Four(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }
