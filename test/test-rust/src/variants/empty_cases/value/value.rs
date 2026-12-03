@@ -64,7 +64,7 @@ impl Ord for Value {
             }
             (Self::None, Self::None) => std::cmp::Ordering::Equal,
             (Self::Number(a), Self::Number(b)) => {
-                <u32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(a, b)
             }
             (Self::Unknown, Self::Unknown) => std::cmp::Ordering::Equal,
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),

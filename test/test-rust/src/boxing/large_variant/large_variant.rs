@@ -51,7 +51,7 @@ impl Ord for LargeVariant {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::Large(a), Self::Large(b)) => {
-                <[u8; 4194304] as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
             }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }

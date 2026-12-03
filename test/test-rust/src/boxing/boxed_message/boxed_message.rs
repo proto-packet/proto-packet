@@ -74,12 +74,7 @@ impl PartialEq<super::BoxedMessageRef<'_>> for BoxedMessage {
             == other.one().map(crate::boxing::PointView::from)
             && self.two().map(proto_packet::io::ArrayView::from)
                 == other.two().map(proto_packet::io::ArrayView::from)
-            && self
-                .three()
-                .map(<Option<crate::boxing::Point> as proto_packet::io::Element>::element_view)
-                == other
-                    .three()
-                    .map(<Option<crate::boxing::Point> as proto_packet::io::Element>::ref_view)
+            && proto_packet::support::eq_optional_elements(self.three(), other.three())
             && self
                 .unknown_fields_
                 .is_unknown_of(other.as_message(), &[1, 2, 3])

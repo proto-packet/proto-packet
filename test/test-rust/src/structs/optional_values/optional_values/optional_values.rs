@@ -76,18 +76,8 @@ impl PartialEq<super::OptionalValuesRef<'_>> for OptionalValues {
                 == proto_packet::io::ArrayView::from(other.two())
             && proto_packet::io::MapView::from(self.three())
                 == proto_packet::io::MapView::from(other.three())
-            && self
-                .four()
-                .map(<Option<u8> as proto_packet::io::Element>::element_view)
-                == other
-                    .four()
-                    .map(<Option<u8> as proto_packet::io::Element>::ref_view)
-            && self
-                .five()
-                .map(<Option<String> as proto_packet::io::Element>::element_view)
-                == other
-                    .five()
-                    .map(<Option<String> as proto_packet::io::Element>::ref_view)
+            && proto_packet::support::eq_optional_elements(self.four(), other.four())
+            && proto_packet::support::eq_optional_elements(self.five(), other.five())
             && proto_packet::io::ListView::from(self.six())
                 == proto_packet::io::ListView::from(other.six())
             && proto_packet::io::ListView::from(self.seven())

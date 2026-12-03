@@ -90,32 +90,11 @@ impl PartialOrd for TimeFields {
 
 impl PartialEq<super::TimeFieldsRef<'_>> for TimeFields {
     fn eq(&self, other: &super::TimeFieldsRef<'_>) -> bool {
-        self.one()
-            .map(<Option<proto_packet::types::Nanotime> as proto_packet::io::Element>::element_view)
-            == other
-                .one()
-                .map(<Option<proto_packet::types::Nanotime> as proto_packet::io::Element>::ref_view)
-            && self.two().map(
-                <Option<proto_packet::types::Microtime> as proto_packet::io::Element>::element_view,
-            ) == other.two().map(
-                <Option<proto_packet::types::Microtime> as proto_packet::io::Element>::ref_view,
-            )
-            && self.three().map(
-                <Option<proto_packet::types::Millitime> as proto_packet::io::Element>::element_view,
-            ) == other.three().map(
-                <Option<proto_packet::types::Millitime> as proto_packet::io::Element>::ref_view,
-            )
-            && self
-                .four()
-                .map(<Option<proto_packet::types::Date> as proto_packet::io::Element>::element_view)
-                == other
-                    .four()
-                    .map(<Option<proto_packet::types::Date> as proto_packet::io::Element>::ref_view)
-            && self.five().map(
-                <Option<proto_packet::types::Duration> as proto_packet::io::Element>::element_view,
-            ) == other
-                .five()
-                .map(<Option<proto_packet::types::Duration> as proto_packet::io::Element>::ref_view)
+        proto_packet::support::eq_optional_elements(self.one(), other.one())
+            && proto_packet::support::eq_optional_elements(self.two(), other.two())
+            && proto_packet::support::eq_optional_elements(self.three(), other.three())
+            && proto_packet::support::eq_optional_elements(self.four(), other.four())
+            && proto_packet::support::eq_optional_elements(self.five(), other.five())
             && self
                 .unknown_fields_
                 .is_unknown_of(other.as_message(), &[1, 2, 3, 4, 5])

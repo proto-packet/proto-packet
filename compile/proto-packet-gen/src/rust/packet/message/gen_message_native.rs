@@ -514,6 +514,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The decodes are unsafe calls, & the literal goes in one unsafe block.
+    /// - Each field is on its own line, which rustfmt keeps if a type is too long to format.
     /// - The unknown fields start empty.
     fn decode_by_tag_literal(&self, context: &MessageContext) -> String {
         let mut fields: Vec<String> = context
@@ -534,7 +535,7 @@ impl RustGenerator {
             Self::UNKNOWN_FIELDS,
             Self::MESSAGE
         ));
-        format!("Self {{ {} }}", fields.join(", "))
+        format!("Self {{\n{},\n}}", fields.join(",\n"))
     }
 
     /// Gets the statement that keeps the fields of the `fields` that the type doesn't have.

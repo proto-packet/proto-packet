@@ -773,7 +773,19 @@ impl Collections {
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
         let mut message: Self = unsafe {
-            Self { one: fields.decode_unchecked::<Vec<u32>>(1, 0), two: fields.decode_unchecked::<Vec<String>>(2, 1), three: fields.decode_unchecked::<Vec<crate::messages::collections::Entry>>(3, 2), four: fields.decode_unchecked::<[u16; 3]>(4, 3), five: fields.decode_unchecked::<[bool; 10]>(5, 4), six: fields.decode_unchecked::<[String; 2]>(6, 5), seven: fields.decode_unchecked::<std::collections::BTreeMap<String, u32>>(7, 6), eight: fields.decode_unchecked::<std::collections::BTreeMap<crate::messages::collections::Entry, crate::messages::collections::Entry>>(8, 7), nine: fields.decode_boxed_unchecked::<[crate::messages::collections::Entry; 2]>(9, 8), ten: fields.decode_unchecked::<std::collections::BTreeSet<crate::messages::collections::Entry>>(10, 9), unknown_fields_: proto_packet::message::UnknownFields::default() }
+            Self {
+one: fields.decode_unchecked::<Vec<u32>>(1, 0),
+two: fields.decode_unchecked::<Vec<String>>(2, 1),
+three: fields.decode_unchecked::<Vec<crate::messages::collections::Entry>>(3, 2),
+four: fields.decode_unchecked::<[u16; 3]>(4, 3),
+five: fields.decode_unchecked::<[bool; 10]>(5, 4),
+six: fields.decode_unchecked::<[String; 2]>(6, 5),
+seven: fields.decode_unchecked::<std::collections::BTreeMap<String, u32>>(7, 6),
+eight: fields.decode_unchecked::<std::collections::BTreeMap<crate::messages::collections::Entry, crate::messages::collections::Entry>>(8, 7),
+nine: fields.decode_boxed_unchecked::<[crate::messages::collections::Entry; 2]>(9, 8),
+ten: fields.decode_unchecked::<std::collections::BTreeSet<crate::messages::collections::Entry>>(10, 9),
+unknown_fields_: proto_packet::message::UnknownFields::default(),
+}
         };
         if fields.len()
             != usize::from(message.one.is_some())

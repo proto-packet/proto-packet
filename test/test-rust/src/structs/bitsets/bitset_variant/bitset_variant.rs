@@ -50,9 +50,7 @@ impl Ord for BitsetVariant {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::Bits(a), Self::Bits(b)) => {
-                <proto_packet::types::Bitset as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
+            (Self::Bits(a), Self::Bits(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
@@ -72,14 +70,7 @@ impl PartialEq<super::BitsetVariantRef<'_>> for BitsetVariant {
                     && other.as_variant().value() == unrecognized.value.as_slice()
             }
             Self::Bits(value) => {
-                other
-                    .as_bits()
-                    .map(<proto_packet::types::Bitset as proto_packet::io::Element>::ref_view)
-                    == Some(
-                        <proto_packet::types::Bitset as proto_packet::io::Element>::element_view(
-                            value,
-                        ),
-                    )
+                proto_packet::support::eq_optional_elements(Some(value), other.as_bits())
             }
         }
     }

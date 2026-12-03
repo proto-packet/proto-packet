@@ -59,20 +59,13 @@ impl Ord for ListCases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                    .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <Option<[u8; 3]> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Two(a), Self::Two(b)) => {
-                <Option<Vec<u8>> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Three(a), Self::Three(b)) => {
-                <Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            _ => {
-                proto_packet::support::cmp_tags(self.tag_number(), other.tag_number())
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Three(a), Self::Three(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }
@@ -87,16 +80,17 @@ impl PartialEq<super::ListCasesRef<'_>> for ListCases {
     fn eq(&self, other: &super::ListCasesRef<'_>) -> bool {
         match self {
             Self::Unrecognized(unrecognized) => {
-                other.as_variant().tag() == unrecognized.tag_number && other.as_variant().value() == unrecognized.value.as_slice()
+                other.as_variant().tag() == unrecognized.tag_number
+                    && other.as_variant().value() == unrecognized.value.as_slice()
             }
             Self::One(value) => {
-                other.as_one().map(<Option<[u8; 3]> as proto_packet::io::Element>::ref_view) == Some(<Option<[u8; 3]> as proto_packet::io::Element>::element_view(value))
+                proto_packet::support::eq_optional_elements(Some(value), other.as_one())
             }
             Self::Two(value) => {
-                other.as_two().map(<Option<Vec<u8>> as proto_packet::io::Element>::ref_view) == Some(<Option<Vec<u8>> as proto_packet::io::Element>::element_view(value))
+                proto_packet::support::eq_optional_elements(Some(value), other.as_two())
             }
             Self::Three(value) => {
-                other.as_three().map(<Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::ref_view) == Some(<Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::element_view(value))
+                proto_packet::support::eq_optional_elements(Some(value), other.as_three())
             }
         }
     }

@@ -56,12 +56,8 @@ impl Ord for FloatCases {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <proto_packet::types::Float32 as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Two(a), Self::Two(b)) => {
-                <proto_packet::types::Float64 as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }

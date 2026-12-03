@@ -71,26 +71,15 @@ impl Ord for TimeCases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         match (self, other) {
             (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))
+                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                    .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <Option<proto_packet::types::Nanotime> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Two(a), Self::Two(b)) => {
-                <Option<proto_packet::types::Microtime> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Three(a), Self::Three(b)) => {
-                <Option<proto_packet::types::Millitime> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Four(a), Self::Four(b)) => {
-                <Option<proto_packet::types::Date> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Five(a), Self::Five(b)) => {
-                <Option<proto_packet::types::Duration> as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            _ => {
-                proto_packet::support::cmp_tags(self.tag_number(), other.tag_number())
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Three(a), Self::Three(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Four(a), Self::Four(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Five(a), Self::Five(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }
 }
@@ -108,42 +97,21 @@ impl PartialEq<super::TimeCasesRef<'_>> for TimeCases {
                 other.as_variant().tag() == unrecognized.tag_number
                     && other.as_variant().value() == unrecognized.value.as_slice()
             }
-            Self::One(value) => other.as_one().map(
-                <Option<proto_packet::types::Nanotime> as proto_packet::io::Element>::ref_view,
-            ) == Some(
-                <Option<proto_packet::types::Nanotime> as proto_packet::io::Element>::element_view(
-                    value,
-                ),
-            ),
-            Self::Two(value) => other.as_two().map(
-                <Option<proto_packet::types::Microtime> as proto_packet::io::Element>::ref_view,
-            ) == Some(
-                <Option<proto_packet::types::Microtime> as proto_packet::io::Element>::element_view(
-                    value,
-                ),
-            ),
-            Self::Three(value) => other.as_three().map(
-                <Option<proto_packet::types::Millitime> as proto_packet::io::Element>::ref_view,
-            ) == Some(
-                <Option<proto_packet::types::Millitime> as proto_packet::io::Element>::element_view(
-                    value,
-                ),
-            ),
-            Self::Four(value) => other
-                .as_four()
-                .map(<Option<proto_packet::types::Date> as proto_packet::io::Element>::ref_view)
-                == Some(
-                    <Option<proto_packet::types::Date> as proto_packet::io::Element>::element_view(
-                        value,
-                    ),
-                ),
-            Self::Five(value) => other.as_five().map(
-                <Option<proto_packet::types::Duration> as proto_packet::io::Element>::ref_view,
-            ) == Some(
-                <Option<proto_packet::types::Duration> as proto_packet::io::Element>::element_view(
-                    value,
-                ),
-            ),
+            Self::One(value) => {
+                proto_packet::support::eq_optional_elements(Some(value), other.as_one())
+            }
+            Self::Two(value) => {
+                proto_packet::support::eq_optional_elements(Some(value), other.as_two())
+            }
+            Self::Three(value) => {
+                proto_packet::support::eq_optional_elements(Some(value), other.as_three())
+            }
+            Self::Four(value) => {
+                proto_packet::support::eq_optional_elements(Some(value), other.as_four())
+            }
+            Self::Five(value) => {
+                proto_packet::support::eq_optional_elements(Some(value), other.as_five())
+            }
         }
     }
 }

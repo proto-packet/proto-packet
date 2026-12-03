@@ -74,29 +74,11 @@ impl Ord for TimeCases {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::One(a), Self::One(b)) => {
-                <proto_packet::types::Nanotime as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
-            }
-            (Self::Two(a), Self::Two(b)) => {
-                <proto_packet::types::Microtime as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
-            }
-            (Self::Three(a), Self::Three(b)) => {
-                <proto_packet::types::Millitime as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
-            }
-            (Self::Four(a), Self::Four(b)) => {
-                <proto_packet::types::Date as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Five(a), Self::Five(b)) => {
-                <proto_packet::types::Duration as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
-            }
+            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Three(a), Self::Three(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Four(a), Self::Four(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Five(a), Self::Five(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }

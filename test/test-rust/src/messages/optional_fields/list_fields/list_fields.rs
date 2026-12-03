@@ -70,7 +70,12 @@ impl PartialOrd for ListFields {
 
 impl PartialEq<super::ListFieldsRef<'_>> for ListFields {
     fn eq(&self, other: &super::ListFieldsRef<'_>) -> bool {
-        self.one().map(<Option<[u8; 3]> as proto_packet::io::Element>::element_view) == other.one().map(<Option<[u8; 3]> as proto_packet::io::Element>::ref_view) && self.two().map(<Option<Vec<u8>> as proto_packet::io::Element>::element_view) == other.two().map(<Option<Vec<u8>> as proto_packet::io::Element>::ref_view) && self.three().map(<Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::element_view) == other.three().map(<Option<std::collections::BTreeMap<String, u8>> as proto_packet::io::Element>::ref_view) && self.unknown_fields_.is_unknown_of(other.as_message(), &[1, 2, 3])
+        proto_packet::support::eq_optional_elements(self.one(), other.one())
+            && proto_packet::support::eq_optional_elements(self.two(), other.two())
+            && proto_packet::support::eq_optional_elements(self.three(), other.three())
+            && self
+                .unknown_fields_
+                .is_unknown_of(other.as_message(), &[1, 2, 3])
     }
 }
 

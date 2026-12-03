@@ -48,11 +48,7 @@ impl PartialOrd for BitsetMessage {
 
 impl PartialEq<super::BitsetMessageRef<'_>> for BitsetMessage {
     fn eq(&self, other: &super::BitsetMessageRef<'_>) -> bool {
-        self.one()
-            .map(<proto_packet::types::Bitset as proto_packet::io::Element>::element_view)
-            == other
-                .one()
-                .map(<proto_packet::types::Bitset as proto_packet::io::Element>::ref_view)
+        proto_packet::support::eq_optional_elements(self.one(), other.one())
             && self.unknown_fields_.is_unknown_of(other.as_message(), &[1])
     }
 }

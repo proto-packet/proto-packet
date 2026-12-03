@@ -63,13 +63,13 @@ impl Ord for BoxedVariant {
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
             (Self::One(a), Self::One(b)) => {
-                <crate::boxing::Point as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
             }
             (Self::Two(a), Self::Two(b)) => {
-                <[u8; 2] as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
             }
             (Self::Three(a), Self::Three(b)) => {
-                <Option<crate::boxing::Point> as proto_packet::io::Element>::cmp_element_bytes(a, b)
+                proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
             }
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
@@ -98,14 +98,7 @@ impl PartialEq<super::BoxedVariantRef<'_>> for BoxedVariant {
                     == Some(proto_packet::io::ArrayView::from(&**value))
             }
             Self::Three(value) => {
-                other
-                    .as_three()
-                    .map(<Option<crate::boxing::Point> as proto_packet::io::Element>::ref_view)
-                    == Some(
-                        <Option<crate::boxing::Point> as proto_packet::io::Element>::element_view(
-                            &**value,
-                        ),
-                    )
+                proto_packet::support::eq_optional_elements(Some(&**value), other.as_three())
             }
         }
     }

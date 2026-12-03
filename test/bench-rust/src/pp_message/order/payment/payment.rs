@@ -57,17 +57,9 @@ impl Ord for Payment {
                 proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
                     .then_with(|| Ord::cmp(&a.value, &b.value))
             }
-            (Self::Card(a), Self::Card(b)) => {
-                <crate::pp_message::order::Card as proto_packet::io::Element>::cmp_element_bytes(
-                    a, b,
-                )
-            }
-            (Self::Bank(a), Self::Bank(b)) => {
-                <String as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
-            (Self::Cash(a), Self::Cash(b)) => {
-                <i64 as proto_packet::io::Element>::cmp_element_bytes(a, b)
-            }
+            (Self::Card(a), Self::Card(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Bank(a), Self::Bank(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+            (Self::Cash(a), Self::Cash(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
             _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
         }
     }

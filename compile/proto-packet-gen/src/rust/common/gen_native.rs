@@ -1,4 +1,4 @@
-use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
+use crate::rust::{FieldKind, Form, RustGenerator, TypeDecContext, TypedField};
 use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, RustType, Signature, Var, WithAccess, WithComments,
@@ -168,12 +168,18 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A field with a view is compared as views of the native value & the ref.
-    /// - A struct, a collection or an optional value has a view.
+    /// - A struct or a collection has a view.
+    /// - An optional value or a bitset is compared by its `Element` impl. (see [Self::element_eq])
     pub(crate) fn native_eq_ref_term<F>(&self, field: &F) -> String
     where
         F: TypedField,
     {
         let getter: String = self.getter_ident(field);
+        if let FieldKind::Element { .. } = field.kind() {
+            let (value, element): (String, String) =
+                (format!("self.{getter}()"), format!("other.{getter}()"));
+            return self.element_eq(field.is_optional(), value.as_str(), element.as_str());
+        }
         let from: Option<(String, String)> = self.view_froms(field.kind());
         match (from, field.is_optional()) {
             (Some((native, encoded)), false) => {
@@ -183,6 +189,23 @@ impl RustGenerator {
                 format!("self.{getter}().map({native}) == other.{getter}().map({encoded})")
             }
             (None, _) => format!("self.{getter}() == other.{getter}()"),
+        }
+    }
+
+    /// Gets the expression that checks if the native `value` equals the encoded `element`.
+    ///
+    /// # Note
+    /// - The `value` & the `element` are an `Option` if `is_optional`.
+    /// - The type of the `Element` impl is inferred from the `value`, so it isn't named.
+    /// - A named type can be long, & rustfmt can't break it.
+    pub(crate) fn element_eq(&self, is_optional: bool, value: &str, element: &str) -> String {
+        if is_optional {
+            format!(
+                "{}::eq_optional_elements({value}, {element})",
+                Self::SUPPORT
+            )
+        } else {
+            format!("{}::Element::eq_element({value}, {element})", Self::IO)
         }
     }
 }
