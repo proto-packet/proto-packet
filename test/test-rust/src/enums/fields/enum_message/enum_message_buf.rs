@@ -196,6 +196,7 @@ impl EnumMessageBuf {
                 crate::enums::colors::Color,
                 crate::enums::colors::Level,
                 _,
+                _,
             >(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),
@@ -224,6 +225,7 @@ impl EnumMessageBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::enums::colors::Color,
                 crate::enums::colors::Level,
+                _,
             >(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),

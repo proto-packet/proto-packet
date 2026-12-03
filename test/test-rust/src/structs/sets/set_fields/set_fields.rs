@@ -157,7 +157,7 @@ impl SetFields {
     }
 
     /// Removes the `value` from the `two` field. Returns if it was in the set.
-    pub fn remove_two_element(&mut self, value: &String) -> bool {
+    pub fn remove_two_element(&mut self, value: &str) -> bool {
         self.two.remove(value)
     }
 }

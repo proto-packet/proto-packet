@@ -282,12 +282,12 @@ impl OrderBuf {
     /// Returns an error if the message would be too large.
     pub fn set_attributes_entry(
         &mut self,
-        key: &String,
+        key: &str,
         value: &str,
     ) -> Result<(), proto_packet::Error> {
         unsafe {
             let encoded: Vec<u8> =
-                proto_packet::support::map_with_entry_unchecked::<String, String, _>(
+                proto_packet::support::map_with_entry_unchecked::<String, String, _, _>(
                     match self.as_ref().attributes() {
                         Some(value) => value.as_bytes(),
                         None => &[],
@@ -307,9 +307,9 @@ impl OrderBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
-    pub fn remove_attributes_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
+    pub fn remove_attributes_entry(&mut self, key: &str) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<String, String>(
+            match proto_packet::support::map_without_entry_unchecked::<String, String, _>(
                 match self.as_ref().attributes() {
                     Some(value) => value.as_bytes(),
                     None => &[],

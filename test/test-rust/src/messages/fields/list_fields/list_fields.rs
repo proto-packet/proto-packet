@@ -177,7 +177,7 @@ impl ListFields {
     }
 
     /// Removes the entry of the `key` from the `three` field. Returns its value.
-    pub fn remove_three_entry(&mut self, key: &String) -> Option<u8> {
+    pub fn remove_three_entry(&mut self, key: &str) -> Option<u8> {
         self.three.as_mut()?.remove(key)
     }
 }

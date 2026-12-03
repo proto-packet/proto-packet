@@ -188,12 +188,12 @@ impl OrderBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_attributes_entry(
         &mut self,
-        key: &String,
+        key: &str,
         value: &str,
     ) -> Result<(), proto_packet::Error> {
         unsafe {
             let encoded: Vec<u8> =
-                proto_packet::support::map_with_entry_unchecked::<String, String, _>(
+                proto_packet::support::map_with_entry_unchecked::<String, String, _, _>(
                     self.as_ref().attributes().as_bytes(),
                     key,
                     &value,
@@ -206,9 +206,9 @@ impl OrderBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_attributes_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
+    pub fn remove_attributes_entry(&mut self, key: &str) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<String, String>(
+            match proto_packet::support::map_without_entry_unchecked::<String, String, _>(
                 self.as_ref().attributes().as_bytes(),
                 key,
             )? {

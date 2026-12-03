@@ -463,20 +463,17 @@ impl CollectionsBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_seven_entry(
-        &mut self,
-        key: &String,
-        value: &u32,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_seven_entry(&mut self, key: &str, value: &u32) -> Result<(), proto_packet::Error> {
         unsafe {
-            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<String, u32, _>(
-                match self.as_ref().seven() {
-                    Some(value) => value.as_bytes(),
-                    None => &[],
-                },
-                key,
-                value,
-            )?;
+            let encoded: Vec<u8> =
+                proto_packet::support::map_with_entry_unchecked::<String, u32, _, _>(
+                    match self.as_ref().seven() {
+                        Some(value) => value.as_bytes(),
+                        None => &[],
+                    },
+                    key,
+                    value,
+                )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(7).unwrap() },
@@ -489,9 +486,9 @@ impl CollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
-    pub fn remove_seven_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
+    pub fn remove_seven_entry(&mut self, key: &str) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<String, u32>(
+            match proto_packet::support::map_without_entry_unchecked::<String, u32, _>(
                 match self.as_ref().seven() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -526,6 +523,7 @@ impl CollectionsBuf {
                 crate::messages::collections::Entry,
                 crate::messages::collections::Entry,
                 _,
+                _,
             >(
                 match self.as_ref().eight() {
                     Some(value) => value.as_bytes(),
@@ -554,6 +552,7 @@ impl CollectionsBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::messages::collections::Entry,
                 crate::messages::collections::Entry,
+                _,
             >(
                 match self.as_ref().eight() {
                     Some(value) => value.as_bytes(),
@@ -619,6 +618,7 @@ impl CollectionsBuf {
         unsafe {
             match proto_packet::support::set_with_element_unchecked::<
                 crate::messages::collections::Entry,
+                _,
             >(
                 match self.as_ref().ten() {
                     Some(value) => value.as_bytes(),
@@ -650,6 +650,7 @@ impl CollectionsBuf {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<
                 crate::messages::collections::Entry,
+                _,
             >(
                 match self.as_ref().ten() {
                     Some(value) => value.as_bytes(),

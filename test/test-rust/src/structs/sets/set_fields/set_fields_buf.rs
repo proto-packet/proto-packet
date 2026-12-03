@@ -212,7 +212,7 @@ impl SetFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn add_one_element(&mut self, value: &u32) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_with_element_unchecked::<u32>(
+            match proto_packet::support::set_with_element_unchecked::<u32, _>(
                 self.as_ref().one().as_bytes(),
                 value,
             )? {
@@ -231,7 +231,7 @@ impl SetFieldsBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_one_element(&mut self, value: &u32) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_without_element_unchecked::<u32>(
+            match proto_packet::support::set_without_element_unchecked::<u32, _>(
                 self.as_ref().one().as_bytes(),
                 value,
             )? {
@@ -249,9 +249,9 @@ impl SetFieldsBuf {
     /// # Errors
     /// Returns an error if the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn add_two_element(&mut self, value: &String) -> Result<bool, proto_packet::Error> {
+    pub fn add_two_element(&mut self, value: &str) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_with_element_unchecked::<String>(
+            match proto_packet::support::set_with_element_unchecked::<String, _>(
                 self.as_ref().two().as_bytes(),
                 value,
             )? {
@@ -268,9 +268,9 @@ impl SetFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_two_element(&mut self, value: &String) -> Result<bool, proto_packet::Error> {
+    pub fn remove_two_element(&mut self, value: &str) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_without_element_unchecked::<String>(
+            match proto_packet::support::set_without_element_unchecked::<String, _>(
                 self.as_ref().two().as_bytes(),
                 value,
             )? {
@@ -293,10 +293,11 @@ impl SetFieldsBuf {
         value: &crate::structs::nested::Point,
     ) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_with_element_unchecked::<crate::structs::nested::Point>(
-                self.as_ref().three().as_bytes(),
-                value,
-            )? {
+            match proto_packet::support::set_with_element_unchecked::<
+                crate::structs::nested::Point,
+                _,
+            >(self.as_ref().three().as_bytes(), value)?
+            {
                 Some(encoded) => {
                     proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 2, &encoded)?;
                     Ok(true)
@@ -317,6 +318,7 @@ impl SetFieldsBuf {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<
                 crate::structs::nested::Point,
+                _,
             >(self.as_ref().three().as_bytes(), value)?
             {
                 Some(encoded) => {
@@ -335,7 +337,7 @@ impl SetFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn add_four_element(&mut self, value: &Vec<u8>) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_with_element_unchecked::<Vec<u8>>(
+            match proto_packet::support::set_with_element_unchecked::<Vec<u8>, _>(
                 self.as_ref().four().as_bytes(),
                 value,
             )? {
@@ -354,7 +356,7 @@ impl SetFieldsBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_four_element(&mut self, value: &Vec<u8>) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_without_element_unchecked::<Vec<u8>>(
+            match proto_packet::support::set_without_element_unchecked::<Vec<u8>, _>(
                 self.as_ref().four().as_bytes(),
                 value,
             )? {
@@ -377,10 +379,11 @@ impl SetFieldsBuf {
         value: &std::collections::BTreeSet<u8>,
     ) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_with_element_unchecked::<std::collections::BTreeSet<u8>>(
-                self.as_ref().five().as_bytes(),
-                value,
-            )? {
+            match proto_packet::support::set_with_element_unchecked::<
+                std::collections::BTreeSet<u8>,
+                _,
+            >(self.as_ref().five().as_bytes(), value)?
+            {
                 Some(encoded) => {
                     proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 4, &encoded)?;
                     Ok(true)
@@ -401,6 +404,7 @@ impl SetFieldsBuf {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<
                 std::collections::BTreeSet<u8>,
+                _,
             >(self.as_ref().five().as_bytes(), value)?
             {
                 Some(encoded) => {
@@ -422,7 +426,7 @@ impl SetFieldsBuf {
         value: &proto_packet::types::Uuid,
     ) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_with_element_unchecked::<proto_packet::types::Uuid>(
+            match proto_packet::support::set_with_element_unchecked::<proto_packet::types::Uuid, _>(
                 match self.as_ref().six() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -455,7 +459,10 @@ impl SetFieldsBuf {
         value: &proto_packet::types::Uuid,
     ) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_without_element_unchecked::<proto_packet::types::Uuid>(
+            match proto_packet::support::set_without_element_unchecked::<
+                proto_packet::types::Uuid,
+                _,
+            >(
                 match self.as_ref().six() {
                     Some(value) => value.as_bytes(),
                     None => &[],
@@ -489,10 +496,11 @@ impl SetFieldsBuf {
         value: &crate::structs::empty::Empty,
     ) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_with_element_unchecked::<crate::structs::empty::Empty>(
-                self.as_ref().seven().as_bytes(),
-                value,
-            )? {
+            match proto_packet::support::set_with_element_unchecked::<
+                crate::structs::empty::Empty,
+                _,
+            >(self.as_ref().seven().as_bytes(), value)?
+            {
                 Some(encoded) => {
                     proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 6, &encoded)?;
                     Ok(true)
@@ -513,6 +521,7 @@ impl SetFieldsBuf {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<
                 crate::structs::empty::Empty,
+                _,
             >(self.as_ref().seven().as_bytes(), value)?
             {
                 Some(encoded) => {
@@ -531,7 +540,7 @@ impl SetFieldsBuf {
     /// Returns an error if the struct would be too large.
     pub fn add_eight_element(&mut self, value: &bool) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_with_element_unchecked::<bool>(
+            match proto_packet::support::set_with_element_unchecked::<bool, _>(
                 self.as_ref().eight().as_bytes(),
                 value,
             )? {
@@ -550,7 +559,7 @@ impl SetFieldsBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_eight_element(&mut self, value: &bool) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::set_without_element_unchecked::<bool>(
+            match proto_packet::support::set_without_element_unchecked::<bool, _>(
                 self.as_ref().eight().as_bytes(),
                 value,
             )? {

@@ -206,6 +206,7 @@ impl VariantMessageBuf {
                 crate::variants::shapes::Shape,
                 crate::variants::shapes::Shape,
                 _,
+                _,
             >(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),
@@ -234,6 +235,7 @@ impl VariantMessageBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::variants::shapes::Shape,
                 crate::variants::shapes::Shape,
+                _,
             >(
                 match self.as_ref().three() {
                     Some(value) => value.as_bytes(),

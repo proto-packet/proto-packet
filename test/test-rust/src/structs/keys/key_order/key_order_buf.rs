@@ -228,7 +228,7 @@ impl KeyOrderBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_signed_entry(&mut self, key: &i32, value: &u8) -> Result<(), proto_packet::Error> {
         unsafe {
-            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<i32, u8, _>(
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<i32, u8, _, _>(
                 self.as_ref().signed().as_bytes(),
                 key,
                 value,
@@ -243,7 +243,7 @@ impl KeyOrderBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_signed_entry(&mut self, key: &i32) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<i32, u8>(
+            match proto_packet::support::map_without_entry_unchecked::<i32, u8, _>(
                 self.as_ref().signed().as_bytes(),
                 key,
             )? {
@@ -263,7 +263,7 @@ impl KeyOrderBuf {
     /// Returns an error if the struct would be too large.
     pub fn set_chars_entry(&mut self, key: &char, value: &u8) -> Result<(), proto_packet::Error> {
         unsafe {
-            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<char, u8, _>(
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<char, u8, _, _>(
                 self.as_ref().chars().as_bytes(),
                 key,
                 value,
@@ -278,7 +278,7 @@ impl KeyOrderBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_chars_entry(&mut self, key: &char) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<char, u8>(
+            match proto_packet::support::map_without_entry_unchecked::<char, u8, _>(
                 self.as_ref().chars().as_bytes(),
                 key,
             )? {
@@ -306,6 +306,7 @@ impl KeyOrderBuf {
                 proto_packet::types::Float32,
                 u8,
                 _,
+                _,
             >(self.as_ref().floats().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 2, &encoded)
         }
@@ -323,6 +324,7 @@ impl KeyOrderBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 proto_packet::types::Float32,
                 u8,
+                _,
             >(self.as_ref().floats().as_bytes(), key)?
             {
                 Some(encoded) => {
@@ -349,6 +351,7 @@ impl KeyOrderBuf {
                 proto_packet::types::Date,
                 u8,
                 _,
+                _,
             >(self.as_ref().dates().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 3, &encoded)
         }
@@ -363,10 +366,12 @@ impl KeyOrderBuf {
         key: &proto_packet::types::Date,
     ) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<proto_packet::types::Date, u8>(
-                self.as_ref().dates().as_bytes(),
-                key,
-            )? {
+            match proto_packet::support::map_without_entry_unchecked::<
+                proto_packet::types::Date,
+                u8,
+                _,
+            >(self.as_ref().dates().as_bytes(), key)?
+            {
                 Some(encoded) => {
                     proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 3, &encoded)?;
                     Ok(true)
@@ -391,6 +396,7 @@ impl KeyOrderBuf {
                 proto_packet::types::Uuid,
                 u8,
                 _,
+                _,
             >(self.as_ref().ids().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 4, &encoded)
         }
@@ -405,10 +411,12 @@ impl KeyOrderBuf {
         key: &proto_packet::types::Uuid,
     ) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<proto_packet::types::Uuid, u8>(
-                self.as_ref().ids().as_bytes(),
-                key,
-            )? {
+            match proto_packet::support::map_without_entry_unchecked::<
+                proto_packet::types::Uuid,
+                u8,
+                _,
+            >(self.as_ref().ids().as_bytes(), key)?
+            {
                 Some(encoded) => {
                     proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 4, &encoded)?;
                     Ok(true)
@@ -429,11 +437,12 @@ impl KeyOrderBuf {
         value: &u8,
     ) -> Result<(), proto_packet::Error> {
         unsafe {
-            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<Vec<u8>, u8, _>(
-                self.as_ref().lists().as_bytes(),
-                key,
-                value,
-            )?;
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
+                Vec<u8>,
+                u8,
+                _,
+                _,
+            >(self.as_ref().lists().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 5, &encoded)
         }
     }
@@ -444,7 +453,7 @@ impl KeyOrderBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_lists_entry(&mut self, key: &Vec<u8>) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<Vec<u8>, u8>(
+            match proto_packet::support::map_without_entry_unchecked::<Vec<u8>, u8, _>(
                 self.as_ref().lists().as_bytes(),
                 key,
             )? {
@@ -472,6 +481,7 @@ impl KeyOrderBuf {
                 [u16; 2],
                 u8,
                 _,
+                _,
             >(self.as_ref().arrays().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 6, &encoded)
         }
@@ -483,7 +493,7 @@ impl KeyOrderBuf {
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_arrays_entry(&mut self, key: &[u16; 2]) -> Result<bool, proto_packet::Error> {
         unsafe {
-            match proto_packet::support::map_without_entry_unchecked::<[u16; 2], u8>(
+            match proto_packet::support::map_without_entry_unchecked::<[u16; 2], u8, _>(
                 self.as_ref().arrays().as_bytes(),
                 key,
             )? {
@@ -511,6 +521,7 @@ impl KeyOrderBuf {
                 std::collections::BTreeMap<u8, u8>,
                 u8,
                 _,
+                _,
             >(self.as_ref().maps().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 7, &encoded)
         }
@@ -528,6 +539,7 @@ impl KeyOrderBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 std::collections::BTreeMap<u8, u8>,
                 u8,
+                _,
             >(self.as_ref().maps().as_bytes(), key)?
             {
                 Some(encoded) => {
@@ -554,6 +566,7 @@ impl KeyOrderBuf {
                 crate::structs::keys::Pair,
                 u8,
                 _,
+                _,
             >(self.as_ref().pairs().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 8, &encoded)
         }
@@ -571,6 +584,7 @@ impl KeyOrderBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::structs::keys::Pair,
                 u8,
+                _,
             >(self.as_ref().pairs().as_bytes(), key)?
             {
                 Some(encoded) => {
@@ -597,6 +611,7 @@ impl KeyOrderBuf {
                 crate::structs::keys::Labeled,
                 u8,
                 _,
+                _,
             >(self.as_ref().labeled().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 9, 9, &encoded)
         }
@@ -614,6 +629,7 @@ impl KeyOrderBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::structs::keys::Labeled,
                 u8,
+                _,
             >(self.as_ref().labeled().as_bytes(), key)?
             {
                 Some(encoded) => {

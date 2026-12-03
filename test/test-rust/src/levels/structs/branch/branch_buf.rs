@@ -203,6 +203,7 @@ impl BranchBuf {
                 u8,
                 crate::levels::structs::Bud,
                 _,
+                _,
             >(self.as_ref().labels().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 24, 2, 1, &encoded)
         }
@@ -217,6 +218,7 @@ impl BranchBuf {
             match proto_packet::support::map_without_entry_unchecked::<
                 u8,
                 crate::levels::structs::Bud,
+                _,
             >(self.as_ref().labels().as_bytes(), key)?
             {
                 Some(encoded) => {
