@@ -41,14 +41,14 @@ impl Branch {
     //! Construction
 
     /// Creates a new [Branch].
-    pub fn new(
+    pub const fn new(
         leaf: Option<crate::levels::structs::Leaf>,
         twig: Option<crate::levels::structs::Twig>,
         bud: Option<crate::levels::structs::Bud>,
         pair: Option<[crate::levels::structs::Bud; 2]>,
         buds: Vec<crate::levels::structs::Bud>,
         labels: std::collections::BTreeMap<u8, crate::levels::structs::Bud>,
-        next: Option<crate::levels::structs::Branch>,
+        next: Option<Box<crate::levels::structs::Branch>>,
     ) -> Self {
         Self {
             leaf,
@@ -57,7 +57,7 @@ impl Branch {
             pair,
             buds,
             labels,
-            next: next.map(Box::new),
+            next,
         }
     }
 }
@@ -284,15 +284,14 @@ impl Branch {
     /// Sets the `next` field. Returns the previous value.
     pub fn set_next(
         &mut self,
-        next: Option<crate::levels::structs::Branch>,
-    ) -> Option<crate::levels::structs::Branch> {
-        std::mem::replace(&mut self.next, next.map(Box::new))
-            .map(|value: Box<crate::levels::structs::Branch>| *value)
+        next: Option<Box<crate::levels::structs::Branch>>,
+    ) -> Option<Box<crate::levels::structs::Branch>> {
+        std::mem::replace(&mut self.next, next)
     }
 
     /// Sets the `next` field. Returns the struct itself.
-    pub fn with_next(mut self, next: Option<crate::levels::structs::Branch>) -> Self {
-        self.next = next.map(Box::new);
+    pub fn with_next(mut self, next: Option<Box<crate::levels::structs::Branch>>) -> Self {
+        self.next = next;
         self
     }
 }

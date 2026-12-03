@@ -24,10 +24,8 @@ impl LargeStruct {
     //! Construction
 
     /// Creates a new [LargeStruct].
-    pub fn new(large: [u8; 4194304]) -> Self {
-        Self {
-            large: Box::new(large),
-        }
+    pub const fn new(large: Box<[u8; 4194304]>) -> Self {
+        Self { large }
     }
 }
 
@@ -54,13 +52,13 @@ impl LargeStruct {
     }
 
     /// Sets the `large` field. Returns the previous value.
-    pub fn set_large(&mut self, large: [u8; 4194304]) -> [u8; 4194304] {
-        *std::mem::replace(&mut self.large, Box::new(large))
+    pub fn set_large(&mut self, large: Box<[u8; 4194304]>) -> Box<[u8; 4194304]> {
+        std::mem::replace(&mut self.large, large)
     }
 
     /// Sets the `large` field. Returns the struct itself.
-    pub fn with_large(mut self, large: [u8; 4194304]) -> Self {
-        self.large = Box::new(large);
+    pub fn with_large(mut self, large: Box<[u8; 4194304]>) -> Self {
+        self.large = large;
         self
     }
 

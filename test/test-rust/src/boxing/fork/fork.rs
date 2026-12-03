@@ -21,11 +21,8 @@ impl Fork {
     //! Construction
 
     /// Creates a new [Fork].
-    pub fn new(value: u32, branches: Option<[crate::boxing::Fork; 2]>) -> Self {
-        Self {
-            value,
-            branches: branches.map(Box::new),
-        }
+    pub const fn new(value: u32, branches: Option<Box<[crate::boxing::Fork; 2]>>) -> Self {
+        Self { value, branches }
     }
 }
 
@@ -76,15 +73,14 @@ impl Fork {
     /// Sets the `branches` field. Returns the previous value.
     pub fn set_branches(
         &mut self,
-        branches: Option<[crate::boxing::Fork; 2]>,
-    ) -> Option<[crate::boxing::Fork; 2]> {
-        std::mem::replace(&mut self.branches, branches.map(Box::new))
-            .map(|value: Box<[crate::boxing::Fork; 2]>| *value)
+        branches: Option<Box<[crate::boxing::Fork; 2]>>,
+    ) -> Option<Box<[crate::boxing::Fork; 2]>> {
+        std::mem::replace(&mut self.branches, branches)
     }
 
     /// Sets the `branches` field. Returns the struct itself.
-    pub fn with_branches(mut self, branches: Option<[crate::boxing::Fork; 2]>) -> Self {
-        self.branches = branches.map(Box::new);
+    pub fn with_branches(mut self, branches: Option<Box<[crate::boxing::Fork; 2]>>) -> Self {
+        self.branches = branches;
         self
     }
 

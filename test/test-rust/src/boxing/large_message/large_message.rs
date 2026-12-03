@@ -70,14 +70,13 @@ impl LargeMessage {
     }
 
     /// Sets the `large` field. Returns the previous value.
-    pub fn set_large(&mut self, large: Option<[u8; 4194304]>) -> Option<[u8; 4194304]> {
-        std::mem::replace(&mut self.large, large.map(Box::new))
-            .map(|value: Box<[u8; 4194304]>| *value)
+    pub fn set_large(&mut self, large: Option<Box<[u8; 4194304]>>) -> Option<Box<[u8; 4194304]>> {
+        std::mem::replace(&mut self.large, large)
     }
 
     /// Sets the `large` field. Returns the message itself.
-    pub fn with_large(mut self, large: Option<[u8; 4194304]>) -> Self {
-        self.large = large.map(Box::new);
+    pub fn with_large(mut self, large: Option<Box<[u8; 4194304]>>) -> Self {
+        self.large = large;
         self
     }
 

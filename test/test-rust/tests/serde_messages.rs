@@ -132,9 +132,9 @@ fn optional_values() {
 #[test]
 fn boxed() {
     let value: BoxedMessage = BoxedMessage::default()
-        .with_one(Some(BoxPoint::new(1, 2)))
-        .with_two(Some([3, 4]))
-        .with_three(Some(None));
+        .with_one(Some(Box::new(BoxPoint::new(1, 2))))
+        .with_two(Some(Box::new([3, 4])))
+        .with_three(Some(Box::new(None)));
     assert_eq!(
         check_serde(&value),
         r#"{"one":{"x":1,"y":2},"two":"AwQ=","three":null}"#
@@ -143,8 +143,8 @@ fn boxed() {
     let leaf: Tree = Tree::default().with_value(Some(2));
     let tree: Tree = Tree::default()
         .with_value(Some(1))
-        .with_left(Some(leaf.clone()))
-        .with_right(Some(leaf));
+        .with_left(Some(Box::new(leaf.clone())))
+        .with_right(Some(Box::new(leaf)));
     assert_eq!(
         check_serde(&tree),
         r#"{"value":1,"left":{"value":2},"right":{"value":2}}"#

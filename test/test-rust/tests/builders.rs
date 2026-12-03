@@ -205,9 +205,9 @@ fn message_nested() {
         .with_two(Some(SpecialTypes::new(uuid(), s("ab"))))
         .with_three(Some(label("a")))
         .with_four(Some(Empty::new()))
-        .with_five(Some(
+        .with_five(Some(Box::new(
             NamedFields::default().with_three(Some(Label::default())),
-        ));
+        )));
     check_builder!(&builder, &native);
 
     let outer: NamedFieldsBuilder<'_> = NamedFieldsBuilder {
@@ -216,7 +216,7 @@ fn message_nested() {
     };
     check_builder!(
         &outer,
-        &NamedFields::default().with_five(Some(native.clone())),
+        &NamedFields::default().with_five(Some(Box::new(native.clone()))),
     );
     check_builder!(
         &NamedFieldsBuilder {
@@ -299,7 +299,7 @@ fn message_collections() {
         .with_six(Some(six.clone()))
         .with_seven(Some(seven.clone()))
         .with_eight(Some(eight.clone()))
-        .with_nine(Some(nine.clone()))
+        .with_nine(Some(Box::new(nine.clone())))
         .with_ten(Some(ten.clone()));
     check_builder!(&builder, &native);
 
@@ -787,7 +787,13 @@ fn struct_boxed() {
             four: None,
             five: BoxColor::Red,
         },
-        &BoxedFields::new(BoxPoint::new(1, 2), None, [7, 8, 9], None, BoxColor::Red),
+        &BoxedFields::new(
+            Box::new(BoxPoint::new(1, 2)),
+            None,
+            Box::new([7, 8, 9]),
+            None,
+            BoxColor::Red
+        ),
     );
     check_builder!(
         &BoxedFieldsBuilder {
@@ -798,10 +804,10 @@ fn struct_boxed() {
             five: BoxColor::Red,
         },
         &BoxedFields::new(
-            BoxPoint::new(-1, 2),
-            Some(BoxPoint::new(3, 4)),
-            [0, 0, 0],
-            Some(four.clone()),
+            Box::new(BoxPoint::new(-1, 2)),
+            Some(Box::new(BoxPoint::new(3, 4))),
+            Box::new([0, 0, 0]),
+            Some(Box::new(four.clone())),
             BoxColor::Red,
         ),
     );
@@ -822,12 +828,15 @@ fn struct_boxed() {
     check_builder!(&third, &Node::new(3, None));
     check_builder!(
         &first,
-        &Node::new(1, Some(Node::new(2, Some(Node::new(3, None))))),
+        &Node::new(
+            1,
+            Some(Box::new(Node::new(2, Some(Box::new(Node::new(3, None))))))
+        ),
     );
 
     let branches: [Fork; 2] = [
         Fork::new(2, None),
-        Fork::new(3, Some([Fork::new(4, None), Fork::new(5, None)])),
+        Fork::new(3, Some(Box::new([Fork::new(4, None), Fork::new(5, None)]))),
     ];
     check_builder!(
         &ForkBuilder {
@@ -861,7 +870,7 @@ fn struct_boxed() {
             value: 1,
             branches: Some(&branch_builders),
         },
-        &Fork::new(1, Some(branches.clone())),
+        &Fork::new(1, Some(Box::new(branches.clone()))),
     );
 
     // a list of builders of a fixed size, which are written back to back
@@ -887,9 +896,9 @@ fn struct_boxed() {
             points: List::from(&points),
         },
         &BoxedPoints::new(vec![
-            BoxedPoint::new(BoxPoint::new(1, 2)),
-            BoxedPoint::new(BoxPoint::new(i32::MAX, i32::MIN)),
-            BoxedPoint::new(BoxPoint::new(3, 4)),
+            BoxedPoint::new(Box::new(BoxPoint::new(1, 2))),
+            BoxedPoint::new(Box::new(BoxPoint::new(i32::MAX, i32::MIN))),
+            BoxedPoint::new(Box::new(BoxPoint::new(3, 4))),
         ]),
     );
 }
@@ -1006,8 +1015,8 @@ fn mapped_lists() {
             },
         },
         &BoxedPoints::new(vec![
-            BoxedPoint::new(BoxPoint::new(1, 2)),
-            BoxedPoint::new(BoxPoint::new(i32::MAX, 0)),
+            BoxedPoint::new(Box::new(BoxPoint::new(1, 2))),
+            BoxedPoint::new(Box::new(BoxPoint::new(i32::MAX, 0))),
         ]),
     );
 

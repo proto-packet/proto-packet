@@ -21,11 +21,8 @@ impl Node {
     //! Construction
 
     /// Creates a new [Node].
-    pub fn new(value: u32, next: Option<crate::boxing::Node>) -> Self {
-        Self {
-            value,
-            next: next.map(Box::new),
-        }
+    pub const fn new(value: u32, next: Option<Box<crate::boxing::Node>>) -> Self {
+        Self { value, next }
     }
 }
 
@@ -74,14 +71,16 @@ impl Node {
     }
 
     /// Sets the `next` field. Returns the previous value.
-    pub fn set_next(&mut self, next: Option<crate::boxing::Node>) -> Option<crate::boxing::Node> {
-        std::mem::replace(&mut self.next, next.map(Box::new))
-            .map(|value: Box<crate::boxing::Node>| *value)
+    pub fn set_next(
+        &mut self,
+        next: Option<Box<crate::boxing::Node>>,
+    ) -> Option<Box<crate::boxing::Node>> {
+        std::mem::replace(&mut self.next, next)
     }
 
     /// Sets the `next` field. Returns the struct itself.
-    pub fn with_next(mut self, next: Option<crate::boxing::Node>) -> Self {
-        self.next = next.map(Box::new);
+    pub fn with_next(mut self, next: Option<Box<crate::boxing::Node>>) -> Self {
+        self.next = next;
         self
     }
 }

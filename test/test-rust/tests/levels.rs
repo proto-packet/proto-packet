@@ -132,7 +132,7 @@ fn exprs(count: usize) -> Vec<u8> {
 fn node(count: usize) -> Node {
     let mut node: Node = Node::new(0, None);
     for _ in 1..count {
-        node = Node::new(0, Some(node));
+        node = Node::new(0, Some(Box::new(node)));
     }
     node
 }
@@ -150,7 +150,7 @@ fn tree(count: usize) -> Tree {
 fn named(count: usize) -> NamedFields {
     let mut named: NamedFields = NamedFields::default();
     for _ in 1..count {
-        named = NamedFields::default().with_five(Some(named));
+        named = NamedFields::default().with_five(Some(Box::new(named)));
     }
     named
 }
@@ -635,7 +635,7 @@ fn empty_branch() -> Branch {
 fn branches(count: usize, last: &Branch) -> Branch {
     let mut branch: Branch = last.clone();
     for _ in 1..count {
-        branch = empty_branch().with_next(Some(branch));
+        branch = empty_branch().with_next(Some(Box::new(branch)));
     }
     branch
 }
@@ -739,7 +739,7 @@ fn fields_of_a_struct_that_holds_itself() {
 fn vines(count: usize, last: &Vine) -> Vine {
     let mut vine: Vine = last.clone();
     for _ in 1..count {
-        vine = Vine::default().with_next(Some(vine));
+        vine = Vine::default().with_next(Some(Box::new(vine)));
     }
     vine
 }
