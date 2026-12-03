@@ -305,9 +305,9 @@ fn nested() {
 #[test]
 fn boxed() {
     let value: BoxedFields = BoxedFields::new(
-        BoxPoint::new(1, -2),
-        Some(BoxPoint::new(3, 4)),
-        [1, 2, 3],
+        Box::new(BoxPoint::new(1, -2)),
+        Some(Box::new(BoxPoint::new(3, 4))),
+        Box::new([1, 2, 3]),
         None,
         BoxColor::Red,
     );
@@ -316,11 +316,11 @@ fn boxed() {
         r#"{"one":{"x":1,"y":-2},"two":{"x":3,"y":4},"three":[1,2,3],"five":"Red"}"#
     );
 
-    let node: Node = Node::new(1, Some(Node::new(2, None)));
+    let node: Node = Node::new(1, Some(Box::new(Node::new(2, None))));
     assert_eq!(check_serde(&node), r#"{"value":1,"next":{"value":2}}"#);
     check_serde(&Fork::new(
         1,
-        Some([Fork::new(2, None), Fork::new(3, None)]),
+        Some(Box::new([Fork::new(2, None), Fork::new(3, None)])),
     ));
 }
 

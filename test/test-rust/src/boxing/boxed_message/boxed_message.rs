@@ -102,14 +102,16 @@ impl BoxedMessage {
     }
 
     /// Sets the `one` field. Returns the previous value.
-    pub fn set_one(&mut self, one: Option<crate::boxing::Point>) -> Option<crate::boxing::Point> {
-        std::mem::replace(&mut self.one, one.map(Box::new))
-            .map(|value: Box<crate::boxing::Point>| *value)
+    pub fn set_one(
+        &mut self,
+        one: Option<Box<crate::boxing::Point>>,
+    ) -> Option<Box<crate::boxing::Point>> {
+        std::mem::replace(&mut self.one, one)
     }
 
     /// Sets the `one` field. Returns the message itself.
-    pub fn with_one(mut self, one: Option<crate::boxing::Point>) -> Self {
-        self.one = one.map(Box::new);
+    pub fn with_one(mut self, one: Option<Box<crate::boxing::Point>>) -> Self {
+        self.one = one;
         self
     }
 }
@@ -124,13 +126,13 @@ impl BoxedMessage {
     }
 
     /// Sets the `two` field. Returns the previous value.
-    pub fn set_two(&mut self, two: Option<[u8; 2]>) -> Option<[u8; 2]> {
-        std::mem::replace(&mut self.two, two.map(Box::new)).map(|value: Box<[u8; 2]>| *value)
+    pub fn set_two(&mut self, two: Option<Box<[u8; 2]>>) -> Option<Box<[u8; 2]>> {
+        std::mem::replace(&mut self.two, two)
     }
 
     /// Sets the `two` field. Returns the message itself.
-    pub fn with_two(mut self, two: Option<[u8; 2]>) -> Self {
-        self.two = two.map(Box::new);
+    pub fn with_two(mut self, two: Option<Box<[u8; 2]>>) -> Self {
+        self.two = two;
         self
     }
 
@@ -156,15 +158,14 @@ impl BoxedMessage {
     /// Sets the `three` field. Returns the previous value.
     pub fn set_three(
         &mut self,
-        three: Option<Option<crate::boxing::Point>>,
-    ) -> Option<Option<crate::boxing::Point>> {
-        std::mem::replace(&mut self.three, three.map(Box::new))
-            .map(|value: Box<Option<crate::boxing::Point>>| *value)
+        three: Option<Box<Option<crate::boxing::Point>>>,
+    ) -> Option<Box<Option<crate::boxing::Point>>> {
+        std::mem::replace(&mut self.three, three)
     }
 
     /// Sets the `three` field. Returns the message itself.
-    pub fn with_three(mut self, three: Option<Option<crate::boxing::Point>>) -> Self {
-        self.three = three.map(Box::new);
+    pub fn with_three(mut self, three: Option<Box<Option<crate::boxing::Point>>>) -> Self {
+        self.three = three;
         self
     }
 }

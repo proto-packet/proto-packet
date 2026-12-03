@@ -45,7 +45,7 @@ impl BoxedFieldsViewMut<'_> {
     //! Fields
 
     /// Sets the `one` field.
-    pub fn set_one(&mut self, value: crate::boxing::Point) {
+    pub fn set_one(&mut self, value: Box<crate::boxing::Point>) {
         match self {
             Self::Native(native) => {
                 let _ = native.set_one(value);
@@ -57,19 +57,19 @@ impl BoxedFieldsViewMut<'_> {
     }
 
     /// Sets the `two` field.
-    pub fn set_two(&mut self, value: Option<crate::boxing::Point>) {
+    pub fn set_two(&mut self, value: Option<Box<crate::boxing::Point>>) {
         match self {
             Self::Native(native) => {
                 let _ = native.set_two(value);
             }
             Self::Encoded(encoded) => {
-                encoded.set_two(value.as_ref());
+                encoded.set_two(value.as_deref());
             }
         }
     }
 
     /// Sets the `three` field.
-    pub fn set_three(&mut self, value: [u16; 3]) {
+    pub fn set_three(&mut self, value: Box<[u16; 3]>) {
         match self {
             Self::Native(native) => {
                 let _ = native.set_three(value);

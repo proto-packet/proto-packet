@@ -119,6 +119,7 @@ impl RustGenerator {
     /// - A field in the tail has no setter, since an encoded struct can't change its size.
     /// - The mut takes a borrow of a struct, an array or an optional value.
     /// - A native struct takes the value, & an encoded struct copies the value.
+    /// - A boxed field is given as its `Box`, so a large value is never on the stack.
     /// - The view mut drops the previous value that the setter of a native struct returns.
     fn gen_view_mut_fields(&self, context: &StructContext) -> ImplBlock {
         let mut fields: ImplBlock =
@@ -137,9 +138,10 @@ impl RustGenerator {
         let setter: String = self.setter_ident(field);
         let signature: Signature = Signature::from(setter.as_str())
             .with_receiver(Receiver::BorrowedMut)
-            .with_param(Var::from(("value", field.rust_type().clone())));
+            .with_param(Var::from(("value", self.native_stored_type(field))));
         let argument: &str = match (self.is_getter_borrowed(field), field.is_optional()) {
             (true, false) => "&value",
+            (true, true) if field.is_boxed() => "value.as_deref()",
             (true, true) => "value.as_ref()",
             (false, _) => "value",
         };

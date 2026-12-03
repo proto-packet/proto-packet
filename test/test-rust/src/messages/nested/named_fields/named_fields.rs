@@ -228,15 +228,14 @@ impl NamedFields {
     /// Sets the `five` field. Returns the previous value.
     pub fn set_five(
         &mut self,
-        five: Option<crate::messages::nested::NamedFields>,
-    ) -> Option<crate::messages::nested::NamedFields> {
-        std::mem::replace(&mut self.five, five.map(Box::new))
-            .map(|value: Box<crate::messages::nested::NamedFields>| *value)
+        five: Option<Box<crate::messages::nested::NamedFields>>,
+    ) -> Option<Box<crate::messages::nested::NamedFields>> {
+        std::mem::replace(&mut self.five, five)
     }
 
     /// Sets the `five` field. Returns the message itself.
-    pub fn with_five(mut self, five: Option<crate::messages::nested::NamedFields>) -> Self {
-        self.five = five.map(Box::new);
+    pub fn with_five(mut self, five: Option<Box<crate::messages::nested::NamedFields>>) -> Self {
+        self.five = five;
         self
     }
 }

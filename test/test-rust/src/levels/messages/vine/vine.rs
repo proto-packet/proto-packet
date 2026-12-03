@@ -229,15 +229,14 @@ impl Vine {
     /// Sets the `next` field. Returns the previous value.
     pub fn set_next(
         &mut self,
-        next: Option<crate::levels::messages::Vine>,
-    ) -> Option<crate::levels::messages::Vine> {
-        std::mem::replace(&mut self.next, next.map(Box::new))
-            .map(|value: Box<crate::levels::messages::Vine>| *value)
+        next: Option<Box<crate::levels::messages::Vine>>,
+    ) -> Option<Box<crate::levels::messages::Vine>> {
+        std::mem::replace(&mut self.next, next)
     }
 
     /// Sets the `next` field. Returns the message itself.
-    pub fn with_next(mut self, next: Option<crate::levels::messages::Vine>) -> Self {
-        self.next = next.map(Box::new);
+    pub fn with_next(mut self, next: Option<Box<crate::levels::messages::Vine>>) -> Self {
+        self.next = next;
         self
     }
 }

@@ -205,7 +205,7 @@ impl RustGenerator {
     /// # Note
     /// - A struct without fields is non-exhaustive, so other crates use its constructor.
     /// - A plain struct is `repr(C)`, so its fields are in memory in the declared order.
-    /// - A boxed field is held in a `Box`, & the constructor, the getter & the setters hide it.
+    /// - A boxed field is held in a `Box`, which the getter hides.
     fn gen_native_dec(&self, context: &StructContext) -> RustStruct {
         let mut dec: RustStruct = RustStruct::from(self.form_ident(context, Form::Native));
         self.add_schema_docs(&mut dec, context.schema());
@@ -251,18 +251,17 @@ impl RustGenerator {
     /// Generates the impl block with the constructor.
     ///
     /// # Note
-    /// - A constructor that boxes a field isn't `const`.
+    /// - A boxed field is given as its `Box`, so a large value is never on the stack.
     fn gen_native_construction(&self, context: &StructContext) -> ImplBlock {
         let type_ident: String = self.form_ident(context, Form::Native);
         let mut signature: Signature = Signature::from(Self::CONSTRUCTOR).with_result("Self");
         for field in context.fields() {
-            signature.add_param(Var::from((field.ident(), field.rust_type().clone())));
+            signature.add_param(Var::from((field.ident(), self.native_stored_type(field))));
         }
-        let is_const: bool = !context.fields().iter().any(StructFieldContext::is_boxed);
         let constructor: Function = Function::from(signature)
             .with_comment(format!(" Creates a new [{type_ident}]."))
             .with_access(Access::Public)
-            .with_const(is_const)
+            .with_const(true)
             .with_literal(self.native_construction_literal(context));
         ImplBlock::from(type_ident)
             .with_comment(" Construction")
@@ -270,26 +269,17 @@ impl RustGenerator {
     }
 
     /// Gets the struct literal the constructor makes from its params.
-    ///
-    /// # Note
-    /// - A boxed field is put in its `Box`.
     fn native_construction_literal(&self, context: &StructContext) -> String {
-        if context.fields().is_empty() {
-            return "Self {}".to_string();
-        }
-        let fields: Vec<String> = context
+        let fields: Vec<&str> = context
             .fields()
             .iter()
-            .map(|field: &StructFieldContext| {
-                if field.is_boxed() {
-                    let stored: String = self.native_stored_expression(field, field.ident());
-                    format!("{}: {stored}", field.ident())
-                } else {
-                    field.ident().to_string()
-                }
-            })
+            .map(|field: &StructFieldContext| field.ident())
             .collect();
-        format!("Self {{ {} }}", fields.join(", "))
+        if fields.is_empty() {
+            "Self {}".to_string()
+        } else {
+            format!("Self {{ {} }}", fields.join(", "))
+        }
     }
 
     /// Generates the equality of the native struct & the ref, field by field.

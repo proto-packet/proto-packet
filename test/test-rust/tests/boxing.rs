@@ -8,8 +8,8 @@ use proto_packet_test::boxing::{
     BoxedPointsView, BoxedVariant, BoxedVariantBuf, BoxedVariantRef, BoxedVariantView, Chain,
     ChainBuf, ChainRef, ChainView, Color, Expression, ExpressionBuf, ExpressionBuilder,
     ExpressionRef, ExpressionView, Fork, ForkBuf, ForkRef, ForkView, LargeMessage, LargeStruct,
-    LargeVariant, Link, Node, NodeBuf, NodeBuilder, NodeRef, NodeView, Point, Tree, TreeBuf,
-    TreeRef, TreeView,
+    LargeStructMut, LargeStructViewMut, LargeVariant, Link, Node, NodeBuf, NodeBuilder, NodeRef,
+    NodeView, Point, Tree, TreeBuf, TreeRef, TreeView,
 };
 use support::{join, le16};
 
@@ -19,19 +19,25 @@ fn nodes(values: &[u32]) -> Node {
     rest.iter()
         .rev()
         .fold(Node::new(*last, None), |next: Node, value: &u32| {
-            Node::new(*value, Some(next))
+            Node::new(*value, Some(Box::new(next)))
         })
 }
 
 #[test]
 fn boxed_fields() {
     for value in [
-        BoxedFields::new(Point::new(1, 2), None, [3, 4, 5], None, Color::Red),
         BoxedFields::new(
-            Point::new(-1, 0),
-            Some(Point::new(6, 7)),
-            [0; 3],
-            Some(["a".to_string(), String::default()]),
+            Box::new(Point::new(1, 2)),
+            None,
+            Box::new([3, 4, 5]),
+            None,
+            Color::Red,
+        ),
+        BoxedFields::new(
+            Box::new(Point::new(-1, 0)),
+            Some(Box::new(Point::new(6, 7))),
+            Box::new([0; 3]),
+            Some(Box::new(["a".to_string(), String::default()])),
             Color::Red,
         ),
     ] {
@@ -44,26 +50,34 @@ fn boxed_fields() {
         );
     }
 
-    // the getters & the setters hide the box
-    let mut value: BoxedFields =
-        BoxedFields::new(Point::new(1, 2), None, [3, 4, 5], None, Color::Red);
+    // the getters hide the box, & the constructor & the setters take it
+    let mut value: BoxedFields = BoxedFields::new(
+        Box::new(Point::new(1, 2)),
+        None,
+        Box::new([3, 4, 5]),
+        None,
+        Color::Red,
+    );
     assert_eq!(*value.one(), Point::new(1, 2));
-    assert_eq!(value.set_two(Some(Point::new(8, 9))), None);
+    assert_eq!(value.set_two(Some(Box::new(Point::new(8, 9)))), None);
     assert_eq!(value.two(), Some(&Point::new(8, 9)));
-    assert_eq!(value.set_one(Point::new(0, 0)), Point::new(1, 2));
+    assert_eq!(
+        value.set_one(Box::new(Point::new(0, 0))),
+        Box::new(Point::new(1, 2))
+    );
 }
 
 #[test]
 fn boxed_point() {
     // a box doesn't change the encoding
     let point: Point = Point::new(5, -5);
-    assert_eq!(encode!(&BoxedPoint::new(point)), encode!(&point));
+    assert_eq!(encode!(&BoxedPoint::new(Box::new(point))), encode!(&point));
 
     for value in [
         BoxedPoints::new(Vec::default()),
         BoxedPoints::new(vec![
-            BoxedPoint::new(point),
-            BoxedPoint::new(Point::new(0, 1)),
+            BoxedPoint::new(Box::new(point)),
+            BoxedPoint::new(Box::new(Point::new(0, 1))),
         ]),
     ] {
         check_forms!(
@@ -105,7 +119,10 @@ fn fork() {
         leaf.clone(),
         Fork::new(
             0,
-            Some([leaf.clone(), Fork::new(2, Some([leaf.clone(), leaf]))]),
+            Some(Box::new([
+                leaf.clone(),
+                Fork::new(2, Some(Box::new([leaf.clone(), leaf]))),
+            ])),
         ),
     ] {
         check_forms!(&value, Fork, ForkRef, ForkBuf, ForkView);
@@ -130,10 +147,10 @@ fn boxed_message() {
     for value in [
         BoxedMessage::default(),
         BoxedMessage::default()
-            .with_one(Some(Point::new(1, 2)))
-            .with_two(Some([3, 4]))
-            .with_three(Some(None)),
-        BoxedMessage::default().with_three(Some(Some(Point::new(0, 0)))),
+            .with_one(Some(Box::new(Point::new(1, 2))))
+            .with_two(Some(Box::new([3, 4])))
+            .with_three(Some(Box::new(None))),
+        BoxedMessage::default().with_three(Some(Box::new(Some(Point::new(0, 0))))),
     ] {
         check_forms!(
             &value,
@@ -153,8 +170,10 @@ fn tree() {
         leaf.clone(),
         Tree::default()
             .with_value(Some(0))
-            .with_left(Some(leaf.clone()))
-            .with_right(Some(Tree::default().with_left(Some(leaf)))),
+            .with_left(Some(Box::new(leaf.clone())))
+            .with_right(Some(Box::new(
+                Tree::default().with_left(Some(Box::new(leaf))),
+            ))),
     ] {
         check_forms!(&value, Tree, TreeRef, TreeBuf, TreeView);
     }
@@ -236,6 +255,27 @@ fn large_arrays() {
         Some(array.as_slice())
     );
     assert_eq!(encode!(&value), bytes);
+}
+
+#[test]
+fn large_array_setters() {
+    // a boxed array is set from its `Box`, so an array larger than the stack of a thread is set
+    let array: Vec<u8> = (0..4_194_304).map(|index: usize| index as u8).collect();
+    let boxed = |byte: u8| -> Box<[u8; 4_194_304]> {
+        vec![byte; 4_194_304].into_boxed_slice().try_into().unwrap()
+    };
+    let is_all = |bytes: &[u8], byte: u8| bytes.iter().all(|value: &u8| *value == byte);
+
+    let mut value: LargeStruct = LargeStruct::decode_from_slice(array.as_slice()).unwrap();
+    let previous: Box<[u8; 4_194_304]> = value.set_large(boxed(1));
+    assert_eq!(previous.as_slice(), array.as_slice());
+    LargeStructViewMut::from(&mut value).set_large(boxed(2));
+    assert!(is_all(value.large(), 2));
+
+    let mut bytes: Vec<u8> = array.clone();
+    let encoded: LargeStructMut<'_> = LargeStructMut::new(bytes.as_mut_slice()).unwrap();
+    LargeStructViewMut::from(encoded).set_large(boxed(3));
+    assert!(is_all(bytes.as_slice(), 3));
 }
 
 #[test]

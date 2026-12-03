@@ -45,7 +45,7 @@ impl LargeStructViewMut<'_> {
     //! Fields
 
     /// Sets the `large` field.
-    pub fn set_large(&mut self, value: [u8; 4194304]) {
+    pub fn set_large(&mut self, value: Box<[u8; 4194304]>) {
         match self {
             Self::Native(native) => {
                 let _ = native.set_large(value);

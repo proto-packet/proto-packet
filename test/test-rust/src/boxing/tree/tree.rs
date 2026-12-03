@@ -118,14 +118,16 @@ impl Tree {
     }
 
     /// Sets the `left` field. Returns the previous value.
-    pub fn set_left(&mut self, left: Option<crate::boxing::Tree>) -> Option<crate::boxing::Tree> {
-        std::mem::replace(&mut self.left, left.map(Box::new))
-            .map(|value: Box<crate::boxing::Tree>| *value)
+    pub fn set_left(
+        &mut self,
+        left: Option<Box<crate::boxing::Tree>>,
+    ) -> Option<Box<crate::boxing::Tree>> {
+        std::mem::replace(&mut self.left, left)
     }
 
     /// Sets the `left` field. Returns the message itself.
-    pub fn with_left(mut self, left: Option<crate::boxing::Tree>) -> Self {
-        self.left = left.map(Box::new);
+    pub fn with_left(mut self, left: Option<Box<crate::boxing::Tree>>) -> Self {
+        self.left = left;
         self
     }
 }
@@ -140,14 +142,16 @@ impl Tree {
     }
 
     /// Sets the `right` field. Returns the previous value.
-    pub fn set_right(&mut self, right: Option<crate::boxing::Tree>) -> Option<crate::boxing::Tree> {
-        std::mem::replace(&mut self.right, right.map(Box::new))
-            .map(|value: Box<crate::boxing::Tree>| *value)
+    pub fn set_right(
+        &mut self,
+        right: Option<Box<crate::boxing::Tree>>,
+    ) -> Option<Box<crate::boxing::Tree>> {
+        std::mem::replace(&mut self.right, right)
     }
 
     /// Sets the `right` field. Returns the message itself.
-    pub fn with_right(mut self, right: Option<crate::boxing::Tree>) -> Self {
-        self.right = right.map(Box::new);
+    pub fn with_right(mut self, right: Option<Box<crate::boxing::Tree>>) -> Self {
+        self.right = right;
         self
     }
 }
