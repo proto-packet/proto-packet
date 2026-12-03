@@ -37,7 +37,7 @@ fn filled() -> Collections {
             (entry("k", 1), entry("v", 2)),
             (Entry::default(), Entry::default()),
         ])))
-        .with_nine(Some([entry("a", 1), Entry::default()]))
+        .with_nine(Some(Box::new([entry("a", 1), Entry::default()])))
         .with_ten(Some(BTreeSet::from([entry("k", 1), Entry::default()])))
 }
 

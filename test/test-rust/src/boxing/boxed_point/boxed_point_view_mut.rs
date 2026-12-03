@@ -45,7 +45,7 @@ impl BoxedPointViewMut<'_> {
     //! Fields
 
     /// Sets the `point` field.
-    pub fn set_point(&mut self, value: crate::boxing::Point) {
+    pub fn set_point(&mut self, value: Box<crate::boxing::Point>) {
         match self {
             Self::Native(native) => {
                 let _ = native.set_point(value);

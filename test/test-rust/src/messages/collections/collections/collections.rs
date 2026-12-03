@@ -477,15 +477,17 @@ impl Collections {
     /// Sets the `nine` field. Returns the previous value.
     pub fn set_nine(
         &mut self,
-        nine: Option<[crate::messages::collections::Entry; 2]>,
-    ) -> Option<[crate::messages::collections::Entry; 2]> {
-        std::mem::replace(&mut self.nine, nine.map(Box::new))
-            .map(|value: Box<[crate::messages::collections::Entry; 2]>| *value)
+        nine: Option<Box<[crate::messages::collections::Entry; 2]>>,
+    ) -> Option<Box<[crate::messages::collections::Entry; 2]>> {
+        std::mem::replace(&mut self.nine, nine)
     }
 
     /// Sets the `nine` field. Returns the message itself.
-    pub fn with_nine(mut self, nine: Option<[crate::messages::collections::Entry; 2]>) -> Self {
-        self.nine = nine.map(Box::new);
+    pub fn with_nine(
+        mut self,
+        nine: Option<Box<[crate::messages::collections::Entry; 2]>>,
+    ) -> Self {
+        self.nine = nine;
         self
     }
 

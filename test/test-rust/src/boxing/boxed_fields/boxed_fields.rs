@@ -33,18 +33,18 @@ impl BoxedFields {
     //! Construction
 
     /// Creates a new [BoxedFields].
-    pub fn new(
-        one: crate::boxing::Point,
-        two: Option<crate::boxing::Point>,
-        three: [u16; 3],
-        four: Option<[String; 2]>,
+    pub const fn new(
+        one: Box<crate::boxing::Point>,
+        two: Option<Box<crate::boxing::Point>>,
+        three: Box<[u16; 3]>,
+        four: Option<Box<[String; 2]>>,
         five: crate::boxing::Color,
     ) -> Self {
         Self {
-            one: Box::new(one),
-            two: two.map(Box::new),
-            three: Box::new(three),
-            four: four.map(Box::new),
+            one,
+            two,
+            three,
+            four,
             five,
         }
     }
@@ -78,13 +78,13 @@ impl BoxedFields {
     }
 
     /// Sets the `one` field. Returns the previous value.
-    pub fn set_one(&mut self, one: crate::boxing::Point) -> crate::boxing::Point {
-        *std::mem::replace(&mut self.one, Box::new(one))
+    pub fn set_one(&mut self, one: Box<crate::boxing::Point>) -> Box<crate::boxing::Point> {
+        std::mem::replace(&mut self.one, one)
     }
 
     /// Sets the `one` field. Returns the struct itself.
-    pub fn with_one(mut self, one: crate::boxing::Point) -> Self {
-        self.one = Box::new(one);
+    pub fn with_one(mut self, one: Box<crate::boxing::Point>) -> Self {
+        self.one = one;
         self
     }
 }
@@ -99,14 +99,16 @@ impl BoxedFields {
     }
 
     /// Sets the `two` field. Returns the previous value.
-    pub fn set_two(&mut self, two: Option<crate::boxing::Point>) -> Option<crate::boxing::Point> {
-        std::mem::replace(&mut self.two, two.map(Box::new))
-            .map(|value: Box<crate::boxing::Point>| *value)
+    pub fn set_two(
+        &mut self,
+        two: Option<Box<crate::boxing::Point>>,
+    ) -> Option<Box<crate::boxing::Point>> {
+        std::mem::replace(&mut self.two, two)
     }
 
     /// Sets the `two` field. Returns the struct itself.
-    pub fn with_two(mut self, two: Option<crate::boxing::Point>) -> Self {
-        self.two = two.map(Box::new);
+    pub fn with_two(mut self, two: Option<Box<crate::boxing::Point>>) -> Self {
+        self.two = two;
         self
     }
 }
@@ -121,13 +123,13 @@ impl BoxedFields {
     }
 
     /// Sets the `three` field. Returns the previous value.
-    pub fn set_three(&mut self, three: [u16; 3]) -> [u16; 3] {
-        *std::mem::replace(&mut self.three, Box::new(three))
+    pub fn set_three(&mut self, three: Box<[u16; 3]>) -> Box<[u16; 3]> {
+        std::mem::replace(&mut self.three, three)
     }
 
     /// Sets the `three` field. Returns the struct itself.
-    pub fn with_three(mut self, three: [u16; 3]) -> Self {
-        self.three = Box::new(three);
+    pub fn with_three(mut self, three: Box<[u16; 3]>) -> Self {
+        self.three = three;
         self
     }
 
@@ -150,13 +152,13 @@ impl BoxedFields {
     }
 
     /// Sets the `four` field. Returns the previous value.
-    pub fn set_four(&mut self, four: Option<[String; 2]>) -> Option<[String; 2]> {
-        std::mem::replace(&mut self.four, four.map(Box::new)).map(|value: Box<[String; 2]>| *value)
+    pub fn set_four(&mut self, four: Option<Box<[String; 2]>>) -> Option<Box<[String; 2]>> {
+        std::mem::replace(&mut self.four, four)
     }
 
     /// Sets the `four` field. Returns the struct itself.
-    pub fn with_four(mut self, four: Option<[String; 2]>) -> Self {
-        self.four = four.map(Box::new);
+    pub fn with_four(mut self, four: Option<Box<[String; 2]>>) -> Self {
+        self.four = four;
         self
     }
 

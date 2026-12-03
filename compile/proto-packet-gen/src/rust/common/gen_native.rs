@@ -81,26 +81,34 @@ impl RustGenerator {
     /// Generates the setter of the `field` of the native type.
     ///
     /// # Note
-    /// - A setter takes & returns the value of a boxed field, not its `Box`.
+    /// - A setter takes & returns the value as the native type holds it.
+    /// - A boxed field is set from its `Box`, so a large value is never on the stack.
     fn native_setter<F>(&self, field: &F) -> Function
     where
         F: TypedField,
     {
+        let stored: RustType = self.native_stored_type(field);
         let signature: Signature = Signature::from(self.setter_ident(field))
             .with_receiver(Receiver::BorrowedMut)
-            .with_param(Var::from((field.ident(), field.rust_type().clone())))
-            .with_result(field.rust_type().clone());
+            .with_param(Var::from((field.ident(), stored.clone())))
+            .with_result(stored);
         let setter: Function = Function::from(signature)
             .with_comment(format!(
                 " Sets the `{}` field. Returns the previous value.",
                 field.name()
             ))
             .with_access(Access::Public)
-            .with_literal(self.native_replace_expression(field));
+            .with_literal(format!(
+                "std::mem::replace(&mut self.{0}, {0})",
+                field.ident()
+            ));
         self.with_deprecated(setter, field.is_deprecated())
     }
 
     /// Generates the builder setter of the `field` of the native type.
+    ///
+    /// # Note
+    /// - A boxed field is set from its `Box`, as the setter sets it.
     fn native_builder_setter<C>(&self, context: &C, field: &C::Field) -> Function
     where
         C: TypeDecContext,
@@ -108,7 +116,7 @@ impl RustGenerator {
         let ident: &str = field.ident();
         let signature: Signature = Signature::from(self.builder_ident(field))
             .with_receiver(Receiver::OwnedMut)
-            .with_param(Var::from((ident, field.rust_type().clone())))
+            .with_param(Var::from((ident, self.native_stored_type(field))))
             .with_result("Self");
         let setter: Function = Function::from(signature)
             .with_comment(format!(
@@ -117,10 +125,7 @@ impl RustGenerator {
                 context.noun()
             ))
             .with_access(Access::Public)
-            .with_semi(format!(
-                "self.{ident} = {}",
-                self.native_stored_expression(field, ident)
-            ))
+            .with_semi(format!("self.{ident} = {ident}"))
             .with_literal("self");
         self.with_deprecated(setter, field.is_deprecated())
     }
@@ -156,40 +161,6 @@ impl RustGenerator {
             format!("Box<{}>", field.value_type())
         } else {
             field.value_type().to_string()
-        }
-    }
-
-    /// Gets the expression of the `value` of the `field` as the native type holds it.
-    pub(crate) fn native_stored_expression<F>(&self, field: &F, value: &str) -> String
-    where
-        F: TypedField,
-    {
-        match (field.is_boxed(), field.is_optional()) {
-            (false, _) => value.to_string(),
-            (true, false) => format!("Box::new({value})"),
-            (true, true) => format!("{value}.map(Box::new)"),
-        }
-    }
-
-    /// Gets the expression that replaces the `field` of the native type.
-    ///
-    /// # Note
-    /// - The field is replaced with the parameter of its setter.
-    /// - The expression gives the previous value.
-    /// - A setter takes & returns the value of a boxed field, not its `Box`.
-    fn native_replace_expression<F>(&self, field: &F) -> String
-    where
-        F: TypedField,
-    {
-        let ident: &str = field.ident();
-        let replace: String = format!(
-            "std::mem::replace(&mut self.{ident}, {})",
-            self.native_stored_expression(field, ident)
-        );
-        match (field.is_boxed(), field.is_optional()) {
-            (false, _) => replace,
-            (true, false) => format!("*{replace}"),
-            (true, true) => format!("{replace}.map(|value: Box<{}>| *value)", field.value_type()),
         }
     }
 

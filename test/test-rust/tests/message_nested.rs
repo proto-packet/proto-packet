@@ -22,9 +22,9 @@ fn present() -> NamedFields {
         .with_two(Some(SpecialTypes::new(uuid(), "ab".to_string())))
         .with_three(Some(label("a")))
         .with_four(Some(Empty::new()))
-        .with_five(Some(
+        .with_five(Some(Box::new(
             NamedFields::default().with_three(Some(Label::default())),
-        ))
+        )))
 }
 
 #[test]
@@ -43,8 +43,10 @@ fn forms() {
         NamedFields::default(),
         present(),
         NamedFields::default().with_four(Some(Empty::new())),
-        NamedFields::default().with_five(Some(NamedFields::default())),
-        NamedFields::default().with_five(Some(present().with_five(Some(present())))),
+        NamedFields::default().with_five(Some(Box::new(NamedFields::default()))),
+        NamedFields::default().with_five(Some(Box::new(
+            present().with_five(Some(Box::new(present()))),
+        ))),
     ];
     for value in values {
         check_forms!(
@@ -240,9 +242,9 @@ fn setters() {
 
     // a boxed field is set & gotten as its value
     let mut native: NamedFields = NamedFields::default();
-    assert_eq!(native.set_five(Some(present())), None);
+    assert_eq!(native.set_five(Some(Box::new(present()))), None);
     assert_eq!(native.five(), Some(&present()));
-    assert_eq!(native.set_five(None), Some(present()));
+    assert_eq!(native.set_five(None), Some(Box::new(present())));
 
     // a message field of a struct is set by a buf
     let test_cases: Vec<(Label, Option<Label>)> = vec![

@@ -24,10 +24,8 @@ impl BoxedPoint {
     //! Construction
 
     /// Creates a new [BoxedPoint].
-    pub fn new(point: crate::boxing::Point) -> Self {
-        Self {
-            point: Box::new(point),
-        }
+    pub const fn new(point: Box<crate::boxing::Point>) -> Self {
+        Self { point }
     }
 }
 
@@ -53,13 +51,13 @@ impl BoxedPoint {
     }
 
     /// Sets the `point` field. Returns the previous value.
-    pub fn set_point(&mut self, point: crate::boxing::Point) -> crate::boxing::Point {
-        *std::mem::replace(&mut self.point, Box::new(point))
+    pub fn set_point(&mut self, point: Box<crate::boxing::Point>) -> Box<crate::boxing::Point> {
+        std::mem::replace(&mut self.point, point)
     }
 
     /// Sets the `point` field. Returns the struct itself.
-    pub fn with_point(mut self, point: crate::boxing::Point) -> Self {
-        self.point = Box::new(point);
+    pub fn with_point(mut self, point: Box<crate::boxing::Point>) -> Self {
+        self.point = point;
         self
     }
 }
