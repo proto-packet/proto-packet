@@ -321,7 +321,7 @@ fn getters() {
     assert_eq!(encoded.one().get(&1), Some(10));
     assert_eq!(encoded.one().get(&2), None);
     assert_eq!(encoded.two().get_by_ref("a"), Some("x"));
-    assert_eq!(encoded.two().get(&s("bc")), Some(""));
+    assert_eq!(encoded.two().get("bc"), Some(""));
     assert_eq!(
         encoded.two().keys().iter().collect::<Vec<&str>>(),
         ["a", "bc"]
@@ -338,7 +338,7 @@ fn getters() {
     for view in views {
         assert_eq!(view.one().get(&1), Some(10));
         assert_eq!(view.two().len(), 2);
-        assert_eq!(view.two().get(&s("a")), Some("x"));
+        assert_eq!(view.two().get("a"), Some("x"));
         assert_eq!(view.seven().len(), 2);
         assert!(view.six().is_some());
     }
