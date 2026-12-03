@@ -210,8 +210,7 @@ impl LineItem {
             support::write_value_unchecked(&u8::from(self.discount().is_some()), target, 16);
             let end: usize = support::write_value_unchecked(self.sku(), target, 21);
             support::encode_end_unchecked(end - 17, target, 17);
-            let end: usize = support::write_value_unchecked(self.description(), target, end);
-            end
+            support::write_value_unchecked(self.description(), target, end)
         }
     }
 }

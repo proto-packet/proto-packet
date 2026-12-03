@@ -80,7 +80,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A float, a time type or an enum is returned whole from every form.
-    /// - A bitset getter returns a `Bitset` or an `BitsetRef`, & both are `#[must_use]`.
+    /// - A bitset getter returns a `Bitset` or a `BitsetRef`, & both are `#[must_use]`.
     /// - A struct, a slice or an array is borrowed from a native type.
     /// - Every form of a struct, a message or a variant is `#[must_use]`.
     /// - A ref or a view of a list, an array or a map of the runtime is `#[must_use]`.
@@ -113,7 +113,8 @@ impl RustGenerator {
     /// Checks if the native Rust type of the `type_tag` is `#[must_use]`.
     ///
     /// # Note
-    /// - A struct, a float, a time type & a bitset are. An array is when its base type is.
+    /// - A struct, a float, a time type & a bitset are.
+    /// - An array is when its base type is.
     fn is_type_must_use(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::Named(_)
@@ -133,11 +134,12 @@ impl RustGenerator {
     /// Gets the Rust type the getter of the `field` returns in the `form`.
     ///
     /// # Note
-    /// - A value is returned whole, & a string is borrowed for the `lifetime`. (an empty one is elided)
-    /// - A struct, a message, an array or a map is borrowed from a native type.
+    /// - A value is returned whole, & a string is borrowed for the `lifetime`.
+    /// - An empty `lifetime` is elided.
+    /// - A struct, a message, an array, a set or a map is borrowed from a native type.
     /// - A list is a slice from a native type.
-    /// - An encoded form returns the ref of a struct, a message, a list, an array or a map.
-    /// - A view returns the view of a struct, a message, a list, an array or a map.
+    /// - An encoded form returns the ref of a struct, a message or a collection.
+    /// - A view returns the view of a struct, a message or a collection.
     /// - An optional value is borrowed from a native type.
     /// - An optional value is the ref or the view of its `Element` impl in the other forms.
     pub(crate) fn field_getter_type<F>(&self, field: &F, form: Form, lifetime: &str) -> RustType
@@ -185,7 +187,15 @@ impl RustGenerator {
         })
     }
 
-    /// Gets the types a getter of a field of the `kind` gives in a native, an encoded & a view form.
+    /// Checks if a getter of the `field` gives a borrow or a ref, & not the value itself.
+    pub(crate) fn is_getter_borrowed<F>(&self, field: &F) -> bool
+    where
+        F: TypedField,
+    {
+        self.getter_form_types(field.kind(), "'_").is_some()
+    }
+
+    /// Gets the types a getter of a field of the `kind` gives in a native, encoded & view form.
     ///
     /// # Note
     /// - The native type is borrowed, & the encoded & the view types have the `life` lifetime.
@@ -241,35 +251,37 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        if field.is_boxed() && field.is_optional() {
+        if self.is_deref_getter(field) {
             return format!("{value}.as_deref()");
         }
-        match (field.kind(), field.is_optional()) {
-            (FieldKind::Value | FieldKind::Enum, _) => value.to_string(),
-            (FieldKind::String, false) => format!("{value}.as_str()"),
-            (FieldKind::String, true) => format!("{value}.as_deref()"),
-            (
-                FieldKind::TypeDec { .. }
-                | FieldKind::Array { .. }
-                | FieldKind::Set { .. }
-                | FieldKind::Map { .. }
-                | FieldKind::Element { .. },
-                false,
-            ) => format!("&{value}"),
-            (
-                FieldKind::TypeDec { .. }
-                | FieldKind::Array { .. }
-                | FieldKind::Set { .. }
-                | FieldKind::Map { .. }
-                | FieldKind::Element { .. },
-                true,
-            ) => format!("{value}.as_ref()"),
-            (FieldKind::List { .. }, false) => format!("{value}.as_slice()"),
-            (FieldKind::List { .. }, true) => format!("{value}.as_deref()"),
+        match field.kind() {
+            FieldKind::Value | FieldKind::Enum => value.to_string(),
+            _ if field.is_optional() => format!("{value}.as_ref()"),
+            FieldKind::String => format!("{value}.as_str()"),
+            FieldKind::List { .. } => format!("{value}.as_slice()"),
+            FieldKind::TypeDec { .. }
+            | FieldKind::Array { .. }
+            | FieldKind::Set { .. }
+            | FieldKind::Map { .. }
+            | FieldKind::Element { .. } => format!("&{value}"),
         }
     }
 
-    /// Gets the functions that make a view of a value of the `kind`, from a native & an encoded one.
+    /// Checks if the getter of the native type borrows the `field` with `as_deref`.
+    ///
+    /// # Note
+    /// - An optional string, list or boxed field is borrowed as its target type.
+    /// - A getter that calls `as_deref` can't be `const`.
+    pub(crate) fn is_deref_getter<F>(&self, field: &F) -> bool
+    where
+        F: TypedField,
+    {
+        let is_deref_kind: bool =
+            matches!(field.kind(), FieldKind::String | FieldKind::List { .. });
+        field.is_optional() && (field.is_boxed() || is_deref_kind)
+    }
+
+    /// Gets the functions that make a view of a value of the `kind`, from a native or encoded one.
     pub(crate) fn view_froms(&self, kind: &FieldKind) -> Option<(String, String)> {
         self.view_from(kind, true).zip(self.view_from(kind, false))
     }

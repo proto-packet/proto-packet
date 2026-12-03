@@ -19,24 +19,28 @@ impl ListFieldsRef<'_> {
 
         support::check_tail(bytes, 4, 1)?;
         support::check_unused_bits(bytes[3], 3)?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 3, 0) } {
-            support::ArrayRef::<u8, 3>::validate(&bytes[0..3])?;
-        } else {
-            support::check_absent(bytes, 0, 3)?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 3, 0) {
+                support::ArrayRef::<u8, 3>::validate(&bytes[0..3])?;
+            } else {
+                support::check_absent(bytes, 0, 3)?;
+            }
         }
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 3, 1) } {
-            support::ListRef::<u8>::validate(unsafe {
-                support::read_tail_unchecked(bytes, 4, 1, 0)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 4, 1, 0) })?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 3, 1) {
+                support::ListRef::<u8>::validate(support::read_tail_unchecked(bytes, 4, 1, 0))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 4, 1, 0))?;
+            }
         }
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 3, 2) } {
-            support::MapRef::<String, u8>::validate(unsafe {
-                support::read_tail_unchecked(bytes, 4, 1, 1)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 4, 1, 1) })?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 3, 2) {
+                support::MapRef::<String, u8>::validate(support::read_tail_unchecked(
+                    bytes, 4, 1, 1,
+                ))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 4, 1, 1))?;
+            }
         }
         Ok(())
     }
@@ -96,36 +100,42 @@ impl<'a> ListFieldsRef<'a> {
     /// Gets the `one` field.
     #[must_use]
     pub fn one(&self) -> Option<proto_packet::io::ArrayRef<'a, u8, 3>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 0) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<[u8; 3]>(self.bytes, 0) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 0) {
+                Some(proto_packet::support::read_value_unchecked::<[u8; 3]>(
+                    self.bytes, 0,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<proto_packet::io::ListRef<'a, u8>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 1) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<Vec<u8>>(self.bytes, 4, 1, 0)
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 1) {
+                Some(proto_packet::support::read_tail_value_unchecked::<Vec<u8>>(
+                    self.bytes, 4, 1, 0,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> Option<proto_packet::io::MapRef<'a, String, u8>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 2) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 2) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
                     std::collections::BTreeMap<String, u8>,
-                >(self.bytes, 4, 1, 1)
-            })
-        } else {
-            None
+                >(self.bytes, 4, 1, 1))
+            } else {
+                None
+            }
         }
     }
 }

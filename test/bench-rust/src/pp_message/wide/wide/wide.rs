@@ -1294,8 +1294,8 @@ impl Wide {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -1378,40 +1378,42 @@ impl Wide {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            f01: unsafe { fields.decode_unchecked::<u32>(1, 0) },
-            f02: unsafe { fields.decode_unchecked::<u32>(2, 1) },
-            f03: unsafe { fields.decode_unchecked::<u32>(3, 2) },
-            f04: unsafe { fields.decode_unchecked::<u32>(4, 3) },
-            f05: unsafe { fields.decode_unchecked::<u32>(5, 4) },
-            f06: unsafe { fields.decode_unchecked::<u32>(6, 5) },
-            f07: unsafe { fields.decode_unchecked::<u32>(7, 6) },
-            f08: unsafe { fields.decode_unchecked::<u32>(8, 7) },
-            f09: unsafe { fields.decode_unchecked::<u32>(9, 8) },
-            f10: unsafe { fields.decode_unchecked::<u32>(10, 9) },
-            f11: unsafe { fields.decode_unchecked::<u32>(11, 10) },
-            f12: unsafe { fields.decode_unchecked::<u32>(12, 11) },
-            f13: unsafe { fields.decode_unchecked::<u32>(13, 12) },
-            f14: unsafe { fields.decode_unchecked::<u32>(14, 13) },
-            f15: unsafe { fields.decode_unchecked::<u32>(15, 14) },
-            f16: unsafe { fields.decode_unchecked::<u32>(16, 15) },
-            f17: unsafe { fields.decode_unchecked::<u32>(17, 16) },
-            f18: unsafe { fields.decode_unchecked::<u32>(18, 17) },
-            f19: unsafe { fields.decode_unchecked::<u32>(19, 18) },
-            f20: unsafe { fields.decode_unchecked::<u32>(20, 19) },
-            f21: unsafe { fields.decode_unchecked::<u32>(21, 20) },
-            f22: unsafe { fields.decode_unchecked::<u32>(22, 21) },
-            f23: unsafe { fields.decode_unchecked::<u32>(23, 22) },
-            f24: unsafe { fields.decode_unchecked::<u32>(24, 23) },
-            f25: unsafe { fields.decode_unchecked::<u32>(25, 24) },
-            f26: unsafe { fields.decode_unchecked::<u32>(26, 25) },
-            f27: unsafe { fields.decode_unchecked::<u32>(27, 26) },
-            f28: unsafe { fields.decode_unchecked::<u32>(28, 27) },
-            f29: unsafe { fields.decode_unchecked::<u32>(29, 28) },
-            f30: unsafe { fields.decode_unchecked::<u32>(30, 29) },
-            f31: unsafe { fields.decode_unchecked::<u32>(31, 30) },
-            f32: unsafe { fields.decode_unchecked::<u32>(32, 31) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                f01: fields.decode_unchecked::<u32>(1, 0),
+                f02: fields.decode_unchecked::<u32>(2, 1),
+                f03: fields.decode_unchecked::<u32>(3, 2),
+                f04: fields.decode_unchecked::<u32>(4, 3),
+                f05: fields.decode_unchecked::<u32>(5, 4),
+                f06: fields.decode_unchecked::<u32>(6, 5),
+                f07: fields.decode_unchecked::<u32>(7, 6),
+                f08: fields.decode_unchecked::<u32>(8, 7),
+                f09: fields.decode_unchecked::<u32>(9, 8),
+                f10: fields.decode_unchecked::<u32>(10, 9),
+                f11: fields.decode_unchecked::<u32>(11, 10),
+                f12: fields.decode_unchecked::<u32>(12, 11),
+                f13: fields.decode_unchecked::<u32>(13, 12),
+                f14: fields.decode_unchecked::<u32>(14, 13),
+                f15: fields.decode_unchecked::<u32>(15, 14),
+                f16: fields.decode_unchecked::<u32>(16, 15),
+                f17: fields.decode_unchecked::<u32>(17, 16),
+                f18: fields.decode_unchecked::<u32>(18, 17),
+                f19: fields.decode_unchecked::<u32>(19, 18),
+                f20: fields.decode_unchecked::<u32>(20, 19),
+                f21: fields.decode_unchecked::<u32>(21, 20),
+                f22: fields.decode_unchecked::<u32>(22, 21),
+                f23: fields.decode_unchecked::<u32>(23, 22),
+                f24: fields.decode_unchecked::<u32>(24, 23),
+                f25: fields.decode_unchecked::<u32>(25, 24),
+                f26: fields.decode_unchecked::<u32>(26, 25),
+                f27: fields.decode_unchecked::<u32>(27, 26),
+                f28: fields.decode_unchecked::<u32>(28, 27),
+                f29: fields.decode_unchecked::<u32>(29, 28),
+                f30: fields.decode_unchecked::<u32>(30, 29),
+                f31: fields.decode_unchecked::<u32>(31, 30),
+                f32: fields.decode_unchecked::<u32>(32, 31),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.f01.is_some())

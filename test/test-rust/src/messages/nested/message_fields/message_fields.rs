@@ -168,8 +168,7 @@ impl MessageFields {
             support::write_value_unchecked(&u8::from(self.two().is_some()), target, 4);
             let end: usize = support::write_value_unchecked(self.one(), target, 9);
             support::encode_end_unchecked(end - 5, target, 5);
-            let end: usize = support::write_optional_value_unchecked(self.two(), target, end);
-            end
+            support::write_optional_value_unchecked(self.two(), target, end)
         }
     }
 }
@@ -358,7 +357,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MessageFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(MessageFields {
+        Ok(super::MessageFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -369,7 +368,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MessageFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(MessageFields {
+        Ok(super::MessageFields {
             one: proto_packet::support::next_element::<crate::messages::nested::Label, _>(
                 &mut seq, 0, &self,
             )?,

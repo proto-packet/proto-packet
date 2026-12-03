@@ -1,10 +1,11 @@
 use crate::rust::{
-    FieldKind, Form, RustGenerator, TypeDecContext, TypedField, VariantCaseContext, VariantContext,
+    CaseContext, EmptyCaseContext, FieldKind, Form, RustGenerator, TypeDecContext, TypedField,
+    VariantCaseContext, VariantContext,
 };
 use code_gen::rust::{
     Access, Enum as RustEnum, EnumCase as RustCase, EnumFields, Function, ImplBlock, MatchCase,
     MatchStatement, Receiver, Signature, Var, WithAccess, WithAttributes, WithComments,
-    WithDerives, WithFunctions, WithReceiver, WithResult, WithUnsafeFlag, WithVarParams,
+    WithFunctions, WithReceiver, WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
@@ -27,16 +28,16 @@ impl RustGenerator {
         block.add_empty_line();
         block.add_statement(self.gen_native_eq_buf(context));
         block.add_empty_line();
-        block.add_statement(self.gen_variant_cases(context));
+        block.add_statement(self.gen_variant_native_cases(context));
         block.add_empty_line();
-        let len_nested: Option<Function> = context.levels().is_counted().then(|| {
-            self.gen_len_nested(Self::SOURCE_LEN_NESTED)
-                .with_statement(self.variant_len_match(context))
-        });
+        let (encoded_len, len_nested): (Function, Option<Function>) =
+            self.gen_len_functions(context, context.noun(), |len: &mut Function| {
+                len.add_statement(self.variant_len_match(context));
+            });
         block.add_statement(self.gen_encoding(
             type_ident.as_str(),
             context.noun(),
-            self.gen_variant_encoded_len(context, len_nested.is_some()),
+            encoded_len,
             self.gen_variant_encode_to_slice(context),
         ));
         block.add_empty_line();
@@ -62,12 +63,11 @@ impl RustGenerator {
     fn gen_variant_dec(&self, context: &VariantContext) -> RustEnum {
         let mut dec: RustEnum = RustEnum::from(self.form_ident(context, Form::Native));
         self.add_schema_docs(&mut dec, context.schema());
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        for derive in ["Clone", "Eq", "PartialEq", "Hash", "Debug"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            context.is_deprecated(),
+            &["Clone", "Eq", "PartialEq", "Hash", "Debug"],
+        );
         dec.add_case(
             RustCase::from(Self::UNRECOGNIZED)
                 .with_comment(" An unrecognized case.")
@@ -76,7 +76,7 @@ impl RustGenerator {
                 ])),
         );
         for case in self.gen_enum_cases(context, |case: &VariantCaseContext| {
-            self.case_stored_type(case)
+            self.stored_value_type(case)
         }) {
             dec.add_case(case);
         }
@@ -88,54 +88,34 @@ impl RustGenerator {
     /// # Note
     /// - An unrecognized case holds its tag number & the bytes of its value.
     fn gen_variant_unrecognized_mod(&self) -> String {
-        let lines: Vec<String> = vec![
-            "/// The tag number & the bytes of the value of an unrecognized case.".to_string(),
-            "#[must_use]".to_string(),
-            "#[derive(Clone, Eq, PartialEq, Hash, Debug)]".to_string(),
-            "pub struct UnrecognizedCase {".to_string(),
-            format!("pub(super) tag_number: {},", Self::TAG_NUMBER),
-            "pub(super) value: Vec<u8>,".to_string(),
-            "}".to_string(),
-            String::default(),
-            "impl UnrecognizedCase {".to_string(),
-            "//! Properties".to_string(),
-            String::default(),
-            "/// Gets the tag number.".to_string(),
-            "#[must_use]".to_string(),
-            format!("pub const fn tag_number(&self) -> {} {{", Self::TAG_NUMBER),
-            "self.tag_number".to_string(),
-            "}".to_string(),
-            String::default(),
-            "/// Gets the bytes of the value.".to_string(),
-            "#[must_use]".to_string(),
-            "pub fn value(&self) -> &[u8] {".to_string(),
-            "self.value.as_slice()".to_string(),
-            "}".to_string(),
-            "}".to_string(),
-        ];
+        let code: String = format!(
+            "/// The tag number & the bytes of the value of an unrecognized case.
+#[must_use]
+#[derive(Clone, Eq, PartialEq, Hash, Debug)]
+pub struct UnrecognizedCase {{
+pub(super) tag_number: {0},
+pub(super) value: Vec<u8>,
+}}
+
+impl UnrecognizedCase {{
+//! Properties
+
+/// Gets the tag number.
+#[must_use]
+pub const fn tag_number(&self) -> {0} {{
+self.tag_number
+}}
+
+/// Gets the bytes of the value.
+#[must_use]
+pub fn value(&self) -> &[u8] {{
+self.value.as_slice()
+}}
+}}",
+            Self::TAG_NUMBER
+        );
+        let lines: Vec<String> = code.lines().map(str::to_string).collect();
         self.gen_unrecognized_mod(lines.as_slice())
-    }
-
-    /// Gets the pattern of the unrecognized case with the `binding` of what it holds.
-    fn unrecognized_pattern(&self, binding: &str) -> String {
-        format!("Self::{}({binding})", Self::UNRECOGNIZED)
-    }
-
-    /// Gets the pattern of the `case` with the `binding` of its value.
-    fn case_pattern(&self, case: &VariantCaseContext, binding: &str) -> String {
-        format!("Self::{}({binding})", case.case_ident())
-    }
-
-    /// Gets the Rust type the native variant holds the value of the `case` as.
-    ///
-    /// # Note
-    /// - The value of a boxed case is a `Box` of its type.
-    fn case_stored_type(&self, case: &VariantCaseContext) -> String {
-        if case.is_boxed() {
-            format!("Box<{}>", case.value_type())
-        } else {
-            case.value_type().to_string()
-        }
     }
 
     /// Gets the expression that borrows the value of the `case` as its type.
@@ -182,39 +162,32 @@ impl RustGenerator {
     /// - A case without a value has no bytes to compare.
     fn gen_variant_ord(&self, context: &VariantContext) -> ImplBlock {
         let cmp_tags = |a: &str, b: &str| format!("{}::cmp_tags({a}, {b})", Self::SUPPORT);
-        let mut by_cases: MatchStatement = MatchStatement::from("(self, other)").with_match_case(
-            MatchCase::from(format!(
-                "({}, {})",
-                self.unrecognized_pattern("a"),
-                self.unrecognized_pattern("b")
+        let unrecognized: MatchCase = MatchCase::from(format!(
+            "({}, {})",
+            self.unrecognized_pattern("a"),
+            self.unrecognized_pattern("b")
+        ))
+        .with_literal(format!(
+            "{}.then_with(|| Ord::cmp(&a.value, &b.value))",
+            cmp_tags("a.tag_number", "b.tag_number")
+        ));
+        let value = |case: &VariantCaseContext| {
+            let (a, b): (String, String) =
+                (self.case_pattern(case, "a"), self.case_pattern(case, "b"));
+            MatchCase::from(format!("({a}, {b})")).with_literal(format!(
+                "<{} as {}::Element>::cmp_element_bytes(a, b)",
+                case.value_type(),
+                Self::IO
             ))
-            .with_literal(format!(
-                "{}.then_with(|| Ord::cmp(&a.value, &b.value))",
-                cmp_tags("a.tag_number", "b.tag_number")
-            )),
-        );
-        for case in context.fields() {
-            by_cases.add_match_case(
-                MatchCase::from(format!(
-                    "({}, {})",
-                    self.case_pattern(case, "a"),
-                    self.case_pattern(case, "b")
-                ))
-                .with_literal(format!(
-                    "<{} as {}::Element>::cmp_element_bytes(a, b)",
-                    case.value_type(),
-                    Self::IO
-                )),
-            );
-        }
-        for case in context.empty_cases() {
+        };
+        let empty = |case: &EmptyCaseContext| {
             let pattern: String = format!("Self::{}", case.case_ident());
-            by_cases.add_match_case(
-                MatchCase::from(format!("({pattern}, {pattern})"))
-                    .with_literal(format!("{}::Equal", Self::ORDERING)),
-            );
-        }
-        if context.has_cases() {
+            MatchCase::from(format!("({pattern}, {pattern})"))
+                .with_literal(format!("{}::Equal", Self::ORDERING))
+        };
+        let mut by_cases: MatchStatement =
+            self.variant_case_match(context, "(self, other)", Some(unrecognized), value, empty);
+        if !context.is_without_cases() {
             by_cases.add_match_case(
                 MatchCase::from("_")
                     .with_literal(cmp_tags("self.tag_number()", "other.tag_number()")),
@@ -234,36 +207,22 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The equality compares the value of the case the native variant holds.
-    /// - A struct, list, array or map case is compared as views of the native value & the ref.
+    /// - A case with a view is compared as views of the native value & the ref.
+    /// - A struct, a list, an array, a set, a map or an optional value has a view.
     /// - An unrecognized case is compared by its tag number & the bytes of its value.
     fn gen_variant_eq_ref(&self, context: &VariantContext) -> ImplBlock {
         let type_ident: String = self.form_ident(context, Form::Native);
         let ref_ident: String = self.form_ident(context, Form::Ref);
-        let mut cases: MatchStatement = MatchStatement::from("self").with_match_case(
-            MatchCase::from(self.unrecognized_pattern("unrecognized")).with_literal(
-                "other.as_variant().tag() == unrecognized.tag_number && other.as_variant().value() == unrecognized.value.as_slice()",
-            ),
+        let unrecognized: MatchCase = MatchCase::from(self.unrecognized_pattern("unrecognized")).with_literal(
+            "other.as_variant().tag() == unrecognized.tag_number && other.as_variant().value() == unrecognized.value.as_slice()",
         );
-        for case in context.fields() {
-            let getter: String = self.getter_ident(case);
-            let value: String = self.case_borrowed_expression(case, "value");
-            let from: Option<(String, String)> = self.view_froms(case.kind());
-            let equal: String = match from {
-                Some((native, encoded)) => {
-                    format!("other.{getter}().map({encoded}) == Some({native}({value}))")
-                }
-                None => format!("other.{getter}() == Some({value})"),
-            };
-            cases.add_match_case(
-                MatchCase::from(self.case_pattern(case, "value")).with_literal(equal),
-            );
-        }
-        for case in context.empty_cases() {
-            cases.add_match_case(
-                MatchCase::from(format!("Self::{}", case.case_ident()))
-                    .with_literal(format!("other.{}()", case.check_ident())),
-            );
-        }
+        let cases: MatchStatement = self.native_case_match(
+            context,
+            unrecognized,
+            "value",
+            |case: &VariantCaseContext| self.case_eq_ref(case),
+            |case: &EmptyCaseContext| format!("other.{}()", case.check_ident()),
+        );
         let signature: Signature = Signature::from("eq")
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("other", format!("&super::{ref_ident}<'_>"))))
@@ -273,76 +232,78 @@ impl RustGenerator {
             .with_function(Function::from(signature).with_statement(cases))
     }
 
-    /// Generates the impl block with the tag number of the case & a getter for each case.
-    fn gen_variant_cases(&self, context: &VariantContext) -> ImplBlock {
-        let mut tag_numbers: MatchStatement = MatchStatement::from("self").with_match_case(
-            MatchCase::from(self.unrecognized_pattern("unrecognized"))
-                .with_literal("unrecognized.tag_number"),
-        );
-        for case in context.fields() {
-            tag_numbers.add_match_case(
-                MatchCase::from(self.case_pattern(case, "_"))
-                    .with_literal(self.tag_number_expression(case.tag_number())),
-            );
+    /// Gets the expression that checks if the `value` of the `case` equals the `other` ref.
+    ///
+    /// # Note
+    /// - A value with a view is compared as views of the native value & the ref.
+    fn case_eq_ref(&self, case: &VariantCaseContext) -> String {
+        let getter: String = self.getter_ident(case);
+        let value: String = self.case_borrowed_expression(case, "value");
+        match self.view_froms(case.kind()) {
+            Some((native, encoded)) => {
+                format!("other.{getter}().map({encoded}) == Some({native}({value}))")
+            }
+            None => format!("other.{getter}() == Some({value})"),
         }
-        for case in context.empty_cases() {
-            tag_numbers.add_match_case(
-                MatchCase::from(format!("Self::{}", case.case_ident()))
-                    .with_literal(self.tag_number_expression(case.tag_number())),
-            );
-        }
-        let signature: Signature = Signature::from("tag_number")
-            .with_receiver(Receiver::Borrowed)
-            .with_result(Self::TAG_NUMBER);
-        let tag_number: Function = Function::from(signature)
-            .with_comment(" Gets the tag number of the case.")
-            .with_attribute("must_use")
-            .with_access(Access::Public)
-            .with_const(true)
-            .with_statement(tag_numbers);
+    }
 
+    /// Generates the impl block with the tag number of the case & a getter for each case.
+    ///
+    /// # Note
+    /// - A case without a value has a check instead of a getter.
+    fn gen_variant_native_cases(&self, context: &VariantContext) -> ImplBlock {
         let mut cases: ImplBlock = ImplBlock::from(self.form_ident(context, Form::Native))
             .with_comment(format!(" {}", context.fields_title()))
-            .with_function(tag_number);
-        for case in context.fields() {
-            let signature: Signature = Signature::from(self.getter_ident(case))
-                .with_receiver(Receiver::Borrowed)
-                .with_result(self.field_getter_type(case, Form::Native, ""));
-            let value: MatchStatement = MatchStatement::from("self")
-                .with_match_case(
-                    MatchCase::from(self.case_pattern(case, "value")).with_literal(format!(
-                        "Some({})",
-                        self.case_borrowed_expression(case, "value")
-                    )),
-                )
-                .with_match_case(MatchCase::from("_").with_literal("None"));
-            cases.add_function(
-                self.gen_field_getter(case, Form::Native, signature)
-                    .with_statement(value),
-            );
-        }
-        for case in context.empty_cases() {
-            let check: Function = self
-                .gen_case_check(case)
-                .with_const(true)
-                .with_literal(format!("matches!(self, Self::{})", case.case_ident()));
-            cases.add_function(check);
+            .with_function(self.gen_variant_tag_number(context));
+        for case in context.declared_cases() {
+            cases.add_function(match case {
+                CaseContext::Value(case) => self.gen_native_case_getter(case),
+                CaseContext::Empty(case) => self
+                    .gen_case_check(case)
+                    .with_const(true)
+                    .with_literal(format!("matches!(self, Self::{})", case.case_ident())),
+            });
         }
         cases
     }
 
-    /// Generates the function that gets the encoded length of the tag & the value of the case.
-    ///
-    /// # Note
-    /// - A variant that counts its levels gets its length where it has the levels left for it.
-    /// - A variant that nothing holds has every level left.
-    fn gen_variant_encoded_len(&self, context: &VariantContext, is_counted: bool) -> Function {
-        let encoded_len: Function = self.gen_encoded_len(context.noun());
-        if is_counted {
-            encoded_len.with_literal(self.len_with_levels())
-        } else {
-            encoded_len.with_statement(self.variant_len_match(context))
-        }
+    /// Generates the function that gets the tag number of the case.
+    fn gen_variant_tag_number(&self, context: &VariantContext) -> Function {
+        let unrecognized: MatchCase = MatchCase::from(self.unrecognized_pattern("unrecognized"))
+            .with_literal("unrecognized.tag_number");
+        let tag_numbers: MatchStatement = self.native_case_match(
+            context,
+            unrecognized,
+            "_",
+            |case: &VariantCaseContext| self.tag_number_expression(case.tag_number()),
+            |case: &EmptyCaseContext| self.tag_number_expression(case.tag_number()),
+        );
+        let signature: Signature = Signature::from("tag_number")
+            .with_receiver(Receiver::Borrowed)
+            .with_result(Self::TAG_NUMBER);
+        Function::from(signature)
+            .with_comment(" Gets the tag number of the case.")
+            .with_attribute("must_use")
+            .with_access(Access::Public)
+            .with_const(true)
+            .with_statement(tag_numbers)
+    }
+
+    /// Generates the getter of the `case`, which gives its value when the variant holds it.
+    fn gen_native_case_getter(&self, case: &VariantCaseContext) -> Function {
+        let signature: Signature = Signature::from(self.getter_ident(case))
+            .with_receiver(Receiver::Borrowed)
+            .with_result(self.field_getter_type(case, Form::Native, ""));
+        let value: MatchStatement = MatchStatement::from("self")
+            .with_match_case(
+                MatchCase::from(self.case_pattern(case, "value")).with_literal(format!(
+                    "Some({})",
+                    self.case_borrowed_expression(case, "value")
+                )),
+            )
+            .with_match_case(MatchCase::from("_").with_literal("None"));
+        self.gen_field_getter(case, Form::Native, signature)
+            .with_statement(value)
     }
 
     /// Generates the statement that is the encoded length of the variant, for the case it holds.
@@ -353,35 +314,30 @@ impl RustGenerator {
     /// - The value of a case the variant doesn't know is only its bytes.
     /// - The bytes of an unrecognized case have no levels to count.
     fn variant_len_match(&self, context: &VariantContext) -> MatchStatement {
-        let mut len: MatchStatement = MatchStatement::from("self").with_match_case(
-            MatchCase::from(self.unrecognized_pattern("unrecognized")).with_literal(format!(
+        let unrecognized: MatchCase = MatchCase::from(self.unrecognized_pattern("unrecognized"))
+            .with_literal(format!(
                 "{}::variant_bytes_len(unrecognized.value.len())",
                 Self::SUPPORT
-            )),
-        );
-        for case in context.fields() {
+            ));
+        let value = |case: &VariantCaseContext| {
             let value: String = self.case_element_expression(case, "value");
-            len.add_match_case(
-                MatchCase::from(self.case_pattern(case, "value")).with_literal(
-                    if self.is_nested_field(context, case) {
-                        format!(
-                            "{}::variant_len_nested({value}, {})",
-                            Self::SUPPORT,
-                            Self::LEVELS_BELOW
-                        )
-                    } else {
-                        format!("{}::variant_len({value})", Self::SUPPORT)
-                    },
-                ),
-            );
-        }
-        for case in context.empty_cases() {
-            len.add_match_case(
-                MatchCase::from(format!("Self::{}", case.case_ident()))
-                    .with_literal(self.empty_case_len()),
-            );
-        }
-        len
+            if self.is_nested_field(context, case) {
+                format!(
+                    "{}::variant_len_nested({value}, {})",
+                    Self::SUPPORT,
+                    Self::LEVELS_BELOW
+                )
+            } else {
+                format!("{}::variant_len({value})", Self::SUPPORT)
+            }
+        };
+        self.native_case_match(
+            context,
+            unrecognized,
+            "value",
+            value,
+            |_: &EmptyCaseContext| self.empty_case_len(),
+        )
     }
 
     /// Generates the function that encodes the tag & the value of the case.
@@ -389,28 +345,26 @@ impl RustGenerator {
     /// # Note
     /// - The target isn't checked.
     fn gen_variant_encode_to_slice(&self, context: &VariantContext) -> Function {
-        let mut encode: MatchStatement = MatchStatement::from("self").with_match_case(
-            MatchCase::from(self.unrecognized_pattern("unrecognized")).with_literal(format!(
+        let unrecognized: MatchCase = MatchCase::from(self.unrecognized_pattern("unrecognized"))
+            .with_literal(format!(
                 "unsafe {{ {}::encode_variant_bytes_unchecked(unrecognized.tag_number, unrecognized.value.as_slice(), target) }}",
                 Self::SUPPORT
-            )),
+            ));
+        let value = |case: &VariantCaseContext| {
+            format!(
+                "unsafe {{ {}::encode_variant_unchecked({}, {}, target) }}",
+                Self::SUPPORT,
+                self.tag_number_expression(case.tag_number()),
+                self.case_element_expression(case, "value")
+            )
+        };
+        let encode: MatchStatement = self.native_case_match(
+            context,
+            unrecognized,
+            "value",
+            value,
+            |case: &EmptyCaseContext| self.empty_case_encode(case),
         );
-        for case in context.fields() {
-            encode.add_match_case(
-                MatchCase::from(self.case_pattern(case, "value")).with_literal(format!(
-                    "unsafe {{ {}::encode_variant_unchecked({}, {}, target) }}",
-                    Self::SUPPORT,
-                    self.tag_number_expression(case.tag_number()),
-                    self.case_element_expression(case, "value")
-                )),
-            );
-        }
-        for case in context.empty_cases() {
-            encode.add_match_case(
-                MatchCase::from(format!("Self::{}", case.case_ident()))
-                    .with_literal(self.empty_case_encode(case)),
-            );
-        }
         self.gen_encode_to_slice_unchecked(context.noun(), "target")
             .with_statement(encode)
     }
@@ -421,55 +375,32 @@ impl RustGenerator {
     /// - A case with a tag number the variant doesn't have is unrecognized.
     /// - An unrecognized case is kept as its tag number & the bytes of its value.
     fn gen_variant_decoding(&self, context: &VariantContext) -> ImplBlock {
+        let mut decode_unchecked: Function = self
+            .gen_decode_unchecked(context.noun())
+            .with_semi(format!(
+                "let variant: {0}::VariantRef<'_> = unsafe {{ {0}::VariantRef::new_unchecked(bytes) }}",
+                Self::VARIANT
+            ));
+        self.add_variant_decode_match(context, &mut decode_unchecked);
+        self.gen_native_decoding(context, decode_unchecked)
+    }
+
+    /// Adds the statement that decodes the case of the `variant` ref to the `decode` function.
+    fn add_variant_decode_match(&self, context: &VariantContext, decode: &mut Function) {
         let unrecognized: String = format!(
             "Self::{}({}::UnrecognizedCase {{ tag_number: variant.tag(), value: variant.value().to_vec() }})",
             Self::UNRECOGNIZED,
             Self::UNRECOGNIZED_MOD
         );
-        let signature: Signature = Signature::from("decode_unchecked")
-            .with_unsafe(true)
-            .with_param(Var::from(("bytes", "&[u8]")))
-            .with_result("Self");
-        let ref_ident: String = self.form_ident(context, Form::Ref);
-        let decode_from_slice: Function = self.gen_decode_from_slice(
-            context.noun(),
-            format!("Ok(super::{ref_ident}::new(bytes)?.decode())"),
-        );
-        let mut decode_unchecked: Function = Function::from(signature)
-            .with_comment(" Decodes the variant from the `bytes`, without validating them.")
-            .with_comment("")
-            .with_comment(" # Safety")
-            .with_comment(" The `bytes` must be a valid encoding.")
-            .with_access(Access::Public)
-            .with_semi(format!(
-                "let variant: {0}::VariantRef<'_> = unsafe {{ {0}::VariantRef::new_unchecked(bytes) }}",
-                Self::VARIANT
-            ));
-        if !context.has_cases() {
-            decode_unchecked.add_literal(unrecognized);
-        } else {
-            let mut cases: MatchStatement = MatchStatement::from("variant.tag().get()");
-            for case in context.fields() {
-                let decode: &str = self.decode_function(case.is_boxed());
-                let value: String =
-                    format!("unsafe {{ variant.{decode}::<{}>() }}", case.value_type());
-                cases.add_match_case(
-                    MatchCase::from(case.tag_number().to_string())
-                        .with_literal(format!("Self::{}({value})", case.case_ident())),
-                );
-            }
-            for case in context.empty_cases() {
-                cases.add_match_case(
-                    MatchCase::from(case.tag_number().to_string())
-                        .with_literal(format!("Self::{}", case.case_ident())),
-                );
-            }
-            cases.add_match_case(MatchCase::from("_").with_literal(unrecognized));
-            decode_unchecked.add_statement(cases);
-        }
-        ImplBlock::from(self.form_ident(context, Form::Native))
-            .with_comment(" Decoding")
-            .with_function(decode_from_slice)
-            .with_function(decode_unchecked)
+        let value = |case: &VariantCaseContext| {
+            let decode: &str = self.decode_function(case.is_boxed());
+            format!(
+                "Self::{}(unsafe {{ variant.{decode}::<{}>() }})",
+                case.case_ident(),
+                case.value_type()
+            )
+        };
+        let empty = |case: &EmptyCaseContext| format!("Self::{}", case.case_ident());
+        self.add_variant_tag_match(context, decode, value, empty, unrecognized);
     }
 }

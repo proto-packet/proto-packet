@@ -112,17 +112,18 @@ impl LogBuf {
         index: usize,
         value: &crate::pp_message::log::LogEntry,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::pp_message::log::LogEntry, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::pp_message::log::LogEntry,
+                _,
+            >(
                 match self.as_ref().entries() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(1).unwrap() },

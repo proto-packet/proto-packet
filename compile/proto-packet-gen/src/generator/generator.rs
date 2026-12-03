@@ -13,7 +13,7 @@ pub trait Generator: Send + Sync {
     ///
     /// # Note
     /// - A project whose names conflict in the generated code fails before generating any file.
-    /// - The structs of the `project` must be within the size & the depth limits the compiler checks.
+    /// - The structs of the `project` must be within the size & depth limits the compiler checks.
     fn generate(&self, project: &LinkedProject, queue: &GeneratedFileQueue)
     -> Result<(), GenError>;
 }

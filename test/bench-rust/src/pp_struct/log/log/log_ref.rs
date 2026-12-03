@@ -18,9 +18,11 @@ impl LogRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 0, 0)?;
-        support::ListRef::<crate::pp_struct::log::LogEntry>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 0, 0)
-        })?;
+        unsafe {
+            support::ListRef::<crate::pp_struct::log::LogEntry>::validate(
+                support::read_tail_unchecked(bytes, 0, 0, 0),
+            )?;
+        }
         Ok(())
     }
 }

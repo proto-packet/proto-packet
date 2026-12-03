@@ -19,17 +19,23 @@ impl EnumCollectionsRef<'_> {
 
         support::check_tail(bytes, 11, 1)?;
         support::check_unused_bits(bytes[10], 1)?;
-        support::ListRef::<crate::enums::colors::Color>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 11, 1, 0)
-        })?;
+        unsafe {
+            support::ListRef::<crate::enums::colors::Color>::validate(
+                support::read_tail_unchecked(bytes, 11, 1, 0),
+            )?;
+        }
         support::ArrayRef::<crate::enums::colors::Color, 3>::validate(&bytes[0..6])?;
-        support::MapRef::<crate::enums::colors::Level, crate::enums::colors::Color>::validate(
-            unsafe { support::read_tail_unchecked(bytes, 11, 1, 1) },
-        )?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 10, 0) } {
-            support::ArrayRef::<crate::enums::colors::Level, 2>::validate(&bytes[6..10])?;
-        } else {
-            support::check_absent(bytes, 6, 4)?;
+        unsafe {
+            support::MapRef::<crate::enums::colors::Level, crate::enums::colors::Color>::validate(
+                support::read_tail_unchecked(bytes, 11, 1, 1),
+            )?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 10, 0) {
+                support::ArrayRef::<crate::enums::colors::Level, 2>::validate(&bytes[6..10])?;
+            } else {
+                support::check_absent(bytes, 6, 4)?;
+            }
         }
         Ok(())
     }
@@ -122,14 +128,14 @@ impl<'a> EnumCollectionsRef<'a> {
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<proto_packet::io::ArrayRef<'a, crate::enums::colors::Level, 2>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 10, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<[crate::enums::colors::Level; 2]>(
-                    self.bytes, 6,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 10, 0) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    [crate::enums::colors::Level; 2],
+                >(self.bytes, 6))
+            } else {
+                None
+            }
         }
     }
 }

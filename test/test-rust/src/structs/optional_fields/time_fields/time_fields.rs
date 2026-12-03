@@ -472,7 +472,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(TimeFields {
+        Ok(super::TimeFields {
             one: one_,
             two: two_,
             three: three_,
@@ -485,7 +485,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(TimeFields {
+        Ok(super::TimeFields {
             one: proto_packet::support::next_element::<Option<proto_packet::types::Nanotime>, _>(
                 &mut seq, 0, &self,
             )?,

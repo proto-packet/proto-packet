@@ -1,6 +1,5 @@
 use crate::rust::RustGenerator;
-use code_gen::rust::WithAttributes;
-use proto_packet_tree::{Project, TypeDec, WithDeprecated};
+use code_gen::rust::{Access, WithAccess, WithAttributes, WithDerives};
 
 impl RustGenerator {
     //! Deprecated
@@ -24,29 +23,19 @@ impl RustGenerator {
         item
     }
 
-    /// Checks if a type declaration, a field, a case or a call of the `project` is deprecated.
-    pub(crate) fn is_any_deprecated(&self, project: &Project) -> bool {
-        project
-            .schema_files()
-            .flat_map(|(_, schema_file)| schema_file.type_decs())
-            .any(|type_dec: &TypeDec| {
-                type_dec.is_deprecated() || self.has_deprecated_member(type_dec)
-            })
-    }
-
-    /// Checks if a field, a case or a call of the `type_dec` is deprecated.
-    fn has_deprecated_member(&self, type_dec: &TypeDec) -> bool {
-        match type_dec {
-            TypeDec::Struct(structure) => {
-                structure.fields().iter().any(WithDeprecated::is_deprecated)
-            }
-            TypeDec::Message(message) => message.fields().iter().any(WithDeprecated::is_deprecated),
-            TypeDec::Enum(enumeration) => enumeration
-                .cases()
-                .iter()
-                .any(WithDeprecated::is_deprecated),
-            TypeDec::Variant(variant) => variant.cases().iter().any(WithDeprecated::is_deprecated),
-            TypeDec::Service(service) => service.calls().iter().any(WithDeprecated::is_deprecated),
+    /// Adds the attributes, the `derives` & the public access of a type declaration to the `dec`.
+    ///
+    /// # Note
+    /// - A type is `#[must_use]`, & `#[deprecated]` if it `is_deprecated`.
+    pub(crate) fn add_type_attributes<D>(&self, dec: &mut D, is_deprecated: bool, derives: &[&str])
+    where
+        D: WithAccess + WithAttributes + WithDerives,
+    {
+        dec.add_attribute("must_use");
+        self.add_deprecated(dec, is_deprecated);
+        for derive in derives {
+            dec.add_derive(*derive);
         }
+        dec.set_access(Access::Public);
     }
 }

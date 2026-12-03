@@ -18,9 +18,9 @@ impl SizesRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 2, 0)?;
-        support::ListRef::<String>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 2, 0, 0)
-        })?;
+        unsafe {
+            support::ListRef::<String>::validate(support::read_tail_unchecked(bytes, 2, 0, 0))?;
+        }
         Ok(())
     }
 }

@@ -74,6 +74,14 @@ impl ValueBuf {
 impl ValueBuf {
     //! Cases
 
+    /// Sets the `None` case.
+    pub fn set_none(&mut self) {
+        proto_packet::support::set_empty_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(1).unwrap() },
+        )
+    }
+
     /// Sets the `Number` case.
     ///
     /// # Errors
@@ -83,14 +91,6 @@ impl ValueBuf {
             &mut self.bytes,
             const { std::num::NonZeroU16::new(2).unwrap() },
             &value,
-        )
-    }
-
-    /// Sets the `None` case.
-    pub fn set_none(&mut self) {
-        proto_packet::support::set_empty_case(
-            &mut self.bytes,
-            const { std::num::NonZeroU16::new(1).unwrap() },
         )
     }
 

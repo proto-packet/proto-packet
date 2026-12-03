@@ -29,13 +29,15 @@ impl NodeRef<'_> {
         support::check_nested_levels(levels, 1)?;
         support::check_tail(bytes, 5, 0)?;
         support::check_unused_bits(bytes[4], 1)?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 4, 0) } {
-            crate::boxing::NodeRef::validate_nested(
-                unsafe { support::read_tail_unchecked(bytes, 5, 0, 0) },
-                levels - 1,
-            )?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 5, 0, 0) })?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 4, 0) {
+                crate::boxing::NodeRef::validate_nested(
+                    support::read_tail_unchecked(bytes, 5, 0, 0),
+                    levels - 1,
+                )?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 5, 0, 0))?;
+            }
         }
         Ok(())
     }
@@ -101,14 +103,14 @@ impl<'a> NodeRef<'a> {
     /// Gets the `next` field.
     #[must_use]
     pub fn next(&self) -> Option<crate::boxing::NodeRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 4, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<crate::boxing::Node>(
-                    self.bytes, 5, 0, 0,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 4, 0) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
+                    crate::boxing::Node,
+                >(self.bytes, 5, 0, 0))
+            } else {
+                None
+            }
         }
     }
 }

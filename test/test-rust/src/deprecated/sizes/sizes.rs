@@ -174,8 +174,7 @@ impl Sizes {
         unsafe {
             support::write_value_unchecked(&self.width(), target, 0);
             support::write_value_unchecked(&self.old_width(), target, 1);
-            let end: usize = support::write_value_unchecked(self.old_names(), target, 2);
-            end
+            support::write_value_unchecked(self.old_names(), target, 2)
         }
     }
 }
@@ -351,7 +350,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SizesVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Sizes {
+        Ok(super::Sizes {
             width: proto_packet::support::required_field(width_, "width")?,
             old_width: proto_packet::support::required_field(old_width_, "old_width")?,
             old_names: proto_packet::support::required_field(old_names_, "old_names")?,
@@ -362,7 +361,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SizesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Sizes {
+        Ok(super::Sizes {
             width: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             old_width: proto_packet::support::next_element::<u8, _>(&mut seq, 1, &self)?,
             old_names: proto_packet::support::next_element::<Vec<String>, _>(&mut seq, 2, &self)?,

@@ -74,6 +74,14 @@ impl ChainBuf {
 impl ChainBuf {
     //! Cases
 
+    /// Sets the `End` case.
+    pub fn set_end(&mut self) {
+        proto_packet::support::set_empty_case(
+            &mut self.bytes,
+            const { std::num::NonZeroU16::new(1).unwrap() },
+        )
+    }
+
     /// Sets the `Next` case.
     ///
     /// # Errors
@@ -86,14 +94,6 @@ impl ChainBuf {
             &mut self.bytes,
             const { std::num::NonZeroU16::new(2).unwrap() },
             value,
-        )
-    }
-
-    /// Sets the `End` case.
-    pub fn set_end(&mut self) {
-        proto_packet::support::set_empty_case(
-            &mut self.bytes,
-            const { std::num::NonZeroU16::new(1).unwrap() },
         )
     }
 }

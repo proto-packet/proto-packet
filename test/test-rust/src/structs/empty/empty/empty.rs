@@ -201,13 +201,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EmptyVisitor {
         while proto_packet::support::next_key(&mut map)?.is_some() {
             proto_packet::support::skip_value(&mut map)?;
         }
-        Ok(Empty {})
+        Ok(super::Empty {})
     }
 
     fn visit_seq<A>(self, _seq: A) -> Result<Self::Value, A::Error>
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Empty {})
+        Ok(super::Empty {})
     }
 }

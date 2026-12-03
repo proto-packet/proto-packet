@@ -41,7 +41,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The function takes the levels that are left for the value.
-    pub(crate) fn len_nested_signature(&self, name: &str) -> Signature {
+    fn len_nested_signature(&self, name: &str) -> Signature {
         Signature::from(name)
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("levels", "usize")))
@@ -72,5 +72,33 @@ impl RustGenerator {
             Self::SOURCE_LEN_NESTED,
             Self::IO
         )
+    }
+
+    /// Generates the `encoded_len` function of a `noun`, & its length function with levels.
+    ///
+    /// # Note
+    /// - The `add_len` fn adds the statements that get the length to a function.
+    /// - A type that counts its levels gets its length where it has the levels left for it.
+    /// - Its `encoded_len` then has every level left, since nothing holds it.
+    /// - A type that doesn't count its levels has no length function with levels.
+    pub(crate) fn gen_len_functions<C, F>(
+        &self,
+        context: &C,
+        noun: &str,
+        add_len: F,
+    ) -> (Function, Option<Function>)
+    where
+        C: TypeDecContext,
+        F: Fn(&mut Function),
+    {
+        let mut encoded_len: Function = self.gen_encoded_len(noun);
+        if !context.levels().is_counted() {
+            add_len(&mut encoded_len);
+            return (encoded_len, None);
+        }
+        let mut len_nested: Function = self.gen_len_nested(Self::SOURCE_LEN_NESTED);
+        add_len(&mut len_nested);
+        encoded_len.add_literal(self.len_with_levels());
+        (encoded_len, Some(len_nested))
     }
 }

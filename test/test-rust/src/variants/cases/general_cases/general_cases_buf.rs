@@ -118,7 +118,7 @@ impl GeneralCasesBuf {
         proto_packet::support::set_case(
             &mut self.bytes,
             const { std::num::NonZeroU16::new(4).unwrap() },
-            &value,
+            value,
         )
     }
 }

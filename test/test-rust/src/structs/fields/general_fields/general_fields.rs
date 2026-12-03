@@ -183,8 +183,7 @@ impl GeneralFields {
             support::write_value_unchecked(&self.two(), target, 0);
             support::write_value_unchecked(&self.three(), target, 16);
             support::write_value_unchecked(&u8::from(self.one()), target, 20);
-            let end: usize = support::write_value_unchecked(self.four(), target, 21);
-            end
+            support::write_value_unchecked(self.four(), target, 21)
         }
     }
 }
@@ -372,7 +371,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(GeneralFields {
+        Ok(super::GeneralFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -384,7 +383,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(GeneralFields {
+        Ok(super::GeneralFields {
             one: proto_packet::support::next_element::<bool, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<proto_packet::types::Uuid, _>(
                 &mut seq, 1, &self,

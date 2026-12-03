@@ -191,8 +191,7 @@ impl Customer {
             support::encode_end_unchecked(end - 8, target, 8);
             let end: usize = support::write_value_unchecked(self.email(), target, end);
             support::encode_end_unchecked(end - 8, target, 12);
-            let end: usize = support::write_value_unchecked(self.address(), target, end);
-            end
+            support::write_value_unchecked(self.address(), target, end)
         }
     }
 }

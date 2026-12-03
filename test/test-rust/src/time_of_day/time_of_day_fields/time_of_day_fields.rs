@@ -273,8 +273,7 @@ impl TimeOfDayFields {
             support::write_value_unchecked(&u8::from(self.two().is_some()), target, 32);
             let end: usize = support::write_value_unchecked(self.three(), target, 37);
             support::encode_end_unchecked(end - 33, target, 33);
-            let end: usize = support::write_value_unchecked(self.five(), target, end);
-            end
+            support::write_value_unchecked(self.five(), target, end)
         }
     }
 }
@@ -494,7 +493,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(TimeOfDayFields {
+        Ok(super::TimeOfDayFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -507,7 +506,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(TimeOfDayFields {
+        Ok(super::TimeOfDayFields {
             one: proto_packet::support::next_element::<proto_packet::types::TimeOfDay, _>(
                 &mut seq, 0, &self,
             )?,

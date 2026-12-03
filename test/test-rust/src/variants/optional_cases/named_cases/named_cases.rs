@@ -318,19 +318,22 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedCasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: NamedCases = match key.as_str() {
-            "One" => NamedCases::One(proto_packet::support::next_value::<
+        let value: super::NamedCases = match key.as_str() {
+            "One" => super::NamedCases::One(proto_packet::support::next_value::<
                 Option<crate::variants::optional_cases::GeneralCases>,
                 _,
             >(&mut map)?),
-            "1" => NamedCases::One(proto_packet::support::next_encoded_value::<
+            "1" => super::NamedCases::One(proto_packet::support::next_encoded_value::<
                 Option<crate::variants::optional_cases::GeneralCases>,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                NamedCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::NamedCases::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

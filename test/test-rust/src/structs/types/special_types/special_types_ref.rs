@@ -18,7 +18,9 @@ impl SpecialTypesRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 16, 0)?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 16, 0, 0) })?;
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 16, 0, 0))?;
+        }
         Ok(())
     }
 }

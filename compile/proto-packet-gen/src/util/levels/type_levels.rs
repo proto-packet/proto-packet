@@ -2,7 +2,8 @@
 ///
 /// # Note
 /// - A struct, a message or a variant is a level, & a value in it is a level below it.
-/// - A list, an array or a map isn't a level, so its elements are at the level of what holds it.
+/// - A collection or an optional value isn't a level.
+/// - So its values are at the level of what holds it.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
 pub struct TypeLevels {

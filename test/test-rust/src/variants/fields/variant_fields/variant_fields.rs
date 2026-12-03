@@ -167,8 +167,7 @@ impl VariantFields {
             support::write_value_unchecked(&self.three(), target, 0);
             let end: usize = support::write_value_unchecked(self.one(), target, 5);
             support::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = support::write_optional_value_unchecked(self.two(), target, end);
-            end
+            support::write_optional_value_unchecked(self.two(), target, end)
         }
     }
 }
@@ -357,7 +356,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(VariantFields {
+        Ok(super::VariantFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -368,7 +367,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(VariantFields {
+        Ok(super::VariantFields {
             one: proto_packet::support::next_element::<crate::variants::shapes::Shape, _>(
                 &mut seq, 0, &self,
             )?,

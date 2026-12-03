@@ -130,8 +130,7 @@ impl Node {
         unsafe {
             support::write_value_unchecked(&self.value(), target, 0);
             support::write_value_unchecked(&u8::from(self.next().is_some()), target, 4);
-            let end: usize = support::write_optional_value_unchecked(self.next(), target, 5);
-            end
+            support::write_optional_value_unchecked(self.next(), target, 5)
         }
     }
 }
@@ -316,7 +315,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Node {
+        Ok(super::Node {
             value: proto_packet::support::required_field(value_, "value")?,
             next: next_,
         })
@@ -326,7 +325,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Node {
+        Ok(super::Node {
             value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             next: proto_packet::support::next_element::<Option<Box<crate::boxing::Node>>, _>(
                 &mut seq, 1, &self,

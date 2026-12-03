@@ -2,8 +2,9 @@
 mod support;
 
 use proto_packet_test::structs::names::{
-    FunctionNames, FunctionNamesBuf, FunctionNamesRef, FunctionNamesView, KeywordNames,
-    KeywordNamesBuf, KeywordNamesRef, KeywordNamesView,
+    ClearNames, ClearNamesBuf, ClearNamesRef, ClearNamesView, FunctionNames, FunctionNamesBuf,
+    FunctionNamesRef, FunctionNamesView, KeywordNames, KeywordNamesBuf, KeywordNamesRef,
+    KeywordNamesView,
 };
 
 #[test]
@@ -40,5 +41,19 @@ fn keyword_names() {
         KeywordNamesRef,
         KeywordNamesBuf,
         KeywordNamesView
+    );
+}
+
+#[test]
+fn clear_names() {
+    // a field can be named like the clear function a field doesn't have
+    let value: ClearNames = ClearNames::new(1, 2);
+    assert_eq!((value.name(), value.clear_name()), (1, 2));
+    check_forms!(
+        &value,
+        ClearNames,
+        ClearNamesRef,
+        ClearNamesBuf,
+        ClearNamesView
     );
 }

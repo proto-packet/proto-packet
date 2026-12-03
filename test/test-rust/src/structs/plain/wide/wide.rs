@@ -310,7 +310,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WideVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Wide {
+        Ok(super::Wide {
             x: proto_packet::support::required_field(x_, "x")?,
             y: proto_packet::support::required_field(y_, "y")?,
         })
@@ -320,7 +320,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WideVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Wide {
+        Ok(super::Wide {
             x: proto_packet::support::next_element::<proto_packet::types::Float64, _>(
                 &mut seq, 0, &self,
             )?,

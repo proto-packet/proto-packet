@@ -3,10 +3,10 @@ use crate::rust::{Form, RustGenerator};
 use code_gen::rust::{
     Access, Enum as RustEnum, EnumCase as RustCase, EnumFields, Function, ImplBlock, MatchCase,
     MatchStatement, Receiver, Signature, Var, WithAccess, WithAttributes, WithComments,
-    WithDerives, WithFunctions, WithReceiver, WithResult, WithVarParams,
+    WithFunctions, WithReceiver, WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{Enum, EnumCase, WithCaseName, WithDeprecated, WithTypeName};
+use proto_packet_tree::{Enum, EnumCase, WithCaseName, WithDeprecated};
 
 impl RustGenerator {
     //! Enums
@@ -45,7 +45,7 @@ impl RustGenerator {
 
     /// Gets the Rust identifier of the `enumeration`.
     pub(crate) fn enum_ident(&self, enumeration: &Enum) -> String {
-        self.ident(self.rust_name(enumeration, enumeration.type_name().value()))
+        self.ident(self.type_rust_name(enumeration))
     }
 
     /// Gets the Rust identifier of the `case`.
@@ -58,8 +58,7 @@ impl RustGenerator {
     /// # Note
     /// - The cases are linted as camel case, since they are cases of a Rust enum.
     fn gen_enum_lints(&self, enumeration: &Enum) -> Block {
-        let mut names: Vec<&str> =
-            vec![self.rust_name(enumeration, enumeration.type_name().value())];
+        let mut names: Vec<&str> = vec![self.type_rust_name(enumeration)];
         names.extend(
             enumeration
                 .cases()
@@ -76,12 +75,17 @@ impl RustGenerator {
     fn gen_enum_dec(&self, enumeration: &Enum) -> RustEnum {
         let mut dec: RustEnum = RustEnum::from(self.enum_ident(enumeration));
         self.add_schema_docs(&mut dec, SchemaWriter.enum_text(enumeration).as_str());
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, enumeration.is_deprecated());
-        for derive in ["Copy", "Clone", "Eq", "PartialEq", "Hash", "Debug"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            enumeration.is_deprecated(),
+            &["Copy", "Clone", "Eq", "PartialEq", "Hash", "Debug"],
+        );
+        self.add_enum_cases(enumeration, &mut dec);
+        dec
+    }
+
+    /// Adds the unrecognized case & a case for each case of the `enumeration` to the `dec`.
+    fn add_enum_cases(&self, enumeration: &Enum, dec: &mut RustEnum) {
         dec.add_case(
             RustCase::from(Self::UNRECOGNIZED)
                 .with_comment(" An unrecognized case.")
@@ -94,7 +98,6 @@ impl RustGenerator {
                 .with_comment(format!(" The `{}` case.", case.case_name()));
             dec.add_case(self.with_deprecated(rust_case, case.is_deprecated()));
         }
-        dec
     }
 
     /// Generates the private module with the tag number an unrecognized case holds.
@@ -145,6 +148,11 @@ impl RustGenerator {
         if enumeration.cases().is_empty() {
             return from_tag_number.with_literal(self.enum_unrecognized_expression());
         }
+        from_tag_number.with_statement(self.enum_case_from_tag_numbers(enumeration))
+    }
+
+    /// Generates the match that gets the case of a `tag_number`.
+    fn enum_case_from_tag_numbers(&self, enumeration: &Enum) -> MatchStatement {
         let mut cases: MatchStatement = MatchStatement::from("tag_number.get()");
         for case in enumeration.cases() {
             cases.add_match_case(
@@ -153,8 +161,7 @@ impl RustGenerator {
             );
         }
         cases
-            .add_match_case(MatchCase::from("_").with_literal(self.enum_unrecognized_expression()));
-        from_tag_number.with_statement(cases)
+            .with_match_case(MatchCase::from("_").with_literal(self.enum_unrecognized_expression()))
     }
 }
 
@@ -176,6 +183,22 @@ impl RustGenerator {
 
     /// Generates the impl block with the tag number of each case.
     fn gen_enum_properties(&self, enumeration: &Enum) -> ImplBlock {
+        let signature: Signature = Signature::from("tag_number")
+            .with_receiver(Receiver::Owned)
+            .with_result(Self::TAG_NUMBER);
+        let tag_number: Function = Function::from(signature)
+            .with_comment(" Gets the tag number.")
+            .with_attribute("must_use")
+            .with_access(Access::Public)
+            .with_const(true)
+            .with_statement(self.enum_tag_numbers(enumeration));
+        ImplBlock::from(self.enum_ident(enumeration))
+            .with_comment(" Properties")
+            .with_function(tag_number)
+    }
+
+    /// Generates the match that gets the tag number of the case.
+    fn enum_tag_numbers(&self, enumeration: &Enum) -> MatchStatement {
         let mut tag_numbers: MatchStatement = MatchStatement::from("self").with_match_case(
             MatchCase::from(format!("Self::{}(unrecognized)", Self::UNRECOGNIZED))
                 .with_literal("unrecognized.tag_number"),
@@ -186,18 +209,7 @@ impl RustGenerator {
                     .with_literal(self.tag_number_expression(case.tag_number().get())),
             );
         }
-        let signature: Signature = Signature::from("tag_number")
-            .with_receiver(Receiver::Owned)
-            .with_result(Self::TAG_NUMBER);
-        let tag_number: Function = Function::from(signature)
-            .with_comment(" Gets the tag number.")
-            .with_attribute("must_use")
-            .with_access(Access::Public)
-            .with_const(true)
-            .with_statement(tag_numbers);
-        ImplBlock::from(self.enum_ident(enumeration))
-            .with_comment(" Properties")
-            .with_function(tag_number)
+        tag_numbers
     }
 
     /// Generates the impl of the `Enum` trait of the runtime.
@@ -205,7 +217,7 @@ impl RustGenerator {
     /// # Note
     /// - The trait gives the tag number the enum is read & written as.
     /// - The `impl_enum_element` macro of the runtime then makes the enum a source & an element.
-    /// - The functions call the functions of the enum itself by their path, so they are found first.
+    /// - The functions call those of the enum by their path, so they are found first.
     fn gen_enum_trait(&self, enumeration: &Enum) -> ImplBlock {
         let from_tag_number: Function = Function::from(
             Signature::from("from_tag_number")

@@ -276,7 +276,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LargeStructVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(LargeStruct {
+        Ok(super::LargeStruct {
             large: proto_packet::support::required_field(large_, "large")?,
         })
     }
@@ -285,7 +285,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LargeStructVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(LargeStruct {
+        Ok(super::LargeStruct {
             large: proto_packet::support::next_element::<Box<[u8; 4194304]>, _>(
                 &mut seq, 0, &self,
             )?,

@@ -1,7 +1,7 @@
 use crate::GeneratedFileQueue;
 use crate::rust::{ModFile, RustGenerator};
 use code_gen::{Block, Statement, WithStatements};
-use proto_packet_tree::{ModPathRef, Project, SchemaFile};
+use proto_packet_tree::{ModPath, ModPathRef, Project, SchemaFile, TypeDec, WithDeprecated};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -86,7 +86,7 @@ impl RustGenerator {
     ) {
         mod_files.entry(folder.to_path_buf()).or_default();
         for type_dec in schema_file.type_decs() {
-            let ident: String = self.type_dec_mod_ident(self.type_dec_rust_name(type_dec));
+            let ident: String = self.type_dec_mod_ident_of(type_dec);
             if let Some(type_dec_folder) = self.type_dec_folder(folder, type_dec) {
                 let type_dec_mod_file: &mut ModFile = mod_files.entry(type_dec_folder).or_default();
                 for file_ident in self.type_dec_file_mod_idents(type_dec) {
@@ -134,5 +134,35 @@ impl RustGenerator {
             block.add_semi(format!("pub mod {ident}"));
         }
         block
+    }
+}
+
+impl RustGenerator {
+    //! Deprecated Elements
+
+    /// Checks if a type declaration, a field, a case or a call of the `project` is deprecated.
+    fn is_any_deprecated(&self, project: &Project) -> bool {
+        project
+            .schema_files()
+            .flat_map(|(_, schema_file): (&ModPath, &SchemaFile)| schema_file.type_decs())
+            .any(|type_dec: &TypeDec| {
+                type_dec.is_deprecated() || self.has_deprecated_member(type_dec)
+            })
+    }
+
+    /// Checks if a field, a case or a call of the `type_dec` is deprecated.
+    fn has_deprecated_member(&self, type_dec: &TypeDec) -> bool {
+        match type_dec {
+            TypeDec::Struct(structure) => {
+                structure.fields().iter().any(WithDeprecated::is_deprecated)
+            }
+            TypeDec::Message(message) => message.fields().iter().any(WithDeprecated::is_deprecated),
+            TypeDec::Enum(enumeration) => enumeration
+                .cases()
+                .iter()
+                .any(WithDeprecated::is_deprecated),
+            TypeDec::Variant(variant) => variant.cases().iter().any(WithDeprecated::is_deprecated),
+            TypeDec::Service(service) => service.calls().iter().any(WithDeprecated::is_deprecated),
+        }
     }
 }

@@ -25,20 +25,18 @@ impl RustGenerator {
         );
         self.add_serde_impls(block, &type_ident, &serialize, &deserialize, false);
         block.add_empty_line();
-        let body: String = self.message_visit_map_body(context, type_ident.as_str());
+        let value_path: String = self.serde_value_path(type_ident.as_str());
+        let body: String = self.message_visit_map_body(context, value_path.as_str());
         let functions: [String; 1] = [self.gen_visit_map(body.as_str())];
         block.add_literal(self.gen_serde_visitor(&type_ident, context.name(), &functions));
     }
 
     /// Gets the body of the `serialize` function of the message.
     fn message_serialize(&self, context: &MessageContext) -> String {
-        let mut len: Vec<String> = context
-            .fields()
-            .iter()
-            .map(|field: &MessageFieldContext| {
-                format!("usize::from(self.{}.is_some())", field.ident())
-            })
-            .collect();
+        let mut len: Vec<String> = Vec::default();
+        if !context.fields().is_empty() {
+            len.push(self.message_count_expression(context, "self"));
+        }
         len.push(format!("self.{}.len()", Self::UNKNOWN_FIELDS));
         let mut lines: Vec<String> = vec![
             format!(
@@ -88,14 +86,14 @@ impl RustGenerator {
     }
 
     /// Gets the body of the `visit_map` function of the visitor of the message.
-    fn message_visit_map_body(&self, context: &MessageContext, type_ident: &str) -> String {
+    fn message_visit_map_body(&self, context: &MessageContext, value_path: &str) -> String {
         let unknown: String = format!(
             "{}::add_unknown_field(&mut message.{}, key, &mut map)?",
             Self::SUPPORT,
             Self::UNKNOWN_FIELDS
         );
         let mut lines: Vec<String> = vec![format!(
-            "let mut message: {type_ident} = <{type_ident} as Default>::default();"
+            "let mut message: {value_path} = <{value_path} as Default>::default();"
         )];
         if context.fields().is_empty() {
             lines.push(format!(
@@ -105,7 +103,6 @@ impl RustGenerator {
         } else {
             let mut arms: Vec<String> = context
                 .fields_by_tag()
-                .into_iter()
                 .flat_map(|field: &MessageFieldContext| self.message_field_arms(field))
                 .collect();
             arms.push(format!("key => {unknown},"));
@@ -125,7 +122,7 @@ impl RustGenerator {
     /// - By its tag number, the field is the encoded bytes of a field the writer didn't know.
     fn message_field_arms(&self, field: &MessageFieldContext) -> [String; 2] {
         let is_base_optional: bool = matches!(field.type_tag(), TypeTag::Option { .. });
-        let base: String = self.serde_boxed_type(field.value_type(), field.is_boxed());
+        let base: String = self.stored_value_type(field);
         let value: String = self.serde_field_value(base.as_str(), true, is_base_optional);
         let encoded: String = self.serde_encoded_value(field.value_type(), field.is_boxed());
         [

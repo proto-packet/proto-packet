@@ -18,8 +18,8 @@ impl ValueRef<'_> {
         let variant: proto_packet::variant::VariantRef<'_> =
             proto_packet::variant::VariantRef::new(bytes)?;
         match variant.tag().get() {
-            2 => variant.validate_value::<u32>(),
             1 => variant.validate_empty_value(),
+            2 => variant.validate_value::<u32>(),
             3 => variant.validate_empty_value(),
             _ => Ok(()),
         }
@@ -82,16 +82,16 @@ impl<'a> ValueRef<'a> {
 impl<'a> ValueRef<'a> {
     //! Cases
 
-    /// Gets the `Number` case.
-    #[must_use]
-    pub fn as_number(&self) -> Option<u32> {
-        unsafe { self.as_variant().read_unchecked::<u32>(2) }
-    }
-
     /// Checks if the variant is the `None` case.
     #[must_use]
     pub fn is_none(&self) -> bool {
         self.as_variant().tag().get() == 1
+    }
+
+    /// Gets the `Number` case.
+    #[must_use]
+    pub fn as_number(&self) -> Option<u32> {
+        unsafe { self.as_variant().read_unchecked::<u32>(2) }
     }
 
     /// Checks if the variant is the `Unknown` case.
@@ -108,8 +108,8 @@ impl<'a> ValueRef<'a> {
     pub fn case(&self) -> ValueRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
-            2 => ValueRefCase::Number(unsafe { variant.read_value_unchecked::<u32>() }),
             1 => ValueRefCase::None,
+            2 => ValueRefCase::Number(unsafe { variant.read_value_unchecked::<u32>() }),
             3 => ValueRefCase::Unknown,
             _ => ValueRefCase::Unrecognized {
                 tag_number: variant.tag(),

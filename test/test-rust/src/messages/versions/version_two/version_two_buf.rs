@@ -167,17 +167,15 @@ impl VersionTwoBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
     pub fn set_notes_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<String, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<String, _>(
                 match self.as_ref().notes() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 index,
                 &value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(5).unwrap() },

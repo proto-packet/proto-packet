@@ -12,9 +12,10 @@ impl RustGenerator {
     /// Creates the context of the linked `project`.
     pub(crate) fn project_context(&self, project: &LinkedProject) -> ProjectContext {
         let layout: ProjectLayout = ProjectLayout::new(project);
-        let copy_types: BTreeSet<QualifiedName> = self.copy_types(project, &layout);
+        let order: StructOrder<'_> = StructOrder::new(project);
+        let copy_types: BTreeSet<QualifiedName> = self.copy_types(&order, &layout);
         let plain_structs: BTreeMap<QualifiedName, PlainStruct> =
-            self.plain_structs(project, &layout);
+            self.plain_structs(&order, &layout);
         let borrowed_builders: BTreeSet<QualifiedName> =
             self.borrowed_builders(project, &copy_types);
         ProjectContext::new(
@@ -32,17 +33,17 @@ impl RustGenerator {
     /// # Note
     /// - A struct is `Copy` only if every field is, & a boxed field isn't.
     /// - An enum is `Copy`, & is never held in a box.
-    /// - Each struct is checked once, after the structs it holds.
+    /// - Each struct is checked once, after the structs it holds, in the struct `order`.
     /// - A message isn't `Copy`, since it keeps the fields it doesn't know.
     fn copy_types(
         &self,
-        project: &LinkedProject,
+        order: &StructOrder<'_>,
         layout: &ProjectLayout,
     ) -> BTreeSet<QualifiedName> {
         let mut copy_types: BTreeSet<QualifiedName> = layout.enums().clone();
-        for (name, structure) in StructOrder::new(project).structs() {
+        for (name, structure) in order.structs() {
             let is_copy: bool = structure.fields().iter().all(|field: &StructField| {
-                let is_boxed: bool = field.is_boxed() && !layout.is_enum(field.base_type_tag());
+                let is_boxed: bool = layout.is_held_boxed(field.is_boxed(), field.type_tag());
                 !is_boxed && self.is_type_copy(&copy_types, field.type_tag())
             });
             if is_copy {
@@ -60,7 +61,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A builder borrows when a field or a case of its type borrows.
-    /// - Text, a list, an array, a map, an optional value & a boxed builder borrow.
+    /// - Text, a collection, an optional value & a boxed builder borrow.
     /// - A field or a case of a type whose own builder borrows also borrows.
     /// - A type can hold a type that is declared after it.
     /// - The types are gone through until none is added.
@@ -97,7 +98,7 @@ impl RustGenerator {
             })
     }
 
-    /// Gets the type tag of each field or each case of the `type_dec` in a builder, & if it is boxed.
+    /// Gets the builder type tag of each field or case of the `type_dec`, & if it is boxed.
     ///
     /// # Note
     /// - An optional field of a struct is the builder type of its base type, in an `Option`.
@@ -133,13 +134,13 @@ impl RustGenerator {
     fn types_with_from_field(&self, project: &LinkedProject) -> BTreeSet<QualifiedName> {
         project
             .type_decs()
-            .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| self.has_from_field(type_dec))
+            .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| self.is_from_type_dec(type_dec))
             .map(|(name, _): (QualifiedName, &TypeDec)| name)
             .collect()
     }
 
-    /// Checks if the struct or the message `type_dec` has a field named `from` in Rust.
-    fn has_from_field(&self, type_dec: &TypeDec) -> bool {
+    /// Checks if the `type_dec` is a struct or a message with a field named `from` in Rust.
+    fn is_from_type_dec(&self, type_dec: &TypeDec) -> bool {
         match type_dec {
             TypeDec::Struct(structure) => self.is_any_named_from(structure.fields()),
             TypeDec::Message(message) => self.is_any_named_from(message.fields()),

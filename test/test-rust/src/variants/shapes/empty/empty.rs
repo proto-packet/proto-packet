@@ -283,8 +283,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EmptyVisitor {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
         let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
             proto_packet::support::next_unrecognized_case(key.as_str(), &mut map)?;
-        let value: Empty =
-            Empty::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value });
+        let value: super::Empty =
+            super::Empty::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value });
         proto_packet::support::end_case(&mut map)?;
         Ok(value)
     }

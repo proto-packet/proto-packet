@@ -207,14 +207,13 @@ impl PlainListsBuf {
         index: usize,
         value: &crate::structs::nested::Point,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::structs::nested::Point, _>(
-                self.as_ref().one().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 0, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::structs::nested::Point,
+                _,
+            >(self.as_ref().one().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 0, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `two` field.
@@ -228,14 +227,13 @@ impl PlainListsBuf {
         index: usize,
         value: &crate::structs::plain::Vector,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::structs::plain::Vector, _>(
-                self.as_ref().two().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 1, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::structs::plain::Vector,
+                _,
+            >(self.as_ref().two().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 1, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `three` field.
@@ -249,14 +247,13 @@ impl PlainListsBuf {
         index: usize,
         value: &crate::structs::plain::Triangle,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::structs::plain::Triangle, _>(
-                self.as_ref().three().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 2, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::structs::plain::Triangle,
+                _,
+            >(self.as_ref().three().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 2, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `four` field.
@@ -270,14 +267,13 @@ impl PlainListsBuf {
         index: usize,
         value: &crate::structs::plain::Weighted,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::structs::plain::Weighted, _>(
-                self.as_ref().four().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 3, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::structs::plain::Weighted,
+                _,
+            >(self.as_ref().four().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 3, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `five` field.
@@ -291,14 +287,13 @@ impl PlainListsBuf {
         index: usize,
         value: &crate::structs::plain::Glyph,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::structs::plain::Glyph, _>(
-                self.as_ref().five().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 4, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::structs::plain::Glyph,
+                _,
+            >(self.as_ref().five().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 4, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `six` field.
@@ -312,14 +307,13 @@ impl PlainListsBuf {
         index: usize,
         value: &crate::structs::plain::Padded,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::structs::plain::Padded, _>(
-                self.as_ref().six().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 5, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::structs::plain::Padded,
+                _,
+            >(self.as_ref().six().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 5, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `seven` field.
@@ -333,14 +327,13 @@ impl PlainListsBuf {
         index: usize,
         value: &proto_packet::types::Float64,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<proto_packet::types::Float64, _>(
-                self.as_ref().seven().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 6, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                proto_packet::types::Float64,
+                _,
+            >(self.as_ref().seven().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 6, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `eight` field.
@@ -350,14 +343,14 @@ impl PlainListsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_eight_at(&mut self, index: usize, value: &char) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<char, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<char, _>(
                 self.as_ref().eight().as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 7, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 7, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `nine` field.
@@ -367,14 +360,14 @@ impl PlainListsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_nine_at(&mut self, index: usize, value: &bool) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<bool, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<bool, _>(
                 self.as_ref().nine().as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 8, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 8, &encoded)
+        }
     }
 }
 

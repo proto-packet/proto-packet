@@ -305,7 +305,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PointVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Point {
+        Ok(super::Point {
             x: proto_packet::support::required_field(x_, "x")?,
             y: proto_packet::support::required_field(y_, "y")?,
         })
@@ -315,7 +315,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PointVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Point {
+        Ok(super::Point {
             x: proto_packet::support::next_element::<i32, _>(&mut seq, 0, &self)?,
             y: proto_packet::support::next_element::<i32, _>(&mut seq, 1, &self)?,
         })

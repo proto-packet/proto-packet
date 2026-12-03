@@ -18,7 +18,17 @@ impl CollectionsRef<'_> {
         let mut fields: proto_packet::support::MessageValidator<'_> =
             proto_packet::support::MessageValidator::new(bytes)?;
         while let Some(field) = fields.next_field()? {
-            match field.tag() { 1 => field.validate_value::<Vec<u32>>()?,2 => field.validate_value::<Vec<String>>()?,3 => field.validate_value::<Vec<crate::messages::collections::Entry>>()?,4 => field.validate_value::<[u16; 3]>()?,5 => field.validate_value::<[bool; 10]>()?,6 => field.validate_value::<[String; 2]>()?,7 => field.validate_value::<std::collections::BTreeMap<String, u32>>()?,8 => field.validate_value::<std::collections::BTreeMap<crate::messages::collections::Entry, crate::messages::collections::Entry>>()?,9 => field.validate_value::<[crate::messages::collections::Entry; 2]>()?,10 => field.validate_value::<std::collections::BTreeSet<crate::messages::collections::Entry>>()?, _ => {} }
+            match field.tag() { 1 => field.validate_value::<Vec<u32>>()?,
+2 => field.validate_value::<Vec<String>>()?,
+3 => field.validate_value::<Vec<crate::messages::collections::Entry>>()?,
+4 => field.validate_value::<[u16; 3]>()?,
+5 => field.validate_value::<[bool; 10]>()?,
+6 => field.validate_value::<[String; 2]>()?,
+7 => field.validate_value::<std::collections::BTreeMap<String, u32>>()?,
+8 => field.validate_value::<std::collections::BTreeMap<crate::messages::collections::Entry, crate::messages::collections::Entry>>()?,
+9 => field.validate_value::<[crate::messages::collections::Entry; 2]>()?,
+10 => field.validate_value::<std::collections::BTreeSet<crate::messages::collections::Entry>>()?,
+_ => {} }
         }
         Ok(())
     }

@@ -106,6 +106,7 @@ impl ForkBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_branches_at(
@@ -113,17 +114,16 @@ impl ForkBuf {
         index: usize,
         value: &crate::boxing::Fork,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<crate::boxing::Fork, 2, _>(
-                self.as_ref()
-                    .branches()
-                    .ok_or(proto_packet::Error::IndexOutOfRange)?
-                    .as_bytes(),
-                index,
-                value,
-            )
-        }?;
         unsafe {
+            let encoded: Vec<u8> =
+                proto_packet::support::array_with_element_unchecked::<crate::boxing::Fork, 2, _>(
+                    self.as_ref()
+                        .branches()
+                        .ok_or(proto_packet::Error::IndexOutOfRange)?
+                        .as_bytes(),
+                    index,
+                    value,
+                )?;
             proto_packet::support::set_present_tail_unchecked(
                 &mut self.bytes,
                 5,

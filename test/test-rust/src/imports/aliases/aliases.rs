@@ -312,8 +312,8 @@ impl Aliases {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -380,14 +380,14 @@ impl Aliases {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            empty_struct: unsafe { fields.decode_unchecked::<crate::structs::empty::Empty>(1, 0) },
-            empty_message: unsafe {
-                fields.decode_unchecked::<crate::messages::empty::Empty>(2, 1)
-            },
-            point: unsafe { fields.decode_unchecked::<crate::structs::nested::Point>(3, 2) },
-            boxing_point: unsafe { fields.decode_unchecked::<crate::boxing::Point>(4, 3) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                empty_struct: fields.decode_unchecked::<crate::structs::empty::Empty>(1, 0),
+                empty_message: fields.decode_unchecked::<crate::messages::empty::Empty>(2, 1),
+                point: fields.decode_unchecked::<crate::structs::nested::Point>(3, 2),
+                boxing_point: fields.decode_unchecked::<crate::boxing::Point>(4, 3),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.empty_struct.is_some())
@@ -534,7 +534,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: Aliases = <Aliases as Default>::default();
+        let mut message: super::Aliases = <super::Aliases as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "empty_struct" => proto_packet::support::set_field(

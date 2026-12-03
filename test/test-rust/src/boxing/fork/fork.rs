@@ -91,6 +91,7 @@ impl Fork {
     /// Sets the element at the `index` of the `branches` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_branches_at(
         &mut self,
         index: usize,
@@ -145,8 +146,7 @@ impl Fork {
         unsafe {
             support::write_value_unchecked(&self.value(), target, 0);
             support::write_value_unchecked(&u8::from(self.branches().is_some()), target, 4);
-            let end: usize = support::write_optional_value_unchecked(self.branches(), target, 5);
-            end
+            support::write_optional_value_unchecked(self.branches(), target, 5)
         }
     }
 }
@@ -333,7 +333,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ForkVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Fork {
+        Ok(super::Fork {
             value: proto_packet::support::required_field(value_, "value")?,
             branches: branches_,
         })
@@ -343,7 +343,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ForkVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Fork {
+        Ok(super::Fork {
             value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             branches: proto_packet::support::next_element::<
                 Option<Box<[crate::boxing::Fork; 2]>>,

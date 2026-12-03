@@ -18,11 +18,17 @@ impl CustomerRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 8, 2)?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 8, 2, 0) })?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 8, 2, 1) })?;
-        crate::pp_struct::order::AddressRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 8, 2, 2)
-        })?;
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 8, 2, 0))?;
+        }
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 8, 2, 1))?;
+        }
+        unsafe {
+            crate::pp_struct::order::AddressRef::validate(support::read_tail_unchecked(
+                bytes, 8, 2, 2,
+            ))?;
+        }
         Ok(())
     }
 }

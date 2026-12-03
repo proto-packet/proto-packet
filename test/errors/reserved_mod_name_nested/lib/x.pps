@@ -1,0 +1,4 @@
+// error: G_RESERVED_MOD_NAME
+
+// A schema file in the `lib` folder, which makes a second file of the `lib.rs` module.
+struct Bad {}

@@ -28,8 +28,8 @@ impl ChainRef<'_> {
         let variant: proto_packet::variant::VariantRef<'_> =
             proto_packet::variant::VariantRef::new(bytes)?;
         match variant.tag().get() {
-            2 => variant.validate_value_nested::<crate::boxing::Link>(levels - 1),
             1 => variant.validate_empty_value(),
+            2 => variant.validate_value_nested::<crate::boxing::Link>(levels - 1),
             _ => Ok(()),
         }
     }
@@ -91,16 +91,16 @@ impl<'a> ChainRef<'a> {
 impl<'a> ChainRef<'a> {
     //! Cases
 
-    /// Gets the `Next` case.
-    #[must_use]
-    pub fn as_next(&self) -> Option<crate::boxing::LinkRef<'a>> {
-        unsafe { self.as_variant().read_unchecked::<crate::boxing::Link>(2) }
-    }
-
     /// Checks if the variant is the `End` case.
     #[must_use]
     pub fn is_end(&self) -> bool {
         self.as_variant().tag().get() == 1
+    }
+
+    /// Gets the `Next` case.
+    #[must_use]
+    pub fn as_next(&self) -> Option<crate::boxing::LinkRef<'a>> {
+        unsafe { self.as_variant().read_unchecked::<crate::boxing::Link>(2) }
     }
 }
 
@@ -111,10 +111,10 @@ impl<'a> ChainRef<'a> {
     pub fn case(&self) -> ChainRefCase<'a> {
         let variant: proto_packet::variant::VariantRef<'a> = self.as_variant();
         match variant.tag().get() {
+            1 => ChainRefCase::End,
             2 => {
                 ChainRefCase::Next(unsafe { variant.read_value_unchecked::<crate::boxing::Link>() })
             }
-            1 => ChainRefCase::End,
             _ => ChainRefCase::Unrecognized {
                 tag_number: variant.tag(),
                 value: variant.value(),

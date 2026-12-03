@@ -2,9 +2,8 @@ use crate::rust::{FieldKind, Form, RustGenerator, TypeDecContext, TypedField};
 use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, Signature, Struct as RustStruct,
-    StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithDerives,
-    WithFnGenerics, WithFunctions, WithReceiver, WithResult, WithStructFields, WithTypeDecs,
-    WithVarParams,
+    StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithFnGenerics,
+    WithFunctions, WithReceiver, WithResult, WithStructFields, WithTypeDecs, WithVarParams,
 };
 
 impl RustGenerator {
@@ -26,12 +25,11 @@ impl RustGenerator {
         let mut dec: RustStruct = RustStruct::from(self.form_ident(context, Form::Buf))
             .with_comment(format!(" An owned encoded [{native}](super::{native})."))
             .with_field(RustField::from(("bytes", Self::BUF_BYTES)));
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        for derive in ["Clone", "Eq", "PartialEq", "Hash", "Debug"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            context.is_deprecated(),
+            &["Clone", "Eq", "PartialEq", "Hash", "Debug"],
+        );
         dec
     }
 
@@ -73,14 +71,9 @@ impl RustGenerator {
     where
         C: TypeDecContext,
     {
-        let native: String = self.form_ident(context, Form::Native);
-        let signature: Signature = Signature::from("eq")
-            .with_receiver(Receiver::Borrowed)
-            .with_param(Var::from(("other", format!("&super::{native}"))))
-            .with_result("bool");
-        ImplBlock::from(self.form_ident(context, Form::Buf))
-            .with_for_trait(format!("PartialEq<super::{native}>").as_str())
-            .with_function(Function::from(signature).with_literal("other == self"))
+        let native: String = format!("super::{}", self.form_ident(context, Form::Native));
+        let buf: String = self.form_ident(context, Form::Buf);
+        self.gen_partial_eq(buf, native.as_str(), "other", "other == self")
     }
 
     /// Generates the equality of the buf & the ref.
@@ -88,14 +81,14 @@ impl RustGenerator {
     where
         C: TypeDecContext,
     {
-        let ref_ident: String = self.form_ident(context, Form::Ref);
-        let signature: Signature = Signature::from("eq")
-            .with_receiver(Receiver::Borrowed)
-            .with_param(Var::from(("other", format!("&super::{ref_ident}<'_>"))))
-            .with_result("bool");
-        ImplBlock::from(self.form_ident(context, Form::Buf))
-            .with_for_trait(format!("PartialEq<super::{ref_ident}<'_>>").as_str())
-            .with_function(Function::from(signature).with_literal("self.bytes == other.as_bytes()"))
+        let ref_type: String = format!("super::{}<'_>", self.form_ident(context, Form::Ref));
+        let buf: String = self.form_ident(context, Form::Buf);
+        self.gen_partial_eq(
+            buf,
+            ref_type.as_str(),
+            "other",
+            "self.bytes == other.as_bytes()",
+        )
     }
 
     /// Generates the impl block with the conversions.
@@ -103,57 +96,73 @@ impl RustGenerator {
     where
         C: TypeDecContext,
     {
-        let ref_ident: String = self.form_ident(context, Form::Ref);
-        let mut conversions: ImplBlock =
-            ImplBlock::from(self.form_ident(context, Form::Buf)).with_comment(" Conversions");
+        let mut conversions: ImplBlock = ImplBlock::from(self.form_ident(context, Form::Buf))
+            .with_comment(" Conversions")
+            .with_function(self.gen_buf_as_ref(context));
+        if context.forms().contains(&Form::Mut) {
+            conversions.add_function(self.gen_buf_as_mut(context));
+        }
+        conversions
+            .with_function(self.gen_buf_as_bytes())
+            .with_function(self.gen_buf_into_bytes())
+    }
 
+    /// Generates the function that gets the ref of the bytes of a buf.
+    fn gen_buf_as_ref<C>(&self, context: &C) -> Function
+    where
+        C: TypeDecContext,
+    {
+        let ref_ident: String = self.form_ident(context, Form::Ref);
         let signature: Signature = Signature::from("as_ref")
             .with_receiver(Receiver::Borrowed)
             .with_result(format!("super::{ref_ident}<'_>"));
-        let as_ref: Function = Function::from(signature)
+        Function::from(signature)
             .with_comment(" Gets the ref of the bytes.")
             .with_access(Access::Public)
             .with_literal(format!(
                 "unsafe {{ super::{ref_ident}::new_unchecked(&self.bytes) }}"
-            ));
+            ))
+    }
 
-        conversions.add_function(as_ref);
-        if context.forms().contains(&Form::Mut) {
-            let mut_ident: String = self.form_ident(context, Form::Mut);
-            let signature: Signature = Signature::from("as_mut")
-                .with_receiver(Receiver::BorrowedMut)
-                .with_result(format!("super::{mut_ident}<'_>"));
-            conversions.add_function(
-                Function::from(signature)
-                    .with_comment(" Gets the mut of the bytes.")
-                    .with_access(Access::Public)
-                    .with_literal(format!(
-                        "unsafe {{ super::{mut_ident}::new_unchecked(&mut self.bytes) }}"
-                    )),
-            );
-        }
+    /// Generates the function that gets the mut of the bytes of a buf.
+    fn gen_buf_as_mut<C>(&self, context: &C) -> Function
+    where
+        C: TypeDecContext,
+    {
+        let mut_ident: String = self.form_ident(context, Form::Mut);
+        let signature: Signature = Signature::from("as_mut")
+            .with_receiver(Receiver::BorrowedMut)
+            .with_result(format!("super::{mut_ident}<'_>"));
+        Function::from(signature)
+            .with_comment(" Gets the mut of the bytes.")
+            .with_access(Access::Public)
+            .with_literal(format!(
+                "unsafe {{ super::{mut_ident}::new_unchecked(&mut self.bytes) }}"
+            ))
+    }
 
+    /// Generates the function that gets the encoded bytes of a buf.
+    fn gen_buf_as_bytes(&self) -> Function {
         let signature: Signature = Signature::from("as_bytes")
             .with_receiver(Receiver::Borrowed)
             .with_result("&[u8]");
-        let as_bytes: Function = Function::from(signature)
+        Function::from(signature)
             .with_comment(" Gets the encoded bytes.")
             .with_attribute("must_use")
             .with_access(Access::Public)
-            .with_literal("&self.bytes");
+            .with_literal("&self.bytes")
+    }
 
+    /// Generates the function that converts a buf into its encoded bytes.
+    fn gen_buf_into_bytes(&self) -> Function {
         let signature: Signature = Signature::from("into_bytes")
             .with_receiver(Receiver::Owned)
             .with_result(Self::BUF_BYTES);
-        let into_bytes: Function = Function::from(signature)
+        Function::from(signature)
             .with_comment(" Converts the buf into its encoded bytes.")
             .with_attribute("must_use")
             .with_access(Access::Public)
-            .with_literal("self.bytes");
-
-        conversions
-            .with_function(as_bytes)
-            .with_function(into_bytes)
+            .with_literal("self.bytes")
     }
 
     /// Generates the impl block with the decoding.
@@ -215,7 +224,7 @@ impl RustGenerator {
     /// Generates the function that clears the optional `field` of a buf with the `statements`.
     ///
     /// # Note
-    /// - The `statements` fn makes the statements with the path of the `support` module it is given.
+    /// - The `statements` fn makes the statements with the `support` path it is given.
     /// - A cleared field is absent, & the bytes after it move in place, so it can't fail.
     pub(crate) fn gen_clear_function<F, S>(&self, field: &F, statements: S) -> Function
     where
@@ -236,7 +245,7 @@ impl RustGenerator {
         function
     }
 
-    /// Generates the start of the setter of the `field` of a buf that can fail, with the `signature`.
+    /// Generates the start of the fallible setter of the `field` of a buf, with the `signature`.
     ///
     /// # Note
     /// - A buf is a type that nothing holds, so a value that is set is a level below the first.
@@ -256,13 +265,34 @@ impl RustGenerator {
         } else {
             format!(" Returns an error if the {noun} would be too large.")
         };
-        let setter: Function =
-            Function::from(signature.with_result(format!("Result<(), {}>", Self::ERROR)))
-                .with_comment(format!(" Sets the `{}` {}.", field.name(), field.noun()))
-                .with_comment("")
-                .with_comment(" # Errors")
-                .with_comment(error)
-                .with_access(Access::Public);
+        let signature: Signature = signature.with_result(format!("Result<(), {}>", Self::ERROR));
+        self.gen_setter(field, signature)
+            .with_comment("")
+            .with_comment(" # Errors")
+            .with_comment(error)
+    }
+
+    /// Generates the start of the setter of the `field`, with the `signature`.
+    pub(crate) fn gen_setter<F>(&self, field: &F, signature: Signature) -> Function
+    where
+        F: TypedField,
+    {
+        let setter: Function = Function::from(signature)
+            .with_comment(format!(" Sets the `{}` {}.", field.name(), field.noun()))
+            .with_access(Access::Public);
         self.with_deprecated(setter, field.is_deprecated())
+    }
+
+    /// Gets the signature of the setter of the `field` that takes what the native getter gives.
+    pub(crate) fn value_setter_signature<F>(&self, field: &F) -> Signature
+    where
+        F: TypedField,
+    {
+        Signature::from(self.setter_ident(field))
+            .with_receiver(Receiver::BorrowedMut)
+            .with_param(Var::from((
+                "value",
+                self.field_getter_type(field, Form::Native, ""),
+            )))
     }
 }

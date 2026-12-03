@@ -649,7 +649,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(IntegerFields {
+        Ok(super::IntegerFields {
             one: one_,
             two: two_,
             three: three_,
@@ -667,7 +667,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(IntegerFields {
+        Ok(super::IntegerFields {
             one: proto_packet::support::next_element::<Option<u8>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<Option<u16>, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<Option<u32>, _>(&mut seq, 2, &self)?,

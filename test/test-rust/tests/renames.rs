@@ -3,7 +3,7 @@ mod support;
 
 use proto_packet::service::{Format, Service};
 use proto_packet_test::renames::{
-    Finder, FinderService, Labeled, LabeledBuf, LabeledRef, LabeledView, Node, NodeLink,
+    Camel, Finder, FinderService, Labeled, LabeledBuf, LabeledRef, LabeledView, Node, NodeLink,
     NodeLinkBuf, NodeLinkRef, NodeLinkView, Tone, Value, ValueBuf, ValueRef, ValueView, Vec3,
     Vec3Buf, Vec3Ref, Vec3View,
 };
@@ -29,6 +29,14 @@ fn renamed_structs() {
         NodeLinkView,
         "renames.NodeRef"
     );
+}
+
+#[test]
+fn renamed_mixed_case_field() {
+    // a mixed-case field renamed to snake case is snake case in Rust, & its schema name in serde
+    let value: Camel = Camel::new(7);
+    assert_eq!(value.foo_bar(), 7);
+    assert_eq!(support::check_serde(&value), r#"{"fooBar":7}"#);
 }
 
 #[test]

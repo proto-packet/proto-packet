@@ -298,8 +298,7 @@ impl Small {
             );
             let end: usize = support::write_value_unchecked(self.name(), target, 31);
             support::encode_end_unchecked(end - 27, target, 27);
-            let end: usize = support::write_value_unchecked(self.email(), target, end);
-            end
+            support::write_value_unchecked(self.email(), target, end)
         }
     }
 }

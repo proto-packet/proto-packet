@@ -390,8 +390,8 @@ impl LogEntry {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -452,15 +452,17 @@ impl LogEntry {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            timestamp: unsafe { fields.decode_unchecked::<proto_packet::types::Millitime>(1, 0) },
-            address: unsafe { fields.decode_unchecked::<String>(2, 1) },
-            method: unsafe { fields.decode_unchecked::<String>(3, 2) },
-            path: unsafe { fields.decode_unchecked::<String>(4, 3) },
-            status: unsafe { fields.decode_unchecked::<u16>(5, 4) },
-            size: unsafe { fields.decode_unchecked::<u32>(6, 5) },
-            user_agent: unsafe { fields.decode_unchecked::<String>(7, 6) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                timestamp: fields.decode_unchecked::<proto_packet::types::Millitime>(1, 0),
+                address: fields.decode_unchecked::<String>(2, 1),
+                method: fields.decode_unchecked::<String>(3, 2),
+                path: fields.decode_unchecked::<String>(4, 3),
+                status: fields.decode_unchecked::<u16>(5, 4),
+                size: fields.decode_unchecked::<u32>(6, 5),
+                user_agent: fields.decode_unchecked::<String>(7, 6),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.timestamp.is_some())

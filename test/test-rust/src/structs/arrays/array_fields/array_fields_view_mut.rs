@@ -172,6 +172,7 @@ impl ArrayFieldsViewMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     pub fn set_five_at(&mut self, index: usize, value: u16) -> Result<(), proto_packet::Error> {
         match self {
             Self::Native(native) => native

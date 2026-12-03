@@ -136,6 +136,7 @@ impl EnumCollectionsBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     pub fn set_four_at(
         &mut self,
         index: usize,
@@ -155,14 +156,13 @@ impl EnumCollectionsBuf {
         index: usize,
         value: &crate::enums::colors::Color,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::enums::colors::Color, _>(
-                self.as_ref().one().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 11, 1, 0, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::enums::colors::Color,
+                _,
+            >(self.as_ref().one().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 11, 1, 0, &encoded)
+        }
     }
 
     /// Sets the value of the `key` of the `three` field.
@@ -175,17 +175,17 @@ impl EnumCollectionsBuf {
         key: &crate::enums::colors::Level,
         value: &crate::enums::colors::Color,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 crate::enums::colors::Level,
                 crate::enums::colors::Color,
                 _,
-            >(self.as_ref().three().as_bytes(), key, value)
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 11, 1, 1, &encoded) }
+            >(self.as_ref().three().as_bytes(), key, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 11, 1, 1, &encoded)
+        }
     }
 
-    /// Removes the entry of the `key` from the `three` field. Returns if the key was in the map.
+    /// Removes the `key` from the `three` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
@@ -193,19 +193,18 @@ impl EnumCollectionsBuf {
         &mut self,
         key: &crate::enums::colors::Level,
     ) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<
                 crate::enums::colors::Level,
                 crate::enums::colors::Color,
-            >(self.as_ref().three().as_bytes(), key)
-        }? {
-            Some(encoded) => {
-                unsafe {
-                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 11, 1, 1, &encoded)
-                }?;
-                Ok(true)
+            >(self.as_ref().three().as_bytes(), key)?
+            {
+                Some(encoded) => {
+                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 11, 1, 1, &encoded)?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 }

@@ -514,8 +514,8 @@ impl IntegerFields {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -576,18 +576,20 @@ impl IntegerFields {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            one: unsafe { fields.decode_unchecked::<u8>(1, 0) },
-            two: unsafe { fields.decode_unchecked::<u16>(2, 1) },
-            three: unsafe { fields.decode_unchecked::<u32>(3, 2) },
-            four: unsafe { fields.decode_unchecked::<u64>(4, 3) },
-            five: unsafe { fields.decode_unchecked::<u128>(5, 4) },
-            six: unsafe { fields.decode_unchecked::<i8>(6, 5) },
-            seven: unsafe { fields.decode_unchecked::<i16>(7, 6) },
-            eight: unsafe { fields.decode_unchecked::<i32>(8, 7) },
-            nine: unsafe { fields.decode_unchecked::<i64>(9, 8) },
-            ten: unsafe { fields.decode_unchecked::<i128>(10, 9) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                one: fields.decode_unchecked::<u8>(1, 0),
+                two: fields.decode_unchecked::<u16>(2, 1),
+                three: fields.decode_unchecked::<u32>(3, 2),
+                four: fields.decode_unchecked::<u64>(4, 3),
+                five: fields.decode_unchecked::<u128>(5, 4),
+                six: fields.decode_unchecked::<i8>(6, 5),
+                seven: fields.decode_unchecked::<i16>(7, 6),
+                eight: fields.decode_unchecked::<i32>(8, 7),
+                nine: fields.decode_unchecked::<i64>(9, 8),
+                ten: fields.decode_unchecked::<i128>(10, 9),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.one.is_some())
@@ -767,7 +769,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: IntegerFields = <IntegerFields as Default>::default();
+        let mut message: super::IntegerFields = <super::IntegerFields as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(

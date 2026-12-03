@@ -161,17 +161,18 @@ impl EnumMessageBuf {
         index: usize,
         value: &crate::enums::colors::Color,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::enums::colors::Color, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::enums::colors::Color,
+                _,
+            >(
                 match self.as_ref().two() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(2).unwrap() },
@@ -190,8 +191,8 @@ impl EnumMessageBuf {
         key: &crate::enums::colors::Color,
         value: &crate::enums::colors::Level,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 crate::enums::colors::Color,
                 crate::enums::colors::Level,
                 _,
@@ -202,9 +203,7 @@ impl EnumMessageBuf {
                 },
                 key,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(3).unwrap() },
@@ -213,7 +212,7 @@ impl EnumMessageBuf {
         }
     }
 
-    /// Removes the entry of the `key` from the `three` field. Returns if the key was in the map.
+    /// Removes the `key` from the `three` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
@@ -221,8 +220,8 @@ impl EnumMessageBuf {
         &mut self,
         key: &crate::enums::colors::Color,
     ) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<
                 crate::enums::colors::Color,
                 crate::enums::colors::Level,
             >(
@@ -231,19 +230,17 @@ impl EnumMessageBuf {
                     None => &[],
                 },
                 key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
+            )? {
+                Some(encoded) => {
                     proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
                         const { std::num::NonZeroU16::new(3).unwrap() },
                         Some(&encoded),
-                    )
-                }?;
-                Ok(true)
+                    )?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 }

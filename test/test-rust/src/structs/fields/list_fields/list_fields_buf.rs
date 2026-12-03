@@ -125,14 +125,14 @@ impl ListFieldsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_two_at(&mut self, index: usize, value: &u8) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<u8, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<u8, _>(
                 self.as_ref().two().as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 3, 1, 0, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 3, 1, 0, &encoded)
+        }
     }
 
     /// Sets the value of the `key` of the `three` field.
@@ -141,34 +141,32 @@ impl ListFieldsBuf {
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_three_entry(&mut self, key: &String, value: &u8) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<String, u8, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<String, u8, _>(
                 self.as_ref().three().as_bytes(),
                 key,
                 value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 3, 1, 1, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 3, 1, 1, &encoded)
+        }
     }
 
-    /// Removes the entry of the `key` from the `three` field. Returns if the key was in the map.
+    /// Removes the `key` from the `three` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_three_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<String, u8>(
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<String, u8>(
                 self.as_ref().three().as_bytes(),
                 key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
-                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 3, 1, 1, &encoded)
-                }?;
-                Ok(true)
+            )? {
+                Some(encoded) => {
+                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 3, 1, 1, &encoded)?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 }

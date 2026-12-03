@@ -276,7 +276,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeywordNamesVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(KeywordNames {
+        Ok(super::KeywordNames {
             option: proto_packet::support::required_field(option_, "option")?,
         })
     }
@@ -285,7 +285,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeywordNamesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(KeywordNames {
+        Ok(super::KeywordNames {
             option: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
         })
     }

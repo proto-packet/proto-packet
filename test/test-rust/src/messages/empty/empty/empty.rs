@@ -116,8 +116,8 @@ impl Empty {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -273,7 +273,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EmptyVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: Empty = <Empty as Default>::default();
+        let mut message: super::Empty = <super::Empty as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             let key: &str = key.as_str();
             proto_packet::support::add_unknown_field(&mut message.unknown_fields_, key, &mut map)?;

@@ -31,6 +31,11 @@
 {"type":"enums.fields.EnumMessage","json":"{\"one\":4,\"two\":[\"Green\",\"Red\"],\"three\":{\"Red\":\"Max\",\"Blue\":\"Low\"}}","hex":"03000100020003000a0000000e0000000400020001000800000001000300ffff0100"}
 {"type":"enums.fields.EnumMessage","json":"{\"one\":\"Blue\"}","hex":"010001000300"}
 {"type":"enums.fields.EnumMessage","json":"{}","hex":""}
+{"type":"generic_names.messages.A","json":"{\"one\":1}","hex":"0100010001"}
+{"type":"generic_names.structs.A","json":"{\"one\":1}","hex":"01"}
+{"type":"generic_names.variants.A","json":"{\"One\":1}","hex":"010001"}
+{"type":"generic_names.variants.E","json":"\"None\"","hex":"0100"}
+{"type":"generic_names.variants.E","json":"{\"One\":2}","hex":"020002"}
 {"type":"imports.Aliases","json":"{\"empty_struct\":{},\"empty_message\":{},\"point\":{\"x\":1,\"y\":2},\"boxing_point\":{\"x\":-3,\"y\":4}}","hex":"040001000200030004000c0000000c000000140000000100000002000000fdffffff04000000"}
 {"type":"imports.Aliases","json":"{}","hex":""}
 {"type":"levels.messages.Vine","json":"{\"9\":\"AAAAAAAAAAAAAAAAAAAA\"}","hex":"01000900000000000000000000000000000000"}
@@ -88,6 +93,7 @@
 {"type":"messages.fields.NamedFields","json":"{}","hex":""}
 {"type":"messages.fields.TimeFields","json":"{\"one\":\"1\",\"two\":\"2\",\"three\":\"3\",\"four\":\"1970-01-05\",\"five\":\"5\"}","hex":"0500010002000300040005001800000020000000280000002c000000010000000000000002000000000000000300000000000000040000000500000000000000"}
 {"type":"messages.fields.TimeFields","json":"{}","hex":""}
+{"type":"messages.names.ClearNames","json":"{\"name\":1,\"clear_name\":2}","hex":"020001000200050000000102"}
 {"type":"messages.names.FunctionNames","json":"{\"default\":1,\"new\":2,\"validate\":3,\"as_bytes\":4,\"unknown_fields\":5,\"encode_to_vec\":6}","hex":"06000100020003000400050006001500000016000000170000001800000019000000010203040506"}
 {"type":"messages.nested.Label","json":"{\"text\":\"\"}","hex":"01000100"}
 {"type":"messages.nested.Label","json":"{\"text\":\"a\"}","hex":"0100010061"}
@@ -194,6 +200,7 @@
 {"type":"structs.maps.MapFields","json":"{\"one\":{\"1\":\"18446744073709551615\",\"2\":\"5\",\"3\":\"0\"},\"two\":{\"\":\"\",\"a\":\"long text\"},\"three\":[[{\"x\":1,\"y\":9},{\"one\":\"00000000-0000-0000-0000-000000000000\",\"two\":\"z\"}],[{\"x\":2,\"y\":0},{\"one\":\"00112233-4455-6677-8899-aabbccddeeff\",\"two\":\"\"}]],\"four\":[[\"\",[]],[\"AQ==\",[\"\",\"b\"]],[\"AQA=\",[\"c\"]]],\"five\":{\"1\":{},\"2\":{\"0\":true,\"1\":false,\"2\":true,\"3\":false,\"4\":true,\"5\":false,\"6\":true,\"7\":false,\"8\":true}},\"seven\":{\"0\":{},\"1\":{},\"2\":{},\"3\":{},\"4\":{}}}","hex":"00400000005a00000093000000bc000000d5000000d500000010000000010000000200000003000000ffffffffffffffff050000000000000000000000000000000d000000020000000400000061040000006c6f6e672074657874140000000100000009000000020000000000000015000000000000000000000000000000000000007a00112233445566778899aabbccddeeff1300000003000000080000000900000001010008000000110000000200000004000000620100000063060000000102040000000d0000000001020304050607085501180000000000000001000000020000000300000004000000"}
 {"type":"structs.maps.MapFields","json":"{\"one\":{},\"two\":{},\"three\":[],\"four\":[],\"five\":{},\"seven\":{}}","hex":"00180000001800000018000000180000001800000018000000"}
 {"type":"structs.maps.MapFields","json":"{\"one\":{},\"two\":{},\"three\":[],\"four\":[],\"five\":{},\"six\":{},\"seven\":{}}","hex":"01180000001800000018000000180000001800000018000000"}
+{"type":"structs.names.ClearNames","json":"{\"name\":1,\"clear_name\":2}","hex":"0102"}
 {"type":"structs.names.FunctionNames","json":"{\"new\":1,\"decode\":2,\"as_bytes\":3}","hex":"010203"}
 {"type":"structs.names.KeywordNames","json":"{\"option\":7}","hex":"07"}
 {"type":"structs.nested.Point","json":"{\"x\":0,\"y\":0}","hex":"0000000000000000"}
@@ -270,6 +277,8 @@
 {"type":"variants.fields.VariantMessage","json":"{\"one\":{\"Circle\":5},\"two\":[{\"Flag\":false},{\"Text\":\"a\"}],\"three\":[[{\"Circle\":1},{\"Flag\":true}],[{\"Text\":\"k\"},{\"Circle\":2}]]}","hex":"03000100020003000e0000001c000000010005000000020000000700000004000003006115000000020000000a00000001000100000003006b07000000040001010002000000"}
 {"type":"variants.fields.VariantMessage","json":"{\"one\":{\"Flag\":true}}","hex":"01000100040001"}
 {"type":"variants.fields.VariantMessage","json":"{}","hex":""}
+{"type":"variants.names.EmptyFormNames","json":"\"Ref\"","hex":"0100"}
+{"type":"variants.names.EmptyFormNames","json":"\"View\"","hex":"0200"}
 {"type":"variants.names.FunctionNames","json":"{\"Bytes\":1}","hex":"010001"}
 {"type":"variants.names.FunctionNames","json":"{\"Ref\":2}","hex":"020002"}
 {"type":"variants.names.FunctionNames","json":"{\"Variant\":3}","hex":"030003"}

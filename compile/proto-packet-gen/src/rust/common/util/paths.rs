@@ -46,7 +46,7 @@ impl RustGenerator {
 impl RustGenerator {
     //! Tag Numbers
 
-    /// Gets the expression of the `tag_number` of a case.
+    /// Gets the expression of the `tag_number` of a field or a case.
     ///
     /// # Note
     /// - The tag number is made when the code is compiled, so it can't panic.

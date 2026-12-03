@@ -2,10 +2,14 @@ use crate::rust::RustGenerator;
 use proto_packet_tree::{ConfigValue, QualifiedNameRef, TypeDec, WithConfig, WithTypeName};
 
 impl RustGenerator {
-    //! Rust Names
+    //! Constants
 
     /// The config name that names an element in Rust. (ex: `config rust.name = "Vec3";`)
     pub(crate) const NAME_CONFIG: &'static str = "rust.name";
+}
+
+impl RustGenerator {
+    //! Rust Names
 
     /// Gets the name in Rust of the `element` with the `name`.
     ///
@@ -22,10 +26,17 @@ impl RustGenerator {
             .unwrap_or(name)
     }
 
-    /// Gets the name in Rust of the `type_dec`.
-    pub(crate) fn type_dec_rust_name<'a>(&self, type_dec: &'a TypeDec) -> &'a str {
-        let type_name: &'a str = type_dec.type_name().value();
-        self.rust_name(type_dec, type_name)
+    /// Gets the name in Rust of the type declaration `type_dec`.
+    pub(crate) fn type_rust_name<'a, T>(&self, type_dec: &'a T) -> &'a str
+    where
+        T: WithConfig + WithTypeName,
+    {
+        self.rust_name(type_dec, type_dec.type_name().value())
+    }
+
+    /// Gets the Rust identifier of the module of the `type_dec`.
+    pub(crate) fn type_dec_mod_ident_of(&self, type_dec: &TypeDec) -> String {
+        self.type_dec_mod_ident(self.type_rust_name(type_dec))
     }
 
     /// Gets the name in Rust of the type with the linked `name`.

@@ -60,11 +60,12 @@ impl ListFieldsMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     pub fn set_one_at(&mut self, index: usize, value: u8) -> Result<(), proto_packet::Error> {
-        if !unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 0) } {
-            return Err(proto_packet::Error::IndexOutOfRange);
-        }
         unsafe {
+            if !proto_packet::support::decode_bool_bit_unchecked(self.bytes, 3, 0) {
+                return Err(proto_packet::Error::IndexOutOfRange);
+            }
             proto_packet::support::set_array_element_unchecked::<u8, 3>(self.bytes, 0, index, value)
         }
     }

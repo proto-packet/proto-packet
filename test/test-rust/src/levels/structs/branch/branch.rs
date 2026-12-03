@@ -185,6 +185,7 @@ impl Branch {
     /// Sets the element at the `index` of the `pair` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_pair_at(
         &mut self,
         index: usize,
@@ -355,8 +356,7 @@ impl Branch {
             support::encode_end_unchecked(end - 24, target, 24);
             let end: usize = support::write_value_unchecked(self.labels(), target, end);
             support::encode_end_unchecked(end - 24, target, 28);
-            let end: usize = support::write_optional_value_unchecked(self.next(), target, end);
-            end
+            support::write_optional_value_unchecked(self.next(), target, end)
         }
     }
 }
@@ -639,7 +639,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Branch {
+        Ok(super::Branch {
             leaf: leaf_,
             twig: twig_,
             bud: bud_,
@@ -654,7 +654,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Branch {
+        Ok(super::Branch {
             leaf: proto_packet::support::next_element::<Option<crate::levels::structs::Leaf>, _>(
                 &mut seq, 0, &self,
             )?,

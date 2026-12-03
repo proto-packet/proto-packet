@@ -246,6 +246,7 @@ impl ArrayFields {
     /// Sets the element at the `index` of the `five` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_five_at(&mut self, index: usize, value: u16) -> Option<u16> {
         let element: &mut u16 = self.five.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -333,6 +334,7 @@ impl ArrayFields {
     /// Sets the element at the `index` of the `eight` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_eight_at(&mut self, index: usize, value: Vec<u8>) -> Option<Vec<u8>> {
         let element: &mut Vec<u8> = self.eight.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -400,8 +402,7 @@ impl ArrayFields {
             support::encode_end_unchecked(end - 44, target, 44);
             let end: usize = support::write_value_unchecked(self.seven(), target, end);
             support::encode_end_unchecked(end - 44, target, 48);
-            let end: usize = support::write_optional_value_unchecked(self.eight(), target, end);
-            end
+            support::write_optional_value_unchecked(self.eight(), target, end)
         }
     }
 }
@@ -651,7 +652,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(ArrayFields {
+        Ok(super::ArrayFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -667,7 +668,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(ArrayFields {
+        Ok(super::ArrayFields {
             one: proto_packet::support::next_element::<[proto_packet::types::Float32; 3], _>(
                 &mut seq, 0, &self,
             )?,

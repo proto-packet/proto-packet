@@ -84,6 +84,7 @@ impl LargeMessage {
     /// Sets the element at the `index` of the `large` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_large_at(&mut self, index: usize, value: u8) -> Option<u8> {
         let element: &mut u8 = self.large.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -178,8 +179,8 @@ impl LargeMessage {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -233,9 +234,11 @@ impl LargeMessage {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            large: unsafe { fields.decode_boxed_unchecked::<[u8; 4194304]>(1, 0) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                large: fields.decode_boxed_unchecked::<[u8; 4194304]>(1, 0),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len() != usize::from(message.large.is_some()) {
             message.unknown_fields_ =
@@ -363,7 +366,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LargeMessageVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: LargeMessage = <LargeMessage as Default>::default();
+        let mut message: super::LargeMessage = <super::LargeMessage as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "large" => proto_packet::support::set_field(

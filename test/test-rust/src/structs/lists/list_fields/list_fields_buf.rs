@@ -205,14 +205,14 @@ impl ListFieldsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_one_at(&mut self, index: usize, value: &u32) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<u32, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<u32, _>(
                 self.as_ref().one().as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 0, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 0, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `two` field.
@@ -222,14 +222,14 @@ impl ListFieldsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_two_at(&mut self, index: usize, value: &bool) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<bool, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<bool, _>(
                 self.as_ref().two().as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 1, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 1, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `three` field.
@@ -239,14 +239,14 @@ impl ListFieldsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_three_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<String, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<String, _>(
                 self.as_ref().three().as_bytes(),
                 index,
                 &value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 2, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 2, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `four` field.
@@ -260,14 +260,13 @@ impl ListFieldsBuf {
         index: usize,
         value: &crate::structs::nested::Point,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::structs::nested::Point, _>(
-                self.as_ref().four().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 3, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::structs::nested::Point,
+                _,
+            >(self.as_ref().four().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 3, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `five` field.
@@ -281,13 +280,13 @@ impl ListFieldsBuf {
         index: usize,
         value: &crate::structs::types::SpecialTypes,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
                 crate::structs::types::SpecialTypes,
                 _,
-            >(self.as_ref().five().as_bytes(), index, value)
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 4, &encoded) }
+            >(self.as_ref().five().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 4, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `six` field.
@@ -297,14 +296,14 @@ impl ListFieldsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_six_at(&mut self, index: usize, value: &Vec<u8>) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<Vec<u8>, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<Vec<u8>, _>(
                 self.as_ref().six().as_bytes(),
                 index,
                 value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 5, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 5, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `seven` field.
@@ -314,17 +313,15 @@ impl ListFieldsBuf {
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
     pub fn set_seven_at(&mut self, index: usize, value: &u16) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<u16, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<u16, _>(
                 match self.as_ref().seven() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_present_tail_unchecked(
                 &mut self.bytes,
                 1,
@@ -348,14 +345,13 @@ impl ListFieldsBuf {
         index: usize,
         value: &crate::structs::empty::Empty,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::structs::empty::Empty, _>(
-                self.as_ref().eight().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 7, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::structs::empty::Empty,
+                _,
+            >(self.as_ref().eight().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 7, 7, &encoded)
+        }
     }
 }
 

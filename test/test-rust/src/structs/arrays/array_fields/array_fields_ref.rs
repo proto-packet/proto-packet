@@ -23,23 +23,29 @@ impl ArrayFieldsRef<'_> {
         support::ArrayRef::<bool, 2>::validate(&bytes[12..13])?;
         support::ArrayRef::<crate::structs::nested::Point, 2>::validate(&bytes[13..29])?;
         support::ArrayRef::<[u8; 3], 2>::validate(&bytes[29..35])?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 43, 0) } {
-            support::ArrayRef::<u16, 4>::validate(&bytes[35..43])?;
-        } else {
-            support::check_absent(bytes, 35, 8)?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 43, 0) {
+                support::ArrayRef::<u16, 4>::validate(&bytes[35..43])?;
+            } else {
+                support::check_absent(bytes, 35, 8)?;
+            }
         }
-        support::ListRef::<[u32; 2]>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 44, 2, 0)
-        })?;
-        support::ArrayRef::<String, 2>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 44, 2, 1)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 43, 1) } {
-            support::ArrayRef::<Vec<u8>, 2>::validate(unsafe {
-                support::read_tail_unchecked(bytes, 44, 2, 2)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 44, 2, 2) })?;
+        unsafe {
+            support::ListRef::<[u32; 2]>::validate(support::read_tail_unchecked(bytes, 44, 2, 0))?;
+        }
+        unsafe {
+            support::ArrayRef::<String, 2>::validate(support::read_tail_unchecked(
+                bytes, 44, 2, 1,
+            ))?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 43, 1) {
+                support::ArrayRef::<Vec<u8>, 2>::validate(support::read_tail_unchecked(
+                    bytes, 44, 2, 2,
+                ))?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 44, 2, 2))?;
+            }
         }
         Ok(())
     }
@@ -127,10 +133,14 @@ impl<'a> ArrayFieldsRef<'a> {
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> Option<proto_packet::io::ArrayRef<'a, u16, 4>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 43, 0) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<[u16; 4]>(self.bytes, 35) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 43, 0) {
+                Some(proto_packet::support::read_value_unchecked::<[u16; 4]>(
+                    self.bytes, 35,
+                ))
+            } else {
+                None
+            }
         }
     }
 
@@ -151,14 +161,14 @@ impl<'a> ArrayFieldsRef<'a> {
     /// Gets the `eight` field.
     #[must_use]
     pub fn eight(&self) -> Option<proto_packet::io::ArrayRef<'a, Vec<u8>, 2>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 43, 1) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<[Vec<u8>; 2]>(
-                    self.bytes, 44, 2, 2,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 43, 1) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
+                    [Vec<u8>; 2],
+                >(self.bytes, 44, 2, 2))
+            } else {
+                None
+            }
         }
     }
 }

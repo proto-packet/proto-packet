@@ -444,51 +444,51 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeCasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: TimeCases = match key.as_str() {
-            "One" => TimeCases::One(proto_packet::support::next_value::<
+        let value: super::TimeCases = match key.as_str() {
+            "One" => super::TimeCases::One(proto_packet::support::next_value::<
                 proto_packet::types::Nanotime,
                 _,
             >(&mut map)?),
-            "1" => TimeCases::One(proto_packet::support::next_encoded_value::<
+            "1" => super::TimeCases::One(proto_packet::support::next_encoded_value::<
                 proto_packet::types::Nanotime,
                 _,
             >(&mut map)?),
-            "Two" => TimeCases::Two(proto_packet::support::next_value::<
+            "Two" => super::TimeCases::Two(proto_packet::support::next_value::<
                 proto_packet::types::Microtime,
                 _,
             >(&mut map)?),
-            "2" => TimeCases::Two(proto_packet::support::next_encoded_value::<
+            "2" => super::TimeCases::Two(proto_packet::support::next_encoded_value::<
                 proto_packet::types::Microtime,
                 _,
             >(&mut map)?),
-            "Three" => TimeCases::Three(proto_packet::support::next_value::<
+            "Three" => super::TimeCases::Three(proto_packet::support::next_value::<
                 proto_packet::types::Millitime,
                 _,
             >(&mut map)?),
-            "3" => TimeCases::Three(proto_packet::support::next_encoded_value::<
+            "3" => super::TimeCases::Three(proto_packet::support::next_encoded_value::<
                 proto_packet::types::Millitime,
                 _,
             >(&mut map)?),
-            "Four" => TimeCases::Four(proto_packet::support::next_value::<
+            "Four" => super::TimeCases::Four(proto_packet::support::next_value::<
                 proto_packet::types::Date,
                 _,
             >(&mut map)?),
-            "4" => TimeCases::Four(proto_packet::support::next_encoded_value::<
+            "4" => super::TimeCases::Four(proto_packet::support::next_encoded_value::<
                 proto_packet::types::Date,
                 _,
             >(&mut map)?),
-            "Five" => TimeCases::Five(proto_packet::support::next_value::<
+            "Five" => super::TimeCases::Five(proto_packet::support::next_value::<
                 proto_packet::types::Duration,
                 _,
             >(&mut map)?),
-            "5" => TimeCases::Five(proto_packet::support::next_encoded_value::<
+            "5" => super::TimeCases::Five(proto_packet::support::next_encoded_value::<
                 proto_packet::types::Duration,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                TimeCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::TimeCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;

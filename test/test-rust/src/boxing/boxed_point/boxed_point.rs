@@ -268,7 +268,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedPointVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(BoxedPoint {
+        Ok(super::BoxedPoint {
             point: proto_packet::support::required_field(point_, "point")?,
         })
     }
@@ -277,7 +277,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedPointVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(BoxedPoint {
+        Ok(super::BoxedPoint {
             point: proto_packet::support::next_element::<Box<crate::boxing::Point>, _>(
                 &mut seq, 0, &self,
             )?,

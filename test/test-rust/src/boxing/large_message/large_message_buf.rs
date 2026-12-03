@@ -92,20 +92,20 @@ impl LargeMessageBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
     pub fn set_large_at(&mut self, index: usize, value: &u8) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<u8, 4194304, _>(
-                self.as_ref()
-                    .large()
-                    .ok_or(proto_packet::Error::IndexOutOfRange)?
-                    .as_bytes(),
-                index,
-                value,
-            )
-        }?;
         unsafe {
+            let encoded: Vec<u8> =
+                proto_packet::support::array_with_element_unchecked::<u8, 4194304, _>(
+                    self.as_ref()
+                        .large()
+                        .ok_or(proto_packet::Error::IndexOutOfRange)?
+                        .as_bytes(),
+                    index,
+                    value,
+                )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(1).unwrap() },

@@ -156,8 +156,7 @@ impl Texts {
             support::encode_end_unchecked(end, target, 0);
             let end: usize = support::write_value_unchecked(self.two(), target, end);
             support::encode_end_unchecked(end, target, 4);
-            let end: usize = support::write_value_unchecked(self.three(), target, end);
-            end
+            support::write_value_unchecked(self.three(), target, end)
         }
     }
 }
@@ -331,7 +330,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Texts {
+        Ok(super::Texts {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -342,7 +341,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Texts {
+        Ok(super::Texts {
             one: proto_packet::support::next_element::<String, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<String, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<String, _>(&mut seq, 2, &self)?,

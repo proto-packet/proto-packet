@@ -120,8 +120,7 @@ impl Card {
 
         unsafe {
             support::write_value_unchecked(&self.last4(), target, 0);
-            let end: usize = support::write_value_unchecked(self.network(), target, 2);
-            end
+            support::write_value_unchecked(self.network(), target, 2)
         }
     }
 }

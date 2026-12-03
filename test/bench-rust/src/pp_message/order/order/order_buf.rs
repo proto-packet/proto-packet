@@ -255,8 +255,8 @@ impl OrderBuf {
         index: usize,
         value: &crate::pp_message::order::LineItem,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
                 crate::pp_message::order::LineItem,
                 _,
             >(
@@ -266,9 +266,7 @@ impl OrderBuf {
                 },
                 index,
                 value,
-            )
-        }?;
-        unsafe {
+            )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(3).unwrap() },
@@ -287,17 +285,16 @@ impl OrderBuf {
         key: &String,
         value: &str,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<String, String, _>(
-                match self.as_ref().attributes() {
-                    Some(value) => value.as_bytes(),
-                    None => &[],
-                },
-                key,
-                &value,
-            )
-        }?;
         unsafe {
+            let encoded: Vec<u8> =
+                proto_packet::support::map_with_entry_unchecked::<String, String, _>(
+                    match self.as_ref().attributes() {
+                        Some(value) => value.as_bytes(),
+                        None => &[],
+                    },
+                    key,
+                    &value,
+                )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
                 const { std::num::NonZeroU16::new(4).unwrap() },
@@ -306,31 +303,29 @@ impl OrderBuf {
         }
     }
 
-    /// Removes the entry of the `key` from the `attributes` field. Returns if the key was in the map.
+    /// Removes the `key` from the `attributes` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
     pub fn remove_attributes_entry(&mut self, key: &String) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<String, String>(
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<String, String>(
                 match self.as_ref().attributes() {
                     Some(value) => value.as_bytes(),
                     None => &[],
                 },
                 key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
+            )? {
+                Some(encoded) => {
                     proto_packet::support::set_field_value_unchecked(
                         &mut self.bytes,
                         const { std::num::NonZeroU16::new(4).unwrap() },
                         Some(&encoded),
-                    )
-                }?;
-                Ok(true)
+                    )?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 }

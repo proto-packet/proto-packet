@@ -18,33 +18,47 @@ impl PlainListsRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 0, 8)?;
-        support::ListRef::<crate::structs::nested::Point>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 0)
-        })?;
-        support::ListRef::<crate::structs::plain::Vector>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 1)
-        })?;
-        support::ListRef::<crate::structs::plain::Triangle>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 2)
-        })?;
-        support::ListRef::<crate::structs::plain::Weighted>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 3)
-        })?;
-        support::ListRef::<crate::structs::plain::Glyph>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 4)
-        })?;
-        support::ListRef::<crate::structs::plain::Padded>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 5)
-        })?;
-        support::ListRef::<proto_packet::types::Float64>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 6)
-        })?;
-        support::ListRef::<char>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 7)
-        })?;
-        support::ListRef::<bool>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 0, 8, 8)
-        })?;
+        unsafe {
+            support::ListRef::<crate::structs::nested::Point>::validate(
+                support::read_tail_unchecked(bytes, 0, 8, 0),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<crate::structs::plain::Vector>::validate(
+                support::read_tail_unchecked(bytes, 0, 8, 1),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<crate::structs::plain::Triangle>::validate(
+                support::read_tail_unchecked(bytes, 0, 8, 2),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<crate::structs::plain::Weighted>::validate(
+                support::read_tail_unchecked(bytes, 0, 8, 3),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<crate::structs::plain::Glyph>::validate(
+                support::read_tail_unchecked(bytes, 0, 8, 4),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<crate::structs::plain::Padded>::validate(
+                support::read_tail_unchecked(bytes, 0, 8, 5),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<proto_packet::types::Float64>::validate(
+                support::read_tail_unchecked(bytes, 0, 8, 6),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<char>::validate(support::read_tail_unchecked(bytes, 0, 8, 7))?;
+        }
+        unsafe {
+            support::ListRef::<bool>::validate(support::read_tail_unchecked(bytes, 0, 8, 8))?;
+        }
         Ok(())
     }
 }

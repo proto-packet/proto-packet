@@ -217,6 +217,7 @@ impl VersionTwo {
     /// Sets the element at the `index` of the `notes` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_notes_at(&mut self, index: usize, value: String) -> Option<String> {
         let element: &mut String = self.notes.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -335,8 +336,8 @@ impl VersionTwo {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -395,13 +396,15 @@ impl VersionTwo {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            is_new: unsafe { fields.decode_unchecked::<bool>(1, 0) },
-            id: unsafe { fields.decode_unchecked::<u32>(2, 1) },
-            score: unsafe { fields.decode_unchecked::<proto_packet::types::Float32>(3, 2) },
-            name: unsafe { fields.decode_unchecked::<String>(4, 3) },
-            notes: unsafe { fields.decode_unchecked::<Vec<String>>(5, 4) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                is_new: fields.decode_unchecked::<bool>(1, 0),
+                id: fields.decode_unchecked::<u32>(2, 1),
+                score: fields.decode_unchecked::<proto_packet::types::Float32>(3, 2),
+                name: fields.decode_unchecked::<String>(4, 3),
+                notes: fields.decode_unchecked::<Vec<String>>(5, 4),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.is_new.is_some())
@@ -553,7 +556,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
     where
         A: proto_packet::serde::de::MapAccess<'de>,
     {
-        let mut message: VersionTwo = <VersionTwo as Default>::default();
+        let mut message: super::VersionTwo = <super::VersionTwo as Default>::default();
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "is_new" => proto_packet::support::set_field(

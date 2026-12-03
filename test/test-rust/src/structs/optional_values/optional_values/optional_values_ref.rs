@@ -19,33 +19,47 @@ impl OptionalValuesRef<'_> {
 
         support::check_tail(bytes, 7, 5)?;
         support::check_unused_bits(bytes[6], 2)?;
-        support::ListRef::<Option<u32>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 7, 5, 0)
-        })?;
-        support::ArrayRef::<Option<String>, 3>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 7, 5, 1)
-        })?;
-        support::MapRef::<Option<u8>, Option<String>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 7, 5, 2)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 6, 0) } {
-            <Option<u8> as support::Element>::validate_element(&bytes[0..2])?;
-        } else {
-            support::check_absent(bytes, 0, 2)?;
+        unsafe {
+            support::ListRef::<Option<u32>>::validate(support::read_tail_unchecked(
+                bytes, 7, 5, 0,
+            ))?;
         }
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 6, 1) } {
-            <Option<String> as support::Element>::validate_element(unsafe {
-                support::read_tail_unchecked(bytes, 7, 5, 3)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 7, 5, 3) })?;
+        unsafe {
+            support::ArrayRef::<Option<String>, 3>::validate(support::read_tail_unchecked(
+                bytes, 7, 5, 1,
+            ))?;
         }
-        support::ListRef::<Option<crate::structs::optional_values::Color>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 7, 5, 4)
-        })?;
-        support::ListRef::<Option<crate::structs::optional_values::Shape>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 7, 5, 5)
-        })?;
+        unsafe {
+            support::MapRef::<Option<u8>, Option<String>>::validate(support::read_tail_unchecked(
+                bytes, 7, 5, 2,
+            ))?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 6, 0) {
+                <Option<u8> as support::Element>::validate_element(&bytes[0..2])?;
+            } else {
+                support::check_absent(bytes, 0, 2)?;
+            }
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 6, 1) {
+                <Option<String> as support::Element>::validate_element(
+                    support::read_tail_unchecked(bytes, 7, 5, 3),
+                )?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 7, 5, 3))?;
+            }
+        }
+        unsafe {
+            support::ListRef::<Option<crate::structs::optional_values::Color>>::validate(
+                support::read_tail_unchecked(bytes, 7, 5, 4),
+            )?;
+        }
+        unsafe {
+            support::ListRef::<Option<crate::structs::optional_values::Shape>>::validate(
+                support::read_tail_unchecked(bytes, 7, 5, 5),
+            )?;
+        }
         support::ArrayRef::<Option<bool>, 2>::validate(&bytes[2..6])?;
         Ok(())
     }
@@ -132,26 +146,28 @@ impl<'a> OptionalValuesRef<'a> {
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<<Option<u8> as proto_packet::io::Element>::Ref<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 6, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<Option<u8>>(self.bytes, 0)
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 6, 0) {
+                Some(proto_packet::support::read_value_unchecked::<Option<u8>>(
+                    self.bytes, 0,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> Option<<Option<String> as proto_packet::io::Element>::Ref<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 6, 1) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<Option<String>>(
-                    self.bytes, 7, 5, 3,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 6, 1) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
+                    Option<String>,
+                >(self.bytes, 7, 5, 3))
+            } else {
+                None
+            }
         }
     }
 

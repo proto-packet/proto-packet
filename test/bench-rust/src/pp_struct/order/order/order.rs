@@ -343,8 +343,7 @@ impl Order {
             support::encode_end_unchecked(end - 19, target, 27);
             let end: usize = support::write_value_unchecked(self.payment(), target, end);
             support::encode_end_unchecked(end - 19, target, 31);
-            let end: usize = support::write_optional_value_unchecked(self.notes(), target, end);
-            end
+            support::write_optional_value_unchecked(self.notes(), target, end)
         }
     }
 }

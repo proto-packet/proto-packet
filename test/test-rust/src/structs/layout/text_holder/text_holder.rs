@@ -159,8 +159,7 @@ impl TextHolder {
             support::write_value_unchecked(&self.id(), target, 0);
             let end: usize = support::write_value_unchecked(self.texts(), target, 5);
             support::encode_end_unchecked(end - 1, target, 1);
-            let end: usize = support::write_value_unchecked(self.note(), target, end);
-            end
+            support::write_value_unchecked(self.note(), target, end)
         }
     }
 }
@@ -338,7 +337,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextHolderVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(TextHolder {
+        Ok(super::TextHolder {
             id: proto_packet::support::required_field(id_, "id")?,
             texts: proto_packet::support::required_field(texts_, "texts")?,
             note: proto_packet::support::required_field(note_, "note")?,
@@ -349,7 +348,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextHolderVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(TextHolder {
+        Ok(super::TextHolder {
             id: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             texts: proto_packet::support::next_element::<crate::structs::layout::Texts, _>(
                 &mut seq, 1, &self,

@@ -304,6 +304,7 @@ impl ListFields {
     /// Sets the element at the `index` of the `seven` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_seven_at(&mut self, index: usize, value: u16) -> Option<u16> {
         let element: &mut u16 = self.seven.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -412,8 +413,7 @@ impl ListFields {
             support::encode_end_unchecked(end - 1, target, 21);
             let end: usize = support::write_optional_value_unchecked(self.seven(), target, end);
             support::encode_end_unchecked(end - 1, target, 25);
-            let end: usize = support::write_value_unchecked(self.eight(), target, end);
-            end
+            support::write_value_unchecked(self.eight(), target, end)
         }
     }
 }
@@ -666,7 +666,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(ListFields {
+        Ok(super::ListFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -682,7 +682,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(ListFields {
+        Ok(super::ListFields {
             one: proto_packet::support::next_element::<Vec<u32>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<Vec<bool>, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<Vec<String>, _>(&mut seq, 2, &self)?,

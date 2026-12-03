@@ -20,18 +20,24 @@ impl TimeOfDayFieldsRef<'_> {
         support::check_tail(bytes, 33, 1)?;
         support::check_unused_bits(bytes[32], 1)?;
         support::check_time_of_day(bytes, 0)?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 32, 0) } {
-            support::check_time_of_day(bytes, 8)?;
-        } else {
-            support::check_absent(bytes, 8, 8)?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 32, 0) {
+                support::check_time_of_day(bytes, 8)?;
+            } else {
+                support::check_absent(bytes, 8, 8)?;
+            }
         }
-        support::ListRef::<proto_packet::types::TimeOfDay>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 33, 1, 0)
-        })?;
+        unsafe {
+            support::ListRef::<proto_packet::types::TimeOfDay>::validate(
+                support::read_tail_unchecked(bytes, 33, 1, 0),
+            )?;
+        }
         support::ArrayRef::<proto_packet::types::TimeOfDay, 2>::validate(&bytes[16..32])?;
-        support::ListRef::<crate::time_of_day::Hours>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 33, 1, 1)
-        })?;
+        unsafe {
+            support::ListRef::<crate::time_of_day::Hours>::validate(support::read_tail_unchecked(
+                bytes, 33, 1, 1,
+            ))?;
+        }
         Ok(())
     }
 }
@@ -99,14 +105,14 @@ impl<'a> TimeOfDayFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<proto_packet::types::TimeOfDay> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 32, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<proto_packet::types::TimeOfDay>(
-                    self.bytes, 8,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 32, 0) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    proto_packet::types::TimeOfDay,
+                >(self.bytes, 8))
+            } else {
+                None
+            }
         }
     }
 

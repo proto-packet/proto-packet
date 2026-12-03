@@ -159,6 +159,7 @@ impl BranchBuf {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     pub fn set_pair_at(
         &mut self,
         index: usize,
@@ -178,14 +179,13 @@ impl BranchBuf {
         index: usize,
         value: &crate::levels::structs::Bud,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<crate::levels::structs::Bud, _>(
-                self.as_ref().buds().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 24, 2, 0, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                crate::levels::structs::Bud,
+                _,
+            >(self.as_ref().buds().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 24, 2, 0, &encoded)
+        }
     }
 
     /// Sets the value of the `key` of the `labels` field.
@@ -198,34 +198,33 @@ impl BranchBuf {
         key: &u8,
         value: &crate::levels::structs::Bud,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<u8, crate::levels::structs::Bud, _>(
-                self.as_ref().labels().as_bytes(),
-                key,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 24, 2, 1, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
+                u8,
+                crate::levels::structs::Bud,
+                _,
+            >(self.as_ref().labels().as_bytes(), key, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 24, 2, 1, &encoded)
+        }
     }
 
-    /// Removes the entry of the `key` from the `labels` field. Returns if the key was in the map.
+    /// Removes the `key` from the `labels` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_labels_entry(&mut self, key: &u8) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<u8, crate::levels::structs::Bud>(
-                self.as_ref().labels().as_bytes(),
-                key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
-                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 24, 2, 1, &encoded)
-                }?;
-                Ok(true)
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<
+                u8,
+                crate::levels::structs::Bud,
+            >(self.as_ref().labels().as_bytes(), key)?
+            {
+                Some(encoded) => {
+                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 24, 2, 1, &encoded)?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 }

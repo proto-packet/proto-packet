@@ -16,7 +16,7 @@ pub struct StructLayout {
 impl StructLayout {
     //! Constants
 
-    /// The size of an end of the end table.
+    /// The size of an end of the end list.
     pub const END_SIZE: usize = 4;
 
     /// The most bytes a struct can have.

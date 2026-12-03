@@ -316,19 +316,22 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayCaseVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: TimeOfDayCase = match key.as_str() {
-            "One" => TimeOfDayCase::One(proto_packet::support::next_value::<
+        let value: super::TimeOfDayCase = match key.as_str() {
+            "One" => super::TimeOfDayCase::One(proto_packet::support::next_value::<
                 proto_packet::types::TimeOfDay,
                 _,
             >(&mut map)?),
-            "1" => TimeOfDayCase::One(proto_packet::support::next_encoded_value::<
+            "1" => super::TimeOfDayCase::One(proto_packet::support::next_encoded_value::<
                 proto_packet::types::TimeOfDay,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                TimeOfDayCase::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::TimeOfDayCase::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

@@ -77,7 +77,10 @@ impl SchemaWriter {
         self.type_dec_text("service", service, Some(service.reserved()), &members)
     }
 
-    /// Gets the schema text of the `type_dec` with the `keyword`, the `reserved` items & the `members`.
+    /// Gets the schema text of the `type_dec` with the `keyword`.
+    ///
+    /// # Note
+    /// - The text has the `reserved` items & then the `members`.
     fn type_dec_text<T>(
         &self,
         keyword: &str,
@@ -90,7 +93,10 @@ impl SchemaWriter {
     {
         let mut text: String = self.comments_text(type_dec.comments());
         text.push_str(self.deprecated_text(type_dec));
-        text.push_str(format!("{keyword} {} ", type_dec.type_name()).as_str());
+        text.push_str(keyword);
+        text.push(' ');
+        text.push_str(type_dec.type_name().value());
+        text.push(' ');
         text.push_str(
             self.body_text(type_dec.config(), reserved, members)
                 .as_str(),
@@ -251,7 +257,9 @@ impl SchemaWriter {
                 text.push('\n');
             }
             for line in member.lines() {
-                text.push_str(format!("    {line}\n").as_str());
+                text.push_str("    ");
+                text.push_str(line);
+                text.push('\n');
             }
         }
         text
@@ -285,12 +293,19 @@ impl SchemaWriter {
                 .iter()
                 .map(TagRange::to_string)
                 .collect();
-            text.push_str(format!("    reserved {};\n", tags.join(", ")).as_str());
+            self.add_reserved_line(&mut text, tags.join(", ").as_str());
         }
         if !reserved.names().is_empty() {
-            text.push_str(format!("    reserved {};\n", reserved.names().join(", ")).as_str());
+            self.add_reserved_line(&mut text, reserved.names().join(", ").as_str());
         }
         text
+    }
+
+    /// Adds the line that reserves the `items` to the `text`.
+    fn add_reserved_line(&self, text: &mut String, items: &str) {
+        text.push_str("    reserved ");
+        text.push_str(items);
+        text.push_str(";\n");
     }
 }
 

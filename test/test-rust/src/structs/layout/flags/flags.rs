@@ -305,7 +305,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Flags {
+        Ok(super::Flags {
             set: proto_packet::support::required_field(set_, "set")?,
             count: count_,
         })
@@ -315,7 +315,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Flags {
+        Ok(super::Flags {
             set: proto_packet::support::next_element::<bool, _>(&mut seq, 0, &self)?,
             count: proto_packet::support::next_element::<Option<u8>, _>(&mut seq, 1, &self)?,
         })

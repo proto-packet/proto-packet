@@ -19,30 +19,42 @@ impl SetFieldsRef<'_> {
 
         support::check_tail(bytes, 1, 7)?;
         support::check_unused_bits(bytes[0], 1)?;
-        support::SetRef::<u32>::validate(unsafe { support::read_tail_unchecked(bytes, 1, 7, 0) })?;
-        support::SetRef::<String>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 1)
-        })?;
-        support::SetRef::<crate::structs::nested::Point>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 2)
-        })?;
-        support::SetRef::<Vec<u8>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 3)
-        })?;
-        support::SetRef::<std::collections::BTreeSet<u8>>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 4)
-        })?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 0, 0) } {
-            support::SetRef::<proto_packet::types::Uuid>::validate(unsafe {
-                support::read_tail_unchecked(bytes, 1, 7, 5)
-            })?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 1, 7, 5) })?;
+        unsafe {
+            support::SetRef::<u32>::validate(support::read_tail_unchecked(bytes, 1, 7, 0))?;
         }
-        support::SetRef::<crate::structs::empty::Empty>::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 7, 6)
-        })?;
-        support::SetRef::<bool>::validate(unsafe { support::read_tail_unchecked(bytes, 1, 7, 7) })?;
+        unsafe {
+            support::SetRef::<String>::validate(support::read_tail_unchecked(bytes, 1, 7, 1))?;
+        }
+        unsafe {
+            support::SetRef::<crate::structs::nested::Point>::validate(
+                support::read_tail_unchecked(bytes, 1, 7, 2),
+            )?;
+        }
+        unsafe {
+            support::SetRef::<Vec<u8>>::validate(support::read_tail_unchecked(bytes, 1, 7, 3))?;
+        }
+        unsafe {
+            support::SetRef::<std::collections::BTreeSet<u8>>::validate(
+                support::read_tail_unchecked(bytes, 1, 7, 4),
+            )?;
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 0, 0) {
+                support::SetRef::<proto_packet::types::Uuid>::validate(
+                    support::read_tail_unchecked(bytes, 1, 7, 5),
+                )?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 1, 7, 5))?;
+            }
+        }
+        unsafe {
+            support::SetRef::<crate::structs::empty::Empty>::validate(
+                support::read_tail_unchecked(bytes, 1, 7, 6),
+            )?;
+        }
+        unsafe {
+            support::SetRef::<bool>::validate(support::read_tail_unchecked(bytes, 1, 7, 7))?;
+        }
         Ok(())
     }
 }
@@ -146,14 +158,14 @@ impl<'a> SetFieldsRef<'a> {
     /// Gets the `six` field.
     #[must_use]
     pub fn six(&self) -> Option<proto_packet::io::SetRef<'a, proto_packet::types::Uuid>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 0, 0) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
                     std::collections::BTreeSet<proto_packet::types::Uuid>,
-                >(self.bytes, 1, 7, 5)
-            })
-        } else {
-            None
+                >(self.bytes, 1, 7, 5))
+            } else {
+                None
+            }
         }
     }
 

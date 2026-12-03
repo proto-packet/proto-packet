@@ -434,39 +434,44 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ExpressionVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: Expression = match key.as_str() {
-            "Number" => Expression::Number(proto_packet::support::next_value::<i64, _>(&mut map)?),
-            "1" => Expression::Number(proto_packet::support::next_encoded_value::<i64, _>(
+        let value: super::Expression = match key.as_str() {
+            "Number" => {
+                super::Expression::Number(proto_packet::support::next_value::<i64, _>(&mut map)?)
+            }
+            "1" => super::Expression::Number(proto_packet::support::next_encoded_value::<i64, _>(
                 &mut map,
             )?),
-            "Negate" => Expression::Negate(proto_packet::support::next_value::<
+            "Negate" => super::Expression::Negate(proto_packet::support::next_value::<
                 Box<crate::boxing::Expression>,
                 _,
             >(&mut map)?),
-            "2" => Expression::Negate(proto_packet::support::next_encoded_boxed_value::<
+            "2" => super::Expression::Negate(proto_packet::support::next_encoded_boxed_value::<
                 crate::boxing::Expression,
                 _,
             >(&mut map)?),
-            "Pair" => Expression::Pair(proto_packet::support::next_value::<
+            "Pair" => super::Expression::Pair(proto_packet::support::next_value::<
                 Box<[crate::boxing::Expression; 2]>,
                 _,
             >(&mut map)?),
-            "3" => Expression::Pair(proto_packet::support::next_encoded_boxed_value::<
+            "3" => super::Expression::Pair(proto_packet::support::next_encoded_boxed_value::<
                 [crate::boxing::Expression; 2],
                 _,
             >(&mut map)?),
-            "All" => Expression::All(proto_packet::support::next_value::<
+            "All" => super::Expression::All(proto_packet::support::next_value::<
                 Vec<crate::boxing::Expression>,
                 _,
             >(&mut map)?),
-            "4" => Expression::All(proto_packet::support::next_encoded_value::<
+            "4" => super::Expression::All(proto_packet::support::next_encoded_value::<
                 Vec<crate::boxing::Expression>,
                 _,
             >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                Expression::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::Expression::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

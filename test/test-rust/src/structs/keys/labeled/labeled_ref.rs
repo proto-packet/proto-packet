@@ -18,9 +18,11 @@ impl LabeledRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 1, 0)?;
-        crate::messages::nested::LabelRef::validate(unsafe {
-            support::read_tail_unchecked(bytes, 1, 0, 0)
-        })?;
+        unsafe {
+            crate::messages::nested::LabelRef::validate(support::read_tail_unchecked(
+                bytes, 1, 0, 0,
+            ))?;
+        }
         Ok(())
     }
 }

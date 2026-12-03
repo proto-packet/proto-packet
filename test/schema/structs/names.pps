@@ -17,3 +17,13 @@ struct KeywordNames {
     // A field named like the keyword of an option.
     option: u8;
 }
+
+// A struct with a field named like the clear function another field doesn't have.
+struct ClearNames {
+
+    // A field without a clear function, since it isn't optional.
+    name: u8;
+
+    // A field named like the clear function of `name`.
+    clear_name: u8;
+}

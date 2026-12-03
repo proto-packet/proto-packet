@@ -475,8 +475,7 @@ impl PlainLists {
             support::encode_end_unchecked(end, target, 24);
             let end: usize = support::write_value_unchecked(self.eight(), target, end);
             support::encode_end_unchecked(end, target, 28);
-            let end: usize = support::write_value_unchecked(self.nine(), target, end);
-            end
+            support::write_value_unchecked(self.nine(), target, end)
         }
     }
 }
@@ -742,7 +741,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(PlainLists {
+        Ok(super::PlainLists {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -759,7 +758,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(PlainLists {
+        Ok(super::PlainLists {
             one: proto_packet::support::next_element::<Vec<crate::structs::nested::Point>, _>(
                 &mut seq, 0, &self,
             )?,

@@ -123,8 +123,7 @@ impl SpecialTypes {
 
         unsafe {
             support::write_value_unchecked(&self.one(), target, 0);
-            let end: usize = support::write_value_unchecked(self.two(), target, 16);
-            end
+            support::write_value_unchecked(self.two(), target, 16)
         }
     }
 }
@@ -292,7 +291,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SpecialTypesVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(SpecialTypes {
+        Ok(super::SpecialTypes {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
         })
@@ -302,7 +301,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SpecialTypesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(SpecialTypes {
+        Ok(super::SpecialTypes {
             one: proto_packet::support::next_element::<proto_packet::types::Uuid, _>(
                 &mut seq, 0, &self,
             )?,

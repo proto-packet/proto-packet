@@ -18,101 +18,165 @@ impl WideRef<'_> {
         use proto_packet::support;
 
         support::check_exact_len(bytes, 132)?;
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 128, 0) } {
-            support::check_absent(bytes, 0, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 128, 0) {
+                support::check_absent(bytes, 0, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 128, 1) } {
-            support::check_absent(bytes, 4, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 128, 1) {
+                support::check_absent(bytes, 4, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 128, 2) } {
-            support::check_absent(bytes, 8, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 128, 2) {
+                support::check_absent(bytes, 8, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 128, 3) } {
-            support::check_absent(bytes, 12, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 128, 3) {
+                support::check_absent(bytes, 12, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 128, 4) } {
-            support::check_absent(bytes, 16, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 128, 4) {
+                support::check_absent(bytes, 16, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 128, 5) } {
-            support::check_absent(bytes, 20, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 128, 5) {
+                support::check_absent(bytes, 20, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 128, 6) } {
-            support::check_absent(bytes, 24, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 128, 6) {
+                support::check_absent(bytes, 24, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 128, 7) } {
-            support::check_absent(bytes, 28, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 128, 7) {
+                support::check_absent(bytes, 28, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 129, 0) } {
-            support::check_absent(bytes, 32, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 129, 0) {
+                support::check_absent(bytes, 32, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 129, 1) } {
-            support::check_absent(bytes, 36, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 129, 1) {
+                support::check_absent(bytes, 36, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 129, 2) } {
-            support::check_absent(bytes, 40, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 129, 2) {
+                support::check_absent(bytes, 40, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 129, 3) } {
-            support::check_absent(bytes, 44, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 129, 3) {
+                support::check_absent(bytes, 44, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 129, 4) } {
-            support::check_absent(bytes, 48, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 129, 4) {
+                support::check_absent(bytes, 48, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 129, 5) } {
-            support::check_absent(bytes, 52, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 129, 5) {
+                support::check_absent(bytes, 52, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 129, 6) } {
-            support::check_absent(bytes, 56, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 129, 6) {
+                support::check_absent(bytes, 56, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 129, 7) } {
-            support::check_absent(bytes, 60, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 129, 7) {
+                support::check_absent(bytes, 60, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 130, 0) } {
-            support::check_absent(bytes, 64, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 130, 0) {
+                support::check_absent(bytes, 64, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 130, 1) } {
-            support::check_absent(bytes, 68, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 130, 1) {
+                support::check_absent(bytes, 68, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 130, 2) } {
-            support::check_absent(bytes, 72, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 130, 2) {
+                support::check_absent(bytes, 72, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 130, 3) } {
-            support::check_absent(bytes, 76, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 130, 3) {
+                support::check_absent(bytes, 76, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 130, 4) } {
-            support::check_absent(bytes, 80, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 130, 4) {
+                support::check_absent(bytes, 80, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 130, 5) } {
-            support::check_absent(bytes, 84, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 130, 5) {
+                support::check_absent(bytes, 84, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 130, 6) } {
-            support::check_absent(bytes, 88, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 130, 6) {
+                support::check_absent(bytes, 88, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 130, 7) } {
-            support::check_absent(bytes, 92, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 130, 7) {
+                support::check_absent(bytes, 92, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 131, 0) } {
-            support::check_absent(bytes, 96, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 131, 0) {
+                support::check_absent(bytes, 96, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 131, 1) } {
-            support::check_absent(bytes, 100, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 131, 1) {
+                support::check_absent(bytes, 100, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 131, 2) } {
-            support::check_absent(bytes, 104, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 131, 2) {
+                support::check_absent(bytes, 104, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 131, 3) } {
-            support::check_absent(bytes, 108, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 131, 3) {
+                support::check_absent(bytes, 108, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 131, 4) } {
-            support::check_absent(bytes, 112, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 131, 4) {
+                support::check_absent(bytes, 112, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 131, 5) } {
-            support::check_absent(bytes, 116, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 131, 5) {
+                support::check_absent(bytes, 116, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 131, 6) } {
-            support::check_absent(bytes, 120, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 131, 6) {
+                support::check_absent(bytes, 120, 4)?;
+            }
         }
-        if !unsafe { support::decode_bool_bit_unchecked(bytes, 131, 7) } {
-            support::check_absent(bytes, 124, 4)?;
+        unsafe {
+            if !support::decode_bool_bit_unchecked(bytes, 131, 7) {
+                support::check_absent(bytes, 124, 4)?;
+            }
         }
         Ok(())
     }
@@ -172,320 +236,448 @@ impl<'a> WideRef<'a> {
     /// Gets the `f01` field.
     #[must_use]
     pub fn f01(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 0) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 0) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 0) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 0,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f02` field.
     #[must_use]
     pub fn f02(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 1) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 4) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 1) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 4,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f03` field.
     #[must_use]
     pub fn f03(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 2) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 8) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 2) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 8,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f04` field.
     #[must_use]
     pub fn f04(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 3) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 12) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 3) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 12,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f05` field.
     #[must_use]
     pub fn f05(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 4) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 16) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 4) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 16,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f06` field.
     #[must_use]
     pub fn f06(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 5) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 20) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 5) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 20,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f07` field.
     #[must_use]
     pub fn f07(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 6) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 24) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 6) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 24,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f08` field.
     #[must_use]
     pub fn f08(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 7) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 28) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 128, 7) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 28,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f09` field.
     #[must_use]
     pub fn f09(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 0) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 32) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 0) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 32,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f10` field.
     #[must_use]
     pub fn f10(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 1) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 36) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 1) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 36,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f11` field.
     #[must_use]
     pub fn f11(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 2) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 40) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 2) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 40,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f12` field.
     #[must_use]
     pub fn f12(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 3) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 44) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 3) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 44,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f13` field.
     #[must_use]
     pub fn f13(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 4) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 48) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 4) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 48,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f14` field.
     #[must_use]
     pub fn f14(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 5) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 52) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 5) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 52,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f15` field.
     #[must_use]
     pub fn f15(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 6) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 56) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 6) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 56,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f16` field.
     #[must_use]
     pub fn f16(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 7) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 60) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 129, 7) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 60,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f17` field.
     #[must_use]
     pub fn f17(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 0) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 64) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 0) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 64,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f18` field.
     #[must_use]
     pub fn f18(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 1) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 68) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 1) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 68,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f19` field.
     #[must_use]
     pub fn f19(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 2) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 72) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 2) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 72,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f20` field.
     #[must_use]
     pub fn f20(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 3) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 76) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 3) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 76,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f21` field.
     #[must_use]
     pub fn f21(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 4) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 80) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 4) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 80,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f22` field.
     #[must_use]
     pub fn f22(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 5) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 84) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 5) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 84,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f23` field.
     #[must_use]
     pub fn f23(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 6) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 88) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 6) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 88,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f24` field.
     #[must_use]
     pub fn f24(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 7) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 92) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 130, 7) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 92,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f25` field.
     #[must_use]
     pub fn f25(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 0) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 96) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 0) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 96,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f26` field.
     #[must_use]
     pub fn f26(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 1) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 100) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 1) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 100,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f27` field.
     #[must_use]
     pub fn f27(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 2) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 104) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 2) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 104,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f28` field.
     #[must_use]
     pub fn f28(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 3) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 108) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 3) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 108,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f29` field.
     #[must_use]
     pub fn f29(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 4) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 112) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 4) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 112,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f30` field.
     #[must_use]
     pub fn f30(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 5) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 116) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 5) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 116,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f31` field.
     #[must_use]
     pub fn f31(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 6) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 120) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 6) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 120,
+                ))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `f32` field.
     #[must_use]
     pub fn f32(&self) -> Option<u32> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 7) } {
-            Some(unsafe { proto_packet::support::read_value_unchecked::<u32>(self.bytes, 124) })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 131, 7) {
+                Some(proto_packet::support::read_value_unchecked::<u32>(
+                    self.bytes, 124,
+                ))
+            } else {
+                None
+            }
         }
     }
 }

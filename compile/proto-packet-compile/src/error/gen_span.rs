@@ -37,6 +37,9 @@ impl CompileError {
             GenError::CaseNameConflict {
                 type_name, second, ..
             } => self.member_name_span(&tree, source, type_name, second.value()),
+            GenError::CallNameConflict {
+                type_name, second, ..
+            } => self.member_name_span(&tree, source, type_name, second.value()),
             GenError::UnknownConfig {
                 type_name,
                 member_name,

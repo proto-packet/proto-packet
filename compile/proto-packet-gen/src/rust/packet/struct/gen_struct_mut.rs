@@ -1,8 +1,9 @@
-use crate::rust::{Form, RustGenerator, StructContext, TypeDecContext, TypedField};
+use crate::FieldPresence;
+use crate::rust::{Form, RustGenerator, StructContext, StructFieldContext, TypeDecContext};
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, RustType, Signature, Struct as RustStruct,
-    StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithDerives,
-    WithFunctions, WithGenerics, WithReceiver, WithResult, WithStructFields, WithVarParams,
+    StructField as RustField, WithAccess, WithAttributes, WithComments, WithFunctions,
+    WithGenerics, WithReceiver, WithResult, WithStructFields,
 };
 use code_gen::{Block, WithStatements};
 
@@ -23,7 +24,7 @@ impl RustGenerator {
         block.add_statement(self.gen_mut_construction(context));
         block.add_empty_line();
         block.add_statement(self.gen_mut_conversions(context));
-        if !context.header_fields().is_empty() {
+        if context.has_header_fields() {
             block.add_empty_line();
             block.add_statement(self.gen_mut_fields(context));
         }
@@ -45,10 +46,7 @@ impl RustGenerator {
             ))
             .with_generic("'a")
             .with_field(RustField::from(("bytes", Self::MUT_BYTES)));
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        dec.add_derive("Debug");
-        dec.set_access(Access::Public);
+        self.add_type_attributes(&mut dec, context.is_deprecated(), &["Debug"]);
         dec
     }
 
@@ -100,18 +98,9 @@ impl RustGenerator {
         let mut fields: ImplBlock =
             ImplBlock::from(self.mut_type(context, "'_")).with_comment(" Fields");
         for field in context.header_fields() {
-            let signature: Signature = Signature::from(self.setter_ident(field))
-                .with_receiver(Receiver::BorrowedMut)
-                .with_param(Var::from((
-                    "value",
-                    self.field_getter_type(field, Form::Native, ""),
-                )));
-            let mut setter: Function = Function::from(signature)
-                .with_comment(format!(" Sets the `{}` field.", field.name()))
-                .with_access(Access::Public);
-            self.add_deprecated(&mut setter, field.is_deprecated());
-            self.add_unsafe_run(&mut setter, |io: &str| {
-                self.setter_statements(field, "self.bytes", "value", io)
+            let mut setter: Function = self.gen_setter(field, self.value_setter_signature(field));
+            self.add_unsafe_run(&mut setter, |support: &str| {
+                self.setter_statements(field, "self.bytes", "value", support)
             });
             fields.add_function(setter);
         }
@@ -119,5 +108,29 @@ impl RustGenerator {
             fields.add_function(setter);
         }
         fields
+    }
+
+    /// Gets the unsafe calls that set the `field` in the header of the `bytes` to the `value`.
+    ///
+    /// # Note
+    /// - The `value` is what the getter of the field returns.
+    /// - The `support` is the path of the runtime `support` module.
+    /// - An absent field is set to zeros, & its presence bit is set too if it has one.
+    /// - A field in the tail has no calls, since it can't be set in place.
+    fn setter_statements(
+        &self,
+        field: &StructFieldContext,
+        bytes: &str,
+        value: &str,
+        support: &str,
+    ) -> Vec<String> {
+        let mut statements: Vec<String> = Vec::default();
+        if let Some(encode) = self.encode_field_statement(field, bytes, value, support) {
+            statements.push(encode);
+            if let FieldPresence::Bit { offset, bit } = field.presence() {
+                statements.push(self.presence_bit_write(bytes, value, support, offset, bit));
+            }
+        }
+        statements
     }
 }

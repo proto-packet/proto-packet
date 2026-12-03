@@ -354,7 +354,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(FunctionNames {
+        Ok(super::FunctionNames {
             new: proto_packet::support::required_field(new_, "new")?,
             decode: proto_packet::support::required_field(decode_, "decode")?,
             as_bytes: proto_packet::support::required_field(as_bytes_, "as_bytes")?,
@@ -365,7 +365,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(FunctionNames {
+        Ok(super::FunctionNames {
             new: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             decode: proto_packet::support::next_element::<u8, _>(&mut seq, 1, &self)?,
             as_bytes: proto_packet::support::next_element::<u8, _>(&mut seq, 2, &self)?,

@@ -428,8 +428,8 @@ impl Small {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -494,16 +494,18 @@ impl Small {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            id: unsafe { fields.decode_unchecked::<u64>(1, 0) },
-            user_id: unsafe { fields.decode_unchecked::<u32>(2, 1) },
-            created: unsafe { fields.decode_unchecked::<proto_packet::types::Millitime>(3, 2) },
-            name: unsafe { fields.decode_unchecked::<String>(4, 3) },
-            email: unsafe { fields.decode_unchecked::<String>(5, 4) },
-            role: unsafe { fields.decode_unchecked::<crate::pp_message::small::Role>(6, 5) },
-            active: unsafe { fields.decode_unchecked::<bool>(7, 6) },
-            age: unsafe { fields.decode_unchecked::<u32>(8, 7) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                id: fields.decode_unchecked::<u64>(1, 0),
+                user_id: fields.decode_unchecked::<u32>(2, 1),
+                created: fields.decode_unchecked::<proto_packet::types::Millitime>(3, 2),
+                name: fields.decode_unchecked::<String>(4, 3),
+                email: fields.decode_unchecked::<String>(5, 4),
+                role: fields.decode_unchecked::<crate::pp_message::small::Role>(6, 5),
+                active: fields.decode_unchecked::<bool>(7, 6),
+                age: fields.decode_unchecked::<u32>(8, 7),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.id.is_some())

@@ -377,29 +377,31 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AmountVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: Amount = match key.as_str() {
-            "Number" => Amount::Number(proto_packet::support::next_value::<u32, _>(&mut map)?),
-            "1" => Amount::Number(proto_packet::support::next_encoded_value::<u32, _>(
+        let value: super::Amount = match key.as_str() {
+            "Number" => {
+                super::Amount::Number(proto_packet::support::next_value::<u32, _>(&mut map)?)
+            }
+            "1" => super::Amount::Number(proto_packet::support::next_encoded_value::<u32, _>(
                 &mut map,
             )?),
             "OldNumber" => {
-                Amount::OldNumber(proto_packet::support::next_value::<u16, _>(&mut map)?)
+                super::Amount::OldNumber(proto_packet::support::next_value::<u16, _>(&mut map)?)
             }
-            "2" => Amount::OldNumber(proto_packet::support::next_encoded_value::<u16, _>(
+            "2" => super::Amount::OldNumber(proto_packet::support::next_encoded_value::<u16, _>(
                 &mut map,
             )?),
             "Nothing" => {
                 proto_packet::support::next_empty_value(&mut map)?;
-                Amount::Nothing
+                super::Amount::Nothing
             }
             "3" => {
                 proto_packet::support::next_encoded_empty_value(&mut map)?;
-                Amount::Nothing
+                super::Amount::Nothing
             }
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                Amount::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::Amount::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
             }
         };
         proto_packet::support::end_case(&mut map)?;
@@ -411,7 +413,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AmountVisitor {
         E: proto_packet::serde::de::Error,
     {
         match text {
-            "Nothing" => Ok(Amount::Nothing),
+            "Nothing" => Ok(super::Amount::Nothing),
             text => Err(proto_packet::support::unknown_case(text)),
         }
     }

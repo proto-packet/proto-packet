@@ -1,5 +1,5 @@
 use crate::rust::{Form, ProjectContext, RustGenerator};
-use proto_packet_tree::{GeneralType, QualifiedName, TypeTag};
+use proto_packet_tree::{GeneralType, QualifiedName, QualifiedNameRef, TypeTag};
 use std::collections::BTreeSet;
 
 impl RustGenerator {
@@ -16,7 +16,8 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A builder borrows the data it is written from.
-    /// - Text is a `&str`, a list is a `List` of the runtime & a map is a `Map` of the runtime.
+    /// - Text is a `&str`.
+    /// - A list, a set or a map is the `List`, the `Set` or the `Map` of the runtime.
     /// - A struct, a message or a variant is its own builder.
     /// - An enum & a struct that is `Copy` are the native type.
     /// - A native type is built as it is, without allocation.
@@ -61,7 +62,7 @@ impl RustGenerator {
     /// Gets the type of an element of the `type_tag` in a list of a builder.
     ///
     /// # Note
-    /// - An array, a map & an optional value of native values are native.
+    /// - An array, a set, a map & an optional value of native values are native.
     /// - A slice of native values is borrowed from the data as it is.
     /// - A value that isn't native is written from its sources.
     fn builder_element_type(&self, project_context: &ProjectContext, type_tag: &TypeTag) -> String {
@@ -74,14 +75,7 @@ impl RustGenerator {
             TypeTag::General(GeneralType::Bitset) => {
                 format!("&{lifetime} {}", self.rust_type(type_tag))
             }
-            TypeTag::Named(name) => {
-                let path: String = self.rust_form_path(name.to_ref(), Form::Builder);
-                if project_context.is_builder_borrowed(name.to_ref()) {
-                    format!("{path}<{lifetime}>")
-                } else {
-                    path
-                }
-            }
+            TypeTag::Named(name) => self.builder_named_type(project_context, name.to_ref()),
             TypeTag::List { base } => format!(
                 "{}::List<{lifetime}, {}>",
                 Self::BUILD,
@@ -95,6 +89,23 @@ impl RustGenerator {
             TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
                 self.rust_type(type_tag).to_string()
             }
+        }
+    }
+
+    /// Gets the builder of the struct, the message or the variant with the linked `name`.
+    ///
+    /// # Note
+    /// - A builder that borrows data has the lifetime of the data.
+    fn builder_named_type(
+        &self,
+        project_context: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+    ) -> String {
+        let path: String = self.rust_form_path(name, Form::Builder);
+        if project_context.is_builder_borrowed(name) {
+            format!("{path}<{}>", Self::BUILDER_LIFETIME)
+        } else {
+            path
         }
     }
 

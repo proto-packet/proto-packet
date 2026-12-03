@@ -116,14 +116,14 @@ impl SizesBuf {
         index: usize,
         value: &str,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<String, _>(
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<String, _>(
                 self.as_ref().old_names().as_bytes(),
                 index,
                 &value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 2, 0, 0, &encoded) }
+            )?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 2, 0, 0, &encoded)
+        }
     }
 }
 

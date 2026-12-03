@@ -163,6 +163,7 @@ impl BoxedFields {
     /// Sets the element at the `index` of the `four` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_four_at(&mut self, index: usize, value: String) -> Option<String> {
         let element: &mut String = self.four.as_mut()?.get_mut(index)?;
         Some(std::mem::replace(element, value))
@@ -243,8 +244,7 @@ impl BoxedFields {
                 target,
                 24,
             );
-            let end: usize = support::write_optional_value_unchecked(self.four(), target, 25);
-            end
+            support::write_optional_value_unchecked(self.four(), target, 25)
         }
     }
 }
@@ -457,7 +457,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(BoxedFields {
+        Ok(super::BoxedFields {
             one: proto_packet::support::required_field(one_, "one")?,
             two: two_,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -470,7 +470,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(BoxedFields {
+        Ok(super::BoxedFields {
             one: proto_packet::support::next_element::<Box<crate::boxing::Point>, _>(
                 &mut seq, 0, &self,
             )?,

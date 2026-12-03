@@ -3,7 +3,7 @@ use crate::rust::{
 };
 use code_gen::rust::{
     Access, Function, Struct as RustStruct, StructField as RustField, Var, WithAccess,
-    WithAttributes, WithComments, WithDerives, WithGenerics, WithStructFields,
+    WithComments, WithGenerics, WithStructFields,
 };
 use code_gen::{Block, WithStatements};
 
@@ -18,36 +18,33 @@ impl RustGenerator {
     /// - A `Copy` native type is built as it is, without allocation.
     pub(crate) fn gen_struct_builder(&self, context: &StructContext, block: &mut Block) {
         if context.is_copy() {
-            let native: String = self.form_ident(context, Form::Native);
-            let deprecated: &str = if context.is_deprecated() {
-                "#[deprecated]\n"
-            } else {
-                ""
-            };
-            block.add_literal(format!(
-                "/// The builder of a [{native}](super::{native}) is the native struct, since it is `Copy`.\n{deprecated}pub type {} = super::{native};",
-                self.form_ident(context, Form::Builder)
-            ));
+            block.add_literal(self.gen_struct_builder_alias(context));
             return;
         }
         block.add_statement(self.gen_struct_builder_dec(context));
         block.add_empty_line();
         let value = |field: &StructFieldContext| self.builder_value_expression(field);
-        let len_nested: Option<Function> = context
-            .levels()
-            .is_counted()
-            .then(|| self.gen_struct_len_nested(Self::SOURCE_LEN_NESTED, context, value));
-        let encoded_len: Function =
-            self.gen_encoded_len("builder")
-                .with_literal(match len_nested {
-                    Some(_) => self.len_with_levels(),
-                    None => self.struct_encoded_len(context, value),
-                });
+        let (encoded_len, len_nested): (Function, Option<Function>) =
+            self.gen_struct_len_functions(context, "builder", value);
         let encode_unchecked: Function =
             self.struct_encode_to_slice_function(context, "builder", value);
         block.add_statement(self.gen_builder_encoding(context, encoded_len, encode_unchecked));
         block.add_empty_line();
         block.add_statement(self.gen_builder_source(context, len_nested));
+    }
+
+    /// Generates the type alias that makes the native struct the builder, since it is `Copy`.
+    fn gen_struct_builder_alias(&self, context: &StructContext) -> String {
+        let native: String = self.form_ident(context, Form::Native);
+        let deprecated: &str = if context.is_deprecated() {
+            "#[deprecated]\n"
+        } else {
+            ""
+        };
+        format!(
+            "/// The builder of a [{native}](super::{native}).\n///\n/// # Note\n/// - The builder is the native struct, since it is `Copy`.\n{deprecated}pub type {} = super::{native};",
+            self.form_ident(context, Form::Builder)
+        )
     }
 
     /// Generates the declaration.
@@ -58,17 +55,16 @@ impl RustGenerator {
         let native: String = self.form_ident(context, Form::Native);
         let mut dec: RustStruct = RustStruct::from(self.form_ident(context, Form::Builder))
             .with_comment(format!(
-                " The fields of a [{native}](super::{native}) as borrowed data, to encode without the native struct."
+                " The fields of a [{native}](super::{native}), to encode without the native struct."
             ));
         if context.is_builder_borrowed() {
             dec.add_generic(Self::BUILDER_LIFETIME);
         }
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        for derive in ["Copy", "Clone", "Debug"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            context.is_deprecated(),
+            &["Copy", "Clone", "Debug"],
+        );
         for field in context.fields() {
             let builder_field: RustField = RustField::from(Var::from((
                 field.ident(),
@@ -85,22 +81,15 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The expression is what the getter of the native struct returns for the field.
-    /// - A struct, a message, a variant, an optional value, a list, a set or a map is borrowed here.
-    /// - Any other field of a builder already is a value or a borrow.
+    /// - A value or an enum is returned as it is.
+    /// - Any other field is returned as a borrow, so a field that isn't one is borrowed here.
     fn builder_value_expression(&self, field: &StructFieldContext) -> String {
         let ident: &str = field.ident();
-        let is_held: bool = match field.kind() {
-            FieldKind::TypeDec { .. } => !field.builder_type().starts_with('&'),
-            FieldKind::Element { .. }
-            | FieldKind::List { .. }
-            | FieldKind::Set { .. }
-            | FieldKind::Map { .. } => true,
-            _ => false,
-        };
-        match (is_held, field.is_optional()) {
-            (true, false) => format!("&self.{ident}"),
-            (true, true) => format!("self.{ident}.as_ref()"),
-            (false, _) => format!("self.{ident}"),
+        let is_value: bool = matches!(field.kind(), FieldKind::Value | FieldKind::Enum);
+        match (is_value || field.is_builder_borrow(), field.is_optional()) {
+            (true, _) => format!("self.{ident}"),
+            (false, false) => format!("&self.{ident}"),
+            (false, true) => format!("self.{ident}.as_ref()"),
         }
     }
 }

@@ -193,14 +193,13 @@ impl OptionalValuesBuf {
         index: usize,
         value: &Option<u32>,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<Option<u32>, _>(
-                self.as_ref().one().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 0, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
+                Option<u32>,
+                _,
+            >(self.as_ref().one().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 0, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `two` field.
@@ -214,14 +213,14 @@ impl OptionalValuesBuf {
         index: usize,
         value: &Option<String>,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::array_with_element_unchecked::<Option<String>, 3, _>(
-                self.as_ref().two().as_bytes(),
-                index,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 1, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::array_with_element_unchecked::<
+                Option<String>,
+                3,
+                _,
+            >(self.as_ref().two().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 1, &encoded)
+        }
     }
 
     /// Sets the value of the `key` of the `three` field.
@@ -234,34 +233,32 @@ impl OptionalValuesBuf {
         key: &Option<u8>,
         value: &Option<String>,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::map_with_entry_unchecked::<Option<u8>, Option<String>, _>(
-                self.as_ref().three().as_bytes(),
-                key,
-                value,
-            )
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 2, &encoded) }
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
+                Option<u8>,
+                Option<String>,
+                _,
+            >(self.as_ref().three().as_bytes(), key, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 2, &encoded)
+        }
     }
 
-    /// Removes the entry of the `key` from the `three` field. Returns if the key was in the map.
+    /// Removes the `key` from the `three` field. Returns if it was in the map.
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
     pub fn remove_three_entry(&mut self, key: &Option<u8>) -> Result<bool, proto_packet::Error> {
-        match unsafe {
-            proto_packet::support::map_without_entry_unchecked::<Option<u8>, Option<String>>(
+        unsafe {
+            match proto_packet::support::map_without_entry_unchecked::<Option<u8>, Option<String>>(
                 self.as_ref().three().as_bytes(),
                 key,
-            )
-        }? {
-            Some(encoded) => {
-                unsafe {
-                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 2, &encoded)
-                }?;
-                Ok(true)
+            )? {
+                Some(encoded) => {
+                    proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 2, &encoded)?;
+                    Ok(true)
+                }
+                None => Ok(false),
             }
-            None => Ok(false),
         }
     }
 
@@ -276,13 +273,13 @@ impl OptionalValuesBuf {
         index: usize,
         value: &Option<crate::structs::optional_values::Color>,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
                 Option<crate::structs::optional_values::Color>,
                 _,
-            >(self.as_ref().six().as_bytes(), index, value)
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 4, &encoded) }
+            >(self.as_ref().six().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 4, &encoded)
+        }
     }
 
     /// Sets the element at the `index` of the `seven` field.
@@ -296,13 +293,13 @@ impl OptionalValuesBuf {
         index: usize,
         value: &Option<crate::structs::optional_values::Shape>,
     ) -> Result<(), proto_packet::Error> {
-        let encoded: Vec<u8> = unsafe {
-            proto_packet::support::list_with_element_unchecked::<
+        unsafe {
+            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
                 Option<crate::structs::optional_values::Shape>,
                 _,
-            >(self.as_ref().seven().as_bytes(), index, value)
-        }?;
-        unsafe { proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 5, &encoded) }
+            >(self.as_ref().seven().as_bytes(), index, value)?;
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 7, 5, 5, &encoded)
+        }
     }
 }
 

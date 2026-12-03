@@ -1,10 +1,9 @@
 use crate::rust::{
-    FieldKind, Form, RustGenerator, StructContext, StructFieldContext, TypeDecContext, TypedField,
+    Form, RustGenerator, StructContext, StructFieldContext, TypeDecContext, TypedField,
 };
 use code_gen::rust::{
     Access, Enum, Function, ImplBlock, MatchCase, MatchStatement, Receiver, Signature, Var,
-    WithAccess, WithAttributes, WithComments, WithDerives, WithFunctions, WithGenerics,
-    WithReceiver, WithResult, WithVarParams,
+    WithAccess, WithComments, WithFunctions, WithGenerics, WithReceiver, WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
@@ -22,26 +21,35 @@ impl RustGenerator {
 
         block.add_statement(self.gen_view_mut_dec(context));
         block.add_empty_line();
-        block.add_statement(self.gen_view_mut_from(
-            context,
-            format!("&'a mut super::{native}"),
-            "Self::Native(value)",
-        ));
+        block.add_statement(
+            self.gen_view_mut_from(
+                context,
+                format!("&'a mut super::{native}"),
+                self.view_case_expression(Self::VIEW_NATIVE, "value")
+                    .as_str(),
+            ),
+        );
         block.add_empty_line();
-        block.add_statement(self.gen_view_mut_from(
-            context,
-            format!("super::{mut_ident}<'a>"),
-            "Self::Encoded(value)",
-        ));
+        block.add_statement(
+            self.gen_view_mut_from(
+                context,
+                format!("super::{mut_ident}<'a>"),
+                self.view_case_expression(Self::VIEW_ENCODED, "value")
+                    .as_str(),
+            ),
+        );
         block.add_empty_line();
-        block.add_statement(self.gen_view_mut_from(
-            context,
-            format!("&'a mut super::{buf}"),
-            "Self::Encoded(value.as_mut())",
-        ));
+        block.add_statement(
+            self.gen_view_mut_from(
+                context,
+                format!("&'a mut super::{buf}"),
+                self.view_case_expression(Self::VIEW_ENCODED, "value.as_mut()")
+                    .as_str(),
+            ),
+        );
         block.add_empty_line();
         block.add_statement(self.gen_view_mut_conversions(context));
-        if !context.header_fields().is_empty() {
+        if context.has_header_fields() {
             block.add_empty_line();
             block.add_statement(self.gen_view_mut_fields(context));
         }
@@ -66,10 +74,7 @@ impl RustGenerator {
                 Self::VIEW_ENCODED,
                 format!("super::{mut_ident}<'a>"),
             ));
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, context.is_deprecated());
-        dec.add_derive("Debug");
-        dec.set_access(Access::Public);
+        self.add_type_attributes(&mut dec, context.is_deprecated(), &["Debug"]);
         dec
     }
 
@@ -133,11 +138,7 @@ impl RustGenerator {
         let signature: Signature = Signature::from(setter.as_str())
             .with_receiver(Receiver::BorrowedMut)
             .with_param(Var::from(("value", field.rust_type().clone())));
-        let is_borrowed: bool = matches!(
-            field.kind(),
-            FieldKind::TypeDec { .. } | FieldKind::Array { .. } | FieldKind::Element { .. }
-        );
-        let argument: &str = match (is_borrowed, field.is_optional()) {
+        let argument: &str = match (self.is_getter_borrowed(field), field.is_optional()) {
             (true, false) => "&value",
             (true, true) => "value.as_ref()",
             (false, _) => "value",
@@ -151,11 +152,7 @@ impl RustGenerator {
                 MatchCase::from(format!("Self::{}(encoded)", Self::VIEW_ENCODED))
                     .with_semi(format!("encoded.{setter}({argument})")),
             );
-        let setter: Function = Function::from(signature)
-            .with_comment(format!(" Sets the `{}` field.", field.name()))
-            .with_access(Access::Public)
-            .with_statement(set);
-        self.with_deprecated(setter, field.is_deprecated())
+        self.gen_setter(field, signature).with_statement(set)
     }
 
     /// Gets the type of the view mut with an anonymous lifetime.

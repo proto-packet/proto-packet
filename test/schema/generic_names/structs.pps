@@ -1,0 +1,6 @@
+// A struct named like the generic param of a visitor.
+struct A {
+
+    // A field.
+    one: u8;
+}

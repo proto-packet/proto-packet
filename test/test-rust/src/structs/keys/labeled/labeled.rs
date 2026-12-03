@@ -127,8 +127,7 @@ impl Labeled {
 
         unsafe {
             support::write_value_unchecked(&self.number(), target, 0);
-            let end: usize = support::write_value_unchecked(self.label(), target, 1);
-            end
+            support::write_value_unchecked(self.label(), target, 1)
         }
     }
 }
@@ -295,7 +294,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LabeledVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Labeled {
+        Ok(super::Labeled {
             label: proto_packet::support::required_field(label_, "label")?,
             number: proto_packet::support::required_field(number_, "number")?,
         })
@@ -305,7 +304,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LabeledVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Labeled {
+        Ok(super::Labeled {
             label: proto_packet::support::next_element::<crate::messages::nested::Label, _>(
                 &mut seq, 0, &self,
             )?,

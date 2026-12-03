@@ -205,6 +205,7 @@ impl EnumCollections {
     /// Sets the element at the `index` of the `four` field. Returns the previous element.
     ///
     /// An `index` past the last element returns `None` & leaves the field as it is.
+    /// An absent field returns `None` too.
     pub fn set_four_at(
         &mut self,
         index: usize,
@@ -266,8 +267,7 @@ impl EnumCollections {
             support::write_value_unchecked(&u8::from(self.four().is_some()), target, 10);
             let end: usize = support::write_value_unchecked(self.one(), target, 15);
             support::encode_end_unchecked(end - 11, target, 11);
-            let end: usize = support::write_value_unchecked(self.three(), target, end);
-            end
+            support::write_value_unchecked(self.three(), target, end)
         }
     }
 }
@@ -486,7 +486,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(EnumCollections {
+        Ok(super::EnumCollections {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -498,7 +498,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(EnumCollections {
+        Ok(super::EnumCollections {
             one: proto_packet::support::next_element::<Vec<crate::enums::colors::Color>, _>(
                 &mut seq, 0, &self,
             )?,

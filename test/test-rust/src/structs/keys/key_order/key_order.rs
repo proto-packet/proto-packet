@@ -551,8 +551,7 @@ impl KeyOrder {
             support::encode_end_unchecked(end, target, 28);
             let end: usize = support::write_value_unchecked(self.pairs(), target, end);
             support::encode_end_unchecked(end, target, 32);
-            let end: usize = support::write_value_unchecked(self.labeled(), target, end);
-            end
+            support::write_value_unchecked(self.labeled(), target, end)
         }
     }
 }
@@ -870,7 +869,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(KeyOrder {
+        Ok(super::KeyOrder {
             signed: proto_packet::support::required_field(signed_, "signed")?,
             chars: proto_packet::support::required_field(chars_, "chars")?,
             floats: proto_packet::support::required_field(floats_, "floats")?,
@@ -888,7 +887,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(KeyOrder {
+        Ok(super::KeyOrder {
             signed: proto_packet::support::next_element::<std::collections::BTreeMap<i32, u8>, _>(
                 &mut seq, 0, &self,
             )?,

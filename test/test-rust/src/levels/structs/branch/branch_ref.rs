@@ -29,50 +29,64 @@ impl BranchRef<'_> {
         support::check_nested_levels(levels, 1)?;
         support::check_tail(bytes, 24, 2)?;
         support::check_unused_bits(bytes[23], 5)?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 23, 0) } {
-            <crate::levels::structs::Leaf as support::Element>::validate_nested_element(
-                &bytes[0..4],
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 23, 0) {
+                <crate::levels::structs::Leaf as support::Element>::validate_nested_element(
+                    &bytes[0..4],
+                    levels - 1,
+                )?;
+            } else {
+                support::check_absent(bytes, 0, 4)?;
+            }
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 23, 1) {
+                <crate::levels::structs::Twig as support::Element>::validate_nested_element(
+                    &bytes[4..8],
+                    levels - 1,
+                )?;
+            } else {
+                support::check_absent(bytes, 4, 4)?;
+            }
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 23, 2) {
+                crate::levels::structs::BudRef::validate_nested(&bytes[8..13], levels - 1)?;
+            } else {
+                support::check_absent(bytes, 8, 5)?;
+            }
+        }
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 23, 3) {
+                support::ArrayRef::<crate::levels::structs::Bud, 2>::validate_nested(
+                    &bytes[13..23],
+                    levels - 1,
+                )?;
+            } else {
+                support::check_absent(bytes, 13, 10)?;
+            }
+        }
+        unsafe {
+            support::ListRef::<crate::levels::structs::Bud>::validate_nested(
+                support::read_tail_unchecked(bytes, 24, 2, 0),
                 levels - 1,
             )?;
-        } else {
-            support::check_absent(bytes, 0, 4)?;
         }
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 23, 1) } {
-            <crate::levels::structs::Twig as support::Element>::validate_nested_element(
-                &bytes[4..8],
+        unsafe {
+            support::MapRef::<u8, crate::levels::structs::Bud>::validate_nested(
+                support::read_tail_unchecked(bytes, 24, 2, 1),
                 levels - 1,
             )?;
-        } else {
-            support::check_absent(bytes, 4, 4)?;
         }
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 23, 2) } {
-            crate::levels::structs::BudRef::validate_nested(&bytes[8..13], levels - 1)?;
-        } else {
-            support::check_absent(bytes, 8, 5)?;
-        }
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 23, 3) } {
-            support::ArrayRef::<crate::levels::structs::Bud, 2>::validate_nested(
-                &bytes[13..23],
-                levels - 1,
-            )?;
-        } else {
-            support::check_absent(bytes, 13, 10)?;
-        }
-        support::ListRef::<crate::levels::structs::Bud>::validate_nested(
-            unsafe { support::read_tail_unchecked(bytes, 24, 2, 0) },
-            levels - 1,
-        )?;
-        support::MapRef::<u8, crate::levels::structs::Bud>::validate_nested(
-            unsafe { support::read_tail_unchecked(bytes, 24, 2, 1) },
-            levels - 1,
-        )?;
-        if unsafe { support::decode_bool_bit_unchecked(bytes, 23, 4) } {
-            crate::levels::structs::BranchRef::validate_nested(
-                unsafe { support::read_tail_unchecked(bytes, 24, 2, 2) },
-                levels - 1,
-            )?;
-        } else {
-            support::check_absent_entry(unsafe { support::read_tail_unchecked(bytes, 24, 2, 2) })?;
+        unsafe {
+            if support::decode_bool_bit_unchecked(bytes, 23, 4) {
+                crate::levels::structs::BranchRef::validate_nested(
+                    support::read_tail_unchecked(bytes, 24, 2, 2),
+                    levels - 1,
+                )?;
+            } else {
+                support::check_absent_entry(support::read_tail_unchecked(bytes, 24, 2, 2))?;
+            }
         }
         Ok(())
     }
@@ -132,56 +146,56 @@ impl<'a> BranchRef<'a> {
     /// Gets the `leaf` field.
     #[must_use]
     pub fn leaf(&self) -> Option<crate::levels::structs::LeafRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 0) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<crate::levels::structs::Leaf>(
-                    self.bytes, 0,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 0) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    crate::levels::structs::Leaf,
+                >(self.bytes, 0))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `twig` field.
     #[must_use]
     pub fn twig(&self) -> Option<crate::levels::structs::TwigRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 1) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<crate::levels::structs::Twig>(
-                    self.bytes, 4,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 1) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    crate::levels::structs::Twig,
+                >(self.bytes, 4))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `bud` field.
     #[must_use]
     pub fn bud(&self) -> Option<crate::levels::structs::BudRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 2) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<crate::levels::structs::Bud>(
-                    self.bytes, 8,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 2) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    crate::levels::structs::Bud,
+                >(self.bytes, 8))
+            } else {
+                None
+            }
         }
     }
 
     /// Gets the `pair` field.
     #[must_use]
     pub fn pair(&self) -> Option<proto_packet::io::ArrayRef<'a, crate::levels::structs::Bud, 2>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 3) } {
-            Some(unsafe {
-                proto_packet::support::read_value_unchecked::<[crate::levels::structs::Bud; 2]>(
-                    self.bytes, 13,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 3) {
+                Some(proto_packet::support::read_value_unchecked::<
+                    [crate::levels::structs::Bud; 2],
+                >(self.bytes, 13))
+            } else {
+                None
+            }
         }
     }
 
@@ -206,14 +220,14 @@ impl<'a> BranchRef<'a> {
     /// Gets the `next` field.
     #[must_use]
     pub fn next(&self) -> Option<crate::levels::structs::BranchRef<'a>> {
-        if unsafe { proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 4) } {
-            Some(unsafe {
-                proto_packet::support::read_tail_value_unchecked::<crate::levels::structs::Branch>(
-                    self.bytes, 24, 2, 2,
-                )
-            })
-        } else {
-            None
+        unsafe {
+            if proto_packet::support::decode_bool_bit_unchecked(self.bytes, 23, 4) {
+                Some(proto_packet::support::read_tail_value_unchecked::<
+                    crate::levels::structs::Branch,
+                >(self.bytes, 24, 2, 2))
+            } else {
+                None
+            }
         }
     }
 }

@@ -350,7 +350,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GlyphVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(Glyph {
+        Ok(super::Glyph {
             character: proto_packet::support::required_field(character_, "character")?,
             width: proto_packet::support::required_field(width_, "width")?,
             id: proto_packet::support::required_field(id_, "id")?,
@@ -361,7 +361,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GlyphVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(Glyph {
+        Ok(super::Glyph {
             character: proto_packet::support::next_element::<char, _>(&mut seq, 0, &self)?,
             width: proto_packet::support::next_element::<proto_packet::types::Float64, _>(
                 &mut seq, 1, &self,

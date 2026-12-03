@@ -654,71 +654,88 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerCasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let key: proto_packet::support::Key<'de> = proto_packet::support::case_key(&mut map)?;
-        let value: IntegerCases = match key.as_str() {
-            "One" => IntegerCases::One(proto_packet::support::next_value::<Option<u8>, _>(
+        let value: super::IntegerCases = match key.as_str() {
+            "One" => super::IntegerCases::One(proto_packet::support::next_value::<Option<u8>, _>(
                 &mut map,
             )?),
-            "1" => IntegerCases::One(proto_packet::support::next_encoded_value::<Option<u8>, _>(
+            "1" => super::IntegerCases::One(proto_packet::support::next_encoded_value::<
+                Option<u8>,
+                _,
+            >(&mut map)?),
+            "Two" => super::IntegerCases::Two(proto_packet::support::next_value::<Option<u16>, _>(
                 &mut map,
             )?),
-            "Two" => IntegerCases::Two(proto_packet::support::next_value::<Option<u16>, _>(
-                &mut map,
-            )?),
-            "2" => IntegerCases::Two(proto_packet::support::next_encoded_value::<Option<u16>, _>(
-                &mut map,
-            )?),
-            "Three" => IntegerCases::Three(proto_packet::support::next_value::<Option<u32>, _>(
-                &mut map,
-            )?),
-            "3" => IntegerCases::Three(
-                proto_packet::support::next_encoded_value::<Option<u32>, _>(&mut map)?,
+            "2" => super::IntegerCases::Two(proto_packet::support::next_encoded_value::<
+                Option<u16>,
+                _,
+            >(&mut map)?),
+            "Three" => super::IntegerCases::Three(proto_packet::support::next_value::<
+                Option<u32>,
+                _,
+            >(&mut map)?),
+            "3" => super::IntegerCases::Three(proto_packet::support::next_encoded_value::<
+                Option<u32>,
+                _,
+            >(&mut map)?),
+            "Four" => super::IntegerCases::Four(
+                proto_packet::support::next_value::<Option<u64>, _>(&mut map)?,
             ),
-            "Four" => IntegerCases::Four(proto_packet::support::next_value::<Option<u64>, _>(
+            "4" => super::IntegerCases::Four(proto_packet::support::next_encoded_value::<
+                Option<u64>,
+                _,
+            >(&mut map)?),
+            "Five" => super::IntegerCases::Five(proto_packet::support::next_value::<
+                Option<u128>,
+                _,
+            >(&mut map)?),
+            "5" => super::IntegerCases::Five(proto_packet::support::next_encoded_value::<
+                Option<u128>,
+                _,
+            >(&mut map)?),
+            "Six" => super::IntegerCases::Six(proto_packet::support::next_value::<Option<i8>, _>(
                 &mut map,
             )?),
-            "4" => IntegerCases::Four(proto_packet::support::next_encoded_value::<Option<u64>, _>(
-                &mut map,
-            )?),
-            "Five" => IntegerCases::Five(proto_packet::support::next_value::<Option<u128>, _>(
-                &mut map,
-            )?),
-            "5" => IntegerCases::Five(
-                proto_packet::support::next_encoded_value::<Option<u128>, _>(&mut map)?,
+            "6" => super::IntegerCases::Six(proto_packet::support::next_encoded_value::<
+                Option<i8>,
+                _,
+            >(&mut map)?),
+            "Seven" => super::IntegerCases::Seven(proto_packet::support::next_value::<
+                Option<i16>,
+                _,
+            >(&mut map)?),
+            "7" => super::IntegerCases::Seven(proto_packet::support::next_encoded_value::<
+                Option<i16>,
+                _,
+            >(&mut map)?),
+            "Eight" => super::IntegerCases::Eight(proto_packet::support::next_value::<
+                Option<i32>,
+                _,
+            >(&mut map)?),
+            "8" => super::IntegerCases::Eight(proto_packet::support::next_encoded_value::<
+                Option<i32>,
+                _,
+            >(&mut map)?),
+            "Nine" => super::IntegerCases::Nine(
+                proto_packet::support::next_value::<Option<i64>, _>(&mut map)?,
             ),
-            "Six" => IntegerCases::Six(proto_packet::support::next_value::<Option<i8>, _>(
-                &mut map,
-            )?),
-            "6" => IntegerCases::Six(proto_packet::support::next_encoded_value::<Option<i8>, _>(
-                &mut map,
-            )?),
-            "Seven" => IntegerCases::Seven(proto_packet::support::next_value::<Option<i16>, _>(
-                &mut map,
-            )?),
-            "7" => IntegerCases::Seven(
-                proto_packet::support::next_encoded_value::<Option<i16>, _>(&mut map)?,
+            "9" => super::IntegerCases::Nine(proto_packet::support::next_encoded_value::<
+                Option<i64>,
+                _,
+            >(&mut map)?),
+            "Ten" => super::IntegerCases::Ten(
+                proto_packet::support::next_value::<Option<i128>, _>(&mut map)?,
             ),
-            "Eight" => IntegerCases::Eight(proto_packet::support::next_value::<Option<i32>, _>(
-                &mut map,
-            )?),
-            "8" => IntegerCases::Eight(
-                proto_packet::support::next_encoded_value::<Option<i32>, _>(&mut map)?,
-            ),
-            "Nine" => IntegerCases::Nine(proto_packet::support::next_value::<Option<i64>, _>(
-                &mut map,
-            )?),
-            "9" => IntegerCases::Nine(proto_packet::support::next_encoded_value::<Option<i64>, _>(
-                &mut map,
-            )?),
-            "Ten" => IntegerCases::Ten(proto_packet::support::next_value::<Option<i128>, _>(
-                &mut map,
-            )?),
-            "10" => IntegerCases::Ten(
-                proto_packet::support::next_encoded_value::<Option<i128>, _>(&mut map)?,
-            ),
+            "10" => super::IntegerCases::Ten(proto_packet::support::next_encoded_value::<
+                Option<i128>,
+                _,
+            >(&mut map)?),
             key => {
                 let (tag_number, value): (std::num::NonZeroU16, Vec<u8>) =
                     proto_packet::support::next_unrecognized_case(key, &mut map)?;
-                IntegerCases::Unrecognized(unrecognized::UnrecognizedCase { tag_number, value })
+                super::IntegerCases::Unrecognized(unrecognized::UnrecognizedCase {
+                    tag_number,
+                    value,
+                })
             }
         };
         proto_packet::support::end_case(&mut map)?;

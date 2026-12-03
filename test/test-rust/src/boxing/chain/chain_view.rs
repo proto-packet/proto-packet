@@ -127,19 +127,19 @@ impl<'a> ChainView<'a> {
                     tag_number: unrecognized.tag_number(),
                     value: unrecognized.value(),
                 },
+                super::Chain::End => ChainViewCase::End,
                 super::Chain::Next(value) => ChainViewCase::Next(
                     <crate::boxing::Link as proto_packet::io::Element>::element_view(value),
                 ),
-                super::Chain::End => ChainViewCase::End,
             },
             Self::Encoded(encoded) => match encoded.case() {
                 super::ChainRefCase::Unrecognized { tag_number, value } => {
                     ChainViewCase::Unrecognized { tag_number, value }
                 }
+                super::ChainRefCase::End => ChainViewCase::End,
                 super::ChainRefCase::Next(value) => ChainViewCase::Next(
                     <crate::boxing::Link as proto_packet::io::Element>::ref_view(value),
                 ),
-                super::ChainRefCase::End => ChainViewCase::End,
             },
         }
     }

@@ -96,6 +96,7 @@ impl BranchViewMut<'_> {
     ///
     /// # Errors
     /// Returns an error if the `index` is past the last element.
+    /// Returns an error if the field is absent.
     pub fn set_pair_at(
         &mut self,
         index: usize,

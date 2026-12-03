@@ -18,10 +18,18 @@ impl AddressRef<'_> {
         use proto_packet::support;
 
         support::check_tail(bytes, 0, 3)?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 0, 3, 0) })?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 0, 3, 1) })?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 0, 3, 2) })?;
-        support::check_utf8(unsafe { support::read_tail_unchecked(bytes, 0, 3, 3) })?;
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 0, 3, 0))?;
+        }
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 0, 3, 1))?;
+        }
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 0, 3, 2))?;
+        }
+        unsafe {
+            support::check_utf8(support::read_tail_unchecked(bytes, 0, 3, 3))?;
+        }
         Ok(())
     }
 }

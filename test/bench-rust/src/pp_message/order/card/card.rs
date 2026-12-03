@@ -206,8 +206,8 @@ impl Card {
     /// Encodes the message with its unknown fields to the `target`. Returns its length.
     ///
     /// # Safety
-    /// The encoded message must be within the `target`.
-    /// The `count` must be the number of fields the message type has that are present.
+    /// - The encoded message must be within the `target`.
+    /// - The `count` must be the number of fields the message type has that are present.
     #[cold]
     #[inline(never)]
     unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
@@ -260,10 +260,12 @@ impl Card {
     /// The `fields` must be a valid encoding.
     #[inline]
     unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
-        let mut message: Self = Self {
-            network: unsafe { fields.decode_unchecked::<String>(1, 0) },
-            last4: unsafe { fields.decode_unchecked::<u16>(2, 1) },
-            unknown_fields_: proto_packet::message::UnknownFields::default(),
+        let mut message: Self = unsafe {
+            Self {
+                network: fields.decode_unchecked::<String>(1, 0),
+                last4: fields.decode_unchecked::<u16>(2, 1),
+                unknown_fields_: proto_packet::message::UnknownFields::default(),
+            }
         };
         if fields.len()
             != usize::from(message.network.is_some()) + usize::from(message.last4.is_some())

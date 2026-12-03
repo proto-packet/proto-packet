@@ -3,13 +3,11 @@ use crate::rust::{Form, RustGenerator};
 use code_gen::rust::{
     Access, ConstInit, Function, ImplBlock, MatchCase, MatchStatement, Receiver, RustType,
     Signature, SignatureDec, Struct as RustStruct, StructField as RustField, Trait, Var,
-    WithAccess, WithAttributes, WithComments, WithDerives, WithFunctions, WithGenerics,
-    WithReceiver, WithResult, WithStructFields, WithTraitFunctions, WithVarParams,
+    WithAccess, WithAttributes, WithComments, WithFunctions, WithGenerics, WithReceiver,
+    WithResult, WithStructFields, WithTraitFunctions, WithVarParams,
 };
 use code_gen::{Block, Literal, WithStatements};
-use proto_packet_tree::{
-    QualifiedNameRef, Service, ServiceCall, WithCallName, WithDeprecated, WithTypeName,
-};
+use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, WithCallName, WithDeprecated};
 
 impl RustGenerator {
     //! Services
@@ -37,37 +35,19 @@ impl RustGenerator {
         vec![(Form::Native, block)]
     }
 
-    /// Gets the name in Rust of the `service`.
-    fn service_rust_name<'a>(&self, service: &'a Service) -> &'a str {
-        self.rust_name(service, service.type_name().value())
-    }
-
     /// Gets the Rust identifier of the trait of the `service`.
     fn service_ident(&self, service: &Service) -> String {
-        self.ident(self.service_rust_name(service))
+        self.ident(self.type_rust_name(service))
     }
 
     /// Gets the Rust identifier of the wrapper of the `service`. (ex: `GreeterService`)
     fn service_wrapper_ident(&self, service: &Service) -> String {
-        self.service_wrapper_type_ident(self.service_rust_name(service))
+        self.service_wrapper_type_ident(self.type_rust_name(service))
     }
 
     /// Gets the Rust identifier of the wrapper of the service with the `type_name`.
     pub(crate) fn service_wrapper_type_ident(&self, type_name: &str) -> String {
         self.ident(format!("{type_name}Service").as_str())
-    }
-
-    /// Gets the Rust identifier of the function of the `call`.
-    ///
-    /// # Note
-    /// - A call named `new` gets a trailing `_`, since clippy lints a `new` that takes `self`.
-    fn call_ident(&self, call: &ServiceCall) -> String {
-        let name: &str = self.rust_name(call, call.call_name().value());
-        if name == Self::CONSTRUCTOR {
-            format!("{name}_")
-        } else {
-            self.ident(name)
-        }
     }
 }
 
@@ -84,7 +64,7 @@ impl RustGenerator {
             .iter()
             .map(|call: &ServiceCall| self.rust_name(call, call.call_name().value()))
             .collect();
-        self.gen_lints(&[self.service_rust_name(service)], &calls)
+        self.gen_lints(&[self.type_rust_name(service)], &calls)
     }
 
     /// Generates the trait, with a function for each call.
@@ -133,12 +113,11 @@ impl RustGenerator {
                     " An implementation of [{ident}] as a runtime service."
                 ))
                 .with_field(RustField::from(("service", "S")));
-        dec.add_attribute("must_use");
-        self.add_deprecated(&mut dec, service.is_deprecated());
-        for derive in ["Clone", "Debug", "Default"] {
-            dec.add_derive(derive);
-        }
-        dec.set_access(Access::Public);
+        self.add_type_attributes(
+            &mut dec,
+            service.is_deprecated(),
+            &["Clone", "Debug", "Default"],
+        );
         dec
     }
 

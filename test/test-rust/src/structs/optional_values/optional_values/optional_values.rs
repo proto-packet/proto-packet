@@ -417,8 +417,7 @@ impl OptionalValues {
             support::encode_end_unchecked(end - 7, target, 19);
             let end: usize = support::write_value_unchecked(self.six(), target, end);
             support::encode_end_unchecked(end - 7, target, 23);
-            let end: usize = support::write_value_unchecked(self.seven(), target, end);
-            end
+            support::write_value_unchecked(self.seven(), target, end)
         }
     }
 }
@@ -688,7 +687,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(OptionalValues {
+        Ok(super::OptionalValues {
             one: proto_packet::support::required_field(one_, "one")?,
             two: proto_packet::support::required_field(two_, "two")?,
             three: proto_packet::support::required_field(three_, "three")?,
@@ -704,7 +703,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(OptionalValues {
+        Ok(super::OptionalValues {
             one: proto_packet::support::next_element::<Vec<Option<u32>>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<[Option<String>; 3], _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<

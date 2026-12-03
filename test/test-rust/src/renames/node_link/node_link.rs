@@ -276,7 +276,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeLinkVisitor {
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
-        Ok(NodeLink {
+        Ok(super::NodeLink {
             node: proto_packet::support::required_field(node_, "node")?,
         })
     }
@@ -285,7 +285,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeLinkVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(NodeLink {
+        Ok(super::NodeLink {
             node: proto_packet::support::next_element::<crate::renames::Node, _>(
                 &mut seq, 0, &self,
             )?,
