@@ -1,8 +1,8 @@
-use crate::GeneratedFileQueue;
-use crate::rust::{Form, ProjectContext, RustGenerator};
+use crate::rust::{Form, ModFile, ProjectContext, RustGenerator};
+use crate::{GeneratedFile, GeneratedFileQueue};
 use code_gen::{Block, Statement};
 use proto_packet_tree::{LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, WithTypeName};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 impl RustGenerator {
     //! Type Dec Files
@@ -11,23 +11,48 @@ impl RustGenerator {
     ///
     /// # Note
     /// - Every type declaration is a folder in the folder of its schema file's module.
-    /// - The folder of a type declaration has a file for each of its forms.
+    /// - The folder of a type declaration has a file for each of its forms, & a `mod.rs` file.
     /// - An enum & a service are one file, in the folder of its schema file's module.
     pub(crate) fn gen_type_dec_files(&self, project: &LinkedProject, queue: &GeneratedFileQueue) {
         let project_context: ProjectContext = self.project_context(project);
         for (mod_path, schema_file) in project.schema_files() {
             let mod_folder: PathBuf = self.mod_folder(mod_path.to_ref());
             for type_dec in schema_file.type_decs() {
-                let folder: PathBuf = self
-                    .type_dec_folder(mod_folder.as_path(), type_dec)
-                    .unwrap_or_else(|| mod_folder.clone());
                 let name: QualifiedName =
                     QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-                for (ident, block) in self.gen_type_dec(&project_context, name.to_ref(), type_dec) {
-                    let file_name: String = format!("{}.rs", self.mod_file_name(ident.as_str()));
-                    queue.push(self.generated_file(folder.join(file_name), block.to_code()));
+                let files: Vec<(String, Block)> =
+                    self.gen_type_dec(&project_context, name.to_ref(), type_dec);
+                match self.type_dec_folder(mod_folder.as_path(), type_dec) {
+                    Some(folder) => {
+                        queue.push(self.gen_type_dec_mod_file(folder.as_path(), &files));
+                        self.push_type_dec_files(queue, folder.as_path(), files);
+                    }
+                    None => self.push_type_dec_files(queue, mod_folder.as_path(), files),
                 }
             }
+        }
+    }
+
+    /// Generates the `mod.rs` file of the type declaration `folder`, with a module for each file.
+    fn gen_type_dec_mod_file(&self, folder: &Path, files: &[(String, Block)]) -> GeneratedFile {
+        let mut mod_file: ModFile = ModFile::default();
+        for (ident, _) in files {
+            mod_file.add_type_dec_mod(ident.clone());
+        }
+        let code: String = self.gen_mod_file(&mod_file).to_code();
+        self.generated_file(self.mod_file_path(folder), code)
+    }
+
+    /// Pushes each of the `files` of a type declaration onto the `queue`, in the `folder`.
+    fn push_type_dec_files(
+        &self,
+        queue: &GeneratedFileQueue,
+        folder: &Path,
+        files: Vec<(String, Block)>,
+    ) {
+        for (ident, block) in files {
+            let file_name: String = format!("{}.rs", self.mod_file_name(ident.as_str()));
+            queue.push(self.generated_file(folder.join(file_name), block.to_code()));
         }
     }
 

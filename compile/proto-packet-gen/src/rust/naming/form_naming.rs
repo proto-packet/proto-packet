@@ -14,15 +14,6 @@ impl RustGenerator {
             TypeDec::Service(_) => &Form::SERVICE,
         }
     }
-
-    /// Gets the Rust identifier of the module of each form of the `type_dec`.
-    pub(crate) fn type_dec_file_mod_idents(&self, type_dec: &TypeDec) -> Vec<String> {
-        let type_name: &str = self.type_rust_name(type_dec);
-        self.type_dec_forms(type_dec)
-            .iter()
-            .map(|form: &Form| self.form_mod_ident(type_name, *form))
-            .collect()
-    }
 }
 
 impl RustGenerator {

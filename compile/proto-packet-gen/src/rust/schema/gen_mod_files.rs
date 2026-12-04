@@ -8,12 +8,11 @@ use std::path::{Path, PathBuf};
 impl RustGenerator {
     //! Mod Files
 
-    /// Generates the `lib.rs` and `mod.rs` files of the `project`.
+    /// Generates the `lib.rs` file & the `mod.rs` file of each module of the `project`.
     ///
     /// # Note
     /// - Every module is a folder with a `mod.rs` file, starting with the root as `lib.rs`.
-    /// - Every type declaration is a folder with a `mod.rs` file, in the folder of its module.
-    /// - An enum & a service are one file, so they have no `mod.rs` file.
+    /// - The `mod.rs` file of a type declaration's folder is generated with the files in it.
     pub(crate) fn gen_mod_files(&self, project: &Project, queue: &GeneratedFileQueue) {
         let lib_start: String = self.lib_start(project);
         for (folder, mod_file) in self.mod_files(project) {
@@ -46,7 +45,7 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the mod file of each folder of the `project`.
+    /// Gets the mod file of the folder of each module of the `project`.
     fn mod_files(&self, project: &Project) -> BTreeMap<PathBuf, ModFile> {
         let mut mod_files: BTreeMap<PathBuf, ModFile> = BTreeMap::default();
         for (mod_path, schema_file) in project.schema_files() {
@@ -74,34 +73,21 @@ impl RustGenerator {
         folder
     }
 
-    /// Adds the module of each type declaration of the `schema_file` to the mod files.
-    ///
-    /// # Note
-    /// - Each type is added to the mod file of the `folder`, & its forms to its own folder.
+    /// Adds the module of each type declaration of the `schema_file` to the mod file of `folder`.
     fn add_type_dec_mods(
         &self,
         mod_files: &mut BTreeMap<PathBuf, ModFile>,
         folder: &Path,
         schema_file: &SchemaFile,
     ) {
-        mod_files.entry(folder.to_path_buf()).or_default();
+        let mod_file: &mut ModFile = mod_files.entry(folder.to_path_buf()).or_default();
         for type_dec in schema_file.type_decs() {
-            let ident: String = self.type_dec_mod_ident_of(type_dec);
-            if let Some(type_dec_folder) = self.type_dec_folder(folder, type_dec) {
-                let type_dec_mod_file: &mut ModFile = mod_files.entry(type_dec_folder).or_default();
-                for file_ident in self.type_dec_file_mod_idents(type_dec) {
-                    type_dec_mod_file.add_type_dec_mod(file_ident);
-                }
-            }
-            mod_files
-                .entry(folder.to_path_buf())
-                .or_default()
-                .add_type_dec_mod(ident);
+            mod_file.add_type_dec_mod(self.type_dec_mod_ident_of(type_dec));
         }
     }
 
     /// Gets the path of the mod file of the `folder`.
-    fn mod_file_path(&self, folder: &Path) -> PathBuf {
+    pub(crate) fn mod_file_path(&self, folder: &Path) -> PathBuf {
         if folder.as_os_str().is_empty() {
             PathBuf::from("lib.rs")
         } else {
@@ -113,7 +99,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The compiler lints a child module with an uppercase letter.
-    fn gen_mod_file(&self, mod_file: &ModFile) -> Block {
+    pub(crate) fn gen_mod_file(&self, mod_file: &ModFile) -> Block {
         let mut block: Block = Block::default();
         for ident in mod_file.type_dec_mods() {
             block.add_semi(format!("pub use {ident}::*"));
