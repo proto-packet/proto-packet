@@ -222,7 +222,7 @@ rm -r "$generated"
 cargo fmt --manifest-path "$BENCH_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$BENCH_DIR/Cargo.toml" --all-targets -- -D warnings
 
-# Fuzz Target: Format & Lint
+# Fuzz Targets: Format & Lint
 cargo fmt --manifest-path "$FUZZ_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$FUZZ_DIR/Cargo.toml" --all-targets -- -D warnings
 
