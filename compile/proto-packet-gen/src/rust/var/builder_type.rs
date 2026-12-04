@@ -48,7 +48,7 @@ impl RustGenerator {
                 "&{lifetime} Option<{}>",
                 self.builder_element_type(project_context, base)
             ),
-            TypeTag::Set { base } => self.builder_set_type(base),
+            TypeTag::Set { base } => self.builder_set_type(project_context, base),
             TypeTag::Map { key, value } => self.builder_map_type(project_context, key, value),
             TypeTag::General(_)
             | TypeTag::Integer(_)
@@ -68,12 +68,12 @@ impl RustGenerator {
     fn builder_element_type(&self, project_context: &ProjectContext, type_tag: &TypeTag) -> String {
         let lifetime: &str = Self::BUILDER_LIFETIME;
         if self.is_builder_native(project_context, type_tag) {
-            return self.rust_type(type_tag).to_string();
+            return self.rust_type(project_context, type_tag).to_string();
         }
         match type_tag {
             TypeTag::General(GeneralType::String) => format!("&{lifetime} str"),
             TypeTag::General(GeneralType::Bitset) => {
-                format!("&{lifetime} {}", self.rust_type(type_tag))
+                format!("&{lifetime} {}", self.rust_type(project_context, type_tag))
             }
             TypeTag::Named(name) => self.builder_named_type(project_context, name.to_ref()),
             TypeTag::List { base } => format!(
@@ -84,10 +84,10 @@ impl RustGenerator {
             TypeTag::Array { .. } | TypeTag::Option { .. } => {
                 self.builder_type(project_context, type_tag, false)
             }
-            TypeTag::Set { base } => self.builder_set_type(base),
+            TypeTag::Set { base } => self.builder_set_type(project_context, base),
             TypeTag::Map { key, value } => self.builder_map_type(project_context, key, value),
             TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                self.rust_type(type_tag).to_string()
+                self.rust_type(project_context, type_tag).to_string()
             }
         }
     }
@@ -101,7 +101,7 @@ impl RustGenerator {
         project_context: &ProjectContext,
         name: QualifiedNameRef<'_>,
     ) -> String {
-        let path: String = self.rust_form_path(name, Form::Builder);
+        let path: String = self.rust_form_path(project_context, name, Form::Builder);
         if project_context.is_builder_borrowed(name) {
             format!("{path}<{}>", Self::BUILDER_LIFETIME)
         } else {
@@ -110,12 +110,12 @@ impl RustGenerator {
     }
 
     /// Gets the type of a set of the `base` type in a builder, as a runtime `Set`.
-    fn builder_set_type(&self, base: &TypeTag) -> String {
+    fn builder_set_type(&self, project_context: &ProjectContext, base: &TypeTag) -> String {
         format!(
             "{}::Set<{}, {}>",
             Self::BUILD,
             Self::BUILDER_LIFETIME,
-            self.builder_key_type(base)
+            self.builder_key_type(project_context, base)
         )
     }
 
@@ -130,7 +130,7 @@ impl RustGenerator {
             "{}::Map<{}, {}, {}>",
             Self::BUILD,
             Self::BUILDER_LIFETIME,
-            self.builder_key_type(key),
+            self.builder_key_type(project_context, key),
             self.builder_element_type(project_context, value)
         )
     }
@@ -141,10 +141,10 @@ impl RustGenerator {
     /// - A key is in the order of its type.
     /// - A `&str` is in the order of text, & a native value is in the order of any other type.
     /// - A key is never a builder.
-    fn builder_key_type(&self, type_tag: &TypeTag) -> String {
+    fn builder_key_type(&self, project_context: &ProjectContext, type_tag: &TypeTag) -> String {
         match type_tag {
             TypeTag::General(GeneralType::String) => format!("&{} str", Self::BUILDER_LIFETIME),
-            _ => self.rust_type(type_tag).to_string(),
+            _ => self.rust_type(project_context, type_tag).to_string(),
         }
     }
 

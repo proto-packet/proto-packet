@@ -177,7 +177,7 @@ impl RustGenerator {
         let Some([native, encoded, view]) = self.getter_form_types(field.kind(), life) else {
             return match field.kind() {
                 FieldKind::String => RustType::from(format!("{reference}str")),
-                _ => self.rust_type(field.type_tag()),
+                _ => RustType::from(field.value_type()),
             };
         };
         RustType::from(match form {

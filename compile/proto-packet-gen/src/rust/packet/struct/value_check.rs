@@ -66,14 +66,4 @@ impl ValueCheck {
             Self::TimeOfDay => "check_time_of_day",
         }
     }
-
-    /// Gets the type tag of the value type.
-    pub(crate) const fn type_tag(self) -> TypeTag {
-        match self {
-            Self::Float32 => TypeTag::Float(FloatType::Float32),
-            Self::Float64 => TypeTag::Float(FloatType::Float64),
-            Self::Char => TypeTag::General(GeneralType::Character),
-            Self::TimeOfDay => TypeTag::Time(TimeType::TimeOfDay),
-        }
-    }
 }

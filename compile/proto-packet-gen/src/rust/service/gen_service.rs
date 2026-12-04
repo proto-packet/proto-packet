@@ -1,5 +1,5 @@
 use crate::SchemaWriter;
-use crate::rust::{Form, RustGenerator};
+use crate::rust::{Form, ProjectContext, RustGenerator};
 use code_gen::rust::{
     Access, ConstInit, Function, ImplBlock, MatchCase, MatchStatement, Receiver, RustType,
     Signature, SignatureDec, Struct as RustStruct, StructField as RustField, Trait, Var,
@@ -19,11 +19,12 @@ impl RustGenerator {
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
     pub(crate) fn gen_service(
         &self,
+        project_context: &ProjectContext,
         name: QualifiedNameRef<'_>,
         service: &Service,
     ) -> Vec<(Form, Block)> {
         let mut block: Block = self.gen_service_lints(service);
-        block.add_statement(self.gen_service_trait(service));
+        block.add_statement(self.gen_service_trait(project_context, service));
         block.add_empty_line();
         block.add_statement(self.gen_service_wrapper_dec(service));
         block.add_empty_line();
@@ -31,7 +32,7 @@ impl RustGenerator {
         block.add_empty_line();
         block.add_statement(self.gen_service_wrapper_properties(service));
         block.add_empty_line();
-        block.add_statement(self.gen_service_runtime_impl(name, service));
+        block.add_statement(self.gen_service_runtime_impl(project_context, name, service));
         vec![(Form::Native, block)]
     }
 
@@ -72,7 +73,7 @@ impl RustGenerator {
     /// # Note
     /// - A function returns a `Send` future, so a call can be served on any thread.
     /// - An implementation can be an `async fn`.
-    fn gen_service_trait(&self, service: &Service) -> Trait {
+    fn gen_service_trait(&self, project_context: &ProjectContext, service: &Service) -> Trait {
         let mut result: Trait = Trait::from(self.service_ident(service))
             .with_supertrait("Send")
             .with_supertrait("Sync");
@@ -82,8 +83,11 @@ impl RustGenerator {
         for call in service.calls() {
             let signature: Signature = Signature::from(self.call_ident(call))
                 .with_receiver(Receiver::Borrowed)
-                .with_param(Var::from(("request", self.rust_type(call.request()))))
-                .with_result(self.call_future_type(call));
+                .with_param(Var::from((
+                    "request",
+                    self.rust_type(project_context, call.request()),
+                )))
+                .with_result(self.call_future_type(project_context, call));
             let call_dec: SignatureDec = SignatureDec::from(signature)
                 .with_comment(format!(" The `{}` call.", call.call_name()));
             result.add_signature_dec(self.with_deprecated(call_dec, call.is_deprecated()));
@@ -92,10 +96,10 @@ impl RustGenerator {
     }
 
     /// Gets the type of the future of the `call`.
-    fn call_future_type(&self, call: &ServiceCall) -> RustType {
+    fn call_future_type(&self, project_context: &ProjectContext, call: &ServiceCall) -> RustType {
         RustType::from(format!(
             "impl std::future::Future<Output = Result<{}, {}::ServiceError>> + Send",
-            self.rust_type(call.response()),
+            self.rust_type(project_context, call.response()),
             Self::SERVICE
         ))
     }
@@ -165,7 +169,12 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The trait is named from `self`, since a service named `S` is hidden by the type parameter.
-    fn gen_service_runtime_impl(&self, name: QualifiedNameRef<'_>, service: &Service) -> ImplBlock {
+    fn gen_service_runtime_impl(
+        &self,
+        project_context: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        service: &Service,
+    ) -> ImplBlock {
         let trait_path: String = format!("self::{}", self.service_ident(service));
         let calls: Vec<String> = service
             .calls()
@@ -183,14 +192,19 @@ impl RustGenerator {
                 Var::from(("CALLS", "&'static [&'static str]")),
                 Literal::from(format!("&[{}]", calls.join(", "))),
             )))
-            .with_function(self.gen_service_handle(service, trait_path.as_str()))
+            .with_function(self.gen_service_handle(project_context, service, trait_path.as_str()))
     }
 
     /// Generates the function of the wrapper that handles a call of the `service`.
     ///
     /// # Note
     /// - A call that the service doesn't have is `NotFound`.
-    fn gen_service_handle(&self, service: &Service, trait_path: &str) -> Function {
+    fn gen_service_handle(
+        &self,
+        project_context: &ProjectContext,
+        service: &Service,
+        trait_path: &str,
+    ) -> Function {
         let mut handle: Function =
             Function::from(self.service_handle_signature(service)).with_async(true);
         let not_found: String = format!(
@@ -202,7 +216,7 @@ impl RustGenerator {
         } else {
             let mut calls: MatchStatement = MatchStatement::from("call");
             for call in service.calls() {
-                calls.add_match_case(self.gen_call_case(call, trait_path));
+                calls.add_match_case(self.gen_call_case(project_context, call, trait_path));
             }
             calls.add_match_case(MatchCase::from("_").with_literal(not_found));
             handle.add_statement(calls);
@@ -232,7 +246,12 @@ impl RustGenerator {
     /// - A request that isn't valid is a `BadRequest`.
     /// - With serde, a call takes any format through the serde forms of its types.
     /// - Without serde, a format other than binary is `UnsupportedMediaType`.
-    fn gen_call_case(&self, call: &ServiceCall, trait_path: &str) -> MatchCase {
+    fn gen_call_case(
+        &self,
+        project_context: &ProjectContext,
+        call: &ServiceCall,
+        trait_path: &str,
+    ) -> MatchCase {
         let (decode, encode): (&str, &str) = if self.is_serde() {
             ("decode_serial_request", "encode_serial_response")
         } else {
@@ -241,12 +260,12 @@ impl RustGenerator {
         MatchCase::from(format!("\"{}\"", call.call_name()))
             .with_semi(format!(
                 "let request: {} = {}::{decode}(format, request)?",
-                self.rust_type(call.request()),
+                self.rust_type(project_context, call.request()),
                 Self::SUPPORT
             ))
             .with_semi(format!(
                 "let response: {} = <S as {trait_path}>::{}(&self.service, request).await?",
-                self.rust_type(call.response()),
+                self.rust_type(project_context, call.response()),
                 self.call_ident(call)
             ))
             .with_literal(format!("{}::{encode}(format, &response)", Self::SUPPORT))

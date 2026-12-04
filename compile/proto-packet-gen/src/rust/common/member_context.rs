@@ -43,7 +43,7 @@ impl RustGenerator {
         M: WithConfig + WithDeprecated,
     {
         let rust_name: &str = self.rust_name(member, name);
-        let rust_type: RustType = self.rust_type(type_tag);
+        let rust_type: RustType = self.rust_type(project_context, type_tag);
         let is_boxed: bool = self.is_field_boxed(project_context, is_boxed, type_tag);
         MemberContext {
             name: name.to_string(),

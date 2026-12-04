@@ -1,5 +1,5 @@
 use crate::rust::RustGenerator;
-use proto_packet_tree::{ConfigValue, QualifiedNameRef, TypeDec, WithConfig, WithTypeName};
+use proto_packet_tree::{ConfigValue, TypeDec, WithConfig, WithTypeName};
 
 impl RustGenerator {
     //! Constants
@@ -37,11 +37,5 @@ impl RustGenerator {
     /// Gets the Rust identifier of the module of the `type_dec`.
     pub(crate) fn type_dec_mod_ident_of(&self, type_dec: &TypeDec) -> String {
         self.type_dec_mod_ident(self.type_rust_name(type_dec))
-    }
-
-    /// Gets the name in Rust of the type with the linked `name`.
-    pub(crate) fn named_rust_name<'a>(&'a self, name: QualifiedNameRef<'a>) -> &'a str {
-        self.renamed_type(name.value())
-            .unwrap_or_else(|| name.type_name().value())
     }
 }

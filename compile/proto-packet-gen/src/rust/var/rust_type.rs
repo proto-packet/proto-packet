@@ -1,4 +1,4 @@
-use crate::rust::{ProjectContext, RustGenerator};
+use crate::rust::{ProjectContext, RustGenerator, ValueCheck};
 use code_gen::rust::{RustPrimitive, RustType};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, QualifiedName, TimeType, TypeTag};
 use std::collections::BTreeSet;
@@ -7,27 +7,44 @@ impl RustGenerator {
     //! Rust Types
 
     /// Gets the Rust type of the `type_tag`.
-    pub(crate) fn rust_type(&self, type_tag: &TypeTag) -> RustType {
+    pub(crate) fn rust_type(
+        &self,
+        project_context: &ProjectContext,
+        type_tag: &TypeTag,
+    ) -> RustType {
         match type_tag {
             TypeTag::General(general) => self.rust_general(*general),
             TypeTag::Integer(integer) => self.rust_integer(*integer),
             TypeTag::Float(float) => self.rust_float(*float),
             TypeTag::Time(time) => self.rust_time(*time),
-            TypeTag::Named(name) => RustType::from(self.rust_named_path(name.to_ref())),
-            TypeTag::List { base } => self.rust_type(base).to_vec(),
-            TypeTag::Array { len, base } => {
-                RustType::from(format!("[{}; {len}]", self.rust_type(base)))
+            TypeTag::Named(name) => {
+                RustType::from(self.rust_named_path(project_context, name.to_ref()))
             }
+            TypeTag::List { base } => self.rust_type(project_context, base).to_vec(),
+            TypeTag::Array { len, base } => RustType::from(format!(
+                "[{}; {len}]",
+                self.rust_type(project_context, base)
+            )),
             TypeTag::Set { base } => RustType::from(format!(
                 "std::collections::BTreeSet<{}>",
-                self.rust_type(base)
+                self.rust_type(project_context, base)
             )),
             TypeTag::Map { key, value } => RustType::from(format!(
                 "std::collections::BTreeMap<{}, {}>",
-                self.rust_type(key),
-                self.rust_type(value)
+                self.rust_type(project_context, key),
+                self.rust_type(project_context, value)
             )),
-            TypeTag::Option { base } => self.rust_type(base).to_option(),
+            TypeTag::Option { base } => self.rust_type(project_context, base).to_option(),
+        }
+    }
+
+    /// Gets the Rust type of the value type of the `check`.
+    pub(crate) fn value_check_type(&self, check: ValueCheck) -> RustType {
+        match check {
+            ValueCheck::Float32 => self.rust_float(FloatType::Float32),
+            ValueCheck::Float64 => self.rust_float(FloatType::Float64),
+            ValueCheck::Char => self.rust_general(GeneralType::Character),
+            ValueCheck::TimeOfDay => self.rust_time(TimeType::TimeOfDay),
         }
     }
 

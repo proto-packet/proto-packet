@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[must_use]
 #[derive(Clone, Debug)]
 pub(crate) struct ProjectContext {
+    type_names: BTreeMap<QualifiedName, String>,
     layout: ProjectLayout,
     levels: ProjectLevels,
     copy_types: BTreeSet<QualifiedName>,
@@ -20,6 +21,7 @@ impl ProjectContext {
 
     /// Creates a new [ProjectContext].
     pub(crate) const fn new(
+        type_names: BTreeMap<QualifiedName, String>,
         layout: ProjectLayout,
         levels: ProjectLevels,
         copy_types: BTreeSet<QualifiedName>,
@@ -28,6 +30,7 @@ impl ProjectContext {
         borrowed_builders: BTreeSet<QualifiedName>,
     ) -> Self {
         Self {
+            type_names,
             layout,
             levels,
             copy_types,
@@ -40,6 +43,16 @@ impl ProjectContext {
 
 impl ProjectContext {
     //! Properties
+
+    /// Gets the name in Rust of the type with the linked `name`.
+    ///
+    /// # Note
+    /// - The `rust.name` config of the type replaces its name.
+    pub(crate) fn type_rust_name<'a>(&'a self, name: QualifiedNameRef<'a>) -> &'a str {
+        self.type_names
+            .get(name.value())
+            .map_or_else(|| name.type_name().value(), String::as_str)
+    }
 
     /// Gets the layout.
     pub(crate) fn layout(&self) -> &ProjectLayout {
