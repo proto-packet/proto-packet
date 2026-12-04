@@ -3,6 +3,7 @@ use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Request, StatusCode};
 use proto_packet::service::{Format, Service, ServiceError, ServiceErrorReason, router};
+use proto_packet::types::Float64;
 use proto_packet_test::enums::colors::Color;
 use proto_packet_test::services::{
     GreetRequest, GreetResponse, Greeter, GreeterService, Names, NamesService, Silent,
@@ -215,6 +216,21 @@ fn json_calls() {
         Err(bad_request)
     );
     assert_eq!(reason(handle_json(&service, "sum", "{")), Err(bad_request));
+}
+
+#[test]
+fn json_floats() {
+    // a float is read as the nearest one, so it reads back from the JSON it is written as
+    let value: Float64 = Float64::new(6.55e78);
+    let json: Vec<u8> =
+        proto_packet::support::encode_serial_response(Format::Json, &value).unwrap();
+    assert_eq!(
+        reason(proto_packet::support::decode_serial_request(
+            Format::Json,
+            json.as_slice()
+        )),
+        Ok(value)
+    );
 }
 
 #[test]
