@@ -6,6 +6,7 @@ TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
 RUST_DIR="$TEST_DIR/test-rust"
 BENCH_DIR="$TEST_DIR/bench-rust"
+FUZZ_DIR="$TEST_DIR/fuzz-rust"
 
 # Compile Schema
 cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
@@ -220,6 +221,10 @@ done
 rm -r "$generated"
 cargo fmt --manifest-path "$BENCH_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$BENCH_DIR/Cargo.toml" --all-targets -- -D warnings
+
+# Fuzz Target: Format & Lint
+cargo fmt --manifest-path "$FUZZ_DIR/Cargo.toml" --all
+cargo clippy --manifest-path "$FUZZ_DIR/Cargo.toml" --all-targets -- -D warnings
 
 # Language Server: Format, Lint, Document & Test, with the compiler built & the project valid
 LSP_DIR="$TEST_DIR/test-lsp"

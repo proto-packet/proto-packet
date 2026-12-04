@@ -1,0 +1,28 @@
+[package]
+name = "proto-packet-fuzz"
+version = "0.0.0"
+description = "This program fuzzes the decoders of the generated ProtoPacket Rust code."
+readme = "README.md"
+repository = "https://github.com/proto-packet/proto-packet"
+homepage = "https://github.com/proto-packet/proto-packet/tree/master/test/fuzz-rust"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[lints.rust]
+deprecated = "allow"
+
+[[bin]]
+name = "decode"
+path = "fuzz_targets/decode.rs"
+test = false
+doc = false
+bench = false
+
+[dependencies]
+proto-packet-test = { path = "../test-rust" }
+
+libfuzzer-sys = "0.4.12"
