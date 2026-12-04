@@ -20,8 +20,8 @@ This folder holds the ProtoPacket end-to-end tests.
   `project/` folder.
 - `bench-rust/`: the benchmarks, which compare the speed & the size of ProtoPacket with other
   binary formats. (see its `README.md`)
-- `fuzz-rust/`: the fuzz targets, which check any bytes as an encoding & as the JSON of each type
-  of the Rust project. (see its `README.md`)
+- `fuzz-rust/`: the fuzz targets, which check the generated code of the Rust project with any
+  bytes. (see its `README.md`)
 
 Run `build.sh` to compile & format the schema, format each case of `format/`, check each schema file
 & project of `errors/` fails with its error, check the warnings of each project of `warnings/` & the
