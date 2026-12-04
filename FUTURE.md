@@ -6,7 +6,3 @@
 - Add a fixed-point floating point value.
 - Add support for p8, p16, and p32 probability values.
 - Add a big integer value.
-
-## Docs
-
-- Add the binary format docs.
