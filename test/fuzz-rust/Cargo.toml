@@ -1,7 +1,7 @@
 [package]
 name = "proto-packet-fuzz"
 version = "0.0.0"
-description = "This program fuzzes the decoders of the generated ProtoPacket Rust code."
+description = "This program fuzzes the generated ProtoPacket Rust code."
 readme = "README.md"
 repository = "https://github.com/proto-packet/proto-packet"
 homepage = "https://github.com/proto-packet/proto-packet/tree/master/test/fuzz-rust"
@@ -29,7 +29,22 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "services"
+path = "fuzz_targets/services.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "setters"
+path = "fuzz_targets/setters.rs"
+test = false
+doc = false
+bench = false
+
 [dependencies]
+proto-packet = { path = "../../dep/dep-rust", features = ["json"] }
 proto-packet-test = { path = "../test-rust" }
 
 libfuzzer-sys = "0.4.12"

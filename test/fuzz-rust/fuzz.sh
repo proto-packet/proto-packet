@@ -4,6 +4,7 @@ set -euo pipefail
 # Folders
 FUZZ_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_DIR="$(cd "$FUZZ_DIR/.." && pwd)"
+CORPUS_DIR="$FUZZ_DIR/corpus"
 VECTORS="$TEST_DIR/vectors/encodings.jsonl"
 
 # Arguments: the target, the seconds to fuzz for, then any more options of libFuzzer
@@ -11,13 +12,28 @@ target="${1:?usage: fuzz.sh <target> [seconds] [options]}"
 seconds="${2:-60}"
 shift $(($# < 2 ? $# : 2))
 
-# Seeds: the bytes of each test vector for `decode`, & its JSON for `json`
-mkdir -p "$FUZZ_DIR/corpus/decode" "$FUZZ_DIR/corpus/json"
+# Seeds: the bytes of each test vector for `decode`, its JSON for `json`, & both for `services`
+mkdir -p "$CORPUS_DIR/decode" "$CORPUS_DIR/json" "$CORPUS_DIR/services" "$CORPUS_DIR/setters"
 jq -r .hex "$VECTORS" | sort -u | while IFS= read -r hex; do
-    xxd -r -p <<<"$hex" >"$FUZZ_DIR/corpus/decode/vector-$(shasum <<<"$hex" | cut -c 1-40)"
+    name="vector-$(shasum <<<"$hex" | cut -c 1-40)"
+    xxd -r -p <<<"$hex" | tee "$CORPUS_DIR/decode/$name" >"$CORPUS_DIR/services/$name"
 done
 jq -r .json "$VECTORS" | sort -u | while IFS= read -r json; do
-    printf '%s' "$json" >"$FUZZ_DIR/corpus/json/vector-$(shasum <<<"$json" | cut -c 1-40)"
+    name="vector-$(shasum <<<"$json" | cut -c 1-40)"
+    printf '%s' "$json" | tee "$CORPUS_DIR/json/$name" >"$CORPUS_DIR/services/$name"
+done
+
+# Seeds: each test vector after the one before it of its type for `setters`, with its length first
+previous_type=""
+previous_hex=""
+jq -r '"\(.type) \(.hex)"' "$VECTORS" | while read -r type hex; do
+    if [[ "$type" == "$previous_type" && ${#previous_hex} -lt 512 ]]; then
+        len="$(printf '%02x' $((${#previous_hex} / 2)))"
+        name="vector-$(shasum <<<"$previous_hex $hex" | cut -c 1-40)"
+        xxd -r -p <<<"$len$previous_hex$hex" >"$CORPUS_DIR/setters/$name"
+    fi
+    previous_type="$type"
+    previous_hex="$hex"
 done
 
 # Fuzz: cargo-fuzz must run from a package that isn't a fuzz package
