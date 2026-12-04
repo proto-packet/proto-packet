@@ -2,7 +2,7 @@ use crate::rust::{PlainStruct, ProjectContext, RustGenerator};
 use crate::{ProjectLayout, ProjectLevels, StructOrder};
 use proto_packet_tree::{
     LinkedProject, MessageField, QualifiedName, StructField, TypeDec, TypeTag, VariantCase,
-    WithConfig, WithFieldName, WithTypeTag,
+    WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -19,6 +19,7 @@ impl RustGenerator {
         let borrowed_builders: BTreeSet<QualifiedName> =
             self.borrowed_builders(project, &copy_types);
         ProjectContext::new(
+            self.type_names(project),
             layout,
             ProjectLevels::new(project),
             copy_types,
@@ -51,6 +52,22 @@ impl RustGenerator {
             }
         }
         copy_types
+    }
+}
+
+impl RustGenerator {
+    //! Renamed Types
+
+    /// Gets the name in Rust of each type of the `project` with a `rust.name` config.
+    fn type_names(&self, project: &LinkedProject) -> BTreeMap<QualifiedName, String> {
+        let mut type_names: BTreeMap<QualifiedName, String> = BTreeMap::default();
+        for (name, type_dec) in project.type_decs() {
+            let rust_name: &str = self.type_rust_name(type_dec);
+            if rust_name != type_dec.type_name().value() {
+                type_names.insert(name, rust_name.to_string());
+            }
+        }
+        type_names
     }
 }
 

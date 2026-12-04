@@ -44,7 +44,7 @@ impl RustGenerator {
             TypeDec::Message(message) => self.gen_message(project_context, name, message),
             TypeDec::Enum(enumeration) => self.gen_enum(enumeration),
             TypeDec::Variant(variant) => self.gen_variant(project_context, name, variant),
-            TypeDec::Service(service) => self.gen_service(name, service),
+            TypeDec::Service(service) => self.gen_service(project_context, name, service),
         };
         forms
             .into_iter()

@@ -1,4 +1,4 @@
-use crate::rust::{Form, RustGenerator, TypeDecContext};
+use crate::rust::{Form, ProjectContext, RustGenerator, TypeDecContext};
 use proto_packet_tree::{QualifiedNameRef, TypeDec};
 
 impl RustGenerator {
@@ -57,15 +57,24 @@ impl RustGenerator {
     //! Form Paths
 
     /// Gets the Rust path of the native type of the type with the linked `name`.
-    pub(crate) fn rust_named_path(&self, name: QualifiedNameRef<'_>) -> String {
-        self.rust_form_path(name, Form::Native)
+    pub(crate) fn rust_named_path(
+        &self,
+        project_context: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+    ) -> String {
+        self.rust_form_path(project_context, name, Form::Native)
     }
 
     /// Gets the Rust path of the `form` of the type with the linked `name`.
     ///
     /// # Note
     /// - The module of a schema file is the path of its mod names from the root of the crate.
-    pub(crate) fn rust_form_path(&self, name: QualifiedNameRef<'_>, form: Form) -> String {
+    pub(crate) fn rust_form_path(
+        &self,
+        project_context: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        form: Form,
+    ) -> String {
         let mut path: String = "crate".to_string();
         if let Some(mod_path) = name.mod_path() {
             for mod_name in mod_path.mod_names() {
@@ -74,7 +83,7 @@ impl RustGenerator {
             }
         }
         path.push_str("::");
-        path.push_str(&self.form_type_ident(self.named_rust_name(name), form));
+        path.push_str(&self.form_type_ident(project_context.type_rust_name(name), form));
         path
     }
 

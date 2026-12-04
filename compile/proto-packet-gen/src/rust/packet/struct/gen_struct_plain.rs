@@ -197,7 +197,7 @@ impl RustGenerator {
     fn plain_value_check(&self, check: ValueCheck) -> String {
         format!(
             "<{} as {}::Element>::validate_elements(bytes)",
-            self.rust_type(&check.type_tag()),
+            self.value_check_type(check),
             Self::IO
         )
     }
