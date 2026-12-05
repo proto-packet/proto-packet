@@ -79,4 +79,28 @@ impl FunctionNamesViewMut<'_> {
             }
         }
     }
+
+    /// Sets the `min` field.
+    pub fn set_min(&mut self, value: u8) {
+        match self {
+            Self::Native(native) => {
+                let _ = native.set_min(value);
+            }
+            Self::Encoded(encoded) => {
+                encoded.set_min(value);
+            }
+        }
+    }
+
+    /// Sets the `into` field.
+    pub fn set_into(&mut self, value: u8) {
+        match self {
+            Self::Native(native) => {
+                let _ = native.set_into(value);
+            }
+            Self::Encoded(encoded) => {
+                encoded.set_into(value);
+            }
+        }
+    }
 }

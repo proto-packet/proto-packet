@@ -76,6 +76,24 @@ impl<'a> FunctionNamesView<'a> {
             Self::Encoded(encoded) => encoded.as_bytes_(),
         }
     }
+
+    /// Gets the `min` field.
+    #[must_use]
+    pub fn min_(&self) -> u8 {
+        match self {
+            Self::Native(native) => super::FunctionNames::min_(native),
+            Self::Encoded(encoded) => encoded.min_(),
+        }
+    }
+
+    /// Gets the `into` field.
+    #[must_use]
+    pub fn into_(&self) -> u8 {
+        match self {
+            Self::Native(native) => super::FunctionNames::into_(native),
+            Self::Encoded(encoded) => encoded.into_(),
+        }
+    }
 }
 
 impl FunctionNamesView<'_> {
@@ -86,7 +104,7 @@ impl FunctionNamesView<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        Ok(3)
+        Ok(5)
     }
 
     /// Encodes the struct to the `target` slice.

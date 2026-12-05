@@ -97,6 +97,24 @@ impl<'a> FunctionNamesView<'a> {
             Self::Encoded(encoded) => encoded.encode_to_vec_(),
         }
     }
+
+    /// Gets the `min` field.
+    #[must_use]
+    pub fn min_(&self) -> Option<u8> {
+        match self {
+            Self::Native(native) => super::FunctionNames::min_(native),
+            Self::Encoded(encoded) => encoded.min_(),
+        }
+    }
+
+    /// Gets the `into` field.
+    #[must_use]
+    pub fn into_(&self) -> Option<u8> {
+        match self {
+            Self::Native(native) => super::FunctionNames::into_(native),
+            Self::Encoded(encoded) => encoded.into_(),
+        }
+    }
 }
 
 impl FunctionNamesView<'_> {

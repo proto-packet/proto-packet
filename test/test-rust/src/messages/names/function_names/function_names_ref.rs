@@ -25,6 +25,8 @@ impl FunctionNamesRef<'_> {
                 4 => field.validate_value::<u8>()?,
                 5 => field.validate_value::<u8>()?,
                 6 => field.validate_value::<u8>()?,
+                7 => field.validate_value::<u8>()?,
+                8 => field.validate_value::<u8>()?,
                 _ => {}
             }
         }
@@ -122,6 +124,18 @@ impl<'a> FunctionNamesRef<'a> {
     #[must_use]
     pub fn encode_to_vec_(&self) -> Option<u8> {
         unsafe { self.as_message().read_unchecked::<u8>(6, 5) }
+    }
+
+    /// Gets the `min` field.
+    #[must_use]
+    pub fn min_(&self) -> Option<u8> {
+        unsafe { self.as_message().read_unchecked::<u8>(7, 6) }
+    }
+
+    /// Gets the `into` field.
+    #[must_use]
+    pub fn into_(&self) -> Option<u8> {
+        unsafe { self.as_message().read_unchecked::<u8>(8, 7) }
     }
 }
 

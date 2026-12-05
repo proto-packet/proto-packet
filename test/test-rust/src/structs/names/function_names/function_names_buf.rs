@@ -30,7 +30,7 @@ impl FunctionNamesBuf {
 
 impl From<&super::FunctionNames> for FunctionNamesBuf {
     fn from(value: &super::FunctionNames) -> Self {
-        let mut bytes: Vec<u8> = vec![0; 3];
+        let mut bytes: Vec<u8> = vec![0; 5];
         unsafe { value.encode_to_slice_unchecked(&mut bytes) };
         Self { bytes }
     }
@@ -91,6 +91,16 @@ impl FunctionNamesBuf {
     pub fn set_as_bytes(&mut self, value: u8) {
         self.as_mut().set_as_bytes(value);
     }
+
+    /// Sets the `min` field.
+    pub fn set_min(&mut self, value: u8) {
+        self.as_mut().set_min(value);
+    }
+
+    /// Sets the `into` field.
+    pub fn set_into(&mut self, value: u8) {
+        self.as_mut().set_into(value);
+    }
 }
 
 impl FunctionNamesBuf {
@@ -101,7 +111,7 @@ impl FunctionNamesBuf {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        Ok(3)
+        Ok(5)
     }
 
     /// Encodes the struct to the `target` slice.
@@ -132,8 +142,8 @@ impl FunctionNamesBuf {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        target[..3].copy_from_slice(self.as_bytes());
-        3
+        target[..5].copy_from_slice(self.as_bytes());
+        5
     }
 }
 

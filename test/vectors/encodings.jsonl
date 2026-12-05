@@ -94,7 +94,7 @@
 {"type":"messages.fields.TimeFields","json":"{\"one\":\"1\",\"two\":\"2\",\"three\":\"3\",\"four\":\"1970-01-05\",\"five\":\"5\"}","hex":"0500010002000300040005001800000020000000280000002c000000010000000000000002000000000000000300000000000000040000000500000000000000"}
 {"type":"messages.fields.TimeFields","json":"{}","hex":""}
 {"type":"messages.names.ClearNames","json":"{\"name\":1,\"clear_name\":2}","hex":"020001000200050000000102"}
-{"type":"messages.names.FunctionNames","json":"{\"default\":1,\"new\":2,\"validate\":3,\"as_bytes\":4,\"unknown_fields\":5,\"encode_to_vec\":6}","hex":"06000100020003000400050006001500000016000000170000001800000019000000010203040506"}
+{"type":"messages.names.FunctionNames","json":"{\"default\":1,\"new\":2,\"validate\":3,\"as_bytes\":4,\"unknown_fields\":5,\"encode_to_vec\":6,\"min\":7,\"into\":8}","hex":"0800010002000300040005000600070008001d0000001e0000001f000000200000002100000022000000230000000102030405060708"}
 {"type":"messages.nested.Label","json":"{\"text\":\"\"}","hex":"01000100"}
 {"type":"messages.nested.Label","json":"{\"text\":\"a\"}","hex":"0100010061"}
 {"type":"messages.nested.Label","json":"{\"text\":\"longer text\"}","hex":"010001006c6f6e6765722074657874"}
@@ -201,7 +201,7 @@
 {"type":"structs.maps.MapFields","json":"{\"one\":{},\"two\":{},\"three\":[],\"four\":[],\"five\":{},\"seven\":{}}","hex":"00180000001800000018000000180000001800000018000000"}
 {"type":"structs.maps.MapFields","json":"{\"one\":{},\"two\":{},\"three\":[],\"four\":[],\"five\":{},\"six\":{},\"seven\":{}}","hex":"01180000001800000018000000180000001800000018000000"}
 {"type":"structs.names.ClearNames","json":"{\"name\":1,\"clear_name\":2}","hex":"0102"}
-{"type":"structs.names.FunctionNames","json":"{\"new\":1,\"decode\":2,\"as_bytes\":3}","hex":"010203"}
+{"type":"structs.names.FunctionNames","json":"{\"new\":1,\"decode\":2,\"as_bytes\":3,\"min\":4,\"into\":5}","hex":"0102030405"}
 {"type":"structs.names.KeywordNames","json":"{\"option\":7}","hex":"07"}
 {"type":"structs.nested.Point","json":"{\"x\":0,\"y\":0}","hex":"0000000000000000"}
 {"type":"structs.nested.Point","json":"{\"x\":1,\"y\":2}","hex":"0100000002000000"}

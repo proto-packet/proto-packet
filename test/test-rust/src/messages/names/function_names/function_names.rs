@@ -20,6 +20,12 @@
 ///
 ///     // A field named like the function that encodes a value to new bytes.
 ///     encode_to_vec: u8 = 6;
+///
+///     // A field named like the function that gets the smaller of two values.
+///     min: u8 = 7;
+///
+///     // A field named like the function that converts a value.
+///     into: u8 = 8;
 /// }
 /// ```
 #[must_use]
@@ -31,12 +37,14 @@ pub struct FunctionNames {
     as_bytes: Option<u8>,
     unknown_fields: Option<u8>,
     encode_to_vec: Option<u8>,
+    min: Option<u8>,
+    into: Option<u8>,
     unknown_fields_: proto_packet::message::UnknownFields,
 }
 
 impl Ord for FunctionNames {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        let lens = |message: &Self| -> Result<[Option<usize>; 6], proto_packet::Error> {
+        let lens = |message: &Self| -> Result<[Option<usize>; 8], proto_packet::Error> {
             Ok([
                 proto_packet::support::field_len(message.default.as_ref())?,
                 proto_packet::support::field_len(message.new.as_ref())?,
@@ -44,11 +52,13 @@ impl Ord for FunctionNames {
                 proto_packet::support::field_len(message.as_bytes.as_ref())?,
                 proto_packet::support::field_len(message.unknown_fields.as_ref())?,
                 proto_packet::support::field_len(message.encode_to_vec.as_ref())?,
+                proto_packet::support::field_len(message.min.as_ref())?,
+                proto_packet::support::field_len(message.into.as_ref())?,
             ])
         };
         match (lens(self), lens(other)) {
             (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5, 6],
+                &[1, 2, 3, 4, 5, 6, 7, 8],
                 (&a, &self.unknown_fields_),
                 (&b, &other.unknown_fields_),
                 |index: usize| match index {
@@ -76,6 +86,14 @@ impl Ord for FunctionNames {
                         self.encode_to_vec.as_ref(),
                         other.encode_to_vec.as_ref(),
                     ),
+                    6 => proto_packet::support::cmp_field_bytes(
+                        self.min.as_ref(),
+                        other.min.as_ref(),
+                    ),
+                    7 => proto_packet::support::cmp_field_bytes(
+                        self.into.as_ref(),
+                        other.into.as_ref(),
+                    ),
                     _ => std::cmp::Ordering::Equal,
                 },
             ),
@@ -86,6 +104,8 @@ impl Ord for FunctionNames {
                     .then_with(|| Ord::cmp(&self.as_bytes, &other.as_bytes))
                     .then_with(|| Ord::cmp(&self.unknown_fields, &other.unknown_fields))
                     .then_with(|| Ord::cmp(&self.encode_to_vec, &other.encode_to_vec))
+                    .then_with(|| Ord::cmp(&self.min, &other.min))
+                    .then_with(|| Ord::cmp(&self.into, &other.into))
                     .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
             }),
         }
@@ -106,9 +126,11 @@ impl PartialEq<super::FunctionNamesRef<'_>> for FunctionNames {
             && self.as_bytes_() == other.as_bytes_()
             && self.unknown_fields_() == other.unknown_fields_()
             && self.encode_to_vec_() == other.encode_to_vec_()
+            && self.min_() == other.min_()
+            && self.into_() == other.into_()
             && self
                 .unknown_fields_
-                .is_unknown_of(other.as_message(), &[1, 2, 3, 4, 5, 6])
+                .is_unknown_of(other.as_message(), &[1, 2, 3, 4, 5, 6, 7, 8])
     }
 }
 
@@ -245,6 +267,48 @@ impl FunctionNames {
 }
 
 impl FunctionNames {
+    //! Field: `min`
+
+    /// Gets the `min` field.
+    #[must_use]
+    pub const fn min_(&self) -> Option<u8> {
+        self.min
+    }
+
+    /// Sets the `min` field. Returns the previous value.
+    pub fn set_min(&mut self, min: Option<u8>) -> Option<u8> {
+        std::mem::replace(&mut self.min, min)
+    }
+
+    /// Sets the `min` field. Returns the message itself.
+    pub fn with_min(mut self, min: Option<u8>) -> Self {
+        self.min = min;
+        self
+    }
+}
+
+impl FunctionNames {
+    //! Field: `into`
+
+    /// Gets the `into` field.
+    #[must_use]
+    pub const fn into_(&self) -> Option<u8> {
+        self.into
+    }
+
+    /// Sets the `into` field. Returns the previous value.
+    pub fn set_into(&mut self, into: Option<u8>) -> Option<u8> {
+        std::mem::replace(&mut self.into, into)
+    }
+
+    /// Sets the `into` field. Returns the message itself.
+    pub fn with_into(mut self, into: Option<u8>) -> Self {
+        self.into = into;
+        self
+    }
+}
+
+impl FunctionNames {
     //! Unknown Fields
 
     /// Gets the fields the message type doesn't have, by their tag numbers.
@@ -269,6 +333,8 @@ impl FunctionNames {
         len.add_field(self.as_bytes.as_ref())?;
         len.add_field(self.unknown_fields.as_ref())?;
         len.add_field(self.encode_to_vec.as_ref())?;
+        len.add_field(self.min.as_ref())?;
+        len.add_field(self.into.as_ref())?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -306,7 +372,9 @@ impl FunctionNames {
             + usize::from(self.validate.is_some())
             + usize::from(self.as_bytes.is_some())
             + usize::from(self.unknown_fields.is_some())
-            + usize::from(self.encode_to_vec.is_some());
+            + usize::from(self.encode_to_vec.is_some())
+            + usize::from(self.min.is_some())
+            + usize::from(self.into.is_some());
         if self.unknown_fields_.is_empty() {
             unsafe {
                 self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
@@ -354,6 +422,14 @@ impl FunctionNames {
                 const { std::num::NonZeroU16::new(6).unwrap() },
                 self.encode_to_vec.as_ref(),
             );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(7).unwrap() },
+                self.min.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(8).unwrap() },
+                self.into.as_ref(),
+            );
         }
 
         encoder.finish()
@@ -396,7 +472,7 @@ impl FunctionNames {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 5 {
+        if fields.len() >= 6 {
             return unsafe { Self::decode_by_tag_(fields) };
         }
         let mut message: Self = <Self as Default>::default();
@@ -408,6 +484,8 @@ impl FunctionNames {
                 4 => message.as_bytes = Some(unsafe { field.decode_unchecked::<u8>() }),
                 5 => message.unknown_fields = Some(unsafe { field.decode_unchecked::<u8>() }),
                 6 => message.encode_to_vec = Some(unsafe { field.decode_unchecked::<u8>() }),
+                7 => message.min = Some(unsafe { field.decode_unchecked::<u8>() }),
+                8 => message.into = Some(unsafe { field.decode_unchecked::<u8>() }),
                 _ => unsafe { message.unknown_fields_.add_unchecked(field) },
             }
         }
@@ -428,6 +506,8 @@ impl FunctionNames {
                 as_bytes: fields.decode_unchecked::<u8>(4, 3),
                 unknown_fields: fields.decode_unchecked::<u8>(5, 4),
                 encode_to_vec: fields.decode_unchecked::<u8>(6, 5),
+                min: fields.decode_unchecked::<u8>(7, 6),
+                into: fields.decode_unchecked::<u8>(8, 7),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };
@@ -438,9 +518,14 @@ impl FunctionNames {
                 + usize::from(message.as_bytes.is_some())
                 + usize::from(message.unknown_fields.is_some())
                 + usize::from(message.encode_to_vec.is_some())
+                + usize::from(message.min.is_some())
+                + usize::from(message.into.is_some())
         {
             message.unknown_fields_ = unsafe {
-                proto_packet::message::UnknownFields::decode_unchecked(fields, &[1, 2, 3, 4, 5, 6])
+                proto_packet::message::UnknownFields::decode_unchecked(
+                    fields,
+                    &[1, 2, 3, 4, 5, 6, 7, 8],
+                )
             };
         }
         message
@@ -520,6 +605,8 @@ impl proto_packet::serde::Serialize for FunctionNames {
             + usize::from(self.as_bytes.is_some())
             + usize::from(self.unknown_fields.is_some())
             + usize::from(self.encode_to_vec.is_some())
+            + usize::from(self.min.is_some())
+            + usize::from(self.into.is_some())
             + self.unknown_fields_.len();
         let mut map: S::SerializeMap = serializer.serialize_map(Some(len))?;
         if self.default.is_some() {
@@ -543,6 +630,12 @@ impl proto_packet::serde::Serialize for FunctionNames {
         }
         if self.encode_to_vec.is_some() {
             proto_packet::support::serialize_entry(&mut map, "encode_to_vec", &self.encode_to_vec)?;
+        }
+        if self.min.is_some() {
+            proto_packet::support::serialize_entry(&mut map, "min", &self.min)?;
+        }
+        if self.into.is_some() {
+            proto_packet::support::serialize_entry(&mut map, "into", &self.into)?;
         }
         proto_packet::support::serialize_unknown_fields(&mut map, &self.unknown_fields_)?;
         proto_packet::serde::ser::SerializeMap::end(map)
@@ -664,6 +757,30 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
                         &mut map,
                     )?),
                     "encode_to_vec",
+                )?,
+                "min" => proto_packet::support::set_field(
+                    &mut message.min,
+                    proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
+                    "min",
+                )?,
+                "7" => proto_packet::support::set_field(
+                    &mut message.min,
+                    Some(proto_packet::support::next_encoded_value::<u8, _>(
+                        &mut map,
+                    )?),
+                    "min",
+                )?,
+                "into" => proto_packet::support::set_field(
+                    &mut message.into,
+                    proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
+                    "into",
+                )?,
+                "8" => proto_packet::support::set_field(
+                    &mut message.into,
+                    Some(proto_packet::support::next_encoded_value::<u8, _>(
+                        &mut map,
+                    )?),
+                    "into",
                 )?,
                 key => proto_packet::support::add_unknown_field(
                     &mut message.unknown_fields_,

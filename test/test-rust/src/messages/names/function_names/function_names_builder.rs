@@ -24,6 +24,12 @@ pub struct FunctionNamesBuilder {
 
     /// The `encode_to_vec` field.
     pub encode_to_vec: Option<u8>,
+
+    /// The `min` field.
+    pub min: Option<u8>,
+
+    /// The `into` field.
+    pub into: Option<u8>,
 }
 
 impl FunctionNamesBuilder {
@@ -40,7 +46,9 @@ impl FunctionNamesBuilder {
             + usize::from(self.validate.is_some())
             + usize::from(self.as_bytes.is_some())
             + usize::from(self.unknown_fields.is_some())
-            + usize::from(self.encode_to_vec.is_some());
+            + usize::from(self.encode_to_vec.is_some())
+            + usize::from(self.min.is_some())
+            + usize::from(self.into.is_some());
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::with_count(count);
         len.add_value(self.default.as_ref())?;
@@ -49,6 +57,8 @@ impl FunctionNamesBuilder {
         len.add_value(self.as_bytes.as_ref())?;
         len.add_value(self.unknown_fields.as_ref())?;
         len.add_value(self.encode_to_vec.as_ref())?;
+        len.add_value(self.min.as_ref())?;
+        len.add_value(self.into.as_ref())?;
         len.encoded_len()
     }
 
@@ -88,7 +98,9 @@ impl FunctionNamesBuilder {
             + usize::from(self.validate.is_some())
             + usize::from(self.as_bytes.is_some())
             + usize::from(self.unknown_fields.is_some())
-            + usize::from(self.encode_to_vec.is_some());
+            + usize::from(self.encode_to_vec.is_some())
+            + usize::from(self.min.is_some())
+            + usize::from(self.into.is_some());
         unsafe {
             let mut encoder: proto_packet::support::MessageEncoder<'_> =
                 proto_packet::support::MessageEncoder::new(target, count);
@@ -115,6 +127,14 @@ impl FunctionNamesBuilder {
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(6).unwrap() },
                 self.encode_to_vec.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(7).unwrap() },
+                self.min.as_ref(),
+            );
+            encoder.encode_field(
+                const { std::num::NonZeroU16::new(8).unwrap() },
+                self.into.as_ref(),
             );
             encoder.finish()
         }

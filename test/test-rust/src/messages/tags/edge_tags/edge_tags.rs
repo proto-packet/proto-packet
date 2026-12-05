@@ -60,8 +60,8 @@ impl PartialOrd for EdgeTags {
 
 impl PartialEq<super::EdgeTagsRef<'_>> for EdgeTags {
     fn eq(&self, other: &super::EdgeTagsRef<'_>) -> bool {
-        self.min() == other.min()
-            && self.max() == other.max()
+        self.min_() == other.min_()
+            && self.max_() == other.max_()
             && self
                 .unknown_fields_
                 .is_unknown_of(other.as_message(), &[1, 65535])
@@ -79,7 +79,7 @@ impl EdgeTags {
 
     /// Gets the `min` field.
     #[must_use]
-    pub const fn min(&self) -> Option<u32> {
+    pub const fn min_(&self) -> Option<u32> {
         self.min
     }
 
@@ -100,7 +100,7 @@ impl EdgeTags {
 
     /// Gets the `max` field.
     #[must_use]
-    pub const fn max(&self) -> Option<u32> {
+    pub const fn max_(&self) -> Option<u32> {
         self.max
     }
 
