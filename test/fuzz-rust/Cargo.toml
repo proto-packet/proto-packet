@@ -30,6 +30,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "router"
+path = "fuzz_targets/router.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "services"
 path = "fuzz_targets/services.rs"
 test = false
@@ -44,8 +51,10 @@ doc = false
 bench = false
 
 [dependencies]
-proto-packet = { path = "../../dep/dep-rust", features = ["json"] }
+proto-packet = { path = "../../dep/dep-rust", features = ["axum", "json"] }
 proto-packet-test = { path = "../test-rust" }
 
+axum = { version = "0.8.9", default-features = false }
 libfuzzer-sys = "0.4.12"
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+tower = { version = "0.5.3", features = ["util"] }

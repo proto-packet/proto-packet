@@ -23,6 +23,17 @@ jq -r .json "$VECTORS" | sort -u | while IFS= read -r json; do
     printf '%s' "$json" | tee "$CORPUS_DIR/json/$name" >"$CORPUS_DIR/services/$name"
 done
 
+# Seeds: both again for `router`, each after a line with a query & a line with a content type
+mkdir -p "$CORPUS_DIR/router"
+for seed in "$CORPUS_DIR/decode/"vector-*; do
+    { printf 'fmt=binary\napplication/octet-stream\n'; cat "$seed"; } \
+        >"$CORPUS_DIR/router/$(basename "$seed")"
+done
+for seed in "$CORPUS_DIR/json/"vector-*; do
+    { printf 'fmt=json\napplication/json; charset=utf-8\n'; cat "$seed"; } \
+        >"$CORPUS_DIR/router/$(basename "$seed")"
+done
+
 # Seeds: each test vector after the one before it of its type for `setters`
 # The length of the first one is the first byte, & the index of an element is the next one
 previous_type=""

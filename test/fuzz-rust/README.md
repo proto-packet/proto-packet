@@ -13,6 +13,11 @@ generated code.
 - `json`: any bytes as the JSON of each of those types.
     - A value that is read must read back the same from its own JSON & from its encoding.
     - Floats are read with the `float_roundtrip` feature of `serde_json`.
+- `router`: any query & content type on each call of each service, through its axum router.
+    - The input is a line with the query, a line with the content type, then the request.
+    - The format must be the `fmt` parameter, then the content type, then binary.
+    - A format that isn't supported must be an unsupported media type.
+    - The response must be the one the service gives for the format.
 - `services`: any bytes as the request of each call of each service, in binary & in JSON.
     - A request that isn't valid must be a bad request.
     - A binary request & the JSON of the request must get the same response.
