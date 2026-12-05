@@ -60,6 +60,16 @@ impl FunctionNamesMut<'_> {
     pub fn set_as_bytes(&mut self, value: u8) {
         unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 2) };
     }
+
+    /// Sets the `min` field.
+    pub fn set_min(&mut self, value: u8) {
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 3) };
+    }
+
+    /// Sets the `into` field.
+    pub fn set_into(&mut self, value: u8) {
+        unsafe { proto_packet::support::write_value_unchecked(&value, self.bytes, 4) };
+    }
 }
 
 impl FunctionNamesMut<'_> {
@@ -70,7 +80,7 @@ impl FunctionNamesMut<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        Ok(3)
+        Ok(5)
     }
 
     /// Encodes the struct to the `target` slice.
@@ -101,7 +111,7 @@ impl FunctionNamesMut<'_> {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        target[..3].copy_from_slice(self.as_bytes());
-        3
+        target[..5].copy_from_slice(self.as_bytes());
+        5
     }
 }

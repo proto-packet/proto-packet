@@ -20,7 +20,6 @@ impl RustGenerator {
     /// # Note
     /// - A native message is created through `default`.
     /// - Clippy lints a function named `new` that doesn't return its own type.
-    /// - The functions of trait impls aren't here, since a getter only hides them from calls.
     const FUNCTION_NAMES: &[&str] = &[
         "as_bytes",
         "as_message",
@@ -46,6 +45,13 @@ impl RustGenerator {
         "validate",
         "validate_nested",
     ];
+
+    /// The names of the trait functions of the generated types that a getter can't have.
+    ///
+    /// # Note
+    /// - They take `self`, so a call on a value finds them before a getter, which takes `&self`.
+    /// - A trait function that takes `&self` isn't here, since a getter only hides it from calls.
+    const TRAIT_FUNCTION_NAMES: &[&str] = &["clamp", "into", "max", "min", "try_into"];
 
     /// The name of the constructor.
     pub(crate) const CONSTRUCTOR: &str = "new";
@@ -83,8 +89,11 @@ impl RustGenerator {
     }
 
     /// Checks if the `name` is the name of a function of the generated types.
+    ///
+    /// # Note
+    /// - The function can be one of a trait that hides a getter.
     pub(crate) fn is_function_name(&self, name: &str) -> bool {
-        Self::FUNCTION_NAMES.contains(&name)
+        Self::FUNCTION_NAMES.contains(&name) || Self::TRAIT_FUNCTION_NAMES.contains(&name)
     }
 
     /// Gets the Rust identifier of the module with the `name`.

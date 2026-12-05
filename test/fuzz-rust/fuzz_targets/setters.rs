@@ -70,7 +70,6 @@ impl<'a> Argument<&'a str> for &'a String {
 /// # Note
 /// - The buf starts as the `first` bytes, & its fields are changed to the ones of the `second`.
 /// - A function is of a kind, with its name & the names of the functions it is checked with.
-/// - A getter is called on a reference, since `min` on a value is the `min` of `Ord`.
 macro_rules! check_setters {
     (
         $first:expr,

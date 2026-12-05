@@ -157,6 +157,34 @@ impl FunctionNamesBuf {
             )
         }
     }
+
+    /// Sets the `min` field.
+    ///
+    /// # Errors
+    /// Returns an error if the message would be too large.
+    pub fn set_min(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(7).unwrap() },
+                value.as_ref(),
+            )
+        }
+    }
+
+    /// Sets the `into` field.
+    ///
+    /// # Errors
+    /// Returns an error if the message would be too large.
+    pub fn set_into(&mut self, value: Option<u8>) -> Result<(), proto_packet::Error> {
+        unsafe {
+            proto_packet::support::set_field_unchecked(
+                &mut self.bytes,
+                const { std::num::NonZeroU16::new(8).unwrap() },
+                value.as_ref(),
+            )
+        }
+    }
 }
 
 impl FunctionNamesBuf {

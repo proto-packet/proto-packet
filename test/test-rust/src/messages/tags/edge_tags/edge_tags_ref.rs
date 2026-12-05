@@ -86,13 +86,13 @@ impl<'a> EdgeTagsRef<'a> {
 
     /// Gets the `min` field.
     #[must_use]
-    pub fn min(&self) -> Option<u32> {
+    pub fn min_(&self) -> Option<u32> {
         unsafe { self.as_message().read_unchecked::<u32>(1, 0) }
     }
 
     /// Gets the `max` field.
     #[must_use]
-    pub fn max(&self) -> Option<u32> {
+    pub fn max_(&self) -> Option<u32> {
         unsafe { self.as_message().read_unchecked::<u32>(65535, 1) }
     }
 }

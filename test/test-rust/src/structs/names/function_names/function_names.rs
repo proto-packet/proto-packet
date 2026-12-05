@@ -11,6 +11,12 @@
 ///
 ///     // A field named like the function that gets the bytes of an encoded struct.
 ///     as_bytes: u8;
+///
+///     // A field named like the function that gets the smaller of two values.
+///     min: u8;
+///
+///     // A field named like the function that converts a value.
+///     into: u8;
 /// }
 /// ```
 #[must_use]
@@ -20,26 +26,30 @@ pub struct FunctionNames {
     new: u8,
     decode: u8,
     as_bytes: u8,
+    min: u8,
+    into: u8,
 }
 
-const _: () = assert!(std::mem::size_of::<FunctionNames>() == 3);
+const _: () = assert!(std::mem::size_of::<FunctionNames>() == 5);
 
 impl FunctionNames {
     //! Constants
 
     /// The encoded length of every value.
-    pub const ENCODED_LEN: usize = 3;
+    pub const ENCODED_LEN: usize = 5;
 }
 
 impl FunctionNames {
     //! Construction
 
     /// Creates a new [FunctionNames].
-    pub const fn new(new: u8, decode: u8, as_bytes: u8) -> Self {
+    pub const fn new(new: u8, decode: u8, as_bytes: u8, min: u8, into: u8) -> Self {
         Self {
             new,
             decode,
             as_bytes,
+            min,
+            into,
         }
     }
 }
@@ -49,6 +59,8 @@ impl PartialEq<super::FunctionNamesRef<'_>> for FunctionNames {
         self.new_() == other.new_()
             && self.decode_() == other.decode_()
             && self.as_bytes_() == other.as_bytes_()
+            && self.min_() == other.min_()
+            && self.into_() == other.into_()
     }
 }
 
@@ -122,6 +134,48 @@ impl FunctionNames {
 }
 
 impl FunctionNames {
+    //! Field: `min`
+
+    /// Gets the `min` field.
+    #[must_use]
+    pub const fn min_(&self) -> u8 {
+        self.min
+    }
+
+    /// Sets the `min` field. Returns the previous value.
+    pub fn set_min(&mut self, min: u8) -> u8 {
+        std::mem::replace(&mut self.min, min)
+    }
+
+    /// Sets the `min` field. Returns the struct itself.
+    pub fn with_min(mut self, min: u8) -> Self {
+        self.min = min;
+        self
+    }
+}
+
+impl FunctionNames {
+    //! Field: `into`
+
+    /// Gets the `into` field.
+    #[must_use]
+    pub const fn into_(&self) -> u8 {
+        self.into
+    }
+
+    /// Sets the `into` field. Returns the previous value.
+    pub fn set_into(&mut self, into: u8) -> u8 {
+        std::mem::replace(&mut self.into, into)
+    }
+
+    /// Sets the `into` field. Returns the struct itself.
+    pub fn with_into(mut self, into: u8) -> Self {
+        self.into = into;
+        self
+    }
+}
+
+impl FunctionNames {
     //! Encoding
 
     /// Gets the encoded length.
@@ -129,7 +183,7 @@ impl FunctionNames {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        Ok(3)
+        Ok(5)
     }
 
     /// Encodes the struct to the `target` slice.
@@ -166,9 +220,11 @@ impl FunctionNames {
             support::write_value_unchecked(&self.new_(), target, 0);
             support::write_value_unchecked(&self.decode_(), target, 1);
             support::write_value_unchecked(&self.as_bytes_(), target, 2);
+            support::write_value_unchecked(&self.min_(), target, 3);
+            support::write_value_unchecked(&self.into_(), target, 4);
         }
 
-        3
+        5
     }
 }
 
@@ -194,6 +250,8 @@ impl FunctionNames {
             new: encoded.new_(),
             decode: encoded.decode_(),
             as_bytes: encoded.as_bytes_(),
+            min: encoded.min_(),
+            into: encoded.into_(),
         }
     }
 }
@@ -218,7 +276,7 @@ unsafe impl proto_packet::io::Element for FunctionNames {
     type Ref<'a> = super::FunctionNamesRef<'a>;
     type View<'a> = super::FunctionNamesView<'a>;
 
-    const SIZE: Option<usize> = Some(3);
+    const SIZE: Option<usize> = Some(5);
 
     const LEVELS: Option<usize> = Some(1);
 
@@ -260,6 +318,8 @@ unsafe impl proto_packet::io::Element for FunctionNames {
         support::Element::cmp_element(&self.new, element.new_())
             .then_with(|| support::Element::cmp_element(&self.decode, element.decode_()))
             .then_with(|| support::Element::cmp_element(&self.as_bytes, element.as_bytes_()))
+            .then_with(|| support::Element::cmp_element(&self.min, element.min_()))
+            .then_with(|| support::Element::cmp_element(&self.into, element.into_()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -268,6 +328,8 @@ unsafe impl proto_packet::io::Element for FunctionNames {
         support::cmp_refs::<u8>(a.new_(), b.new_())
             .then_with(|| support::cmp_refs::<u8>(a.decode_(), b.decode_()))
             .then_with(|| support::cmp_refs::<u8>(a.as_bytes_(), b.as_bytes_()))
+            .then_with(|| support::cmp_refs::<u8>(a.min_(), b.min_()))
+            .then_with(|| support::cmp_refs::<u8>(a.into_(), b.into_()))
     }
 }
 
@@ -277,10 +339,12 @@ impl proto_packet::serde::Serialize for FunctionNames {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::support::StructSerializer<S> =
-            proto_packet::support::StructSerializer::new(serializer, "FunctionNames", 3, 0)?;
+            proto_packet::support::StructSerializer::new(serializer, "FunctionNames", 5, 0)?;
         fields.serialize_field("new", &self.new)?;
         fields.serialize_field("decode", &self.decode)?;
         fields.serialize_field("as_bytes", &self.as_bytes)?;
+        fields.serialize_field("min", &self.min)?;
+        fields.serialize_field("into", &self.into)?;
         fields.end()
     }
 }
@@ -293,7 +357,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for FunctionNames {
         proto_packet::support::deserialize_struct(
             deserializer,
             "FunctionNames",
-            &["new", "decode", "as_bytes"],
+            &["new", "decode", "as_bytes", "min", "into"],
             FunctionNamesVisitor,
         )
     }
@@ -334,6 +398,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
         let mut new_: Option<u8> = None;
         let mut decode_: Option<u8> = None;
         let mut as_bytes_: Option<u8> = None;
+        let mut min_: Option<u8> = None;
+        let mut into_: Option<u8> = None;
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "new" => proto_packet::support::set_field(
@@ -351,6 +417,16 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "as_bytes",
                 )?,
+                "min" => proto_packet::support::set_field(
+                    &mut min_,
+                    Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
+                    "min",
+                )?,
+                "into" => proto_packet::support::set_field(
+                    &mut into_,
+                    Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
+                    "into",
+                )?,
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
@@ -358,6 +434,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
             new: proto_packet::support::required_field(new_, "new")?,
             decode: proto_packet::support::required_field(decode_, "decode")?,
             as_bytes: proto_packet::support::required_field(as_bytes_, "as_bytes")?,
+            min: proto_packet::support::required_field(min_, "min")?,
+            into: proto_packet::support::required_field(into_, "into")?,
         })
     }
 
@@ -369,6 +447,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
             new: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             decode: proto_packet::support::next_element::<u8, _>(&mut seq, 1, &self)?,
             as_bytes: proto_packet::support::next_element::<u8, _>(&mut seq, 2, &self)?,
+            min: proto_packet::support::next_element::<u8, _>(&mut seq, 3, &self)?,
+            into: proto_packet::support::next_element::<u8, _>(&mut seq, 4, &self)?,
         })
     }
 }

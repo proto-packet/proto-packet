@@ -46,19 +46,19 @@ impl<'a> EdgeTagsView<'a> {
 
     /// Gets the `min` field.
     #[must_use]
-    pub fn min(&self) -> Option<u32> {
+    pub fn min_(&self) -> Option<u32> {
         match self {
-            Self::Native(native) => super::EdgeTags::min(native),
-            Self::Encoded(encoded) => encoded.min(),
+            Self::Native(native) => super::EdgeTags::min_(native),
+            Self::Encoded(encoded) => encoded.min_(),
         }
     }
 
     /// Gets the `max` field.
     #[must_use]
-    pub fn max(&self) -> Option<u32> {
+    pub fn max_(&self) -> Option<u32> {
         match self {
-            Self::Native(native) => super::EdgeTags::max(native),
-            Self::Encoded(encoded) => encoded.max(),
+            Self::Native(native) => super::EdgeTags::max_(native),
+            Self::Encoded(encoded) => encoded.max_(),
         }
     }
 }

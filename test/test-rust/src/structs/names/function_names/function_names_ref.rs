@@ -17,7 +17,7 @@ impl FunctionNamesRef<'_> {
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::support;
 
-        support::check_exact_len(bytes, 3)?;
+        support::check_exact_len(bytes, 5)?;
         Ok(())
     }
 }
@@ -90,6 +90,18 @@ impl<'a> FunctionNamesRef<'a> {
     pub fn as_bytes_(&self) -> u8 {
         unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 2) }
     }
+
+    /// Gets the `min` field.
+    #[must_use]
+    pub fn min_(&self) -> u8 {
+        unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 3) }
+    }
+
+    /// Gets the `into` field.
+    #[must_use]
+    pub fn into_(&self) -> u8 {
+        unsafe { proto_packet::support::read_value_unchecked::<u8>(self.bytes, 4) }
+    }
 }
 
 impl FunctionNamesRef<'_> {
@@ -100,7 +112,7 @@ impl FunctionNamesRef<'_> {
     /// # Errors
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
-        Ok(3)
+        Ok(5)
     }
 
     /// Encodes the struct to the `target` slice.
@@ -131,8 +143,8 @@ impl FunctionNamesRef<'_> {
     /// # Safety
     /// The `target` must be at least the encoded length.
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
-        target[..3].copy_from_slice(self.as_bytes());
-        3
+        target[..5].copy_from_slice(self.as_bytes());
+        5
     }
 }
 

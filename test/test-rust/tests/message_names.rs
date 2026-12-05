@@ -16,7 +16,9 @@ fn function_names() {
         .with_validate(Some(3))
         .with_as_bytes(Some(4))
         .with_unknown_fields(Some(5))
-        .with_encode_to_vec(Some(6));
+        .with_encode_to_vec(Some(6))
+        .with_min(Some(7))
+        .with_into(Some(8));
     assert_eq!(value.default_(), Some(1));
     assert_eq!(value.new_(), Some(2));
     assert_eq!(value.validate_(), Some(3));
@@ -24,6 +26,10 @@ fn function_names() {
     assert_eq!(value.unknown_fields_(), Some(5));
     assert_eq!(value.encode_to_vec_(), Some(6));
     assert_eq!(value.unknown_fields().iter().len(), 0);
+
+    // a getter named like a trait function that takes the value gets one too
+    assert_eq!(value.min_(), Some(7));
+    assert_eq!(value.into_(), Some(8));
 
     let bytes: Vec<u8> = check_forms!(
         &value,
@@ -40,7 +46,10 @@ fn function_names() {
     assert_eq!(encoded.validate_(), Some(3));
     assert_eq!(encoded.as_bytes_(), Some(4));
     assert_eq!(encoded.encode_to_vec_(), Some(6));
+    assert_eq!(encoded.min_(), Some(7));
+    assert_eq!(encoded.into_(), Some(8));
     assert_eq!(FunctionNamesView::from(encoded).default_(), Some(1));
+    assert_eq!(FunctionNamesView::from(encoded).min_(), Some(7));
 }
 
 #[test]

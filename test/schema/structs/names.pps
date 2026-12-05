@@ -9,6 +9,12 @@ struct FunctionNames {
 
     // A field named like the function that gets the bytes of an encoded struct.
     as_bytes: u8;
+
+    // A field named like the function that gets the smaller of two values.
+    min: u8;
+
+    // A field named like the function that converts a value.
+    into: u8;
 }
 
 // A struct with a field named like the keyword of an option.

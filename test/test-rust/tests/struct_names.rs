@@ -10,10 +10,14 @@ use proto_packet_test::structs::names::{
 #[test]
 fn function_names() {
     // a getter named like a function of a form gets a trailing underscore
-    let value: FunctionNames = FunctionNames::new(1, 2, 3);
+    let value: FunctionNames = FunctionNames::new(1, 2, 3, 4, 5);
     assert_eq!(value.new_(), 1);
     assert_eq!(value.decode_(), 2);
     assert_eq!(value.as_bytes_(), 3);
+
+    // a getter named like a trait function that takes the value gets one too
+    assert_eq!(value.min_(), 4);
+    assert_eq!(value.into_(), 5);
 
     let bytes: Vec<u8> = check_forms!(
         &value,
@@ -27,7 +31,10 @@ fn function_names() {
     assert_eq!(encoded.as_bytes_(), 3);
     assert_eq!(encoded.decode(), value);
     assert_eq!(encoded.decode_(), 2);
+    assert_eq!(encoded.min_(), 4);
+    assert_eq!(encoded.into_(), 5);
     assert_eq!(FunctionNamesView::from(encoded).new_(), 1);
+    assert_eq!(FunctionNamesView::from(encoded).min_(), 4);
 }
 
 #[test]

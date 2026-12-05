@@ -18,6 +18,12 @@ message FunctionNames {
 
     // A field named like the function that encodes a value to new bytes.
     encode_to_vec: u8 = 6;
+
+    // A field named like the function that gets the smaller of two values.
+    min: u8 = 7;
+
+    // A field named like the function that converts a value.
+    into: u8 = 8;
 }
 
 // A message with a field named like the clear function another field doesn't have.
