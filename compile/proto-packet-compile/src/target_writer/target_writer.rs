@@ -1,6 +1,6 @@
 use crate::CompileError;
 use proto_packet_gen::{GeneratedFile, GeneratedFileQueue};
-use std::fs::{DirEntry, ReadDir};
+use std::fs::{DirEntry, Metadata, ReadDir};
 use std::io::{Error, ErrorKind};
 use std::path::{Path, PathBuf};
 
@@ -66,17 +66,31 @@ impl TargetWriter {
     /// # Note
     /// - The entries of the `target` folder with a name that starts with a `.` are kept.
     /// - The `target` folder is moved back if the `staging` folder can't take its place.
+    /// - An old folder left by an earlier swap is removed first, & its dot entries are kept too.
     fn swap(&self, target: &Path, staging: &Path) -> Result<(), CompileError> {
         let old: PathBuf = self.sibling(target, "old")?;
-        self.remove_folder(old.as_path())?;
+        self.remove_old(old.as_path(), target)?;
         self.move_path(target, old.as_path())?;
         if let Err(error) = self.move_path(staging, target) {
             // the error of the swap is the one to report
             let _: Result<(), Error> = std::fs::rename(old.as_path(), target);
             return Err(error);
         }
-        self.move_dot_entries(old.as_path(), target)?;
-        self.remove_folder(old.as_path())
+        self.remove_old(old.as_path(), target)
+    }
+
+    /// Removes the `old` folder, after moving its dot entries to the `target` folder.
+    ///
+    /// # Note
+    /// - An `old` folder that doesn't exist is already removed.
+    /// - An entry that can't be moved stays in the `old` folder, where the next swap finds it.
+    fn remove_old(&self, old: &Path, target: &Path) -> Result<(), CompileError> {
+        let is_folder: bool =
+            std::fs::symlink_metadata(old).is_ok_and(|metadata: Metadata| metadata.is_dir());
+        if is_folder {
+            self.move_dot_entries(old, target)?;
+        }
+        self.remove_folder(old)
     }
 
     /// Moves each entry of the `from` folder with a name that starts with a `.` to the `to` folder.

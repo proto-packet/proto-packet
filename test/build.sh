@@ -135,6 +135,16 @@ if [[ "$(id -u)" != 0 ]]; then
     mkdir "$work/target/.keep"
     chmod 555 "$work/target/.keep"
     check_file_error C_MOVE compile "$work/source" "$work/target"
+
+    # File Errors: the dot folder isn't removed, & a later compile moves it once it can be moved
+    check_file_error C_MOVE compile "$work/source" "$work/target"
+    chmod 755 "$work/.target.packet-old/.keep"
+    cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+        compile "$work/source" "$work/target"
+    if [[ ! -d "$work/target/.keep" || -e "$work/.target.packet-old" ]]; then
+        echo "expected the dot folder in the target folder: $work" >&2
+        exit 1
+    fi
 fi
 rm -r "$work"
 
