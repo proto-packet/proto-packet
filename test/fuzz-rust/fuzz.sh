@@ -23,14 +23,15 @@ jq -r .json "$VECTORS" | sort -u | while IFS= read -r json; do
     printf '%s' "$json" | tee "$CORPUS_DIR/json/$name" >"$CORPUS_DIR/services/$name"
 done
 
-# Seeds: each test vector after the one before it of its type for `setters`, with its length first
+# Seeds: each test vector after the one before it of its type for `setters`
+# The length of the first one is the first byte, & the index of an element is the next one
 previous_type=""
 previous_hex=""
 jq -r '"\(.type) \(.hex)"' "$VECTORS" | while read -r type hex; do
     if [[ "$type" == "$previous_type" && ${#previous_hex} -lt 512 ]]; then
         len="$(printf '%02x' $((${#previous_hex} / 2)))"
         name="vector-$(shasum <<<"$previous_hex $hex" | cut -c 1-40)"
-        xxd -r -p <<<"$len$previous_hex$hex" >"$CORPUS_DIR/setters/$name"
+        xxd -r -p <<<"${len}00$previous_hex$hex" >"$CORPUS_DIR/setters/$name"
     fi
     previous_type="$type"
     previous_hex="$hex"
