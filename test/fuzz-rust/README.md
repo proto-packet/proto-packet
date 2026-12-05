@@ -16,10 +16,11 @@ generated code.
 - `services`: any bytes as the request of each call of each service, in binary & in JSON.
     - A request that isn't valid must be a bad request.
     - A binary request & the JSON of the request must get the same response.
-- `setters`: each field of an encoded struct or message, set to the field of another encoding.
-    - A field that is set must read back from a valid encoding.
-    - A field that is set back must leave the bytes as they were.
-    - The setters of an element, of a map entry & of a variant aren't checked.
+- `setters`: each function that changes an encoded value, with the fields of another encoding.
+    - A field, an element, a map entry or a set element that is set must read back.
+    - A change that is undone or that fails must leave the bytes as they were.
+    - A variant that is set to the case of another one must have its bytes.
+    - The setters of the `Mut` forms of a struct aren't checked.
 
 ## Running
 

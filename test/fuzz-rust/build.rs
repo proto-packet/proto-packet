@@ -15,6 +15,12 @@ const SOURCE: &str = "../test-rust/src";
 /// The mod path of the generated code.
 const MOD_PATH: &str = "proto_packet_test";
 
+/// The type of a map, as a getter names it.
+const MAP: &str = "std::collections::BTreeMap<";
+
+/// The type of a set, as a getter names it.
+const SET: &str = "std::collections::BTreeSet<";
+
 fn main() -> Result<()> {
     println!("cargo:rerun-if-changed={SOURCE}");
 
@@ -30,7 +36,7 @@ fn main() -> Result<()> {
     let types: String = format!("fn check_types(bytes: &[u8]) {{\n{}}}\n", types.concat());
     std::fs::write(out_dir.join("types.rs"), types)?;
     let setters: String = format!(
-        "fn check_setters(first: &[u8], second: &[u8]) {{\n{}}}\n",
+        "fn check_setters(first: &[u8], second: &[u8], index: usize) {{\n{}}}\n",
         setters.concat()
     );
     std::fs::write(out_dir.join("setters.rs"), setters)
@@ -74,11 +80,10 @@ fn type_name(ref_file: &Path) -> Result<String> {
         .ok_or_else(|| Error::other(format!("no ref type: {}", ref_file.display())))
 }
 
-/// Gets the check of the setters of the buf of the type with the `name` in the `folder`.
+/// Gets the check of the functions that change the buf of the type with the `name` in the `folder`.
 ///
 /// # Note
-/// - The setters that can't fail are listed first, then the ones that can.
-/// - A type without a setter to check has no check.
+/// - A type without a function to check has no check.
 fn setters_check(folder: &Path, name: &str) -> Result<Option<String>> {
     let file: &str = folder
         .file_name()
@@ -87,36 +92,157 @@ fn setters_check(folder: &Path, name: &str) -> Result<Option<String>> {
     let native: String = compact_source(folder.join(format!("{file}.rs")).as_path())?;
     let buf: String = compact_source(folder.join(format!("{file}_buf.rs")).as_path())?;
 
-    let mut setters: [Vec<String>; 2] = Default::default();
-    for signature in buf.split("pubfnset_").skip(1) {
-        if let Some((setter, fallible)) = setter(signature, native.as_str()) {
-            setters[usize::from(fallible)].push(setter);
-        }
-    }
-    let [infallible, fallible]: [String; 2] =
-        setters.map(|setters: Vec<String>| setters.join(", "));
+    let functions: Vec<String> = buf
+        .split("pubfn")
+        .skip(1)
+        .filter_map(|function: &str| function_check(function, native.as_str(), buf.as_str()))
+        .collect();
     let types: String = format!("{name}, {name}Ref, {name}Buf");
+    let functions: String = functions.join(" ");
     let check: String =
-        format!("    check_setters!(first, second, {types}, [{infallible}], [{fallible}]);\n");
-    Ok((!infallible.is_empty() || !fallible.is_empty()).then_some(check))
+        format!("    check_setters!(first, second, index, {types}, {{ {functions} }});\n");
+    Ok((!functions.is_empty()).then_some(check))
 }
 
-/// Gets the setter with the `signature` after `set_` with its getter, & if it can fail.
+/// Gets the check of the `function` of the `buf` source, which starts at its name.
 ///
 /// # Note
-/// - The getter is the one of the `native` source that gets the type the setter takes.
-/// - A setter of an element or an entry isn't checked, since it takes an index or a key too.
-/// - A setter of a variant isn't checked, since a variant has no getter to match.
-fn setter(signature: &str, native: &str) -> Option<(String, bool)> {
-    let (field, rest): (&str, &str) = signature.split_once("(&mutself,value:")?;
-    if !field.chars().all(|c: char| c.is_alphanumeric() || c == '_') {
-        return None;
+/// - A function is checked with the getter of its field or its case in the `native` source.
+/// - A function without a getter of the type it takes isn't checked.
+fn function_check(function: &str, native: &str, buf: &str) -> Option<String> {
+    let (name, rest): (&str, &str) = function.split_once('(')?;
+    let name: &str = name.split('<').next()?;
+    let (params, rest): (&str, &str) = rest.split_once(')')?;
+    let (rest, _): (&str, &str) = rest.split_once('{')?;
+    let params: &str = params.strip_prefix("&mutself")?;
+
+    element_check(name, params, native)
+        .or_else(|| entry_check(name, params, native, buf))
+        .or_else(|| member_check(name, params, native, buf))
+        .or_else(|| case_check(name, params, rest, native))
+        .or_else(|| field_check(name, params, rest, native, buf))
+}
+
+/// Gets the check of a setter of an element of a list or an array field. (ex: `set_one_at`)
+fn element_check(name: &str, params: &str, native: &str) -> Option<String> {
+    let field: &str = name.strip_prefix("set_")?.strip_suffix("_at")?;
+    params.strip_prefix(",index:usize,value:")?;
+    let getter: String = getter(native, "", field, |held: &str| is_held(held, "["))?;
+    Some(format!("at {name}({getter});"))
+}
+
+/// Gets the check of a setter of an entry of a map field. (ex: `set_one_entry`)
+///
+/// # Note
+/// - It is checked with the function that removes the entry.
+fn entry_check(name: &str, params: &str, native: &str, buf: &str) -> Option<String> {
+    let field: &str = name.strip_prefix("set_")?.strip_suffix("_entry")?;
+    params.strip_prefix(",key:")?;
+    let remove: String = format!("remove_{field}_entry");
+    let getter: String = getter(native, "", field, |held: &str| is_held(held, MAP))?;
+    buf.contains(&format!("pubfn{remove}("))
+        .then(|| format!("entry {name}({remove}, {getter});"))
+}
+
+/// Gets the check of a function that adds an element to a set field. (ex: `add_one_element`)
+///
+/// # Note
+/// - It is checked with the function that removes the element.
+fn member_check(name: &str, params: &str, native: &str, buf: &str) -> Option<String> {
+    let field: &str = name.strip_prefix("add_")?.strip_suffix("_element")?;
+    params.strip_prefix(",value:")?;
+    let remove: String = format!("remove_{field}_element");
+    let getter: String = getter(native, "", field, |held: &str| is_held(held, SET))?;
+    buf.contains(&format!("pubfn{remove}("))
+        .then(|| format!("member {name}({remove}, {getter});"))
+}
+
+/// Gets the check of a setter of a case of a variant. (ex: `set_circle`)
+///
+/// # Note
+/// - A case with a value is checked with its `as_` getter, & an empty one with its `is_` one.
+fn case_check(name: &str, params: &str, rest: &str, native: &str) -> Option<String> {
+    let case: &str = name.strip_prefix("set_")?;
+    if params.is_empty() {
+        let getter: String = getter(native, "is_", case, |held: &str| held == "bool")?;
+        return Some(format!("empty {name}({getter});"));
     }
-    let (value_type, rest): (&str, &str) = rest.split_once(')')?;
-    let getter: String = [field.to_string(), format!("r#{field}"), format!("{field}_")]
-        .into_iter()
-        .find(|getter: &String| native.contains(&format!("fn{getter}(&self)->{value_type}{{")))?;
-    Some((format!("set_{field}({getter})"), rest.starts_with("->")))
+    let value: String = format!("Option<{}>", value_type(params, rest)?);
+    let getter: String = getter(native, "as_", case, |held: &str| held == value)?;
+    Some(format!("case {name}({getter});"))
+}
+
+/// Gets the check of a setter of a field. (ex: `set_one`)
+///
+/// # Note
+/// - A setter that takes what the getter gets is checked by itself.
+/// - A setter of the value of an optional field is checked with the function that clears it.
+fn field_check(name: &str, params: &str, rest: &str, native: &str, buf: &str) -> Option<String> {
+    let field: &str = name.strip_prefix("set_")?;
+    let value: String = value_type(params, rest)?;
+    if let Some(getter) = getter(native, "", field, |held: &str| held == value) {
+        let kind: &str = if rest.starts_with("->") {
+            "try_set"
+        } else {
+            "set"
+        };
+        return Some(format!("{kind} {name}({getter});"));
+    }
+    let clear: String = format!("clear_{field}");
+    let value: String = format!("Option<{value}>");
+    let getter: String = getter(native, "", field, |held: &str| held == value)?;
+    buf.contains(&format!("pubfn{clear}(&mutself){{"))
+        .then(|| format!("optional {name}({clear}, {getter});"))
+}
+
+/// Gets the type of the value that a setter with the `params` & the `rest` of its signature takes.
+///
+/// # Note
+/// - A generic setter takes a source of a native type, which is what a getter of the type gets.
+fn value_type(params: &str, rest: &str) -> Option<String> {
+    let value: &str = params.strip_prefix(",value:")?;
+    if value != "&S" {
+        return Some(value.to_string());
+    }
+    let (_, native): (&str, &str) = rest.split_once("Source<Native=")?;
+    let native: &str = native.strip_suffix(">+?Sized")?;
+    let elements: Option<&str> = native
+        .strip_prefix("Vec<")
+        .and_then(|n: &str| n.strip_suffix('>'));
+    Some(elements.map_or_else(
+        || format!("&{native}"),
+        |element: &str| format!("&[{element}]"),
+    ))
+}
+
+/// Gets the name of the getter of the `field` in the `native` source whose type `is_type`.
+///
+/// # Note
+/// - The `prefix` is the one of the getter of a case. (ex: `as_`)
+/// - A getter named like a keyword is raw, & one named like another function ends with a `_`.
+fn getter<F>(native: &str, prefix: &str, field: &str, is_type: F) -> Option<String>
+where
+    F: Fn(&str) -> bool,
+{
+    let names: [String; 3] = [
+        format!("{prefix}{field}"),
+        format!("{prefix}{field}_"),
+        format!("r#{prefix}{field}"),
+    ];
+    names.into_iter().find(|name: &String| {
+        let signature: String = format!("fn{name}(&self)->");
+        let rest: Option<&str> = native.split_once(signature.as_str()).map(|(_, rest)| rest);
+        rest.and_then(|rest: &str| rest.split_once('{'))
+            .is_some_and(|(held, _)| is_type(held))
+    })
+}
+
+/// Checks if the type a getter gets is a reference to the `held` type, or an option of one.
+fn is_held(getter_type: &str, held: &str) -> bool {
+    let getter_type: &str = getter_type.strip_prefix("Option<").unwrap_or(getter_type);
+    getter_type
+        .strip_prefix('&')
+        .is_some_and(|referenced: &str| referenced.starts_with(held))
 }
 
 /// Reads the source `file` without its whitespace & its trailing commas.
@@ -126,5 +252,8 @@ fn setter(signature: &str, native: &str) -> Option<(String, bool)> {
 fn compact_source(file: &Path) -> Result<String> {
     let source: String = std::fs::read_to_string(file)?;
     let source: String = source.split_whitespace().collect();
-    Ok(source.replace(",)", ")").replace(",>", ">"))
+    Ok(source
+        .replace(",)", ")")
+        .replace(",>", ">")
+        .replace(",{", "{"))
 }
