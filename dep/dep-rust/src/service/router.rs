@@ -80,10 +80,24 @@ fn call_format(
 ) -> Result<Format, ServiceError> {
     let format: Option<Format> = match (format_param(query), content_type) {
         (Some(name), _) => Format::from_name(name),
-        (None, Some(content_type)) => content_type.to_str().ok().and_then(Format::from_media_type),
+        (None, Some(content_type)) => media_type(content_type).and_then(Format::from_media_type),
         (None, None) => Some(Format::Binary),
     };
     format.ok_or_else(|| ServiceErrorReason::UnsupportedMediaType.into())
+}
+
+/// Gets the media type of the `content_type`, without its parameters.
+///
+/// # Note
+/// - A parameter can have bytes that aren't ASCII, so the parameters are cut off first.
+fn media_type(content_type: &HeaderValue) -> Option<&str> {
+    let media_type: &[u8] = content_type
+        .as_bytes()
+        .split(|byte: &u8| *byte == b';')
+        .next()?;
+    std::str::from_utf8(media_type)
+        .ok()
+        .filter(|media_type: &&str| media_type.is_ascii())
 }
 
 /// Gets the value of the `fmt` parameter of the `query`.

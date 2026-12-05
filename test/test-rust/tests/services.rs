@@ -367,11 +367,21 @@ async fn route_formats() {
     }
 
     // the content type is the format without the `fmt` parameter, which is used first
-    let test_cases: [(&str, &str, &Vec<u8>, StatusCode); 4] = [
-        ("", "application/json", &json, StatusCode::OK),
-        ("", "application/octet-stream", &point, StatusCode::OK),
-        ("?fmt=binary", "application/json", &point, StatusCode::OK),
-        ("", "text/plain", &json, StatusCode::UNSUPPORTED_MEDIA_TYPE),
+    // its parameters are ignored, even with a byte that isn't ASCII
+    let unsupported: StatusCode = StatusCode::UNSUPPORTED_MEDIA_TYPE;
+    let test_cases: [(&str, &[u8], &Vec<u8>, StatusCode); 7] = [
+        ("", b"application/json", &json, StatusCode::OK),
+        ("", b"application/octet-stream", &point, StatusCode::OK),
+        ("?fmt=binary", b"application/json", &point, StatusCode::OK),
+        ("", b"text/plain", &json, unsupported),
+        (
+            "",
+            b"Application/JSON ; charset=utf-8",
+            &json,
+            StatusCode::OK,
+        ),
+        ("", b"application/json; title=\xFF", &json, StatusCode::OK),
+        ("", b"application/json\xFF", &json, unsupported),
     ];
     for (query, content_type, request, expected) in test_cases {
         let request: Request<Body> = Request::post(format!("/services.Greeter/step{query}"))
@@ -379,6 +389,7 @@ async fn route_formats() {
             .body(Body::from(request.clone()))
             .unwrap();
         let status: StatusCode = router.clone().oneshot(request).await.unwrap().status();
+        let content_type: String = content_type.escape_ascii().to_string();
         assert_eq!(
             status, expected,
             "query: {query}, content type: {content_type}"
