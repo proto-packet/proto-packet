@@ -59,11 +59,7 @@ where
 ///
 /// # Note
 /// - The parameters of the media type are ignored, & so is its case.
-/// - A `content_type` with a byte that isn't ASCII has no format, even in a parameter.
 fn media_type_format(content_type: &[u8]) -> Option<Format> {
-    if !content_type.is_ascii() {
-        return None;
-    }
     let media_type: &[u8] = content_type
         .split(|byte: &u8| *byte == b';')
         .next()
