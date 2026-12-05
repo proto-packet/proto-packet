@@ -20,7 +20,8 @@ generated code.
     - A field, an element, a map entry or a set element that is set must read back.
     - A change that is undone or that fails must leave the bytes as they were.
     - A variant that is set to the case of another one must have its bytes.
-    - The setters of the `Mut` forms of a struct aren't checked.
+    - The `Mut` of a struct is checked like its buf.
+    - The `ViewMut` of a struct must leave the same value in a buf & in a native struct.
 
 ## Running
 

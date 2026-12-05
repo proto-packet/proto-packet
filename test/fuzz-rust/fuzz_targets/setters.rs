@@ -1,4 +1,4 @@
-//! Checks the functions that change each generated buf with the fields of any two encodings.
+//! Checks the functions that change each generated buf & mut with the fields of any two encodings.
 
 #![no_main]
 
@@ -23,10 +23,16 @@ impl<'a, T: ?Sized> Held<'a, T> for Option<&'a T> {
     }
 }
 
-/// A reference to a native value, as the argument a function of a buf takes.
+/// What a getter of a native type gets, as the argument that a function of another form takes.
 trait Argument<A> {
     /// Gets the argument.
     fn argument(self) -> A;
+}
+
+impl<T> Argument<T> for T {
+    fn argument(self) -> T {
+        self
+    }
 }
 
 impl<T: Clone> Argument<T> for &T {
@@ -35,9 +41,21 @@ impl<T: Clone> Argument<T> for &T {
     }
 }
 
-impl<'a, T> Argument<&'a T> for &'a T {
-    fn argument(self) -> &'a T {
-        self
+impl<T: Clone> Argument<Box<T>> for &T {
+    fn argument(self) -> Box<T> {
+        Box::new(self.clone())
+    }
+}
+
+impl<T: Clone> Argument<Option<T>> for Option<&T> {
+    fn argument(self) -> Option<T> {
+        self.cloned()
+    }
+}
+
+impl<T: Clone> Argument<Option<Box<T>>> for Option<&T> {
+    fn argument(self) -> Option<Box<T>> {
+        self.cloned().map(Box::new)
     }
 }
 
@@ -79,7 +97,50 @@ macro_rules! check_setters {
     }};
 }
 
-/// Checks a function that changes a buf, which holds the `first` bytes.
+/// Checks the functions that change the `mut` of the `native` struct, & the ones of its `view_mut`.
+///
+/// # Note
+/// - The mut starts as the `first` bytes, & is checked like a buf.
+/// - The view is checked over a buf & over a native struct, which both start as the first value.
+macro_rules! check_muts {
+    (
+        $first:expr,
+        $second:expr,
+        $index:expr,
+        $native:ty,
+        $ref:ty,
+        $buf:ty,
+        $mut:ty,
+        $view_mut:ty,
+        { $($kind:ident $function:ident($get:ident);)* }
+    ) => {{
+        if let (Ok(first), Ok(second)) = (<$ref>::new($first), <$ref>::new($second)) {
+            let from: &$native = &first.decode();
+            let to: &$native = &second.decode();
+            $(
+                let name: &str = concat!(stringify!($mut), "::", stringify!($function));
+                let mut bytes: Vec<u8> = $first.to_vec();
+                let mut encoded: $mut = <$mut>::new(bytes.as_mut_slice()).expect(name);
+                check_function!(
+                    $kind $function($get),
+                    [encoded, name, from, to],
+                    [$first, $second, $index, $native, $ref]
+                );
+
+                let name: &str = concat!(stringify!($view_mut), "::", stringify!($function));
+                let mut buf: $buf = first.to_buf();
+                let mut value: $native = from.clone();
+                check_view_function!(
+                    $kind $function($get),
+                    [buf, value, name, from, to],
+                    [$first, $index, $native, $ref, $view_mut]
+                );
+            )*
+        }
+    }};
+}
+
+/// Checks a function that changes a buf or a mut, which holds the `first` bytes.
 ///
 /// # Note
 /// - A change leaves a valid encoding that reads back the value.
@@ -264,6 +325,82 @@ macro_rules! check_function {
         if $to.$get() {
             $buf.$set();
             assert_eq!($buf.as_bytes(), $second, "{}", $name);
+        }
+    }};
+}
+
+/// Checks a function of a view that changes a `buf` & a native `value`, which hold the same value.
+///
+/// # Note
+/// - A change leaves the same value in both, which reads back.
+/// - A change that is undone or that fails leaves both as they were.
+macro_rules! check_view_function {
+    // a setter of a field, with the getter of the field
+    (
+        set $set:ident($get:ident),
+        [$buf:ident, $value:ident, $name:ident, $from:ident, $to:ident],
+        [$first:expr, $index:expr, $native:ty, $ref:ty, $view_mut:ty]
+    ) => {{
+        <$view_mut>::from(&mut $buf).$set($to.$get().argument());
+        <$view_mut>::from(&mut $value).$set($to.$get().argument());
+        let after: &$native = &$value;
+        assert_eq!(after.$get(), $to.$get(), "{}", $name);
+        assert_eq!(
+            &<$ref>::new($buf.as_bytes()).expect($name).decode(),
+            after,
+            "{}",
+            $name
+        );
+        <$view_mut>::from(&mut $buf).$set($from.$get().argument());
+        <$view_mut>::from(&mut $value).$set($from.$get().argument());
+        assert_eq!($buf.as_bytes(), $first, "{}", $name);
+        assert_eq!(&$value, $from, "{}", $name);
+    }};
+
+    // a setter of an element of an array field, with the getter of the field
+    (
+        at $set:ident($get:ident),
+        [$buf:ident, $value:ident, $name:ident, $from:ident, $to:ident],
+        [$first:expr, $index:expr, $native:ty, $ref:ty, $view_mut:ty]
+    ) => {{
+        let element = $to
+            .$get()
+            .held()
+            .and_then(|e| e.get($index % e.len().max(1)));
+        if let Some(element) = element {
+            let old = $from.$get().held().and_then(|e| e.get($index));
+            let set: bool = <$view_mut>::from(&mut $buf)
+                .$set($index, element.argument())
+                .is_ok();
+            assert_eq!(set, old.is_some(), "{}", $name);
+            let set: bool = <$view_mut>::from(&mut $value)
+                .$set($index, element.argument())
+                .is_ok();
+            assert_eq!(set, old.is_some(), "{}", $name);
+            let after: &$native = &$value;
+            let expected = old.map(|_| element);
+            assert_eq!(
+                after.$get().held().and_then(|e| e.get($index)),
+                expected,
+                "{}",
+                $name
+            );
+            assert_eq!(
+                &<$ref>::new($buf.as_bytes()).expect($name).decode(),
+                after,
+                "{}",
+                $name
+            );
+            if let Some(old) = old {
+                <$view_mut>::from(&mut $buf)
+                    .$set($index, old.argument())
+                    .expect($name);
+                <$view_mut>::from(&mut $value)
+                    .$set($index, old.argument())
+                    .expect($name);
+            }
+            assert_eq!($buf.as_bytes(), $first, "{}", $name);
+            assert_eq!(&$value, $from, "{}", $name);
         }
     }};
 }

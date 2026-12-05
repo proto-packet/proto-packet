@@ -4,6 +4,7 @@
 //! - The generated types have no trait in common, so they are listed from their files.
 //! - `types.rs` has the `check_types` function, which calls the `check_type` macro of a target.
 //! - `setters.rs` has the `check_setters` function, which calls its `check_setters` macro.
+//! - It calls the `check_muts` macro too, for each type that has a mut.
 
 use std::ffi::OsStr;
 use std::io::{Error, Result};
@@ -14,6 +15,12 @@ const SOURCE: &str = "../test-rust/src";
 
 /// The mod path of the generated code.
 const MOD_PATH: &str = "proto_packet_test";
+
+/// The forms with functions to check, each with the macro that checks it & the types it takes.
+const FORMS: [(&str, &str, &[&str]); 2] = [
+    ("buf", "check_setters", &["", "Ref", "Buf"]),
+    ("mut", "check_muts", &["", "Ref", "Buf", "Mut", "ViewMut"]),
+];
 
 /// The type of a map, as a getter names it.
 const MAP: &str = "std::collections::BTreeMap<";
@@ -61,7 +68,7 @@ fn add_checks(
             types.push(format!(
                 "    check_type!(bytes, {name}, {name}Ref, {name}View);\n"
             ));
-            setters.extend(setters_check(path.as_path(), name.as_str())?);
+            setters.extend(setters_checks(path.as_path(), name.as_str())?);
         } else if path.is_dir() {
             let mod_path: String = format!("{mod_path}::{name}");
             add_checks(path.as_path(), mod_path.as_str(), types, setters)?;
@@ -80,36 +87,52 @@ fn type_name(ref_file: &Path) -> Result<String> {
         .ok_or_else(|| Error::other(format!("no ref type: {}", ref_file.display())))
 }
 
-/// Gets the check of the functions that change the buf of the type with the `name` in the `folder`.
+/// Gets the checks of the functions that change a form of the type with the `name` in the `folder`.
 ///
 /// # Note
-/// - A type without a function to check has no check.
-fn setters_check(folder: &Path, name: &str) -> Result<Option<String>> {
+/// - A form without a function to check has no check.
+fn setters_checks(folder: &Path, name: &str) -> Result<Vec<String>> {
     let file: &str = folder
         .file_name()
         .and_then(OsStr::to_str)
         .unwrap_or_default();
     let native: String = compact_source(folder.join(format!("{file}.rs")).as_path())?;
-    let buf: String = compact_source(folder.join(format!("{file}_buf.rs")).as_path())?;
 
-    let functions: Vec<String> = buf
-        .split("pubfn")
-        .skip(1)
-        .filter_map(|function: &str| function_check(function, native.as_str(), buf.as_str()))
-        .collect();
-    let types: String = format!("{name}, {name}Ref, {name}Buf");
-    let functions: String = functions.join(" ");
-    let check: String =
-        format!("    check_setters!(first, second, index, {types}, {{ {functions} }});\n");
-    Ok((!functions.is_empty()).then_some(check))
+    let mut checks: Vec<String> = Vec::default();
+    for (form, check, suffixes) in FORMS {
+        let form_file: PathBuf = folder.join(format!("{file}_{form}.rs"));
+        if form_file.is_file() {
+            let functions: String = functions_check(form_file.as_path(), native.as_str())?;
+            let types: Vec<String> = suffixes
+                .iter()
+                .map(|s: &&str| format!("{name}{s}"))
+                .collect();
+            let types: String = types.join(", ");
+            let check: String =
+                format!("    {check}!(first, second, index, {types}, {{ {functions} }});\n");
+            checks.extend((!functions.is_empty()).then_some(check));
+        }
+    }
+    Ok(checks)
 }
 
-/// Gets the check of the `function` of the `buf` source, which starts at its name.
+/// Gets the checks of the functions of the `form_file` that change the form.
+fn functions_check(form_file: &Path, native: &str) -> Result<String> {
+    let form: String = compact_source(form_file)?;
+    let functions: Vec<String> = form
+        .split("pubfn")
+        .skip(1)
+        .filter_map(|function: &str| function_check(function, native, form.as_str()))
+        .collect();
+    Ok(functions.join(" "))
+}
+
+/// Gets the check of the `function` of the `form` source, which starts at its name.
 ///
 /// # Note
 /// - A function is checked with the getter of its field or its case in the `native` source.
 /// - A function without a getter of the type it takes isn't checked.
-fn function_check(function: &str, native: &str, buf: &str) -> Option<String> {
+fn function_check(function: &str, native: &str, form: &str) -> Option<String> {
     let (name, rest): (&str, &str) = function.split_once('(')?;
     let name: &str = name.split('<').next()?;
     let (params, rest): (&str, &str) = rest.split_once(')')?;
@@ -117,10 +140,10 @@ fn function_check(function: &str, native: &str, buf: &str) -> Option<String> {
     let params: &str = params.strip_prefix("&mutself")?;
 
     element_check(name, params, native)
-        .or_else(|| entry_check(name, params, native, buf))
-        .or_else(|| member_check(name, params, native, buf))
+        .or_else(|| entry_check(name, params, native, form))
+        .or_else(|| member_check(name, params, native, form))
         .or_else(|| case_check(name, params, rest, native))
-        .or_else(|| field_check(name, params, rest, native, buf))
+        .or_else(|| field_check(name, params, rest, native, form))
 }
 
 /// Gets the check of a setter of an element of a list or an array field. (ex: `set_one_at`)
@@ -135,12 +158,12 @@ fn element_check(name: &str, params: &str, native: &str) -> Option<String> {
 ///
 /// # Note
 /// - It is checked with the function that removes the entry.
-fn entry_check(name: &str, params: &str, native: &str, buf: &str) -> Option<String> {
+fn entry_check(name: &str, params: &str, native: &str, form: &str) -> Option<String> {
     let field: &str = name.strip_prefix("set_")?.strip_suffix("_entry")?;
     params.strip_prefix(",key:")?;
     let remove: String = format!("remove_{field}_entry");
     let getter: String = getter(native, "", field, |held: &str| is_held(held, MAP))?;
-    buf.contains(&format!("pubfn{remove}("))
+    form.contains(&format!("pubfn{remove}("))
         .then(|| format!("entry {name}({remove}, {getter});"))
 }
 
@@ -148,12 +171,12 @@ fn entry_check(name: &str, params: &str, native: &str, buf: &str) -> Option<Stri
 ///
 /// # Note
 /// - It is checked with the function that removes the element.
-fn member_check(name: &str, params: &str, native: &str, buf: &str) -> Option<String> {
+fn member_check(name: &str, params: &str, native: &str, form: &str) -> Option<String> {
     let field: &str = name.strip_prefix("add_")?.strip_suffix("_element")?;
     params.strip_prefix(",value:")?;
     let remove: String = format!("remove_{field}_element");
     let getter: String = getter(native, "", field, |held: &str| is_held(held, SET))?;
-    buf.contains(&format!("pubfn{remove}("))
+    form.contains(&format!("pubfn{remove}("))
         .then(|| format!("member {name}({remove}, {getter});"))
 }
 
@@ -177,7 +200,7 @@ fn case_check(name: &str, params: &str, rest: &str, native: &str) -> Option<Stri
 /// # Note
 /// - A setter that takes what the getter gets is checked by itself.
 /// - A setter of the value of an optional field is checked with the function that clears it.
-fn field_check(name: &str, params: &str, rest: &str, native: &str, buf: &str) -> Option<String> {
+fn field_check(name: &str, params: &str, rest: &str, native: &str, form: &str) -> Option<String> {
     let field: &str = name.strip_prefix("set_")?;
     let value: String = value_type(params, rest)?;
     if let Some(getter) = getter(native, "", field, |held: &str| held == value) {
@@ -191,7 +214,7 @@ fn field_check(name: &str, params: &str, rest: &str, native: &str, buf: &str) ->
     let clear: String = format!("clear_{field}");
     let value: String = format!("Option<{value}>");
     let getter: String = getter(native, "", field, |held: &str| held == value)?;
-    buf.contains(&format!("pubfn{clear}(&mutself){{"))
+    form.contains(&format!("pubfn{clear}(&mutself){{"))
         .then(|| format!("optional {name}({clear}, {getter});"))
 }
 
