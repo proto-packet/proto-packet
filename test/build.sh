@@ -87,6 +87,57 @@ if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
 fi
 rm -r "$target"
 
+# File Errors: a file or a folder that can't be read, written, moved or removed fails the command.
+# The first argument is the error code, & the rest are the arguments of the command.
+check_file_error() {
+    local code="$1"
+    shift
+    local output
+    if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
+        -p proto-packet-cli -- "$@" 2>&1)" || [[ "$output" != *"error[$code]"* ]]; then
+        echo "expected $code: $*" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+}
+work="$(mktemp -d)"
+mkdir "$work/source" "$work/linked"
+echo "struct A {}" >"$work/source/a.pps"
+
+# File Errors: a source folder that doesn't exist
+check_file_error C_READ_FOLDER check "$work/missing"
+
+# File Errors: a broken link to a schema file
+ln -s missing.pps "$work/linked/a.pps"
+check_file_error C_READ_SCHEMA_FILE check "$work/linked"
+
+# File Errors: a file in the place of the staging folder
+touch "$work/.target.packet-new"
+check_file_error C_REMOVE_FILE compile "$work/source" "$work/target"
+rm "$work/.target.packet-new"
+
+# File Errors: the rest need a mode to stop them, which doesn't stop root
+if [[ "$(id -u)" != 0 ]]; then
+    cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
+        compile "$work/source" "$work/target"
+
+    # File Errors: a file of the target folder that can't be read
+    chmod 000 "$work/target/lib.rs"
+    check_file_error C_READ_FILE compile "$work/source" "$work/target"
+    chmod 644 "$work/target/lib.rs"
+
+    # File Errors: a target folder in a folder that can't be written
+    chmod 555 "$work"
+    check_file_error C_WRITE_FILE compile "$work/source" "$work/target"
+    chmod 755 "$work"
+
+    # File Errors: a dot folder of the target folder that can't be moved
+    mkdir "$work/target/.keep"
+    chmod 555 "$work/target/.keep"
+    check_file_error C_MOVE compile "$work/source" "$work/target"
+fi
+rm -r "$work"
+
 # Schema Errors: each schema file fails with the error code on its first line, & each folder is a
 # project whose first schema file has the error code on its first line, & fails it when it is
 # generated, checked & compiled. The first argument is the file with the code, & the rest are the
