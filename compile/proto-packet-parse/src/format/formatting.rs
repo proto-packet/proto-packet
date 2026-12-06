@@ -92,7 +92,8 @@ impl Formatting<'_> {
                 .map_or(Statement::Other, |next: usize| self.statement_at(next));
             self.start_line(token, statement);
         }
-        self.out.push_str(token.span().text(self.source).trim_end());
+        self.out
+            .push_str(token.span().text(self.source).trim_ascii_end());
         self.is_line_ended = true;
         self.previous = Some(token);
     }
