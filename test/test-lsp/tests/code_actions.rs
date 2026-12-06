@@ -1,9 +1,10 @@
 use lsp_types::request::CodeActionRequest;
 use lsp_types::{
-    CodeAction, CodeActionContext, CodeActionKind, CodeActionOrCommand, CodeActionParams,
-    DocumentChanges, OneOf, Range, TextDocumentIdentifier, TextEdit,
+    CodeAction, CodeActionContext, CodeActionKind, CodeActionOrCommand, CodeActionParams, Range,
+    TextDocumentIdentifier,
 };
-use proto_packet_test_lsp::{LspClient, apply_edits, position_of};
+use proto_packet_test_lsp::{LspClient, position_of};
+use std::collections::BTreeMap;
 
 /// Gets the code actions at the `needle` in the `file`, as their titles & the text they make.
 fn fixes(client: &mut LspClient, file: &str, needle: &str) -> Vec<(String, String)> {
@@ -41,21 +42,19 @@ fn actions(
             let CodeActionOrCommand::CodeAction(CodeAction { title, edit, .. }) = action else {
                 panic!("expected a code action");
             };
-            let Some(DocumentChanges::Edits(changes)) = edit.and_then(|edit| edit.document_changes)
-            else {
-                panic!("expected document edits");
-            };
-            let edits: Vec<TextEdit> = changes
-                .iter()
-                .flat_map(|change| change.edits.iter())
-                .map(|edit: &OneOf<TextEdit, _>| match edit {
-                    OneOf::Left(edit) => edit.clone(),
-                    OneOf::Right(edit) => edit.text_edit.clone(),
-                })
-                .collect();
-            (title, apply_edits(text.as_str(), &edits))
+            let mut edited: BTreeMap<String, String> = client.edited(&edit.expect("an edit"));
+            let text: String = edited.remove(file).expect("an edit of the file");
+            assert!(edited.is_empty(), "an edit of another file: {edited:?}");
+            (title, text)
         })
         .collect()
+}
+
+/// Inserts ` = tag_number` into the `member`, before its `;` or its block of options.
+fn insert_tag(member: &str, tag_number: &str) -> String {
+    let at: usize = member.find([';', '{']).unwrap_or(member.len());
+    let before: &str = member[..at].trim_end();
+    format!("{before} = {tag_number}{}", &member[before.len()..])
 }
 
 #[test]
@@ -102,6 +101,7 @@ fn unused_import() {
         .text("shapes.pps")
         .replace("center: Point = 1;", "center: points.Point = 1;");
     client.open_with("shapes.pps", text.as_str());
+    assert_eq!(client.diagnostics("shapes.pps").len(), 1);
     let removed: String = text.replace("import points.Point;\n", "");
     let found: Vec<(String, String)> = fixes(&mut client, "shapes.pps", "points.Point;");
     assert_eq!(
@@ -124,6 +124,7 @@ fn only_import() {
         .text("canvas.pps")
         .replace("Shape returns", "u8 returns");
     client.open_with("canvas.pps", text.as_str());
+    assert_eq!(client.diagnostics("canvas.pps").len(), 1);
     let removed: String = text.replace("import shapes.Shape;\n\n", "");
     let found: Vec<(String, String)> = actions(
         &mut client,
@@ -150,6 +151,7 @@ fn organize_imports() {
         "import points.Point;\nimport extra.lone.Lone;\nimport colors.Color as Shade;\n",
     );
     client.open_with("shapes.pps", text.as_str());
+    assert_eq!(client.diagnostics("shapes.pps").len(), 1);
     let only: Option<Vec<CodeActionKind>> = Some(vec![CodeActionKind::SOURCE]);
     let found: Vec<(String, String)> = actions(&mut client, "shapes.pps", "Shape", only.clone());
     assert_eq!(found, [("Organize imports".to_string(), organized)]);
@@ -160,6 +162,7 @@ fn organize_imports() {
         "// The lone type.\nimport extra.lone.Lone;\n",
     );
     client.change("shapes.pps", commented.as_str());
+    assert_eq!(client.diagnostics("shapes.pps").len(), 1);
     let found: Vec<(String, String)> = actions(&mut client, "shapes.pps", "Shape", only);
     assert_eq!(found, Vec::default());
 }
@@ -170,6 +173,8 @@ fn tag_number() {
     let mut client: LspClient = LspClient::start();
     let shapes: String = client.text("shapes.pps");
     let colors: String = client.text("colors.pps");
+    client.open("shapes.pps");
+    client.open("colors.pps");
     let test_cases: &[(&str, &str, &str, &str, &str)] = &[
         (
             "shapes.pps",
@@ -189,7 +194,7 @@ fn tag_number() {
     ];
     for (file, valid, member, missing, tag_number) in test_cases {
         let text: String = valid.replace(member, missing);
-        client.open_with(file, text.as_str());
+        client.change(file, text.as_str());
         let line: &str = missing.lines().next().unwrap_or(missing);
         let found: Vec<(String, String)> = actions(
             &mut client,
@@ -203,12 +208,6 @@ fn tag_number() {
             [(format!("Add the tag number `{tag_number}`"), expected)],
             "missing: {missing:?}"
         );
+        client.change(file, valid);
     }
-}
-
-/// Inserts ` = tag_number` into the `member`, before its `;` or its block of options.
-fn insert_tag(member: &str, tag_number: &str) -> String {
-    let at: usize = member.find([';', '{']).unwrap_or(member.len());
-    let before: &str = member[..at].trim_end();
-    format!("{before} = {tag_number}{}", &member[before.len()..])
 }
