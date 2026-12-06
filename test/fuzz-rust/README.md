@@ -1,16 +1,20 @@
 # proto-packet-fuzz
 
-This program fuzzes the generated ProtoPacket Rust code.
+This program fuzzes the generated ProtoPacket Rust code & the schema formatter.
 
 The targets check the types of the `test/test-rust` library, which `build.rs` lists from the
-generated code.
+generated code. The `fmt` target checks the formatter of the compiler.
 
 ## Targets
 
 - `decode`: any bytes as an encoding of each struct, message & variant.
     - Bytes that are valid must read the same in every form.
     - Bytes that are valid must be the one encoding of their value.
-- `json`: any bytes as the JSON of each of those types.
+- `fmt`: any text as a schema file that is formatted.
+    - A formatted file must format to itself.
+    - A formatted file must be the same schema as the file, with the same comments.
+    - A file that isn't valid must have the same errors once it is formatted.
+- `json`: any bytes as the JSON of each struct, message & variant.
     - A value that is read must read back the same from its own JSON & from its encoding.
     - Floats are read with the `float_roundtrip` feature of `serde_json`.
 - `router`: any query & content type on each call of each service, through its axum router.
@@ -39,5 +43,6 @@ It needs a nightly toolchain, `cargo install cargo-fuzz` & `jq`.
 ```
 
 - The first argument is the target, then the seconds, then any more options of libFuzzer.
-- The seeds are the test vectors, & each input that reaches new code is kept in `corpus/`.
+- The seeds are the test vectors, or the schema files of the tests for `fmt`.
+- Each input that reaches new code is kept in `corpus/`.
 - An input that fails is saved in `artifacts/`.
