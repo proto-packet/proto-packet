@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+use std::hint::black_box;
 
 /// A dataset of the benchmark.
 pub trait Model: Clone + PartialEq + std::fmt::Debug {
@@ -100,7 +101,7 @@ impl Rng {
 // ---------------------------------------------------------------------------------------------
 // Small
 
-/// The role of a user. The numbers are the same in every format.
+/// The role of a user.
 #[derive(
     Copy,
     Clone,
@@ -452,7 +453,7 @@ pub struct LineItem {
     pub discount: Option<u32>,
 }
 
-/// The status of an order. The numbers are the same in every format.
+/// The status of an order.
 #[derive(
     Copy,
     Clone,
@@ -472,7 +473,7 @@ pub enum Status {
     Cancelled = 4,
 }
 
-/// How an order is paid. The numbers of the cases are 1, 2 & 3 in every format.
+/// How an order is paid.
 #[derive(
     Clone,
     PartialEq,
@@ -643,7 +644,7 @@ impl Model for Order {
 
     fn read_one(&self) -> u64 {
         let quantity: u64 = u64::from(self.items[Self::READ_INDEX].quantity);
-        let priority: u64 = self.attributes[Self::READ_KEY].len() as u64;
+        let priority: u64 = self.attributes[black_box(Self::READ_KEY)].len() as u64;
         mix(quantity, priority)
     }
 }

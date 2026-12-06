@@ -41,7 +41,15 @@ pub fn run(harness: &Harness) -> String {
             buf.set_name(black_box(OTHER[turn % 2])).unwrap();
         }),
     ));
-    black_box(buf.as_bytes());
+    assert_eq!(
+        StructBuf::decode_from_slice(buf.as_bytes()),
+        Ok(buf.clone())
+    );
+    assert_eq!(
+        buf.as_ref().name(),
+        OTHER[turn % 2],
+        "struct: the last name"
+    );
 
     let mut buf: MessageBuf = MessageBuf::try_from(&message::to_small_message(&small)).unwrap();
     rows.push((
@@ -73,7 +81,12 @@ pub fn run(harness: &Harness) -> String {
                 .unwrap();
         }),
     ));
-    black_box(buf.as_bytes());
+    assert_eq!(
+        MessageBuf::decode_from_slice(buf.as_bytes()),
+        Ok(buf.clone())
+    );
+    let age: Option<u32> = turn.is_multiple_of(2).then_some(34);
+    assert_eq!(buf.as_ref().age(), age, "message: the last age");
 
     let mut report: String = String::from("# Setters of a buf\n\n| setter | time |\n|---|---:|\n");
     for (name, ns) in rows {

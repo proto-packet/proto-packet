@@ -7,7 +7,6 @@ use crate::harness::Codec;
 use crate::model;
 use crate::model::Model;
 use std::hint::black_box;
-use std::marker::PhantomData;
 
 /// The codec of any dataset.
 ///
@@ -17,7 +16,6 @@ pub struct BincodeCodec<M> {
     model: M,
     bytes: Vec<u8>,
     buffer: Vec<u8>,
-    marker: PhantomData<M>,
 }
 
 impl<M> Codec<M> for BincodeCodec<M>
@@ -33,7 +31,6 @@ where
             model: model.clone(),
             bytes,
             buffer,
-            marker: PhantomData,
         }
     }
 
@@ -46,6 +43,10 @@ where
         bincode::serialize_into(&mut self.buffer, black_box(&self.model)).unwrap();
         black_box(self.buffer.as_slice());
         self.buffer.len()
+    }
+
+    fn encoded(&self) -> &[u8] {
+        self.buffer.as_slice()
     }
 
     fn decode(&self) -> Option<u64> {

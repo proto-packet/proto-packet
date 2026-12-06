@@ -20,6 +20,11 @@ cargo run --release -- --experiments      # where the time of ProtoPacket goes
 The report is Markdown on standard output. Every format is checked to read back the same values
 before anything is timed, so a codec that is broken can't post a fast number.
 
+An argument that isn't one of these is an error, & so is a dataset that `--only` doesn't know.
+
+The test `build.sh` runs the suite & each other report once with `--quick`, so a change that
+breaks a check fails the build.
+
 ## Formats
 
 | Row                      | What it is                                                              |
@@ -72,6 +77,10 @@ Every time is for one whole value of the dataset. (ex: the whole log)
 The JSON also has `encode + lz4` & `lz4 + decode`, which are `encode` & `decode` with the bytes
 compressed & decompressed by LZ4 around them.
 
+Each dataset also has a table of its sizes: the encoded bytes, & those bytes compressed with LZ4
+& with zstd at level 3. A dataset of 100 KB or more has a table of its throughput too, which is
+its encoded size over each time.
+
 What a format reads in place is checked against the same checksum as the data itself. A string
 adds its length, its first byte & its last byte to the checksum, so getting to it is timed but
 reading all of it isn't.
@@ -87,7 +96,8 @@ Some cells mean something a little different for a format, & some are empty.
   value first, & they have no `validate` apart from `decode`.
 - Cap'n Proto has no pass that validates a message, so its `validate` is empty. A reader checks
   each pointer as it follows it. Its `read all` reads each text as a `str`, which checks that it
-  is UTF-8, & its `read all trusted` reads each text as bytes.
+  is UTF-8, & its `read all trusted` reads each text as bytes. A dataset without text has no
+  `read all trusted`, since it would be its `read all`.
 - The `encode` of Cap'n Proto builds the message in a scratch space that is reused, & then copies
   it to the output buffer.
 

@@ -14,6 +14,8 @@ fn measure(harness: &Harness, bytes: &[u8]) -> Vec<(String, usize, f64, f64)> {
     let len: usize = lz4_flex::block::compress_into(bytes, packed.as_mut_slice()).unwrap();
     let mut scratch: Vec<u8> = packed.clone();
     let mut restored: Vec<u8> = vec![0; bytes.len()];
+    lz4_flex::block::decompress_into(&packed[..len], restored.as_mut_slice()).unwrap();
+    assert_eq!(restored, bytes, "lz4");
     rows.push((
         "lz4".to_string(),
         len,
@@ -36,6 +38,10 @@ fn measure(harness: &Harness, bytes: &[u8]) -> Vec<(String, usize, f64, f64)> {
             .unwrap();
         let mut scratch: Vec<u8> = packed.clone();
         let mut restored: Vec<u8> = vec![0; bytes.len()];
+        decompressor
+            .decompress_to_buffer(&packed[..len], restored.as_mut_slice())
+            .unwrap();
+        assert_eq!(restored, bytes, "zstd {level}");
         rows.push((
             format!("zstd {level}"),
             len,

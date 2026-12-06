@@ -387,6 +387,7 @@ fn sum_order<T: Text>(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
 /// - Cap'n Proto has no map, so the attribute is found by a scan of the list.
 fn one_order(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
     let order: cp::order::Reader<'_> = message.get_root().unwrap();
+    let key: &str = black_box(model::Order::READ_KEY);
     let quantity: u32 = order
         .get_items()
         .unwrap()
@@ -396,9 +397,7 @@ fn one_order(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
         .get_attributes()
         .unwrap()
         .iter()
-        .find(|attribute| {
-            attribute.get_key().unwrap().as_bytes() == model::Order::READ_KEY.as_bytes()
-        })
+        .find(|attribute| attribute.get_key().unwrap().as_bytes() == key.as_bytes())
         .map(|attribute| attribute.get_value().unwrap().len())
         .unwrap();
     mix(u64::from(quantity), priority as u64)
@@ -470,10 +469,11 @@ fn decode_order(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Order {
 /// # Note
 /// - The encoded bytes are kept in words, since a reader needs them aligned to 8 bytes.
 /// - There is no `validate` & no `decode trusted`, since a reader always checks as it reads.
+/// - `read all trusted` reads each text as bytes, so only a dataset that `$has_text` has one.
 /// - `decode` converts to the owned values of the benchmark's own data, since the crate has no
 ///   owned types.
 macro_rules! capnp_codec {
-    ($name:ident, $model:ty, $build:path, $sum:ident, $read_one:path, $decode:path) => {
+    ($name:ident, $model:ty, $build:path, $sum:ident, $read_one:path, $decode:path, $has_text:literal) => {
         pub struct $name {
             model: $model,
             allocator: Option<ScratchSpaceHeapAllocator<'static>>,
@@ -548,6 +548,10 @@ macro_rules! capnp_codec {
                 self.buffer.len()
             }
 
+            fn encoded(&self) -> &[u8] {
+                self.buffer.as_slice()
+            }
+
             fn decode(&self) -> Option<u64> {
                 black_box(&$decode(&open(black_box(self.aligned()))));
                 Some(1)
@@ -563,7 +567,7 @@ macro_rules! capnp_codec {
             }
 
             fn read_all_trusted(&self) -> Option<u64> {
-                Some($sum::<Trusted>(&open(black_box(self.aligned()))))
+                $has_text.then(|| $sum::<Trusted>(&open(black_box(self.aligned()))))
             }
 
             fn read_one(&self) -> Option<u64> {
@@ -579,7 +583,8 @@ capnp_codec!(
     build_small,
     sum_small,
     one_small,
-    decode_small
+    decode_small,
+    true
 );
 capnp_codec!(
     LogCodec,
@@ -587,7 +592,8 @@ capnp_codec!(
     build_log,
     sum_log,
     one_log,
-    decode_log
+    decode_log,
+    true
 );
 capnp_codec!(
     MeshCodec,
@@ -595,7 +601,8 @@ capnp_codec!(
     build_mesh,
     sum_mesh,
     one_mesh,
-    decode_mesh
+    decode_mesh,
+    false
 );
 capnp_codec!(
     OrderCodec,
@@ -603,7 +610,8 @@ capnp_codec!(
     build_order,
     sum_order,
     one_order,
-    decode_order
+    decode_order,
+    true
 );
 
 fn build_wide<A: Allocator, const P: usize>(message: &mut Builder<A>, model: &model::Wide<P>) {
@@ -998,7 +1006,8 @@ capnp_codec!(
     build_wide,
     sum_wide,
     one_wide,
-    decode_wide::<2>
+    decode_wide::<2>,
+    false
 );
 capnp_codec!(
     Wide8Codec,
@@ -1006,7 +1015,8 @@ capnp_codec!(
     build_wide,
     sum_wide,
     one_wide,
-    decode_wide::<8>
+    decode_wide::<8>,
+    false
 );
 capnp_codec!(
     Wide32Codec,
@@ -1014,5 +1024,6 @@ capnp_codec!(
     build_wide,
     sum_wide,
     one_wide,
-    decode_wide::<32>
+    decode_wide::<32>,
+    false
 );

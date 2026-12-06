@@ -19,7 +19,8 @@ This folder holds the ProtoPacket end-to-end tests.
 - `test-lsp/`: the tests of the language server, which open & edit the schema project in its
   `project/` folder.
 - `bench-rust/`: the benchmarks, which compare the speed & the size of ProtoPacket with other
-  binary formats. (see its `README.md`)
+  binary formats. The build runs them once in their quick form, which checks what every format
+  reads. (see its `README.md`)
 - `fuzz-rust/`: the fuzz targets, which check the generated code of the Rust project with any
   bytes, & the formatter with any text. (see its `README.md`)
 

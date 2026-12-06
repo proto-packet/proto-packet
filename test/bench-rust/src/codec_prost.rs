@@ -384,7 +384,7 @@ fn sum_order(order: &Order) -> u64 {
 
 fn one_order(order: &Order) -> u64 {
     let quantity: u32 = order.items[model::Order::READ_INDEX].quantity;
-    let priority: &String = &order.attributes[model::Order::READ_KEY];
+    let priority: &String = &order.attributes[black_box(model::Order::READ_KEY)];
     mix(u64::from(quantity), priority.len() as u64)
 }
 
@@ -424,6 +424,10 @@ macro_rules! prost_codec {
                 black_box(&self.native).encode(&mut self.buffer).unwrap();
                 black_box(self.buffer.as_slice());
                 self.buffer.len()
+            }
+
+            fn encoded(&self) -> &[u8] {
+                self.buffer.as_slice()
             }
 
             fn decode(&self) -> Option<u64> {

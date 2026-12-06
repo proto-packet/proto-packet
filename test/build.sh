@@ -283,6 +283,14 @@ rm -r "$generated"
 cargo fmt --manifest-path "$BENCH_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$BENCH_DIR/Cargo.toml" --all-targets -- -D warnings
 
+# Benchmarks: Run. A quick run times nothing well, but it checks what every format reads.
+cargo build --quiet --manifest-path "$BENCH_DIR/Cargo.toml"
+bench="$BENCH_DIR/target/debug/proto-packet-bench"
+"$bench" --quick --runs 1 > /dev/null
+for report in --build --sparse --compress --setters --experiments; do
+    "$bench" --quick "$report" > /dev/null
+done
+
 # Fuzz Targets: Format & Lint
 cargo fmt --manifest-path "$FUZZ_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$FUZZ_DIR/Cargo.toml" --all-targets -- -D warnings

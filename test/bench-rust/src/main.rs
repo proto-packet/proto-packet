@@ -16,6 +16,7 @@ mod pp_message;
 #[allow(dead_code, unused, clippy::all)]
 mod pp_struct;
 
+mod args;
 mod build;
 mod codec_bincode;
 mod codec_capnp;
@@ -31,8 +32,10 @@ mod report;
 mod setters;
 mod sparse;
 
+use crate::args::Args;
 use crate::harness::{Harness, Record};
 use crate::model::Model;
+use std::process::ExitCode;
 use std::time::Instant;
 
 /// Runs every codec of a dataset.
@@ -79,66 +82,48 @@ fn run_suite(harness: &Harness, only: Option<&str>) -> Vec<Record> {
     records
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.iter().any(|arg: &String| arg == "--build") {
-        let harness: Harness = Harness::new(args.iter().any(|arg: &String| arg == "--quick"));
-        print!("{}", build::run(&harness));
-        return;
+/// Prints the report of the experiments.
+fn print_experiments(harness: &Harness) {
+    println!("# Experiments\n");
+    println!("Where the time of ProtoPacket goes. Each time is for one whole value.\n");
+    println!("| measurement | time |");
+    println!("|---|---:|");
+    for (name, ns) in codec_pp::experiments::run(harness) {
+        println!("| {name} | {} |", report::time(ns));
     }
-    if args.iter().any(|arg: &String| arg == "--sparse") {
-        let harness: Harness = Harness::new(args.iter().any(|arg: &String| arg == "--quick"));
-        print!("{}", sparse::run(&harness));
-        return;
-    }
-    if args.iter().any(|arg: &String| arg == "--compress") {
-        let harness: Harness = Harness::new(args.iter().any(|arg: &String| arg == "--quick"));
-        print!("{}", compress::run(&harness));
-        return;
-    }
-    if args.iter().any(|arg: &String| arg == "--setters") {
-        let harness: Harness = Harness::new(args.iter().any(|arg: &String| arg == "--quick"));
-        print!("{}", setters::run(&harness));
-        return;
-    }
-    if args.iter().any(|arg: &String| arg == "--experiments") {
-        let harness: Harness = Harness::new(args.iter().any(|arg: &String| arg == "--quick"));
-        println!("# Experiments\n");
-        println!("Where the time of ProtoPacket goes. Each time is for one whole value.\n");
-        println!("| measurement | time |");
-        println!("|---|---:|");
-        for (name, ns) in codec_pp::experiments::run(&harness) {
-            println!("| {name} | {} |", report::time(ns));
-        }
-        return;
-    }
-    let is_quick: bool = args.iter().any(|arg: &String| arg == "--quick");
-    let runs: usize = args
-        .iter()
-        .position(|arg: &String| arg == "--runs")
-        .and_then(|index: usize| args.get(index + 1))
-        .and_then(|value: &String| value.parse().ok())
-        .unwrap_or(2);
-    let json_path: Option<&String> = args
-        .iter()
-        .position(|arg: &String| arg == "--json")
-        .and_then(|index: usize| args.get(index + 1));
+}
 
-    let only: Option<&str> = args
-        .iter()
-        .position(|arg: &String| arg == "--only")
-        .and_then(|index: usize| args.get(index + 1))
-        .map(String::as_str);
-
-    let harness: Harness = Harness::new(is_quick);
-    let mut suites: Vec<Vec<Record>> = Vec::with_capacity(runs);
-    for run in 0..runs {
-        eprintln!("run {} of {runs}", run + 1);
-        suites.push(run_suite(&harness, only));
+/// Runs the whole suite as many times as the `args` say, & prints its report.
+fn print_suite(harness: &Harness, args: &Args) {
+    let mut suites: Vec<Vec<Record>> = Vec::with_capacity(args.runs);
+    for run in 0..args.runs {
+        eprintln!("run {} of {}", run + 1, args.runs);
+        suites.push(run_suite(harness, args.only.as_deref()));
     }
     let cells: Vec<report::Cell> = report::merge(suites.as_slice());
-    print!("{}", report::markdown(cells.as_slice(), runs));
-    if let Some(json_path) = json_path {
+    print!("{}", report::markdown(cells.as_slice(), args.runs));
+    if let Some(json_path) = &args.json_path {
         std::fs::write(json_path, report::json(cells.as_slice())).unwrap();
     }
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Args = match Args::parse(args.as_slice()) {
+        Ok(args) => args,
+        Err(error) => {
+            eprintln!("{error}\nsee the `README.md` for the arguments");
+            return ExitCode::from(2);
+        }
+    };
+    let harness: Harness = Harness::new(args.is_quick);
+    match args.report.as_deref() {
+        Some("--build") => print!("{}", build::run(&harness)),
+        Some("--sparse") => print!("{}", sparse::run(&harness)),
+        Some("--compress") => print!("{}", compress::run(&harness)),
+        Some("--setters") => print!("{}", setters::run(&harness)),
+        Some(_) => print_experiments(&harness),
+        None => print_suite(&harness, &args),
+    }
+    ExitCode::SUCCESS
 }
