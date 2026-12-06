@@ -282,8 +282,7 @@ done
 rm -r "$generated"
 cargo fmt --manifest-path "$BENCH_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$BENCH_DIR/Cargo.toml" --all-targets -- -D warnings
-
-# Benchmarks: Run. A quick run times nothing well, but it checks what every format reads.
+# A quick run of the benchmarks times nothing well, but it checks what every format reads.
 cargo build --quiet --manifest-path "$BENCH_DIR/Cargo.toml"
 bench="$BENCH_DIR/target/debug/proto-packet-bench"
 "$bench" --quick --runs 1 > /dev/null
