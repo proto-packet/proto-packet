@@ -34,6 +34,12 @@ for seed in "$CORPUS_DIR/json/"vector-*; do
         >"$CORPUS_DIR/router/$(basename "$seed")"
 done
 
+# Seeds: each schema file of the tests for `fmt`
+mkdir -p "$CORPUS_DIR/fmt"
+find "$TEST_DIR" -name '*.pps' -type f -not -path '*/target/*' | while IFS= read -r file; do
+    cp "$file" "$CORPUS_DIR/fmt/schema-$(shasum "$file" | cut -c 1-40)"
+done
+
 # Seeds: each test vector after the one before it of its type for `setters`
 # The length of the first one is the first byte, & the index of an element is the next one
 previous_type=""

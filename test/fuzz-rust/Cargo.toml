@@ -1,7 +1,7 @@
 [package]
 name = "proto-packet-fuzz"
 version = "0.0.0"
-description = "This program fuzzes the generated ProtoPacket Rust code."
+description = "This program fuzzes the generated ProtoPacket Rust code & the schema formatter."
 readme = "README.md"
 repository = "https://github.com/proto-packet/proto-packet"
 homepage = "https://github.com/proto-packet/proto-packet/tree/master/test/fuzz-rust"
@@ -18,6 +18,13 @@ deprecated = "allow"
 [[bin]]
 name = "decode"
 path = "fuzz_targets/decode.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fmt"
+path = "fuzz_targets/fmt.rs"
 test = false
 doc = false
 bench = false
@@ -52,7 +59,10 @@ bench = false
 
 [dependencies]
 proto-packet = { path = "../../dep/dep-rust", features = ["axum", "json"] }
+proto-packet-parse = { path = "../../compile/proto-packet-parse" }
 proto-packet-test = { path = "../test-rust" }
+proto-packet-tree = { path = "../../compile/proto-packet-tree" }
+proto-packet-validate = { path = "../../compile/proto-packet-validate" }
 
 axum = { version = "0.8.9", default-features = false }
 libfuzzer-sys = "0.4.12"
