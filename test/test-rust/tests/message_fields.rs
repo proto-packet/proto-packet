@@ -21,6 +21,43 @@ fn general() -> GeneralFields {
         .with_four(Some("text".to_string()))
 }
 
+/// The number of fields of an `IntegerFields`.
+const INTEGER_FIELDS: usize = 10;
+
+/// Creates the `IntegerFields` with the fields of the `mask`.
+///
+/// The bit `n` of the `mask` is the field with the tag number `n + 1`, whose value is its tag.
+fn integers(mask: u32) -> IntegerFields {
+    let has = |bit: u32| -> bool { mask & (1 << bit) != 0 };
+    IntegerFields::default()
+        .with_one(has(0).then_some(1))
+        .with_two(has(1).then_some(2))
+        .with_three(has(2).then_some(3))
+        .with_four(has(3).then_some(4))
+        .with_five(has(4).then_some(5))
+        .with_six(has(5).then_some(6))
+        .with_seven(has(6).then_some(7))
+        .with_eight(has(7).then_some(8))
+        .with_nine(has(8).then_some(9))
+        .with_ten(has(9).then_some(10))
+}
+
+/// Reads each field of the `integers` with its getter.
+fn integer_getters(integers: IntegerFieldsRef<'_>) -> [Option<i128>; INTEGER_FIELDS] {
+    [
+        integers.one().map(i128::from),
+        integers.two().map(i128::from),
+        integers.three().map(i128::from),
+        integers.four().map(i128::from),
+        integers.five().map(|five: u128| five as i128),
+        integers.six().map(i128::from),
+        integers.seven().map(i128::from),
+        integers.eight().map(i128::from),
+        integers.nine().map(i128::from),
+        integers.ten(),
+    ]
+}
+
 #[test]
 fn general_fields() {
     for value in [
@@ -135,5 +172,22 @@ fn named_fields() {
             NamedFieldsBuf,
             NamedFieldsView
         );
+    }
+}
+
+#[test]
+fn every_set_of_integer_fields() {
+    // a getter finds its field wherever it is among the fields that are present, & a decode
+    // reads the same fields, in one pass or by their tags
+    for mask in 0..1u32 << INTEGER_FIELDS {
+        let native: IntegerFields = integers(mask);
+        let bytes: Vec<u8> = native.encode_to_vec().unwrap();
+        let encoded: IntegerFieldsRef<'_> = IntegerFieldsRef::new(bytes.as_slice()).unwrap();
+        let expected: [Option<i128>; INTEGER_FIELDS] = std::array::from_fn(|bit: usize| {
+            let is_present: bool = mask & (1 << bit) != 0;
+            is_present.then_some(bit as i128 + 1)
+        });
+        assert_eq!(integer_getters(encoded), expected, "mask={mask:#b}");
+        assert_eq!(encoded.decode(), native, "mask={mask:#b}");
     }
 }
