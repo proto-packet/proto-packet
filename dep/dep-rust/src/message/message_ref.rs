@@ -4,6 +4,7 @@ use crate::io::EncodedEndList;
 use crate::message::{FieldRef, MessageIter};
 use crate::support::{MessageValidator, decode_u16_unchecked, read_tail_unchecked};
 use std::cmp::Ordering;
+use std::hint::select_unpredictable;
 
 /// An encoded message, as the tag number & the bytes of each of its fields.
 ///
@@ -163,7 +164,8 @@ impl<'a> MessageRef<'a> {
     /// - The field is at the `index` when the message has just those fields before it.
     /// - A field of a message that has all its fields is found without a search.
     /// - The function is always inlined & reads the value in one place.
-    /// - A getter is only the test at the `index`, the search & one read.
+    /// - This is the search of a decode, which reads the fields in the order of their tags.
+    /// - The branches of the search are predicted well there, since each field is near the last.
     #[inline(always)]
     #[must_use]
     pub(crate) fn field_near(&self, tag: u16, index: usize) -> Option<FieldRef<'a>> {
@@ -196,6 +198,54 @@ impl<'a> MessageRef<'a> {
         Err(low)
     }
 
+    /// Gets the field with the `tag`, by a test of the field at the `index` & then a binary search.
+    ///
+    /// # Note
+    /// - The `index` is the number of fields of the type with a smaller tag number.
+    /// - A field of a message that has all its fields is found by the test alone.
+    /// - The function is always inlined & reads the value in one place.
+    /// - This is the search of a getter, which can read any field of any message.
+    /// - The search has no branch on a tag, since such a branch is often predicted wrong there.
+    #[inline(always)]
+    #[must_use]
+    fn field_branchless(&self, tag: u16, index: usize) -> Option<FieldRef<'a>> {
+        let count: usize = self.len();
+        let start: usize = index.min(count.checked_sub(1)?);
+        let index: usize = if unsafe { self.tag_unchecked(start) } == tag {
+            start
+        } else {
+            unsafe { self.last_at_most(tag, count) }
+        };
+        if unsafe { self.tag_unchecked(index) } != tag {
+            return None;
+        }
+        Some(unsafe { self.get_unchecked(index) })
+    }
+
+    /// Gets the index of the last field whose tag is at most the `tag`, by a binary search.
+    ///
+    /// # Note
+    /// - The index is 0 when every tag is more than the `tag`.
+    /// - Each step picks its half with a conditional move, so it has no branch on a tag.
+    ///
+    /// # Safety
+    /// The `count` must be the number of fields, which must not be 0.
+    #[inline(always)]
+    unsafe fn last_at_most(&self, tag: u16, count: usize) -> usize {
+        debug_assert!(count != 0 && count == self.len());
+
+        let mut base: usize = 0;
+        let mut size: usize = count;
+        while size > 1 {
+            let half: usize = size / 2;
+            let middle: usize = base + half;
+            let is_at_most: bool = unsafe { self.tag_unchecked(middle) } <= tag;
+            base = select_unpredictable(is_at_most, middle, base);
+            size -= half;
+        }
+        base
+    }
+
     /// Reads the field with the `tag` as the type `T`, if the message has the field.
     ///
     /// # Note
@@ -209,7 +259,7 @@ impl<'a> MessageRef<'a> {
     where
         T: Element,
     {
-        self.field_near(tag, index)
+        self.field_branchless(tag, index)
             .map(|field: FieldRef<'a>| unsafe { field.read_unchecked::<T>() })
     }
 
