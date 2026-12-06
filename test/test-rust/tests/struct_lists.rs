@@ -8,12 +8,7 @@ use proto_packet_test::structs::lists::{
 };
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::types::SpecialTypes;
-use support::{UUID_BYTES, join, le32, uuid};
-
-/// Creates a `String` from the `text`.
-fn s(text: &str) -> String {
-    text.to_string()
-}
+use support::{UUID_BYTES, join, le32, s, uuid};
 
 /// The `ListFields` with every list empty.
 fn empty() -> ListFields {

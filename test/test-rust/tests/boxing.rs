@@ -4,12 +4,13 @@ mod support;
 use proto_packet::io::Element;
 use proto_packet_test::boxing::{
     BoxedFields, BoxedFieldsBuf, BoxedFieldsRef, BoxedFieldsView, BoxedMessage, BoxedMessageBuf,
-    BoxedMessageRef, BoxedMessageView, BoxedPoint, BoxedPoints, BoxedPointsBuf, BoxedPointsRef,
-    BoxedPointsView, BoxedVariant, BoxedVariantBuf, BoxedVariantRef, BoxedVariantView, Chain,
-    ChainBuf, ChainRef, ChainView, Color, Expression, ExpressionBuf, ExpressionBuilder,
-    ExpressionRef, ExpressionView, Fork, ForkBuf, ForkRef, ForkView, LargeMessage, LargeStruct,
-    LargeStructMut, LargeStructViewMut, LargeVariant, Link, Node, NodeBuf, NodeBuilder, NodeRef,
-    NodeView, Point, Tree, TreeBuf, TreeRef, TreeView,
+    BoxedMessageRef, BoxedMessageView, BoxedPoint, BoxedPointBuf, BoxedPointRef, BoxedPointView,
+    BoxedPoints, BoxedPointsBuf, BoxedPointsRef, BoxedPointsView, BoxedVariant, BoxedVariantBuf,
+    BoxedVariantRef, BoxedVariantView, Chain, ChainBuf, ChainRef, ChainView, Color, Expression,
+    ExpressionBuf, ExpressionBuilder, ExpressionRef, ExpressionView, Fork, ForkBuf, ForkRef,
+    ForkView, LargeMessage, LargeStruct, LargeStructMut, LargeStructViewMut, LargeVariant, Link,
+    LinkBuf, LinkRef, LinkView, Node, NodeBuf, NodeBuilder, NodeRef, NodeView, Point, Tree,
+    TreeBuf, TreeRef, TreeView,
 };
 use support::{join, le16};
 
@@ -71,7 +72,15 @@ fn boxed_fields() {
 fn boxed_point() {
     // a box doesn't change the encoding
     let point: Point = Point::new(5, -5);
-    assert_eq!(encode!(&BoxedPoint::new(Box::new(point))), encode!(&point));
+    let value: BoxedPoint = BoxedPoint::new(Box::new(point));
+    let bytes: Vec<u8> = check_forms!(
+        &value,
+        BoxedPoint,
+        BoxedPointRef,
+        BoxedPointBuf,
+        BoxedPointView
+    );
+    assert_eq!(bytes, encode!(&point));
 
     for value in [
         BoxedPoints::new(Vec::default()),
@@ -139,6 +148,8 @@ fn chain() {
         link(1, link(2, Chain::End)),
     ] {
         check_forms!(&value, Chain, ChainRef, ChainBuf, ChainView);
+        let value: Link = Link::new(u32::MAX, value);
+        check_forms!(&value, Link, LinkRef, LinkBuf, LinkView);
     }
 }
 
@@ -209,6 +220,8 @@ fn expression() {
         one.clone(),
         negate.clone(),
         Expression::Pair(Box::new([negate.clone(), Expression::Number(-2)])),
+        Expression::All(Vec::default()),
+        Expression::All(vec![one.clone(), negate.clone()]),
     ] {
         check_forms!(
             &value,
@@ -223,7 +236,7 @@ fn expression() {
     // a builder of an expression borrows the builder of the expression it holds
     let number: ExpressionBuilder<'_> = ExpressionBuilder::Number(1);
     let builder: ExpressionBuilder<'_> = ExpressionBuilder::Negate(&number);
-    assert_eq!(encode!(&builder), encode!(&negate));
+    check_builder!(&builder, &negate);
 }
 
 #[test]

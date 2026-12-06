@@ -1,7 +1,7 @@
 #[macro_use]
 mod support;
 
-use proto_packet::types::{Date, Duration, Float64, Microtime, Millitime, Nanotime};
+use proto_packet::types::{Date, Duration, Float32, Float64, Microtime, Millitime, Nanotime};
 use proto_packet_test::messages::optional_fields::{
     FloatFields, FloatFieldsBuf, FloatFieldsRef, FloatFieldsView, GeneralFields, GeneralFieldsBuf,
     GeneralFieldsRef, GeneralFieldsView, IntegerFields, IntegerFieldsBuf, IntegerFieldsRef,
@@ -77,6 +77,12 @@ fn integer_fields() {
         IntegerFields::default()
             .with_two(Some(Some(0)))
             .with_seven(Some(None)),
+        IntegerFields::default()
+            .with_three(Some(Some(u32::MAX)))
+            .with_four(Some(Some(u64::MAX)))
+            .with_six(Some(Some(i8::MIN)))
+            .with_eight(Some(Some(i32::MIN)))
+            .with_nine(Some(Some(i64::MIN))),
     ] {
         check_forms!(
             &value,
@@ -95,6 +101,7 @@ fn float_fields() {
         FloatFields::default()
             .with_one(Some(None))
             .with_two(Some(Some(Float64::new(f64::NAN)))),
+        FloatFields::default().with_one(Some(Some(Float32::new(-1.5)))),
     ] {
         check_forms!(
             &value,
@@ -175,4 +182,35 @@ fn named_fields() {
         encode!(&NamedFields::default().with_one(Some(Some(GeneralFields::default())))),
         [1, 0, 1, 0, 1]
     );
+}
+
+#[test]
+fn buf_setters() {
+    // a field of a buf is set to no value, to a value, to a value of another length, & removed
+    let empty: GeneralFields = GeneralFields::default();
+    let mut buf: GeneralFieldsBuf = GeneralFieldsBuf::try_from(&empty).unwrap();
+    let test_cases: [Option<Option<String>>; 5] = [
+        Some(None),
+        Some(Some("a".to_string())),
+        Some(Some("a longer text".to_string())),
+        Some(Some(String::default())),
+        None,
+    ];
+    for four in test_cases {
+        buf.set_four(four.as_ref()).unwrap();
+        buf.set_one(Some(&four.as_ref().map(Option::is_some)))
+            .unwrap();
+        let expected: GeneralFields = empty
+            .clone()
+            .with_one(Some(four.as_ref().map(Option::is_some)))
+            .with_four(four.clone());
+        assert_eq!(buf.as_bytes(), encode!(&expected), "{four:?}");
+        buf.set_one(None).unwrap();
+        assert_eq!(
+            buf.as_bytes(),
+            encode!(&expected.with_one(None)),
+            "{four:?}"
+        );
+    }
+    assert!(buf.as_bytes().is_empty());
 }

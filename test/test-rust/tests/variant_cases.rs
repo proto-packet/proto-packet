@@ -37,7 +37,14 @@ fn general_cases() {
 fn integer_cases() {
     for value in [
         IntegerCases::One(u8::MAX),
+        IntegerCases::Two(u16::MAX),
+        IntegerCases::Three(u32::MAX),
+        IntegerCases::Four(u64::MAX),
         IntegerCases::Five(u128::MAX),
+        IntegerCases::Six(i8::MIN),
+        IntegerCases::Seven(i16::MIN),
+        IntegerCases::Eight(i32::MIN),
+        IntegerCases::Nine(i64::MIN),
         IntegerCases::Ten(i128::MIN),
     ] {
         check_forms!(

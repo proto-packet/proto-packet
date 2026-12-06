@@ -1,6 +1,7 @@
 #[macro_use]
 mod support;
 
+use proto_packet::Error;
 use proto_packet::io::{MapRef, MapView};
 use proto_packet::types::{Float32, Float64, Uuid};
 use proto_packet_test::structs::empty::Empty;
@@ -8,12 +9,7 @@ use proto_packet_test::structs::maps::{MapFields, MapFieldsBuf, MapFieldsRef, Ma
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::types::SpecialTypes;
 use std::collections::BTreeMap;
-use support::{UUID_BYTES, join, le32, uuid};
-
-/// Creates a `String` from the `text`.
-fn s(text: &str) -> String {
-    text.to_string()
-}
+use support::{UUID_BYTES, join, le32, s, uuid};
 
 /// The `MapFields` with every map empty.
 fn empty() -> MapFields {
@@ -266,7 +262,10 @@ fn entries_of_no_size() {
     // every key of no size is equal, so there can be one entry
     let one: MapRef<'_, Empty, u8> = MapRef::new(&[8, 0, 0, 0, 1, 0, 0, 0, 9]).unwrap();
     assert_eq!(one.decode(), BTreeMap::from([(Empty::new(), 9)]));
-    assert!(MapRef::<Empty, u8>::new(&[12, 0, 0, 0, 2, 0, 0, 0, 8, 0, 0, 0, 9, 9]).is_err());
+    assert_eq!(
+        MapRef::<Empty, u8>::validate(&[12, 0, 0, 0, 2, 0, 0, 0, 4, 0, 0, 0, 9, 9]),
+        Err(Error::InvalidMap)
+    );
 }
 
 #[test]

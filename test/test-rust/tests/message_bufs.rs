@@ -19,6 +19,16 @@ impl Steps {
             .wrapping_add(1_442_695_040_888_963_407);
         (self.state >> 33) % limit
     }
+
+    /// Gets the next number of 64 bits, from three steps.
+    fn next_bits(&mut self) -> u64 {
+        (self.next(1 << 31) << 33) | (self.next(1 << 31) << 2) | self.next(4)
+    }
+}
+
+/// Gets a number of 128 bits from the `value`, with the `value` as its high half.
+const fn wide(value: u64) -> u128 {
+    ((value as u128) << 64) | (!value as u128)
 }
 
 #[test]
@@ -31,7 +41,7 @@ fn integer_fields() {
         let mut buf: IntegerFieldsBuf = IntegerFieldsBuf::try_from(&native).unwrap();
         for step in 0..100 {
             let field: u64 = steps.next(10);
-            let value: Option<u64> = (steps.next(3) != 0).then(|| steps.next(u64::MAX));
+            let value: Option<u64> = (steps.next(3) != 0).then(|| steps.next_bits());
             match field {
                 0 => {
                     native.set_one(value.map(|value: u64| value as u8));
@@ -50,8 +60,8 @@ fn integer_fields() {
                     buf.set_four(value).unwrap();
                 }
                 4 => {
-                    native.set_five(value.map(u128::from));
-                    buf.set_five(value.map(u128::from)).unwrap();
+                    native.set_five(value.map(wide));
+                    buf.set_five(value.map(wide)).unwrap();
                 }
                 5 => {
                     native.set_six(value.map(|value: u64| value as i8));
@@ -70,8 +80,9 @@ fn integer_fields() {
                     buf.set_nine(value.map(|value: u64| value as i64)).unwrap();
                 }
                 _ => {
-                    native.set_ten(value.map(i128::from));
-                    buf.set_ten(value.map(i128::from)).unwrap();
+                    native.set_ten(value.map(|value: u64| wide(value) as i128));
+                    buf.set_ten(value.map(|value: u64| wide(value) as i128))
+                        .unwrap();
                 }
             }
             assert_eq!(
@@ -79,6 +90,7 @@ fn integer_fields() {
                 encode!(&native).as_slice(),
                 "run: {run}, step: {step}"
             );
+            assert_eq!(native, buf, "run: {run}, step: {step}");
         }
         assert!(IntegerFieldsBuf::new(buf.into_bytes()).is_ok());
     }

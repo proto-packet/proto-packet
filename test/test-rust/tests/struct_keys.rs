@@ -6,7 +6,8 @@ use proto_packet::io::{Element, MapRef};
 use proto_packet::types::{Date, Float32, Uuid};
 use proto_packet_test::messages::nested::Label;
 use proto_packet_test::structs::keys::{
-    KeyOrder, KeyOrderBuf, KeyOrderRef, KeyOrderView, Labeled, LabeledRef, Pair, PairRef,
+    KeyOrder, KeyOrderBuf, KeyOrderRef, KeyOrderView, Labeled, LabeledBuf, LabeledRef, LabeledView,
+    Pair, PairBuf, PairRef, PairView,
 };
 use std::collections::BTreeMap;
 use support::{UUID_BYTES, join, le16, le32, uuid};
@@ -79,6 +80,16 @@ fn labeled(text: &str, number: u8) -> Labeled {
 /// Gets the bytes of a `Labeled` with the `text` & the `number`: [number][label: count, tag, text]
 fn labeled_bytes(text: &str, number: u8) -> Vec<u8> {
     join(&[&[number], &le16(1), &le16(1), text.as_bytes()])
+}
+
+#[test]
+fn forms() {
+    for value in [Pair::new(None, 1), Pair::new(Some(2), u16::MAX)] {
+        check_forms!(&value, Pair, PairRef, PairBuf, PairView);
+    }
+    for value in [labeled("", 0), labeled("a", u8::MAX)] {
+        check_forms!(&value, Labeled, LabeledRef, LabeledBuf, LabeledView);
+    }
 }
 
 #[test]
@@ -273,10 +284,11 @@ fn compare_read_keys() {
         Pair::new(Some(1), 256),
     ];
     let encoded: Vec<Vec<u8>> = pairs.iter().map(|pair: &Pair| encode!(pair)).collect();
-    for (a, a_bytes) in pairs.iter().zip(&encoded) {
+    for (i, (a, a_bytes)) in pairs.iter().zip(&encoded).enumerate() {
         let a_ref: PairRef<'_> = PairRef::new(a_bytes.as_slice()).unwrap();
-        for (b, b_bytes) in pairs.iter().zip(&encoded) {
+        for (j, (b, b_bytes)) in pairs.iter().zip(&encoded).enumerate() {
             let b_ref: PairRef<'_> = PairRef::new(b_bytes.as_slice()).unwrap();
+            assert_eq!(a.cmp(b), i.cmp(&j), "{a:?} {b:?}");
             assert_eq!(Pair::cmp_refs(a_ref, b_ref), a.cmp(b), "{a:?} {b:?}");
             assert_eq!(a.cmp_element(b_ref), a.cmp(b), "{a:?} {b:?}");
         }

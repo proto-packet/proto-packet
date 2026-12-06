@@ -48,8 +48,15 @@ fn integer_cases() {
     for value in [
         IntegerCases::One(None),
         IntegerCases::One(Some(u8::MAX)),
+        IntegerCases::Two(Some(u16::MAX)),
+        IntegerCases::Three(Some(u32::MAX)),
+        IntegerCases::Four(Some(u64::MAX)),
         IntegerCases::Five(Some(u128::MAX)),
+        IntegerCases::Six(Some(i8::MIN)),
         IntegerCases::Seven(None),
+        IntegerCases::Seven(Some(i16::MIN)),
+        IntegerCases::Eight(Some(i32::MIN)),
+        IntegerCases::Nine(Some(i64::MIN)),
         IntegerCases::Ten(Some(i128::MIN)),
     ] {
         check_forms!(
@@ -125,4 +132,20 @@ fn named_cases() {
 
     // an absent variant has no presence byte, since a variant is never empty
     assert_eq!(encode!(&NamedCases::One(None)), [1, 0]);
+}
+
+#[test]
+fn buf_setters() {
+    // a case of a buf is set to no value & to a value, in the place of any other case
+    let mut buf: GeneralCasesBuf = GeneralCasesBuf::try_from(&GeneralCases::One(None)).unwrap();
+    buf.set_one(&Some(true)).unwrap();
+    assert_eq!(buf.as_bytes(), encode!(&GeneralCases::One(Some(true))));
+    buf.set_three(&None).unwrap();
+    assert_eq!(buf.as_bytes(), encode!(&GeneralCases::Three(None)));
+    buf.set_three(&Some('a')).unwrap();
+    assert_eq!(buf.as_bytes(), encode!(&GeneralCases::Three(Some('a'))));
+    buf.set_two(&Some(uuid())).unwrap();
+    assert_eq!(buf.as_bytes(), encode!(&GeneralCases::Two(Some(uuid()))));
+    buf.set_one(&None).unwrap();
+    assert_eq!(buf.as_bytes(), encode!(&GeneralCases::One(None)));
 }

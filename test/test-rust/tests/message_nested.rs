@@ -8,12 +8,7 @@ use proto_packet_test::messages::nested::{
 use proto_packet_test::structs::empty::Empty;
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::types::SpecialTypes;
-use support::{UUID_BYTES, join, le16, le32, uuid};
-
-/// Creates a `Label` with the `text`.
-fn label(text: &str) -> Label {
-    Label::default().with_text(Some(text.to_string()))
-}
+use support::{UUID_BYTES, join, label, le16, le32, uuid};
 
 /// The `NamedFields` with every field present.
 fn present() -> NamedFields {

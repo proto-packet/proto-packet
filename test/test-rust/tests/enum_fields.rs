@@ -11,13 +11,7 @@ use proto_packet_test::enums::fields::{
     EnumMessageBuf, EnumMessageRef, EnumMessageView,
 };
 use std::collections::BTreeMap;
-use std::num::NonZeroU16;
-use support::{join, le16, le32};
-
-/// Gets the color with the `tag_number`, which can be one it has no case for.
-fn color(tag_number: u16) -> Color {
-    Color::from_tag_number(NonZeroU16::new(tag_number).unwrap())
-}
+use support::{color, join, le16, le32};
 
 /// The `EnumCollections` with every field present.
 fn collections() -> EnumCollections {

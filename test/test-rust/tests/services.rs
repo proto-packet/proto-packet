@@ -1,20 +1,23 @@
+#[macro_use]
+mod support;
+
 use axum::Router;
 use axum::body::{Body, Bytes, to_bytes};
 use axum::http::header::CONTENT_TYPE;
 use axum::http::{Request, StatusCode};
+use axum::response::IntoResponse;
 use proto_packet::service::{Format, Service, ServiceError, ServiceErrorReason, router};
 use proto_packet::types::Float64;
 use proto_packet_test::enums::colors::Color;
 use proto_packet_test::services::{
-    GreetRequest, GreetResponse, Greeter, GreeterService, Names, NamesService, Silent,
-    SilentService,
+    GreetRequest, GreetRequestBuf, GreetRequestRef, GreetRequestView, GreetResponse,
+    GreetResponseBuf, GreetResponseRef, GreetResponseView, Greeter, GreeterService, Names,
+    NamesService, Silent, SilentService,
 };
 use proto_packet_test::structs::nested::Point;
-use std::future::Future;
 use std::num::NonZeroU16;
-use std::pin::pin;
 use std::sync::Arc;
-use std::task::{Context, Poll, Waker};
+use support::run;
 use tower::ServiceExt;
 
 /// The greeter of the tests.
@@ -68,21 +71,6 @@ struct TestSilent;
 
 impl Silent for TestSilent {}
 
-/// Runs the `future`, which never waits, to its end.
-fn run<F>(future: F) -> F::Output
-where
-    F: Future,
-{
-    let mut future = pin!(future);
-    match future
-        .as_mut()
-        .poll(&mut Context::from_waker(Waker::noop()))
-    {
-        Poll::Ready(output) => output,
-        Poll::Pending => panic!("the future waits"),
-    }
-}
-
 /// Handles the `call` with the binary `request` with the `service`.
 fn handle<S>(service: &S, call: &str, request: &[u8]) -> Result<Vec<u8>, ServiceError>
 where
@@ -100,12 +88,37 @@ where
         .map(|response: Vec<u8>| String::from_utf8(response).unwrap())
 }
 
-/// Encodes the `value`.
-fn encode<T>(value: &T) -> Vec<u8>
-where
-    T: proto_packet::io::Element,
-{
-    proto_packet::support::encode_response(Format::Binary, value).unwrap()
+/// Gets the reason of the error of the `result`.
+fn reason<T>(result: Result<T, ServiceError>) -> Result<T, ServiceErrorReason> {
+    result.map_err(|error: ServiceError| error.reason())
+}
+
+/// Posts the `request` to the `path` of the `router`. Gets the status & the body.
+async fn post(router: Router, path: &str, request: Vec<u8>) -> (StatusCode, Bytes) {
+    let (status, _, body) = post_with_type(router, path, request).await;
+    (status, body)
+}
+
+/// Posts the `request` to the `path` of the `router`.
+///
+/// Gets the status, the content type & the body.
+async fn post_with_type(
+    router: Router,
+    path: &str,
+    request: Vec<u8>,
+) -> (StatusCode, Option<String>, Bytes) {
+    let request: Request<Body> = Request::post(path).body(Body::from(request)).unwrap();
+    let response = router.oneshot(request).await.unwrap();
+    let status: StatusCode = response.status();
+    let content_type: Option<String> = response
+        .headers()
+        .get(CONTENT_TYPE)
+        .map(|value| value.to_str().unwrap().to_string());
+    (
+        status,
+        content_type,
+        to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+    )
 }
 
 #[test]
@@ -127,7 +140,7 @@ fn calls() {
     let service: GreeterService<TestGreeter> = GreeterService::new(TestGreeter);
 
     let request: GreetRequest = GreetRequest::default().with_name(Some("Ada".to_string()));
-    let response: Vec<u8> = handle(&service, "greet", &encode(&request)).unwrap();
+    let response: Vec<u8> = handle(&service, "greet", &encode!(&request)).unwrap();
     assert_eq!(
         GreetResponse::decode_from_slice(&response)
             .unwrap()
@@ -135,25 +148,87 @@ fn calls() {
         Some("Hello, Ada!")
     );
 
-    let response: Vec<u8> = handle(&service, "step", &encode(&Point::new(1, 2))).unwrap();
+    let response: Vec<u8> = handle(&service, "step", &[1, 0, 0, 0, 2, 0, 0, 0]).unwrap();
     assert_eq!(
         Point::decode_from_slice(&response).unwrap(),
         Point::new(2, 3)
     );
 
-    // a response is any type, like a request
-    let response: Vec<u8> = handle(&service, "color", &encode(&2u16)).unwrap();
-    assert_eq!(response, encode(&Some(Color::Green)));
-    let response: Vec<u8> = handle(&service, "color", &encode(&0u16)).unwrap();
-    assert_eq!(response, encode(&None::<Color>));
+    // a response is any type, like a request: an optional enum is its tag number, or zero
+    assert_eq!(handle(&service, "color", &[2, 0]), Ok(vec![2, 0]));
+    assert_eq!(handle(&service, "color", &[0, 0]), Ok(vec![0, 0]));
 
-    let response: Vec<u8> = handle(&service, "sum", &encode(&vec![1u32, 2, 3])).unwrap();
-    assert_eq!(response, encode(&6u64));
+    // a list is its elements
+    let request: [u8; 12] = [1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0];
+    assert_eq!(
+        handle(&service, "sum", &request),
+        Ok(6u64.to_le_bytes().to_vec())
+    );
 }
 
-/// Gets the reason of the error of the `result`.
-fn reason<T>(result: Result<T, ServiceError>) -> Result<T, ServiceErrorReason> {
-    result.map_err(|error: ServiceError| error.reason())
+#[test]
+fn forms() {
+    for value in [
+        GreetRequest::default(),
+        GreetRequest::default().with_name(Some("Ada".to_string())),
+    ] {
+        check_forms!(
+            &value,
+            GreetRequest,
+            GreetRequestRef,
+            GreetRequestBuf,
+            GreetRequestView
+        );
+    }
+    for value in [
+        GreetResponse::default(),
+        GreetResponse::default().with_greeting(Some("Hello, Ada!".to_string())),
+    ] {
+        check_forms!(
+            &value,
+            GreetResponse,
+            GreetResponseRef,
+            GreetResponseBuf,
+            GreetResponseView
+        );
+    }
+}
+
+#[tokio::test]
+async fn error_reasons() {
+    // each reason is an HTTP status, which it is shown as & answered with
+    let reasons: [ServiceErrorReason; 14] = [
+        ServiceErrorReason::BadRequest,
+        ServiceErrorReason::Unauthorized,
+        ServiceErrorReason::Forbidden,
+        ServiceErrorReason::NotFound,
+        ServiceErrorReason::MethodNotAllowed,
+        ServiceErrorReason::RequestTimeout,
+        ServiceErrorReason::Conflict,
+        ServiceErrorReason::UnsupportedMediaType,
+        ServiceErrorReason::TooManyRequests,
+        ServiceErrorReason::InternalServerError,
+        ServiceErrorReason::NotImplemented,
+        ServiceErrorReason::BadGateway,
+        ServiceErrorReason::ServiceUnavailable,
+        ServiceErrorReason::GatewayTimeout,
+    ];
+    for reason in reasons {
+        let status: StatusCode = StatusCode::from_u16(reason.status_code()).unwrap();
+        let phrase: &str = status.canonical_reason().unwrap();
+        assert_eq!(reason.reason_phrase(), phrase, "{reason:?}");
+        assert_eq!(reason.to_string(), status.to_string(), "{reason:?}");
+
+        // a message says more than the reason
+        let error: ServiceError = ServiceError::new(reason);
+        assert_eq!(error.to_string(), status.to_string(), "{reason:?}");
+        let error: ServiceError = error.with_message("why");
+        assert_eq!(error.to_string(), format!("{status}: why"), "{reason:?}");
+        let response = error.into_response();
+        assert_eq!(response.status(), status, "{reason:?}");
+        let body: Bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        assert_eq!(body, format!("{phrase}: why"), "{reason:?}");
+    }
 }
 
 #[test]
@@ -176,7 +251,7 @@ fn errors() {
 
     // an error of the call itself
     assert_eq!(
-        handle(&service, "greet", &encode(&GreetRequest::default())),
+        handle(&service, "greet", &encode!(&GreetRequest::default())),
         Err(bad_request.into())
     );
 
@@ -249,7 +324,7 @@ fn formats() {
     );
     assert_eq!(Format::from_media_type("text/plain"), None);
 
-    // a type without serde forms is only binary
+    // code that is generated without serde forms uses functions that are only binary
     let unsupported: ServiceErrorReason = ServiceErrorReason::UnsupportedMediaType;
     assert_eq!(
         reason(proto_packet::support::decode_request::<u32>(
@@ -268,36 +343,9 @@ fn formats() {
 fn calls_named_like_keywords() {
     let service: NamesService<TestNames> = NamesService::new(TestNames);
     for (call, response) in [("type", 2u32), ("self", 3), ("handle", 4), ("new", 5)] {
-        let bytes: Vec<u8> = handle(&service, call, &encode(&1u32)).unwrap();
-        assert_eq!(bytes, encode(&response), "call: {call}");
+        let bytes: Vec<u8> = handle(&service, call, &1u32.to_le_bytes()).unwrap();
+        assert_eq!(bytes, response.to_le_bytes(), "call: {call}");
     }
-}
-
-/// Posts the `request` to the `path` of the `router`. Gets the status & the body.
-async fn post(router: Router, path: &str, request: Vec<u8>) -> (StatusCode, Bytes) {
-    let (status, _, body) = post_with_type(router, path, request).await;
-    (status, body)
-}
-
-/// Posts the `request` to the `path` of the `router`. Gets the status, the content type & the
-/// body.
-async fn post_with_type(
-    router: Router,
-    path: &str,
-    request: Vec<u8>,
-) -> (StatusCode, Option<String>, Bytes) {
-    let request: Request<Body> = Request::post(path).body(Body::from(request)).unwrap();
-    let response = router.oneshot(request).await.unwrap();
-    let status: StatusCode = response.status();
-    let content_type: Option<String> = response
-        .headers()
-        .get(CONTENT_TYPE)
-        .map(|value| value.to_str().unwrap().to_string());
-    (
-        status,
-        content_type,
-        to_bytes(response.into_body(), usize::MAX).await.unwrap(),
-    )
 }
 
 #[tokio::test]
@@ -307,7 +355,7 @@ async fn routes() {
     let (status, body) = post(
         router.clone(),
         "/services.Greeter/step",
-        encode(&Point::new(5, 6)),
+        encode!(&Point::new(5, 6)),
     )
     .await;
     assert_eq!(status, StatusCode::OK);
@@ -325,23 +373,14 @@ async fn routes() {
 #[tokio::test]
 async fn route_formats() {
     let router: Router = router(Arc::new(GreeterService::new(TestGreeter)));
-    let point: Vec<u8> = encode(&Point::new(5, 6));
+    let point: Vec<u8> = encode!(&Point::new(5, 6));
+    let stepped: [u8; 8] = [6, 0, 0, 0, 7, 0, 0, 0];
     let json: Vec<u8> = br#"{"x":5,"y":6}"#.to_vec();
 
     // the `fmt` query parameter is the format, which is binary without it
     let test_cases: [(&str, &Vec<u8>, &str, &[u8]); 4] = [
-        (
-            "",
-            &point,
-            "application/octet-stream",
-            &encode(&Point::new(6, 7)),
-        ),
-        (
-            "?fmt=binary",
-            &point,
-            "application/octet-stream",
-            &encode(&Point::new(6, 7)),
-        ),
+        ("", &point, "application/octet-stream", &stepped),
+        ("?fmt=binary", &point, "application/octet-stream", &stepped),
         ("?fmt=json", &json, "application/json", br#"{"x":6,"y":7}"#),
         (
             "?a=b&fmt=json",

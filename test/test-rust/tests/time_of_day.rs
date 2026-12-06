@@ -181,6 +181,9 @@ fn serde() {
     }
 
     // in a binary format a time of day is its nanoseconds, which are less than a day
+    let bytes: Vec<u8> = postcard::to_stdvec(&(TimeOfDay::DAY - 1)).unwrap();
+    assert_eq!(postcard::from_bytes::<TimeOfDay>(&bytes), Ok(last()));
+    assert_eq!(postcard::to_stdvec(&last()).unwrap(), bytes);
     let bytes: Vec<u8> = postcard::to_stdvec(&TimeOfDay::DAY).unwrap();
     assert!(postcard::from_bytes::<TimeOfDay>(&bytes).is_err());
 }

@@ -5,7 +5,8 @@ use proto_packet::message::FieldRef;
 use proto_packet::types::Float32;
 use proto_packet_test::messages::empty::{Empty, EmptyRef};
 use proto_packet_test::messages::versions::{
-    VersionOne, VersionOneBuf, VersionOneRef, VersionOneView, VersionTwo, VersionTwoRef,
+    VersionOne, VersionOneBuf, VersionOneRef, VersionOneView, VersionTwo, VersionTwoBuf,
+    VersionTwoRef, VersionTwoView,
 };
 use support::{join, le16, le32};
 
@@ -50,6 +51,13 @@ fn unknown_fields() {
     assert_eq!(unknown, expected);
     assert_eq!(one().unknown_fields().iter().len(), 0);
     check_forms!(
+        &two(),
+        VersionTwo,
+        VersionTwoRef,
+        VersionTwoBuf,
+        VersionTwoView
+    );
+    check_forms!(
         &decoded,
         VersionOne,
         VersionOneRef,
@@ -63,7 +71,9 @@ fn unknown_fields() {
     assert_eq!(decoded, encoded);
     assert_ne!(one(), encoded);
     assert_ne!(one(), decoded);
-    assert_eq!(decoded.clone().with_id(Some(7)), decoded);
+    let renamed: VersionOne = decoded.clone().with_name(None);
+    assert_ne!(renamed, decoded);
+    assert_eq!(renamed.unknown_fields().iter().len(), 3);
 
     // a field it has is changed, & the others are kept
     let changed: Vec<u8> = encode!(&decoded.with_name(Some("changed".to_string())).with_id(None));

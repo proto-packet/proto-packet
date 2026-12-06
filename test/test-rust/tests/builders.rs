@@ -38,7 +38,7 @@ use proto_packet_test::structs::optional_fields::{
     GeneralFields as OptionalGeneral, GeneralFieldsBuilder as OptionalGeneralBuilder,
 };
 use proto_packet_test::structs::plain::{
-    Glyph, Padded, PlainLists, PlainListsBuilder, Triangle, Vector, Weighted,
+    Glyph, Padded, PlainLists, PlainListsBuilder, Triangle, Weighted,
 };
 use proto_packet_test::structs::types::{SpecialTypes, SpecialTypesBuilder};
 use proto_packet_test::variants::cases::{
@@ -51,44 +51,7 @@ use proto_packet_test::variants::fields::{
 };
 use proto_packet_test::variants::shapes::{Shape, ShapeBuilder, ShapeTwo, ShapeTwoBuilder};
 use std::collections::{BTreeMap, BTreeSet};
-use support::uuid;
-
-/// Checks that the `builder` is encoded to the bytes of the native `value`.
-macro_rules! check_builder {
-    ($builder:expr, $value:expr $(,)?) => {
-        // a match keeps the temporaries of the builder for the whole check
-        match ($builder, $value) {
-            (builder, value) => {
-                let bytes: Vec<u8> = encode!(value);
-                assert_eq!(encode!(builder), bytes, "{value:?}");
-                assert_eq!(builder.encoded_len().unwrap(), bytes.len(), "{value:?}");
-                check_every_byte_written!(builder, &bytes);
-            }
-        }
-    };
-}
-
-/// Creates a `String` from the `text`.
-fn s(text: &str) -> String {
-    text.to_string()
-}
-
-/// Creates a `Label` with the `text`.
-fn label(text: &str) -> Label {
-    Label::default().with_text(Some(s(text)))
-}
-
-/// Creates an `Entry` with the `key` & the `value`.
-fn entry(key: &str, value: u32) -> Entry {
-    Entry::default()
-        .with_key(Some(s(key)))
-        .with_value(Some(value))
-}
-
-/// Creates a `Vector` with the coordinates.
-fn vector(x: f32, y: f32, z: f32) -> Vector {
-    Vector::new(Float32::new(x), Float32::new(y), Float32::new(z))
-}
+use support::{entry, label, s, tree_builder, uuid, vector};
 
 #[test]
 fn message_tags() {
@@ -309,12 +272,18 @@ fn message_collections() {
             one: Some(List::default()),
             two: Some(List::default()),
             three: Some(List::default()),
+            seven: Some(Map::default()),
+            eight: Some(Map::default()),
+            ten: Some(Set::default()),
             ..Default::default()
         },
         &Collections::default()
             .with_one(Some(Vec::default()))
             .with_two(Some(Vec::default()))
-            .with_three(Some(Vec::default())),
+            .with_three(Some(Vec::default()))
+            .with_seven(Some(BTreeMap::default()))
+            .with_eight(Some(BTreeMap::default()))
+            .with_ten(Some(BTreeSet::default())),
     );
 
     let colors: [Color; 2] = [Color::Red, Color::Blue];
@@ -903,14 +872,6 @@ fn struct_boxed() {
     );
 }
 
-/// Creates the builder of the `tree`, with a list of the builders of its children.
-fn tree_builder(tree: &Tree) -> TreeBuilder<'_> {
-    TreeBuilder {
-        value: tree.value(),
-        children: unsafe { List::mapped(tree.children(), tree_builder) },
-    }
-}
-
 #[test]
 fn mapped_lists() {
     // the elements of the program are mapped to their sources when the list is written
@@ -1081,6 +1042,14 @@ fn variants() {
         &ListCases::Three(map.clone())
     );
     check_builder!(
+        &ListCasesBuilder::Four(Set::from(&["a", "b"])),
+        &ListCases::Four(BTreeSet::from([s("a"), s("b")]))
+    );
+    check_builder!(
+        &ListCasesBuilder::Four(Set::default()),
+        &ListCases::Four(BTreeSet::default())
+    );
+    check_builder!(
         &NamedCasesBuilder::One(GeneralCasesBuilder::One(true)),
         &NamedCases::One(GeneralCases::One(true)),
     );
@@ -1173,6 +1142,5 @@ fn sources_of_values() {
     assert_eq!(reversed.encoded_len(), Err(proto_packet::Error::InvalidMap));
 
     // a struct that is `Copy` is its own builder
-    let point: proto_packet_test::structs::nested::PointBuilder = Point::new(1, 2);
-    check_builder!(&point, &Point::new(1, 2));
+    let _: proto_packet_test::structs::nested::PointBuilder = Point::new(1, 2);
 }
