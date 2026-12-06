@@ -26,5 +26,5 @@ This folder holds the ProtoPacket end-to-end tests.
 Run `build.sh` to compile & format the schema, format each case of `format/`, check each schema file
 & project of `errors/` fails with its error, check the warnings of each project of `warnings/` & the
 changes of each case of `breaking/`, then format, lint, document & test the Rust project, which
-records the test vectors, generate, format & lint the benchmarks, format & lint the fuzz targets, &
-test the language server.
+records the test vectors, generate, format & lint the benchmarks, format & lint the fuzz targets &
+run each over its seeds, & test the language server.

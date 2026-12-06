@@ -283,9 +283,22 @@ rm -r "$generated"
 cargo fmt --manifest-path "$BENCH_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$BENCH_DIR/Cargo.toml" --all-targets -- -D warnings
 
-# Fuzz Targets: Format & Lint
+# Fuzz Targets: Format, Lint & Run. Each target runs over its seeds, which needs no fuzzer.
 cargo fmt --manifest-path "$FUZZ_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$FUZZ_DIR/Cargo.toml" --all-targets -- -D warnings
+cargo build --quiet --manifest-path "$FUZZ_DIR/Cargo.toml"
+seeds="$(mktemp -d)"
+"$FUZZ_DIR/seeds.sh" "$seeds"
+for file in "$FUZZ_DIR/fuzz_targets/"*.rs; do
+    target="$(basename "$file" .rs)"
+    if ! output="$("$FUZZ_DIR/target/debug/$target" -artifact_prefix="$seeds/" \
+        "$seeds/$target/"* 2>&1)"; then
+        echo "expected the seeds to pass: $target" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+rm -r "$seeds"
 
 # Language Server: Format, Lint, Document & Test, with the compiler built & the project valid
 LSP_DIR="$TEST_DIR/test-lsp"
