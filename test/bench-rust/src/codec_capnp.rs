@@ -117,7 +117,7 @@ fn decode_small(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Small {
     }
 }
 
-fn build_log<A: Allocator>(message: &mut Builder<A>, model: &model::Log) {
+fn build_log<A: Allocator, const N: usize>(message: &mut Builder<A>, model: &model::Log<N>) {
     let log: cp::log::Builder<'_> = message.init_root();
     let mut entries = log.init_entries(model.entries.len() as u32);
     for (index, source) in model.entries.iter().enumerate() {
@@ -150,17 +150,16 @@ fn sum_log<T: Text>(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
 
 fn one_log(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
     let log: cp::log::Reader<'_> = message.get_root().unwrap();
-    let entry: cp::log_entry::Reader<'_> = log
-        .get_entries()
-        .unwrap()
-        .get(model::Log::READ_INDEX as u32);
+    let entries = log.get_entries().unwrap();
+    let entry: cp::log_entry::Reader<'_> =
+        entries.get(model::read_index(entries.len() as usize) as u32);
     mix(
         u64::from(entry.get_status()),
         entry.get_path().unwrap().len() as u64,
     )
 }
 
-fn decode_log(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Log {
+fn decode_log<const N: usize>(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Log<N> {
     let log: cp::log::Reader<'_> = message.get_root().unwrap();
     model::Log {
         entries: log
@@ -202,7 +201,7 @@ macro_rules! get_point {
     }};
 }
 
-fn build_mesh<A: Allocator>(message: &mut Builder<A>, model: &model::Mesh) {
+fn build_mesh<A: Allocator, const N: usize>(message: &mut Builder<A>, model: &model::Mesh<N>) {
     let mesh: cp::mesh::Builder<'_> = message.init_root();
     let mut triangles = mesh.init_triangles(model.triangles.len() as u32);
     for (index, source) in model.triangles.iter().enumerate() {
@@ -239,14 +238,13 @@ fn sum_mesh<T: Text>(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
 
 fn one_mesh(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
     let mesh: cp::mesh::Reader<'_> = message.get_root().unwrap();
-    let triangle: cp::triangle::Reader<'_> = mesh
-        .get_triangles()
-        .unwrap()
-        .get(model::Mesh::READ_INDEX as u32);
+    let triangles = mesh.get_triangles().unwrap();
+    let triangle: cp::triangle::Reader<'_> =
+        triangles.get(model::read_index(triangles.len() as usize) as u32);
     u64::from(triangle.get_normal().get_z().to_bits())
 }
 
-fn decode_mesh(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Mesh {
+fn decode_mesh<const N: usize>(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Mesh<N> {
     let mesh: cp::mesh::Reader<'_> = message.get_root().unwrap();
     model::Mesh {
         triangles: mesh
@@ -258,7 +256,7 @@ fn decode_mesh(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Mesh {
     }
 }
 
-fn build_order<A: Allocator>(message: &mut Builder<A>, model: &model::Order) {
+fn build_order<A: Allocator, const N: usize>(message: &mut Builder<A>, model: &model::Order<N>) {
     let mut order: cp::order::Builder<'_> = message.init_root();
     order.set_id(model.id);
     {
@@ -387,11 +385,10 @@ fn sum_order<T: Text>(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
 /// - Cap'n Proto has no map, so the attribute is found by a scan of the list.
 fn one_order(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
     let order: cp::order::Reader<'_> = message.get_root().unwrap();
-    let key: &str = black_box(model::Order::READ_KEY);
-    let quantity: u32 = order
-        .get_items()
-        .unwrap()
-        .get(model::Order::READ_INDEX as u32)
+    let key: &str = black_box(model::ORDER_READ_KEY);
+    let items = order.get_items().unwrap();
+    let quantity: u32 = items
+        .get(model::read_index(items.len() as usize) as u32)
         .get_quantity();
     let priority: usize = order
         .get_attributes()
@@ -403,7 +400,7 @@ fn one_order(message: &Reader<NoAllocSliceSegments<'_>>) -> u64 {
     mix(u64::from(quantity), priority as u64)
 }
 
-fn decode_order(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Order {
+fn decode_order<const N: usize>(message: &Reader<NoAllocSliceSegments<'_>>) -> model::Order<N> {
     let order: cp::order::Reader<'_> = message.get_root().unwrap();
     let customer: cp::customer::Reader<'_> = order.get_customer().unwrap();
     let address: cp::address::Reader<'_> = customer.get_address().unwrap();
@@ -553,7 +550,8 @@ macro_rules! capnp_codec {
             }
 
             fn decode(&self) -> Option<u64> {
-                black_box(&$decode(&open(black_box(self.aligned()))));
+                let decoded: $model = $decode(&open(black_box(self.aligned())));
+                black_box(&decoded);
                 Some(1)
             }
 
@@ -587,8 +585,8 @@ capnp_codec!(
     true
 );
 capnp_codec!(
-    LogCodec,
-    model::Log,
+    Log1Codec,
+    model::Log<1>,
     build_log,
     sum_log,
     one_log,
@@ -596,8 +594,26 @@ capnp_codec!(
     true
 );
 capnp_codec!(
-    MeshCodec,
-    model::Mesh,
+    Log100Codec,
+    model::Log<100>,
+    build_log,
+    sum_log,
+    one_log,
+    decode_log,
+    true
+);
+capnp_codec!(
+    Log10kCodec,
+    model::Log<10_000>,
+    build_log,
+    sum_log,
+    one_log,
+    decode_log,
+    true
+);
+capnp_codec!(
+    Mesh100Codec,
+    model::Mesh<100>,
     build_mesh,
     sum_mesh,
     one_mesh,
@@ -605,8 +621,44 @@ capnp_codec!(
     false
 );
 capnp_codec!(
-    OrderCodec,
-    model::Order,
+    Mesh10kCodec,
+    model::Mesh<10_000>,
+    build_mesh,
+    sum_mesh,
+    one_mesh,
+    decode_mesh,
+    false
+);
+capnp_codec!(
+    Mesh100kCodec,
+    model::Mesh<100_000>,
+    build_mesh,
+    sum_mesh,
+    one_mesh,
+    decode_mesh,
+    false
+);
+capnp_codec!(
+    Order1Codec,
+    model::Order<1>,
+    build_order,
+    sum_order,
+    one_order,
+    decode_order,
+    true
+);
+capnp_codec!(
+    Order20Codec,
+    model::Order<20>,
+    build_order,
+    sum_order,
+    one_order,
+    decode_order,
+    true
+);
+capnp_codec!(
+    Order1kCodec,
+    model::Order<1_000>,
     build_order,
     sum_order,
     one_order,

@@ -103,7 +103,7 @@ pub fn run(harness: &Harness) -> String {
     );
     dataset!(harness, &mut report, model::Small, SmallCodec);
     dataset!(harness, &mut report, model::Wide<8>, Wide8Codec);
-    dataset!(harness, &mut report, model::Order, OrderCodec);
-    dataset!(harness, &mut report, model::Log, LogCodec);
+    dataset!(harness, &mut report, model::Order<20>, Order20Codec);
+    dataset!(harness, &mut report, model::Log<10_000>, Log10kCodec);
     report
 }

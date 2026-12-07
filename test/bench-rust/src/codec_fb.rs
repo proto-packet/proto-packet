@@ -56,7 +56,7 @@ fn one_small(small: fb::Small<'_>) -> u64 {
     small.email().map_or(0, str::len) as u64
 }
 
-fn build_log(b: &mut Builder, scratch: &mut Scratch, model: &model::Log) {
+fn build_log<const N: usize>(b: &mut Builder, scratch: &mut Scratch, model: &model::Log<N>) {
     scratch.entries.clear();
     for entry in &model.entries {
         let address = b.create_string(entry.address.as_str());
@@ -104,7 +104,8 @@ fn sum_log(log: fb::Log<'_>) -> u64 {
 }
 
 fn one_log(log: fb::Log<'_>) -> u64 {
-    let entry: fb::LogEntry<'_> = log.entries().unwrap().get(model::Log::READ_INDEX);
+    let entries = log.entries().unwrap();
+    let entry: fb::LogEntry<'_> = entries.get(model::read_index(entries.len()));
     mix(
         u64::from(entry.status()),
         entry.path().map_or(0, str::len) as u64,
@@ -115,7 +116,7 @@ fn to_vec3(model: &model::Vec3) -> fb::Vec3 {
     fb::Vec3::new(model.x, model.y, model.z)
 }
 
-fn build_mesh(b: &mut Builder, _scratch: &mut Scratch, model: &model::Mesh) {
+fn build_mesh<const N: usize>(b: &mut Builder, _scratch: &mut Scratch, model: &model::Mesh<N>) {
     b.start_vector::<fb::Triangle>(model.triangles.len());
     for triangle in model.triangles.iter().rev() {
         b.push(fb::Triangle::new(
@@ -155,11 +156,12 @@ fn sum_mesh(mesh: fb::Mesh<'_>) -> u64 {
 }
 
 fn one_mesh(mesh: fb::Mesh<'_>) -> u64 {
-    let triangle: &fb::Triangle = mesh.triangles().unwrap().get(model::Mesh::READ_INDEX);
+    let triangles = mesh.triangles().unwrap();
+    let triangle: &fb::Triangle = triangles.get(model::read_index(triangles.len()));
     u64::from(triangle.normal().z().to_bits())
 }
 
-fn build_order(b: &mut Builder, scratch: &mut Scratch, model: &model::Order) {
+fn build_order<const N: usize>(b: &mut Builder, scratch: &mut Scratch, model: &model::Order<N>) {
     let street = b.create_string(model.customer.address.street.as_str());
     let city = b.create_string(model.customer.address.city.as_str());
     let zip = b.create_string(model.customer.address.zip.as_str());
@@ -310,15 +312,12 @@ fn sum_order(order: fb::Order<'_>) -> u64 {
 }
 
 fn one_order(order: fb::Order<'_>) -> u64 {
-    let quantity: u32 = order
-        .items()
-        .unwrap()
-        .get(model::Order::READ_INDEX)
-        .quantity();
+    let items = order.items().unwrap();
+    let quantity: u32 = items.get(model::read_index(items.len())).quantity();
     let priority: fb::Attribute<'_> = order
         .attributes()
         .unwrap()
-        .lookup_by_key(black_box(model::Order::READ_KEY), |attribute, key| {
+        .lookup_by_key(black_box(model::ORDER_READ_KEY), |attribute, key| {
             attribute.key_compare_with_value(key)
         })
         .unwrap();
@@ -441,11 +440,66 @@ fb_codec!(
     sum_small,
     one_small
 );
-fb_codec!(LogCodec, model::Log, Log, build_log, sum_log, one_log);
-fb_codec!(MeshCodec, model::Mesh, Mesh, build_mesh, sum_mesh, one_mesh);
+fb_codec!(Log1Codec, model::Log<1>, Log, build_log, sum_log, one_log);
 fb_codec!(
-    OrderCodec,
-    model::Order,
+    Log100Codec,
+    model::Log<100>,
+    Log,
+    build_log,
+    sum_log,
+    one_log
+);
+fb_codec!(
+    Log10kCodec,
+    model::Log<10_000>,
+    Log,
+    build_log,
+    sum_log,
+    one_log
+);
+fb_codec!(
+    Mesh100Codec,
+    model::Mesh<100>,
+    Mesh,
+    build_mesh,
+    sum_mesh,
+    one_mesh
+);
+fb_codec!(
+    Mesh10kCodec,
+    model::Mesh<10_000>,
+    Mesh,
+    build_mesh,
+    sum_mesh,
+    one_mesh
+);
+fb_codec!(
+    Mesh100kCodec,
+    model::Mesh<100_000>,
+    Mesh,
+    build_mesh,
+    sum_mesh,
+    one_mesh
+);
+fb_codec!(
+    Order1Codec,
+    model::Order<1>,
+    Order,
+    build_order,
+    sum_order,
+    one_order
+);
+fb_codec!(
+    Order20Codec,
+    model::Order<20>,
+    Order,
+    build_order,
+    sum_order,
+    one_order
+);
+fb_codec!(
+    Order1kCodec,
+    model::Order<1_000>,
     Order,
     build_order,
     sum_order,

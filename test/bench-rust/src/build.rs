@@ -204,7 +204,7 @@ mod message_builders {
         .unwrap()
     }
 
-    pub fn order(model: &model::Order, target: &mut [u8]) -> usize {
+    pub fn order(model: &model::Order<20>, target: &mut [u8]) -> usize {
         message!(OrderBuilder {
             id: model.id,
             customer: message!(CustomerBuilder {
@@ -251,7 +251,7 @@ mod message_builders {
         .unwrap()
     }
 
-    pub fn log(model: &model::Log, target: &mut [u8]) -> usize {
+    pub fn log(model: &model::Log<10_000>, target: &mut [u8]) -> usize {
         message!(LogBuilder {
             // SAFETY: the closure maps an element to the same sources each time.
             entries: unsafe {
@@ -304,7 +304,7 @@ mod struct_builders {
         .unwrap()
     }
 
-    pub fn order(model: &model::Order, target: &mut [u8]) -> usize {
+    pub fn order(model: &model::Order<20>, target: &mut [u8]) -> usize {
         OrderBuilder {
             id: model.id,
             customer: CustomerBuilder {
@@ -355,7 +355,7 @@ mod struct_builders {
         .unwrap()
     }
 
-    pub fn log(model: &model::Log, target: &mut [u8]) -> usize {
+    pub fn log(model: &model::Log<10_000>, target: &mut [u8]) -> usize {
         LogBuilder {
             // SAFETY: the closure maps an element to the same sources each time.
             entries: unsafe {
@@ -377,11 +377,11 @@ mod struct_builders {
 
 /// Measures the parts of the builder of the log: collecting the builders of the entries, &
 /// encoding the builders that are already collected.
-fn measure_log_parts(harness: &Harness, model: &model::Log, rows: &mut Vec<(String, f64)>) {
+fn measure_log_parts(harness: &Harness, model: &model::Log<10_000>, rows: &mut Vec<(String, f64)>) {
     use crate::pp_message::log::{LogBuilder, LogEntryBuilder};
     use proto_packet::types::Millitime;
 
-    fn collect(model: &model::Log) -> Vec<LogEntryBuilder<'_>> {
+    fn collect(model: &model::Log<10_000>) -> Vec<LogEntryBuilder<'_>> {
         model
             .entries
             .iter()
@@ -647,8 +647,8 @@ fn measure_passes<B>(
 /// Measures the parts of the struct builders of the order & the log.
 fn measure_struct_parts(
     harness: &Harness,
-    order: &model::Order,
-    log: &model::Log,
+    order: &model::Order<20>,
+    log: &model::Log<10_000>,
     rows: &mut Vec<(String, f64)>,
 ) {
     use crate::pp_struct::log::{LogBuilder, LogEntryBuilder};
@@ -658,7 +658,7 @@ fn measure_struct_parts(
     };
     use proto_packet::types::Millitime;
 
-    fn items(model: &model::Order) -> Vec<LineItemBuilder<'_>> {
+    fn items(model: &model::Order<20>) -> Vec<LineItemBuilder<'_>> {
         model
             .items
             .iter()
@@ -672,7 +672,7 @@ fn measure_struct_parts(
             .collect()
     }
 
-    fn entries(model: &model::Log) -> Vec<LogEntryBuilder<'_>> {
+    fn entries(model: &model::Log<10_000>) -> Vec<LogEntryBuilder<'_>> {
         model
             .entries
             .iter()
@@ -794,7 +794,7 @@ pub fn run(harness: &Harness) -> String {
         message_builders::small,
         &mut rows,
     );
-    let order: model::Order = model::Order::create();
+    let order: model::Order<20> = model::Order::<20>::create();
     measure(
         harness,
         "order (struct)",
@@ -831,7 +831,7 @@ pub fn run(harness: &Harness) -> String {
         message_builders::order,
         &mut rows,
     );
-    let log: model::Log = model::Log::create();
+    let log: model::Log<10_000> = model::Log::<10_000>::create();
     measure(
         harness,
         "log (struct)",

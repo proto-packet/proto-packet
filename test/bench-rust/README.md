@@ -44,13 +44,14 @@ to a FlatBuffers struct, rkyv & bincode, which can't.
 
 ## Datasets
 
-| Dataset | What it is                                                                        |
-|---------|-----------------------------------------------------------------------------------|
-| `small` | One record of 8 mixed fields. This is the cost of one value.                      |
-| `log`   | 10,000 HTTP log entries of 4 short strings & 3 integers.                          |
-| `mesh`  | 100,000 triangles of 12 floats. These are fixed-size records of numbers.          |
-| `order` | One order with a customer, 20 line items, a map of 8 strings, an enum & a variant. |
-| `wide`  | One record of 32 optional `u32` fields with 2, 8 & 32 of them present.            |
+| Dataset | What it is                                                                                  |
+|---------|---------------------------------------------------------------------------------------------|
+| `small` | One record of 8 mixed fields. This is the cost of one value.                                |
+| `log`   | 1, 100 & 10,000 HTTP log entries of 4 short strings & 3 integers.                           |
+| `mesh`  | 100, 10,000 & 100,000 triangles of 12 floats. These are fixed-size records of numbers.      |
+| `order` | One order with a customer, 1, 20 & 1,000 line items, a map of 8 strings, an enum & a variant. |
+| `wide`  | One record of 32 optional `u32` fields with 2, 8 & 32 of them present.                      |
+| `high`  | The fields of `wide` with the tag numbers 101 to 132, in the formats that have tag numbers. |
 
 The data is made from a fixed seed, so every run measures the same bytes. (`src/model.rs`)
 

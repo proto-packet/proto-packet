@@ -74,9 +74,15 @@ where
 
 /// The codec of each dataset.
 pub type SmallCodec = BincodeCodec<model::Small>;
-pub type LogCodec = BincodeCodec<model::Log>;
-pub type MeshCodec = BincodeCodec<model::Mesh>;
-pub type OrderCodec = BincodeCodec<model::Order>;
+pub type Log1Codec = BincodeCodec<model::Log<1>>;
+pub type Log100Codec = BincodeCodec<model::Log<100>>;
+pub type Log10kCodec = BincodeCodec<model::Log<10_000>>;
+pub type Mesh100Codec = BincodeCodec<model::Mesh<100>>;
+pub type Mesh10kCodec = BincodeCodec<model::Mesh<10_000>>;
+pub type Mesh100kCodec = BincodeCodec<model::Mesh<100_000>>;
+pub type Order1Codec = BincodeCodec<model::Order<1>>;
+pub type Order20Codec = BincodeCodec<model::Order<20>>;
+pub type Order1kCodec = BincodeCodec<model::Order<1_000>>;
 pub type Wide2Codec = BincodeCodec<model::Wide<2>>;
 pub type Wide8Codec = BincodeCodec<model::Wide<8>>;
 pub type Wide32Codec = BincodeCodec<model::Wide<32>>;
