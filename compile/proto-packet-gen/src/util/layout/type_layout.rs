@@ -73,7 +73,7 @@ impl TypeLayout {
     /// - An absent enum is zeros & an absent variant is no bytes, & a present one never is.
     /// - Any other option has a presence byte before its base type.
     /// - An absent value is the presence byte & then zeros, or only the presence byte.
-    /// - A `bool` is a byte here, as in a list.
+    /// - A `bool` is a byte here, not a bit.
     fn option(project_layout: &ProjectLayout, base: &TypeTag) -> Self {
         let layout: Self = Self::new(project_layout, base);
         if project_layout.is_never_zero(base) {

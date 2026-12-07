@@ -26,9 +26,6 @@
 ///
 ///     // A list of `char` values.
 ///     eight: []char;
-///
-///     // A list of `bool` values.
-///     nine: []bool;
 /// }
 /// ```
 #[must_use]
@@ -42,7 +39,6 @@ pub struct PlainLists {
     six: Vec<crate::structs::plain::Padded>,
     seven: Vec<proto_packet::types::Float64>,
     eight: Vec<char>,
-    nine: Vec<bool>,
 }
 
 impl PlainLists {
@@ -58,7 +54,6 @@ impl PlainLists {
         six: Vec<crate::structs::plain::Padded>,
         seven: Vec<proto_packet::types::Float64>,
         eight: Vec<char>,
-        nine: Vec<bool>,
     ) -> Self {
         Self {
             one,
@@ -69,7 +64,6 @@ impl PlainLists {
             six,
             seven,
             eight,
-            nine,
         }
     }
 }
@@ -92,8 +86,6 @@ impl PartialEq<super::PlainListsRef<'_>> for PlainLists {
                 == proto_packet::io::ListView::from(other.seven())
             && proto_packet::io::ListView::from(self.eight())
                 == proto_packet::io::ListView::from(other.eight())
-            && proto_packet::io::ListView::from(self.nine())
-                == proto_packet::io::ListView::from(other.nine())
     }
 }
 
@@ -378,35 +370,6 @@ impl PlainLists {
 }
 
 impl PlainLists {
-    //! Field: `nine`
-
-    /// Gets the `nine` field.
-    #[must_use]
-    pub const fn nine(&self) -> &[bool] {
-        self.nine.as_slice()
-    }
-
-    /// Sets the `nine` field. Returns the previous value.
-    pub fn set_nine(&mut self, nine: Vec<bool>) -> Vec<bool> {
-        std::mem::replace(&mut self.nine, nine)
-    }
-
-    /// Sets the `nine` field. Returns the struct itself.
-    pub fn with_nine(mut self, nine: Vec<bool>) -> Self {
-        self.nine = nine;
-        self
-    }
-
-    /// Sets the element at the `index` of the `nine` field. Returns the previous element.
-    ///
-    /// An `index` past the last element returns `None` & leaves the field as it is.
-    pub fn set_nine_at(&mut self, index: usize, value: bool) -> Option<bool> {
-        let element: &mut bool = self.nine.get_mut(index)?;
-        Some(std::mem::replace(element, value))
-    }
-}
-
-impl PlainLists {
     //! Encoding
 
     /// Gets the encoded length.
@@ -415,7 +378,7 @@ impl PlainLists {
     /// Returns an error if the struct can't be encoded.
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::support::check_struct_lens([
-            32,
+            28,
             proto_packet::support::Source::source_len(self.one())?,
             proto_packet::support::Source::source_len(self.two())?,
             proto_packet::support::Source::source_len(self.three())?,
@@ -424,7 +387,6 @@ impl PlainLists {
             proto_packet::support::Source::source_len(self.six())?,
             proto_packet::support::Source::source_len(self.seven())?,
             proto_packet::support::Source::source_len(self.eight())?,
-            proto_packet::support::Source::source_len(self.nine())?,
         ])
     }
 
@@ -459,7 +421,7 @@ impl PlainLists {
         use proto_packet::support;
 
         unsafe {
-            let end: usize = support::write_value_unchecked(self.one(), target, 32);
+            let end: usize = support::write_value_unchecked(self.one(), target, 28);
             support::encode_end_unchecked(end, target, 0);
             let end: usize = support::write_value_unchecked(self.two(), target, end);
             support::encode_end_unchecked(end, target, 4);
@@ -473,9 +435,7 @@ impl PlainLists {
             support::encode_end_unchecked(end, target, 20);
             let end: usize = support::write_value_unchecked(self.seven(), target, end);
             support::encode_end_unchecked(end, target, 24);
-            let end: usize = support::write_value_unchecked(self.eight(), target, end);
-            support::encode_end_unchecked(end, target, 28);
-            support::write_value_unchecked(self.nine(), target, end)
+            support::write_value_unchecked(self.eight(), target, end)
         }
     }
 }
@@ -507,7 +467,6 @@ impl PlainLists {
             six: encoded.six().decode(),
             seven: encoded.seven().decode(),
             eight: encoded.eight().decode(),
-            nine: encoded.nine().decode(),
         }
     }
 }
@@ -567,7 +526,6 @@ unsafe impl proto_packet::io::Element for PlainLists {
             .then_with(|| support::Element::cmp_element(&self.six, element.six()))
             .then_with(|| support::Element::cmp_element(&self.seven, element.seven()))
             .then_with(|| support::Element::cmp_element(&self.eight, element.eight()))
-            .then_with(|| support::Element::cmp_element(&self.nine, element.nine()))
     }
 
     fn cmp_refs(a: Self::Ref<'_>, b: Self::Ref<'_>) -> std::cmp::Ordering {
@@ -589,7 +547,6 @@ unsafe impl proto_packet::io::Element for PlainLists {
                 support::cmp_refs::<Vec<proto_packet::types::Float64>>(a.seven(), b.seven())
             })
             .then_with(|| support::cmp_refs::<Vec<char>>(a.eight(), b.eight()))
-            .then_with(|| support::cmp_refs::<Vec<bool>>(a.nine(), b.nine()))
     }
 }
 
@@ -599,7 +556,7 @@ impl proto_packet::serde::Serialize for PlainLists {
         S: proto_packet::serde::Serializer,
     {
         let mut fields: proto_packet::support::StructSerializer<S> =
-            proto_packet::support::StructSerializer::new(serializer, "PlainLists", 9, 0)?;
+            proto_packet::support::StructSerializer::new(serializer, "PlainLists", 8, 0)?;
         fields.serialize_field("one", &self.one)?;
         fields.serialize_field("two", &self.two)?;
         fields.serialize_field("three", &self.three)?;
@@ -608,7 +565,6 @@ impl proto_packet::serde::Serialize for PlainLists {
         fields.serialize_field("six", &self.six)?;
         fields.serialize_field("seven", &self.seven)?;
         fields.serialize_field("eight", &self.eight)?;
-        fields.serialize_field("nine", &self.nine)?;
         fields.end()
     }
 }
@@ -622,7 +578,7 @@ impl<'de> proto_packet::serde::Deserialize<'de> for PlainLists {
             deserializer,
             "PlainLists",
             &[
-                "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+                "one", "two", "three", "four", "five", "six", "seven", "eight",
             ],
             PlainListsVisitor,
         )
@@ -669,7 +625,6 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
         let mut six_: Option<Vec<crate::structs::plain::Padded>> = None;
         let mut seven_: Option<Vec<proto_packet::types::Float64>> = None;
         let mut eight_: Option<Vec<char>> = None;
-        let mut nine_: Option<Vec<bool>> = None;
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
@@ -733,11 +688,6 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                     Some(proto_packet::support::next_value::<Vec<char>, _>(&mut map)?),
                     "eight",
                 )?,
-                "nine" => proto_packet::support::set_field(
-                    &mut nine_,
-                    Some(proto_packet::support::next_value::<Vec<bool>, _>(&mut map)?),
-                    "nine",
-                )?,
                 _ => proto_packet::support::skip_value(&mut map)?,
             }
         }
@@ -750,7 +700,6 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
             six: proto_packet::support::required_field(six_, "six")?,
             seven: proto_packet::support::required_field(seven_, "seven")?,
             eight: proto_packet::support::required_field(eight_, "eight")?,
-            nine: proto_packet::support::required_field(nine_, "nine")?,
         })
     }
 
@@ -781,7 +730,6 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 &mut seq, 6, &self,
             )?,
             eight: proto_packet::support::next_element::<Vec<char>, _>(&mut seq, 7, &self)?,
-            nine: proto_packet::support::next_element::<Vec<bool>, _>(&mut seq, 8, &self)?,
         })
     }
 }

@@ -75,12 +75,16 @@ where
 /// Writes the bit `elements` at the `offset`. Returns the offset after them.
 ///
 /// # Note
-/// - An element is a bit that is set when the byte it is in a list isn't 0.
+/// - An element is a bit that is set when the byte it is on its own isn't 0.
 /// - The bits after the last element are written as 0.
 ///
 /// # Safety
 /// The encoding of the `elements` must be within the `bytes`.
-unsafe fn encode_bits_unchecked<T, I>(elements: I, bytes: &mut [u8], offset: usize) -> usize
+pub(crate) unsafe fn encode_bits_unchecked<T, I>(
+    elements: I,
+    bytes: &mut [u8],
+    offset: usize,
+) -> usize
 where
     T: Source,
     I: ExactSizeIterator,

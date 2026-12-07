@@ -105,6 +105,7 @@ where
 
     fn cmp_element_bytes(&self, other: &Self) -> Ordering {
         let order: Option<Ordering> = match T::SIZE {
+            Some(_) if T::IS_BIT => None,
             Some(size) if size > 0 => Some(cmp_packed_bytes(self, other)),
             _ => cmp_variable_bytes(self, other, true),
         };

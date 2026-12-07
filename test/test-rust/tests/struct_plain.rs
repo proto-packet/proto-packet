@@ -42,7 +42,6 @@ fn filled() -> PlainLists {
         vec![Padded::new(1, 2), Padded::new(u8::MAX, u32::MAX)],
         vec![Float64::new(1.5), Float64::new(-2.5)],
         vec!['a', '\u{10FFFF}'],
-        vec![true, false, true],
     )
 }
 
@@ -64,7 +63,6 @@ fn forms() {
     check_forms!(&value, Padded, PaddedRef, PaddedBuf, PaddedView);
 
     let empty: PlainLists = PlainLists::new(
-        Vec::default(),
         Vec::default(),
         Vec::default(),
         Vec::default(),
@@ -158,7 +156,6 @@ fn together() {
     assert_eq!(encoded.six().decode(), value.six());
     assert_eq!(encoded.seven().decode(), value.seven());
     assert_eq!(encoded.eight().decode(), value.eight());
-    assert_eq!(encoded.nine().decode(), value.nine());
 }
 
 #[test]
@@ -299,20 +296,6 @@ fn validation() {
         assert_eq!(
             ListRef::<char>::new(bytes.as_slice()).is_ok(),
             is_valid,
-            "bytes: {bytes:?}"
-        );
-    }
-
-    let test_cases: &[(&[u8], bool)] = &[
-        (&[0, 1, 1, 0], true),
-        (&[0, 1, 2, 0], false),
-        (&[0x80, 0, 0, 0], false),
-        (&[1, 1, 1, 3], false),
-    ];
-    for (bytes, is_valid) in test_cases {
-        assert_eq!(
-            ListRef::<bool>::new(bytes).is_ok(),
-            *is_valid,
             "bytes: {bytes:?}"
         );
     }

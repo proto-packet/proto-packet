@@ -1,5 +1,5 @@
 use crate::Error;
-use crate::io::{ArrayElements, Element, ListIter};
+use crate::io::{ArrayElements, BitsetRef, Element, ListIter};
 use crate::support::{check_len, decode_u32_unchecked, is_within_levels};
 use std::cmp::Ordering;
 use std::fmt::{Debug, Formatter};
@@ -10,6 +10,7 @@ use std::marker::PhantomData;
 ///
 /// # Note
 /// - Fixed-size elements are back to back, so their count comes from the length of the bytes.
+/// - A `bool` element is a bit, so a list of them is stored like a bitset.
 /// - Variable-size elements follow their count & an end for each element except the last.
 /// - Elements of no size are stored like variable-size elements.
 /// - The count of elements of no size can't come from the length of the bytes.
@@ -32,7 +33,9 @@ where
     /// - The size is never 0, since the count of elements of no size can't come from the length.
     /// - Elements of no size follow their count, like variable-size elements.
     /// - So the ends of elements of no size bound their count by the length of the bytes.
+    /// - Bit elements are stored like a bitset, so they have no size here.
     pub(crate) const PACKED_SIZE: Option<usize> = match T::SIZE {
+        Some(_) if T::IS_BIT => None,
         Some(0) | None => None,
         Some(size) => Some(size),
     };
@@ -52,6 +55,9 @@ where
     /// # Errors
     /// Returns an error if the `bytes` are not a valid encoding.
     pub fn validate(bytes: &[u8]) -> Result<(), Error> {
+        if T::IS_BIT {
+            return BitsetRef::validate(bytes);
+        }
         match Self::PACKED_SIZE {
             Some(size) => Self::validate_packed(bytes, size, T::validate_elements),
             None => match Self::counted(bytes)? {
@@ -71,7 +77,7 @@ where
     /// - The `bytes` are not a valid encoding.
     /// - An element needs more than the `levels`.
     pub fn validate_nested(bytes: &[u8], levels: usize) -> Result<(), Error> {
-        if is_within_levels(levels, T::LEVELS) {
+        if T::IS_BIT || is_within_levels(levels, T::LEVELS) {
             return Self::validate(bytes);
         }
         match Self::PACKED_SIZE {
@@ -190,6 +196,9 @@ where
     /// Gets the number of elements.
     #[must_use]
     pub fn len(&self) -> usize {
+        if T::IS_BIT {
+            return unsafe { BitsetRef::new_unchecked(self.bytes) }.len();
+        }
         match Self::PACKED_SIZE {
             Some(size) => self.bytes.len() / size,
             None if self.bytes.is_empty() => 0,
@@ -224,10 +233,18 @@ where
 
     /// Gets the bytes of the element at the `index`, without checking the `index`.
     ///
+    /// # Note
+    /// - A bit element is the byte it is on its own.
+    ///
     /// # Safety
     /// The `index` must be less than the number of elements.
     #[inline]
     pub(crate) unsafe fn element_bytes_unchecked(&self, index: usize) -> &'a [u8] {
+        if T::IS_BIT {
+            let bits: BitsetRef<'a> = unsafe { BitsetRef::new_unchecked(self.bytes) };
+            let elements: ArrayElements<'a, T> = ArrayElements::new(bits.bits(), bits.len());
+            return unsafe { elements.element_bytes_unchecked(index) };
+        }
         match Self::PACKED_SIZE {
             Some(size) => unsafe { self.bytes.get_unchecked(index * size..(index + 1) * size) },
             None => unsafe {

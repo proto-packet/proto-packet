@@ -17,47 +17,44 @@ impl PlainListsRef<'_> {
     pub fn validate(bytes: &[u8]) -> Result<(), proto_packet::Error> {
         use proto_packet::support;
 
-        support::check_tail(bytes, 0, 8)?;
+        support::check_tail(bytes, 0, 7)?;
         unsafe {
             support::ListRef::<crate::structs::nested::Point>::validate(
-                support::read_tail_unchecked(bytes, 0, 8, 0),
+                support::read_tail_unchecked(bytes, 0, 7, 0),
             )?;
         }
         unsafe {
             support::ListRef::<crate::structs::plain::Vector>::validate(
-                support::read_tail_unchecked(bytes, 0, 8, 1),
+                support::read_tail_unchecked(bytes, 0, 7, 1),
             )?;
         }
         unsafe {
             support::ListRef::<crate::structs::plain::Triangle>::validate(
-                support::read_tail_unchecked(bytes, 0, 8, 2),
+                support::read_tail_unchecked(bytes, 0, 7, 2),
             )?;
         }
         unsafe {
             support::ListRef::<crate::structs::plain::Weighted>::validate(
-                support::read_tail_unchecked(bytes, 0, 8, 3),
+                support::read_tail_unchecked(bytes, 0, 7, 3),
             )?;
         }
         unsafe {
             support::ListRef::<crate::structs::plain::Glyph>::validate(
-                support::read_tail_unchecked(bytes, 0, 8, 4),
+                support::read_tail_unchecked(bytes, 0, 7, 4),
             )?;
         }
         unsafe {
             support::ListRef::<crate::structs::plain::Padded>::validate(
-                support::read_tail_unchecked(bytes, 0, 8, 5),
+                support::read_tail_unchecked(bytes, 0, 7, 5),
             )?;
         }
         unsafe {
             support::ListRef::<proto_packet::types::Float64>::validate(
-                support::read_tail_unchecked(bytes, 0, 8, 6),
+                support::read_tail_unchecked(bytes, 0, 7, 6),
             )?;
         }
         unsafe {
-            support::ListRef::<char>::validate(support::read_tail_unchecked(bytes, 0, 8, 7))?;
-        }
-        unsafe {
-            support::ListRef::<bool>::validate(support::read_tail_unchecked(bytes, 0, 8, 8))?;
+            support::ListRef::<char>::validate(support::read_tail_unchecked(bytes, 0, 7, 7))?;
         }
         Ok(())
     }
@@ -118,7 +115,7 @@ impl<'a> PlainListsRef<'a> {
     pub fn one(&self) -> proto_packet::io::ListRef<'a, crate::structs::nested::Point> {
         unsafe {
             proto_packet::support::read_tail_value_unchecked::<Vec<crate::structs::nested::Point>>(
-                self.bytes, 0, 8, 0,
+                self.bytes, 0, 7, 0,
             )
         }
     }
@@ -127,7 +124,7 @@ impl<'a> PlainListsRef<'a> {
     pub fn two(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Vector> {
         unsafe {
             proto_packet::support::read_tail_value_unchecked::<Vec<crate::structs::plain::Vector>>(
-                self.bytes, 0, 8, 1,
+                self.bytes, 0, 7, 1,
             )
         }
     }
@@ -136,7 +133,7 @@ impl<'a> PlainListsRef<'a> {
     pub fn three(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Triangle> {
         unsafe {
             proto_packet::support::read_tail_value_unchecked::<Vec<crate::structs::plain::Triangle>>(
-                self.bytes, 0, 8, 2,
+                self.bytes, 0, 7, 2,
             )
         }
     }
@@ -145,7 +142,7 @@ impl<'a> PlainListsRef<'a> {
     pub fn four(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Weighted> {
         unsafe {
             proto_packet::support::read_tail_value_unchecked::<Vec<crate::structs::plain::Weighted>>(
-                self.bytes, 0, 8, 3,
+                self.bytes, 0, 7, 3,
             )
         }
     }
@@ -154,7 +151,7 @@ impl<'a> PlainListsRef<'a> {
     pub fn five(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Glyph> {
         unsafe {
             proto_packet::support::read_tail_value_unchecked::<Vec<crate::structs::plain::Glyph>>(
-                self.bytes, 0, 8, 4,
+                self.bytes, 0, 7, 4,
             )
         }
     }
@@ -163,7 +160,7 @@ impl<'a> PlainListsRef<'a> {
     pub fn six(&self) -> proto_packet::io::ListRef<'a, crate::structs::plain::Padded> {
         unsafe {
             proto_packet::support::read_tail_value_unchecked::<Vec<crate::structs::plain::Padded>>(
-                self.bytes, 0, 8, 5,
+                self.bytes, 0, 7, 5,
             )
         }
     }
@@ -172,7 +169,7 @@ impl<'a> PlainListsRef<'a> {
     pub fn seven(&self) -> proto_packet::io::ListRef<'a, proto_packet::types::Float64> {
         unsafe {
             proto_packet::support::read_tail_value_unchecked::<Vec<proto_packet::types::Float64>>(
-                self.bytes, 0, 8, 6,
+                self.bytes, 0, 7, 6,
             )
         }
     }
@@ -180,14 +177,7 @@ impl<'a> PlainListsRef<'a> {
     /// Gets the `eight` field.
     pub fn eight(&self) -> proto_packet::io::ListRef<'a, char> {
         unsafe {
-            proto_packet::support::read_tail_value_unchecked::<Vec<char>>(self.bytes, 0, 8, 7)
-        }
-    }
-
-    /// Gets the `nine` field.
-    pub fn nine(&self) -> proto_packet::io::ListRef<'a, bool> {
-        unsafe {
-            proto_packet::support::read_tail_value_unchecked::<Vec<bool>>(self.bytes, 0, 8, 8)
+            proto_packet::support::read_tail_value_unchecked::<Vec<char>>(self.bytes, 0, 7, 7)
         }
     }
 }

@@ -131,11 +131,34 @@ impl<'a> BitsetRef<'a> {
     /// Gets the length of the encoding.
     #[must_use]
     pub const fn encoded_len(&self) -> usize {
-        if self.len == 0 {
+        Self::encoded_len_of(self.len)
+    }
+
+    /// Gets the length of the encoding of the `len` bits.
+    pub(crate) const fn encoded_len_of(len: usize) -> usize {
+        if len == 0 {
             0
         } else {
-            Self::UNUSED_SIZE + self.bits.len()
+            Self::UNUSED_SIZE + len.div_ceil(8)
         }
+    }
+
+    /// Writes the count of unused bits of the `len` bits at the `offset`.
+    ///
+    /// Returns the offset of the bits, which follow it.
+    ///
+    /// # Safety
+    /// The `len` must not be 0, & the `offset` must be within the `bytes`.
+    pub(crate) unsafe fn encode_unused_unchecked(
+        len: usize,
+        bytes: &mut [u8],
+        offset: usize,
+    ) -> usize {
+        debug_assert!(len > 0);
+
+        let unused: u8 = (8 * len.div_ceil(8) - len) as u8;
+        unsafe { *bytes.get_unchecked_mut(offset) = unused };
+        offset + Self::UNUSED_SIZE
     }
 
     /// Writes the encoding to the start of the `target`. Returns its length.
@@ -147,9 +170,9 @@ impl<'a> BitsetRef<'a> {
             return 0;
         }
         let len: usize = self.encoded_len();
-        let target: &mut [u8] = unsafe { target.get_unchecked_mut(..len) };
-        target[0] = (8 * self.bits.len() - self.len) as u8;
-        target[Self::UNUSED_SIZE..].copy_from_slice(self.bits);
+        let start: usize = unsafe { Self::encode_unused_unchecked(self.len, target, 0) };
+        let target: &mut [u8] = unsafe { target.get_unchecked_mut(start..len) };
+        target.copy_from_slice(self.bits);
         len
     }
 

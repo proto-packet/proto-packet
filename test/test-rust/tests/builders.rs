@@ -613,7 +613,6 @@ fn struct_plain_lists() {
         vec![Padded::new(1, 2), Padded::new(u8::MAX, u32::MAX)],
         vec![Float64::new(1.5), Float64::new(-2.5)],
         vec!['a', '\u{10FFFF}'],
-        vec![true, false, true],
     );
     check_builder!(
         &PlainListsBuilder {
@@ -625,7 +624,6 @@ fn struct_plain_lists() {
             six: List::from(native.six()),
             seven: List::from(native.seven()),
             eight: List::from(native.eight()),
-            nine: List::from(native.nine()),
         },
         &native,
     );

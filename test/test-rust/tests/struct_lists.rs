@@ -1,13 +1,15 @@
 #[macro_use]
 mod support;
 
-use proto_packet::io::{ArrayRef, ListRef, ListView};
+use proto_packet::io::{ArrayRef, Element, ListRef, ListView};
+use proto_packet::support::write_value_unchecked;
 use proto_packet_test::structs::empty::Empty;
 use proto_packet_test::structs::lists::{
     ListFields, ListFieldsBuf, ListFieldsRef, ListFieldsView, Tree, TreeBuf, TreeRef, TreeView,
 };
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::types::SpecialTypes;
+use std::cmp::Ordering;
 use support::{UUID_BYTES, join, le32, s, uuid};
 
 /// The `ListFields` with every list empty.
@@ -102,8 +104,8 @@ fn bytes() {
         &le32(88),
         // one: fixed-size elements, back to back
         &[1, 0, 0, 0, 2, 0, 0, 0],
-        // two: a `bool` is a byte in a list
-        &[1, 0],
+        // two: a `bool` is a bit in a list, which is stored like a bitset
+        &[6, 0b01],
         // three: the count, the end of the first string from the ends, & the strings
         &le32(2),
         &le32(5),
@@ -161,12 +163,19 @@ fn fixed_size_elements() {
 
 #[test]
 fn bool_elements() {
+    // a list of `bool` is stored like a bitset: the count of unused bits, & then the bits
     let test_cases: &[(&[u8], Option<&[bool]>)] = &[
         (&[], Some(&[])),
-        (&[1], Some(&[true])),
-        (&[0, 1, 1], Some(&[false, true, true])),
-        (&[2], None),
-        (&[1, 0xFF], None),
+        (&[7, 0b1], Some(&[true])),
+        (&[5, 0b110], Some(&[false, true, true])),
+        (&[0, 0xFF], Some(&[true; 8])),
+        (&[7, 0xFF, 0b1], Some(&[true; 9])),
+        // no bits after the count of unused bits
+        (&[0], None),
+        // more than 7 unused bits
+        (&[8, 0], None),
+        // an unused bit that isn't 0
+        (&[7, 0b11], None),
     ];
 
     for (bytes, expected) in test_cases {
@@ -175,6 +184,26 @@ fn bool_elements() {
             .map(|list: ListRef<'_, bool>| list.decode());
         assert_eq!(decoded.as_deref(), *expected, "bytes: {bytes:?}");
     }
+
+    // a list is written as the bits of its elements, & each element is read from its bit
+    let bools: Vec<bool> = (0..10)
+        .map(|index: usize| index.is_multiple_of(3))
+        .collect();
+    let mut written: Vec<u8> = vec![0xAA; 3];
+    let end: usize = unsafe { write_value_unchecked(bools.as_slice(), written.as_mut_slice(), 0) };
+    assert_eq!(end, 3);
+    assert_eq!(written, [6, 0b0100_1001, 0b10]);
+    let list: ListRef<'_, bool> = ListRef::new(written.as_slice()).unwrap();
+    assert_eq!(list.len(), 10);
+    assert_eq!(list.get(8), Some(false));
+    assert_eq!(list.get(9), Some(true));
+    assert_eq!(list.get(10), None);
+    assert_eq!(list.decode(), bools);
+
+    // by their bytes, [false] is [7, 0] & [true, true] is [6, 3], unlike in the order of the type
+    let (one, two): (Vec<bool>, Vec<bool>) = (vec![false], vec![true, true]);
+    assert_eq!(one.cmp(&two), Ordering::Less);
+    assert_eq!(one.cmp_element_bytes(&two), Ordering::Greater);
 }
 
 #[test]
@@ -298,6 +327,11 @@ fn setters() {
         .with_seven(None)
         .with_eight(Vec::default());
     assert_eq!(buf.as_bytes(), encode!(&expected));
+
+    // a buf sets one element of a list, & a `bool` element is one bit of it
+    buf.set_two_at(1, &true).unwrap();
+    assert_eq!(buf.as_ref().two().decode(), [true, true]);
+    assert!(buf.set_two_at(2, &true).is_err());
 
     let mut buf: TreeBuf = TreeBuf::try_from(&Tree::new(1, Vec::default())).unwrap();
     buf.set_value(7);
