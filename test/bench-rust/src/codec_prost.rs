@@ -208,7 +208,7 @@ fn one_small(small: &Small) -> u64 {
     small.email.len() as u64
 }
 
-fn to_log(model: &model::Log) -> Log {
+fn to_log<const N: usize>(model: &model::Log<N>) -> Log {
     Log {
         entries: model
             .entries
@@ -241,7 +241,7 @@ fn sum_log(log: &Log) -> u64 {
 }
 
 fn one_log(log: &Log) -> u64 {
-    let entry: &LogEntry = &log.entries[model::Log::READ_INDEX];
+    let entry: &LogEntry = &log.entries[model::read_index(log.entries.len())];
     mix(u64::from(entry.status), entry.path.len() as u64)
 }
 
@@ -253,7 +253,7 @@ fn to_vec3(model: &model::Vec3) -> Option<Vec3> {
     })
 }
 
-fn to_mesh(model: &model::Mesh) -> Mesh {
+fn to_mesh<const N: usize>(model: &model::Mesh<N>) -> Mesh {
     Mesh {
         triangles: model
             .triangles
@@ -288,11 +288,13 @@ fn sum_mesh(mesh: &Mesh) -> u64 {
 }
 
 fn one_mesh(mesh: &Mesh) -> u64 {
-    let normal: Vec3 = mesh.triangles[model::Mesh::READ_INDEX].normal.unwrap();
+    let normal: Vec3 = mesh.triangles[model::read_index(mesh.triangles.len())]
+        .normal
+        .unwrap();
     u64::from(normal.z.to_bits())
 }
 
-fn to_order(model: &model::Order) -> Order {
+fn to_order<const N: usize>(model: &model::Order<N>) -> Order {
     Order {
         id: model.id,
         customer: Some(Customer {
@@ -383,8 +385,8 @@ fn sum_order(order: &Order) -> u64 {
 }
 
 fn one_order(order: &Order) -> u64 {
-    let quantity: u32 = order.items[model::Order::READ_INDEX].quantity;
-    let priority: &String = &order.attributes[black_box(model::Order::READ_KEY)];
+    let quantity: u32 = order.items[model::read_index(order.items.len())].quantity;
+    let priority: &String = &order.attributes[black_box(model::ORDER_READ_KEY)];
     mix(u64::from(quantity), priority.len() as u64)
 }
 
@@ -464,11 +466,59 @@ prost_codec!(
     sum_small,
     one_small
 );
-prost_codec!(LogCodec, model::Log, Log, to_log, sum_log, one_log);
-prost_codec!(MeshCodec, model::Mesh, Mesh, to_mesh, sum_mesh, one_mesh);
+prost_codec!(Log1Codec, model::Log<1>, Log, to_log, sum_log, one_log);
+prost_codec!(Log100Codec, model::Log<100>, Log, to_log, sum_log, one_log);
 prost_codec!(
-    OrderCodec,
-    model::Order,
+    Log10kCodec,
+    model::Log<10_000>,
+    Log,
+    to_log,
+    sum_log,
+    one_log
+);
+prost_codec!(
+    Mesh100Codec,
+    model::Mesh<100>,
+    Mesh,
+    to_mesh,
+    sum_mesh,
+    one_mesh
+);
+prost_codec!(
+    Mesh10kCodec,
+    model::Mesh<10_000>,
+    Mesh,
+    to_mesh,
+    sum_mesh,
+    one_mesh
+);
+prost_codec!(
+    Mesh100kCodec,
+    model::Mesh<100_000>,
+    Mesh,
+    to_mesh,
+    sum_mesh,
+    one_mesh
+);
+prost_codec!(
+    Order1Codec,
+    model::Order<1>,
+    Order,
+    to_order,
+    sum_order,
+    one_order
+);
+prost_codec!(
+    Order20Codec,
+    model::Order<20>,
+    Order,
+    to_order,
+    sum_order,
+    one_order
+);
+prost_codec!(
+    Order1kCodec,
+    model::Order<1_000>,
     Order,
     to_order,
     sum_order,
@@ -644,4 +694,175 @@ prost_codec!(
     to_wide,
     sum_wide,
     one_wide
+);
+
+#[derive(Clone, PartialEq, prost::Message)]
+pub struct HighTags {
+    #[prost(uint32, optional, tag = "101")]
+    pub f01: Option<u32>,
+    #[prost(uint32, optional, tag = "102")]
+    pub f02: Option<u32>,
+    #[prost(uint32, optional, tag = "103")]
+    pub f03: Option<u32>,
+    #[prost(uint32, optional, tag = "104")]
+    pub f04: Option<u32>,
+    #[prost(uint32, optional, tag = "105")]
+    pub f05: Option<u32>,
+    #[prost(uint32, optional, tag = "106")]
+    pub f06: Option<u32>,
+    #[prost(uint32, optional, tag = "107")]
+    pub f07: Option<u32>,
+    #[prost(uint32, optional, tag = "108")]
+    pub f08: Option<u32>,
+    #[prost(uint32, optional, tag = "109")]
+    pub f09: Option<u32>,
+    #[prost(uint32, optional, tag = "110")]
+    pub f10: Option<u32>,
+    #[prost(uint32, optional, tag = "111")]
+    pub f11: Option<u32>,
+    #[prost(uint32, optional, tag = "112")]
+    pub f12: Option<u32>,
+    #[prost(uint32, optional, tag = "113")]
+    pub f13: Option<u32>,
+    #[prost(uint32, optional, tag = "114")]
+    pub f14: Option<u32>,
+    #[prost(uint32, optional, tag = "115")]
+    pub f15: Option<u32>,
+    #[prost(uint32, optional, tag = "116")]
+    pub f16: Option<u32>,
+    #[prost(uint32, optional, tag = "117")]
+    pub f17: Option<u32>,
+    #[prost(uint32, optional, tag = "118")]
+    pub f18: Option<u32>,
+    #[prost(uint32, optional, tag = "119")]
+    pub f19: Option<u32>,
+    #[prost(uint32, optional, tag = "120")]
+    pub f20: Option<u32>,
+    #[prost(uint32, optional, tag = "121")]
+    pub f21: Option<u32>,
+    #[prost(uint32, optional, tag = "122")]
+    pub f22: Option<u32>,
+    #[prost(uint32, optional, tag = "123")]
+    pub f23: Option<u32>,
+    #[prost(uint32, optional, tag = "124")]
+    pub f24: Option<u32>,
+    #[prost(uint32, optional, tag = "125")]
+    pub f25: Option<u32>,
+    #[prost(uint32, optional, tag = "126")]
+    pub f26: Option<u32>,
+    #[prost(uint32, optional, tag = "127")]
+    pub f27: Option<u32>,
+    #[prost(uint32, optional, tag = "128")]
+    pub f28: Option<u32>,
+    #[prost(uint32, optional, tag = "129")]
+    pub f29: Option<u32>,
+    #[prost(uint32, optional, tag = "130")]
+    pub f30: Option<u32>,
+    #[prost(uint32, optional, tag = "131")]
+    pub f31: Option<u32>,
+    #[prost(uint32, optional, tag = "132")]
+    pub f32: Option<u32>,
+}
+
+fn to_high_tags<const P: usize>(model: &model::HighTags<P>) -> HighTags {
+    HighTags {
+        f01: model.fields[0],
+        f02: model.fields[1],
+        f03: model.fields[2],
+        f04: model.fields[3],
+        f05: model.fields[4],
+        f06: model.fields[5],
+        f07: model.fields[6],
+        f08: model.fields[7],
+        f09: model.fields[8],
+        f10: model.fields[9],
+        f11: model.fields[10],
+        f12: model.fields[11],
+        f13: model.fields[12],
+        f14: model.fields[13],
+        f15: model.fields[14],
+        f16: model.fields[15],
+        f17: model.fields[16],
+        f18: model.fields[17],
+        f19: model.fields[18],
+        f20: model.fields[19],
+        f21: model.fields[20],
+        f22: model.fields[21],
+        f23: model.fields[22],
+        f24: model.fields[23],
+        f25: model.fields[24],
+        f26: model.fields[25],
+        f27: model.fields[26],
+        f28: model.fields[27],
+        f29: model.fields[28],
+        f30: model.fields[29],
+        f31: model.fields[30],
+        f32: model.fields[31],
+    }
+}
+
+fn sum_high_tags(wide: &HighTags) -> u64 {
+    let mut h: u64 = SEED;
+    h = mix_option(h, wide.f01.map(u64::from));
+    h = mix_option(h, wide.f02.map(u64::from));
+    h = mix_option(h, wide.f03.map(u64::from));
+    h = mix_option(h, wide.f04.map(u64::from));
+    h = mix_option(h, wide.f05.map(u64::from));
+    h = mix_option(h, wide.f06.map(u64::from));
+    h = mix_option(h, wide.f07.map(u64::from));
+    h = mix_option(h, wide.f08.map(u64::from));
+    h = mix_option(h, wide.f09.map(u64::from));
+    h = mix_option(h, wide.f10.map(u64::from));
+    h = mix_option(h, wide.f11.map(u64::from));
+    h = mix_option(h, wide.f12.map(u64::from));
+    h = mix_option(h, wide.f13.map(u64::from));
+    h = mix_option(h, wide.f14.map(u64::from));
+    h = mix_option(h, wide.f15.map(u64::from));
+    h = mix_option(h, wide.f16.map(u64::from));
+    h = mix_option(h, wide.f17.map(u64::from));
+    h = mix_option(h, wide.f18.map(u64::from));
+    h = mix_option(h, wide.f19.map(u64::from));
+    h = mix_option(h, wide.f20.map(u64::from));
+    h = mix_option(h, wide.f21.map(u64::from));
+    h = mix_option(h, wide.f22.map(u64::from));
+    h = mix_option(h, wide.f23.map(u64::from));
+    h = mix_option(h, wide.f24.map(u64::from));
+    h = mix_option(h, wide.f25.map(u64::from));
+    h = mix_option(h, wide.f26.map(u64::from));
+    h = mix_option(h, wide.f27.map(u64::from));
+    h = mix_option(h, wide.f28.map(u64::from));
+    h = mix_option(h, wide.f29.map(u64::from));
+    h = mix_option(h, wide.f30.map(u64::from));
+    h = mix_option(h, wide.f31.map(u64::from));
+    h = mix_option(h, wide.f32.map(u64::from));
+    h
+}
+
+fn one_high_tags(wide: &HighTags) -> u64 {
+    u64::from(wide.f20.unwrap_or_default())
+}
+
+prost_codec!(
+    HighTags2Codec,
+    model::HighTags<2>,
+    HighTags,
+    to_high_tags,
+    sum_high_tags,
+    one_high_tags
+);
+prost_codec!(
+    HighTags8Codec,
+    model::HighTags<8>,
+    HighTags,
+    to_high_tags,
+    sum_high_tags,
+    one_high_tags
+);
+prost_codec!(
+    HighTags32Codec,
+    model::HighTags<32>,
+    HighTags,
+    to_high_tags,
+    sum_high_tags,
+    one_high_tags
 );

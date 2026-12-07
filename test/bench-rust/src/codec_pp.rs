@@ -44,7 +44,7 @@ macro_rules! pp_codec {
                     native,
                     bytes,
                     buffer,
-                    key: model::Order::READ_KEY.to_string(),
+                    key: model::ORDER_READ_KEY.to_string(),
                 }
             }
 
@@ -122,7 +122,7 @@ pub mod message {
         Address, Card, Customer, LineItem, Order, OrderRef, Payment, Status,
     };
     use crate::pp_message::small::{Role, Small, SmallRef};
-    use crate::pp_message::wide::{Wide, WideRef};
+    use crate::pp_message::wide::{HighTags, HighTagsRef, Wide, WideRef};
 
     pub(crate) fn to_small_message(model: &model::Small) -> Small {
         to_small(model)
@@ -132,11 +132,11 @@ pub mod message {
         sum_small(small)
     }
 
-    pub(crate) fn to_log_message(model: &model::Log) -> Log {
+    pub(crate) fn to_log_message<const N: usize>(model: &model::Log<N>) -> Log {
         to_log(model)
     }
 
-    pub(crate) fn to_order_message(model: &model::Order) -> Order {
+    pub(crate) fn to_order_message<const N: usize>(model: &model::Order<N>) -> Order {
         to_order(model)
     }
 
@@ -181,7 +181,7 @@ pub mod message {
         small.email().map_or(0, str::len) as u64
     }
 
-    fn to_log(model: &model::Log) -> Log {
+    fn to_log<const N: usize>(model: &model::Log<N>) -> Log {
         Log::default().with_entries(Some(
             model
                 .entries
@@ -221,7 +221,7 @@ pub mod message {
     fn one_log(log: LogRef<'_>, _key: &String) -> u64 {
         let entry: LogEntryRef<'_> = log
             .entries()
-            .and_then(|entries| entries.get(model::Log::READ_INDEX))
+            .and_then(|entries| entries.get(model::read_index(entries.len())))
             .unwrap();
         mix(
             u64::from(entry.status().unwrap_or_default()),
@@ -237,7 +237,7 @@ pub mod message {
         )
     }
 
-    fn to_mesh(model: &model::Mesh) -> Mesh {
+    fn to_mesh<const N: usize>(model: &model::Mesh<N>) -> Mesh {
         Mesh::default().with_triangles(Some(
             model
                 .triangles
@@ -277,12 +277,12 @@ pub mod message {
     fn one_mesh(mesh: MeshRef<'_>, _key: &String) -> u64 {
         let triangle: TriangleRef<'_> = mesh
             .triangles()
-            .and_then(|triangles| triangles.get(model::Mesh::READ_INDEX))
+            .and_then(|triangles| triangles.get(model::read_index(triangles.len())))
             .unwrap();
         u64::from(triangle.normal().z().to_bits())
     }
 
-    fn to_order(model: &model::Order) -> Order {
+    fn to_order<const N: usize>(model: &model::Order<N>) -> Order {
         let address: Address = Address::default()
             .with_street(Some(model.customer.address.street.clone()))
             .with_city(Some(model.customer.address.city.clone()))
@@ -389,7 +389,7 @@ pub mod message {
     fn one_order(order: OrderRef<'_>, key: &String) -> u64 {
         let quantity: u32 = order
             .items()
-            .and_then(|items| items.get(model::Order::READ_INDEX))
+            .and_then(|items| items.get(model::read_index(items.len())))
             .and_then(|item| item.quantity())
             .unwrap();
         let priority: &str = order
@@ -410,9 +410,9 @@ pub mod message {
         one_small
     );
     pp_codec!(
-        LogCodec,
+        Log1Codec,
         "proto-packet (message)",
-        model::Log,
+        model::Log<1>,
         Log,
         LogRef,
         to_log,
@@ -420,9 +420,29 @@ pub mod message {
         one_log
     );
     pp_codec!(
-        MeshCodec,
+        Log100Codec,
         "proto-packet (message)",
-        model::Mesh,
+        model::Log<100>,
+        Log,
+        LogRef,
+        to_log,
+        sum_log,
+        one_log
+    );
+    pp_codec!(
+        Log10kCodec,
+        "proto-packet (message)",
+        model::Log<10_000>,
+        Log,
+        LogRef,
+        to_log,
+        sum_log,
+        one_log
+    );
+    pp_codec!(
+        Mesh100Codec,
+        "proto-packet (message)",
+        model::Mesh<100>,
         Mesh,
         MeshRef,
         to_mesh,
@@ -430,9 +450,49 @@ pub mod message {
         one_mesh
     );
     pp_codec!(
-        OrderCodec,
+        Mesh10kCodec,
         "proto-packet (message)",
-        model::Order,
+        model::Mesh<10_000>,
+        Mesh,
+        MeshRef,
+        to_mesh,
+        sum_mesh,
+        one_mesh
+    );
+    pp_codec!(
+        Mesh100kCodec,
+        "proto-packet (message)",
+        model::Mesh<100_000>,
+        Mesh,
+        MeshRef,
+        to_mesh,
+        sum_mesh,
+        one_mesh
+    );
+    pp_codec!(
+        Order1Codec,
+        "proto-packet (message)",
+        model::Order<1>,
+        Order,
+        OrderRef,
+        to_order,
+        sum_order,
+        one_order
+    );
+    pp_codec!(
+        Order20Codec,
+        "proto-packet (message)",
+        model::Order<20>,
+        Order,
+        OrderRef,
+        to_order,
+        sum_order,
+        one_order
+    );
+    pp_codec!(
+        Order1kCodec,
+        "proto-packet (message)",
+        model::Order<1_000>,
         Order,
         OrderRef,
         to_order,
@@ -547,6 +607,114 @@ pub mod message {
         sum_wide,
         one_wide
     );
+
+    fn to_high_tags<const P: usize>(model: &model::HighTags<P>) -> HighTags {
+        HighTags::default()
+            .with_f01(model.fields[0])
+            .with_f02(model.fields[1])
+            .with_f03(model.fields[2])
+            .with_f04(model.fields[3])
+            .with_f05(model.fields[4])
+            .with_f06(model.fields[5])
+            .with_f07(model.fields[6])
+            .with_f08(model.fields[7])
+            .with_f09(model.fields[8])
+            .with_f10(model.fields[9])
+            .with_f11(model.fields[10])
+            .with_f12(model.fields[11])
+            .with_f13(model.fields[12])
+            .with_f14(model.fields[13])
+            .with_f15(model.fields[14])
+            .with_f16(model.fields[15])
+            .with_f17(model.fields[16])
+            .with_f18(model.fields[17])
+            .with_f19(model.fields[18])
+            .with_f20(model.fields[19])
+            .with_f21(model.fields[20])
+            .with_f22(model.fields[21])
+            .with_f23(model.fields[22])
+            .with_f24(model.fields[23])
+            .with_f25(model.fields[24])
+            .with_f26(model.fields[25])
+            .with_f27(model.fields[26])
+            .with_f28(model.fields[27])
+            .with_f29(model.fields[28])
+            .with_f30(model.fields[29])
+            .with_f31(model.fields[30])
+            .with_f32(model.fields[31])
+    }
+
+    fn sum_high_tags(wide: HighTagsRef<'_>) -> u64 {
+        let mut h: u64 = SEED;
+        h = mix_option(h, wide.f01().map(u64::from));
+        h = mix_option(h, wide.f02().map(u64::from));
+        h = mix_option(h, wide.f03().map(u64::from));
+        h = mix_option(h, wide.f04().map(u64::from));
+        h = mix_option(h, wide.f05().map(u64::from));
+        h = mix_option(h, wide.f06().map(u64::from));
+        h = mix_option(h, wide.f07().map(u64::from));
+        h = mix_option(h, wide.f08().map(u64::from));
+        h = mix_option(h, wide.f09().map(u64::from));
+        h = mix_option(h, wide.f10().map(u64::from));
+        h = mix_option(h, wide.f11().map(u64::from));
+        h = mix_option(h, wide.f12().map(u64::from));
+        h = mix_option(h, wide.f13().map(u64::from));
+        h = mix_option(h, wide.f14().map(u64::from));
+        h = mix_option(h, wide.f15().map(u64::from));
+        h = mix_option(h, wide.f16().map(u64::from));
+        h = mix_option(h, wide.f17().map(u64::from));
+        h = mix_option(h, wide.f18().map(u64::from));
+        h = mix_option(h, wide.f19().map(u64::from));
+        h = mix_option(h, wide.f20().map(u64::from));
+        h = mix_option(h, wide.f21().map(u64::from));
+        h = mix_option(h, wide.f22().map(u64::from));
+        h = mix_option(h, wide.f23().map(u64::from));
+        h = mix_option(h, wide.f24().map(u64::from));
+        h = mix_option(h, wide.f25().map(u64::from));
+        h = mix_option(h, wide.f26().map(u64::from));
+        h = mix_option(h, wide.f27().map(u64::from));
+        h = mix_option(h, wide.f28().map(u64::from));
+        h = mix_option(h, wide.f29().map(u64::from));
+        h = mix_option(h, wide.f30().map(u64::from));
+        h = mix_option(h, wide.f31().map(u64::from));
+        h = mix_option(h, wide.f32().map(u64::from));
+        h
+    }
+
+    fn one_high_tags(wide: HighTagsRef<'_>, _key: &String) -> u64 {
+        u64::from(wide.f20().unwrap_or_default())
+    }
+
+    pp_codec!(
+        HighTags2Codec,
+        "proto-packet (message)",
+        model::HighTags<2>,
+        HighTags,
+        HighTagsRef,
+        to_high_tags,
+        sum_high_tags,
+        one_high_tags
+    );
+    pp_codec!(
+        HighTags8Codec,
+        "proto-packet (message)",
+        model::HighTags<8>,
+        HighTags,
+        HighTagsRef,
+        to_high_tags,
+        sum_high_tags,
+        one_high_tags
+    );
+    pp_codec!(
+        HighTags32Codec,
+        "proto-packet (message)",
+        model::HighTags<32>,
+        HighTags,
+        HighTagsRef,
+        to_high_tags,
+        sum_high_tags,
+        one_high_tags
+    );
 }
 
 /// The `struct` flavour.
@@ -564,15 +732,15 @@ pub mod structure {
         to_small(model)
     }
 
-    pub(crate) fn to_log_struct(model: &model::Log) -> Log {
+    pub(crate) fn to_log_struct<const N: usize>(model: &model::Log<N>) -> Log {
         to_log(model)
     }
 
-    pub(crate) fn to_order_struct(model: &model::Order) -> Order {
+    pub(crate) fn to_order_struct<const N: usize>(model: &model::Order<N>) -> Order {
         to_order(model)
     }
 
-    pub(crate) fn to_mesh_struct(model: &model::Mesh) -> Mesh {
+    pub(crate) fn to_mesh_struct<const N: usize>(model: &model::Mesh<N>) -> Mesh {
         to_mesh(model)
     }
 
@@ -609,7 +777,7 @@ pub mod structure {
         small.email().len() as u64
     }
 
-    fn to_log(model: &model::Log) -> Log {
+    fn to_log<const N: usize>(model: &model::Log<N>) -> Log {
         Log::new(
             model
                 .entries
@@ -646,7 +814,8 @@ pub mod structure {
     }
 
     fn one_log(log: LogRef<'_>, _key: &String) -> u64 {
-        let entry: LogEntryRef<'_> = log.entries().get(model::Log::READ_INDEX).unwrap();
+        let entries = log.entries();
+        let entry: LogEntryRef<'_> = entries.get(model::read_index(entries.len())).unwrap();
         mix(u64::from(entry.status()), entry.path().len() as u64)
     }
 
@@ -658,7 +827,7 @@ pub mod structure {
         )
     }
 
-    fn to_mesh(model: &model::Mesh) -> Mesh {
+    fn to_mesh<const N: usize>(model: &model::Mesh<N>) -> Mesh {
         Mesh::new(
             model
                 .triangles
@@ -694,11 +863,12 @@ pub mod structure {
     }
 
     fn one_mesh(mesh: MeshRef<'_>, _key: &String) -> u64 {
-        let triangle: TriangleRef<'_> = mesh.triangles().get(model::Mesh::READ_INDEX).unwrap();
+        let triangles = mesh.triangles();
+        let triangle: TriangleRef<'_> = triangles.get(model::read_index(triangles.len())).unwrap();
         u64::from(triangle.normal().z().to_bits())
     }
 
-    fn to_order(model: &model::Order) -> Order {
+    fn to_order<const N: usize>(model: &model::Order<N>) -> Order {
         let customer: Customer = Customer::new(
             model.customer.id,
             model.customer.name.clone(),
@@ -794,9 +964,9 @@ pub mod structure {
     }
 
     fn one_order(order: OrderRef<'_>, key: &String) -> u64 {
-        let quantity: u32 = order
-            .items()
-            .get(model::Order::READ_INDEX)
+        let items = order.items();
+        let quantity: u32 = items
+            .get(model::read_index(items.len()))
             .unwrap()
             .quantity();
         let priority: &str = order.attributes().get(key).unwrap();
@@ -814,9 +984,9 @@ pub mod structure {
         one_small
     );
     pp_codec!(
-        LogCodec,
+        Log1Codec,
         "proto-packet (struct)",
-        model::Log,
+        model::Log<1>,
         Log,
         LogRef,
         to_log,
@@ -824,9 +994,29 @@ pub mod structure {
         one_log
     );
     pp_codec!(
-        MeshCodec,
+        Log100Codec,
         "proto-packet (struct)",
-        model::Mesh,
+        model::Log<100>,
+        Log,
+        LogRef,
+        to_log,
+        sum_log,
+        one_log
+    );
+    pp_codec!(
+        Log10kCodec,
+        "proto-packet (struct)",
+        model::Log<10_000>,
+        Log,
+        LogRef,
+        to_log,
+        sum_log,
+        one_log
+    );
+    pp_codec!(
+        Mesh100Codec,
+        "proto-packet (struct)",
+        model::Mesh<100>,
         Mesh,
         MeshRef,
         to_mesh,
@@ -834,9 +1024,49 @@ pub mod structure {
         one_mesh
     );
     pp_codec!(
-        OrderCodec,
+        Mesh10kCodec,
         "proto-packet (struct)",
-        model::Order,
+        model::Mesh<10_000>,
+        Mesh,
+        MeshRef,
+        to_mesh,
+        sum_mesh,
+        one_mesh
+    );
+    pp_codec!(
+        Mesh100kCodec,
+        "proto-packet (struct)",
+        model::Mesh<100_000>,
+        Mesh,
+        MeshRef,
+        to_mesh,
+        sum_mesh,
+        one_mesh
+    );
+    pp_codec!(
+        Order1Codec,
+        "proto-packet (struct)",
+        model::Order<1>,
+        Order,
+        OrderRef,
+        to_order,
+        sum_order,
+        one_order
+    );
+    pp_codec!(
+        Order20Codec,
+        "proto-packet (struct)",
+        model::Order<20>,
+        Order,
+        OrderRef,
+        to_order,
+        sum_order,
+        one_order
+    );
+    pp_codec!(
+        Order1kCodec,
+        "proto-packet (struct)",
+        model::Order<1_000>,
         Order,
         OrderRef,
         to_order,
@@ -1124,7 +1354,7 @@ pub mod experiments {
             &mut rows,
         );
 
-        let log: model::Log = model::Log::create();
+        let log: model::Log<10_000> = model::Log::create();
         let native: MessageLog = message::to_log_message(&log);
         let bytes: Vec<u8> = native.encode_as_vec().unwrap();
         assert_eq!(sum_log_one_pass(bytes.as_slice()), log.checksum());
@@ -1144,7 +1374,7 @@ pub mod experiments {
         let native: StructLog = structure::to_log_struct(&log);
         encode_parts(harness, "log (struct)", &native, &mut rows);
 
-        let mesh: model::Mesh = model::Mesh::create();
+        let mesh: model::Mesh<100_000> = model::Mesh::create();
         let native: StructMesh = structure::to_mesh_struct(&mesh);
         encode_parts(harness, "mesh (struct)", &native, &mut rows);
 

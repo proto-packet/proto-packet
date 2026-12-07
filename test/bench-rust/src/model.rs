@@ -67,6 +67,15 @@ pub fn mix_option(h: u64, value: Option<u64>) -> u64 {
 /// The start of every checksum.
 pub const SEED: u64 = 0xCBF2_9CE4_8422_2325;
 
+/// Gets the index of the element the `read one` measurement reads, of a list of `len` elements.
+///
+/// # Note
+/// - It's 9/10 of the way in, so a format that reads its elements in order goes past most of them.
+#[must_use]
+pub const fn read_index(len: usize) -> usize {
+    len * 9 / 10
+}
+
 /// A small generator of numbers, so the data is the same on every run.
 struct Rng {
     state: u64,
@@ -199,7 +208,7 @@ pub struct LogEntry {
     pub user_agent: String,
 }
 
-/// An HTTP log, which is a list of records with short strings.
+/// An HTTP log of `N` entries, which is a list of records with short strings.
 #[derive(
     Clone,
     PartialEq,
@@ -210,20 +219,16 @@ pub struct LogEntry {
     rkyv::Serialize,
     rkyv::Deserialize,
 )]
-pub struct Log {
+pub struct Log<const N: usize> {
     pub entries: Vec<LogEntry>,
 }
 
-impl Log {
-    /// The number of entries.
-    pub const LEN: usize = 10_000;
-
-    /// The index of the entry the `read one` measurement reads.
-    pub const READ_INDEX: usize = 9_000;
-}
-
-impl Model for Log {
-    const NAME: &'static str = "log";
+impl<const N: usize> Model for Log<N> {
+    const NAME: &'static str = match N {
+        1 => "log, 1 entry",
+        100 => "log, 100 entries",
+        _ => "log, 10,000 entries",
+    };
 
     fn create() -> Self {
         const METHODS: [&str; 5] = ["GET", "GET", "GET", "POST", "DELETE"];
@@ -238,8 +243,8 @@ impl Model for Log {
         const STATUSES: [u16; 8] = [200, 200, 200, 200, 201, 304, 404, 500];
         let mut rng: Rng = Rng::new(0x9E37_79B9_7F4A_7C15);
         let mut timestamp: i64 = 1_763_424_000_000;
-        let mut entries: Vec<LogEntry> = Vec::with_capacity(Self::LEN);
-        for _ in 0..Self::LEN {
+        let mut entries: Vec<LogEntry> = Vec::with_capacity(N);
+        for _ in 0..N {
             timestamp += rng.below(250) as i64;
             entries.push(LogEntry {
                 timestamp,
@@ -280,7 +285,7 @@ impl Model for Log {
     }
 
     fn read_one(&self) -> u64 {
-        let entry: &LogEntry = &self.entries[Self::READ_INDEX];
+        let entry: &LogEntry = &self.entries[read_index(N)];
         mix(u64::from(entry.status), entry.path.len() as u64)
     }
 }
@@ -325,7 +330,7 @@ pub struct Triangle {
     pub normal: Vec3,
 }
 
-/// A mesh, which is a list of fixed-size records of floats.
+/// A mesh of `N` triangles, which is a list of fixed-size records of floats.
 #[derive(
     Clone,
     PartialEq,
@@ -336,16 +341,8 @@ pub struct Triangle {
     rkyv::Serialize,
     rkyv::Deserialize,
 )]
-pub struct Mesh {
+pub struct Mesh<const N: usize> {
     pub triangles: Vec<Triangle>,
-}
-
-impl Mesh {
-    /// The number of triangles.
-    pub const LEN: usize = 100_000;
-
-    /// The index of the triangle the `read one` measurement reads.
-    pub const READ_INDEX: usize = 90_000;
 }
 
 /// Folds the `point` into the checksum `h`.
@@ -357,8 +354,12 @@ pub fn mix_vec3(h: u64, x: f32, y: f32, z: f32) -> u64 {
     mix(h, u64::from(z.to_bits()))
 }
 
-impl Model for Mesh {
-    const NAME: &'static str = "mesh";
+impl<const N: usize> Model for Mesh<N> {
+    const NAME: &'static str = match N {
+        100 => "mesh, 100 triangles",
+        10_000 => "mesh, 10,000 triangles",
+        _ => "mesh, 100,000 triangles",
+    };
 
     fn create() -> Self {
         let mut rng: Rng = Rng::new(0xD1B5_4A32_D192_ED03);
@@ -367,8 +368,8 @@ impl Model for Mesh {
             y: rng.float(),
             z: rng.float(),
         };
-        let mut triangles: Vec<Triangle> = Vec::with_capacity(Self::LEN);
-        for _ in 0..Self::LEN {
+        let mut triangles: Vec<Triangle> = Vec::with_capacity(N);
+        for _ in 0..N {
             triangles.push(Triangle {
                 v0: point(&mut rng),
                 v1: point(&mut rng),
@@ -391,7 +392,7 @@ impl Model for Mesh {
     }
 
     fn read_one(&self) -> u64 {
-        u64::from(self.triangles[Self::READ_INDEX].normal.z.to_bits())
+        u64::from(self.triangles[read_index(N)].normal.z.to_bits())
     }
 }
 
@@ -501,7 +502,7 @@ pub enum Payment {
     rkyv::Serialize,
     rkyv::Deserialize,
 )]
-pub struct Order {
+pub struct Order<const N: usize> {
     pub id: u64,
     pub customer: Customer,
     pub items: Vec<LineItem>,
@@ -512,19 +513,15 @@ pub struct Order {
     pub notes: Option<String>,
 }
 
-impl Order {
-    /// The number of line items.
-    pub const ITEMS: usize = 20;
+/// The key of the attribute of an order that the `read one` measurement reads.
+pub const ORDER_READ_KEY: &str = "priority";
 
-    /// The index of the line item the `read one` measurement reads.
-    pub const READ_INDEX: usize = 15;
-
-    /// The key of the attribute the `read one` measurement reads.
-    pub const READ_KEY: &'static str = "priority";
-}
-
-impl Model for Order {
-    const NAME: &'static str = "order";
+impl<const N: usize> Model for Order<N> {
+    const NAME: &'static str = match N {
+        1 => "order, 1 item",
+        20 => "order, 20 items",
+        _ => "order, 1,000 items",
+    };
 
     fn create() -> Self {
         const WORDS: [&str; 12] = [
@@ -542,8 +539,8 @@ impl Model for Order {
             "ruled",
         ];
         let mut rng: Rng = Rng::new(0x2545_F491_4F6C_DD1D);
-        let mut items: Vec<LineItem> = Vec::with_capacity(Self::ITEMS);
-        for index in 0..Self::ITEMS {
+        let mut items: Vec<LineItem> = Vec::with_capacity(N);
+        for index in 0..N {
             let mut description: String = String::default();
             for word in 0..(3 + rng.below(4)) {
                 if word > 0 {
@@ -643,8 +640,8 @@ impl Model for Order {
     }
 
     fn read_one(&self) -> u64 {
-        let quantity: u64 = u64::from(self.items[Self::READ_INDEX].quantity);
-        let priority: u64 = self.attributes[black_box(Self::READ_KEY)].len() as u64;
+        let quantity: u64 = u64::from(self.items[read_index(N)].quantity);
+        let priority: u64 = self.attributes[black_box(ORDER_READ_KEY)].len() as u64;
         mix(quantity, priority)
     }
 }
@@ -710,5 +707,39 @@ impl<const P: usize> Model for Wide<P> {
 
     fn read_one(&self) -> u64 {
         u64::from(self.fields[Self::READ_INDEX].unwrap_or_default())
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// High Tags
+
+/// The fields of [Wide] with tags above 64, which only a format of tag numbers is measured on.
+#[derive(Clone, PartialEq, Debug)]
+pub struct HighTags<const P: usize> {
+    pub fields: [Option<u32>; 32],
+}
+
+impl<const P: usize> Model for HighTags<P> {
+    const NAME: &'static str = match P {
+        2 => "high tags, 2 of 32",
+        8 => "high tags, 8 of 32",
+        _ => "high tags, 32 of 32",
+    };
+
+    fn create() -> Self {
+        Self {
+            fields: Wide::<P>::create().fields,
+        }
+    }
+
+    fn checksum(&self) -> u64 {
+        Wide::<P> {
+            fields: self.fields,
+        }
+        .checksum()
+    }
+
+    fn read_one(&self) -> u64 {
+        u64::from(self.fields[Wide::<P>::READ_INDEX].unwrap_or_default())
     }
 }

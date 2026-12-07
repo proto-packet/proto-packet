@@ -82,6 +82,7 @@ impl_encode!(
     pp_message::log::Log,
     pp_message::mesh::Mesh,
     pp_message::order::Order,
+    pp_message::wide::HighTags,
     pp_message::wide::Wide,
     pp_message::wide::WideBuilder,
     pp_struct::small::Small,

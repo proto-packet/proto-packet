@@ -58,6 +58,21 @@ macro_rules! run_dataset {
     }};
 }
 
+/// Runs the codecs of a dataset whose formats have tag numbers.
+macro_rules! run_tagged {
+    ($harness:expr, $records:expr, $model:ty, $codec:ident) => {{
+        let model: $model = <$model>::create();
+        let start: Instant = Instant::now();
+        $harness.run::<$model, codec_pp::message::$codec>(&model, $records);
+        $harness.run::<$model, codec_prost::$codec>(&model, $records);
+        eprintln!(
+            "  {} done in {:.1} s",
+            <$model>::NAME,
+            start.elapsed().as_secs_f64()
+        );
+    }};
+}
+
 /// Runs the whole suite once.
 fn run_suite(harness: &Harness, only: Option<&str>) -> Vec<Record> {
     let is_run = |name: &str| -> bool { only.is_none_or(|only: &str| only == name) };
@@ -66,18 +81,29 @@ fn run_suite(harness: &Harness, only: Option<&str>) -> Vec<Record> {
         run_dataset!(harness, &mut records, model::Small, SmallCodec);
     }
     if is_run("log") {
-        run_dataset!(harness, &mut records, model::Log, LogCodec);
+        run_dataset!(harness, &mut records, model::Log<1>, Log1Codec);
+        run_dataset!(harness, &mut records, model::Log<100>, Log100Codec);
+        run_dataset!(harness, &mut records, model::Log<10_000>, Log10kCodec);
     }
     if is_run("mesh") {
-        run_dataset!(harness, &mut records, model::Mesh, MeshCodec);
+        run_dataset!(harness, &mut records, model::Mesh<100>, Mesh100Codec);
+        run_dataset!(harness, &mut records, model::Mesh<10_000>, Mesh10kCodec);
+        run_dataset!(harness, &mut records, model::Mesh<100_000>, Mesh100kCodec);
     }
     if is_run("order") {
-        run_dataset!(harness, &mut records, model::Order, OrderCodec);
+        run_dataset!(harness, &mut records, model::Order<1>, Order1Codec);
+        run_dataset!(harness, &mut records, model::Order<20>, Order20Codec);
+        run_dataset!(harness, &mut records, model::Order<1_000>, Order1kCodec);
     }
     if is_run("wide") {
         run_dataset!(harness, &mut records, model::Wide<2>, Wide2Codec);
         run_dataset!(harness, &mut records, model::Wide<8>, Wide8Codec);
         run_dataset!(harness, &mut records, model::Wide<32>, Wide32Codec);
+    }
+    if is_run("high") {
+        run_tagged!(harness, &mut records, model::HighTags<2>, HighTags2Codec);
+        run_tagged!(harness, &mut records, model::HighTags<8>, HighTags8Codec);
+        run_tagged!(harness, &mut records, model::HighTags<32>, HighTags32Codec);
     }
     records
 }

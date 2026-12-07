@@ -36,7 +36,7 @@ fn one_small(small: &ArchivedSmall) -> u64 {
     small.email.len() as u64
 }
 
-fn sum_log(log: &ArchivedLog) -> u64 {
+fn sum_log<const N: usize>(log: &ArchivedLog<N>) -> u64 {
     let mut h: u64 = mix(SEED, log.entries.len() as u64);
     for entry in log.entries.iter() {
         h = mix(h, entry.timestamp.to_native() as u64);
@@ -50,8 +50,8 @@ fn sum_log(log: &ArchivedLog) -> u64 {
     h
 }
 
-fn one_log(log: &ArchivedLog) -> u64 {
-    let entry = &log.entries[model::Log::READ_INDEX];
+fn one_log<const N: usize>(log: &ArchivedLog<N>) -> u64 {
+    let entry = &log.entries[model::read_index(log.entries.len())];
     mix(u64::from(entry.status.to_native()), entry.path.len() as u64)
 }
 
@@ -65,7 +65,7 @@ fn sum_vec3(h: u64, point: &ArchivedVec3) -> u64 {
     )
 }
 
-fn sum_mesh(mesh: &ArchivedMesh) -> u64 {
+fn sum_mesh<const N: usize>(mesh: &ArchivedMesh<N>) -> u64 {
     let mut h: u64 = mix(SEED, mesh.triangles.len() as u64);
     for triangle in mesh.triangles.iter() {
         h = sum_vec3(h, &triangle.v0);
@@ -76,9 +76,9 @@ fn sum_mesh(mesh: &ArchivedMesh) -> u64 {
     h
 }
 
-fn one_mesh(mesh: &ArchivedMesh) -> u64 {
+fn one_mesh<const N: usize>(mesh: &ArchivedMesh<N>) -> u64 {
     u64::from(
-        mesh.triangles[model::Mesh::READ_INDEX]
+        mesh.triangles[model::read_index(mesh.triangles.len())]
             .normal
             .z
             .to_native()
@@ -86,7 +86,7 @@ fn one_mesh(mesh: &ArchivedMesh) -> u64 {
     )
 }
 
-fn sum_order(order: &ArchivedOrder) -> u64 {
+fn sum_order<const N: usize>(order: &ArchivedOrder<N>) -> u64 {
     let mut h: u64 = mix(SEED, order.id.to_native());
     h = mix(h, order.customer.id.to_native());
     h = mix_str(h, order.customer.name.as_str());
@@ -144,11 +144,13 @@ fn sum_order(order: &ArchivedOrder) -> u64 {
     }
 }
 
-fn one_order(order: &ArchivedOrder) -> u64 {
-    let quantity: u32 = order.items[model::Order::READ_INDEX].quantity.to_native();
+fn one_order<const N: usize>(order: &ArchivedOrder<N>) -> u64 {
+    let quantity: u32 = order.items[model::read_index(order.items.len())]
+        .quantity
+        .to_native();
     let priority = order
         .attributes
-        .get(black_box(model::Order::READ_KEY))
+        .get(black_box(model::ORDER_READ_KEY))
         .unwrap();
     mix(u64::from(quantity), priority.len() as u64)
 }
@@ -260,12 +262,60 @@ rkyv_codec!(
     sum_small,
     one_small
 );
-rkyv_codec!(LogCodec, model::Log, ArchivedLog, sum_log, one_log);
-rkyv_codec!(MeshCodec, model::Mesh, ArchivedMesh, sum_mesh, one_mesh);
+rkyv_codec!(Log1Codec, model::Log<1>, ArchivedLog<1>, sum_log, one_log);
 rkyv_codec!(
-    OrderCodec,
-    model::Order,
-    ArchivedOrder,
+    Log100Codec,
+    model::Log<100>,
+    ArchivedLog<100>,
+    sum_log,
+    one_log
+);
+rkyv_codec!(
+    Log10kCodec,
+    model::Log<10_000>,
+    ArchivedLog<10_000>,
+    sum_log,
+    one_log
+);
+rkyv_codec!(
+    Mesh100Codec,
+    model::Mesh<100>,
+    ArchivedMesh<100>,
+    sum_mesh,
+    one_mesh
+);
+rkyv_codec!(
+    Mesh10kCodec,
+    model::Mesh<10_000>,
+    ArchivedMesh<10_000>,
+    sum_mesh,
+    one_mesh
+);
+rkyv_codec!(
+    Mesh100kCodec,
+    model::Mesh<100_000>,
+    ArchivedMesh<100_000>,
+    sum_mesh,
+    one_mesh
+);
+rkyv_codec!(
+    Order1Codec,
+    model::Order<1>,
+    ArchivedOrder<1>,
+    sum_order,
+    one_order
+);
+rkyv_codec!(
+    Order20Codec,
+    model::Order<20>,
+    ArchivedOrder<20>,
+    sum_order,
+    one_order
+);
+rkyv_codec!(
+    Order1kCodec,
+    model::Order<1_000>,
+    ArchivedOrder<1_000>,
     sum_order,
     one_order
 );
