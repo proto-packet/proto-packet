@@ -373,6 +373,21 @@ impl LspClient {
         published.diagnostics
     }
 
+    /// Waits for the server to publish the diagnostics of the open `file` on its own.
+    ///
+    /// # Note
+    /// - The client sends no request, so the server publishes them once the client is idle.
+    ///
+    /// # Panics
+    /// Panics if the `file` isn't open, or if the server doesn't publish them.
+    pub fn idle_diagnostics(&mut self, file: &str) -> PublishDiagnosticsParams {
+        assert!(self.texts.contains_key(file), "{file} isn't open");
+        let uri: Uri = self.uri(file);
+        let message: Value =
+            self.wait_for(|message: &Value| diagnostics_of(message, &uri).is_some());
+        diagnostics_of(&message, &uri).expect("diagnostics")
+    }
+
     /// Gets the diagnostics of the `file` that the server published last.
     ///
     /// There are none if the server published none since they were last read.
