@@ -242,7 +242,7 @@ where
     pub(crate) unsafe fn element_bytes_unchecked(&self, index: usize) -> &'a [u8] {
         if T::IS_BIT {
             let bits: BitsetRef<'a> = unsafe { BitsetRef::new_unchecked(self.bytes) };
-            let elements: ArrayElements<'a, T> = ArrayElements::new(bits.bits(), bits.len());
+            let elements: ArrayElements<'a, T> = ArrayElements::new(bits.as_bytes(), bits.len());
             return unsafe { elements.element_bytes_unchecked(index) };
         }
         match Self::PACKED_SIZE {

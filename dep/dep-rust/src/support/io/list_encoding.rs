@@ -156,8 +156,8 @@ where
         return offset;
     }
     if T::Native::IS_BIT {
-        let start: usize = unsafe { BitsetRef::encode_unused_unchecked(count, bytes, offset) };
-        return unsafe { encode_bits_unchecked(elements, bytes, start) };
+        unsafe { encode_bits_unchecked(elements, bytes, offset) };
+        return unsafe { BitsetRef::encode_marker_unchecked(count, bytes, offset) };
     }
     let is_packed: bool = ListRef::<T::Native>::PACKED_SIZE.is_some();
     let ends: usize = offset + ListRef::<T::Native>::COUNT_SIZE;

@@ -227,9 +227,9 @@ fn variable_size_entries() {
 #[test]
 fn bool_entries() {
     // a `bool` key is a bit, since the keys are a list, which is stored like a bitset
-    let map: MapRef<'_, bool, u8> = MapRef::new(&[6, 0, 0, 0, 6, 0b10, 7, 9]).unwrap();
+    let map: MapRef<'_, bool, u8> = MapRef::new(&[5, 0, 0, 0, 0b110, 7, 9]).unwrap();
     assert_eq!(map.decode(), BTreeMap::from([(false, 7), (true, 9)]));
-    assert!(MapRef::<bool, u8>::new(&[6, 0, 0, 0, 6, 0b01, 7, 9]).is_err());
+    assert!(MapRef::<bool, u8>::new(&[5, 0, 0, 0, 0b101, 7, 9]).is_err());
 
     // a `bool` value is a bit, since the values are stored like an array
     type TestCase<'a> = (&'a [u8], Option<&'a [(u8, bool)]>);

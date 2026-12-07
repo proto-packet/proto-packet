@@ -5,12 +5,13 @@ use std::fmt::{Debug, Formatter};
 /// A list of bits, stored 8 to a byte from the least significant bit of each byte.
 ///
 /// # Note
+/// - The bits are kept as their encoding, with a 1 bit after them, so it is borrowed as is.
 /// - A bitset is ordered like a list of `bool` values.
 /// - So a bitset is ordered by its first bit that differs, & then by its length.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Hash, Default)]
 pub struct Bitset {
-    bits: Vec<u8>,
+    bytes: Vec<u8>,
     len: usize,
 }
 
@@ -20,19 +21,17 @@ impl Bitset {
     /// Creates a new empty [Bitset].
     pub const fn new() -> Self {
         Self {
-            bits: Vec::new(),
+            bytes: Vec::new(),
             len: 0,
         }
     }
 
-    /// Creates the [Bitset] of the `len` bits in the `bits`, whose unused bits are 0.
-    pub(crate) fn from_parts(bits: Vec<u8>, len: usize) -> Self {
-        debug_assert_eq!(bits.len(), len.div_ceil(8));
-        debug_assert!(
-            len.is_multiple_of(8) || bits.last().is_none_or(|byte: &u8| byte >> (len % 8) == 0)
-        );
+    /// Creates the [Bitset] of the `len` bits, whose encoding is the `bytes`.
+    pub(crate) fn from_parts(bytes: Vec<u8>, len: usize) -> Self {
+        debug_assert_eq!(bytes.len(), BitsetRef::encoded_len_of(len));
+        debug_assert!(bytes.last().is_none_or(|byte: &u8| byte >> (len % 8) == 1));
 
-        Self { bits, len }
+        Self { bytes, len }
     }
 }
 
@@ -96,20 +95,29 @@ impl Bitset {
         let previous: bool = self.get(index)?;
         let mask: u8 = 1 << (index % 8);
         if bit {
-            self.bits[index / 8] |= mask;
+            self.bytes[index / 8] |= mask;
         } else {
-            self.bits[index / 8] &= !mask;
+            self.bytes[index / 8] &= !mask;
         }
         Some(previous)
     }
 
     /// Adds the `bit` to the end.
+    ///
+    /// # Note
+    /// - The 1 bit after the bits moves up one place, & the `bit` takes its place.
     pub fn add_bit(&mut self, bit: bool) {
-        if self.len.is_multiple_of(8) {
-            self.bits.push(0);
-        }
         let index: usize = self.len;
-        self.len += 1;
+        if index == 0 {
+            self.bytes.push(0);
+        }
+        let after: usize = index + 1;
+        if after.is_multiple_of(8) {
+            self.bytes.push(1);
+        } else {
+            self.bytes[after / 8] |= 1 << (after % 8);
+        }
+        self.len = after;
         self.set(index, bit);
     }
 
@@ -118,15 +126,15 @@ impl Bitset {
         self.as_encoded().iter()
     }
 
-    /// Gets the bits, 8 to a byte, which is the encoding without its count of unused bits.
+    /// Gets the encoded bytes: the bits, 8 to a byte, & then a 1 bit.
     #[must_use]
-    pub fn bits(&self) -> &[u8] {
-        self.bits.as_slice()
+    pub fn as_bytes(&self) -> &[u8] {
+        self.bytes.as_slice()
     }
 
-    /// Gets the bitset as an encoded bitset, which borrows its bits.
+    /// Gets the bitset as an encoded bitset, which borrows its encoding.
     pub fn as_encoded(&self) -> BitsetRef<'_> {
-        BitsetRef::from_bits(self.bits.as_slice(), self.len)
+        BitsetRef::from_parts(self.bytes.as_slice(), self.len)
     }
 }
 

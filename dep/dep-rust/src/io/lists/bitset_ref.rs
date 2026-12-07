@@ -6,22 +6,14 @@ use std::fmt::{Debug, Formatter};
 /// An encoded bitset.
 ///
 /// # Note
-/// - A bitset is its count of unused bits in its last byte, then its bits.
-/// - The bits are 8 to a byte, from the least significant bit.
-/// - The unused bits are 0.
+/// - A bitset is its bits, 8 to a byte from the least significant bit, & then a 1 bit.
+/// - The bits after the 1 bit are 0, so the last byte is never 0 & gives the number of bits.
 /// - A bitset without bits has no bytes.
 #[must_use]
 #[derive(Copy, Clone, Eq, PartialEq, Hash)]
 pub struct BitsetRef<'a> {
-    bits: &'a [u8],
+    bytes: &'a [u8],
     len: usize,
-}
-
-impl BitsetRef<'_> {
-    //! Layout
-
-    /// The size of the count of unused bits.
-    const UNUSED_SIZE: usize = 1;
 }
 
 impl BitsetRef<'_> {
@@ -30,22 +22,18 @@ impl BitsetRef<'_> {
     /// Validates the `bytes` of a bitset.
     ///
     /// # Errors
-    /// - The count of unused bits is more than 7.
-    /// - There are no bits after the count of unused bits.
-    /// - An unused bit isn't 0.
+    /// - The last byte is 0, so there is no 1 bit after the bits.
+    /// - The only byte is the 1 bit, since a bitset without bits has no bytes.
     /// - There are more bits than a `usize` can count.
     pub fn validate(bytes: &[u8]) -> Result<(), Error> {
-        let Some((&unused, bits)) = bytes.split_first() else {
+        let Some(&last) = bytes.last() else {
             return Ok(());
         };
-        let Some(&last) = bits.last() else {
+        if last == 0 || bytes == [1] {
             return Err(Error::InvalidBitPadding);
-        };
-        if bits.len() > usize::MAX / 8 {
-            return Err(Error::TooLarge);
         }
-        if unused > 7 || (unused > 0 && last >> (8 - unused) != 0) {
-            return Err(Error::InvalidBitPadding);
+        if bytes.len() > usize::MAX / 8 {
+            return Err(Error::TooLarge);
         }
         Ok(())
     }
@@ -65,21 +53,22 @@ impl<'a> BitsetRef<'a> {
 
     /// Creates a new encoded bitset with the `bytes`, without validating them.
     ///
+    /// # Note
+    /// - The number of bits is the place of the 1 bit, the highest bit of the last byte.
+    ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
     pub const unsafe fn new_unchecked(bytes: &'a [u8]) -> Self {
-        match bytes.split_first() {
-            Some((&unused, bits)) => Self {
-                bits,
-                len: 8 * bits.len() - unused as usize,
-            },
-            None => Self { bits: &[], len: 0 },
-        }
+        let len: usize = match bytes.last() {
+            Some(last) => 8 * bytes.len() - 1 - last.leading_zeros() as usize,
+            None => 0,
+        };
+        Self { bytes, len }
     }
 
-    /// Creates the encoded bitset of the `len` bits in the `bits`, whose unused bits are 0.
-    pub(crate) const fn from_bits(bits: &'a [u8], len: usize) -> Self {
-        Self { bits, len }
+    /// Creates the encoded bitset of the `len` bits, whose encoding is the `bytes`.
+    pub(crate) const fn from_parts(bytes: &'a [u8], len: usize) -> Self {
+        Self { bytes, len }
     }
 }
 
@@ -113,52 +102,55 @@ impl<'a> BitsetRef<'a> {
     /// Gets the bit at the `index`, or `None` if the `index` is past the last bit.
     #[must_use]
     pub fn get(&self, index: usize) -> Option<bool> {
-        (index < self.len).then(|| self.bits[index / 8] & (1 << (index % 8)) != 0)
+        (index < self.len).then(|| self.bytes[index / 8] & (1 << (index % 8)) != 0)
     }
 
     /// Gets the iterator of the bits.
     pub fn iter(&self) -> impl Iterator<Item = bool> + use<'a> {
-        let bits: &'a [u8] = self.bits;
-        (0..self.len).map(move |index: usize| bits[index / 8] & (1 << (index % 8)) != 0)
+        let bytes: &'a [u8] = self.bytes;
+        (0..self.len).map(move |index: usize| bytes[index / 8] & (1 << (index % 8)) != 0)
     }
 
-    /// Gets the bits, 8 to a byte, which is the encoding without its count of unused bits.
+    /// Gets the encoded bytes: the bits, 8 to a byte, & then a 1 bit.
     #[must_use]
-    pub const fn bits(&self) -> &'a [u8] {
-        self.bits
+    pub const fn as_bytes(&self) -> &'a [u8] {
+        self.bytes
     }
 
     /// Gets the length of the encoding.
     #[must_use]
     pub const fn encoded_len(&self) -> usize {
-        Self::encoded_len_of(self.len)
+        self.bytes.len()
     }
 
     /// Gets the length of the encoding of the `len` bits.
     pub(crate) const fn encoded_len_of(len: usize) -> usize {
-        if len == 0 {
-            0
-        } else {
-            Self::UNUSED_SIZE + len.div_ceil(8)
-        }
+        if len == 0 { 0 } else { len / 8 + 1 }
     }
 
-    /// Writes the count of unused bits of the `len` bits at the `offset`.
+    /// Writes the 1 bit after the `len` bits at the `offset`. Returns the offset after the encoding.
     ///
-    /// Returns the offset of the bits, which follow it.
+    /// # Note
+    /// - The 1 bit is in a byte of its own after a whole number of bytes of bits.
     ///
     /// # Safety
-    /// The `len` must not be 0, & the `offset` must be within the `bytes`.
-    pub(crate) unsafe fn encode_unused_unchecked(
+    /// The `len` must not be 0, & the bits must be written & within the `bytes`.
+    pub(crate) unsafe fn encode_marker_unchecked(
         len: usize,
         bytes: &mut [u8],
         offset: usize,
     ) -> usize {
         debug_assert!(len > 0);
 
-        let unused: u8 = (8 * len.div_ceil(8) - len) as u8;
-        unsafe { *bytes.get_unchecked_mut(offset) = unused };
-        offset + Self::UNUSED_SIZE
+        let index: usize = offset + len / 8;
+        let marker: u8 = 1 << (len % 8);
+        let byte: &mut u8 = unsafe { bytes.get_unchecked_mut(index) };
+        if len.is_multiple_of(8) {
+            *byte = marker;
+        } else {
+            *byte |= marker;
+        }
+        index + 1
     }
 
     /// Writes the encoding to the start of the `target`. Returns its length.
@@ -166,19 +158,14 @@ impl<'a> BitsetRef<'a> {
     /// # Safety
     /// The encoding must be within the `target`.
     pub unsafe fn encode_unchecked(&self, target: &mut [u8]) -> usize {
-        if self.len == 0 {
-            return 0;
-        }
-        let len: usize = self.encoded_len();
-        let start: usize = unsafe { Self::encode_unused_unchecked(self.len, target, 0) };
-        let target: &mut [u8] = unsafe { target.get_unchecked_mut(start..len) };
-        target.copy_from_slice(self.bits);
+        let len: usize = self.bytes.len();
+        unsafe { target.get_unchecked_mut(..len) }.copy_from_slice(self.bytes);
         len
     }
 
     /// Decodes the bitset.
     pub fn decode(&self) -> Bitset {
-        Bitset::from_parts(self.bits.to_vec(), self.len)
+        Bitset::from_parts(self.bytes.to_vec(), self.len)
     }
 }
 
