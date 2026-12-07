@@ -26,7 +26,7 @@ pub enum Error {
     /// A value, or an end in it, is more than `u32::MAX` bytes.
     TooLarge,
 
-    /// An unused bit is not 0.
+    /// An unused bit is not 0, or a bitset doesn't end with its 1 bit.
     InvalidBitPadding,
 
     /// An end is before the start of its element, or past the bytes.

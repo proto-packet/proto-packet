@@ -17,7 +17,7 @@ unsafe impl Source for Bitset {
     }
 }
 
-/// A bitset is the count of unused bits in its last byte, then its bits. (see [BitsetRef])
+/// A bitset is its bits & then a 1 bit. (see [BitsetRef])
 unsafe impl Element for Bitset {
     type Ref<'a> = BitsetRef<'a>;
 

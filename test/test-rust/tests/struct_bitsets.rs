@@ -29,7 +29,7 @@ fn bitsets() {
     assert_eq!(bitset.get(10), None);
     assert_eq!(bitset.set(4, true), Some(false));
     assert_eq!(bitset.set(10, true), None);
-    assert_eq!(bitset.bits(), [0b0101_1001, 0b10]);
+    assert_eq!(bitset.as_bytes(), [0b0101_1001, 0b110]);
     assert_eq!(
         bitset.iter().collect::<Vec<bool>>(),
         [
@@ -55,13 +55,14 @@ fn bitsets() {
 
 #[test]
 fn encoding() {
-    // a bitset is its count of unused bits, then its bits, & no bits are no bytes
-    let test_cases: [(&[bool], &[u8]); 5] = [
+    // a bitset is its bits & then a 1 bit, & no bits are no bytes
+    let test_cases: [(&[bool], &[u8]); 6] = [
         (&[], &[]),
-        (&[true], &[7, 0b1]),
-        (&[true; 8], &[0, 0xFF]),
-        (&[true, false, true], &[5, 0b101]),
-        (&[true; 9], &[7, 0xFF, 0b1]),
+        (&[true], &[0b11]),
+        (&[false], &[0b10]),
+        (&[true; 8], &[0xFF, 0b1]),
+        (&[true, false, true], &[0b1101]),
+        (&[true; 9], &[0xFF, 0b11]),
     ];
     for (value, expected) in test_cases {
         assert_eq!(encode_to_vec(&bits(value)).unwrap(), expected, "{value:?}");
@@ -69,8 +70,8 @@ fn encoding() {
         assert_eq!(encoded.decode(), bits(value), "{value:?}");
     }
 
-    // the count of unused bits is at most 7, there are bits after it, & the unused bits are 0
-    let invalid: [&[u8]; 3] = [&[8, 0], &[0], &[7, 0b10]];
+    // the last byte has the 1 bit, & a bitset without bits has no bytes
+    let invalid: [&[u8]; 3] = [&[0], &[0xFF, 0], &[1]];
     for bytes in invalid {
         assert_eq!(
             BitsetRef::validate(bytes),

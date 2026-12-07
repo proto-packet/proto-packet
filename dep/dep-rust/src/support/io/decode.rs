@@ -107,7 +107,7 @@ pub(crate) unsafe fn decode_char_unchecked(bytes: &[u8], offset: usize) -> char 
     unsafe { char::from_u32_unchecked(decode_u32_unchecked(bytes, offset)) }
 }
 
-/// Reads the `uuid` at the `offset`, which is stored in the order of its string form.
+/// Reads the `uuid` at the `offset`, which is stored as its big-endian bytes.
 ///
 /// # Safety
 /// The value must be within the `bytes`.

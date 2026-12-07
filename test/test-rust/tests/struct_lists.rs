@@ -96,16 +96,16 @@ fn bytes() {
         &[1],
         // the ends of the first seven lists
         &le32(36),
-        &le32(38),
-        &le32(47),
-        &le32(55),
-        &le32(76),
-        &le32(86),
-        &le32(88),
+        &le32(37),
+        &le32(46),
+        &le32(54),
+        &le32(75),
+        &le32(85),
+        &le32(87),
         // one: fixed-size elements, back to back
         &[1, 0, 0, 0, 2, 0, 0, 0],
         // two: a `bool` is a bit in a list, which is stored like a bitset
-        &[6, 0b01],
+        &[0b101],
         // three: the count, the end of the first string from the ends, & the strings
         &le32(2),
         &le32(5),
@@ -163,19 +163,18 @@ fn fixed_size_elements() {
 
 #[test]
 fn bool_elements() {
-    // a list of `bool` is stored like a bitset: the count of unused bits, & then the bits
+    // a list of `bool` is stored like a bitset: the bits, & then a 1 bit
     let test_cases: &[(&[u8], Option<&[bool]>)] = &[
         (&[], Some(&[])),
-        (&[7, 0b1], Some(&[true])),
-        (&[5, 0b110], Some(&[false, true, true])),
-        (&[0, 0xFF], Some(&[true; 8])),
-        (&[7, 0xFF, 0b1], Some(&[true; 9])),
-        // no bits after the count of unused bits
+        (&[0b11], Some(&[true])),
+        (&[0b1110], Some(&[false, true, true])),
+        (&[0xFF, 0b1], Some(&[true; 8])),
+        (&[0xFF, 0b11], Some(&[true; 9])),
+        // no 1 bit after the bits
         (&[0], None),
-        // more than 7 unused bits
-        (&[8, 0], None),
-        // an unused bit that isn't 0
-        (&[7, 0b11], None),
+        (&[0xFF, 0], None),
+        // only the 1 bit, since no bits are no bytes
+        (&[0b1], None),
     ];
 
     for (bytes, expected) in test_cases {
@@ -189,10 +188,10 @@ fn bool_elements() {
     let bools: Vec<bool> = (0..10)
         .map(|index: usize| index.is_multiple_of(3))
         .collect();
-    let mut written: Vec<u8> = vec![0xAA; 3];
+    let mut written: Vec<u8> = vec![0xAA; 2];
     let end: usize = unsafe { write_value_unchecked(bools.as_slice(), written.as_mut_slice(), 0) };
-    assert_eq!(end, 3);
-    assert_eq!(written, [6, 0b0100_1001, 0b10]);
+    assert_eq!(end, 2);
+    assert_eq!(written, [0b0100_1001, 0b110]);
     let list: ListRef<'_, bool> = ListRef::new(written.as_slice()).unwrap();
     assert_eq!(list.len(), 10);
     assert_eq!(list.get(8), Some(false));
@@ -200,10 +199,10 @@ fn bool_elements() {
     assert_eq!(list.get(10), None);
     assert_eq!(list.decode(), bools);
 
-    // by their bytes, [false] is [7, 0] & [true, true] is [6, 3], unlike in the order of the type
-    let (one, two): (Vec<bool>, Vec<bool>) = (vec![false], vec![true, true]);
-    assert_eq!(one.cmp(&two), Ordering::Less);
-    assert_eq!(one.cmp_element_bytes(&two), Ordering::Greater);
+    // by their bytes, [true] is [0b11] & [false, false] is [0b100], unlike in the order of the type
+    let (one, two): (Vec<bool>, Vec<bool>) = (vec![true], vec![false, false]);
+    assert_eq!(one.cmp(&two), Ordering::Greater);
+    assert_eq!(one.cmp_element_bytes(&two), Ordering::Less);
 }
 
 #[test]
