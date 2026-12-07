@@ -108,7 +108,7 @@ pub(crate) unsafe fn encode_char_unchecked(value: char, target: &mut [u8], offse
     unsafe { encode_u32_unchecked(u32::from(value), target, offset) }
 }
 
-/// Encodes the `value` to the `target` at the `offset`, in the order of its string form.
+/// Encodes the `value` to the `target` at the `offset`, as its big-endian bytes.
 ///
 /// # Safety
 /// The value must be within the `target`.
