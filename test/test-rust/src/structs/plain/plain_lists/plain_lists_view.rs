@@ -129,16 +129,6 @@ impl<'a> PlainListsView<'a> {
             Self::Encoded(encoded) => proto_packet::io::ListView::from(encoded.eight()),
         }
     }
-
-    /// Gets the `nine` field.
-    pub fn nine(&self) -> proto_packet::io::ListView<'a, bool> {
-        match self {
-            Self::Native(native) => {
-                proto_packet::io::ListView::from(super::PlainLists::nine(native))
-            }
-            Self::Encoded(encoded) => proto_packet::io::ListView::from(encoded.nine()),
-        }
-    }
 }
 
 impl PlainListsView<'_> {

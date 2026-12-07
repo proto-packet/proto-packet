@@ -33,10 +33,11 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
     /// - A value in a struct, a message or a variant is a level below it.
     const LEVELS: Option<usize>;
 
-    /// If an element of an array is one bit of it, which only a `bool` is.
+    /// If an element of an array or a list is one bit of it, which only a `bool` is.
     ///
     /// # Note
-    /// - A `bool` is still a byte in a list, where it is 0 or 1.
+    /// - A list of them is stored like a bitset.
+    /// - A `bool` on its own is still a byte, where it is 0 or 1.
     const IS_BIT: bool = false;
 
     /// If the order of the type is the order of its encoded bytes.

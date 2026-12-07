@@ -34,18 +34,18 @@ where
 {
     //! Constants
 
-    /// The bytes of a bit element that is 0, as the element is stored in a list.
+    /// The bytes of a bit element that is 0, as the element is stored on its own.
     ///
     /// # Note
-    /// - A `bool` is a bit in an array but a whole byte in a list.
-    /// - An element is read from the bytes it has in a list, so a bit is read from one of these.
+    /// - A `bool` is a bit in an array or a list, but a whole byte on its own.
+    /// - An element is read from the bytes it has on its own, so a bit is read from one of these.
     const BIT_CLEAR: &'static [u8] = &[0];
 
-    /// The bytes of a bit element that is 1, as the element is stored in a list.
+    /// The bytes of a bit element that is 1, as the element is stored on its own.
     ///
     /// # Note
-    /// - A `bool` is a bit in an array but a whole byte in a list.
-    /// - An element is read from the bytes it has in a list, so a bit is read from one of these.
+    /// - A `bool` is a bit in an array or a list, but a whole byte on its own.
+    /// - An element is read from the bytes it has on its own, so a bit is read from one of these.
     const BIT_SET: &'static [u8] = &[1];
 }
 
@@ -216,7 +216,7 @@ where
     /// Reads the element at the `index`.
     ///
     /// # Note
-    /// - A bit element is read as the byte it is in a list. (see [Self::BIT_SET])
+    /// - A bit element is read as the byte it is on its own. (see [Self::BIT_SET])
     ///
     /// # Safety
     /// The array elements must be valid, & the `index` must be less than the count.
@@ -228,7 +228,7 @@ where
     /// Gets the bytes of the element at the `index`.
     ///
     /// # Note
-    /// - A bit element is the byte it is in a list. (see [Self::BIT_SET])
+    /// - A bit element is the byte it is on its own. (see [Self::BIT_SET])
     ///
     /// # Safety
     /// The array elements must be valid, & the `index` must be less than the count.

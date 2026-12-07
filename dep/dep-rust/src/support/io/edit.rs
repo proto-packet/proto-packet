@@ -13,7 +13,7 @@ use std::marker::PhantomData;
 /// # Note
 /// - The element is its encoding or a new value of the type `T`.
 enum Edited<'a, T, S> {
-    /// The encoded element, as it is in a list.
+    /// The encoded element, as it is on its own.
     Encoded(&'a [u8], PhantomData<T>),
 
     /// A new value.

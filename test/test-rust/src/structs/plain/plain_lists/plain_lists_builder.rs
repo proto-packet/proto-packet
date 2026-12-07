@@ -27,9 +27,6 @@ pub struct PlainListsBuilder<'a> {
 
     /// The `eight` field.
     pub eight: proto_packet::build::List<'a, char>,
-
-    /// The `nine` field.
-    pub nine: proto_packet::build::List<'a, bool>,
 }
 
 impl PlainListsBuilder<'_> {
@@ -42,7 +39,7 @@ impl PlainListsBuilder<'_> {
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::support::check_struct_lens([
-            32,
+            28,
             proto_packet::support::Source::source_len(&self.one)?,
             proto_packet::support::Source::source_len(&self.two)?,
             proto_packet::support::Source::source_len(&self.three)?,
@@ -51,7 +48,6 @@ impl PlainListsBuilder<'_> {
             proto_packet::support::Source::source_len(&self.six)?,
             proto_packet::support::Source::source_len(&self.seven)?,
             proto_packet::support::Source::source_len(&self.eight)?,
-            proto_packet::support::Source::source_len(&self.nine)?,
         ])
     }
 
@@ -89,7 +85,7 @@ impl PlainListsBuilder<'_> {
         use proto_packet::support;
 
         unsafe {
-            let end: usize = support::write_value_unchecked(&self.one, target, 32);
+            let end: usize = support::write_value_unchecked(&self.one, target, 28);
             support::encode_end_unchecked(end, target, 0);
             let end: usize = support::write_value_unchecked(&self.two, target, end);
             support::encode_end_unchecked(end, target, 4);
@@ -103,9 +99,7 @@ impl PlainListsBuilder<'_> {
             support::encode_end_unchecked(end, target, 20);
             let end: usize = support::write_value_unchecked(&self.seven, target, end);
             support::encode_end_unchecked(end, target, 24);
-            let end: usize = support::write_value_unchecked(&self.eight, target, end);
-            support::encode_end_unchecked(end, target, 28);
-            support::write_value_unchecked(&self.nine, target, end)
+            support::write_value_unchecked(&self.eight, target, end)
         }
     }
 }

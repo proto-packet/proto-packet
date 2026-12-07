@@ -1,7 +1,8 @@
 use crate::Error;
-use crate::io::{Element, EncodedEndList, ListRef, Source};
+use crate::io::{BitsetRef, Element, EncodedEndList, ListRef, Source};
 use crate::support::{
-    check_struct_len, encode_end_unchecked, encode_u32_unchecked, is_within_levels,
+    check_struct_len, encode_bits_unchecked, encode_end_unchecked, encode_u32_unchecked,
+    is_within_levels,
 };
 use std::borrow::Borrow;
 
@@ -10,6 +11,7 @@ use std::borrow::Borrow;
 /// # Note
 /// - The `elements` are the sources `T` or borrows of them.
 /// - The length of back-to-back elements is their count times their size.
+/// - Bit elements are stored like a bitset.
 /// - The levels of an element are only counted when the most levels of its type don't fit.
 /// - An element whose levels are counted is gone through, also when its length is its size.
 ///
@@ -23,6 +25,9 @@ where
     I::Item: Borrow<T>,
 {
     let count: usize = elements.len();
+    if T::Native::IS_BIT {
+        return Ok(BitsetRef::encoded_len_of(count));
+    }
     let is_counted: bool = !is_within_levels(levels, T::Native::LEVELS);
     match ListRef::<T::Native>::PACKED_SIZE {
         Some(size) if !is_counted => count.checked_mul(size).ok_or(Error::TooLarge),
@@ -129,6 +134,7 @@ where
 /// # Note
 /// - The `elements` are the sources `T` or borrows of them.
 /// - Fixed-size elements are back to back.
+/// - Bit elements are stored like a bitset.
 /// - Variable-size elements follow their count & their [EndList](crate::io::EncodedEndList).
 /// - Elements of no size are written like variable-size elements.
 ///
@@ -148,6 +154,10 @@ where
     let count: usize = elements.len();
     if count == 0 {
         return offset;
+    }
+    if T::Native::IS_BIT {
+        let start: usize = unsafe { BitsetRef::encode_unused_unchecked(count, bytes, offset) };
+        return unsafe { encode_bits_unchecked(elements, bytes, start) };
     }
     let is_packed: bool = ListRef::<T::Native>::PACKED_SIZE.is_some();
     let ends: usize = offset + ListRef::<T::Native>::COUNT_SIZE;

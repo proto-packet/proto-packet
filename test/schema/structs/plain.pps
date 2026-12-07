@@ -102,7 +102,4 @@ struct PlainLists {
 
     // A list of `char` values.
     eight: []char;
-
-    // A list of `bool` values.
-    nine: []bool;
 }

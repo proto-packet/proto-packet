@@ -88,7 +88,7 @@ impl PlainListsBuf {
         S: proto_packet::io::Source<Native = Vec<crate::structs::nested::Point>> + ?Sized,
     {
         unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 0, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 7, 0, Some(value))
         }
     }
 
@@ -101,7 +101,7 @@ impl PlainListsBuf {
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Vector>> + ?Sized,
     {
         unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 1, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 7, 1, Some(value))
         }
     }
 
@@ -114,7 +114,7 @@ impl PlainListsBuf {
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Triangle>> + ?Sized,
     {
         unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 2, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 7, 2, Some(value))
         }
     }
 
@@ -127,7 +127,7 @@ impl PlainListsBuf {
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Weighted>> + ?Sized,
     {
         unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 3, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 7, 3, Some(value))
         }
     }
 
@@ -140,7 +140,7 @@ impl PlainListsBuf {
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Glyph>> + ?Sized,
     {
         unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 4, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 7, 4, Some(value))
         }
     }
 
@@ -153,7 +153,7 @@ impl PlainListsBuf {
         S: proto_packet::io::Source<Native = Vec<crate::structs::plain::Padded>> + ?Sized,
     {
         unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 5, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 7, 5, Some(value))
         }
     }
 
@@ -166,7 +166,7 @@ impl PlainListsBuf {
         S: proto_packet::io::Source<Native = Vec<proto_packet::types::Float64>> + ?Sized,
     {
         unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 6, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 7, 6, Some(value))
         }
     }
 
@@ -179,20 +179,7 @@ impl PlainListsBuf {
         S: proto_packet::io::Source<Native = Vec<char>> + ?Sized,
     {
         unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 7, Some(value))
-        }
-    }
-
-    /// Sets the `nine` field.
-    ///
-    /// # Errors
-    /// Returns an error if the struct would be too large.
-    pub fn set_nine<S>(&mut self, value: &S) -> Result<(), proto_packet::Error>
-    where
-        S: proto_packet::io::Source<Native = Vec<bool>> + ?Sized,
-    {
-        unsafe {
-            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 8, 8, Some(value))
+            proto_packet::support::set_tail_value_unchecked(&mut self.bytes, 0, 7, 7, Some(value))
         }
     }
 
@@ -212,7 +199,7 @@ impl PlainListsBuf {
                 crate::structs::nested::Point,
                 _,
             >(self.as_ref().one().as_bytes(), index, value)?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 0, &encoded)
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 7, 0, &encoded)
         }
     }
 
@@ -232,7 +219,7 @@ impl PlainListsBuf {
                 crate::structs::plain::Vector,
                 _,
             >(self.as_ref().two().as_bytes(), index, value)?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 1, &encoded)
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 7, 1, &encoded)
         }
     }
 
@@ -252,7 +239,7 @@ impl PlainListsBuf {
                 crate::structs::plain::Triangle,
                 _,
             >(self.as_ref().three().as_bytes(), index, value)?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 2, &encoded)
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 7, 2, &encoded)
         }
     }
 
@@ -272,7 +259,7 @@ impl PlainListsBuf {
                 crate::structs::plain::Weighted,
                 _,
             >(self.as_ref().four().as_bytes(), index, value)?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 3, &encoded)
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 7, 3, &encoded)
         }
     }
 
@@ -292,7 +279,7 @@ impl PlainListsBuf {
                 crate::structs::plain::Glyph,
                 _,
             >(self.as_ref().five().as_bytes(), index, value)?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 4, &encoded)
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 7, 4, &encoded)
         }
     }
 
@@ -312,7 +299,7 @@ impl PlainListsBuf {
                 crate::structs::plain::Padded,
                 _,
             >(self.as_ref().six().as_bytes(), index, value)?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 5, &encoded)
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 7, 5, &encoded)
         }
     }
 
@@ -332,7 +319,7 @@ impl PlainListsBuf {
                 proto_packet::types::Float64,
                 _,
             >(self.as_ref().seven().as_bytes(), index, value)?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 6, &encoded)
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 7, 6, &encoded)
         }
     }
 
@@ -349,24 +336,7 @@ impl PlainListsBuf {
                 index,
                 value,
             )?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 7, &encoded)
-        }
-    }
-
-    /// Sets the element at the `index` of the `nine` field.
-    ///
-    /// # Errors
-    /// Returns an error if the `index` is past the last element.
-    /// Returns an error if the element can't be encoded or has too many levels.
-    /// Returns an error if the struct would be too large.
-    pub fn set_nine_at(&mut self, index: usize, value: &bool) -> Result<(), proto_packet::Error> {
-        unsafe {
-            let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<bool, _>(
-                self.as_ref().nine().as_bytes(),
-                index,
-                value,
-            )?;
-            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 8, 8, &encoded)
+            proto_packet::support::set_tail_unchecked(&mut self.bytes, 0, 7, 7, &encoded)
         }
     }
 }
