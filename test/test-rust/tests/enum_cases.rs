@@ -1,4 +1,6 @@
-use proto_packet_test::enums::cases::{ManyCases, NoCases, OneCase};
+use proto_packet::io::ListRef;
+use proto_packet::support::write_value_unchecked;
+use proto_packet_test::enums::cases::{FormNames, ManyCases, NoCases, OneCase};
 use std::num::NonZeroU16;
 
 /// Gets the `NonZeroU16` of the `tag_number`.
@@ -40,4 +42,15 @@ fn order() {
     // enums are ordered by their tag numbers
     assert!(ManyCases::One < ManyCases::Two);
     assert!(ManyCases::Three < ManyCases::from_tag_number(tag(4)));
+}
+
+#[test]
+fn form_names() {
+    // cases named like the ref & the view of a type are elements like any other case
+    let cases: [FormNames; 2] = [FormNames::View, FormNames::Ref];
+    let mut bytes: Vec<u8> = vec![0; 4];
+    let end: usize = unsafe { write_value_unchecked(cases.as_slice(), bytes.as_mut_slice(), 0) };
+    assert_eq!((end, bytes.as_slice()), (4, [2, 0, 1, 0].as_slice()));
+    let list: ListRef<'_, FormNames> = ListRef::new(bytes.as_slice()).unwrap();
+    assert_eq!(list.decode(), cases);
 }

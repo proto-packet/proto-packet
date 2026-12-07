@@ -22,9 +22,15 @@ impl LanguageServer {
     ///
     /// # Note
     /// - A response is ignored, since the server sends no requests.
+    /// - The changed files are checked before a request, so it sees their warnings. (ex: a code action)
     pub(super) fn received(&mut self, message: Message) -> Result<(), LspError> {
         match message {
-            Message::Request(request) => self.requested(request),
+            Message::Request(request) => {
+                if self.is_stale {
+                    self.check()?;
+                }
+                self.requested(request)
+            }
             Message::Notification(notification) => self.notified(notification),
             Message::Response(_) => Ok(()),
         }

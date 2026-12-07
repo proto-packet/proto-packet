@@ -264,3 +264,19 @@ fn unused_import() {
     )];
     assert_eq!(found(shapes.as_str(), &diagnostics), expected);
 }
+
+#[test]
+fn burst_of_changes() {
+    // the server checks once the client is idle, so a burst of changes is checked once
+    let mut client: LspClient = LspClient::start();
+    client.open("points.pps");
+    assert_eq!(client.diagnostics("points.pps"), Vec::default());
+    let text: String = client.text("points.pps");
+    for size in ["u7", "u9", "u10"] {
+        let changed: String = text.replace("x: u8;", format!("x: {size};").as_str());
+        client.change("points.pps", changed.as_str());
+    }
+    let published: PublishDiagnosticsParams = client.idle_diagnostics("points.pps");
+    assert_eq!(published.version, Some(4));
+    assert_eq!(codes(&published.diagnostics), ["V_UNKNOWN_TYPE"]);
+}

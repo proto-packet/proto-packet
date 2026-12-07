@@ -9,6 +9,7 @@ use lsp_types::{
 use proto_packet_link::LinkWarning;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::Duration;
 
 /// The ProtoPacket language server.
 ///
@@ -43,6 +44,13 @@ pub(super) type FileDiagnostics = (Uri, Vec<Diagnostic>);
 pub(super) type RequestError = (ErrorCode, String);
 
 impl LanguageServer {
+    //! Constants
+
+    /// How long the client sends nothing before the changed files are checked.
+    const IDLE: Duration = Duration::from_millis(100);
+}
+
+impl LanguageServer {
     //! Construction
 
     /// Creates a new [LanguageServer] for the client of the `connection`.
@@ -71,23 +79,37 @@ impl LanguageServer {
     ///
     /// # Note
     /// - The client sends the whole text of a file on each change.
-    /// - The files are checked when no message is waiting, so a burst of changes is checked once.
+    /// - The changed files are checked before a request, or once the client is idle. (see [Self::IDLE])
+    /// - So a burst of changes is checked once.
     fn serve(mut self) -> Result<(), LspError> {
         let capabilities: serde_json::Value =
             serde_json::to_value(Self::capabilities()).map_err(LspError::protocol)?;
         self.connection
             .initialize(capabilities)
             .map_err(LspError::protocol)?;
-        while let Ok(message) = self.connection.receiver.recv() {
+        while let Some(message) = self.next_message()? {
             if self.is_shutdown(&message)? {
                 return Ok(());
             }
             self.received(message)?;
-            if self.is_stale && self.connection.receiver.is_empty() {
-                self.check()?;
-            }
         }
         Ok(())
+    }
+
+    /// Waits for the next message of the client, & checks the changed files once it is idle.
+    ///
+    /// Returns `None` when the client is gone.
+    fn next_message(&mut self) -> Result<Option<Message>, LspError> {
+        loop {
+            if !self.is_stale {
+                return Ok(self.connection.receiver.recv().ok());
+            }
+            match self.connection.receiver.recv_timeout(Self::IDLE) {
+                Ok(message) => return Ok(Some(message)),
+                Err(error) if error.is_timeout() => self.check()?,
+                Err(_) => return Ok(None),
+            }
+        }
     }
 
     /// Gets the capabilities of the server: the requests it answers.

@@ -20,3 +20,13 @@ enum ManyCases {
     // The third case.
     Three = 3;
 }
+
+// An enum with cases named like the forms of a type.
+enum FormNames {
+
+    // A case named like the ref of a type.
+    Ref = 1;
+
+    // A case named like the view of a type.
+    View = 2;
+}
