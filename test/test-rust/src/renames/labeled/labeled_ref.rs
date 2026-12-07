@@ -95,7 +95,7 @@ impl<'a> LabeledRef<'a> {
     pub fn link(&self) -> Option<crate::renames::NodeLinkRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::renames::NodeLink>(2, 1)
+                .read_unchecked::<crate::renames::NodeLink>(2, 0)
         }
     }
 }

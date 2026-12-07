@@ -184,9 +184,18 @@ impl BoxedMessage {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.one.as_deref())?;
-        len.add_field(self.two.as_deref())?;
-        len.add_field(self.three.as_deref())?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.one.as_deref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.two.as_deref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.three.as_deref(),
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -222,12 +231,15 @@ impl BoxedMessage {
         let count: usize = usize::from(self.one.is_some())
             + usize::from(self.two.is_some())
             + usize::from(self.three.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -267,14 +279,15 @@ impl BoxedMessage {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -330,8 +343,8 @@ impl BoxedMessage {
         let mut message: Self = unsafe {
             Self {
                 one: fields.decode_boxed_unchecked::<crate::boxing::Point>(1, 0),
-                two: fields.decode_boxed_unchecked::<[u8; 2]>(2, 1),
-                three: fields.decode_boxed_unchecked::<Option<crate::boxing::Point>>(3, 2),
+                two: fields.decode_boxed_unchecked::<[u8; 2]>(2, 0),
+                three: fields.decode_boxed_unchecked::<Option<crate::boxing::Point>>(3, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

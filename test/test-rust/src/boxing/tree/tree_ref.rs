@@ -106,7 +106,7 @@ impl<'a> TreeRef<'a> {
     pub fn left(&self) -> Option<crate::boxing::TreeRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::boxing::Tree>(2, 1)
+                .read_unchecked::<crate::boxing::Tree>(2, 0)
         }
     }
 
@@ -115,7 +115,7 @@ impl<'a> TreeRef<'a> {
     pub fn right(&self) -> Option<crate::boxing::TreeRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::boxing::Tree>(3, 2)
+                .read_unchecked::<crate::boxing::Tree>(3, 0)
         }
     }
 }

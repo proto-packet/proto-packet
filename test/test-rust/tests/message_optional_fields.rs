@@ -10,7 +10,7 @@ use proto_packet_test::messages::optional_fields::{
     TimeFieldsView,
 };
 use std::collections::BTreeMap;
-use support::uuid;
+use support::{bits, join, le16, uuid};
 
 /// Creates a `GeneralFields` with every field & every value.
 fn general() -> GeneralFields {
@@ -52,17 +52,17 @@ fn general_fields() {
     assert!(encode!(&GeneralFields::default()).is_empty());
     assert_eq!(
         encode!(&GeneralFields::default().with_one(Some(None))),
-        [1, 0, 1, 0, 0, 0]
+        join(&[&le16(0), &bits(&[1]), &[0, 0]])
     );
     assert_eq!(
         encode!(&GeneralFields::default().with_one(Some(Some(true)))),
-        [1, 0, 1, 0, 1, 1]
+        join(&[&le16(0), &bits(&[1]), &[1, 1]])
     );
 
     // an absent `string` is only its presence byte
     assert_eq!(
         encode!(&GeneralFields::default().with_four(Some(None))),
-        [1, 0, 4, 0, 0]
+        join(&[&le16(0), &bits(&[4]), &[0]])
     );
 }
 
@@ -173,6 +173,6 @@ fn named_fields() {
     // a present message without fields is a presence byte of 1 & then no bytes
     assert_eq!(
         encode!(&NamedFields::default().with_one(Some(Some(GeneralFields::default())))),
-        [1, 0, 1, 0, 1]
+        join(&[&le16(0), &bits(&[1]), &[1]])
     );
 }

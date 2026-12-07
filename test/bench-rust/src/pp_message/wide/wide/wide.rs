@@ -1039,38 +1039,134 @@ impl Wide {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.f01.as_ref())?;
-        len.add_field(self.f02.as_ref())?;
-        len.add_field(self.f03.as_ref())?;
-        len.add_field(self.f04.as_ref())?;
-        len.add_field(self.f05.as_ref())?;
-        len.add_field(self.f06.as_ref())?;
-        len.add_field(self.f07.as_ref())?;
-        len.add_field(self.f08.as_ref())?;
-        len.add_field(self.f09.as_ref())?;
-        len.add_field(self.f10.as_ref())?;
-        len.add_field(self.f11.as_ref())?;
-        len.add_field(self.f12.as_ref())?;
-        len.add_field(self.f13.as_ref())?;
-        len.add_field(self.f14.as_ref())?;
-        len.add_field(self.f15.as_ref())?;
-        len.add_field(self.f16.as_ref())?;
-        len.add_field(self.f17.as_ref())?;
-        len.add_field(self.f18.as_ref())?;
-        len.add_field(self.f19.as_ref())?;
-        len.add_field(self.f20.as_ref())?;
-        len.add_field(self.f21.as_ref())?;
-        len.add_field(self.f22.as_ref())?;
-        len.add_field(self.f23.as_ref())?;
-        len.add_field(self.f24.as_ref())?;
-        len.add_field(self.f25.as_ref())?;
-        len.add_field(self.f26.as_ref())?;
-        len.add_field(self.f27.as_ref())?;
-        len.add_field(self.f28.as_ref())?;
-        len.add_field(self.f29.as_ref())?;
-        len.add_field(self.f30.as_ref())?;
-        len.add_field(self.f31.as_ref())?;
-        len.add_field(self.f32.as_ref())?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.f01.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.f02.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.f03.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            self.f04.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(5).unwrap() },
+            self.f05.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(6).unwrap() },
+            self.f06.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(7).unwrap() },
+            self.f07.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(8).unwrap() },
+            self.f08.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(9).unwrap() },
+            self.f09.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(10).unwrap() },
+            self.f10.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(11).unwrap() },
+            self.f11.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(12).unwrap() },
+            self.f12.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(13).unwrap() },
+            self.f13.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(14).unwrap() },
+            self.f14.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(15).unwrap() },
+            self.f15.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(16).unwrap() },
+            self.f16.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(17).unwrap() },
+            self.f17.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(18).unwrap() },
+            self.f18.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(19).unwrap() },
+            self.f19.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(20).unwrap() },
+            self.f20.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(21).unwrap() },
+            self.f21.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(22).unwrap() },
+            self.f22.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(23).unwrap() },
+            self.f23.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(24).unwrap() },
+            self.f24.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(25).unwrap() },
+            self.f25.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(26).unwrap() },
+            self.f26.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(27).unwrap() },
+            self.f27.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(28).unwrap() },
+            self.f28.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(29).unwrap() },
+            self.f29.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(30).unwrap() },
+            self.f30.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(31).unwrap() },
+            self.f31.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(32).unwrap() },
+            self.f32.as_ref(),
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -1135,12 +1231,15 @@ impl Wide {
             + usize::from(self.f30.is_some())
             + usize::from(self.f31.is_some())
             + usize::from(self.f32.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -1296,14 +1395,15 @@ impl Wide {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -1381,37 +1481,37 @@ impl Wide {
         let mut message: Self = unsafe {
             Self {
                 f01: fields.decode_unchecked::<u32>(1, 0),
-                f02: fields.decode_unchecked::<u32>(2, 1),
-                f03: fields.decode_unchecked::<u32>(3, 2),
-                f04: fields.decode_unchecked::<u32>(4, 3),
-                f05: fields.decode_unchecked::<u32>(5, 4),
-                f06: fields.decode_unchecked::<u32>(6, 5),
-                f07: fields.decode_unchecked::<u32>(7, 6),
-                f08: fields.decode_unchecked::<u32>(8, 7),
-                f09: fields.decode_unchecked::<u32>(9, 8),
-                f10: fields.decode_unchecked::<u32>(10, 9),
-                f11: fields.decode_unchecked::<u32>(11, 10),
-                f12: fields.decode_unchecked::<u32>(12, 11),
-                f13: fields.decode_unchecked::<u32>(13, 12),
-                f14: fields.decode_unchecked::<u32>(14, 13),
-                f15: fields.decode_unchecked::<u32>(15, 14),
-                f16: fields.decode_unchecked::<u32>(16, 15),
-                f17: fields.decode_unchecked::<u32>(17, 16),
-                f18: fields.decode_unchecked::<u32>(18, 17),
-                f19: fields.decode_unchecked::<u32>(19, 18),
-                f20: fields.decode_unchecked::<u32>(20, 19),
-                f21: fields.decode_unchecked::<u32>(21, 20),
-                f22: fields.decode_unchecked::<u32>(22, 21),
-                f23: fields.decode_unchecked::<u32>(23, 22),
-                f24: fields.decode_unchecked::<u32>(24, 23),
-                f25: fields.decode_unchecked::<u32>(25, 24),
-                f26: fields.decode_unchecked::<u32>(26, 25),
-                f27: fields.decode_unchecked::<u32>(27, 26),
-                f28: fields.decode_unchecked::<u32>(28, 27),
-                f29: fields.decode_unchecked::<u32>(29, 28),
-                f30: fields.decode_unchecked::<u32>(30, 29),
-                f31: fields.decode_unchecked::<u32>(31, 30),
-                f32: fields.decode_unchecked::<u32>(32, 31),
+                f02: fields.decode_unchecked::<u32>(2, 0),
+                f03: fields.decode_unchecked::<u32>(3, 0),
+                f04: fields.decode_unchecked::<u32>(4, 0),
+                f05: fields.decode_unchecked::<u32>(5, 0),
+                f06: fields.decode_unchecked::<u32>(6, 0),
+                f07: fields.decode_unchecked::<u32>(7, 0),
+                f08: fields.decode_unchecked::<u32>(8, 0),
+                f09: fields.decode_unchecked::<u32>(9, 0),
+                f10: fields.decode_unchecked::<u32>(10, 0),
+                f11: fields.decode_unchecked::<u32>(11, 0),
+                f12: fields.decode_unchecked::<u32>(12, 0),
+                f13: fields.decode_unchecked::<u32>(13, 0),
+                f14: fields.decode_unchecked::<u32>(14, 0),
+                f15: fields.decode_unchecked::<u32>(15, 0),
+                f16: fields.decode_unchecked::<u32>(16, 0),
+                f17: fields.decode_unchecked::<u32>(17, 0),
+                f18: fields.decode_unchecked::<u32>(18, 0),
+                f19: fields.decode_unchecked::<u32>(19, 0),
+                f20: fields.decode_unchecked::<u32>(20, 0),
+                f21: fields.decode_unchecked::<u32>(21, 0),
+                f22: fields.decode_unchecked::<u32>(22, 0),
+                f23: fields.decode_unchecked::<u32>(23, 0),
+                f24: fields.decode_unchecked::<u32>(24, 0),
+                f25: fields.decode_unchecked::<u32>(25, 0),
+                f26: fields.decode_unchecked::<u32>(26, 0),
+                f27: fields.decode_unchecked::<u32>(27, 0),
+                f28: fields.decode_unchecked::<u32>(28, 0),
+                f29: fields.decode_unchecked::<u32>(29, 0),
+                f30: fields.decode_unchecked::<u32>(30, 0),
+                f31: fields.decode_unchecked::<u32>(31, 0),
+                f32: fields.decode_unchecked::<u32>(32, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

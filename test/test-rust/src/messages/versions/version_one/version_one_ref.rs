@@ -93,7 +93,7 @@ impl<'a> VersionOneRef<'a> {
     /// Gets the `name` field.
     #[must_use]
     pub fn name(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(4, 1) }
+        unsafe { self.as_message().read_unchecked::<String>(4, 0) }
     }
 }
 

@@ -51,6 +51,15 @@ impl UnknownFields {
         self.fields.is_empty()
     }
 
+    /// Gets the number of fields with a high tag.
+    #[must_use]
+    pub fn high_len(&self) -> usize {
+        let low: usize = self
+            .fields
+            .partition_point(|(tag, _): &(u16, Vec<u8>)| MessageRef::is_bit_tag(*tag));
+        self.fields.len() - low
+    }
+
     /// Gets the tag number & the bytes of the value of each field.
     pub(crate) const fn as_slice(&self) -> &[(u16, Vec<u8>)] {
         self.fields.as_slice()

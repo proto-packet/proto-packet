@@ -317,14 +317,38 @@ impl Small {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.id.as_ref())?;
-        len.add_field(self.user_id.as_ref())?;
-        len.add_field(self.created.as_ref())?;
-        len.add_field(self.name.as_ref())?;
-        len.add_field(self.email.as_ref())?;
-        len.add_field(self.role.as_ref())?;
-        len.add_field(self.active.as_ref())?;
-        len.add_field(self.age.as_ref())?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.id.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.user_id.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.created.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            self.name.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(5).unwrap() },
+            self.email.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(6).unwrap() },
+            self.role.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(7).unwrap() },
+            self.active.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(8).unwrap() },
+            self.age.as_ref(),
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -365,12 +389,15 @@ impl Small {
             + usize::from(self.role.is_some())
             + usize::from(self.active.is_some())
             + usize::from(self.age.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -430,14 +457,15 @@ impl Small {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -497,13 +525,13 @@ impl Small {
         let mut message: Self = unsafe {
             Self {
                 id: fields.decode_unchecked::<u64>(1, 0),
-                user_id: fields.decode_unchecked::<u32>(2, 1),
-                created: fields.decode_unchecked::<proto_packet::types::Millitime>(3, 2),
-                name: fields.decode_unchecked::<String>(4, 3),
-                email: fields.decode_unchecked::<String>(5, 4),
-                role: fields.decode_unchecked::<crate::pp_message::small::Role>(6, 5),
-                active: fields.decode_unchecked::<bool>(7, 6),
-                age: fields.decode_unchecked::<u32>(8, 7),
+                user_id: fields.decode_unchecked::<u32>(2, 0),
+                created: fields.decode_unchecked::<proto_packet::types::Millitime>(3, 0),
+                name: fields.decode_unchecked::<String>(4, 0),
+                email: fields.decode_unchecked::<String>(5, 0),
+                role: fields.decode_unchecked::<crate::pp_message::small::Role>(6, 0),
+                active: fields.decode_unchecked::<bool>(7, 0),
+                age: fields.decode_unchecked::<u32>(8, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

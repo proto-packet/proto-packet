@@ -6,7 +6,7 @@ use proto_packet_test::messages::tags::{
     EdgeTags, EdgeTagsBuf, EdgeTagsRef, EdgeTagsView, UnorderedTags, UnorderedTagsBuf,
     UnorderedTagsRef, UnorderedTagsView,
 };
-use support::{join, le16, le32};
+use support::{bits, join, le16, le32};
 
 #[test]
 fn forms() {
@@ -36,12 +36,12 @@ fn forms() {
 
 #[test]
 fn bytes() {
-    // [count][tags][ends][values], where the ends count from the end list at 6
+    // [high count][bits][high tags][ends][values], where the ends count from the end list at 12
     assert_eq!(
         encode!(&EdgeTags::default().with_min(Some(1)).with_max(Some(2))),
         join(&[
-            &le16(2),
             &le16(1),
+            &bits(&[1]),
             &le16(u16::MAX),
             &le32(8),
             &le32(1),
@@ -50,7 +50,7 @@ fn bytes() {
     );
 
     // the fields are stored in the order of their tag numbers, & the ends count from the end
-    // list at 8
+    // list at 10
     assert_eq!(
         encode!(
             &UnorderedTags::default()
@@ -59,10 +59,8 @@ fn bytes() {
                 .with_two(Some("bb".to_string()))
         ),
         join(&[
-            &le16(3),
-            &le16(1),
-            &le16(2),
-            &le16(3),
+            &le16(0),
+            &bits(&[1, 2, 3]),
             &le32(9),
             &le32(11),
             b"a",

@@ -101,37 +101,37 @@ impl<'a> LogEntryRef<'a> {
     /// Gets the `address` field.
     #[must_use]
     pub fn address(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<String>(2, 0) }
     }
 
     /// Gets the `method` field.
     #[must_use]
     pub fn method(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<String>(3, 0) }
     }
 
     /// Gets the `path` field.
     #[must_use]
     pub fn path(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<String>(4, 0) }
     }
 
     /// Gets the `status` field.
     #[must_use]
     pub fn status(&self) -> Option<u16> {
-        unsafe { self.as_message().read_unchecked::<u16>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<u16>(5, 0) }
     }
 
     /// Gets the `size` field.
     #[must_use]
     pub fn size(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(6, 5) }
+        unsafe { self.as_message().read_unchecked::<u32>(6, 0) }
     }
 
     /// Gets the `user_agent` field.
     #[must_use]
     pub fn user_agent(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(7, 6) }
+        unsafe { self.as_message().read_unchecked::<String>(7, 0) }
     }
 }
 

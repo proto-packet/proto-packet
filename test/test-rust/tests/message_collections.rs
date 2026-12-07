@@ -7,7 +7,7 @@ use proto_packet_test::messages::collections::{
     EntryView,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use support::{join, le16, le32};
+use support::{bits, join, le16, le32};
 
 /// Creates a `String` with the `text`.
 fn s(text: &str) -> String {
@@ -79,42 +79,42 @@ fn forms() {
 
 #[test]
 fn bytes() {
-    // the count, the tags & the end of an `Entry` with both fields are 10 bytes, & the end
-    // counts from the end list at 6
-    let entry_bytes: Vec<u8> = join(&[&le16(2), &le16(1), &le16(2), &le32(5), b"k", &le32(1)]);
+    // the header of an `Entry` with both fields is 14 bytes, & the end counts from the end list
+    // at 10
+    let entry_bytes: Vec<u8> = join(&[&le16(0), &bits(&[1, 2]), &le32(5), b"k", &le32(1)]);
     assert_eq!(encode!(&entry("k", 1)), entry_bytes);
 
     let test_cases: Vec<(Collections, Vec<u8>)> = vec![
         // a list without elements is a field with a value of no bytes
         (
             Collections::default().with_one(Some(Vec::default())),
-            join(&[&le16(1), &le16(1)]),
+            join(&[&le16(0), &bits(&[1])]),
         ),
         (
             Collections::default().with_one(Some(vec![1, 2])),
-            join(&[&le16(1), &le16(1), &le32(1), &le32(2)]),
+            join(&[&le16(0), &bits(&[1]), &le32(1), &le32(2)]),
         ),
         // a list of messages has its count & an end, since a message is variable-size, & the
         // end counts from the end list
         (
             Collections::default().with_three(Some(vec![entry("k", 1), Entry::default()])),
             join(&[
-                &le16(1),
-                &le16(3),
+                &le16(0),
+                &bits(&[3]),
                 &le32(2),
-                &le32(19),
+                &le32(23),
                 entry_bytes.as_slice(),
             ]),
         ),
         // an array of `bool` elements is bits
         (
             Collections::default().with_five(Some([true; 10])),
-            join(&[&le16(1), &le16(5), &[0xFF, 0b11]]),
+            join(&[&le16(0), &bits(&[5]), &[0xFF, 0b11]]),
         ),
         // an array of variable-size elements has its ends
         (
             Collections::default().with_six(Some([s("x"), s("yz")])),
-            join(&[&le16(1), &le16(6), &le32(5), b"x", b"yz"]),
+            join(&[&le16(0), &bits(&[6]), &le32(5), b"x", b"yz"]),
         ),
     ];
     for (value, expected) in test_cases {
@@ -181,7 +181,7 @@ fn key_order() {
     ];
     for (first, second, is_valid) in test_cases {
         // [keys end][keys: count, end, first, second][values: 2 bytes]
-        let bytes: Vec<u8> = join(&[&le32(28), &le32(2), &le32(12), first, second, &[0, 0]]);
+        let bytes: Vec<u8> = join(&[&le32(40), &le32(2), &le32(18), first, second, &[0, 0]]);
         assert_eq!(
             MapRef::<Entry, u8>::new(bytes.as_slice()).is_ok(),
             *is_valid,

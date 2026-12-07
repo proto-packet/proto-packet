@@ -88,7 +88,7 @@ impl<'a> UnorderedTagsRef<'a> {
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<String>(3, 0) }
     }
 
     /// Gets the `one` field.
@@ -100,7 +100,7 @@ impl<'a> UnorderedTagsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<String>(2, 0) }
     }
 }
 

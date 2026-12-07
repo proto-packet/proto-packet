@@ -9,7 +9,7 @@ use proto_packet_test::structs::keys::{
     KeyOrder, KeyOrderBuf, KeyOrderRef, KeyOrderView, Labeled, LabeledRef, Pair, PairRef,
 };
 use std::collections::BTreeMap;
-use support::{UUID_BYTES, join, le16, le32, uuid};
+use support::{UUID_BYTES, bits, join, le16, le32, uuid};
 
 /// The number of maps of a `KeyOrder`, each an entry of its tail.
 const MAPS: usize = 10;
@@ -76,9 +76,9 @@ fn labeled(text: &str, number: u8) -> Labeled {
     Labeled::new(Label::default().with_text(Some(text.to_string())), number)
 }
 
-/// Gets the bytes of a `Labeled` with the `text` & the `number`: [number][label: count, tag, text]
+/// Gets the bytes of a `Labeled` with the `text` & the `number`: [number][label: header, text]
 fn labeled_bytes(text: &str, number: u8) -> Vec<u8> {
-    join(&[&[number], &le16(1), &le16(1), text.as_bytes()])
+    join(&[&[number], &le16(0), &bits(&[1]), text.as_bytes()])
 }
 
 #[test]

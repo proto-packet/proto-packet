@@ -99,43 +99,43 @@ impl<'a> FunctionNamesRef<'a> {
     /// Gets the `new` field.
     #[must_use]
     pub fn new_(&self) -> Option<u8> {
-        unsafe { self.as_message().read_unchecked::<u8>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<u8>(2, 0) }
     }
 
     /// Gets the `validate` field.
     #[must_use]
     pub fn validate_(&self) -> Option<u8> {
-        unsafe { self.as_message().read_unchecked::<u8>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<u8>(3, 0) }
     }
 
     /// Gets the `as_bytes` field.
     #[must_use]
     pub fn as_bytes_(&self) -> Option<u8> {
-        unsafe { self.as_message().read_unchecked::<u8>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<u8>(4, 0) }
     }
 
     /// Gets the `unknown_fields` field.
     #[must_use]
     pub fn unknown_fields_(&self) -> Option<u8> {
-        unsafe { self.as_message().read_unchecked::<u8>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<u8>(5, 0) }
     }
 
     /// Gets the `encode_to_vec` field.
     #[must_use]
     pub fn encode_to_vec_(&self) -> Option<u8> {
-        unsafe { self.as_message().read_unchecked::<u8>(6, 5) }
+        unsafe { self.as_message().read_unchecked::<u8>(6, 0) }
     }
 
     /// Gets the `min` field.
     #[must_use]
     pub fn min_(&self) -> Option<u8> {
-        unsafe { self.as_message().read_unchecked::<u8>(7, 6) }
+        unsafe { self.as_message().read_unchecked::<u8>(7, 0) }
     }
 
     /// Gets the `into` field.
     #[must_use]
     pub fn into_(&self) -> Option<u8> {
-        unsafe { self.as_message().read_unchecked::<u8>(8, 7) }
+        unsafe { self.as_message().read_unchecked::<u8>(8, 0) }
     }
 }
 

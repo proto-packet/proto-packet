@@ -106,7 +106,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The `tag_numbers` are those of every field of the message, from smallest to largest.
-    /// - The index of the tag of a field is its place in the `tag_numbers`.
+    /// - The high index of a field is the number of high tags in the `tag_numbers` before its tag.
     fn message_field_context(
         &self,
         project_context: &ProjectContext,
@@ -122,7 +122,10 @@ impl RustGenerator {
             true,
         );
         let tag_number: u16 = field.tag_number().get();
-        let tag_index: usize = tag_numbers.partition_point(|tag: &u16| *tag < tag_number);
-        MessageFieldContext::new(member, tag_number, tag_index)
+        let high_index: usize = tag_numbers
+            .iter()
+            .filter(|tag: &&u16| MessageFieldContext::is_high_tag(**tag) && **tag < tag_number)
+            .count();
+        MessageFieldContext::new(member, tag_number, high_index)
     }
 }

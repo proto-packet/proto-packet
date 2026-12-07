@@ -142,6 +142,19 @@ pub const fn le32(value: u32) -> [u8; 4] {
     value.to_le_bytes()
 }
 
+/// Gets the little-endian bytes of the `value`.
+pub const fn le64(value: u64) -> [u8; 8] {
+    value.to_le_bytes()
+}
+
+/// Gets the bits of a message with the fields of the `tags`, which are from 1 to 64.
+pub fn bits(tags: &[u16]) -> [u8; 8] {
+    le64(
+        tags.iter()
+            .fold(0, |bits: u64, tag: &u16| bits | 1 << (tag - 1)),
+    )
+}
+
 /// The bytes of the `uuid` used by the tests, in the order of its string form.
 pub const UUID_BYTES: [u8; 16] = [
     0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,

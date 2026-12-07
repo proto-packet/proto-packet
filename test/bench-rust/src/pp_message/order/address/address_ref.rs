@@ -95,19 +95,19 @@ impl<'a> AddressRef<'a> {
     /// Gets the `city` field.
     #[must_use]
     pub fn city(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<String>(2, 0) }
     }
 
     /// Gets the `zip` field.
     #[must_use]
     pub fn zip(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<String>(3, 0) }
     }
 
     /// Gets the `country` field.
     #[must_use]
     pub fn country(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<String>(4, 0) }
     }
 }
 

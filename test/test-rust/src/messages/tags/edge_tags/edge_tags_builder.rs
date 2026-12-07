@@ -24,8 +24,9 @@ impl EdgeTagsBuilder {
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let count: usize = usize::from(self.min.is_some()) + usize::from(self.max.is_some());
+        let high: usize = usize::from(self.max.is_some());
         let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_count(count);
+            proto_packet::support::MessageLen::with_counts(count, high);
         len.add_value(self.min.as_ref())?;
         len.add_value(self.max.as_ref())?;
         len.encoded_len()
@@ -63,9 +64,10 @@ impl EdgeTagsBuilder {
     #[inline(always)]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         let count: usize = usize::from(self.min.is_some()) + usize::from(self.max.is_some());
+        let high: usize = usize::from(self.max.is_some());
         unsafe {
             let mut encoder: proto_packet::support::MessageEncoder<'_> =
-                proto_packet::support::MessageEncoder::new(target, count);
+                proto_packet::support::MessageEncoder::new(target, count, high);
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(1).unwrap() },
                 self.min.as_ref(),

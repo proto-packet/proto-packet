@@ -71,9 +71,10 @@ impl NamedFieldsBuilder<'_> {
             + usize::from(self.three.is_some())
             + usize::from(self.four.is_some())
             + usize::from(self.five.is_some());
+        let high: usize = 0;
         unsafe {
             let mut encoder: proto_packet::support::MessageEncoder<'_> =
-                proto_packet::support::MessageEncoder::new(target, count);
+                proto_packet::support::MessageEncoder::new(target, count, high);
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(1).unwrap() },
                 self.one.as_ref(),
@@ -115,8 +116,9 @@ unsafe impl proto_packet::io::Source for NamedFieldsBuilder<'_> {
             + usize::from(self.three.is_some())
             + usize::from(self.four.is_some())
             + usize::from(self.five.is_some());
+        let high: usize = 0;
         let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_count(count);
+            proto_packet::support::MessageLen::with_counts(count, high);
         len.add_value_nested(self.one.as_ref(), levels - 1)?;
         len.add_value_nested(self.two.as_ref(), levels - 1)?;
         len.add_value_nested(self.three.as_ref(), levels - 1)?;

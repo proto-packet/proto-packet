@@ -21,8 +21,9 @@ impl LogBuilder<'_> {
     #[inline(always)]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let count: usize = usize::from(self.entries.is_some());
+        let high: usize = 0;
         let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_count(count);
+            proto_packet::support::MessageLen::with_counts(count, high);
         len.add_value(self.entries.as_ref())?;
         len.encoded_len()
     }
@@ -59,9 +60,10 @@ impl LogBuilder<'_> {
     #[inline(always)]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         let count: usize = usize::from(self.entries.is_some());
+        let high: usize = 0;
         unsafe {
             let mut encoder: proto_packet::support::MessageEncoder<'_> =
-                proto_packet::support::MessageEncoder::new(target, count);
+                proto_packet::support::MessageEncoder::new(target, count, high);
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(1).unwrap() },
                 self.entries.as_ref(),

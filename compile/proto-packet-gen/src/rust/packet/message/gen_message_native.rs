@@ -249,9 +249,28 @@ impl RustGenerator {
         context: &MessageContext,
         message: &str,
     ) -> String {
-        let count: Vec<String> = context
+        self.fields_count_expression(context.fields().iter(), message)
+    }
+
+    /// Gets the expression of the count of the fields with a high tag that the `message` has.
+    pub(crate) fn message_high_count_expression(
+        &self,
+        context: &MessageContext,
+        message: &str,
+    ) -> String {
+        let fields = context
             .fields()
             .iter()
+            .filter(|field: &&MessageFieldContext| field.is_high());
+        self.fields_count_expression(fields, message)
+    }
+
+    /// Gets the expression of the count of the `fields` that the `message` has.
+    fn fields_count_expression<'a, I>(&self, fields: I, message: &str) -> String
+    where
+        I: Iterator<Item = &'a MessageFieldContext>,
+    {
+        let count: Vec<String> = fields
             .map(|field: &MessageFieldContext| {
                 format!("usize::from({message}.{}.is_some())", field.ident())
             })
@@ -278,11 +297,15 @@ impl RustGenerator {
             Self::SUPPORT
         ));
         for field in context.fields_by_tag() {
+            let tag: String = self.tag_number_expression(field.tag_number());
             let value: String = self.message_field_value(field, "self");
             len.add_semi(if self.is_nested_field(context, field) {
-                format!("len.add_field_nested({value}, {})?", Self::LEVELS_BELOW)
+                format!(
+                    "len.add_field_nested({tag}, {value}, {})?",
+                    Self::LEVELS_BELOW
+                )
             } else {
-                format!("len.add_field({value})?")
+                format!("len.add_field({tag}, {value})?")
             });
         }
         len.add_semi(format!(
@@ -352,6 +375,7 @@ impl RustGenerator {
                 .with_receiver(Receiver::Borrowed)
                 .with_param(Var::from(("target", "&mut [u8]")))
                 .with_param(Var::from(("count", "usize")))
+                .with_param(Var::from(("high", "usize")))
                 .with_result("usize"),
         )
         .with_comment(" Encodes the message with its unknown fields to the `target`. Returns its length.")
@@ -359,14 +383,11 @@ impl RustGenerator {
         .with_comment(" # Safety")
         .with_comment(" - The encoded message must be within the `target`.")
         .with_comment(" - The `count` must be the number of fields the message type has that are present.")
+        .with_comment(" - The `high` must be the number of those fields with a high tag.")
         .with_attribute("cold")
         .with_attribute("inline(never)")
-        .with_semi(format!(
-            "let count: usize = count + self.{}.len()",
-            Self::UNKNOWN_FIELDS
-        ))
         .with_literal(format!(
-            "unsafe {{ self.{}({}::MessageEncoder::with_unknown_fields(target, count, &self.{})) }}",
+            "unsafe {{ self.{}({}::MessageEncoder::with_unknown_fields(target, count, high, &self.{})) }}",
             Self::ENCODE_FIELDS,
             Self::SUPPORT,
             Self::UNKNOWN_FIELDS
@@ -377,7 +398,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The fields are encoded in the order of their tag numbers.
-    /// - The count of the fields is added up first, since it is encoded before the fields.
+    /// - The counts of the fields are added up first, since the header is sized by them.
     /// - A message with unknown fields is encoded by a function of its own that isn't inlined.
     fn gen_message_encode_to_slice(&self, context: &MessageContext) -> Function {
         self.gen_encode_to_slice_unchecked(context.noun(), "target")
@@ -385,8 +406,12 @@ impl RustGenerator {
                 "let count: usize = {}",
                 self.message_count_expression(context, "self")
             ))
+            .with_semi(format!(
+                "let high: usize = {}",
+                self.message_high_count_expression(context, "self")
+            ))
             .with_literal(format!(
-                "if self.{0}.is_empty() {{ unsafe {{ self.{1}({2}::MessageEncoder::new(target, count)) }} }} else {{ unsafe {{ self.{3}(target, count) }} }}",
+                "if self.{0}.is_empty() {{ unsafe {{ self.{1}({2}::MessageEncoder::new(target, count, high)) }} }} else {{ unsafe {{ self.{3}(target, count, high) }} }}",
                 Self::UNKNOWN_FIELDS,
                 Self::ENCODE_FIELDS,
                 Self::SUPPORT,
@@ -526,7 +551,7 @@ impl RustGenerator {
                     field.ident(),
                     field.value_type(),
                     field.tag_number(),
-                    field.tag_index()
+                    field.high_index()
                 )
             })
             .collect();

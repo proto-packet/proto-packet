@@ -2,17 +2,23 @@ use crate::Error;
 use crate::io::Element;
 use crate::io::EncodedEndList;
 use crate::message::{FieldRef, MessageIter};
-use crate::support::{MessageValidator, decode_u16_unchecked, read_tail_unchecked};
+use crate::support::{
+    MessageValidator, decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked,
+    read_tail_unchecked,
+};
 use std::cmp::Ordering;
 use std::hint::select_unpredictable;
 
 /// An encoded message, as the tag number & the bytes of each of its fields.
 ///
 /// # Note
-/// - A message is the count of its fields, their tags, the ends & then the values.
+/// - A message is the count of its high tags, its bits, its high tags, the ends & then the values.
+/// - A tag from 1 to 64 is a bit, & a high tag is one above 64.
 /// - The ends are of each value except the last.
 /// - A message without fields is no bytes.
-/// - The tags are strictly increasing, so a field is found by a binary search.
+/// - The fields are in the order of their tags: the bits first, then the high tags.
+/// - So a field with a bit is found by counting the bits below it.
+/// - The high tags are strictly increasing, so a field with a high tag is found by a binary search.
 /// - The types of the fields aren't known here, so a value is only its bytes.
 /// - A message has one encoding, so two messages are equal when their bytes are.
 #[must_use]
@@ -24,32 +30,60 @@ pub struct MessageRef<'a> {
 impl MessageRef<'_> {
     //! Layout
 
-    /// The size of the count & of each tag.
+    /// The size of the count of high tags & of each high tag.
     pub(crate) const TAG_SIZE: usize = 2;
+
+    /// The size of the bits.
+    pub(crate) const BITS_SIZE: usize = 8;
+
+    /// The largest tag number that is a bit.
+    pub(crate) const BIT_TAGS: u16 = 64;
+
+    /// The offset of the bits.
+    pub(crate) const BITS_OFFSET: usize = Self::TAG_SIZE;
+
+    /// The offset of the high tags.
+    pub(crate) const HIGH_TAGS_OFFSET: usize = Self::BITS_OFFSET + Self::BITS_SIZE;
 
     /// The size of each end.
     pub(crate) const END_SIZE: usize = EncodedEndList::END_SIZE;
 
-    /// Gets the offset of the ends of a message with the `count` of fields.
-    pub(crate) const fn ends_offset(count: usize) -> usize {
-        Self::TAG_SIZE + Self::TAG_SIZE * count
+    /// Gets the offset of the ends of a message with the `high` count of high tags.
+    pub(crate) const fn ends_offset(high: usize) -> usize {
+        Self::HIGH_TAGS_OFFSET + Self::TAG_SIZE * high
     }
 
-    /// Gets the size of the count, the tags & the ends of a message with the `count` of fields.
+    /// Gets the size of the header of a message with the `count` of fields & `high` high tags.
     ///
     /// # Note
+    /// - The header is the count of high tags, the bits, the high tags & the ends.
     /// - The size is where the values of the message start.
-    pub(crate) const fn header_size(count: usize) -> usize {
-        debug_assert!(count > 0);
+    pub(crate) const fn header_size(count: usize, high: usize) -> usize {
+        debug_assert!(count > 0 && high <= count);
 
-        Self::ends_offset(count) + Self::END_SIZE * (count - 1)
+        Self::ends_offset(high) + Self::END_SIZE * (count - 1)
+    }
+
+    /// Checks if the `tag` is a bit.
+    pub(crate) const fn is_bit_tag(tag: u16) -> bool {
+        tag <= Self::BIT_TAGS
+    }
+
+    /// Gets the bit of the `tag`.
+    ///
+    /// # Safety
+    /// The `tag` must be a bit, & not 0.
+    pub(crate) const unsafe fn tag_bit(tag: u16) -> u64 {
+        debug_assert!(tag != 0 && Self::is_bit_tag(tag));
+
+        1 << (tag - 1)
     }
 }
 
 impl MessageRef<'_> {
     //! Validation
 
-    /// Validates the count, the tags & the ends of the `bytes` of a message.
+    /// Validates the header of the `bytes` of a message.
     ///
     /// # Note
     /// - The values aren't validated, since their types aren't known here.
@@ -97,6 +131,96 @@ impl<'a> MessageRef<'a> {
 }
 
 impl<'a> MessageRef<'a> {
+    //! Header
+
+    /// Gets the count of high tags.
+    ///
+    /// # Safety
+    /// The message must not be empty.
+    #[inline(always)]
+    pub(crate) unsafe fn high_len_unchecked(&self) -> usize {
+        debug_assert!(!self.is_empty());
+
+        usize::from(unsafe { decode_u16_unchecked(self.bytes, 0) })
+    }
+
+    /// Gets the bits.
+    ///
+    /// # Safety
+    /// The message must not be empty.
+    #[inline(always)]
+    pub(crate) unsafe fn bits_unchecked(&self) -> u64 {
+        debug_assert!(!self.is_empty());
+
+        unsafe { decode_u64_unchecked(self.bytes, Self::BITS_OFFSET) }
+    }
+
+    /// Gets the high tag at the `index` of the high tags.
+    ///
+    /// # Safety
+    /// The `index` must be less than the count of high tags.
+    #[inline(always)]
+    pub(crate) unsafe fn high_tag_unchecked(&self, index: usize) -> u16 {
+        debug_assert!(index < unsafe { self.high_len_unchecked() });
+
+        let offset: usize = Self::HIGH_TAGS_OFFSET + Self::TAG_SIZE * index;
+        unsafe { decode_u16_unchecked(self.bytes, offset) }
+    }
+
+    /// Gets the value of the field at the `index`.
+    ///
+    /// # Safety
+    /// - The `count` must be the number of fields, & the `high` must be the count of high tags.
+    /// - The `index` must be less than the `count`.
+    #[inline(always)]
+    pub(crate) unsafe fn value_unchecked(
+        &self,
+        index: usize,
+        count: usize,
+        high: usize,
+    ) -> &'a [u8] {
+        debug_assert!(index < count && count == self.len());
+
+        unsafe { read_tail_unchecked(self.bytes, Self::ends_offset(high), count - 1, index) }
+    }
+
+    /// Gets the field with the `tag`, which is a bit, of a message with the `bits` & `high` tags.
+    ///
+    /// # Note
+    /// - The index of the field is the count of the bits below it.
+    /// - The field is the last one when there is no bit above it & no high tag.
+    /// - So all the bits are only counted for the start of the first field.
+    ///
+    /// # Safety
+    /// - The `tag` must be a bit, & not 0.
+    /// - The `bits` & the `high` count must be those of the message.
+    #[inline(always)]
+    unsafe fn bit_field_unchecked(&self, tag: u16, bits: u64, high: usize) -> Option<FieldRef<'a>> {
+        let bit: u64 = unsafe { Self::tag_bit(tag) };
+        if bits & bit == 0 {
+            return None;
+        }
+        let ends: usize = Self::ends_offset(high);
+        let below: u64 = bits & (bit - 1);
+        let index: usize = below.count_ones() as usize;
+        let start: usize = if below == 0 {
+            Self::header_size(bits.count_ones() as usize + high, high)
+        } else {
+            let offset: usize = ends + Self::END_SIZE * (index - 1);
+            ends + unsafe { decode_u32_unchecked(self.bytes, offset) } as usize
+        };
+        let end: usize = if high == 0 && bits & !(bit | (bit - 1)) == 0 {
+            self.bytes.len()
+        } else {
+            let offset: usize = ends + Self::END_SIZE * index;
+            ends + unsafe { decode_u32_unchecked(self.bytes, offset) } as usize
+        };
+        let value: &'a [u8] = unsafe { self.bytes.get_unchecked(start..end) };
+        Some(FieldRef::new(tag, value))
+    }
+}
+
+impl<'a> MessageRef<'a> {
     //! Fields
 
     /// Gets the number of fields.
@@ -106,7 +230,8 @@ impl<'a> MessageRef<'a> {
         if self.bytes.is_empty() {
             0
         } else {
-            usize::from(unsafe { decode_u16_unchecked(self.bytes, 0) })
+            let bits: u64 = unsafe { self.bits_unchecked() };
+            bits.count_ones() as usize + unsafe { self.high_len_unchecked() }
         }
     }
 
@@ -118,13 +243,25 @@ impl<'a> MessageRef<'a> {
 
     /// Gets the tag number of the field at the `index`.
     ///
+    /// # Note
+    /// - The tag of a bit is found by clearing the bits before it, one at a time.
+    ///
     /// # Safety
     /// The `index` must be less than the number of fields.
     #[inline]
     unsafe fn tag_unchecked(&self, index: usize) -> u16 {
         debug_assert!(index < self.len());
 
-        unsafe { decode_u16_unchecked(self.bytes, Self::TAG_SIZE * (index + 1)) }
+        let mut bits: u64 = unsafe { self.bits_unchecked() };
+        let low: usize = bits.count_ones() as usize;
+        if index < low {
+            for _ in 0..index {
+                bits &= bits - 1;
+            }
+            bits.trailing_zeros() as u16 + 1
+        } else {
+            unsafe { self.high_tag_unchecked(index - low) }
+        }
     }
 
     /// Gets the field at the `index`, in the order of the tag numbers.
@@ -135,9 +272,8 @@ impl<'a> MessageRef<'a> {
     pub unsafe fn get_unchecked(&self, index: usize) -> FieldRef<'a> {
         debug_assert!(index < self.len());
 
-        let count: usize = self.len();
-        let value: &'a [u8] =
-            unsafe { read_tail_unchecked(self.bytes, Self::ends_offset(count), count - 1, index) };
+        let high: usize = unsafe { self.high_len_unchecked() };
+        let value: &'a [u8] = unsafe { self.value_unchecked(index, self.len(), high) };
         FieldRef::new(unsafe { self.tag_unchecked(index) }, value)
     }
 
@@ -146,10 +282,31 @@ impl<'a> MessageRef<'a> {
     /// # Note
     /// - The index of a field the message doesn't have is where the field would be.
     pub(crate) fn search(&self, tag: u16) -> Result<usize, usize> {
-        self.search_between(tag, 0, self.len())
+        if self.is_empty() || tag == 0 {
+            return Err(0);
+        }
+        let bits: u64 = unsafe { self.bits_unchecked() };
+        if Self::is_bit_tag(tag) {
+            let bit: u64 = unsafe { Self::tag_bit(tag) };
+            let index: usize = (bits & (bit - 1)).count_ones() as usize;
+            if bits & bit == 0 {
+                Err(index)
+            } else {
+                Ok(index)
+            }
+        } else {
+            let low: usize = bits.count_ones() as usize;
+            let high: usize = unsafe { self.high_len_unchecked() };
+            self.search_between(tag, 0, high)
+                .map(|index: usize| low + index)
+                .map_err(|index: usize| low + index)
+        }
     }
 
-    /// Gets the field with the `tag`, by a binary search.
+    /// Gets the field with the `tag`.
+    ///
+    /// # Note
+    /// - A field with a high tag is found by a binary search.
     #[inline]
     #[must_use]
     pub fn field(&self, tag: u16) -> Option<FieldRef<'a>> {
@@ -160,36 +317,47 @@ impl<'a> MessageRef<'a> {
     /// Gets the field with the `tag`, by a binary search that starts at the `index`.
     ///
     /// # Note
-    /// - The `index` is the number of fields of the type with a smaller tag number.
-    /// - The field is at the `index` when the message has just those fields before it.
-    /// - A field of a message that has all its fields is found without a search.
+    /// - A field with a bit is found by its bit, without the `index`.
+    /// - The `index` is the number of high tags of the type that are less than the `tag`.
+    /// - The field is at the `index` when the message has just those high tags before it.
     /// - The function is always inlined & reads the value in one place.
     /// - This is the search of a decode, which reads the fields in the order of their tags.
     /// - The branches of the search are predicted well there, since each field is near the last.
     #[inline(always)]
     #[must_use]
     pub(crate) fn field_near(&self, tag: u16, index: usize) -> Option<FieldRef<'a>> {
-        let count: usize = self.len();
-        let start: usize = index.min(count.checked_sub(1)?);
-        let index: usize = match unsafe { self.tag_unchecked(start) }.cmp(&tag) {
+        debug_assert!(tag != 0);
+
+        if self.is_empty() {
+            return None;
+        }
+        let bits: u64 = unsafe { self.bits_unchecked() };
+        let high: usize = unsafe { self.high_len_unchecked() };
+        if Self::is_bit_tag(tag) {
+            return unsafe { self.bit_field_unchecked(tag, bits, high) };
+        }
+        let start: usize = index.min(high.checked_sub(1)?);
+        let index: usize = match unsafe { self.high_tag_unchecked(start) }.cmp(&tag) {
             Ordering::Equal => start,
-            Ordering::Less => self.search_between(tag, start + 1, count).ok()?,
+            Ordering::Less => self.search_between(tag, start + 1, high).ok()?,
             Ordering::Greater => self.search_between(tag, 0, start).ok()?,
         };
-        Some(unsafe { self.get_unchecked(index) })
+        let low: usize = bits.count_ones() as usize;
+        let value: &'a [u8] = unsafe { self.value_unchecked(low + index, low + high, high) };
+        Some(FieldRef::new(tag, value))
     }
 
-    /// Gets the index of the field with the `tag`, by a binary search of the fields `low..high`.
+    /// Gets the index of the high `tag`, by a binary search of the high tags `low..high`.
     ///
     /// # Note
-    /// - The index of a field the message doesn't have is where the field would be.
+    /// - The index of a tag the message doesn't have is where the tag would be.
     #[inline(always)]
     fn search_between(&self, tag: u16, mut low: usize, mut high: usize) -> Result<usize, usize> {
-        debug_assert!(high <= self.len());
+        debug_assert!(self.is_empty() || high <= unsafe { self.high_len_unchecked() });
 
         while low < high {
             let middle: usize = low + (high - low) / 2;
-            match unsafe { self.tag_unchecked(middle) }.cmp(&tag) {
+            match unsafe { self.high_tag_unchecked(middle) }.cmp(&tag) {
                 Ordering::Less => low = middle + 1,
                 Ordering::Greater => high = middle,
                 Ordering::Equal => return Ok(middle),
@@ -198,48 +366,61 @@ impl<'a> MessageRef<'a> {
         Err(low)
     }
 
-    /// Gets the field with the `tag`, by a test of the field at the `index` & then a binary search.
+    /// Gets the field with the `tag`, by its bit or by a test of the high tag at the `index`.
     ///
     /// # Note
-    /// - The `index` is the number of fields of the type with a smaller tag number.
-    /// - A field of a message that has all its fields is found by the test alone.
-    /// - The function is always inlined & reads the value in one place.
+    /// - A field with a bit is found by counting the bits below it.
+    /// - A field with a high tag is found by a test of the high tag at the `index`, then a search.
+    /// - The `index` is the number of high tags of the type that are less than the `tag`.
+    /// - A field of a message that has all its high tags is found by the test alone.
+    /// - The tag is a constant where the function is inlined, so the other way is never compiled.
     /// - This is the search of a getter, which can read any field of any message.
     /// - The search has no branch on a tag, since such a branch is often predicted wrong there.
     #[inline(always)]
     #[must_use]
     fn field_branchless(&self, tag: u16, index: usize) -> Option<FieldRef<'a>> {
-        let count: usize = self.len();
-        let start: usize = index.min(count.checked_sub(1)?);
-        let index: usize = if unsafe { self.tag_unchecked(start) } == tag {
-            start
-        } else {
-            unsafe { self.last_at_most(tag, count) }
-        };
-        if unsafe { self.tag_unchecked(index) } != tag {
+        debug_assert!(tag != 0);
+
+        if self.is_empty() {
             return None;
         }
-        Some(unsafe { self.get_unchecked(index) })
+        let bits: u64 = unsafe { self.bits_unchecked() };
+        let high: usize = unsafe { self.high_len_unchecked() };
+        if Self::is_bit_tag(tag) {
+            return unsafe { self.bit_field_unchecked(tag, bits, high) };
+        }
+        let start: usize = index.min(high.checked_sub(1)?);
+        let index: usize = if unsafe { self.high_tag_unchecked(start) } == tag {
+            start
+        } else {
+            unsafe { self.last_at_most(tag, high) }
+        };
+        if unsafe { self.high_tag_unchecked(index) } != tag {
+            return None;
+        }
+        let low: usize = bits.count_ones() as usize;
+        let value: &'a [u8] = unsafe { self.value_unchecked(low + index, low + high, high) };
+        Some(FieldRef::new(tag, value))
     }
 
-    /// Gets the index of the last field whose tag is at most the `tag`, by a binary search.
+    /// Gets the index of the last high tag that is at most the `tag`, by a binary search.
     ///
     /// # Note
-    /// - The index is 0 when every tag is more than the `tag`.
+    /// - The index is 0 when every high tag is more than the `tag`.
     /// - Each step picks its half with a conditional move, so it has no branch on a tag.
     ///
     /// # Safety
-    /// The `count` must be the number of fields, which must not be 0.
+    /// The `high` must be the count of high tags, which must not be 0.
     #[inline(always)]
-    unsafe fn last_at_most(&self, tag: u16, count: usize) -> usize {
-        debug_assert!(count != 0 && count == self.len());
+    unsafe fn last_at_most(&self, tag: u16, high: usize) -> usize {
+        debug_assert!(high != 0 && high == unsafe { self.high_len_unchecked() });
 
         let mut base: usize = 0;
-        let mut size: usize = count;
+        let mut size: usize = high;
         while size > 1 {
             let half: usize = size / 2;
             let middle: usize = base + half;
-            let is_at_most: bool = unsafe { self.tag_unchecked(middle) } <= tag;
+            let is_at_most: bool = unsafe { self.high_tag_unchecked(middle) } <= tag;
             base = select_unpredictable(is_at_most, middle, base);
             size -= half;
         }
@@ -249,7 +430,7 @@ impl<'a> MessageRef<'a> {
     /// Reads the field with the `tag` as the type `T`, if the message has the field.
     ///
     /// # Note
-    /// - The search for the field starts at the `index`.
+    /// - The `index` is the number of high tags of the type that are less than the `tag`.
     ///
     /// # Safety
     /// The value of the field must be a valid `T`.
@@ -266,7 +447,7 @@ impl<'a> MessageRef<'a> {
     /// Decodes the field with the `tag` as the type `T`, if the message has the field.
     ///
     /// # Note
-    /// - The search for the field starts at the `index`.
+    /// - The `index` is the number of high tags of the type that are less than the `tag`.
     ///
     /// # Safety
     /// The value of the field must be a valid `T`.
@@ -283,7 +464,7 @@ impl<'a> MessageRef<'a> {
     /// Decodes the field with the `tag` as the type `T` into a `Box`, if the message has it.
     ///
     /// # Note
-    /// - The search for the field starts at the `index`.
+    /// - The `index` is the number of high tags of the type that are less than the `tag`.
     ///
     /// # Safety
     /// The value of the field must be a valid `T`.

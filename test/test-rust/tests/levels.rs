@@ -21,7 +21,7 @@ use proto_packet_test::structs::empty::Empty;
 use proto_packet_test::structs::lists::{Tree, TreeBuf, TreeBuilder, TreeRef};
 use proto_packet_test::structs::plain::{Triangle, Vector};
 use std::collections::BTreeMap;
-use support::{join, le16, le32};
+use support::{bits, join, le16, le32};
 
 /// The encoding of the generated types of the tests, which they have as functions of their own.
 trait Codec {
@@ -110,11 +110,11 @@ fn trees(count: usize) -> Vec<u8> {
     bytes
 }
 
-/// Gets the bytes of `count` messages, each holding the next as its field 5: [count][tag][next]
+/// Gets the bytes of `count` messages, each holding the next as its field 5: [header][next]
 fn messages(count: usize) -> Vec<u8> {
     let mut bytes: Vec<u8> = Vec::default();
     for _ in 1..count {
-        bytes = join(&[&le16(1), &le16(5), &bytes]);
+        bytes = join(&[&le16(0), &bits(&[5]), &bytes]);
     }
     bytes
 }
@@ -761,7 +761,7 @@ fn fields_of_a_message_that_holds_itself() {
     let full: Bud = Bud::new(Some(leaf));
 
     // a field the message doesn't know, which is 3 buds that aren't counted
-    let unknown: Vine = Vine::decode_from_slice(&join(&[&le16(1), &le16(9), &[0; 15]])).unwrap();
+    let unknown: Vine = Vine::decode_from_slice(&join(&[&le16(0), &bits(&[9]), &[0; 15]])).unwrap();
 
     // the last vine of a list of vines, & the levels it has
     let test_cases: Vec<(&str, Vine, usize)> = vec![

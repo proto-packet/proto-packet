@@ -40,7 +40,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - A setter sets the field in place, & moves the bytes after it when its size changes.
-    /// - A field that is added or removed changes the size of the tags & the ends.
+    /// - A field that is added or removed changes the size of the ends, & of the high tags for one.
     /// - A setter takes what the getter of the native message gives, & can fail.
     /// - A struct, a message, a variant, a list, a set or a map is set from any source of it.
     /// - Such a field has a clear function, since its setter takes no `Option`.

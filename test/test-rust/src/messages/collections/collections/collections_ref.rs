@@ -99,7 +99,7 @@ impl<'a> CollectionsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<proto_packet::io::ListRef<'a, String>> {
-        unsafe { self.as_message().read_unchecked::<Vec<String>>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<Vec<String>>(2, 0) }
     }
 
     /// Gets the `three` field.
@@ -109,26 +109,26 @@ impl<'a> CollectionsRef<'a> {
     ) -> Option<proto_packet::io::ListRef<'a, crate::messages::collections::Entry>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Vec<crate::messages::collections::Entry>>(3, 2)
+                .read_unchecked::<Vec<crate::messages::collections::Entry>>(3, 0)
         }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<proto_packet::io::ArrayRef<'a, u16, 3>> {
-        unsafe { self.as_message().read_unchecked::<[u16; 3]>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<[u16; 3]>(4, 0) }
     }
 
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> Option<proto_packet::io::ArrayRef<'a, bool, 10>> {
-        unsafe { self.as_message().read_unchecked::<[bool; 10]>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<[bool; 10]>(5, 0) }
     }
 
     /// Gets the `six` field.
     #[must_use]
     pub fn six(&self) -> Option<proto_packet::io::ArrayRef<'a, String, 2>> {
-        unsafe { self.as_message().read_unchecked::<[String; 2]>(6, 5) }
+        unsafe { self.as_message().read_unchecked::<[String; 2]>(6, 0) }
     }
 
     /// Gets the `seven` field.
@@ -136,7 +136,7 @@ impl<'a> CollectionsRef<'a> {
     pub fn seven(&self) -> Option<proto_packet::io::MapRef<'a, String, u32>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<std::collections::BTreeMap<String, u32>>(7, 6)
+                .read_unchecked::<std::collections::BTreeMap<String, u32>>(7, 0)
         }
     }
 
@@ -156,7 +156,7 @@ impl<'a> CollectionsRef<'a> {
                 .read_unchecked::<std::collections::BTreeMap<
                     crate::messages::collections::Entry,
                     crate::messages::collections::Entry,
-                >>(8, 7)
+                >>(8, 0)
         }
     }
 
@@ -167,7 +167,7 @@ impl<'a> CollectionsRef<'a> {
     ) -> Option<proto_packet::io::ArrayRef<'a, crate::messages::collections::Entry, 2>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<[crate::messages::collections::Entry; 2]>(9, 8)
+                .read_unchecked::<[crate::messages::collections::Entry; 2]>(9, 0)
         }
     }
 
@@ -177,7 +177,7 @@ impl<'a> CollectionsRef<'a> {
         unsafe {
             self.as_message()
                 .read_unchecked::<std::collections::BTreeSet<crate::messages::collections::Entry>>(
-                    10, 9,
+                    10, 0,
                 )
         }
     }

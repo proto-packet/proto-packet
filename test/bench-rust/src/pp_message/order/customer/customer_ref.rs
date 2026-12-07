@@ -95,13 +95,13 @@ impl<'a> CustomerRef<'a> {
     /// Gets the `name` field.
     #[must_use]
     pub fn name(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<String>(2, 0) }
     }
 
     /// Gets the `email` field.
     #[must_use]
     pub fn email(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<String>(3, 0) }
     }
 
     /// Gets the `address` field.
@@ -109,7 +109,7 @@ impl<'a> CustomerRef<'a> {
     pub fn address(&self) -> Option<crate::pp_message::order::AddressRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::pp_message::order::Address>(4, 3)
+                .read_unchecked::<crate::pp_message::order::Address>(4, 0)
         }
     }
 }

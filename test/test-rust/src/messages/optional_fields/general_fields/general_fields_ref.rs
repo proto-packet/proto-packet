@@ -99,20 +99,20 @@ impl<'a> GeneralFieldsRef<'a> {
     ) -> Option<<Option<proto_packet::types::Uuid> as proto_packet::io::Element>::Ref<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Option<proto_packet::types::Uuid>>(2, 1)
+                .read_unchecked::<Option<proto_packet::types::Uuid>>(2, 0)
         }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> Option<<Option<char> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<char>>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<Option<char>>(3, 0) }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<<Option<String> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<String>>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<Option<String>>(4, 0) }
     }
 }
 

@@ -94,7 +94,7 @@ impl<'a> LabelRef<'a> {
     #[must_use]
     #[deprecated]
     pub fn old_text(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<String>(2, 0) }
     }
 }
 

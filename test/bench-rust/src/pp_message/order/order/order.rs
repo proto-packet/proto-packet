@@ -368,14 +368,38 @@ impl Order {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.id.as_ref())?;
-        len.add_field(self.customer.as_ref())?;
-        len.add_field(self.items.as_ref())?;
-        len.add_field(self.attributes.as_ref())?;
-        len.add_field(self.status.as_ref())?;
-        len.add_field(self.payment.as_ref())?;
-        len.add_field(self.created.as_ref())?;
-        len.add_field(self.notes.as_ref())?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.id.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.customer.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.items.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            self.attributes.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(5).unwrap() },
+            self.status.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(6).unwrap() },
+            self.payment.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(7).unwrap() },
+            self.created.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(8).unwrap() },
+            self.notes.as_ref(),
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -416,12 +440,15 @@ impl Order {
             + usize::from(self.payment.is_some())
             + usize::from(self.created.is_some())
             + usize::from(self.notes.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -481,14 +508,15 @@ impl Order {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -565,14 +593,14 @@ impl Order {
         let mut message: Self = unsafe {
             Self {
                 id: fields.decode_unchecked::<u64>(1, 0),
-                customer: fields.decode_unchecked::<crate::pp_message::order::Customer>(2, 1),
-                items: fields.decode_unchecked::<Vec<crate::pp_message::order::LineItem>>(3, 2),
+                customer: fields.decode_unchecked::<crate::pp_message::order::Customer>(2, 0),
+                items: fields.decode_unchecked::<Vec<crate::pp_message::order::LineItem>>(3, 0),
                 attributes: fields
-                    .decode_unchecked::<std::collections::BTreeMap<String, String>>(4, 3),
-                status: fields.decode_unchecked::<crate::pp_message::order::Status>(5, 4),
-                payment: fields.decode_unchecked::<crate::pp_message::order::Payment>(6, 5),
-                created: fields.decode_unchecked::<proto_packet::types::Millitime>(7, 6),
-                notes: fields.decode_unchecked::<String>(8, 7),
+                    .decode_unchecked::<std::collections::BTreeMap<String, String>>(4, 0),
+                status: fields.decode_unchecked::<crate::pp_message::order::Status>(5, 0),
+                payment: fields.decode_unchecked::<crate::pp_message::order::Payment>(6, 0),
+                created: fields.decode_unchecked::<proto_packet::types::Millitime>(7, 0),
+                notes: fields.decode_unchecked::<String>(8, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

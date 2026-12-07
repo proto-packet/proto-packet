@@ -199,10 +199,22 @@ impl Customer {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.id.as_ref())?;
-        len.add_field(self.name.as_ref())?;
-        len.add_field(self.email.as_ref())?;
-        len.add_field(self.address.as_ref())?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.id.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.name.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.email.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            self.address.as_ref(),
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -239,12 +251,15 @@ impl Customer {
             + usize::from(self.name.is_some())
             + usize::from(self.email.is_some())
             + usize::from(self.address.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -288,14 +303,15 @@ impl Customer {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -349,9 +365,9 @@ impl Customer {
         let mut message: Self = unsafe {
             Self {
                 id: fields.decode_unchecked::<u64>(1, 0),
-                name: fields.decode_unchecked::<String>(2, 1),
-                email: fields.decode_unchecked::<String>(3, 2),
-                address: fields.decode_unchecked::<crate::pp_message::order::Address>(4, 3),
+                name: fields.decode_unchecked::<String>(2, 0),
+                email: fields.decode_unchecked::<String>(3, 0),
+                address: fields.decode_unchecked::<crate::pp_message::order::Address>(4, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

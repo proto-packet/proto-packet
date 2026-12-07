@@ -45,8 +45,9 @@ impl LogEntryBuilder<'_> {
             + usize::from(self.status.is_some())
             + usize::from(self.size.is_some())
             + usize::from(self.user_agent.is_some());
+        let high: usize = 0;
         let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_count(count);
+            proto_packet::support::MessageLen::with_counts(count, high);
         len.add_value(self.timestamp.as_ref())?;
         len.add_value(self.address.as_ref())?;
         len.add_value(self.method.as_ref())?;
@@ -95,9 +96,10 @@ impl LogEntryBuilder<'_> {
             + usize::from(self.status.is_some())
             + usize::from(self.size.is_some())
             + usize::from(self.user_agent.is_some());
+        let high: usize = 0;
         unsafe {
             let mut encoder: proto_packet::support::MessageEncoder<'_> =
-                proto_packet::support::MessageEncoder::new(target, count);
+                proto_packet::support::MessageEncoder::new(target, count, high);
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(1).unwrap() },
                 self.timestamp.as_ref(),

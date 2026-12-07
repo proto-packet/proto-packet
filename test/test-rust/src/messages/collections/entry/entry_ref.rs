@@ -93,7 +93,7 @@ impl<'a> EntryRef<'a> {
     /// Gets the `value` field.
     #[must_use]
     pub fn value(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<u32>(2, 0) }
     }
 }
 
