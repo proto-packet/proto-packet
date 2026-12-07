@@ -8,13 +8,15 @@ RUST_DIR="$TEST_DIR/test-rust"
 BENCH_DIR="$TEST_DIR/bench-rust"
 FUZZ_DIR="$TEST_DIR/fuzz-rust"
 
+# Compiler: built once, & run from its target folder
+cargo build --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli
+PACKET="$ROOT_DIR/compile/target/debug/packet"
+
 # Compile Schema
-cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
+"$PACKET" compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
 
 # Check Schema: its only warning is the deprecated struct that a struct holds
-output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    check "$TEST_DIR/schema" 2>&1)"
+output="$("$PACKET" check "$TEST_DIR/schema" 2>&1)"
 if [[ "$(grep -c '^warning\[' <<< "$output")" != 1 || "$output" != *"warning[W_DEPRECATED]"* ]]; then
     echo "expected one W_DEPRECATED: $TEST_DIR/schema" >&2
     echo "$output" >&2
@@ -23,8 +25,7 @@ fi
 
 # Target Folder: a file that didn't change keeps its modified time
 stamp="$(mktemp)"
-cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
+"$PACKET" compile --serde "$TEST_DIR/schema" "$RUST_DIR/src"
 if [[ -n "$(find "$RUST_DIR/src" -type f -newer "$stamp")" ]]; then
     echo "expected the files that didn't change to keep their modified times" >&2
     exit 1
@@ -34,8 +35,7 @@ rm "$stamp"
 # Target Folder: a folder with a file the compiler didn't write isn't written
 target="$(mktemp -d)"
 echo "fn main() {}" >"$target/main.rs"
-if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-    -p proto-packet-cli -- compile "$TEST_DIR/schema" "$target" 2>&1)" ||
+if output="$("$PACKET" compile "$TEST_DIR/schema" "$target" 2>&1)" ||
     [[ "$output" != *"C_TARGET_NOT_GENERATED"* || ! -f "$target/main.rs" ]]; then
     echo "expected C_TARGET_NOT_GENERATED: $target" >&2
     echo "$output" >&2
@@ -45,28 +45,24 @@ rm -r "$target"
 
 # Format: the schema & the projects of the tests are formatted, & each case formats its input to
 # its output, which stays as it is
-cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    fmt --check "$TEST_DIR/schema" "$TEST_DIR/warnings" "$TEST_DIR/breaking"
+"$PACKET" fmt --check "$TEST_DIR/schema" "$TEST_DIR/warnings" "$TEST_DIR/breaking"
 for case in "$TEST_DIR/format/"*/; do
     case="${case%/}"
     formatted="$(mktemp)"
     cp "$case/input.pps" "$formatted"
-    cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-        fmt "$formatted"
+    "$PACKET" fmt "$formatted"
     if ! diff "$case/output.pps" "$formatted" >&2; then
         echo "expected the output: $case" >&2
         exit 1
     fi
     rm "$formatted"
-    cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-        fmt --check "$case/output.pps"
+    "$PACKET" fmt --check "$case/output.pps"
 done
 
 # Source Folder: a folder with no schema files isn't compiled
 empty="$(mktemp -d)"
 target="$(mktemp -d)"
-if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-    -p proto-packet-cli -- compile "$empty" "$target" 2>&1)" ||
+if output="$("$PACKET" compile "$empty" "$target" 2>&1)" ||
     [[ "$output" != *"error[C_NO_SCHEMA_FILES]"* ]]; then
     echo "expected C_NO_SCHEMA_FILES: $empty" >&2
     echo "$output" >&2
@@ -78,8 +74,7 @@ rm -r "$empty" "$target"
 target="$(mktemp -d)"
 mkdir "$target/source"
 echo "struct A {}" >"$target/source/a.pps"
-if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-    -p proto-packet-cli -- compile "$target/source" "$target" 2>&1)" ||
+if output="$("$PACKET" compile "$target/source" "$target" 2>&1)" ||
     [[ "$output" != *"error[C_SOURCE_IN_TARGET]"* || ! -f "$target/source/a.pps" ]]; then
     echo "expected C_SOURCE_IN_TARGET: $target" >&2
     echo "$output" >&2
@@ -93,8 +88,7 @@ check_file_error() {
     local code="$1"
     shift
     local output
-    if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-        -p proto-packet-cli -- "$@" 2>&1)" || [[ "$output" != *"error[$code]"* ]]; then
+    if output="$("$PACKET" "$@" 2>&1)" || [[ "$output" != *"error[$code]"* ]]; then
         echo "expected $code: $*" >&2
         echo "$output" >&2
         exit 1
@@ -118,8 +112,7 @@ rm "$work/.target.packet-new"
 
 # File Errors: the rest need a mode to stop them, which doesn't stop root
 if [[ "$(id -u)" != 0 ]]; then
-    cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-        compile "$work/source" "$work/target"
+    "$PACKET" compile "$work/source" "$work/target"
 
     # File Errors: a file of the target folder that can't be read
     chmod 000 "$work/target/lib.rs"
@@ -139,8 +132,7 @@ if [[ "$(id -u)" != 0 ]]; then
     # File Errors: the dot folder isn't removed, & a later compile moves it once it can be moved
     check_file_error C_MOVE compile "$work/source" "$work/target"
     chmod 755 "$work/.target.packet-old/.keep"
-    cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-        compile "$work/source" "$work/target"
+    "$PACKET" compile "$work/source" "$work/target"
     if [[ ! -d "$work/target/.keep" || -e "$work/.target.packet-old" ]]; then
         echo "expected the dot folder in the target folder: $work" >&2
         exit 1
@@ -158,8 +150,7 @@ check_error() {
     local code
     local output
     code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
-    if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-        -p proto-packet-cli -- "$@" 2>&1)"; then
+    if output="$("$PACKET" "$@" 2>&1)"; then
         echo "expected $code: $file" >&2
         exit 1
     elif [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
@@ -191,15 +182,13 @@ check_warnings() {
     local code
     local output
     code="$(head -n 1 "$(find "$folder" -name '*.pps' | sort | head -n 1)" | sed -n 's|^// warning: ||p')"
-    output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-        -p proto-packet-cli -- "$@" 2>&1 >/dev/null)"
+    output="$("$PACKET" "$@" 2>&1 >/dev/null)"
     if [[ -n "$code" && "$output" != *"warning[$code]"* || -z "$code" && -n "$output" ]]; then
         echo "expected ${code:-no warnings}: $folder" >&2
         echo "$output" >&2
         exit 1
     fi
-    if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-        -p proto-packet-cli -- "$@" --deny-warnings 2>&1 >/dev/null)"; then
+    if output="$("$PACKET" "$@" --deny-warnings 2>&1 >/dev/null)"; then
         if [[ -n "$code" ]]; then
             echo "expected $code denied: $folder" >&2
             exit 1
@@ -229,8 +218,8 @@ for case in "$TEST_DIR/breaking/"*/; do
     if [[ -f "$case/args" ]]; then
         read -r -a args < "$case/args"
     fi
-    if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-        -p proto-packet-cli -- breaking ${args[@]+"${args[@]}"} "$case/old" "$case/new" 2>&1)"; then
+    if output="$("$PACKET" breaking ${args[@]+"${args[@]}"} "$case/old" "$case/new" 2>&1)"
+    then
         if [[ -n "$code" ]]; then
             echo "expected $code: $case" >&2
             exit 1
@@ -252,8 +241,7 @@ git -C "$repo" add --all
 git -C "$repo" -c user.name=test -c user.email=test@example.com commit --quiet --message old
 rm -r "$repo/schema"
 cp -R "$TEST_DIR/breaking/type_removed/new" "$repo/schema"
-if output="$(cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" \
-    -p proto-packet-cli -- breaking --against HEAD "$repo/schema" 2>&1)" ||
+if output="$("$PACKET" breaking --against HEAD "$repo/schema" 2>&1)" ||
     [[ "$output" != *"error[B_TYPE_REMOVED]"* || "$output" != *"HEAD:$repo/schema/a.pps"* ]]; then
     echo "expected B_TYPE_REMOVED against HEAD: $repo" >&2
     echo "$output" >&2
@@ -273,8 +261,7 @@ rm "$vectors"
 # Benchmarks: Generate, Format & Lint. The compiler writes a whole crate, so its two modules are
 # copied into `src/`.
 generated="$(mktemp -d)"
-cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    compile "$BENCH_DIR/schema/proto-packet" "$generated"
+"$PACKET" compile "$BENCH_DIR/schema/proto-packet" "$generated"
 for module in pp_message pp_struct; do
     rm -rf "${BENCH_DIR:?}/src/$module"
     cp -R "$generated/$module" "$BENCH_DIR/src/$module"
@@ -282,18 +269,35 @@ done
 rm -r "$generated"
 cargo fmt --manifest-path "$BENCH_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$BENCH_DIR/Cargo.toml" --all-targets -- -D warnings
+# A quick run of the benchmarks times nothing well, but it checks what every format reads.
+cargo build --quiet --manifest-path "$BENCH_DIR/Cargo.toml"
+bench="$BENCH_DIR/target/debug/proto-packet-bench"
+"$bench" --quick --runs 1 > /dev/null
+for report in --build --sparse --compress --setters --experiments; do
+    "$bench" --quick "$report" > /dev/null
+done
 
-# Fuzz Targets: Format & Lint
+# Fuzz Targets: Format, Lint & Run. Each target runs over its seeds, which needs no fuzzer.
 cargo fmt --manifest-path "$FUZZ_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$FUZZ_DIR/Cargo.toml" --all-targets -- -D warnings
+cargo build --quiet --manifest-path "$FUZZ_DIR/Cargo.toml"
+seeds="$(mktemp -d)"
+"$FUZZ_DIR/seeds.sh" "$seeds"
+for file in "$FUZZ_DIR/fuzz_targets/"*.rs; do
+    target="$(basename "$file" .rs)"
+    if ! output="$("$FUZZ_DIR/target/debug/$target" -artifact_prefix="$seeds/" \
+        "$seeds/$target/"* 2>&1)"; then
+        echo "expected the seeds to pass: $target" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+rm -r "$seeds"
 
-# Language Server: Format, Lint, Document & Test, with the compiler built & the project valid
+# Language Server: Format, Lint, Document & Test, with the project valid
 LSP_DIR="$TEST_DIR/test-lsp"
-cargo build --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli
-cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    check --deny-warnings "$LSP_DIR/project"
-cargo run --quiet --manifest-path "$ROOT_DIR/compile/Cargo.toml" -p proto-packet-cli -- \
-    fmt --check "$LSP_DIR/project"
+"$PACKET" check --deny-warnings "$LSP_DIR/project"
+"$PACKET" fmt --check "$LSP_DIR/project"
 cargo fmt --manifest-path "$LSP_DIR/Cargo.toml" --all
 cargo clippy --manifest-path "$LSP_DIR/Cargo.toml" --all-targets -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$LSP_DIR/Cargo.toml" --no-deps

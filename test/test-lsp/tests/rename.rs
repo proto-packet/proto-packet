@@ -1,10 +1,10 @@
 use lsp_types::request::{PrepareRenameRequest, Rename};
-use lsp_types::{
-    DocumentChanges, OneOf, PrepareRenameResponse, RenameParams, TextDocumentEdit, TextEdit,
-    WorkspaceEdit,
-};
-use proto_packet_test_lsp::{LspClient, apply_edits};
+use lsp_types::{PrepareRenameResponse, RenameParams, WorkspaceEdit};
+use proto_packet_test_lsp::{LspClient, range_text};
 use std::collections::BTreeMap;
+
+/// The code of the error of a request that failed.
+const REQUEST_FAILED: i64 = -32803;
 
 /// Gets the params that rename what is at the `needle` in the `file` to the `new_name`.
 fn params(client: &LspClient, file: &str, needle: &str, new_name: &str) -> RenameParams {
@@ -27,31 +27,7 @@ fn rename(
     let edit: WorkspaceEdit = client
         .request::<Rename>(params(client, file, needle, new_name))
         .expect("an edit");
-    let Some(DocumentChanges::Edits(changes)) = edit.document_changes else {
-        panic!("expected document edits");
-    };
-    changes
-        .iter()
-        .map(|change: &TextDocumentEdit| {
-            let file: &str = change
-                .text_document
-                .uri
-                .as_str()
-                .rsplit_once("/project/")
-                .expect("a file")
-                .1;
-            let edits: Vec<TextEdit> = change
-                .edits
-                .iter()
-                .map(|edit: &OneOf<TextEdit, _>| match edit {
-                    OneOf::Left(edit) => edit.clone(),
-                    OneOf::Right(edit) => edit.text_edit.clone(),
-                })
-                .collect();
-            let text: String = apply_edits(client.text(file).as_str(), &edits);
-            (file.to_string(), text)
-        })
-        .collect()
+    client.edited(&edit)
 }
 
 #[test]
@@ -93,17 +69,20 @@ fn type_with_alias() {
 fn members() {
     // a field, a case or a call is renamed where it is declared
     let mut client: LspClient = LspClient::start();
+    client.open("shapes.pps");
+    client.open("colors.pps");
+    client.open("canvas.pps");
     let test_cases: &[(&str, &str, &str, &str)] = &[
-        ("shapes.pps", "center:", "middle", "middle: Point = 1;"),
-        ("colors.pps", "Red =", "Crimson", "Crimson = 1;"),
-        ("shapes.pps", "Thin:", "Narrow", "Narrow: u8 = 1;"),
-        ("canvas.pps", "draw:", "paint", "paint: Shape returns u8;"),
+        ("shapes.pps", "center:", "middle", "middle:"),
+        ("colors.pps", "Red =", "Crimson", "Crimson ="),
+        ("shapes.pps", "Thin:", "Narrow", "Narrow:"),
+        ("canvas.pps", "draw:", "paint", "paint:"),
     ];
-    for (file, needle, new_name, line) in test_cases {
-        client.open(file);
+    for (file, needle, new_name, renamed_needle) in test_cases {
         let renamed: BTreeMap<String, String> = rename(&mut client, file, needle, new_name);
-        assert_eq!(renamed.len(), 1, "needle: {needle:?}");
-        assert!(renamed[*file].contains(line), "needle: {needle:?}");
+        let text: String = client.text(file).replace(needle, renamed_needle);
+        let expected: BTreeMap<String, String> = BTreeMap::from([(file.to_string(), text)]);
+        assert_eq!(renamed, expected, "needle: {needle:?}");
     }
 }
 
@@ -146,7 +125,9 @@ fn errors() {
         ),
     ];
     for (file, needle, new_name, message) in test_cases {
-        let error: String = client.request_error::<Rename>(params(&client, file, needle, new_name));
+        let (code, error): (i64, String) =
+            client.request_error::<Rename>(params(&client, file, needle, new_name));
+        assert_eq!(code, REQUEST_FAILED, "needle: {needle:?}");
         assert!(
             error.contains(message),
             "needle: {needle:?}, error: {error}"
@@ -174,8 +155,7 @@ fn prepare() {
             let PrepareRenameResponse::Range(range) = response else {
                 panic!("expected a range");
             };
-            let line: &str = text.lines().nth(range.start.line as usize).expect("a line");
-            line[range.start.character as usize..range.end.character as usize].to_string()
+            range_text(text.as_str(), range).to_string()
         });
         assert_eq!(found.as_deref(), *expected, "needle: {needle:?}");
     }

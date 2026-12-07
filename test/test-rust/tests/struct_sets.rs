@@ -10,12 +10,7 @@ use proto_packet_test::structs::sets::{
     SetFields, SetFieldsBuf, SetFieldsBuilder, SetFieldsRef, SetFieldsView,
 };
 use std::collections::BTreeSet;
-use support::{join, le32, uuid};
-
-/// Creates a `String` from the `text`.
-fn s(text: &str) -> String {
-    text.to_string()
-}
+use support::{join, le32, s, uuid};
 
 /// The `SetFields` with every set empty.
 fn empty() -> SetFields {
@@ -187,13 +182,13 @@ fn builders() {
         seven: (&seven).into(),
         eight: (&[false, true]).into(),
     };
-    assert_eq!(encode!(&builder), encode!(&value));
+    check_builder!(&builder, &value);
     let two: Vec<&str> = two.iter().map(String::as_str).collect();
     let builder: SetFieldsBuilder<'_> = SetFieldsBuilder {
         two: two.as_slice().into(),
         ..builder
     };
-    assert_eq!(encode!(&builder), encode!(&value));
+    check_builder!(&builder, &value);
 
     // elements that aren't each before the next are an error
     for one in [&[7, 1][..], &[1, 1]] {

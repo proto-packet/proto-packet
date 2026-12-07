@@ -11,12 +11,7 @@ use proto_packet_test::structs::arrays::{
 };
 use proto_packet_test::structs::empty::Empty;
 use proto_packet_test::structs::nested::Point;
-use support::{join, le32};
-
-/// Creates a `String` from the `text`.
-fn s(text: &str) -> String {
-    text.to_string()
-}
+use support::{join, le32, s};
 
 /// Creates an array of floats from the `values`.
 fn floats(values: [f32; 3]) -> [Float32; 3] {

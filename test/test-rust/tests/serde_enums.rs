@@ -4,13 +4,7 @@ mod support;
 use proto_packet_test::enums::colors::{Color, ColorTwo, Level};
 use proto_packet_test::enums::fields::{EnumCollections, EnumFields, EnumMessage};
 use std::collections::BTreeMap;
-use std::num::NonZeroU16;
-use support::{check_serde, from_json, yaml};
-
-/// Gets the case of a `Color` with the `tag_number`.
-fn color(tag_number: u16) -> Color {
-    Color::from_tag_number(NonZeroU16::new(tag_number).unwrap())
-}
+use support::{check_serde, color, from_json, yaml};
 
 #[test]
 fn cases() {

@@ -63,4 +63,10 @@ fn clear_names() {
         ClearNamesBuf,
         ClearNamesView
     );
+
+    // each field is set by its own setter
+    let mut buf: ClearNamesBuf = ClearNamesBuf::from(&value);
+    buf.set_name(3);
+    buf.set_clear_name(4);
+    assert_eq!(buf.decode(), ClearNames::new(3, 4));
 }

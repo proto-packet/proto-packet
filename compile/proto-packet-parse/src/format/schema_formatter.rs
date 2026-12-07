@@ -55,7 +55,7 @@ impl SchemaFormatter {
             .lex(source)
             .into_iter()
             .filter(|token: &Token<Kind>| token.kind() != Kind::Whitespace)
-            .map(|token: Token<Kind>| (token.kind(), token.span().text(source).trim_end()))
+            .map(|token: Token<Kind>| (token.kind(), token.span().text(source).trim_ascii_end()))
             .collect()
     }
 }

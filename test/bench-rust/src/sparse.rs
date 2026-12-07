@@ -7,78 +7,81 @@ use crate::pp_message::wide::{Wide, WideRef};
 use crate::pp_struct::wide::{Wide as StructWide, WideRef as StructWideRef};
 use std::hint::black_box;
 
+/// The value of a field that is present is its number times this.
+const FACTOR: u32 = 1_000_003;
+
 /// Creates the message with the `present` fields.
 fn message(present: &[u32]) -> Wide {
     Wide::default()
-        .with_f01(present.contains(&1).then_some(1_000_003))
-        .with_f02(present.contains(&2).then_some(2 * 1_000_003))
-        .with_f03(present.contains(&3).then_some(3 * 1_000_003))
-        .with_f04(present.contains(&4).then_some(4 * 1_000_003))
-        .with_f05(present.contains(&5).then_some(5 * 1_000_003))
-        .with_f06(present.contains(&6).then_some(6 * 1_000_003))
-        .with_f07(present.contains(&7).then_some(7 * 1_000_003))
-        .with_f08(present.contains(&8).then_some(8 * 1_000_003))
-        .with_f09(present.contains(&9).then_some(9 * 1_000_003))
-        .with_f10(present.contains(&10).then_some(10 * 1_000_003))
-        .with_f11(present.contains(&11).then_some(11 * 1_000_003))
-        .with_f12(present.contains(&12).then_some(12 * 1_000_003))
-        .with_f13(present.contains(&13).then_some(13 * 1_000_003))
-        .with_f14(present.contains(&14).then_some(14 * 1_000_003))
-        .with_f15(present.contains(&15).then_some(15 * 1_000_003))
-        .with_f16(present.contains(&16).then_some(16 * 1_000_003))
-        .with_f17(present.contains(&17).then_some(17 * 1_000_003))
-        .with_f18(present.contains(&18).then_some(18 * 1_000_003))
-        .with_f19(present.contains(&19).then_some(19 * 1_000_003))
-        .with_f20(present.contains(&20).then_some(20 * 1_000_003))
-        .with_f21(present.contains(&21).then_some(21 * 1_000_003))
-        .with_f22(present.contains(&22).then_some(22 * 1_000_003))
-        .with_f23(present.contains(&23).then_some(23 * 1_000_003))
-        .with_f24(present.contains(&24).then_some(24 * 1_000_003))
-        .with_f25(present.contains(&25).then_some(25 * 1_000_003))
-        .with_f26(present.contains(&26).then_some(26 * 1_000_003))
-        .with_f27(present.contains(&27).then_some(27 * 1_000_003))
-        .with_f28(present.contains(&28).then_some(28 * 1_000_003))
-        .with_f29(present.contains(&29).then_some(29 * 1_000_003))
-        .with_f30(present.contains(&30).then_some(30 * 1_000_003))
-        .with_f31(present.contains(&31).then_some(31 * 1_000_003))
-        .with_f32(present.contains(&32).then_some(32 * 1_000_003))
+        .with_f01(present.contains(&1).then_some(FACTOR))
+        .with_f02(present.contains(&2).then_some(2 * FACTOR))
+        .with_f03(present.contains(&3).then_some(3 * FACTOR))
+        .with_f04(present.contains(&4).then_some(4 * FACTOR))
+        .with_f05(present.contains(&5).then_some(5 * FACTOR))
+        .with_f06(present.contains(&6).then_some(6 * FACTOR))
+        .with_f07(present.contains(&7).then_some(7 * FACTOR))
+        .with_f08(present.contains(&8).then_some(8 * FACTOR))
+        .with_f09(present.contains(&9).then_some(9 * FACTOR))
+        .with_f10(present.contains(&10).then_some(10 * FACTOR))
+        .with_f11(present.contains(&11).then_some(11 * FACTOR))
+        .with_f12(present.contains(&12).then_some(12 * FACTOR))
+        .with_f13(present.contains(&13).then_some(13 * FACTOR))
+        .with_f14(present.contains(&14).then_some(14 * FACTOR))
+        .with_f15(present.contains(&15).then_some(15 * FACTOR))
+        .with_f16(present.contains(&16).then_some(16 * FACTOR))
+        .with_f17(present.contains(&17).then_some(17 * FACTOR))
+        .with_f18(present.contains(&18).then_some(18 * FACTOR))
+        .with_f19(present.contains(&19).then_some(19 * FACTOR))
+        .with_f20(present.contains(&20).then_some(20 * FACTOR))
+        .with_f21(present.contains(&21).then_some(21 * FACTOR))
+        .with_f22(present.contains(&22).then_some(22 * FACTOR))
+        .with_f23(present.contains(&23).then_some(23 * FACTOR))
+        .with_f24(present.contains(&24).then_some(24 * FACTOR))
+        .with_f25(present.contains(&25).then_some(25 * FACTOR))
+        .with_f26(present.contains(&26).then_some(26 * FACTOR))
+        .with_f27(present.contains(&27).then_some(27 * FACTOR))
+        .with_f28(present.contains(&28).then_some(28 * FACTOR))
+        .with_f29(present.contains(&29).then_some(29 * FACTOR))
+        .with_f30(present.contains(&30).then_some(30 * FACTOR))
+        .with_f31(present.contains(&31).then_some(31 * FACTOR))
+        .with_f32(present.contains(&32).then_some(32 * FACTOR))
 }
 
 /// Creates the struct with the `present` fields.
 fn structure(present: &[u32]) -> StructWide {
     StructWide::new(
-        present.contains(&1).then_some(1_000_003),
-        present.contains(&2).then_some(2 * 1_000_003),
-        present.contains(&3).then_some(3 * 1_000_003),
-        present.contains(&4).then_some(4 * 1_000_003),
-        present.contains(&5).then_some(5 * 1_000_003),
-        present.contains(&6).then_some(6 * 1_000_003),
-        present.contains(&7).then_some(7 * 1_000_003),
-        present.contains(&8).then_some(8 * 1_000_003),
-        present.contains(&9).then_some(9 * 1_000_003),
-        present.contains(&10).then_some(10 * 1_000_003),
-        present.contains(&11).then_some(11 * 1_000_003),
-        present.contains(&12).then_some(12 * 1_000_003),
-        present.contains(&13).then_some(13 * 1_000_003),
-        present.contains(&14).then_some(14 * 1_000_003),
-        present.contains(&15).then_some(15 * 1_000_003),
-        present.contains(&16).then_some(16 * 1_000_003),
-        present.contains(&17).then_some(17 * 1_000_003),
-        present.contains(&18).then_some(18 * 1_000_003),
-        present.contains(&19).then_some(19 * 1_000_003),
-        present.contains(&20).then_some(20 * 1_000_003),
-        present.contains(&21).then_some(21 * 1_000_003),
-        present.contains(&22).then_some(22 * 1_000_003),
-        present.contains(&23).then_some(23 * 1_000_003),
-        present.contains(&24).then_some(24 * 1_000_003),
-        present.contains(&25).then_some(25 * 1_000_003),
-        present.contains(&26).then_some(26 * 1_000_003),
-        present.contains(&27).then_some(27 * 1_000_003),
-        present.contains(&28).then_some(28 * 1_000_003),
-        present.contains(&29).then_some(29 * 1_000_003),
-        present.contains(&30).then_some(30 * 1_000_003),
-        present.contains(&31).then_some(31 * 1_000_003),
-        present.contains(&32).then_some(32 * 1_000_003),
+        present.contains(&1).then_some(FACTOR),
+        present.contains(&2).then_some(2 * FACTOR),
+        present.contains(&3).then_some(3 * FACTOR),
+        present.contains(&4).then_some(4 * FACTOR),
+        present.contains(&5).then_some(5 * FACTOR),
+        present.contains(&6).then_some(6 * FACTOR),
+        present.contains(&7).then_some(7 * FACTOR),
+        present.contains(&8).then_some(8 * FACTOR),
+        present.contains(&9).then_some(9 * FACTOR),
+        present.contains(&10).then_some(10 * FACTOR),
+        present.contains(&11).then_some(11 * FACTOR),
+        present.contains(&12).then_some(12 * FACTOR),
+        present.contains(&13).then_some(13 * FACTOR),
+        present.contains(&14).then_some(14 * FACTOR),
+        present.contains(&15).then_some(15 * FACTOR),
+        present.contains(&16).then_some(16 * FACTOR),
+        present.contains(&17).then_some(17 * FACTOR),
+        present.contains(&18).then_some(18 * FACTOR),
+        present.contains(&19).then_some(19 * FACTOR),
+        present.contains(&20).then_some(20 * FACTOR),
+        present.contains(&21).then_some(21 * FACTOR),
+        present.contains(&22).then_some(22 * FACTOR),
+        present.contains(&23).then_some(23 * FACTOR),
+        present.contains(&24).then_some(24 * FACTOR),
+        present.contains(&25).then_some(25 * FACTOR),
+        present.contains(&26).then_some(26 * FACTOR),
+        present.contains(&27).then_some(27 * FACTOR),
+        present.contains(&28).then_some(28 * FACTOR),
+        present.contains(&29).then_some(29 * FACTOR),
+        present.contains(&30).then_some(30 * FACTOR),
+        present.contains(&31).then_some(31 * FACTOR),
+        present.contains(&32).then_some(32 * FACTOR),
     )
 }
 
@@ -158,8 +161,29 @@ fn sum_struct(wide: StructWideRef<'_>) -> u64 {
     h
 }
 
-/// Decodes the message in one pass over the fields it has, which is how the generated code
-/// decoded a message before it read each field by its tag number.
+/// Reads the field of the message with the `tag`, which is one that a case reads.
+fn message_field(wide: WideRef<'_>, tag: u32) -> Option<u32> {
+    match tag {
+        12 => wide.f12(),
+        17 => wide.f17(),
+        29 => wide.f29(),
+        _ => unreachable!("no case reads the field {tag}"),
+    }
+}
+
+/// Reads the field of the struct with the `tag`, which is one that a case reads.
+fn struct_field(wide: StructWideRef<'_>, tag: u32) -> Option<u32> {
+    match tag {
+        12 => wide.f12(),
+        17 => wide.f17(),
+        29 => wide.f29(),
+        _ => unreachable!("no case reads the field {tag}"),
+    }
+}
+
+/// Decodes the message in one pass over the fields it has.
+///
+/// The generated code decoded a message this way before it read each field by its tag number.
 fn decode_one_pass(bytes: &[u8]) -> Wide {
     let mut wide: Wide = Wide::default();
     for field in unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) } {
@@ -212,10 +236,11 @@ pub fn run(harness: &Harness) -> String {
         ("2 of 32", vec![5, 29]),
     ];
     let mut report: String = String::from(
-        "# A message with 32 fields\n\n| fields present | form | bytes | encode | validate | read all 32, no check | for each field | read one |\n|---|---|---:|---:|---:|---:|---:|---:|\n",
+        "# A message with 32 fields\n\n| fields present | form | bytes | encode | validate | read all 32, no check | for each field | read one | decode | decode in one pass |\n|---|---|---:|---:|---:|---:|---:|---:|---:|---:|\n",
     );
     for (name, present) in &cases {
-        let last: u32 = present[present.len() / 2];
+        // a field in the middle of the ones that are present
+        let one: u32 = present[present.len() / 2];
 
         let native: Wide = message(present.as_slice());
         let bytes: Vec<u8> = native.encode_as_vec().unwrap();
@@ -233,14 +258,19 @@ pub fn run(harness: &Harness) -> String {
         let read_all: f64 = harness.measure(|| {
             sum_message(unsafe { WideRef::new_unchecked(black_box(bytes.as_slice())) })
         });
-        let read_one: f64 = harness.measure(|| {
-            let wide: WideRef<'_> = unsafe { WideRef::new_unchecked(black_box(bytes.as_slice())) };
-            match black_box(last) {
-                1 | 5 | 17 => wide.f17().or(wide.f05()).or(wide.f01()),
-                _ => wide.f12().or(wide.f29()),
-            }
-        });
-        assert_eq!(decode_one_pass(bytes.as_slice()), native);
+        let read_one = |bytes: &[u8]| -> Option<u32> {
+            let wide: WideRef<'_> = unsafe { WideRef::new_unchecked(black_box(bytes)) };
+            message_field(wide, black_box(one))
+        };
+        assert_eq!(read_one(bytes.as_slice()), Some(one * FACTOR), "{name}");
+        let read_one: f64 = harness.measure(|| read_one(bytes.as_slice()));
+        assert_eq!(decode_one_pass(bytes.as_slice()), native, "{name}");
+        assert_eq!(
+            unsafe { Wide::decode_unchecked(bytes.as_slice()) },
+            native,
+            "{name}"
+        );
+        assert_eq!(WideRef::validate(bytes.as_slice()), Ok(()), "{name}");
         let len_only: f64 =
             harness.measure(|| crate::pp::Encode::encoded_len(black_box(&native)).unwrap());
         let write_only: f64 = harness.measure(|| {
@@ -256,7 +286,7 @@ pub fn run(harness: &Harness) -> String {
             harness.measure(|| unsafe { Wide::decode_unchecked(black_box(bytes.as_slice())) });
         let decode_pass: f64 = harness.measure(|| decode_one_pass(black_box(bytes.as_slice())));
         report.push_str(&format!(
-            "| {name} | message | {} | {encode:.1} ns | {validate:.1} ns | {read_all:.1} ns | {:.2} ns | {read_one:.1} ns | decode by tag {decode:.1} ns, in one pass {decode_pass:.1} ns |\n",
+            "| {name} | message | {} | {encode:.1} ns | {validate:.1} ns | {read_all:.1} ns | {:.2} ns | {read_one:.1} ns | {decode:.1} ns | {decode_pass:.1} ns |\n",
             bytes.len(),
             read_all / 32.0
         ));
@@ -280,16 +310,15 @@ pub fn run(harness: &Harness) -> String {
         let read_all: f64 = harness.measure(|| {
             sum_struct(unsafe { StructWideRef::new_unchecked(black_box(bytes.as_slice())) })
         });
-        let read_one: f64 = harness.measure(|| {
-            let wide: StructWideRef<'_> =
-                unsafe { StructWideRef::new_unchecked(black_box(bytes.as_slice())) };
-            match black_box(last) {
-                1 | 5 | 17 => wide.f17().or(wide.f05()).or(wide.f01()),
-                _ => wide.f12().or(wide.f29()),
-            }
-        });
+        let read_one = |bytes: &[u8]| -> Option<u32> {
+            let wide: StructWideRef<'_> = unsafe { StructWideRef::new_unchecked(black_box(bytes)) };
+            struct_field(wide, black_box(one))
+        };
+        assert_eq!(read_one(bytes.as_slice()), Some(one * FACTOR), "{name}");
+        let read_one: f64 = harness.measure(|| read_one(bytes.as_slice()));
+        assert_eq!(StructWideRef::validate(bytes.as_slice()), Ok(()), "{name}");
         report.push_str(&format!(
-            "| | struct of optionals | {} | {encode:.1} ns | {validate:.1} ns | {read_all:.1} ns | {:.2} ns | {read_one:.1} ns |\n",
+            "| | struct of optionals | {} | {encode:.1} ns | {validate:.1} ns | {read_all:.1} ns | {:.2} ns | {read_one:.1} ns | | |\n",
             bytes.len(),
             read_all / 32.0
         ));

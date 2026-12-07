@@ -60,6 +60,10 @@ macro_rules! pp_codec {
                 len
             }
 
+            fn encoded(&self) -> &[u8] {
+                self.buffer.as_slice()
+            }
+
             fn decode(&self) -> Option<u64> {
                 Some(used(
                     <$native>::decode_from_slice(black_box(self.bytes.as_slice())).unwrap(),
@@ -959,7 +963,7 @@ pub mod experiments {
     use crate::harness::Harness;
     use crate::model::Model;
     use crate::pp::Encode;
-    use crate::pp_message::log::{Log as MessageLog, LogEntry, LogRef};
+    use crate::pp_message::log::{Log as MessageLog, LogRef};
     use crate::pp_message::small::{Role, Small as MessageSmall, SmallRef};
     use crate::pp_struct::log::Log as StructLog;
     use crate::pp_struct::mesh::Mesh as StructMesh;
@@ -1080,7 +1084,9 @@ pub mod experiments {
             }),
         ));
         rows.push((
-            format!("{name}: `append_to_vec`, which also fills the vec with zeros first"),
+            format!(
+                "{name}: `append_to_vec` of the benchmark, which also fills the vec with zeros first"
+            ),
             harness.measure(|| {
                 vec.clear();
                 let written: usize = black_box(native).append_to_vec(&mut vec).unwrap();
@@ -1211,9 +1217,6 @@ pub mod experiments {
                 .to_string(),
             harness.measure(|| used(black_box(bytes.as_slice()).to_vec())),
         ));
-
-        // an entry of the log is only used to name its type, which the one pass reads by hand
-        let _: Option<LogEntry> = None;
         rows
     }
 }

@@ -27,16 +27,6 @@ fn schema(source: &str) -> Option<Result<SchemaFile, Vec<&'static str>>> {
     }))
 }
 
-/// Trims the whitespace at the end of each line of the `source`.
-///
-/// # Note
-/// - The formatter trims the end of a comment like this.
-/// - A schema file keeps the whitespace at the end of a comment that isn't ASCII.
-fn trim_lines(source: &str) -> String {
-    let lines: Vec<&str> = source.lines().map(str::trim_end).collect();
-    lines.join("\n")
-}
-
 /// Checks the `source` as a schema file that is formatted.
 ///
 /// # Note
@@ -54,11 +44,7 @@ fn check_source(source: &str) {
         "{source:?}"
     );
     assert!(schema(&formatted).is_some(), "{source:?}");
-    assert_eq!(
-        schema(&formatted),
-        schema(&trim_lines(source)),
-        "{source:?}"
-    );
+    assert_eq!(schema(&formatted), schema(source), "{source:?}");
 }
 
 fuzz_target!(|bytes: &[u8]| {

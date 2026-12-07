@@ -2,9 +2,13 @@
 //! `#[deprecated]` fails the build. A deprecated type is named by its path, since its import is
 //! a use too.
 
+#[macro_use]
+mod support;
+
 use proto_packet::service::ServiceError;
 use proto_packet_test::deprecated::{
-    Amount, Keyword, Label, LabelBuf, LabelBuilder, Level, Pinger, PingerService, Sizes,
+    Amount, Holder, HolderBuf, HolderRef, HolderView, Keyword, Label, LabelBuf, LabelBuilder,
+    Level, Pinger, PingerService, Sizes,
 };
 
 /// An implementation of the service with a deprecated call, which implements the call without a
@@ -28,6 +32,18 @@ fn deprecated_struct() {
     let point: proto_packet_test::deprecated::OldPoint =
         proto_packet_test::deprecated::OldPoint::new(1);
     assert_eq!(point.x(), 1);
+}
+
+#[test]
+#[expect(deprecated)]
+fn deprecated_struct_in_a_struct() {
+    // a struct that holds a deprecated struct isn't deprecated itself
+    let holder: Holder = Holder::new(proto_packet_test::deprecated::OldPoint::new(1));
+    assert_eq!(holder.point().x(), 1);
+    assert_eq!(
+        check_forms!(&holder, Holder, HolderRef, HolderBuf, HolderView),
+        [1]
+    );
 }
 
 #[test]
@@ -98,7 +114,10 @@ fn deprecated_builder_field() {
         old_text: Some("a"),
         ..LabelBuilder::default()
     };
-    assert!(builder.encoded_len().is_ok());
+    check_builder!(
+        &builder,
+        &Label::default().with_old_text(Some("a".to_string()))
+    );
 }
 
 #[test]

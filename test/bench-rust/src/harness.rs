@@ -32,6 +32,9 @@ where
     /// encoded length.
     fn encode(&mut self) -> usize;
 
+    /// Gets the bytes that the last `encode` wrote.
+    fn encoded(&self) -> &[u8];
+
     /// Decodes the bytes to owned values, with validation. Returns a number from the values.
     fn decode(&self) -> Option<u64> {
         None
@@ -205,9 +208,12 @@ impl Harness {
             push("read one", self.measure(|| codec.read_one()), "ns");
         }
 
-        // The same work with LZ4 around it: the bytes are compressed after they are encoded, &
-        // decompressed before they are decoded. The buffers are reused, & the length of the
-        // bytes is known, which a real protocol would send with them.
+        // The same work with LZ4 around it.
+        // - The bytes that an encode wrote are compressed.
+        // - The bytes are decompressed before a decode, which reads the codec's own copy of them.
+        //   A format can need its bytes aligned, which the decompressed ones aren't.
+        // - The buffers are reused, & the length of the bytes is known.
+        //   A real protocol would send the length with them.
         let bytes: Vec<u8> = codec.bytes().to_vec();
         let mut packed: Vec<u8> = vec![0; lz4_flex::block::get_maximum_output_size(bytes.len())];
         let packed_len: usize =
@@ -218,29 +224,28 @@ impl Harness {
             "encode + lz4",
             self.measure(|| {
                 let len: usize = codec.encode();
-                let packed_len: usize = lz4_flex::block::compress_into(
-                    black_box(bytes.as_slice()),
-                    scratch.as_mut_slice(),
-                )
-                .unwrap();
+                let packed_len: usize =
+                    lz4_flex::block::compress_into(codec.encoded(), scratch.as_mut_slice())
+                        .unwrap();
                 black_box(scratch.as_slice());
                 len + packed_len
             }),
             "ns",
         );
+        assert_eq!(&scratch[..packed_len], packed, "{}: lz4", C::FORMAT);
         if codec.decode().is_some() {
             let mut restored: Vec<u8> = vec![0; bytes.len()];
+            let mut unpack = || {
+                let packed: &[u8] = black_box(packed.as_slice());
+                let len: usize =
+                    lz4_flex::block::decompress_into(packed, restored.as_mut_slice()).unwrap();
+                black_box(restored.as_slice());
+                len as u64
+            };
+            assert_eq!(unpack(), bytes.len() as u64, "{}: lz4", C::FORMAT);
             push(
                 "lz4 + decode",
-                self.measure(|| {
-                    let len: usize = lz4_flex::block::decompress_into(
-                        black_box(packed.as_slice()),
-                        restored.as_mut_slice(),
-                    )
-                    .unwrap();
-                    black_box(restored.as_slice());
-                    codec.decode().map(|value: u64| value + len as u64)
-                }),
+                self.measure(|| codec.decode().map(|value: u64| value + unpack())),
                 "ns",
             );
             assert_eq!(restored, bytes, "{}: lz4", C::FORMAT);
@@ -260,7 +265,11 @@ impl Harness {
             codec.bytes().len(),
             "{name}: encoded length"
         );
+        assert_eq!(codec.encoded(), codec.bytes(), "{name}: encode");
         codec.check_decode(model);
+        if let Some(is_valid) = codec.validate() {
+            assert_eq!(is_valid, 1, "{name}: validate");
+        }
         if let Some(sum) = codec.read_all() {
             assert_eq!(sum, expected, "{name}: read all");
         }

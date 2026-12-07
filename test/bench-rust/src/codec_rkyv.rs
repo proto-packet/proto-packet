@@ -146,7 +146,10 @@ fn sum_order(order: &ArchivedOrder) -> u64 {
 
 fn one_order(order: &ArchivedOrder) -> u64 {
     let quantity: u32 = order.items[model::Order::READ_INDEX].quantity.to_native();
-    let priority = order.attributes.get(model::Order::READ_KEY).unwrap();
+    let priority = order
+        .attributes
+        .get(black_box(model::Order::READ_KEY))
+        .unwrap();
     mix(u64::from(quantity), priority.len() as u64)
 }
 
@@ -189,6 +192,10 @@ macro_rules! rkyv_codec {
                         .unwrap();
                 black_box(self.buffer.as_slice());
                 self.buffer.len()
+            }
+
+            fn encoded(&self) -> &[u8] {
+                self.buffer.as_slice()
             }
 
             fn decode(&self) -> Option<u64> {

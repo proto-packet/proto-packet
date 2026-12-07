@@ -6,16 +6,12 @@ use proto_packet::support::write_value_unchecked;
 use proto_packet::types::{Float32, Float64};
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::plain::{
-    Glyph, GlyphBuf, GlyphRef, GlyphView, Letters, Padded, PlainLists, PlainListsBuf,
-    PlainListsRef, PlainListsView, Triangle, TriangleBuf, TriangleRef, TriangleView, Vector,
-    Weighted, Wide,
+    Glyph, GlyphBuf, GlyphRef, GlyphView, Letters, LettersBuf, LettersRef, LettersView, Padded,
+    PaddedBuf, PaddedRef, PaddedView, PlainLists, PlainListsBuf, PlainListsRef, PlainListsView,
+    Triangle, TriangleBuf, TriangleRef, TriangleView, Vector, VectorBuf, VectorRef, VectorView,
+    Weighted, WeightedBuf, WeightedRef, WeightedView, Wide, WideBuf, WideRef, WideView,
 };
-use support::{join, le32, uuid};
-
-/// Creates a `Vector` with the coordinates.
-fn vector(x: f32, y: f32, z: f32) -> Vector {
-    Vector::new(Float32::new(x), Float32::new(y), Float32::new(z))
-}
+use support::{UUID_BYTES, join, le32, uuid, vector};
 
 /// Creates a `Triangle` whose coordinates count up from the `start`.
 fn triangle(start: f32) -> Triangle {
@@ -56,6 +52,16 @@ fn forms() {
     check_forms!(&value, Triangle, TriangleRef, TriangleBuf, TriangleView);
     let value: Glyph = Glyph::new('a', Float64::new(1.5), uuid());
     check_forms!(&value, Glyph, GlyphRef, GlyphBuf, GlyphView);
+    let value: Vector = vector(1.0, -2.0, f32::NAN);
+    check_forms!(&value, Vector, VectorRef, VectorBuf, VectorView);
+    let value: Weighted = Weighted::new(u32::MAX, Float32::new(0.5));
+    check_forms!(&value, Weighted, WeightedRef, WeightedBuf, WeightedView);
+    let value: Letters = Letters::new('a', '\u{10FFFF}');
+    check_forms!(&value, Letters, LettersRef, LettersBuf, LettersView);
+    let value: Wide = Wide::new(Float64::new(1.5), Float64::new(-2.5));
+    check_forms!(&value, Wide, WideRef, WideBuf, WideView);
+    let value: Padded = Padded::new(u8::MAX, u32::MAX);
+    check_forms!(&value, Padded, PaddedRef, PaddedBuf, PaddedView);
 
     let empty: PlainLists = PlainLists::new(
         Vec::default(),
@@ -307,6 +313,55 @@ fn validation() {
         assert_eq!(
             ListRef::<bool>::new(bytes).is_ok(),
             *is_valid,
+            "bytes: {bytes:?}"
+        );
+    }
+
+    // each field of a struct of chars, floats & bytes is checked, in each element
+    let width: [u8; 8] = 1.5f64.to_le_bytes();
+    let glyph = |character: u32, width: [u8; 8]| -> Vec<u8> {
+        join(&[&le32(character), &width, &UUID_BYTES])
+    };
+    let a: Vec<u8> = glyph('a' as u32, width);
+    let test_cases: Vec<(Vec<u8>, bool)> = vec![
+        (
+            join(&[&a, &glyph(0x10FFFF, Float64::NAN_BITS.to_le_bytes())]),
+            true,
+        ),
+        (join(&[&a, &glyph(0xD800, width)]), false),
+        (
+            join(&[&glyph('a' as u32, (-0.0f64).to_le_bytes()), &a]),
+            false,
+        ),
+        (
+            join(&[
+                &a,
+                &glyph('a' as u32, (Float64::NAN_BITS | 1).to_le_bytes()),
+            ]),
+            false,
+        ),
+        (a[..27].to_vec(), false),
+    ];
+    for (bytes, is_valid) in test_cases {
+        assert_eq!(
+            ListRef::<Glyph>::new(bytes.as_slice()).is_ok(),
+            is_valid,
+            "bytes: {bytes:?}"
+        );
+    }
+
+    // a struct with padding in memory has none in its bytes, so any 5 bytes are one
+    let test_cases: Vec<(Vec<u8>, bool)> = vec![
+        (vec![1, 2, 0, 0, 0], true),
+        (vec![0xFF; 10], true),
+        (vec![0; 4], false),
+        (vec![0; 6], false),
+        (vec![0; 9], false),
+    ];
+    for (bytes, is_valid) in test_cases {
+        assert_eq!(
+            ListRef::<Padded>::new(bytes.as_slice()).is_ok(),
+            is_valid,
             "bytes: {bytes:?}"
         );
     }

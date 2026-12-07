@@ -12,12 +12,7 @@ use proto_packet_test::structs::maps::{MapFields, MapFieldsBuf};
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::types::SpecialTypes;
 use std::collections::BTreeMap;
-use support::uuid;
-
-/// Converts the `text` to a `String`.
-fn s(text: &str) -> String {
-    text.to_string()
-}
+use support::{s, uuid};
 
 /// The `ArrayFields` the tests set the elements of.
 fn arrays() -> ArrayFields {
@@ -117,6 +112,20 @@ fn optional_elements() {
     buf.set_five_at(1, 9).unwrap();
     buf.set_eight_at(0, &vec![7, 7]).unwrap();
     assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
+
+    // the element that is in the header is set through the view too
+    let mut native: ArrayFields = present.clone();
+    let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&present).unwrap();
+    let views: [ArrayFieldsViewMut<'_>; 2] = [
+        ArrayFieldsViewMut::from(&mut native),
+        ArrayFieldsViewMut::from(&mut buf),
+    ];
+    for mut view in views {
+        view.set_five_at(1, 9).unwrap();
+        assert_eq!(view.set_five_at(4, 9), Err(Error::IndexOutOfRange));
+    }
+    assert_eq!(native, present.clone().with_five(Some([1, 9, 3, 4])));
+    assert_eq!(buf.as_bytes(), encode!(&native).as_slice());
 
     // an absent map gets its first entry, & a key is never removed from it
     let absent: MapFields = MapFields::new(
