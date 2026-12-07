@@ -285,13 +285,34 @@ impl LogEntry {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.timestamp.as_ref())?;
-        len.add_field(self.address.as_ref())?;
-        len.add_field(self.method.as_ref())?;
-        len.add_field(self.path.as_ref())?;
-        len.add_field(self.status.as_ref())?;
-        len.add_field(self.size.as_ref())?;
-        len.add_field(self.user_agent.as_ref())?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.timestamp.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.address.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.method.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            self.path.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(5).unwrap() },
+            self.status.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(6).unwrap() },
+            self.size.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(7).unwrap() },
+            self.user_agent.as_ref(),
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -331,12 +352,15 @@ impl LogEntry {
             + usize::from(self.status.is_some())
             + usize::from(self.size.is_some())
             + usize::from(self.user_agent.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -392,14 +416,15 @@ impl LogEntry {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -455,12 +480,12 @@ impl LogEntry {
         let mut message: Self = unsafe {
             Self {
                 timestamp: fields.decode_unchecked::<proto_packet::types::Millitime>(1, 0),
-                address: fields.decode_unchecked::<String>(2, 1),
-                method: fields.decode_unchecked::<String>(3, 2),
-                path: fields.decode_unchecked::<String>(4, 3),
-                status: fields.decode_unchecked::<u16>(5, 4),
-                size: fields.decode_unchecked::<u32>(6, 5),
-                user_agent: fields.decode_unchecked::<String>(7, 6),
+                address: fields.decode_unchecked::<String>(2, 0),
+                method: fields.decode_unchecked::<String>(3, 0),
+                path: fields.decode_unchecked::<String>(4, 0),
+                status: fields.decode_unchecked::<u16>(5, 0),
+                size: fields.decode_unchecked::<u32>(6, 0),
+                user_agent: fields.decode_unchecked::<String>(7, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

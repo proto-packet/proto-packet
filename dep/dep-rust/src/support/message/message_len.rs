@@ -1,6 +1,7 @@
 use crate::Error;
 use crate::io::{Element, Source};
 use crate::message::{MessageRef, UnknownFields};
+use std::num::NonZeroU16;
 
 /// The length of an encoded message, which is added up a field at a time.
 ///
@@ -14,6 +15,7 @@ use crate::message::{MessageRef, UnknownFields};
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug, Default)]
 pub struct MessageLen {
     count: usize,
+    high: usize,
     fixed: u64,
     values: usize,
 }
@@ -32,14 +34,17 @@ impl MessageLen {
 impl MessageLen {
     //! Construction
 
-    /// Creates the length of a message with the `count` of fields.
+    /// Creates the length of a message with the `count` of fields & the `high` count of high tags.
     ///
     /// # Note
     /// - The values of the fields are added with [MessageLen::add_value].
     #[inline]
-    pub const fn with_count(count: usize) -> Self {
+    pub const fn with_counts(count: usize, high: usize) -> Self {
+        debug_assert!(high <= count);
+
         Self {
             count,
+            high,
             fixed: 0,
             values: 0,
         }
@@ -57,12 +62,12 @@ impl MessageLen {
     /// # Errors
     /// Returns an error if the `value` can't be encoded.
     #[inline]
-    pub fn add_field<T>(&mut self, value: Option<&T>) -> Result<(), Error>
+    pub fn add_field<T>(&mut self, tag: NonZeroU16, value: Option<&T>) -> Result<(), Error>
     where
         T: Source + ?Sized,
     {
         if let Some(value) = value {
-            self.add_field_len(value.source_len()?);
+            self.add_field_len(tag.get(), value.source_len()?);
         }
         Ok(())
     }
@@ -71,7 +76,7 @@ impl MessageLen {
     ///
     /// # Note
     /// - A value of a fixed size is added without a test of the field, as its size or as 0.
-    /// - The function is called once for each of the `count` fields of [MessageLen::with_count].
+    /// - The function is called once for each of the `count` fields of [MessageLen::with_counts].
     ///
     /// # Errors
     /// Returns an error if the `value` can't be encoded.
@@ -113,12 +118,17 @@ impl MessageLen {
     /// # Errors
     /// Returns an error if the `value` can't be encoded, or if it needs more than the `levels`.
     #[inline]
-    pub fn add_field_nested<T>(&mut self, value: Option<&T>, levels: usize) -> Result<(), Error>
+    pub fn add_field_nested<T>(
+        &mut self,
+        tag: NonZeroU16,
+        value: Option<&T>,
+        levels: usize,
+    ) -> Result<(), Error>
     where
         T: Source + ?Sized,
     {
         if let Some(value) = value {
-            self.add_field_len(value.source_len_nested(levels)?);
+            self.add_field_len(tag.get(), value.source_len_nested(levels)?);
         }
         Ok(())
     }
@@ -126,7 +136,7 @@ impl MessageLen {
     /// Adds the `value` of a field that is already counted, or nothing if the field is absent.
     ///
     /// # Note
-    /// - The function is called once for each of the `count` fields of [MessageLen::with_count].
+    /// - The function is called once for each of the `count` fields of [MessageLen::with_counts].
     /// - The `value` has the `levels` that are left for it.
     /// - The length of a value of a fixed size is gotten too, for its levels.
     ///
@@ -146,15 +156,16 @@ impl MessageLen {
     /// Adds each of the `unknown_fields`.
     #[inline]
     pub fn add_unknown_fields(&mut self, unknown_fields: &UnknownFields) {
-        for (_, value) in unknown_fields.as_slice() {
-            self.add_field_len(value.len());
+        for (tag, value) in unknown_fields.as_slice() {
+            self.add_field_len(*tag, value.len());
         }
     }
 
-    /// Adds a field with a value of the `len`.
+    /// Adds a field with the `tag` & a value of the `len`.
     #[inline]
-    const fn add_field_len(&mut self, len: usize) {
+    const fn add_field_len(&mut self, tag: u16, len: usize) {
         self.count += 1;
+        self.high += !MessageRef::is_bit_tag(tag) as usize;
         self.values = self.values.saturating_add(len);
     }
 }
@@ -175,7 +186,7 @@ impl MessageLen {
         if self.count > u16::MAX as usize {
             return Err(Error::TooLarge);
         }
-        let len: u64 = (MessageRef::header_size(self.count) as u64)
+        let len: u64 = (MessageRef::header_size(self.count, self.high) as u64)
             .saturating_add(self.fixed)
             .saturating_add(self.values as u64);
         if len <= u64::from(u32::MAX) {

@@ -96,25 +96,25 @@ impl<'a> LineItemRef<'a> {
     /// Gets the `description` field.
     #[must_use]
     pub fn description(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<String>(2, 0) }
     }
 
     /// Gets the `quantity` field.
     #[must_use]
     pub fn quantity(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<u32>(3, 0) }
     }
 
     /// Gets the `unit_price` field.
     #[must_use]
     pub fn unit_price(&self) -> Option<i64> {
-        unsafe { self.as_message().read_unchecked::<i64>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<i64>(4, 0) }
     }
 
     /// Gets the `discount` field.
     #[must_use]
     pub fn discount(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<u32>(5, 0) }
     }
 }
 

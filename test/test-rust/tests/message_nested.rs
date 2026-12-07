@@ -8,7 +8,7 @@ use proto_packet_test::messages::nested::{
 use proto_packet_test::structs::empty::Empty;
 use proto_packet_test::structs::nested::Point;
 use proto_packet_test::structs::types::SpecialTypes;
-use support::{UUID_BYTES, join, le16, le32, uuid};
+use support::{UUID_BYTES, bits, join, le16, le32, uuid};
 
 /// Creates a `Label` with the `text`.
 fn label(text: &str) -> Label {
@@ -77,31 +77,27 @@ fn forms() {
 
 #[test]
 fn bytes() {
-    assert_eq!(encode!(&label("a")), join(&[&le16(1), &le16(1), b"a"]));
+    assert_eq!(encode!(&label("a")), join(&[&le16(0), &bits(&[1]), b"a"]));
 
-    // the count, the tags & the ends are 28 bytes, & the ends count from the end list at 12
-    // [one: 8 bytes][two: 18 bytes][three: 5 bytes][four: no bytes][five: 4 bytes]
+    // the header is 26 bytes, & the ends count from the end list at 10
+    // [one: 8 bytes][two: 18 bytes][three: 11 bytes][four: no bytes][five: 10 bytes]
     assert_eq!(
         encode!(&present()),
         join(&[
-            &le16(5),
-            &le16(1),
-            &le16(2),
-            &le16(3),
-            &le16(4),
-            &le16(5),
+            &le16(0),
+            &bits(&[1, 2, 3, 4, 5]),
             &le32(24),
             &le32(42),
-            &le32(47),
-            &le32(47),
+            &le32(53),
+            &le32(53),
             &[1, 0, 0, 0, 2, 0, 0, 0],
             &UUID_BYTES,
             b"ab",
-            &le16(1),
-            &le16(1),
+            &le16(0),
+            &bits(&[1]),
             b"a",
-            &le16(1),
-            &le16(3),
+            &le16(0),
+            &bits(&[3]),
         ])
     );
 
@@ -115,11 +111,11 @@ fn bytes() {
         // a message without fields is present with its bit
         (
             MessageFields::new(label("a"), Some(Label::default()), 7),
-            join(&[&le32(7), &[0b1], &le32(9), &le16(1), &le16(1), b"a"]),
+            join(&[&le32(7), &[0b1], &le32(15), &le16(0), &bits(&[1]), b"a"]),
         ),
         (
             MessageFields::new(Label::default(), Some(label("bc")), 7),
-            join(&[&le32(7), &[0b1], &le32(4), &le16(1), &le16(1), b"bc"]),
+            join(&[&le32(7), &[0b1], &le32(4), &le16(0), &bits(&[1]), b"bc"]),
         ),
     ];
     for (value, expected) in test_cases {
@@ -134,23 +130,29 @@ fn validation() {
 
     // a fixed-size struct field is exactly its size
     let test_cases: Vec<(Vec<u8>, bool)> = vec![
-        (join(&[&le16(1), &le16(1), &[0; 8]]), true),
-        (join(&[&le16(1), &le16(1), &[0; 7]]), false),
-        (join(&[&le16(1), &le16(1), &[0; 9]]), false),
+        (join(&[&le16(0), &bits(&[1]), &[0; 8]]), true),
+        (join(&[&le16(0), &bits(&[1]), &[0; 7]]), false),
+        (join(&[&le16(0), &bits(&[1]), &[0; 9]]), false),
         // a struct field of no size
-        (join(&[&le16(1), &le16(4)]), true),
-        (join(&[&le16(1), &le16(4), &[0]]), false),
+        (join(&[&le16(0), &bits(&[4])]), true),
+        (join(&[&le16(0), &bits(&[4]), &[0]]), false),
         // a message field with text that isn't UTF-8
-        (join(&[&le16(1), &le16(3), &le16(1), &le16(1), b"a"]), true),
         (
-            join(&[&le16(1), &le16(3), &le16(1), &le16(1), &[0xFF]]),
+            join(&[&le16(0), &bits(&[3]), &le16(0), &bits(&[1]), b"a"]),
+            true,
+        ),
+        (
+            join(&[&le16(0), &bits(&[3]), &le16(0), &bits(&[1]), &[0xFF]]),
             false,
         ),
-        // a message field with a count of 0
-        (join(&[&le16(1), &le16(3), &le16(0)]), false),
+        // a message field with a header but no fields
+        (join(&[&le16(0), &bits(&[3]), &le16(0), &bits(&[])]), false),
         // a field of the message itself, with an invalid field
-        (join(&[&le16(1), &le16(5), &le16(1), &le16(4)]), true),
-        (join(&[&le16(1), &le16(5), &le16(1), &le16(4), &[0]]), false),
+        (join(&[&le16(0), &bits(&[5]), &le16(0), &bits(&[4])]), true),
+        (
+            join(&[&le16(0), &bits(&[5]), &le16(0), &bits(&[4]), &[0]]),
+            false,
+        ),
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(
@@ -163,18 +165,21 @@ fn validation() {
     // a message in the tail of a struct
     let test_cases: Vec<(Vec<u8>, bool)> = vec![
         (join(&[&le32(7), &[0b0], &le32(4)]), true),
-        (join(&[&le32(7), &[0b0], &le32(6), &le16(0)]), false),
         (
-            join(&[&le32(7), &[0b0], &le32(9), &le16(1), &le16(1), &[0xFF]]),
+            join(&[&le32(7), &[0b0], &le32(14), &le16(0), &bits(&[])]),
+            false,
+        ),
+        (
+            join(&[&le32(7), &[0b0], &le32(15), &le16(0), &bits(&[1]), &[0xFF]]),
             false,
         ),
         // an absent message has an empty entry
         (
-            join(&[&le32(7), &[0b0], &le32(4), &le16(1), &le16(1), b"a"]),
+            join(&[&le32(7), &[0b0], &le32(4), &le16(0), &bits(&[1]), b"a"]),
             false,
         ),
         (
-            join(&[&le32(7), &[0b1], &le32(4), &le16(1), &le16(1), b"a"]),
+            join(&[&le32(7), &[0b1], &le32(4), &le16(0), &bits(&[1]), b"a"]),
             true,
         ),
     ];

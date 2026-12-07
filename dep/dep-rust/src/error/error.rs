@@ -59,7 +59,7 @@ pub enum Error {
     /// The elements of a set are not strictly increasing.
     InvalidSet,
 
-    /// The count of a message is 0, a tag is 0, or its tags are not strictly increasing.
+    /// A message has bytes but no fields, or its high tags are not strictly increasing from 65.
     InvalidMessage,
 
     /// An enum is 0, which is never a tag number.

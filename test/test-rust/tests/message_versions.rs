@@ -7,7 +7,7 @@ use proto_packet_test::messages::empty::{Empty, EmptyRef};
 use proto_packet_test::messages::versions::{
     VersionOne, VersionOneBuf, VersionOneRef, VersionOneView, VersionTwo, VersionTwoRef,
 };
-use support::{join, le16, le32};
+use support::{bits, join, le16, le32};
 
 /// The `VersionTwo` with every field present.
 fn two() -> VersionTwo {
@@ -125,13 +125,13 @@ fn unknown_fields_in_place() {
 #[test]
 fn unknown_fields_validation() {
     // a field a message doesn't have isn't checked, since its type isn't known
-    // [count: 2][tags: 2, 3][ends: 1][id: u32][score: 1 byte]
-    let bytes: Vec<u8> = join(&[&le16(2), &le16(2), &le16(3), &le32(8), &le32(7), &[0xFF]]);
+    // [high count: 0][bits: 2, 3][ends: 1][id: u32][score: 1 byte]
+    let bytes: Vec<u8> = join(&[&le16(0), &bits(&[2, 3]), &le32(8), &le32(7), &[0xFF]]);
     assert!(VersionOneRef::new(bytes.as_slice()).is_ok());
     assert!(VersionTwoRef::new(bytes.as_slice()).is_err());
 
     // the fields it has are still checked
-    let bytes: Vec<u8> = join(&[&le16(2), &le16(2), &le16(3), &le32(7), &[7, 0, 0], &[0xFF]]);
+    let bytes: Vec<u8> = join(&[&le16(0), &bits(&[2, 3]), &le32(7), &[7, 0, 0], &[0xFF]]);
     assert!(VersionOneRef::new(bytes.as_slice()).is_err());
 }
 

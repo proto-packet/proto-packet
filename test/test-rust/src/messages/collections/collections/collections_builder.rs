@@ -64,8 +64,9 @@ impl CollectionsBuilder<'_> {
             + usize::from(self.eight.is_some())
             + usize::from(self.nine.is_some())
             + usize::from(self.ten.is_some());
+        let high: usize = 0;
         let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_count(count);
+            proto_packet::support::MessageLen::with_counts(count, high);
         len.add_value(self.one.as_ref())?;
         len.add_value(self.two.as_ref())?;
         len.add_value(self.three.as_ref())?;
@@ -120,9 +121,10 @@ impl CollectionsBuilder<'_> {
             + usize::from(self.eight.is_some())
             + usize::from(self.nine.is_some())
             + usize::from(self.ten.is_some());
+        let high: usize = 0;
         unsafe {
             let mut encoder: proto_packet::support::MessageEncoder<'_> =
-                proto_packet::support::MessageEncoder::new(target, count);
+                proto_packet::support::MessageEncoder::new(target, count, high);
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(1).unwrap() },
                 self.one.as_ref(),

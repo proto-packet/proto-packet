@@ -207,12 +207,15 @@ impl Tree {
         let count: usize = usize::from(self.value.is_some())
             + usize::from(self.left.is_some())
             + usize::from(self.right.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -252,14 +255,15 @@ impl Tree {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -314,8 +318,8 @@ impl Tree {
         let mut message: Self = unsafe {
             Self {
                 value: fields.decode_unchecked::<u32>(1, 0),
-                left: fields.decode_boxed_unchecked::<crate::boxing::Tree>(2, 1),
-                right: fields.decode_boxed_unchecked::<crate::boxing::Tree>(3, 2),
+                left: fields.decode_boxed_unchecked::<crate::boxing::Tree>(2, 0),
+                right: fields.decode_boxed_unchecked::<crate::boxing::Tree>(3, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };
@@ -343,9 +347,20 @@ unsafe impl proto_packet::io::Source for Tree {
         proto_packet::support::check_nested_levels(levels, 1)?;
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.value.as_ref())?;
-        len.add_field_nested(self.left.as_deref(), levels - 1)?;
-        len.add_field_nested(self.right.as_deref(), levels - 1)?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.value.as_ref(),
+        )?;
+        len.add_field_nested(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.left.as_deref(),
+            levels - 1,
+        )?;
+        len.add_field_nested(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.right.as_deref(),
+            levels - 1,
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }

@@ -93,7 +93,7 @@ impl<'a> ClearNamesRef<'a> {
     /// Gets the `clear_name` field.
     #[must_use]
     pub fn clear_name(&self) -> Option<u8> {
-        unsafe { self.as_message().read_unchecked::<u8>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<u8>(2, 0) }
     }
 }
 

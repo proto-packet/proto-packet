@@ -3,7 +3,7 @@ use crate::io::Source;
 use crate::message::MessageRef;
 use crate::support::{
     FIELD_LEVELS, check_struct_len, decode_u32_unchecked, encode_u16_unchecked,
-    encode_u32_unchecked, set_encoded, set_tail_unchecked,
+    encode_u32_unchecked, encode_u64_unchecked, set_encoded, set_tail_unchecked,
 };
 use std::cmp::Ordering;
 use std::collections::TryReserveError;
@@ -47,7 +47,7 @@ where
 /// - An absent `value` removes the field.
 /// - A field the message has is set in place.
 /// - The value of a field the message has is written over, or the bytes after it move once.
-/// - A field that is added or removed changes the size of the tags & the ends.
+/// - A field that is added or removed changes the size of the ends, & of the high tags for one.
 /// - A field that is added or removed moves the bytes of the message in place.
 ///
 /// # Errors
@@ -65,10 +65,11 @@ pub unsafe fn set_field_value_unchecked(
     match (message.search(tag), value) {
         (Ok(index), Some(value)) => {
             let count: usize = message.len();
+            let high: usize = unsafe { message.high_len_unchecked() };
             unsafe {
                 set_tail_unchecked(
                     bytes,
-                    MessageRef::ends_offset(count),
+                    MessageRef::ends_offset(high),
                     count - 1,
                     index,
                     value,
@@ -77,7 +78,7 @@ pub unsafe fn set_field_value_unchecked(
         }
         (Err(_), None) => Ok(()),
         (Ok(index), None) => {
-            unsafe { remove_field_unchecked(bytes, index) };
+            unsafe { remove_field_unchecked(bytes, index, tag) };
             Ok(())
         }
         (Err(index), Some(value)) => unsafe { add_field_unchecked(bytes, index, tag, value) },
@@ -94,7 +95,7 @@ pub unsafe fn set_field_value_unchecked(
 pub unsafe fn clear_field_unchecked(bytes: &mut Vec<u8>, tag: NonZeroU16) {
     let message: MessageRef<'_> = unsafe { MessageRef::new_unchecked(bytes.as_slice()) };
     if let Ok(index) = message.search(tag.get()) {
-        unsafe { remove_field_unchecked(bytes, index) };
+        unsafe { remove_field_unchecked(bytes, index, tag.get()) };
     }
 }
 
@@ -102,8 +103,9 @@ pub unsafe fn clear_field_unchecked(bytes: &mut Vec<u8>, tag: NonZeroU16) {
 ///
 /// # Note
 /// - The field is added in place, at the `index` of its tag.
-/// - The values after the field move by the size of a tag, an end & the value.
-/// - The values before the field move by the size of a tag & an end.
+/// - The values after the field move by the size of its high tag, an end & the value.
+/// - The values before the field move by the size of its high tag & an end.
+/// - A tag that is a bit has no size, since it is a bit that is set.
 /// - Each end is written again from the end it had.
 /// - No value is copied twice, & nothing is encoded again.
 ///
@@ -124,7 +126,8 @@ unsafe fn add_field_unchecked(
         return add_first_field(bytes, tag, value);
     }
     let layout: Layout = Layout::new(bytes, count);
-    let added: usize = MessageRef::TAG_SIZE + MessageRef::END_SIZE;
+    let tag_size: usize = Layout::tag_size(tag);
+    let added: usize = tag_size + MessageRef::END_SIZE;
     let new_len: usize = check_struct_len(layout.len + added + value.len())?;
     let start: usize = layout.start(bytes, index);
     let at: usize = layout.ends + start;
@@ -134,7 +137,7 @@ unsafe fn add_field_unchecked(
     bytes.copy_within(at..layout.len, at + added + value.len());
     bytes[at + added..at + added + value.len()].copy_from_slice(value);
     bytes.copy_within(layout.values..at, layout.values + added);
-    unsafe { layout.write_added_ends(bytes, index, start, value.len()) };
+    unsafe { layout.write_added_ends(bytes, index, start, value.len(), tag_size) };
     unsafe { layout.write_added_tag(bytes, index, tag) };
     Ok(())
 }
@@ -144,25 +147,32 @@ unsafe fn add_field_unchecked(
 /// # Errors
 /// Returns an error if the message would be more than `u32::MAX` bytes, or can't be allocated.
 fn add_first_field(bytes: &mut Vec<u8>, tag: u16, value: &[u8]) -> Result<(), Error> {
-    let len: usize = check_struct_len(MessageRef::header_size(1) + value.len())?;
+    let is_bit: bool = MessageRef::is_bit_tag(tag);
+    let high: u16 = u16::from(!is_bit);
+    let len: usize = check_struct_len(MessageRef::header_size(1, usize::from(high)) + value.len())?;
     reserve(bytes, len)?;
-    bytes.extend_from_slice(&1u16.to_le_bytes());
-    bytes.extend_from_slice(&tag.to_le_bytes());
+    bytes.extend_from_slice(&high.to_le_bytes());
+    if is_bit {
+        bytes.extend_from_slice(&unsafe { MessageRef::tag_bit(tag) }.to_le_bytes());
+    } else {
+        bytes.extend_from_slice(&0u64.to_le_bytes());
+        bytes.extend_from_slice(&tag.to_le_bytes());
+    }
     bytes.extend_from_slice(value);
     Ok(())
 }
 
-/// Removes the field at the `index` of the encoded message in the `bytes`, in place.
+/// Removes the field with the `tag` at the `index` of the encoded message in the `bytes`.
 ///
 /// # Note
-/// - The values after the field move by the size of a tag, an end & the value.
-/// - The values before the field move by the size of a tag & an end.
+/// - The values after the field move by the size of its high tag, an end & the value.
+/// - The values before the field move by the size of its high tag & an end.
 /// - Each end is written again from the end it had.
 /// - A message without fields has no bytes.
 ///
 /// # Safety
-/// The `bytes` must be a valid message, & the `index` must be less than its number of fields.
-unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize) {
+/// The `bytes` must be a valid message, & the `index` must be of the field with the `tag`.
+unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize, tag: u16) {
     let count: usize = unsafe { MessageRef::new_unchecked(bytes.as_slice()) }.len();
     debug_assert!(index < count);
 
@@ -171,13 +181,14 @@ unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize) {
         return;
     }
     let layout: Layout = Layout::new(bytes, count);
-    let removed: usize = MessageRef::TAG_SIZE + MessageRef::END_SIZE;
+    let tag_size: usize = Layout::tag_size(tag);
+    let removed: usize = tag_size + MessageRef::END_SIZE;
     let start: usize = layout.start(bytes, index);
     let len: usize = layout.end(bytes, index) - start;
     let (from, to): (usize, usize) = (layout.ends + start, layout.ends + start + len);
 
-    unsafe { layout.write_removed_tag(bytes, index) };
-    unsafe { layout.write_removed_ends(bytes, index, len) };
+    unsafe { layout.write_removed_tag(bytes, index, tag) };
+    unsafe { layout.write_removed_ends(bytes, index, len, tag_size) };
     bytes.copy_within(layout.values..from, layout.values - removed);
     bytes.copy_within(to..layout.len, from - removed);
     bytes.truncate(layout.len - removed - len);
@@ -190,6 +201,8 @@ unsafe fn remove_field_unchecked(bytes: &mut Vec<u8>, index: usize) {
 #[derive(Copy, Clone, Debug)]
 struct Layout {
     count: usize,
+    bits: u64,
+    high: usize,
     ends: usize,
     values: usize,
     len: usize,
@@ -202,12 +215,31 @@ impl Layout {
     fn new(bytes: &[u8], count: usize) -> Self {
         debug_assert!(count > 0);
 
+        let message: MessageRef<'_> = unsafe { MessageRef::new_unchecked(bytes) };
+        let high: usize = unsafe { message.high_len_unchecked() };
         Self {
             count,
-            ends: MessageRef::ends_offset(count),
-            values: MessageRef::header_size(count),
+            bits: unsafe { message.bits_unchecked() },
+            high,
+            ends: MessageRef::ends_offset(high),
+            values: MessageRef::header_size(count, high),
             len: bytes.len(),
         }
+    }
+
+    /// Gets the size the `tag` takes in the header, besides its end.
+    const fn tag_size(tag: u16) -> usize {
+        if MessageRef::is_bit_tag(tag) {
+            0
+        } else {
+            MessageRef::TAG_SIZE
+        }
+    }
+
+    /// Gets the offset of the high tag of the field at the `index`.
+    const fn high_tag_offset(&self, index: usize) -> usize {
+        let low: usize = self.bits.count_ones() as usize;
+        MessageRef::HIGH_TAGS_OFFSET + MessageRef::TAG_SIZE * (index - low)
     }
 }
 
@@ -243,13 +275,21 @@ impl Layout {
     /// Writes the ends of the `bytes` once the value at the `start` of the `len` is added.
     ///
     /// # Note
-    /// - The value is added at the `index`, & the end list moves a tag later.
-    /// - Each new end is a tag later than its old end, & the value later after the `index`.
+    /// - The value is added at the `index`, & the end list moves by the `tag_size`.
+    /// - Each new end is an end later than its old end, & the value later after the `index`.
+    /// - The new end list starts at or after the old one.
     /// - So the ends are written from the last, & no old end is written over before it is read.
     ///
     /// # Safety
     /// The `bytes` must have the room for the end list of the added field.
-    unsafe fn write_added_ends(&self, bytes: &mut [u8], index: usize, start: usize, len: usize) {
+    unsafe fn write_added_ends(
+        &self,
+        bytes: &mut [u8],
+        index: usize,
+        start: usize,
+        len: usize,
+        tag_size: usize,
+    ) {
         let shift: usize = MessageRef::END_SIZE;
         for field in (0..self.count).rev() {
             let end: usize = match field.cmp(&index) {
@@ -257,46 +297,69 @@ impl Layout {
                 Ordering::Equal => start + shift + len,
                 Ordering::Greater => self.end(bytes, field - 1) + shift + len,
             };
-            let offset: usize = self.ends + MessageRef::TAG_SIZE + MessageRef::END_SIZE * field;
+            let offset: usize = self.ends + tag_size + MessageRef::END_SIZE * field;
             unsafe { encode_u32_unchecked(end as u32, bytes, offset) };
         }
     }
 
-    /// Writes the `tag` of the field added at the `index` of the `bytes`, & the count.
+    /// Writes the `tag` of the field added at the `index` of the `bytes`.
+    ///
+    /// # Note
+    /// - A tag that is a bit is set, & a high tag is added with the count of high tags.
     ///
     /// # Safety
-    /// The end list must have moved a tag later already.
+    /// The end list must have moved by the size of a high tag already.
     unsafe fn write_added_tag(&self, bytes: &mut [u8], index: usize, tag: u16) {
-        let tag_offset: usize = MessageRef::TAG_SIZE + MessageRef::TAG_SIZE * index;
-        bytes.copy_within(tag_offset..self.ends, tag_offset + MessageRef::TAG_SIZE);
-        unsafe { encode_u16_unchecked(tag, bytes, tag_offset) };
-        unsafe { encode_u16_unchecked((self.count + 1) as u16, bytes, 0) };
+        if MessageRef::is_bit_tag(tag) {
+            let bits: u64 = self.bits | unsafe { MessageRef::tag_bit(tag) };
+            unsafe { encode_u64_unchecked(bits, bytes, MessageRef::BITS_OFFSET) };
+        } else {
+            let tag_offset: usize = self.high_tag_offset(index);
+            bytes.copy_within(tag_offset..self.ends, tag_offset + MessageRef::TAG_SIZE);
+            unsafe { encode_u16_unchecked(tag, bytes, tag_offset) };
+            unsafe { encode_u16_unchecked((self.high + 1) as u16, bytes, 0) };
+        }
     }
 }
 
 impl Layout {
     //! Remove
 
-    /// Removes the tag of the field at the `index` of the `bytes`, & writes the count.
+    /// Removes the `tag` of the field at the `index` of the `bytes`.
+    ///
+    /// # Note
+    /// - A tag that is a bit is cleared, & a high tag is removed with the count of high tags.
     ///
     /// # Safety
-    /// The `index` must be less than the count.
-    unsafe fn write_removed_tag(&self, bytes: &mut [u8], index: usize) {
-        let tag_offset: usize = MessageRef::TAG_SIZE + MessageRef::TAG_SIZE * index;
-        bytes.copy_within(tag_offset + MessageRef::TAG_SIZE..self.ends, tag_offset);
-        unsafe { encode_u16_unchecked((self.count - 1) as u16, bytes, 0) };
+    /// The `index` must be of the field with the `tag`.
+    unsafe fn write_removed_tag(&self, bytes: &mut [u8], index: usize, tag: u16) {
+        if MessageRef::is_bit_tag(tag) {
+            let bits: u64 = self.bits & !unsafe { MessageRef::tag_bit(tag) };
+            unsafe { encode_u64_unchecked(bits, bytes, MessageRef::BITS_OFFSET) };
+        } else {
+            let tag_offset: usize = self.high_tag_offset(index);
+            bytes.copy_within(tag_offset + MessageRef::TAG_SIZE..self.ends, tag_offset);
+            unsafe { encode_u16_unchecked((self.high - 1) as u16, bytes, 0) };
+        }
     }
 
     /// Writes the ends of the `bytes` once the value of the `len` at the `index` is removed.
     ///
     /// # Note
-    /// - The end list moves a tag earlier, & loses the end of the field.
-    /// - Each new end is a tag earlier than its old end, & the value earlier after the `index`.
+    /// - The end list moves by the `tag_size`, & loses the end of the field.
+    /// - Each new end is an end earlier than its old end, & the value earlier after the `index`.
+    /// - The new end list starts at or before the old one.
     /// - So the ends are written from the first, & no old end is written over before it is read.
     ///
     /// # Safety
     /// The `index` must be less than the count, which is more than 1.
-    unsafe fn write_removed_ends(&self, bytes: &mut [u8], index: usize, len: usize) {
+    unsafe fn write_removed_ends(
+        &self,
+        bytes: &mut [u8],
+        index: usize,
+        len: usize,
+        tag_size: usize,
+    ) {
         let shift: usize = MessageRef::END_SIZE;
         for field in 0..self.count - 2 {
             let old: usize = if field < index { field } else { field + 1 };
@@ -305,7 +368,7 @@ impl Layout {
             } else {
                 self.end(bytes, old) - shift
             };
-            let offset: usize = self.ends - MessageRef::TAG_SIZE + MessageRef::END_SIZE * field;
+            let offset: usize = self.ends - tag_size + MessageRef::END_SIZE * field;
             unsafe { encode_u32_unchecked(end as u32, bytes, offset) };
         }
     }

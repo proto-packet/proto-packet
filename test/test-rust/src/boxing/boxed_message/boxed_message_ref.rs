@@ -97,7 +97,7 @@ impl<'a> BoxedMessageRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<proto_packet::io::ArrayRef<'a, u8, 2>> {
-        unsafe { self.as_message().read_unchecked::<[u8; 2]>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<[u8; 2]>(2, 0) }
     }
 
     /// Gets the `three` field.
@@ -107,7 +107,7 @@ impl<'a> BoxedMessageRef<'a> {
     ) -> Option<<Option<crate::boxing::Point> as proto_packet::io::Element>::Ref<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Option<crate::boxing::Point>>(3, 2)
+                .read_unchecked::<Option<crate::boxing::Point>>(3, 0)
         }
     }
 }

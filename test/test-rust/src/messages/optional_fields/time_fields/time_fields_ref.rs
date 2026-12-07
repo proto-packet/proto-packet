@@ -106,7 +106,7 @@ impl<'a> TimeFieldsRef<'a> {
     {
         unsafe {
             self.as_message()
-                .read_unchecked::<Option<proto_packet::types::Microtime>>(2, 1)
+                .read_unchecked::<Option<proto_packet::types::Microtime>>(2, 0)
         }
     }
 
@@ -118,7 +118,7 @@ impl<'a> TimeFieldsRef<'a> {
     {
         unsafe {
             self.as_message()
-                .read_unchecked::<Option<proto_packet::types::Millitime>>(3, 2)
+                .read_unchecked::<Option<proto_packet::types::Millitime>>(3, 0)
         }
     }
 
@@ -129,7 +129,7 @@ impl<'a> TimeFieldsRef<'a> {
     ) -> Option<<Option<proto_packet::types::Date> as proto_packet::io::Element>::Ref<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Option<proto_packet::types::Date>>(4, 3)
+                .read_unchecked::<Option<proto_packet::types::Date>>(4, 0)
         }
     }
 
@@ -140,7 +140,7 @@ impl<'a> TimeFieldsRef<'a> {
     ) -> Option<<Option<proto_packet::types::Duration> as proto_packet::io::Element>::Ref<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Option<proto_packet::types::Duration>>(5, 4)
+                .read_unchecked::<Option<proto_packet::types::Duration>>(5, 0)
         }
     }
 }

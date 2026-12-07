@@ -100,7 +100,7 @@ impl<'a> AliasesRef<'a> {
     pub fn empty_message(&self) -> Option<crate::messages::empty::EmptyRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::messages::empty::Empty>(2, 1)
+                .read_unchecked::<crate::messages::empty::Empty>(2, 0)
         }
     }
 
@@ -109,7 +109,7 @@ impl<'a> AliasesRef<'a> {
     pub fn point(&self) -> Option<crate::structs::nested::PointRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::structs::nested::Point>(3, 2)
+                .read_unchecked::<crate::structs::nested::Point>(3, 0)
         }
     }
 
@@ -118,7 +118,7 @@ impl<'a> AliasesRef<'a> {
     pub fn boxing_point(&self) -> Option<crate::boxing::PointRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::boxing::Point>(4, 3)
+                .read_unchecked::<crate::boxing::Point>(4, 0)
         }
     }
 }

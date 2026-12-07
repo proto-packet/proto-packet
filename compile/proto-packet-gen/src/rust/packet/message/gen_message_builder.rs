@@ -64,7 +64,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The fields are counted first, as they are when they are written.
-    /// - The count is only added up once where both functions are inlined.
+    /// - The counts are only added up once where both functions are inlined.
     /// - A value of a fixed size is then added without a test of its field.
     /// - A field that is read & written with its levels has the levels left for it.
     /// - The levels left for a field are one less than the message has.
@@ -78,7 +78,11 @@ impl RustGenerator {
             self.message_count_expression(context, "self")
         ));
         len.add_semi(format!(
-            "let mut len: {0}::MessageLen = {0}::MessageLen::with_count(count)",
+            "let high: usize = {}",
+            self.message_high_count_expression(context, "self")
+        ));
+        len.add_semi(format!(
+            "let mut len: {0}::MessageLen = {0}::MessageLen::with_counts(count, high)",
             Self::SUPPORT
         ));
         for field in context.fields_by_tag() {
@@ -107,7 +111,7 @@ impl RustGenerator {
                 .with_literal("0");
         }
         let mut encode: UnsafeBlock = UnsafeBlock::default().with_semi(format!(
-            "let mut encoder: {0}::MessageEncoder<'_> = {0}::MessageEncoder::new(target, count)",
+            "let mut encoder: {0}::MessageEncoder<'_> = {0}::MessageEncoder::new(target, count, high)",
             Self::SUPPORT
         ));
         for field in context.fields_by_tag() {
@@ -121,6 +125,10 @@ impl RustGenerator {
             .with_semi(format!(
                 "let count: usize = {}",
                 self.message_count_expression(context, "self")
+            ))
+            .with_semi(format!(
+                "let high: usize = {}",
+                self.message_high_count_expression(context, "self")
             ))
             .with_statement(encode.with_literal("encoder.finish()"))
     }

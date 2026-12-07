@@ -101,55 +101,55 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<u16> {
-        unsafe { self.as_message().read_unchecked::<u16>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<u16>(2, 0) }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<u32>(3, 0) }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<u64> {
-        unsafe { self.as_message().read_unchecked::<u64>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<u64>(4, 0) }
     }
 
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> Option<u128> {
-        unsafe { self.as_message().read_unchecked::<u128>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<u128>(5, 0) }
     }
 
     /// Gets the `six` field.
     #[must_use]
     pub fn six(&self) -> Option<i8> {
-        unsafe { self.as_message().read_unchecked::<i8>(6, 5) }
+        unsafe { self.as_message().read_unchecked::<i8>(6, 0) }
     }
 
     /// Gets the `seven` field.
     #[must_use]
     pub fn seven(&self) -> Option<i16> {
-        unsafe { self.as_message().read_unchecked::<i16>(7, 6) }
+        unsafe { self.as_message().read_unchecked::<i16>(7, 0) }
     }
 
     /// Gets the `eight` field.
     #[must_use]
     pub fn eight(&self) -> Option<i32> {
-        unsafe { self.as_message().read_unchecked::<i32>(8, 7) }
+        unsafe { self.as_message().read_unchecked::<i32>(8, 0) }
     }
 
     /// Gets the `nine` field.
     #[must_use]
     pub fn nine(&self) -> Option<i64> {
-        unsafe { self.as_message().read_unchecked::<i64>(9, 8) }
+        unsafe { self.as_message().read_unchecked::<i64>(9, 0) }
     }
 
     /// Gets the `ten` field.
     #[must_use]
     pub fn ten(&self) -> Option<i128> {
-        unsafe { self.as_message().read_unchecked::<i128>(10, 9) }
+        unsafe { self.as_message().read_unchecked::<i128>(10, 0) }
     }
 }
 

@@ -130,8 +130,9 @@ impl RustGenerator {
     /// Generates the impl block with the getters of the fields.
     ///
     /// # Note
-    /// - A getter finds its field by a binary search of the tags.
-    /// - The search starts where the field is in a message that has all its fields.
+    /// - A getter finds a field with a bit by its bit.
+    /// - A getter finds a field with a high tag by a binary search of the high tags.
+    /// - The search starts where the high tag is in a message that has all its high tags.
     fn gen_message_ref_fields(&self, context: &MessageContext) -> ImplBlock {
         let mut fields: ImplBlock = ImplBlock::from(self.ref_type(context, "'a"))
             .with_generic("'a")
@@ -146,7 +147,7 @@ impl RustGenerator {
                         "unsafe {{ self.as_message().read_unchecked::<{}>({}, {}) }}",
                         field.value_type(),
                         field.tag_number(),
-                        field.tag_index()
+                        field.high_index()
                     )),
             );
         }

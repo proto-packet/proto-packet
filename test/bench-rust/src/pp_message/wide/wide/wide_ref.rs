@@ -123,187 +123,187 @@ impl<'a> WideRef<'a> {
     /// Gets the `f02` field.
     #[must_use]
     pub fn f02(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<u32>(2, 0) }
     }
 
     /// Gets the `f03` field.
     #[must_use]
     pub fn f03(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<u32>(3, 0) }
     }
 
     /// Gets the `f04` field.
     #[must_use]
     pub fn f04(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<u32>(4, 0) }
     }
 
     /// Gets the `f05` field.
     #[must_use]
     pub fn f05(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<u32>(5, 0) }
     }
 
     /// Gets the `f06` field.
     #[must_use]
     pub fn f06(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(6, 5) }
+        unsafe { self.as_message().read_unchecked::<u32>(6, 0) }
     }
 
     /// Gets the `f07` field.
     #[must_use]
     pub fn f07(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(7, 6) }
+        unsafe { self.as_message().read_unchecked::<u32>(7, 0) }
     }
 
     /// Gets the `f08` field.
     #[must_use]
     pub fn f08(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(8, 7) }
+        unsafe { self.as_message().read_unchecked::<u32>(8, 0) }
     }
 
     /// Gets the `f09` field.
     #[must_use]
     pub fn f09(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(9, 8) }
+        unsafe { self.as_message().read_unchecked::<u32>(9, 0) }
     }
 
     /// Gets the `f10` field.
     #[must_use]
     pub fn f10(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(10, 9) }
+        unsafe { self.as_message().read_unchecked::<u32>(10, 0) }
     }
 
     /// Gets the `f11` field.
     #[must_use]
     pub fn f11(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(11, 10) }
+        unsafe { self.as_message().read_unchecked::<u32>(11, 0) }
     }
 
     /// Gets the `f12` field.
     #[must_use]
     pub fn f12(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(12, 11) }
+        unsafe { self.as_message().read_unchecked::<u32>(12, 0) }
     }
 
     /// Gets the `f13` field.
     #[must_use]
     pub fn f13(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(13, 12) }
+        unsafe { self.as_message().read_unchecked::<u32>(13, 0) }
     }
 
     /// Gets the `f14` field.
     #[must_use]
     pub fn f14(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(14, 13) }
+        unsafe { self.as_message().read_unchecked::<u32>(14, 0) }
     }
 
     /// Gets the `f15` field.
     #[must_use]
     pub fn f15(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(15, 14) }
+        unsafe { self.as_message().read_unchecked::<u32>(15, 0) }
     }
 
     /// Gets the `f16` field.
     #[must_use]
     pub fn f16(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(16, 15) }
+        unsafe { self.as_message().read_unchecked::<u32>(16, 0) }
     }
 
     /// Gets the `f17` field.
     #[must_use]
     pub fn f17(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(17, 16) }
+        unsafe { self.as_message().read_unchecked::<u32>(17, 0) }
     }
 
     /// Gets the `f18` field.
     #[must_use]
     pub fn f18(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(18, 17) }
+        unsafe { self.as_message().read_unchecked::<u32>(18, 0) }
     }
 
     /// Gets the `f19` field.
     #[must_use]
     pub fn f19(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(19, 18) }
+        unsafe { self.as_message().read_unchecked::<u32>(19, 0) }
     }
 
     /// Gets the `f20` field.
     #[must_use]
     pub fn f20(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(20, 19) }
+        unsafe { self.as_message().read_unchecked::<u32>(20, 0) }
     }
 
     /// Gets the `f21` field.
     #[must_use]
     pub fn f21(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(21, 20) }
+        unsafe { self.as_message().read_unchecked::<u32>(21, 0) }
     }
 
     /// Gets the `f22` field.
     #[must_use]
     pub fn f22(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(22, 21) }
+        unsafe { self.as_message().read_unchecked::<u32>(22, 0) }
     }
 
     /// Gets the `f23` field.
     #[must_use]
     pub fn f23(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(23, 22) }
+        unsafe { self.as_message().read_unchecked::<u32>(23, 0) }
     }
 
     /// Gets the `f24` field.
     #[must_use]
     pub fn f24(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(24, 23) }
+        unsafe { self.as_message().read_unchecked::<u32>(24, 0) }
     }
 
     /// Gets the `f25` field.
     #[must_use]
     pub fn f25(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(25, 24) }
+        unsafe { self.as_message().read_unchecked::<u32>(25, 0) }
     }
 
     /// Gets the `f26` field.
     #[must_use]
     pub fn f26(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(26, 25) }
+        unsafe { self.as_message().read_unchecked::<u32>(26, 0) }
     }
 
     /// Gets the `f27` field.
     #[must_use]
     pub fn f27(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(27, 26) }
+        unsafe { self.as_message().read_unchecked::<u32>(27, 0) }
     }
 
     /// Gets the `f28` field.
     #[must_use]
     pub fn f28(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(28, 27) }
+        unsafe { self.as_message().read_unchecked::<u32>(28, 0) }
     }
 
     /// Gets the `f29` field.
     #[must_use]
     pub fn f29(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(29, 28) }
+        unsafe { self.as_message().read_unchecked::<u32>(29, 0) }
     }
 
     /// Gets the `f30` field.
     #[must_use]
     pub fn f30(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(30, 29) }
+        unsafe { self.as_message().read_unchecked::<u32>(30, 0) }
     }
 
     /// Gets the `f31` field.
     #[must_use]
     pub fn f31(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(31, 30) }
+        unsafe { self.as_message().read_unchecked::<u32>(31, 0) }
     }
 
     /// Gets the `f32` field.
     #[must_use]
     pub fn f32(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(32, 31) }
+        unsafe { self.as_message().read_unchecked::<u32>(32, 0) }
     }
 }
 

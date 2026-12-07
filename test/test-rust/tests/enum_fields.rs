@@ -12,7 +12,7 @@ use proto_packet_test::enums::fields::{
 };
 use std::collections::BTreeMap;
 use std::num::NonZeroU16;
-use support::{join, le16, le32};
+use support::{bits, join, le16, le32};
 
 /// Gets the color with the `tag_number`, which can be one it has no case for.
 fn color(tag_number: u16) -> Color {
@@ -133,7 +133,7 @@ fn bytes() {
     // an enum is 2 bytes in a message
     assert_eq!(
         encode!(&EnumMessage::default().with_one(Some(Color::Blue))),
-        join(&[&le16(1), &le16(1), &le16(3)])
+        join(&[&le16(0), &bits(&[1]), &le16(3)])
     );
 }
 
@@ -196,11 +196,11 @@ fn validation() {
 
     // an enum of a message is 2 bytes that aren't 0
     let test_cases: Vec<(Vec<u8>, bool)> = vec![
-        (join(&[&le16(1), &le16(1), &le16(3)]), true),
-        (join(&[&le16(1), &le16(1), &le16(4)]), true),
-        (join(&[&le16(1), &le16(1), &le16(0)]), false),
-        (join(&[&le16(1), &le16(1), &[3]]), false),
-        (join(&[&le16(1), &le16(1), &[3, 0, 0]]), false),
+        (join(&[&le16(0), &bits(&[1]), &le16(3)]), true),
+        (join(&[&le16(0), &bits(&[1]), &le16(4)]), true),
+        (join(&[&le16(0), &bits(&[1]), &le16(0)]), false),
+        (join(&[&le16(0), &bits(&[1]), &[3]]), false),
+        (join(&[&le16(0), &bits(&[1]), &[3, 0, 0]]), false),
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(

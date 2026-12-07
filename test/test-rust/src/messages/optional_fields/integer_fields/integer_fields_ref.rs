@@ -101,55 +101,55 @@ impl<'a> IntegerFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<<Option<u16> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<u16>>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<Option<u16>>(2, 0) }
     }
 
     /// Gets the `three` field.
     #[must_use]
     pub fn three(&self) -> Option<<Option<u32> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<u32>>(3, 2) }
+        unsafe { self.as_message().read_unchecked::<Option<u32>>(3, 0) }
     }
 
     /// Gets the `four` field.
     #[must_use]
     pub fn four(&self) -> Option<<Option<u64> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<u64>>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<Option<u64>>(4, 0) }
     }
 
     /// Gets the `five` field.
     #[must_use]
     pub fn five(&self) -> Option<<Option<u128> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<u128>>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<Option<u128>>(5, 0) }
     }
 
     /// Gets the `six` field.
     #[must_use]
     pub fn six(&self) -> Option<<Option<i8> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<i8>>(6, 5) }
+        unsafe { self.as_message().read_unchecked::<Option<i8>>(6, 0) }
     }
 
     /// Gets the `seven` field.
     #[must_use]
     pub fn seven(&self) -> Option<<Option<i16> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<i16>>(7, 6) }
+        unsafe { self.as_message().read_unchecked::<Option<i16>>(7, 0) }
     }
 
     /// Gets the `eight` field.
     #[must_use]
     pub fn eight(&self) -> Option<<Option<i32> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<i32>>(8, 7) }
+        unsafe { self.as_message().read_unchecked::<Option<i32>>(8, 0) }
     }
 
     /// Gets the `nine` field.
     #[must_use]
     pub fn nine(&self) -> Option<<Option<i64> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<i64>>(9, 8) }
+        unsafe { self.as_message().read_unchecked::<Option<i64>>(9, 0) }
     }
 
     /// Gets the `ten` field.
     #[must_use]
     pub fn ten(&self) -> Option<<Option<i128> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<i128>>(10, 9) }
+        unsafe { self.as_message().read_unchecked::<Option<i128>>(10, 0) }
     }
 }
 

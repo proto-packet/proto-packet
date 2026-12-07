@@ -102,7 +102,7 @@ impl<'a> EnumMessageRef<'a> {
     pub fn two(&self) -> Option<proto_packet::io::ListRef<'a, crate::enums::colors::Color>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Vec<crate::enums::colors::Color>>(2, 1)
+                .read_unchecked::<Vec<crate::enums::colors::Color>>(2, 0)
         }
     }
 
@@ -114,7 +114,7 @@ impl<'a> EnumMessageRef<'a> {
         proto_packet::io::MapRef<'a, crate::enums::colors::Color, crate::enums::colors::Level>,
     > {
         unsafe {
-            self.as_message().read_unchecked::<std::collections::BTreeMap<crate::enums::colors::Color, crate::enums::colors::Level>>(3, 2)
+            self.as_message().read_unchecked::<std::collections::BTreeMap<crate::enums::colors::Color, crate::enums::colors::Level>>(3, 0)
         }
     }
 }

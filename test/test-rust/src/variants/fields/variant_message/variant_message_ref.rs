@@ -102,7 +102,7 @@ impl<'a> VariantMessageRef<'a> {
     pub fn two(&self) -> Option<proto_packet::io::ListRef<'a, crate::variants::shapes::Shape>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Vec<crate::variants::shapes::Shape>>(2, 1)
+                .read_unchecked::<Vec<crate::variants::shapes::Shape>>(2, 0)
         }
     }
 
@@ -122,7 +122,7 @@ impl<'a> VariantMessageRef<'a> {
                 .read_unchecked::<std::collections::BTreeMap<
                     crate::variants::shapes::Shape,
                     crate::variants::shapes::Shape,
-                >>(3, 2)
+                >>(3, 0)
         }
     }
 }

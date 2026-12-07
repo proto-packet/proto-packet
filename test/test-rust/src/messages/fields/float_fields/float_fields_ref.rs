@@ -98,7 +98,7 @@ impl<'a> FloatFieldsRef<'a> {
     pub fn two(&self) -> Option<proto_packet::types::Float64> {
         unsafe {
             self.as_message()
-                .read_unchecked::<proto_packet::types::Float64>(2, 1)
+                .read_unchecked::<proto_packet::types::Float64>(2, 0)
         }
     }
 }

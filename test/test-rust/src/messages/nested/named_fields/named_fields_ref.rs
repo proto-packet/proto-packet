@@ -113,7 +113,7 @@ impl<'a> NamedFieldsRef<'a> {
     pub fn two(&self) -> Option<crate::structs::types::SpecialTypesRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::structs::types::SpecialTypes>(2, 1)
+                .read_unchecked::<crate::structs::types::SpecialTypes>(2, 0)
         }
     }
 
@@ -122,7 +122,7 @@ impl<'a> NamedFieldsRef<'a> {
     pub fn three(&self) -> Option<crate::messages::nested::LabelRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::messages::nested::Label>(3, 2)
+                .read_unchecked::<crate::messages::nested::Label>(3, 0)
         }
     }
 
@@ -131,7 +131,7 @@ impl<'a> NamedFieldsRef<'a> {
     pub fn four(&self) -> Option<crate::structs::empty::EmptyRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::structs::empty::Empty>(4, 3)
+                .read_unchecked::<crate::structs::empty::Empty>(4, 0)
         }
     }
 
@@ -140,7 +140,7 @@ impl<'a> NamedFieldsRef<'a> {
     pub fn five(&self) -> Option<crate::messages::nested::NamedFieldsRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::messages::nested::NamedFields>(5, 4)
+                .read_unchecked::<crate::messages::nested::NamedFields>(5, 0)
         }
     }
 }

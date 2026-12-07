@@ -170,7 +170,11 @@ fn errors() {
     assert_eq!(error.reason(), bad_request);
     assert_eq!(error.message(), Some("expected at least 8 bytes, got 3"));
     assert_eq!(
-        reason(handle(&service, "greet", &[1, 0, 1, 0, 0xFF])),
+        reason(handle(
+            &service,
+            "greet",
+            &[0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0xFF]
+        )),
         Err(bad_request)
     );
 

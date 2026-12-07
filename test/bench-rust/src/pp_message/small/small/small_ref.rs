@@ -99,7 +99,7 @@ impl<'a> SmallRef<'a> {
     /// Gets the `user_id` field.
     #[must_use]
     pub fn user_id(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<u32>(2, 0) }
     }
 
     /// Gets the `created` field.
@@ -107,20 +107,20 @@ impl<'a> SmallRef<'a> {
     pub fn created(&self) -> Option<proto_packet::types::Millitime> {
         unsafe {
             self.as_message()
-                .read_unchecked::<proto_packet::types::Millitime>(3, 2)
+                .read_unchecked::<proto_packet::types::Millitime>(3, 0)
         }
     }
 
     /// Gets the `name` field.
     #[must_use]
     pub fn name(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<String>(4, 0) }
     }
 
     /// Gets the `email` field.
     #[must_use]
     pub fn email(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<String>(5, 0) }
     }
 
     /// Gets the `role` field.
@@ -128,20 +128,20 @@ impl<'a> SmallRef<'a> {
     pub fn role(&self) -> Option<crate::pp_message::small::Role> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::pp_message::small::Role>(6, 5)
+                .read_unchecked::<crate::pp_message::small::Role>(6, 0)
         }
     }
 
     /// Gets the `active` field.
     #[must_use]
     pub fn active(&self) -> Option<bool> {
-        unsafe { self.as_message().read_unchecked::<bool>(7, 6) }
+        unsafe { self.as_message().read_unchecked::<bool>(7, 0) }
     }
 
     /// Gets the `age` field.
     #[must_use]
     pub fn age(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(8, 7) }
+        unsafe { self.as_message().read_unchecked::<u32>(8, 0) }
     }
 }
 

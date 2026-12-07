@@ -11,7 +11,7 @@ use proto_packet_test::boxing::{
     LargeStructMut, LargeStructViewMut, LargeVariant, Link, Node, NodeBuf, NodeBuilder, NodeRef,
     NodeView, Point, Tree, TreeBuf, TreeRef, TreeView,
 };
-use support::{join, le16};
+use support::{bits, join, le16};
 
 /// Creates the list of nodes of the `values`, in order.
 fn nodes(values: &[u32]) -> Node {
@@ -236,7 +236,7 @@ fn large_arrays() {
     assert_eq!(value.large().as_slice(), array.as_slice());
     assert_eq!(encode!(&value), array);
 
-    let bytes: Vec<u8> = join(&[&le16(1), &le16(1), array.as_slice()]);
+    let bytes: Vec<u8> = join(&[&le16(0), &bits(&[1]), array.as_slice()]);
     let value: LargeMessage = LargeMessage::decode_from_slice(bytes.as_slice()).unwrap();
     assert_eq!(
         value
@@ -289,7 +289,7 @@ fn large_arrays_serde() {
     let postcard: Vec<u8> = postcard::to_stdvec(&value).unwrap();
     assert!(postcard::from_bytes::<LargeStruct>(&postcard).unwrap() == value);
 
-    let bytes: Vec<u8> = join(&[&le16(1), &le16(1), array.as_slice()]);
+    let bytes: Vec<u8> = join(&[&le16(0), &bits(&[1]), array.as_slice()]);
     let value: LargeMessage = LargeMessage::decode_from_slice(bytes.as_slice()).unwrap();
     let json: String = serde_json::to_string(&value).unwrap();
     assert!(serde_json::from_str::<LargeMessage>(&json).unwrap() == value);

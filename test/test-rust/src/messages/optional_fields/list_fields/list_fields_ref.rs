@@ -94,7 +94,7 @@ impl<'a> ListFieldsRef<'a> {
     /// Gets the `two` field.
     #[must_use]
     pub fn two(&self) -> Option<<Option<Vec<u8>> as proto_packet::io::Element>::Ref<'a>> {
-        unsafe { self.as_message().read_unchecked::<Option<Vec<u8>>>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<Option<Vec<u8>>>(2, 0) }
     }
 
     /// Gets the `three` field.
@@ -106,7 +106,7 @@ impl<'a> ListFieldsRef<'a> {
     > {
         unsafe {
             self.as_message()
-                .read_unchecked::<Option<std::collections::BTreeMap<String, u8>>>(3, 2)
+                .read_unchecked::<Option<std::collections::BTreeMap<String, u8>>>(3, 0)
         }
     }
 }

@@ -33,8 +33,9 @@ impl AddressBuilder<'_> {
             + usize::from(self.city.is_some())
             + usize::from(self.zip.is_some())
             + usize::from(self.country.is_some());
+        let high: usize = 0;
         let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_count(count);
+            proto_packet::support::MessageLen::with_counts(count, high);
         len.add_value(self.street.as_ref())?;
         len.add_value(self.city.as_ref())?;
         len.add_value(self.zip.as_ref())?;
@@ -77,9 +78,10 @@ impl AddressBuilder<'_> {
             + usize::from(self.city.is_some())
             + usize::from(self.zip.is_some())
             + usize::from(self.country.is_some());
+        let high: usize = 0;
         unsafe {
             let mut encoder: proto_packet::support::MessageEncoder<'_> =
-                proto_packet::support::MessageEncoder::new(target, count);
+                proto_packet::support::MessageEncoder::new(target, count, high);
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(1).unwrap() },
                 self.street.as_ref(),

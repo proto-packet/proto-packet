@@ -68,14 +68,22 @@ impl SmallNew<'_> {
         use std::num::NonZeroU16;
 
         let mut len: MessageLen = MessageLen::default();
-        len.add_field(self.id.as_ref()).unwrap();
-        len.add_field(self.user_id.as_ref()).unwrap();
-        len.add_field(self.created.as_ref()).unwrap();
-        len.add_field(self.name).unwrap();
-        len.add_field(self.email).unwrap();
-        len.add_field(self.role.as_ref()).unwrap();
-        len.add_field(self.active.as_ref()).unwrap();
-        len.add_field(self.age.as_ref()).unwrap();
+        len.add_field(const { NonZeroU16::new(1).unwrap() }, self.id.as_ref())
+            .unwrap();
+        len.add_field(const { NonZeroU16::new(2).unwrap() }, self.user_id.as_ref())
+            .unwrap();
+        len.add_field(const { NonZeroU16::new(3).unwrap() }, self.created.as_ref())
+            .unwrap();
+        len.add_field(const { NonZeroU16::new(4).unwrap() }, self.name)
+            .unwrap();
+        len.add_field(const { NonZeroU16::new(5).unwrap() }, self.email)
+            .unwrap();
+        len.add_field(const { NonZeroU16::new(6).unwrap() }, self.role.as_ref())
+            .unwrap();
+        len.add_field(const { NonZeroU16::new(7).unwrap() }, self.active.as_ref())
+            .unwrap();
+        len.add_field(const { NonZeroU16::new(8).unwrap() }, self.age.as_ref())
+            .unwrap();
         assert!(len.encoded_len().unwrap() <= target.len());
 
         let count: usize = usize::from(self.id.is_some())
@@ -87,7 +95,7 @@ impl SmallNew<'_> {
             + usize::from(self.active.is_some())
             + usize::from(self.age.is_some());
         unsafe {
-            let mut encoder: MessageEncoder<'_> = MessageEncoder::new(target, count);
+            let mut encoder: MessageEncoder<'_> = MessageEncoder::new(target, count, 0);
             encoder.encode_field(const { NonZeroU16::new(1).unwrap() }, self.id.as_ref());
             encoder.encode_field(const { NonZeroU16::new(2).unwrap() }, self.user_id.as_ref());
             encoder.encode_field(const { NonZeroU16::new(3).unwrap() }, self.created.as_ref());

@@ -93,7 +93,7 @@ impl<'a> CardRef<'a> {
     /// Gets the `last4` field.
     #[must_use]
     pub fn last4(&self) -> Option<u16> {
-        unsafe { self.as_message().read_unchecked::<u16>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<u16>(2, 0) }
     }
 }
 

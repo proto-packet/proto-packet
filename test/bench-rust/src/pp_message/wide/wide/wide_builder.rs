@@ -145,8 +145,9 @@ impl WideBuilder {
             + usize::from(self.f30.is_some())
             + usize::from(self.f31.is_some())
             + usize::from(self.f32.is_some());
+        let high: usize = 0;
         let mut len: proto_packet::support::MessageLen =
-            proto_packet::support::MessageLen::with_count(count);
+            proto_packet::support::MessageLen::with_counts(count, high);
         len.add_value(self.f01.as_ref())?;
         len.add_value(self.f02.as_ref())?;
         len.add_value(self.f03.as_ref())?;
@@ -245,9 +246,10 @@ impl WideBuilder {
             + usize::from(self.f30.is_some())
             + usize::from(self.f31.is_some())
             + usize::from(self.f32.is_some());
+        let high: usize = 0;
         unsafe {
             let mut encoder: proto_packet::support::MessageEncoder<'_> =
-                proto_packet::support::MessageEncoder::new(target, count);
+                proto_packet::support::MessageEncoder::new(target, count, high);
             encoder.encode_field(
                 const { std::num::NonZeroU16::new(1).unwrap() },
                 self.f01.as_ref(),

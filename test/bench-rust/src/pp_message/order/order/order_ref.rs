@@ -101,7 +101,7 @@ impl<'a> OrderRef<'a> {
     pub fn customer(&self) -> Option<crate::pp_message::order::CustomerRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::pp_message::order::Customer>(2, 1)
+                .read_unchecked::<crate::pp_message::order::Customer>(2, 0)
         }
     }
 
@@ -112,7 +112,7 @@ impl<'a> OrderRef<'a> {
     ) -> Option<proto_packet::io::ListRef<'a, crate::pp_message::order::LineItem>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Vec<crate::pp_message::order::LineItem>>(3, 2)
+                .read_unchecked::<Vec<crate::pp_message::order::LineItem>>(3, 0)
         }
     }
 
@@ -121,7 +121,7 @@ impl<'a> OrderRef<'a> {
     pub fn attributes(&self) -> Option<proto_packet::io::MapRef<'a, String, String>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<std::collections::BTreeMap<String, String>>(4, 3)
+                .read_unchecked::<std::collections::BTreeMap<String, String>>(4, 0)
         }
     }
 
@@ -130,7 +130,7 @@ impl<'a> OrderRef<'a> {
     pub fn status(&self) -> Option<crate::pp_message::order::Status> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::pp_message::order::Status>(5, 4)
+                .read_unchecked::<crate::pp_message::order::Status>(5, 0)
         }
     }
 
@@ -139,7 +139,7 @@ impl<'a> OrderRef<'a> {
     pub fn payment(&self) -> Option<crate::pp_message::order::PaymentRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::pp_message::order::Payment>(6, 5)
+                .read_unchecked::<crate::pp_message::order::Payment>(6, 0)
         }
     }
 
@@ -148,14 +148,14 @@ impl<'a> OrderRef<'a> {
     pub fn created(&self) -> Option<proto_packet::types::Millitime> {
         unsafe {
             self.as_message()
-                .read_unchecked::<proto_packet::types::Millitime>(7, 6)
+                .read_unchecked::<proto_packet::types::Millitime>(7, 0)
         }
     }
 
     /// Gets the `notes` field.
     #[must_use]
     pub fn notes(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(8, 7) }
+        unsafe { self.as_message().read_unchecked::<String>(8, 0) }
     }
 }
 

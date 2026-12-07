@@ -11,7 +11,7 @@ use proto_packet_test::variants::shapes::{
     Shape, ShapeBuf, ShapeRef, ShapeRefCase, ShapeView, ShapeViewCase,
 };
 use std::collections::BTreeMap;
-use support::{join, le16, le32};
+use support::{bits, join, le16, le32};
 
 #[test]
 fn forms() {
@@ -92,7 +92,7 @@ fn bytes() {
     // a variant is a value of a message
     assert_eq!(
         encode!(&VariantMessage::default().with_one(Some(Shape::Flag(true)))),
-        join(&[&le16(1), &le16(1), &le16(4), &[1]])
+        join(&[&le16(0), &bits(&[1]), &le16(4), &[1]])
     );
 }
 
@@ -126,10 +126,10 @@ fn validation() {
     }
 
     let test_cases: Vec<(Vec<u8>, bool)> = vec![
-        (join(&[&le16(1), &le16(1), &le16(4), &[1]]), true),
-        (join(&[&le16(1), &le16(1), &le16(4), &[2]]), false),
+        (join(&[&le16(0), &bits(&[1]), &le16(4), &[1]]), true),
+        (join(&[&le16(0), &bits(&[1]), &le16(4), &[2]]), false),
         // a variant field of a message is never empty
-        (join(&[&le16(1), &le16(1)]), false),
+        (join(&[&le16(0), &bits(&[1])]), false),
     ];
     for (bytes, is_valid) in test_cases {
         assert_eq!(

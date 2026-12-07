@@ -225,10 +225,22 @@ impl Aliases {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.empty_struct.as_ref())?;
-        len.add_field(self.empty_message.as_ref())?;
-        len.add_field(self.point.as_ref())?;
-        len.add_field(self.boxing_point.as_ref())?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.empty_struct.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.empty_message.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.point.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            self.boxing_point.as_ref(),
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -265,12 +277,15 @@ impl Aliases {
             + usize::from(self.empty_message.is_some())
             + usize::from(self.point.is_some())
             + usize::from(self.boxing_point.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -314,14 +329,15 @@ impl Aliases {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -383,9 +399,9 @@ impl Aliases {
         let mut message: Self = unsafe {
             Self {
                 empty_struct: fields.decode_unchecked::<crate::structs::empty::Empty>(1, 0),
-                empty_message: fields.decode_unchecked::<crate::messages::empty::Empty>(2, 1),
-                point: fields.decode_unchecked::<crate::structs::nested::Point>(3, 2),
-                boxing_point: fields.decode_unchecked::<crate::boxing::Point>(4, 3),
+                empty_message: fields.decode_unchecked::<crate::messages::empty::Empty>(2, 0),
+                point: fields.decode_unchecked::<crate::structs::nested::Point>(3, 0),
+                boxing_point: fields.decode_unchecked::<crate::boxing::Point>(4, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

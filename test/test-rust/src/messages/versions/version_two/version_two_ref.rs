@@ -96,7 +96,7 @@ impl<'a> VersionTwoRef<'a> {
     /// Gets the `id` field.
     #[must_use]
     pub fn id(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(2, 1) }
+        unsafe { self.as_message().read_unchecked::<u32>(2, 0) }
     }
 
     /// Gets the `score` field.
@@ -104,20 +104,20 @@ impl<'a> VersionTwoRef<'a> {
     pub fn score(&self) -> Option<proto_packet::types::Float32> {
         unsafe {
             self.as_message()
-                .read_unchecked::<proto_packet::types::Float32>(3, 2)
+                .read_unchecked::<proto_packet::types::Float32>(3, 0)
         }
     }
 
     /// Gets the `name` field.
     #[must_use]
     pub fn name(&self) -> Option<&'a str> {
-        unsafe { self.as_message().read_unchecked::<String>(4, 3) }
+        unsafe { self.as_message().read_unchecked::<String>(4, 0) }
     }
 
     /// Gets the `notes` field.
     #[must_use]
     pub fn notes(&self) -> Option<proto_packet::io::ListRef<'a, String>> {
-        unsafe { self.as_message().read_unchecked::<Vec<String>>(5, 4) }
+        unsafe { self.as_message().read_unchecked::<Vec<String>>(5, 0) }
     }
 }
 

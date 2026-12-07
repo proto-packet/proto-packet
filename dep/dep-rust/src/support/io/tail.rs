@@ -94,7 +94,7 @@ pub unsafe fn clear_tail_unchecked(bytes: &mut Vec<u8>, ends: usize, count: usiz
 /// - A `value` of another length changes the length of the `bytes`.
 /// - A change of length moves the bytes after the entry once, & changes the ends after it.
 /// - The bytes are reserved before anything changes, so an error leaves them as they were.
-/// - A message has the same tail after its tags, so its setters use this too.
+/// - A message has the same tail after its high tags, so its setters use this too.
 ///
 /// # Errors
 /// Returns an error if the struct would be more than `u32::MAX` bytes, or can't be allocated.

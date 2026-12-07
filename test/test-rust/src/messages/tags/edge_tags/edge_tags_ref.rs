@@ -93,7 +93,7 @@ impl<'a> EdgeTagsRef<'a> {
     /// Gets the `max` field.
     #[must_use]
     pub fn max_(&self) -> Option<u32> {
-        unsafe { self.as_message().read_unchecked::<u32>(65535, 1) }
+        unsafe { self.as_message().read_unchecked::<u32>(65535, 0) }
     }
 }
 

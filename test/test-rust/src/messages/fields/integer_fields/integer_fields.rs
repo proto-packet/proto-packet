@@ -391,16 +391,46 @@ impl IntegerFields {
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         let mut len: proto_packet::support::MessageLen =
             proto_packet::support::MessageLen::default();
-        len.add_field(self.one.as_ref())?;
-        len.add_field(self.two.as_ref())?;
-        len.add_field(self.three.as_ref())?;
-        len.add_field(self.four.as_ref())?;
-        len.add_field(self.five.as_ref())?;
-        len.add_field(self.six.as_ref())?;
-        len.add_field(self.seven.as_ref())?;
-        len.add_field(self.eight.as_ref())?;
-        len.add_field(self.nine.as_ref())?;
-        len.add_field(self.ten.as_ref())?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(1).unwrap() },
+            self.one.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(2).unwrap() },
+            self.two.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(3).unwrap() },
+            self.three.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(4).unwrap() },
+            self.four.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(5).unwrap() },
+            self.five.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(6).unwrap() },
+            self.six.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(7).unwrap() },
+            self.seven.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(8).unwrap() },
+            self.eight.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(9).unwrap() },
+            self.nine.as_ref(),
+        )?;
+        len.add_field(
+            const { std::num::NonZeroU16::new(10).unwrap() },
+            self.ten.as_ref(),
+        )?;
         len.add_unknown_fields(&self.unknown_fields_);
         len.encoded_len()
     }
@@ -443,12 +473,15 @@ impl IntegerFields {
             + usize::from(self.eight.is_some())
             + usize::from(self.nine.is_some())
             + usize::from(self.ten.is_some());
+        let high: usize = 0;
         if self.unknown_fields_.is_empty() {
             unsafe {
-                self.encode_fields_(proto_packet::support::MessageEncoder::new(target, count))
+                self.encode_fields_(proto_packet::support::MessageEncoder::new(
+                    target, count, high,
+                ))
             }
         } else {
-            unsafe { self.encode_unknown_fields_(target, count) }
+            unsafe { self.encode_unknown_fields_(target, count, high) }
         }
     }
 }
@@ -516,14 +549,15 @@ impl IntegerFields {
     /// # Safety
     /// - The encoded message must be within the `target`.
     /// - The `count` must be the number of fields the message type has that are present.
+    /// - The `high` must be the number of those fields with a high tag.
     #[cold]
     #[inline(never)]
-    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize) -> usize {
-        let count: usize = count + self.unknown_fields_.len();
+    unsafe fn encode_unknown_fields_(&self, target: &mut [u8], count: usize, high: usize) -> usize {
         unsafe {
             self.encode_fields_(proto_packet::support::MessageEncoder::with_unknown_fields(
                 target,
                 count,
+                high,
                 &self.unknown_fields_,
             ))
         }
@@ -579,15 +613,15 @@ impl IntegerFields {
         let mut message: Self = unsafe {
             Self {
                 one: fields.decode_unchecked::<u8>(1, 0),
-                two: fields.decode_unchecked::<u16>(2, 1),
-                three: fields.decode_unchecked::<u32>(3, 2),
-                four: fields.decode_unchecked::<u64>(4, 3),
-                five: fields.decode_unchecked::<u128>(5, 4),
-                six: fields.decode_unchecked::<i8>(6, 5),
-                seven: fields.decode_unchecked::<i16>(7, 6),
-                eight: fields.decode_unchecked::<i32>(8, 7),
-                nine: fields.decode_unchecked::<i64>(9, 8),
-                ten: fields.decode_unchecked::<i128>(10, 9),
+                two: fields.decode_unchecked::<u16>(2, 0),
+                three: fields.decode_unchecked::<u32>(3, 0),
+                four: fields.decode_unchecked::<u64>(4, 0),
+                five: fields.decode_unchecked::<u128>(5, 0),
+                six: fields.decode_unchecked::<i8>(6, 0),
+                seven: fields.decode_unchecked::<i16>(7, 0),
+                eight: fields.decode_unchecked::<i32>(8, 0),
+                nine: fields.decode_unchecked::<i64>(9, 0),
+                ten: fields.decode_unchecked::<i128>(10, 0),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

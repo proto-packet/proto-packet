@@ -39,7 +39,8 @@ where
 /// - Each message is given as the lengths of the fields it has, & its unknown fields.
 /// - The `cmp_known` function compares the values of the field at an index of the `tags`.
 /// - Both messages have the field that `cmp_known` compares.
-/// - The bytes are compared in their order: the count, the tags, the ends & then the values.
+/// - The bytes are compared in their order: the header & then the values.
+/// - The header is the count of high tags, the bits, the high tags & the ends.
 /// - So the values are only compared when both messages have the same fields & ends.
 /// - With the same ends, every value but the last has the same length in both messages.
 pub fn cmp_messages<const N: usize, F>(
@@ -57,15 +58,38 @@ where
     if a_count == 0 || b_count == 0 {
         return a_count.min(1).cmp(&b_count.min(1));
     }
-    cmp_le_bytes(a_count as u64, b_count as u64, MessageRef::TAG_SIZE)
-        .then_with(|| cmp_tags(a_fields.clone(), b_fields.clone()))
+    let (a_high, b_high): (usize, usize) = (high_len(a_fields.clone()), high_len(b_fields.clone()));
+    cmp_le_bytes(a_high as u64, b_high as u64, MessageRef::TAG_SIZE)
+        .then_with(|| {
+            let (a_bits, b_bits): (u64, u64) = (bits(a_fields.clone()), bits(b_fields.clone()));
+            cmp_le_bytes(a_bits, b_bits, MessageRef::BITS_SIZE)
+        })
+        .then_with(|| cmp_high_tags(a_fields.clone(), b_fields.clone()))
         .then_with(|| cmp_ends(a_fields.clone(), b_fields.clone(), a_count - 1))
         .then_with(|| cmp_values(a_fields, b_fields, cmp_known))
 }
 
-/// Compares the tags of the fields `a` & `b` of two messages, which have as many, by their bytes.
-fn cmp_tags(a: Fields<'_>, b: Fields<'_>) -> Ordering {
-    a.zip(b)
+/// Gets the number of the `fields` with a high tag.
+fn high_len(fields: Fields<'_>) -> usize {
+    fields
+        .filter(|field: &Field<'_>| !MessageRef::is_bit_tag(field.tag))
+        .count()
+}
+
+/// Gets the bits of the `fields`.
+fn bits(fields: Fields<'_>) -> u64 {
+    fields
+        .take_while(|field: &Field<'_>| MessageRef::is_bit_tag(field.tag))
+        .fold(0, |bits: u64, field: Field<'_>| {
+            bits | unsafe { MessageRef::tag_bit(field.tag) }
+        })
+}
+
+/// Compares the high tags of the fields `a` & `b` of two messages, which have as many.
+fn cmp_high_tags(a: Fields<'_>, b: Fields<'_>) -> Ordering {
+    let is_high = |field: &Field<'_>| !MessageRef::is_bit_tag(field.tag);
+    a.filter(is_high)
+        .zip(b.filter(is_high))
         .map(|(a, b): (Field<'_>, Field<'_>)| {
             cmp_le_bytes(u64::from(a.tag), u64::from(b.tag), MessageRef::TAG_SIZE)
         })

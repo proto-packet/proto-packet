@@ -108,7 +108,7 @@ impl<'a> VineRef<'a> {
     pub fn leaf(&self) -> Option<crate::levels::structs::LeafRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::levels::structs::Leaf>(2, 1)
+                .read_unchecked::<crate::levels::structs::Leaf>(2, 0)
         }
     }
 
@@ -117,7 +117,7 @@ impl<'a> VineRef<'a> {
     pub fn bud(&self) -> Option<crate::levels::structs::BudRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::levels::structs::Bud>(3, 2)
+                .read_unchecked::<crate::levels::structs::Bud>(3, 0)
         }
     }
 
@@ -126,7 +126,7 @@ impl<'a> VineRef<'a> {
     pub fn buds(&self) -> Option<proto_packet::io::ListRef<'a, crate::levels::structs::Bud>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<Vec<crate::levels::structs::Bud>>(4, 3)
+                .read_unchecked::<Vec<crate::levels::structs::Bud>>(4, 0)
         }
     }
 
@@ -135,7 +135,7 @@ impl<'a> VineRef<'a> {
     pub fn next(&self) -> Option<crate::levels::messages::VineRef<'a>> {
         unsafe {
             self.as_message()
-                .read_unchecked::<crate::levels::messages::Vine>(5, 4)
+                .read_unchecked::<crate::levels::messages::Vine>(5, 0)
         }
     }
 }
