@@ -32,9 +32,16 @@ generated code. The `fmt` target checks the formatter of the compiler.
     - The `Mut` of a struct is checked like its buf.
     - The `ViewMut` of a struct must leave the same value in a buf & in a native struct.
 
+## Seeds
+
+`seeds.sh` writes the seeds of each target to a folder, which needs `jq` & `xxd`.
+
+- The seeds are the test vectors, or the schema files of the tests for `fmt`.
+- `test/build.sh` runs each target over its seeds, which needs no fuzzer.
+
 ## Running
 
-It needs a nightly toolchain, `cargo install cargo-fuzz` & `jq`.
+It needs a nightly toolchain & `cargo install cargo-fuzz`.
 
 ```sh
 ./fuzz.sh decode                # a minute
@@ -43,6 +50,5 @@ It needs a nightly toolchain, `cargo install cargo-fuzz` & `jq`.
 ```
 
 - The first argument is the target, then the seconds, then any more options of libFuzzer.
-- The seeds are the test vectors, or the schema files of the tests for `fmt`.
-- Each input that reaches new code is kept in `corpus/`.
+- The seeds are written to `corpus/`, & each input that reaches new code is kept there.
 - An input that fails is saved in `artifacts/`.

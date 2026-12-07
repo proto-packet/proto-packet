@@ -7,19 +7,7 @@ use proto_packet_test::messages::collections::{
     EntryView,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use support::{bits, join, le16, le32};
-
-/// Creates a `String` with the `text`.
-fn s(text: &str) -> String {
-    text.to_string()
-}
-
-/// Creates an `Entry` with the `key` & the `value`.
-fn entry(key: &str, value: u32) -> Entry {
-    Entry::default()
-        .with_key(Some(s(key)))
-        .with_value(Some(value))
-}
+use support::{bits, entry, join, le16, le32, s};
 
 /// The `Collections` with every field present.
 fn filled() -> Collections {

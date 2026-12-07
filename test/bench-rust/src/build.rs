@@ -562,7 +562,7 @@ fn measure_sparse(harness: &Harness, rows: &mut Vec<(String, f64)>) {
     ));
     let mut vec: Vec<u8> = Vec::with_capacity(expected.len());
     rows.push((
-        "wide, 2 of 32 (message): a generated builder, the 2 fields given, appended to a vec"
+        "wide, 2 of 32 (message): a generated builder, the 2 fields given, appended to a vec by a helper of the benchmark"
             .to_string(),
         harness.measure(|| {
             vec.clear();
@@ -579,7 +579,8 @@ fn measure_sparse(harness: &Harness, rows: &mut Vec<(String, f64)>) {
     ));
     let small: model::Small = model::Small::create();
     rows.push((
-        "small (message): a generated builder, appended to a vec".to_string(),
+        "small (message): a generated builder, appended to a vec by a helper of the benchmark"
+            .to_string(),
         harness.measure(|| {
             use crate::pp_message::small::{Role, SmallBuilder};
             use proto_packet::types::Millitime;

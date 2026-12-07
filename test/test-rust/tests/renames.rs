@@ -3,13 +3,21 @@ mod support;
 
 use proto_packet::service::{Format, Service};
 use proto_packet_test::renames::{
-    Camel, Finder, FinderService, Labeled, LabeledBuf, LabeledRef, LabeledView, Node, NodeLink,
-    NodeLinkBuf, NodeLinkRef, NodeLinkView, Tone, Value, ValueBuf, ValueRef, ValueView, Vec3,
-    Vec3Buf, Vec3Ref, Vec3View,
+    Camel, CamelBuf, CamelRef, CamelView, Finder, FinderService, Labeled, LabeledBuf, LabeledRef,
+    LabeledView, Node, NodeLink, NodeLinkBuf, NodeLinkRef, NodeLinkView, Tone, Value, ValueBuf,
+    ValueRef, ValueView, Vec3, Vec3Buf, Vec3Ref, Vec3View,
 };
-use std::future::Future;
-use std::pin::pin;
-use std::task::{Context, Poll, Waker};
+use support::run;
+
+/// The finder of the tests.
+#[derive(Debug, Default)]
+struct TestFinder;
+
+impl Finder for TestFinder {
+    async fn find(&self, request: u32) -> Result<u32, proto_packet::service::ServiceError> {
+        Ok(request * 2)
+    }
+}
 
 #[test]
 fn renamed_structs() {
@@ -37,6 +45,7 @@ fn renamed_mixed_case_field() {
     let value: Camel = Camel::new(7);
     assert_eq!(value.foo_bar(), 7);
     assert_eq!(support::check_serde(&value), r#"{"fooBar":7}"#);
+    check_forms!(&value, Camel, CamelRef, CamelBuf, CamelView);
 }
 
 #[test]
@@ -79,31 +88,6 @@ fn renamed_cases() {
         serde_json::to_string(&values[1]).unwrap(),
         r#"{"Unrecognized":6}"#
     );
-}
-
-/// The finder of the tests.
-#[derive(Debug, Default)]
-struct TestFinder;
-
-impl Finder for TestFinder {
-    async fn find(&self, request: u32) -> Result<u32, proto_packet::service::ServiceError> {
-        Ok(request * 2)
-    }
-}
-
-/// Runs the `future`, which never waits, to its end.
-fn run<F>(future: F) -> F::Output
-where
-    F: Future,
-{
-    let mut future = pin!(future);
-    match future
-        .as_mut()
-        .poll(&mut Context::from_waker(Waker::noop()))
-    {
-        Poll::Ready(output) => output,
-        Poll::Pending => panic!("the future waits"),
-    }
 }
 
 #[test]

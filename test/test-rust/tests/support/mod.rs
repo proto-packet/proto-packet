@@ -10,7 +10,7 @@
 /// encoded bytes.
 ///
 /// # Note
-/// - The forms are the native type, the ref, the buf & the view.
+/// - The forms are the native type, the ref, the buf & the view of each of them.
 /// - Every form encodes to the same bytes, & every one of them writes every byte of it.
 /// - The encoding of the `value` is also checked to be its only one.
 /// - The `value` & its bytes are a test vector, of the type with the schema name of the
@@ -52,10 +52,12 @@ macro_rules! check_forms {
         assert_eq!(*value, buf, "{value:?}");
         assert_eq!(&buf.decode(), value, "{value:?}");
         assert_eq!($buf::decode_from_slice(&bytes).unwrap(), buf, "{value:?}");
+        assert_eq!(encoded.to_buf(), buf, "{value:?}");
         assert_eq!(encode!(&buf), bytes, "{value:?}");
 
         assert_eq!($view::from(value), $view::from(encoded), "{value:?}");
-        for view in [$view::from(value), $view::from(encoded)] {
+        assert_eq!($view::from(value), $view::from(&buf), "{value:?}");
+        for view in [$view::from(value), $view::from(encoded), $view::from(&buf)] {
             assert_eq!(encode!(&view), bytes, "{value:?}");
             check_every_byte_written!(&view, &bytes);
         }
@@ -88,6 +90,7 @@ macro_rules! encode {
 /// # Note
 /// - A byte an encoder doesn't write keeps what the target held, so targets of zeros, of ones &
 ///   of a pattern would differ.
+/// - A target that is a byte too short is an error, & nothing is written to it.
 macro_rules! check_every_byte_written {
     ($value:expr, $bytes:expr) => {{
         let bytes: &[u8] = $bytes;
@@ -97,8 +100,38 @@ macro_rules! check_every_byte_written {
             assert_eq!(len, bytes.len(), "fill: {fill:#04X}");
             assert_eq!(&target[..len], bytes, "fill: {fill:#04X}");
             assert_eq!(&target[len..], &[fill; 3], "fill: {fill:#04X}");
+
+            let short: usize = bytes.len().saturating_sub(1);
+            let mut target: Vec<u8> = vec![fill; short];
+            let too_short: proto_packet::Error = proto_packet::Error::TooShort {
+                expected: bytes.len(),
+                actual: short,
+            };
+            if !bytes.is_empty() {
+                assert_eq!(
+                    $value.encode_to_slice(target.as_mut_slice()),
+                    Err(too_short),
+                    "fill: {fill:#04X}"
+                );
+                assert_eq!(target, vec![fill; short], "fill: {fill:#04X}");
+            }
         }
     }};
+}
+
+/// Checks that the `builder` is encoded to the bytes of the native `value`.
+macro_rules! check_builder {
+    ($builder:expr, $value:expr $(,)?) => {
+        // a match keeps the temporaries of the builder for the whole check
+        match ($builder, $value) {
+            (builder, value) => {
+                let bytes: Vec<u8> = encode!(value);
+                assert_eq!(encode!(builder), bytes, "{value:?}");
+                assert_eq!(builder.encoded_len().unwrap(), bytes.len(), "{value:?}");
+                check_every_byte_written!(builder, &bytes);
+            }
+        }
+    };
 }
 
 /// Checks that every change to the `bytes` of a value of the `native` type is rejected, or is
@@ -125,6 +158,67 @@ macro_rules! check_one_encoding {
             }
         }
     }};
+}
+
+/// Creates a `String` from the `text`.
+pub fn s(text: &str) -> String {
+    text.to_string()
+}
+
+/// Creates a `Vector` with the coordinates.
+pub fn vector(x: f32, y: f32, z: f32) -> proto_packet_test::structs::plain::Vector {
+    use proto_packet::types::Float32;
+
+    proto_packet_test::structs::plain::Vector::new(
+        Float32::new(x),
+        Float32::new(y),
+        Float32::new(z),
+    )
+}
+
+/// Creates a `Label` with the `text`.
+pub fn label(text: &str) -> proto_packet_test::messages::nested::Label {
+    proto_packet_test::messages::nested::Label::default().with_text(Some(s(text)))
+}
+
+/// Creates an `Entry` with the `key` & the `value`.
+pub fn entry(key: &str, value: u32) -> proto_packet_test::messages::collections::Entry {
+    proto_packet_test::messages::collections::Entry::default()
+        .with_key(Some(s(key)))
+        .with_value(Some(value))
+}
+
+/// Creates the `Color` with the `tag_number`.
+pub fn color(tag_number: u16) -> proto_packet_test::enums::colors::Color {
+    let tag_number: std::num::NonZeroU16 = std::num::NonZeroU16::new(tag_number).unwrap();
+    proto_packet_test::enums::colors::Color::from_tag_number(tag_number)
+}
+
+/// Creates the builder of the `tree`, with its children mapped by this function.
+pub fn tree_builder(
+    tree: &proto_packet_test::structs::lists::Tree,
+) -> proto_packet_test::structs::lists::TreeBuilder<'_> {
+    proto_packet_test::structs::lists::TreeBuilder {
+        value: tree.value(),
+        children: unsafe { proto_packet::build::List::mapped(tree.children(), tree_builder) },
+    }
+}
+
+/// Runs the `future` to its end.
+///
+/// # Panics
+/// Panics if the future waits, which the futures of the tests never do.
+pub fn run<F>(future: F) -> F::Output
+where
+    F: Future,
+{
+    let mut future = std::pin::pin!(future);
+    let mut context: std::task::Context<'_> =
+        std::task::Context::from_waker(std::task::Waker::noop());
+    match future.as_mut().poll(&mut context) {
+        std::task::Poll::Ready(output) => output,
+        std::task::Poll::Pending => panic!("the future waits"),
+    }
 }
 
 /// Joins the `parts` of an encoding.

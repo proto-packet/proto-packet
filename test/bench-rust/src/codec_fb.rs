@@ -318,7 +318,7 @@ fn one_order(order: fb::Order<'_>) -> u64 {
     let priority: fb::Attribute<'_> = order
         .attributes()
         .unwrap()
-        .lookup_by_key(model::Order::READ_KEY, |attribute, key| {
+        .lookup_by_key(black_box(model::Order::READ_KEY), |attribute, key| {
             attribute.key_compare_with_value(key)
         })
         .unwrap();
@@ -369,6 +369,10 @@ macro_rules! fb_codec {
                 let data: &[u8] = self.builder.finished_data();
                 black_box(data);
                 data.len()
+            }
+
+            fn encoded(&self) -> &[u8] {
+                self.builder.finished_data()
             }
 
             fn decode(&self) -> Option<u64> {

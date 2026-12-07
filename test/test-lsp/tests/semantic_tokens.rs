@@ -1,10 +1,10 @@
 use lsp_types::request::SemanticTokensFullRequest;
 use lsp_types::{
-    SemanticTokenModifier, SemanticTokenType, SemanticTokens, SemanticTokensLegend,
-    SemanticTokensParams, SemanticTokensResult, SemanticTokensServerCapabilities,
-    TextDocumentIdentifier,
+    Position, Range, SemanticTokenModifier, SemanticTokenType, SemanticTokens,
+    SemanticTokensLegend, SemanticTokensParams, SemanticTokensResult,
+    SemanticTokensServerCapabilities, TextDocumentIdentifier,
 };
-use proto_packet_test_lsp::LspClient;
+use proto_packet_test_lsp::{LspClient, range_text};
 
 /// Gets the tokens of the `file`, as the text, the kind & the modifiers of each.
 fn tokens(client: &mut LspClient, file: &str) -> Vec<(String, String, Vec<String>)> {
@@ -25,7 +25,6 @@ fn tokens(client: &mut LspClient, file: &str) -> Vec<(String, String, Vec<String
         panic!("expected tokens");
     };
     let text: String = client.text(file);
-    let lines: Vec<&str> = text.lines().collect();
     let (mut line, mut start): (u32, u32) = (0, 0);
     data.iter()
         .map(|token| {
@@ -34,8 +33,8 @@ fn tokens(client: &mut LspClient, file: &str) -> Vec<(String, String, Vec<String
             }
             line += token.delta_line;
             start += token.delta_start;
-            let first: usize = start as usize;
-            let name: &str = &lines[line as usize][first..first + token.length as usize];
+            let end: Position = Position::new(line, start + token.length);
+            let name: &str = range_text(text.as_str(), Range::new(Position::new(line, start), end));
             let kind: &SemanticTokenType = &legend.token_types[token.token_type as usize];
             let modifiers: Vec<String> = legend
                 .token_modifiers
@@ -113,8 +112,13 @@ fn calls_and_reserved_names() {
     ];
     assert_eq!(name_tokens(&mut client, "canvas.pps"), owned(expected));
     client.open("colors.pps");
-    let colors: Vec<(String, String, Vec<String>)> = name_tokens(&mut client, "colors.pps");
-    assert_eq!(colors[1], owned(&[("Blue", "enumMember", &[])])[0]);
+    let expected: &[(&str, &str, &[&str])] = &[
+        ("Color", "enum", &["declaration"]),
+        ("Blue", "enumMember", &[]),
+        ("Red", "enumMember", &["declaration"]),
+        ("Green", "enumMember", &["declaration"]),
+    ];
+    assert_eq!(name_tokens(&mut client, "colors.pps"), owned(expected));
 }
 
 #[test]
@@ -126,13 +130,41 @@ fn deprecated() {
         .replace("struct Point {\n", "deprecated struct Point {\n");
     client.open_with("points.pps", points.as_str());
     client.open("shapes.pps");
-    let declared: Vec<(String, String, Vec<String>)> = name_tokens(&mut client, "points.pps");
-    assert_eq!(
-        declared[0],
-        owned(&[("Point", "struct", &["declaration", "deprecated"])])[0]
-    );
+    let expected: &[(&str, &str, &[&str])] = &[
+        ("Point", "struct", &["declaration", "deprecated"]),
+        ("x", "property", &["declaration"]),
+        ("u8", "type", &["defaultLibrary"]),
+        ("y", "property", &["declaration"]),
+        ("u8", "type", &["defaultLibrary"]),
+    ];
+    assert_eq!(name_tokens(&mut client, "points.pps"), owned(expected));
     let named: Vec<(String, String, Vec<String>)> = name_tokens(&mut client, "shapes.pps");
-    assert_eq!(named[4], owned(&[("Point", "struct", &["deprecated"])])[0]);
+    let points: Vec<&(String, String, Vec<String>)> = named
+        .iter()
+        .filter(|(name, _, _)| name == "Point")
+        .collect();
+    let expected: Vec<(String, String, Vec<String>)> =
+        owned(&[("Point", "struct", &["deprecated"])]);
+    assert_eq!(points, [&expected[0], &expected[0], &expected[0]]);
+}
+
+#[test]
+fn wide_chars() {
+    // a start & a length count UTF-16 code units, so a char past the basic plane is two
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "// A shäpe 𝄞.\nstruct Point {\n    config rust.name = \"é𝄞\"; x: u8;\n}\n";
+    client.open_with("points.pps", text);
+    let expected: &[(&str, &str, &[&str])] = &[
+        ("// A shäpe 𝄞.", "comment", &[]),
+        ("struct", "keyword", &[]),
+        ("Point", "struct", &["declaration"]),
+        ("config", "keyword", &[]),
+        ("rust.name", "decorator", &[]),
+        ("\"é𝄞\"", "string", &[]),
+        ("x", "property", &["declaration"]),
+        ("u8", "type", &["defaultLibrary"]),
+    ];
+    assert_eq!(tokens(&mut client, "points.pps"), owned(expected));
 }
 
 #[test]

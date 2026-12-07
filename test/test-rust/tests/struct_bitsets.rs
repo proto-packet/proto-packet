@@ -3,7 +3,7 @@ mod support;
 
 use proto_packet::Error;
 use proto_packet::build::{List, Map};
-use proto_packet::io::{BitsetRef, Source};
+use proto_packet::io::{BitsetRef, encode_to_vec};
 use proto_packet::types::Bitset;
 use proto_packet_test::structs::bitsets::{
     BitsetFields, BitsetFieldsBuf, BitsetFieldsBuilder, BitsetFieldsRef, BitsetFieldsView,
@@ -15,13 +15,6 @@ use std::collections::BTreeMap;
 /// Creates the bitset of the `bits`.
 fn bits(bits: &[bool]) -> Bitset {
     Bitset::from(bits)
-}
-
-/// Encodes the `bitset`.
-fn encode(bitset: &Bitset) -> Vec<u8> {
-    let mut bytes: Vec<u8> = vec![0; bitset.source_len().unwrap()];
-    unsafe { bitset.encode_source_unchecked(bytes.as_mut_slice()) };
-    bytes
 }
 
 #[test]
@@ -71,7 +64,7 @@ fn encoding() {
         (&[true; 9], &[7, 0xFF, 0b1]),
     ];
     for (value, expected) in test_cases {
-        assert_eq!(encode(&bits(value)), expected, "{value:?}");
+        assert_eq!(encode_to_vec(&bits(value)).unwrap(), expected, "{value:?}");
         let encoded: BitsetRef<'_> = BitsetRef::new(expected).unwrap();
         assert_eq!(encoded.decode(), bits(value), "{value:?}");
     }
@@ -147,7 +140,7 @@ fn builders() {
         vec![one.clone(), one.clone()],
         BTreeMap::from([(Bitset::new(), one.clone())]),
     );
-    assert_eq!(encode!(&builder), encode!(&native));
+    check_builder!(&builder, &native);
 }
 
 #[test]

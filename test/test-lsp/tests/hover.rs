@@ -1,18 +1,38 @@
 use lsp_types::request::HoverRequest;
-use lsp_types::{Hover, HoverContents, HoverParams};
-use proto_packet_test_lsp::LspClient;
+use lsp_types::{Hover, HoverContents, HoverParams, MarkupKind};
+use proto_packet_test_lsp::{LspClient, range_text};
 
 /// Gets the text of the hover of the name at the `needle` in the `file`.
-fn hover(client: &mut LspClient, file: &str, needle: &str) -> Option<String> {
+///
+/// # Panics
+/// Panics if the range of the hover isn't the `name`.
+fn hover_of(client: &mut LspClient, file: &str, needle: &str, name: &str) -> Option<String> {
     let params: HoverParams = HoverParams {
         text_document_position_params: client.at(file, needle, 1),
         work_done_progress_params: Default::default(),
     };
     let hover: Hover = client.request::<HoverRequest>(params)?;
+    let text: String = client.text(file);
+    let range: lsp_types::Range = hover.range.expect("a range");
+    assert_eq!(range_text(text.as_str(), range), name, "needle: {needle:?}");
     match hover.contents {
-        HoverContents::Markup(markup) => Some(markup.value),
+        HoverContents::Markup(markup) => {
+            assert_eq!(markup.kind, MarkupKind::Markdown);
+            Some(markup.value)
+        }
         contents => panic!("expected markup: {contents:?}"),
     }
+}
+
+/// Gets the text of the hover of the name at the `needle` in the `file`.
+///
+/// The name is the first word of the `needle`.
+fn hover(client: &mut LspClient, file: &str, needle: &str) -> Option<String> {
+    let name: &str = needle
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .next()
+        .unwrap_or(needle);
+    hover_of(client, file, needle, name)
 }
 
 #[test]
@@ -20,15 +40,41 @@ fn declarations() {
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
     let point: String = hover(&mut client, "shapes.pps", "Point = 1").expect("a hover");
-    assert!(point.starts_with("```pps\n"), "{point}");
-    assert!(point.contains("// A point."), "{point}");
-    assert!(point.contains("struct Point {"), "{point}");
-    let color: String = hover(&mut client, "shapes.pps", "Shade = 2").expect("a hover");
-    assert!(color.contains("enum Color {"), "{color}");
-    assert!(
-        color.contains("    reserved 3;\n    reserved Blue;\n"),
-        "{color}"
+    let expected: &str = "```pps
+// A point.
+struct Point {
+    // The x coordinate.
+    x: u8;
+
+    // The y coordinate.
+    y: u8;
+}
+```";
+    assert_eq!(point.split("\n\n|").next(), Some(expected));
+
+    // a qualified name is the range of its hover
+    let qualified: Option<String> = hover_of(
+        &mut client,
+        "shapes.pps",
+        "points.Point = 3",
+        "points.Point",
     );
+    assert_eq!(qualified, Some(point));
+    let color: String = hover(&mut client, "shapes.pps", "Shade = 2").expect("a hover");
+    let expected: &str = "```pps
+// A color.
+enum Color {
+    reserved 3;
+    reserved Blue;
+
+    // Red.
+    Red = 1;
+
+    // Green.
+    Green = 2;
+}
+```";
+    assert_eq!(color, expected);
     assert_eq!(hover(&mut client, "shapes.pps", "u8 = 1"), None);
 }
 

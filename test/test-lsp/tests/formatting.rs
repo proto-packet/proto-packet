@@ -42,3 +42,16 @@ fn not_parsed() {
     let edits: Option<Vec<TextEdit>> = client.request::<Formatting>(params(&client, "points.pps"));
     assert_eq!(edits, None);
 }
+
+#[test]
+fn wide_chars() {
+    // the edit replaces the whole text, whose end counts UTF-16 code units
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "// A pöint 𝄞.\nstruct   Point{}  // é𝄞";
+    client.open_with("points.pps", text);
+    let edits: Vec<TextEdit> = client
+        .request::<Formatting>(params(&client, "points.pps"))
+        .expect("edits");
+    let formatted: String = apply_edits(text, &edits);
+    assert_eq!(formatted, "// A pöint 𝄞.\nstruct Point {} // é𝄞\n");
+}

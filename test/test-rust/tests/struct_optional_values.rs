@@ -1,9 +1,10 @@
 #[macro_use]
 mod support;
 
-use proto_packet::io::Element;
+use proto_packet::io::{Element, encode_to_vec};
 use proto_packet_test::structs::optional_values::{
     Color, OptionalValues, OptionalValuesBuf, OptionalValuesRef, OptionalValuesView, Shape,
+    ShapeBuf, ShapeRef, ShapeView,
 };
 use std::collections::BTreeMap;
 
@@ -39,19 +40,6 @@ fn empty() -> OptionalValues {
     )
 }
 
-/// Encodes the `value` as an element.
-fn element_bytes<T>(value: &T) -> Vec<u8>
-where
-    T: Element,
-{
-    let mut bytes: Vec<u8> = vec![0; value.source_len().unwrap()];
-    assert_eq!(
-        unsafe { value.encode_source_unchecked(&mut bytes) },
-        bytes.len()
-    );
-    bytes
-}
-
 #[test]
 fn optional_values() {
     for value in [values(), empty(), empty().with_four(Some(Some(3)))] {
@@ -62,6 +50,10 @@ fn optional_values() {
             OptionalValuesBuf,
             OptionalValuesView
         );
+    }
+
+    for value in [Shape::Circle(5), Shape::Name("a".to_string())] {
+        check_forms!(&value, Shape, ShapeRef, ShapeBuf, ShapeView);
     }
 
     // the getters of the ref read the optional values in place
@@ -78,20 +70,23 @@ fn optional_values() {
 fn optional_value_bytes() {
     // a fixed-size optional value is its presence byte & then its value, or zeros
     assert_eq!(
-        element_bytes(&vec![Some(1u32), None]),
+        encode_to_vec(&vec![Some(1u32), None]).unwrap(),
         [1, 1, 0, 0, 0, 0, 0, 0, 0, 0]
     );
 
     // a variable-size one is its presence byte & then its value, or only the presence byte
     assert_eq!(
-        element_bytes(&[Some("a".to_string()), None]),
+        encode_to_vec(&[Some("a".to_string()), None]).unwrap(),
         [6, 0, 0, 0, 1, b'a', 0]
     );
 
     // an optional enum is 0 when it is absent, & an optional variant is no bytes
     assert_eq!(<Option<Color> as Element>::SIZE, Some(2));
-    assert_eq!(element_bytes(&vec![None, Some(Color::Green)]), [0, 0, 2, 0]);
-    assert!(element_bytes(&None::<Shape>).is_empty());
+    assert_eq!(
+        encode_to_vec(&vec![None, Some(Color::Green)]).unwrap(),
+        [0, 0, 2, 0]
+    );
+    assert!(encode_to_vec(&None::<Shape>).unwrap().is_empty());
 
     // a presence byte must be 0 or 1, & an absent value must be zeros
     assert!(<Option<u8> as Element>::validate_element(&[2, 0]).is_err());
@@ -101,7 +96,7 @@ fn optional_value_bytes() {
 
     // an absent key sorts first, in the order & in the bytes
     let keys: BTreeMap<Option<u8>, u8> = BTreeMap::from([(Some(0), 1), (None, 2)]);
-    let bytes: Vec<u8> = element_bytes(&keys);
+    let bytes: Vec<u8> = encode_to_vec(&keys).unwrap();
     assert!(<BTreeMap<Option<u8>, u8> as Element>::validate_element(&bytes).is_ok());
     assert_eq!(&bytes[4..8], &[0, 0, 1, 0]);
 }

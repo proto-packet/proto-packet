@@ -121,7 +121,7 @@ fn builders() {
         (ValueBuilder::Number(5), Value::Number(5)),
         (ValueBuilder::Unknown, Value::Unknown),
     ] {
-        assert_eq!(encode!(&builder), encode!(&value), "{value:?}");
+        check_builder!(&builder, &value);
     }
 }
 

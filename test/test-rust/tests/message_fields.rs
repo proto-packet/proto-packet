@@ -90,6 +90,14 @@ fn integer_fields() {
             .with_one(Some(u8::MAX))
             .with_five(Some(u128::MAX))
             .with_ten(Some(i128::MIN)),
+        IntegerFields::default()
+            .with_two(Some(u16::MAX))
+            .with_three(Some(u32::MAX))
+            .with_four(Some(u64::MAX))
+            .with_six(Some(i8::MIN))
+            .with_seven(Some(i16::MIN))
+            .with_eight(Some(i32::MIN))
+            .with_nine(Some(i64::MIN)),
     ] {
         check_forms!(
             &value,

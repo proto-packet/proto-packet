@@ -146,8 +146,12 @@ pub fn markdown(cells: &[Cell], runs: usize) -> String {
         let _ = writeln!(out, "## {dataset}\n");
 
         let _ = writeln!(out, "### {dataset}: size\n");
-        let _ = writeln!(out, "| format | bytes | lz4 | zstd |");
-        let _ = writeln!(out, "|---|---:|---:|---:|");
+        let titles: Vec<&str> = SIZES
+            .iter()
+            .map(|(_, title): &(&str, &str)| *title)
+            .collect();
+        let _ = writeln!(out, "| format | {} |", titles.join(" | "));
+        let _ = writeln!(out, "|---|{}", "---:|".repeat(SIZES.len()));
         for format in &formats {
             let _ = write!(out, "| {format} |");
             for (metric, _) in SIZES {

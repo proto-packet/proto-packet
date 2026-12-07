@@ -5,6 +5,10 @@ import a.B;    // a trailing comment
 struct S {
     // A comment above a field.
     one: u8;
+    // A comment that ends with spaces, which are trimmed.   
+    two: u8;
+    // A comment that ends with a non-breaking space, which stays. 
+    three: u8;
     // A comment at the end of a block.
 }
 // A comment between declarations.
