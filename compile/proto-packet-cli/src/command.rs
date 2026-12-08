@@ -6,7 +6,9 @@ use proto_packet_gen::c::CGenerator;
 use proto_packet_gen::cpp::CppGenerator;
 use proto_packet_gen::csharp::CSharpGenerator;
 use proto_packet_gen::go::GoGenerator;
+use proto_packet_gen::java::JavaGenerator;
 use proto_packet_gen::javascript::JavaScriptGenerator;
+use proto_packet_gen::kotlin::KotlinGenerator;
 use proto_packet_gen::python::PythonGenerator;
 use proto_packet_gen::rust::RustGenerator;
 use proto_packet_gen::typescript::TypeScriptGenerator;
@@ -39,13 +41,13 @@ pub enum Command {
         #[arg(long)]
         root: Option<PathBuf>,
 
-        /// The language of the generated code. (ex: `go`)
+        /// The language of the generated code. (ex: `java`)
         #[arg(long, default_value = "rust", value_parser = Command::parse_language)]
         lang: Language,
         /// The package of the generated code, for the languages that have one.
         ///
-        /// It is the root namespace in C# & C++, the prefix of the names in C, & the import path of
-        /// the target folder in Go, which needs it.
+        /// It is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
+        /// the names in C, & the import path of the target folder in Go, which needs it.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -102,13 +104,13 @@ pub enum Command {
         /// The target folder.
         target: PathBuf,
 
-        /// The language of the generated code. (ex: `go`)
+        /// The language of the generated code. (ex: `java`)
         #[arg(long, default_value = "rust", value_parser = Command::parse_language)]
         lang: Language,
         /// The package of the generated code, for the languages that have one.
         ///
-        /// It is the root namespace in C# & C++, the prefix of the names in C, & the import path of
-        /// the target folder in Go, which needs it.
+        /// It is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
+        /// the names in C, & the import path of the target folder in Go, which needs it.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -182,10 +184,16 @@ impl Command {
     //! Generator
 
     /// The languages whose code has a package. (see `--package`)
-    const PACKAGE_LANGUAGES: [Language; 4] =
-        [Language::C, Language::Cpp, Language::CSharp, Language::Go];
+    const PACKAGE_LANGUAGES: [Language; 6] = [
+        Language::C,
+        Language::Cpp,
+        Language::CSharp,
+        Language::Go,
+        Language::Java,
+        Language::Kotlin,
+    ];
 
-    /// Parses the `--lang` of a command, which is the config mod of the language. (ex: `go`)
+    /// Parses the `--lang` of a command, which is the config mod of the language. (ex: `java`)
     fn parse_language(text: &str) -> Result<Language, String> {
         Language::from_config_mod(text).ok_or_else(|| {
             let names: Vec<&str> = Language::config_mods();
@@ -229,7 +237,9 @@ impl Command {
             Language::Cpp => Box::new(CppGenerator::default().with_package(package)),
             Language::CSharp => Box::new(CSharpGenerator::default().with_package(package)),
             Language::Go => Box::new(GoGenerator::default().with_package(package)),
+            Language::Java => Box::new(JavaGenerator::default().with_package(package)),
             Language::JavaScript => Box::new(JavaScriptGenerator),
+            Language::Kotlin => Box::new(KotlinGenerator::default().with_package(package)),
             Language::Python => Box::new(PythonGenerator),
             Language::Rust => Box::new(RustGenerator::default().with_serde(serde)),
             Language::TypeScript => Box::new(TypeScriptGenerator),

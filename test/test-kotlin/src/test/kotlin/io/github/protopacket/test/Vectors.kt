@@ -1,0 +1,73 @@
+package io.github.protopacket.test
+
+import io.github.protopacket.Packet
+import io.github.protopacket.json.JsonReader
+import java.lang.invoke.MethodHandle
+import java.lang.invoke.MethodHandles
+import java.lang.invoke.MethodType
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.HexFormat
+
+/** The hex text of bytes. */
+val HEX: HexFormat = HexFormat.of()
+
+/** A test vector: a value of the [type], as its [json] text & the [hex] text of its encoding. */
+data class Vector(val type: String, val json: String, val hex: String) {
+
+    /** Gets the encoding. */
+    fun bytes(): ByteArray = HEX.parseHex(this.hex)
+
+    override fun toString(): String = "${this.type} ${this.hex}"
+}
+
+/** Reads every vector of every language, in the order of the file. */
+fun allVectors(): List<Vector> =
+    Files.readAllLines(Path.of(System.getProperty("vectors"))).map { line: String ->
+        val reader = JsonReader(line)
+        var type: String? = null
+        var json: String? = null
+        var hex: String? = null
+        reader.beginObject()
+        while (reader.hasNext()) {
+            when (reader.nextName()) {
+                "type" -> type = reader.nextString()
+                "json" -> json = reader.nextString()
+                "hex" -> hex = reader.nextString()
+                else -> reader.skipValue()
+            }
+        }
+        reader.endObject()
+        reader.end()
+        Vector(checkNotNull(type), checkNotNull(json), checkNotNull(hex))
+    }
+
+/**
+ * The static functions of the generated type with the full [name], which is its schema name.
+ *
+ * They are found the way Java finds them, so the test also checks the generated code works from
+ * Java.
+ */
+class Functions(name: String) {
+
+    /** The static `decode(byte[])`. */
+    private val decode: MethodHandle
+
+    /** The static `fromJson(String)`. */
+    private val fromJson: MethodHandle
+
+    init {
+        val type: Class<*> = Class.forName(name)
+        val lookup: MethodHandles.Lookup = MethodHandles.publicLookup()
+        this.decode =
+            lookup.findStatic(type, "decode", MethodType.methodType(type, ByteArray::class.java))
+        this.fromJson =
+            lookup.findStatic(type, "fromJson", MethodType.methodType(type, String::class.java))
+    }
+
+    /** Decodes a value from the [bytes]. */
+    fun decode(bytes: ByteArray): Packet = this.decode.invoke(bytes) as Packet
+
+    /** Reads a value from its [json] text. */
+    fun fromJson(json: String): Packet = this.fromJson.invoke(json) as Packet
+}

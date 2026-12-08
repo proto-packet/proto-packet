@@ -1,0 +1,127 @@
+package io.github.protopacket.test;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.DynamicTest.dynamicTest;
+
+import io.github.protopacket.DecodeException;
+import io.github.protopacket.Packet;
+import io.github.protopacket.test.Vectors.Functions;
+import io.github.protopacket.test.Vectors.Vector;
+
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
+
+/** Tests the generated types on the test vectors of every language. */
+class VectorTest {
+
+    /** The functions of the types of the vectors, by their names. */
+    private final Map<String, Functions> functions = new HashMap<>();
+
+    /**
+     * Gets the functions of the type of the {@code vector}.
+     *
+     * @param vector the vector
+     * @return the functions
+     */
+    private Functions functions(Vector vector) throws ReflectiveOperationException {
+        Functions found = this.functions.get(vector.type());
+        if (found == null) {
+            found = new Functions(vector.type());
+            this.functions.put(vector.type(), found);
+        }
+        return found;
+    }
+
+    @Test
+    void everyLineIsAVector() throws Exception {
+        assertFalse(Vectors.all().isEmpty());
+    }
+
+    /**
+     * Decodes each vector to the value, which writes the JSON & encodes to the bytes, & reads the
+     * JSON to the value.
+     */
+    @TestFactory
+    Stream<DynamicTest> vectors() throws Exception {
+        return Vectors.all().stream()
+                .map(
+                        (Vector vector) ->
+                                dynamicTest(
+                                        vector.toString(),
+                                        () -> {
+                                            Functions functions = functions(vector);
+                                            Packet value = functions.decode(vector.bytes());
+                                            assertEquals(vector.json(), value.toJson());
+                                            assertEquals(
+                                                    vector.hex(),
+                                                    Vectors.HEX.formatHex(value.encode()));
+                                            Packet read = functions.fromJson(vector.json());
+                                            assertEquals(
+                                                    vector.hex(),
+                                                    Vectors.HEX.formatHex(read.encode()));
+                                            assertEquals(value, read);
+                                            assertEquals(value.hashCode(), read.hashCode());
+                                            assertEquals(vector.json(), read.toJson());
+                                        }));
+    }
+
+    /**
+     * Checks that each vector is the only encoding of its value: every flipped bit, every shorter
+     * prefix & one appended {@code 0} byte fails to decode, or decodes to a value that encodes to
+     * exactly the changed bytes.
+     */
+    @TestFactory
+    Stream<DynamicTest> oneEncoding() throws Exception {
+        return Vectors.all().stream()
+                .map(
+                        (Vector vector) ->
+                                dynamicTest(
+                                        vector.toString(),
+                                        () -> {
+                                            Functions functions = functions(vector);
+                                            for (byte[] changed : changes(vector.bytes())) {
+                                                Packet decoded;
+                                                try {
+                                                    decoded = functions.decode(changed);
+                                                } catch (DecodeException error) {
+                                                    continue;
+                                                }
+                                                assertArrayEquals(
+                                                        changed,
+                                                        decoded.encode(),
+                                                        decoded.toString());
+                                            }
+                                        }));
+    }
+
+    /**
+     * Gets the changes of the {@code bytes}: every flipped bit, every shorter prefix & one appended
+     * {@code 0} byte.
+     *
+     * @param bytes the bytes
+     * @return the changed bytes
+     */
+    private static List<byte[]> changes(byte[] bytes) {
+        List<byte[]> changes = new ArrayList<>();
+        for (int offset = 0; offset < bytes.length; offset++) {
+            for (int bit = 0; bit < 8; bit++) {
+                byte[] changed = bytes.clone();
+                changed[offset] ^= (byte) (1 << bit);
+                changes.add(changed);
+            }
+            changes.add(Arrays.copyOf(bytes, offset));
+        }
+        changes.add(Arrays.copyOf(bytes, bytes.length + 1));
+        return changes;
+    }
+}

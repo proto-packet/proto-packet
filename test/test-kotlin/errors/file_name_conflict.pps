@@ -1,0 +1,11 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct whose file differs only in case from the file of another struct.
+struct HTTPServer {
+    value: u8;
+}
+
+// A struct.
+struct HttpServer {
+    value: u8;
+}

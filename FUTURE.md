@@ -50,9 +50,28 @@
 - Add YAML & other text formats.
 - Add generic access to the fields of any message or struct.
 
+## Java
+
+- Add services.
+- Add zero-copy views & builders, like the `Ref`, `Buf` & `View` forms of the Rust code.
+- Read the JSON array form of a struct.
+- Generate code that google-java-format leaves as it is, so no build step formats it.
+- Add an encoded-length pass, so an encoding is written into one array of its size.
+- Compare messages field by field instead of by their encoded bytes.
+- Add setters of the unknown fields of a message.
+- Publish the runtime to Maven Central.
+
 ## JavaScript
 
 - Add services, views, builders & generic access, as for TypeScript.
+
+## Kotlin
+
+- Add services.
+- Add zero-copy views & builders, like the `Ref`, `Buf` & `View` forms of the Rust code.
+- Read the JSON array form of a struct.
+- Check the KDoc of the generated code, like the javadoc check of the Java code.
+- Add `G_` name-conflict cases for Kotlin to `test/errors`.
 
 ## Python
 

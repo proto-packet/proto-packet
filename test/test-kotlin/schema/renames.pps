@@ -1,0 +1,66 @@
+// The renames & the escapes of the Kotlin code, which the shared test schema has none of.
+
+// A renamed struct.
+struct Coords {
+    config kotlin.name = "Vec3";
+
+    // A renamed field.
+    x: u32 {
+        config kotlin.name = "first";
+    };
+
+    // A field named like a keyword.
+    when: u32;
+
+    // A field named like a function of the struct.
+    copy: u32;
+
+    // A field of a type named like a Kotlin type.
+    count: Int;
+}
+
+// A struct named like a Kotlin type, which the other types of its package name by its full name.
+struct Int {
+
+    // A field named like a keyword.
+    fun: i32;
+}
+
+// A renamed enum.
+enum Shade {
+    config kotlin.name = "Tone";
+
+    // A renamed case.
+    Dark = 1 {
+        config kotlin.name = "Deep";
+    };
+
+    // A case named like the codec.
+    Codec = 2;
+}
+
+// A variant with a renamed case.
+variant Value {
+
+    // A renamed case.
+    Number: u32 = 1 {
+        config kotlin.name = "Count";
+    };
+
+    // A case named like a type the code uses.
+    String: string = 2;
+
+    // A case named like the companion object.
+    Companion: u8 = 3;
+
+    // A case named like the class of the cases it doesn't know.
+    Unrecognized = 4;
+}
+
+// A service renamed in Kotlin like a struct, which is fine since Kotlin has no services.
+service Locator {
+    config kotlin.name = "Vec3";
+
+    // Finds the point.
+    find: Coords returns Coords;
+}

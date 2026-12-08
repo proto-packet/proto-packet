@@ -1,0 +1,92 @@
+package io.github.protopacket.test
+
+import io.github.protopacket.json.JsonException
+import io.github.protopacket.types.ByteList
+import io.github.protopacket.types.UnknownField
+import java.util.Base64
+import messages.names.FunctionNames
+import messages.tags.EdgeTags
+import messages.versions.VersionOne
+import messages.versions.VersionTwo
+import org.junit.jupiter.api.Assertions.assertArrayEquals
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+/** Tests the generated messages. */
+class MessageTest {
+
+    @Test
+    fun absentFieldsHaveNoBytes() {
+        assertArrayEquals(ByteArray(0), VersionTwo().encode())
+        assertEquals("{}", VersionTwo().toJson())
+        assertEquals(VersionTwo(), VersionTwo.decode(ByteArray(0)))
+    }
+
+    @Test
+    fun unknownFieldsAreKept() {
+        val two =
+            VersionTwo(isNew = true, id = 7, score = 1.5f, name = "seven", notes = listOf("a", "b"))
+        val one: VersionOne = VersionOne.decode(two.encode())
+        assertEquals(7, one.id)
+        assertEquals(listOf(1, 3, 5), one.unknownFields.map(UnknownField::tagNumber))
+        assertArrayEquals(two.encode(), one.encode())
+        assertEquals(two, VersionTwo.decode(one.encode()))
+        assertEquals(one, VersionOne.fromJson(one.toJson()))
+        assertArrayEquals(two.encode(), VersionOne.fromJson(one.toJson()).encode())
+
+        val dropped: VersionOne = one.dropUnknownFields()
+        assertEquals(listOf<UnknownField>(), dropped.unknownFields)
+        assertEquals(VersionTwo(id = 7, name = "seven"), VersionTwo.decode(dropped.encode()))
+        assertEquals(one, dropped.copy(unknownFields = one.unknownFields))
+    }
+
+    @Test
+    fun unknownFieldsAreCheckedAndSorted() {
+        val five = UnknownField(5, ByteList.of(1))
+        val three = UnknownField(3, ByteList.of())
+        assertEquals(
+            listOf(three, five),
+            VersionOne(unknownFields = listOf(five, three)).unknownFields,
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            VersionOne(unknownFields = listOf(UnknownField(2, ByteList.of())))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            VersionOne(unknownFields = listOf(five, five))
+        }
+    }
+
+    @Test
+    fun fieldsByTagNumber() {
+        val one = VersionOne(id = 7)
+        val bytes: String = Base64.getEncoder().encodeToString(byteArrayOf(7, 0, 0, 0))
+        assertEquals(one, VersionOne.fromJson("""{"2":"$bytes"}"""))
+        assertThrows(JsonException::class.java) { VersionOne.fromJson("""{"id":7,"2":"$bytes"}""") }
+        assertEquals(VersionOne(), VersionOne.fromJson("""{"02":"","65536":1}"""))
+    }
+
+    @Test
+    fun highTags() {
+        val tags = EdgeTags(max = 9)
+        assertNull(tags.min)
+        assertEquals(tags, EdgeTags.decode(tags.encode()))
+        assertEquals(tags, EdgeTags.fromJson(tags.toJson()))
+    }
+
+    @Test
+    fun orderIsTheOrderOfTheBytes() {
+        assertTrue(VersionOne() < VersionOne(id = 0))
+        assertEquals(0, VersionOne(id = 1).compareTo(VersionOne(id = 1)))
+    }
+
+    @Test
+    fun namesOfGeneratedMembersAreEscaped() {
+        val names = FunctionNames(unknownFields_ = 1, new = 2)
+        assertEquals("""{"new":2,"unknown_fields":1}""", names.toJson())
+        assertEquals(listOf<UnknownField>(), names.unknownFields)
+        assertEquals(names, FunctionNames.decode(names.encode()))
+    }
+}

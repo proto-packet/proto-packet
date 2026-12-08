@@ -18,15 +18,15 @@ The code of a version of the compiler needs the same version of the `proto-packe
 
 ## Other Languages
 
-The compiler also generates C, C++, C#, Go, JavaScript, Python & TypeScript code, whose runtimes
-are in `dep/` & aren't published yet.
+The compiler also generates C, C++, C#, Go, Java, JavaScript, Kotlin, Python & TypeScript code,
+whose runtimes are in `dep/` & aren't published yet.
 
 ```sh
-packet compile --lang go --package example.com/model schema model
+packet compile --lang java --package com.example.model schema model/src/main/java
 ```
 
-The `--package` is the root namespace in C# & C++, the prefix of the names in C, & the import path
-of the target folder in Go, which needs it.
+The `--package` is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
+the names in C, & the import path of the target folder in Go, which needs it.
 
 ## Folders
 

@@ -1,0 +1,60 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    kotlin("jvm") version "2.4.21"
+}
+
+repositories {
+    mavenCentral()
+}
+
+// The formatter of the code, which `build.sh` runs.
+val ktfmt: Configuration = configurations.create("ktfmt")
+
+dependencies {
+    implementation("io.github.protopacket:proto-packet:0.2.0")
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    ktfmt("com.facebook:ktfmt:0.64")
+}
+
+// The generated code of the Kotlin renames, in a package of its own.
+sourceSets.main {
+    kotlin.srcDir("src/renames/kotlin")
+}
+
+// The code is compiled by the Java that runs Gradle, for Java 21, with every warning as an error.
+java {
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_21
+        allWarningsAsErrors = true
+    }
+}
+
+// The tests read the vectors of every language.
+tasks.test {
+    useJUnitPlatform()
+    systemProperty("vectors", file("../vectors/encodings.jsonl").absolutePath)
+}
+
+// Formats the generated code & the tests in the Kotlin coding conventions style.
+tasks.register<JavaExec>("format") {
+    classpath = ktfmt
+    mainClass = "com.facebook.ktfmt.cli.Main"
+    if (JavaVersion.current() >= JavaVersion.VERSION_24) {
+        jvmArgs("--sun-misc-unsafe-memory-access=allow")
+    }
+    val files: FileTree = fileTree("src") { include("**/*.kt") }
+    inputs.files(files)
+    argumentProviders.add(
+        CommandLineArgumentProvider {
+            listOf("--kotlinlang-style", "--quiet") +
+                files.files.map { file: File -> file.absolutePath }.sorted()
+        },
+    )
+}
