@@ -27,6 +27,7 @@ mod codec_rkyv;
 mod compress;
 mod harness;
 mod model;
+mod pipeline;
 mod pp;
 mod report;
 mod setters;
@@ -104,6 +105,9 @@ fn run_suite(harness: &Harness, only: Option<&str>) -> Vec<Record> {
         run_tagged!(harness, &mut records, model::HighTags<2>, HighTags2Codec);
         run_tagged!(harness, &mut records, model::HighTags<8>, HighTags8Codec);
         run_tagged!(harness, &mut records, model::HighTags<32>, HighTags32Codec);
+    }
+    if is_run("pipeline") {
+        pipeline::run(harness, &mut records);
     }
     records
 }

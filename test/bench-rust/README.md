@@ -52,6 +52,7 @@ to a FlatBuffers struct, rkyv & bincode, which can't.
 | `order` | One order with a customer, 1, 20 & 1,000 line items, a map of 8 strings, an enum & a variant. |
 | `wide`  | One record of 32 optional `u32` fields with 2, 8 & 32 of them present.                      |
 | `high`  | The fields of `wide` with the tag numbers 101 to 132, in the formats that have tag numbers. |
+| `pipeline` | Inputs of 3, 8 & 16 fields, each validated & read to build a summary. See [Pipeline](#pipeline). |
 
 The data is made from a fixed seed, so every run measures the same bytes. (`src/model.rs`)
 
@@ -101,6 +102,28 @@ Some cells mean something a little different for a format, & some are empty.
   `read all trusted`, since it would be its `read all`.
 - The `encode` of Cap'n Proto builds the message in a scratch space that is reused, & then copies
   it to the output buffer.
+
+## Pipeline
+
+The `pipeline` rows time the main job of a service: validate an input, read most of its fields, &
+then build & encode a result. Each row runs over 2,048 different inputs, with each field present at
+100%, 75% or 50%, so the branches can't learn one input. The fields are read in a scrambled order,
+as a program reads them. Each time is for one input, & its bytes are the average input.
+
+| Column                   | What is timed                                                     |
+|--------------------------|-------------------------------------------------------------------|
+| `pipeline`               | Validating an input, reading it, & building & encoding the summary. |
+| `validate`               | Validating an input alone. ProtoPacket only.                      |
+| `read, no check`         | Reading the fields of an input, with no validation. ProtoPacket only. |
+| `read & build, no check` | Reading & then building & encoding the summary, with no validation. ProtoPacket only. |
+
+- ProtoPacket reads in place & builds the summary with its generated builder, which borrows the
+  input's strings.
+- FlatBuffers reads in place, & builds with a builder that is reused.
+- Cap'n Proto reads in place, & builds in a scratch space that is reused. An optional number is a
+  union with a void case, & a text is read as a `str`, which checks that it is UTF-8.
+- Protocol Buffers decodes the input, & moves its strings into the summary.
+- Each format's summary is read back & checked against the summary of the input's own data.
 
 ## Harness
 
