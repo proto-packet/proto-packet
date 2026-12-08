@@ -59,7 +59,7 @@ for file in "$CSHARP_DIR/errors/"*.pps; do
 done
 for folder in "$CSHARP_DIR/errors/"*/; do
     folder="${folder%/}"
-    first="$(find "$folder" -name '*.pps' | sort | head -n 1)"
+    first="$(find "$folder" -name '*.pps' | LC_ALL=C sort | head -n 1)"
     target="$(mktemp -d)"
     check_error "$first" gen --lang csharp "$first" --root "$folder"
     check_error "$first" compile --lang csharp "$folder" "$target"
