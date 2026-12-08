@@ -1,0 +1,28 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+
+# The generated code is analyzed like the code of the tests, beside the names from the schema.
+[ProtoPacket.Test.Schema/**.cs]
+generated_code = false
+
+# A name that conflicts with a generated name gets a trailing `_`. (ex: `Decode_`)
+dotnet_diagnostic.CA1707.severity = none
+
+# A name can be a keyword of another .NET language. (ex: `Next` in Visual Basic)
+dotnet_diagnostic.CA1716.severity = none
+
+# A name can have the name of a type. (ex: `Signed`)
+dotnet_diagnostic.CA1720.severity = none
+
+[*.{csproj,props,targets}]
+indent_style = space
+indent_size = 2

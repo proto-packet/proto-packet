@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Folders
+CSHARP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TEST_DIR="$(cd "$CSHARP_DIR/.." && pwd)"
+ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
+RUNTIME_DIR="$ROOT_DIR/dep/dep-csharp"
+SCHEMA_DIR="$CSHARP_DIR/ProtoPacket.Test.Schema"
+TESTS_DIR="$CSHARP_DIR/ProtoPacket.Test"
+
+# Compiler: `$PACKET`, or the debug build of this repo
+PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
+
+# .NET: no telemetry & no banner
+export DOTNET_CLI_TELEMETRY_OPTOUT=1
+export DOTNET_NOLOGO=1
+
+# Compile Schema: the schema of every language, & the renames of C#
+"$PACKET" compile --lang csharp --package ProtoPacket.Test "$TEST_DIR/schema" \
+    "$SCHEMA_DIR/Generated"
+"$PACKET" fmt --check "$CSHARP_DIR/renames"
+"$PACKET" compile --lang csharp --package ProtoPacket.Renamed "$CSHARP_DIR/renames" \
+    "$SCHEMA_DIR/Renamed"
+
+# Target Folder: a folder with a file the compiler didn't write isn't written
+target="$(mktemp -d)"
+echo "class Program;" >"$target/Program.cs"
+if output="$("$PACKET" compile --lang csharp "$CSHARP_DIR/renames" "$target" 2>&1)" ||
+    [[ "$output" != *"C_TARGET_NOT_GENERATED"* || ! -f "$target/Program.cs" ]]; then
+    echo "expected C_TARGET_NOT_GENERATED: $target" >&2
+    echo "$output" >&2
+    exit 1
+fi
+rm -r "$target"
+
+# Errors: each schema file fails with the error code on its first line, & each folder is a project
+# whose first schema file has the error code on its first line, & fails it when it is generated &
+# compiled. The first argument is the file with the code, & the rest are the arguments of the
+# command.
+check_error() {
+    local file="$1"
+    shift
+    local code
+    local output
+    code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
+    if output="$("$PACKET" "$@" 2>&1)"; then
+        echo "expected $code: $file" >&2
+        exit 1
+    elif [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected $code: $file" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+}
+"$PACKET" fmt --check "$CSHARP_DIR/errors"
+for file in "$CSHARP_DIR/errors/"*.pps; do
+    check_error "$file" gen --lang csharp "$file"
+done
+for folder in "$CSHARP_DIR/errors/"*/; do
+    folder="${folder%/}"
+    first="$(find "$folder" -name '*.pps' | sort | head -n 1)"
+    target="$(mktemp -d)"
+    check_error "$first" gen --lang csharp "$first" --root "$folder"
+    check_error "$first" compile --lang csharp "$folder" "$target"
+    rm -r "$target"
+done
+
+# Format: the generated code is checked like the rest
+dotnet format "$RUNTIME_DIR/ProtoPacket.csproj" --verify-no-changes
+dotnet format "$SCHEMA_DIR/ProtoPacket.Test.Schema.csproj" --verify-no-changes --include-generated
+dotnet format "$TESTS_DIR/ProtoPacket.Test.csproj" --verify-no-changes
+
+# Build: warnings are errors, & the analyzers are on
+dotnet build --nologo "$RUNTIME_DIR/ProtoPacket.csproj"
+dotnet build --nologo "$TESTS_DIR/ProtoPacket.Test.csproj"
+
+# Test
+dotnet test --nologo --no-build "$TESTS_DIR/ProtoPacket.Test.csproj"

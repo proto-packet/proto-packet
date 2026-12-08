@@ -1,0 +1,8 @@
+// error: G_INVALID_CONFIG
+
+// A `csharp.name` of a type that isn't a type name.
+struct Point {
+    config csharp.name = "not a name";
+
+    x: i32;
+}

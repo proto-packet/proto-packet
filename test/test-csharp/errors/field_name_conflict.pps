@@ -1,0 +1,7 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// Two fields that make the same property in pascal case.
+struct Point {
+    foo_bar: u8;
+    fooBar: u8;
+}

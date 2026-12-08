@@ -1,0 +1,9 @@
+// error: G_CASE_NAME_CONFLICT
+
+// A case renamed to the name of another case.
+variant Shape {
+    Circle: u32 = 1;
+    Square: u32 = 2 {
+        config csharp.name = "Circle";
+    };
+}

@@ -31,6 +31,16 @@
 - Fix the false `-Wmaybe-uninitialized` warnings of GCC with `-O2` & the sanitizers.
 - Fix a variant whose default case boxes a type that its declaration header only declares.
 
+## C#
+
+- Add services, with an interface per service & a dispatch of the binary calls.
+- Add zero-copy views of encoded values.
+- Add builders that encode a value as it is built.
+- Mark the deprecated types, fields & cases with `[Obsolete]`.
+- Reject an `Unrecognized` variant case whose tag number is of a known case.
+- Add benchmarks & fuzzing of the C# runtime.
+- Publish the C# runtime to NuGet.
+
 ## Go
 
 - Add services, with a handler interface & binary dispatch.

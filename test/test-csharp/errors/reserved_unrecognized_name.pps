@@ -1,0 +1,6 @@
+// error: G_RESERVED_TYPE_NAME
+
+// A variant named like its case of the tag numbers it doesn't know.
+variant Unrecognized {
+    One: u8 = 1;
+}

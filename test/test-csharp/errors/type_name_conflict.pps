@@ -1,0 +1,10 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A type named like the codec of another type.
+struct Point {
+    x: i32;
+}
+
+struct PointCodec {
+    y: i32;
+}

@@ -40,6 +40,7 @@ Each part needs its tools:
 
 - `rust`: `jq` & `xxd`, which write the seeds of the fuzz targets.
 - `c` & `cpp`: CMake, a compiler, & clang-format & clang-tidy 22. (`CC`, `CLANG_FORMAT`, ...)
+- `csharp`: the .NET 10 SDK.
 - `go`: Go 1.24 or later.
 - `javascript` & `typescript`: Node 25 & npm.
 - `python`: Python 3.12 or later & `uv`. (`PYTHON`)

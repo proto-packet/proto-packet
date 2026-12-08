@@ -1,0 +1,8 @@
+// error: G_UNKNOWN_CONFIG
+
+// A config of the C# generator that it doesn't have.
+struct Point {
+    config csharp.namespace = "Other";
+
+    x: i32;
+}
