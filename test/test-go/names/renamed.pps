@@ -1,0 +1,27 @@
+// A variant renamed in Go, with renamed cases.
+variant Shape {
+    config go.name = "Figure";
+
+    // A case renamed in Go.
+    Circle: u32 = 1 {
+        config go.name = "Round";
+    };
+
+    // A case named like the case of an unknown tag.
+    Unrecognized: u8 = 2;
+}
+
+// A struct with fields renamed in Go & fields named like its methods.
+struct Point {
+
+    // A field renamed in Go.
+    x: u32 {
+        config go.name = "left";
+    };
+
+    // A field named like a method.
+    compare: u8;
+
+    // A field named like another method.
+    encode_json: u8;
+}

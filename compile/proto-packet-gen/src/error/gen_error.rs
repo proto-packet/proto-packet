@@ -157,6 +157,21 @@ pub enum GenError {
         name: String,
     },
 
+    /// Schema files use each other's types in a loop, which the language can't import.
+    ///
+    /// (ex: `a.pps` uses a type of `b.pps` & `b.pps` a type of `a.pps` in Go)
+    ImportLoop {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the first schema file of the loop.
+        mod_path: ModPath,
+
+        /// The mod paths of the schema files of the loop, each importing the next & the last the
+        /// first.
+        mod_paths: Vec<ModPath>,
+    },
+
     /// A config name of the mod of the language isn't known to its generator. (ex: `rust.unknown`)
     UnknownConfig {
         /// The language.
@@ -213,6 +228,7 @@ impl GenError {
             Self::FieldNameConflict { .. } => "G_FIELD_NAME_CONFLICT",
             Self::CaseNameConflict { .. } => "G_CASE_NAME_CONFLICT",
             Self::CallNameConflict { .. } => "G_CALL_NAME_CONFLICT",
+            Self::ImportLoop { .. } => "G_IMPORT_LOOP",
             Self::UnknownConfig { .. } => "G_UNKNOWN_CONFIG",
             Self::InvalidConfig { .. } => "G_INVALID_CONFIG",
         }
@@ -229,6 +245,7 @@ impl GenError {
             | Self::FieldNameConflict { language, .. }
             | Self::CaseNameConflict { language, .. }
             | Self::CallNameConflict { language, .. }
+            | Self::ImportLoop { language, .. }
             | Self::UnknownConfig { language, .. }
             | Self::InvalidConfig { language, .. } => *language,
         }
@@ -245,6 +262,7 @@ impl GenError {
             | Self::FieldNameConflict { mod_path, .. }
             | Self::CaseNameConflict { mod_path, .. }
             | Self::CallNameConflict { mod_path, .. }
+            | Self::ImportLoop { mod_path, .. }
             | Self::UnknownConfig { mod_path, .. }
             | Self::InvalidConfig { mod_path, .. } => mod_path,
         }
@@ -321,6 +339,18 @@ impl Display for GenError {
                 f,
                 "the calls `{first}` & `{second}` of `{type_name}` both make `{name}` in {language}"
             ),
+            Self::ImportLoop { mod_paths, .. } => {
+                let names: Vec<String> = mod_paths
+                    .iter()
+                    .map(|mod_path: &ModPath| format!("`{mod_path}`"))
+                    .collect();
+                write!(
+                    f,
+                    "the schema files {} use each other's types in a loop, \
+                     which {language} can't import",
+                    names.join(" & ")
+                )
+            }
             Self::UnknownConfig { config_name, .. } => write!(
                 f,
                 "unknown config `{config_name}` of the {language} generator"

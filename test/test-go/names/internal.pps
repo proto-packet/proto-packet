@@ -1,0 +1,6 @@
+// A secret.
+struct Secret {
+
+    // A value.
+    value: string;
+}

@@ -28,6 +28,16 @@ impl SchemaWriter {
         }
     }
 
+    /// Gets the schema text of the `type_dec` without its own comments, for a doc that has them.
+    ///
+    /// # Note
+    /// - The comments of its members stay in the text.
+    pub fn text_without_comments(&self, type_dec: &TypeDec) -> String {
+        let mut text: String = self.text(type_dec);
+        let comments: usize = self.comments_text(type_dec.comments()).len();
+        text.split_off(comments)
+    }
+
     /// Gets the schema text of the `structure`.
     pub fn struct_text(&self, structure: &Struct) -> String {
         let members: Vec<String> = structure

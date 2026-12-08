@@ -11,7 +11,7 @@ impl Command {
     pub(crate) fn validate(&self, file: &Path) -> Result<(), Vec<Report>> {
         let source: String = self.read(file)?;
         let schema_file: SchemaFile = self
-            .compiler()
+            .compiler()?
             .project_reader()
             .schema_file(file, source)
             .map_err(|error: CompileError| error.reports())?;

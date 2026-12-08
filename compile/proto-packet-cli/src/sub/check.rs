@@ -9,7 +9,7 @@ impl Command {
     /// Checks the project in the `source` folder & prints its warnings, without generating code.
     pub(crate) fn check(&self, source: &Path) -> Result<(), Vec<Report>> {
         let warnings: Vec<FileWarnings> = self
-            .compiler()
+            .compiler()?
             .check(source)
             .map_err(|error: CompileError| error.reports())?;
         self.print_warnings(warnings.as_slice());

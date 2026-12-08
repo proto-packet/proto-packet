@@ -1,0 +1,124 @@
+use crate::go::{
+    GO_KEYWORDS, GO_LOCALS, GO_MESSAGE_MEMBERS, GO_PREDECLARED, GO_SPECIAL_FOLDERS,
+    GO_STRUCT_METHODS,
+};
+use crate::{ESCAPE, Language, escape, pascal_case};
+use proto_packet_tree::{
+    MessageField, ModNameRef, ModPathRef, StructField, WithCaseName, WithConfig, WithFieldName,
+    WithTypeName,
+};
+
+/// The names a schema makes in Go.
+#[must_use]
+#[derive(Copy, Clone, Debug, Default)]
+pub(crate) struct GoNames;
+
+impl GoNames {
+    //! Constants
+
+    /// The language of the names.
+    const LANGUAGE: Language = Language::Go;
+
+    /// The name of the runtime package, as the generated code imports it.
+    pub(crate) const RUNTIME: &'static str = "protopacket";
+
+    /// The import path of the runtime package.
+    pub(crate) const RUNTIME_PATH: &'static str = "github.com/proto-packet/proto-packet/dep/dep-go";
+
+    /// The name of the case of a variant with an unrecognized tag number.
+    pub(crate) const UNRECOGNIZED: &'static str = "Unrecognized";
+}
+
+impl GoNames {
+    //! Types & Members
+
+    /// Gets the Go name of the `type_dec`.
+    ///
+    /// # Note
+    /// - It is the pascal case of its name or of its `go.name` config.
+    pub(crate) fn type_name<T>(&self, type_dec: &T) -> String
+    where
+        T: WithConfig + WithTypeName,
+    {
+        pascal_case(Self::LANGUAGE.type_name(type_dec))
+    }
+
+    /// Gets the Go name of the `field`, before it is escaped from the names of the methods.
+    pub(crate) fn field_name<F>(&self, field: &F) -> String
+    where
+        F: WithConfig + WithFieldName,
+    {
+        pascal_case(Self::LANGUAGE.field_name(field))
+    }
+
+    /// Gets the Go name of the struct `field`.
+    ///
+    /// # Note
+    /// - A name of a method of the struct gets a trailing `_`.
+    pub(crate) fn struct_field_name(&self, field: &StructField) -> String {
+        let name: String = self.field_name(field);
+        escape(name.as_str(), GO_STRUCT_METHODS.contains(&name.as_str()))
+    }
+
+    /// Gets the Go name of the message `field`.
+    ///
+    /// # Note
+    /// - A name of a method of the message, or of its unknown fields, gets a trailing `_`.
+    pub(crate) fn message_field_name(&self, field: &MessageField) -> String {
+        let name: String = self.field_name(field);
+        escape(name.as_str(), GO_MESSAGE_MEMBERS.contains(&name.as_str()))
+    }
+
+    /// Gets the Go name of the `case`, without the name of its enum or variant.
+    pub(crate) fn case_name<C>(&self, case: &C) -> String
+    where
+        C: WithConfig + WithCaseName,
+    {
+        pascal_case(Self::LANGUAGE.case_name(case))
+    }
+}
+
+impl GoNames {
+    //! Packages
+
+    /// Gets the name of the folder & the package of the `mod_name`.
+    ///
+    /// # Note
+    /// - A keyword, a predeclared identifier, a special folder or the runtime gets a trailing `_`.
+    pub(crate) fn package_name(&self, mod_name: ModNameRef<'_>) -> String {
+        let name: &str = mod_name.value();
+        let is_reserved: bool = GO_KEYWORDS.contains(&name)
+            || GO_PREDECLARED.contains(&name)
+            || GO_SPECIAL_FOLDERS.contains(&name)
+            || name == Self::RUNTIME;
+        escape(name, is_reserved)
+    }
+
+    /// Gets the folders of the package of the `mod_path`, from the target folder.
+    pub(crate) fn package_folders(&self, mod_path: ModPathRef<'_>) -> Vec<String> {
+        mod_path
+            .mod_names()
+            .map(|mod_name: ModNameRef<'_>| self.package_name(mod_name))
+            .collect()
+    }
+
+    /// Gets the name of the file of the package of the `mod_path`.
+    ///
+    /// # Note
+    /// - The `_`s are dropped, so the Go tool never reads a suffix like `_test` or `_linux`.
+    pub(crate) fn file_name(&self, mod_path: ModPathRef<'_>) -> String {
+        let last: String = self.package_folders(mod_path).pop().unwrap_or_default();
+        format!("{}.pp.go", last.replace('_', ""))
+    }
+
+    /// Gets the name a file imports the package with, from its `name` that is unique in the file.
+    ///
+    /// # Note
+    /// - A name of a variable of the generated code, or a name that ends with a digit like the
+    ///   temporary variables, gets a trailing `_`.
+    pub(crate) fn import_alias(&self, name: String) -> String {
+        let is_local: bool =
+            GO_LOCALS.contains(&name.as_str()) || name.ends_with(|c: char| c.is_ascii_digit());
+        escape(name.as_str(), is_local && !name.ends_with(ESCAPE))
+    }
+}

@@ -1,0 +1,9 @@
+// error: G_IMPORT_LOOP
+import b.B;
+
+// A struct that holds a struct of a file that holds it.
+struct A {
+
+    // The struct of the other file.
+    b: option<B>;
+}

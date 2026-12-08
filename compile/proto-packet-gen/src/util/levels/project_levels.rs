@@ -1,8 +1,5 @@
-use crate::{TypeLevels, post_order};
-use proto_packet_tree::{
-    LinkedProject, MessageField, QualifiedName, QualifiedNameRef, StructField, TypeDec, TypeTag,
-    VariantCase, WithTypeTag,
-};
+use crate::{TypeLevels, member_types, named_types, post_order};
+use proto_packet_tree::{LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, TypeTag};
 use std::collections::BTreeMap;
 
 /// Gets the levels of the type with a name.
@@ -74,57 +71,13 @@ impl ProjectLevels {
         type_decs
             .iter()
             .map(|(_, type_dec): &(QualifiedName, &TypeDec)| {
-                let mut names: Vec<&QualifiedName> = Vec::default();
-                for type_tag in Self::type_tags(type_dec) {
-                    Self::add_names(type_tag, &mut names);
-                }
-                names
+                member_types(type_dec)
                     .into_iter()
+                    .flat_map(|(type_tag, _): (&TypeTag, bool)| named_types(type_tag))
                     .filter_map(|name: &QualifiedName| index_of.get(name.value()).copied())
                     .collect()
             })
             .collect()
-    }
-
-    /// Gets the type tag of each field or each case of the `type_dec`.
-    ///
-    /// # Note
-    /// - A service holds no values, so it has none.
-    fn type_tags(type_dec: &TypeDec) -> Vec<&TypeTag> {
-        match type_dec {
-            TypeDec::Struct(structure) => structure
-                .fields()
-                .iter()
-                .map(StructField::type_tag)
-                .collect(),
-            TypeDec::Message(message) => message
-                .fields()
-                .iter()
-                .map(MessageField::type_tag)
-                .collect(),
-            TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
-            TypeDec::Variant(variant) => variant
-                .cases()
-                .iter()
-                .filter_map(VariantCase::type_tag)
-                .collect(),
-        }
-    }
-
-    /// Adds the name of each type a value of the `type_tag` can hold to the `names`.
-    fn add_names<'a>(type_tag: &'a TypeTag, names: &mut Vec<&'a QualifiedName>) {
-        match type_tag {
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {}
-            TypeTag::Named(name) => names.push(name),
-            TypeTag::List { base }
-            | TypeTag::Array { base, .. }
-            | TypeTag::Set { base }
-            | TypeTag::Option { base } => Self::add_names(base, names),
-            TypeTag::Map { key, value } => {
-                Self::add_names(key, names);
-                Self::add_names(value, names);
-            }
-        }
     }
 
     /// Gets the least & the most levels of each of the `type_decs`, without counting them.
@@ -165,7 +118,7 @@ impl ProjectLevels {
         let is_required: bool = matches!(type_dec, TypeDec::Struct(_));
         let mut most: Option<usize> = Some(0);
         let mut least: usize = 0;
-        for type_tag in Self::type_tags(type_dec) {
+        for (type_tag, _) in member_types(type_dec) {
             let levels: TypeLevels = Self::type_tag_levels(type_tag, named);
             most = most
                 .zip(levels.most())

@@ -1,5 +1,5 @@
 use crate::{CompileError, FileWarnings, ProjectReader, SchemaSource, TargetWriter};
-use proto_packet_gen::{GenError, GeneratedFileQueue, Generator};
+use proto_packet_gen::{GenError, GeneratedFileQueue, Generator, Language};
 use proto_packet_link::{LinkError, LinkWarning, ProjectLinker};
 use proto_packet_tree::{LinkedProject, ModPath, Project};
 use std::collections::BTreeMap;
@@ -22,9 +22,12 @@ impl Compiler {
     //! Construction
 
     /// Creates a new [Compiler] with the `generator`.
+    ///
+    /// # Note
+    /// - A schema file can have the config of every language, & the generator checks its own.
     pub fn new(generator: Box<dyn Generator>) -> Self {
         Self {
-            project_reader: ProjectReader::new(vec![generator.config_mod()]),
+            project_reader: ProjectReader::new(Language::config_mods()),
             project_linker: ProjectLinker::default(),
             generator,
             target_writer: TargetWriter,

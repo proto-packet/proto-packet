@@ -54,7 +54,7 @@ impl RustGenerator {
             self.struct_field_contexts(project_context, structure, &layout);
         StructContext::new(
             structure.type_name().to_string(),
-            self.type_rust_name(structure).to_string(),
+            Self::LANGUAGE.type_name(structure).to_string(),
             SchemaWriter.struct_text(structure),
             fields,
             layout,

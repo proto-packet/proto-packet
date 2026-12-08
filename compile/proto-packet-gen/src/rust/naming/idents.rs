@@ -1,4 +1,6 @@
 use crate::rust::RustGenerator;
+use crate::{escape, is_listed, snake_case};
+use proto_packet_tree::TypeDec;
 
 impl RustGenerator {
     //! Constants
@@ -69,23 +71,16 @@ impl RustGenerator {
     /// - A keyword is a raw identifier, like `r#type`.
     /// - A keyword that can't be raw gets a trailing underscore, like `self_`.
     pub(crate) fn ident(&self, name: &str) -> String {
-        if self.is_listed(Self::KEYWORDS_RAW, name) {
+        if is_listed(Self::KEYWORDS_RAW, name) {
             format!("r#{name}")
-        } else if self.is_listed(Self::KEYWORDS_NON_RAW, name) {
-            format!("{name}_")
         } else {
-            name.to_string()
+            escape(name, is_listed(Self::KEYWORDS_NON_RAW, name))
         }
-    }
-
-    /// Checks if the `name` is a line of the `list`.
-    fn is_listed(&self, list: &str, name: &str) -> bool {
-        list.lines().any(|line: &str| line == name)
     }
 
     /// Checks if the `name` is the name of a type or a trait of the Rust prelude.
     pub(crate) fn is_prelude_type(&self, name: &str) -> bool {
-        self.is_listed(Self::PRELUDE_TYPES, name)
+        is_listed(Self::PRELUDE_TYPES, name)
     }
 
     /// Checks if the `name` is the name of a function of the generated types.
@@ -102,7 +97,7 @@ impl RustGenerator {
     /// - The `mod` module gets a trailing underscore, since its file would be a `mod.rs` file.
     pub(crate) fn mod_ident(&self, name: &str) -> String {
         if name == "mod" {
-            format!("{name}_")
+            escape(name, true)
         } else {
             self.ident(name)
         }
@@ -110,7 +105,12 @@ impl RustGenerator {
 
     /// Gets the Rust identifier of the module of the type declaration with the `type_name`.
     pub(crate) fn type_dec_mod_ident(&self, type_name: &str) -> String {
-        self.mod_ident(self.snake_case(type_name).as_str())
+        self.mod_ident(snake_case(type_name).as_str())
+    }
+
+    /// Gets the Rust identifier of the module of the `type_dec`.
+    pub(crate) fn type_dec_mod_ident_of(&self, type_dec: &TypeDec) -> String {
+        self.type_dec_mod_ident(Self::LANGUAGE.type_name(type_dec))
     }
 
     /// Gets the name of the file or folder of the module with the `ident`.
@@ -136,35 +136,5 @@ impl RustGenerator {
     /// - A name starts with a lowercase letter, so only an uppercase letter breaks the lint.
     pub(crate) fn is_snake_case(&self, name: &str) -> bool {
         !name.bytes().any(|c: u8| c.is_ascii_uppercase())
-    }
-}
-
-impl RustGenerator {
-    //! Case Conversions
-
-    /// Gets the snake case of the `type_name`.
-    ///
-    /// # Note
-    /// - A word starts at an uppercase letter after a lowercase letter or a digit.
-    /// - A run of uppercase letters is one word.
-    /// - The last letter of the run starts the next word before a lowercase letter.
-    /// - `HTTPServer` is `http_server`.
-    pub(crate) fn snake_case(&self, type_name: &str) -> String {
-        let bytes: &[u8] = type_name.as_bytes();
-        let mut snake_case: String = String::with_capacity(bytes.len() + 4);
-        for (i, c) in bytes.iter().copied().enumerate() {
-            if c.is_ascii_uppercase() && i > 0 {
-                let previous: u8 = bytes[i - 1];
-                let next_is_lowercase: bool = bytes.get(i + 1).is_some_and(u8::is_ascii_lowercase);
-                let starts_word: bool = previous.is_ascii_lowercase()
-                    || previous.is_ascii_digit()
-                    || (previous.is_ascii_uppercase() && next_is_lowercase);
-                if starts_word {
-                    snake_case.push('_');
-                }
-            }
-            snake_case.push(char::from(c.to_ascii_lowercase()));
-        }
-        snake_case
     }
 }

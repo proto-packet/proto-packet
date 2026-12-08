@@ -77,7 +77,7 @@ impl RustGenerator {
         }
         VariantContext::new(
             variant.type_name().to_string(),
-            self.type_rust_name(variant).to_string(),
+            Self::LANGUAGE.type_name(variant).to_string(),
             SchemaWriter.variant_text(variant),
             cases,
             empty_cases,
@@ -115,7 +115,7 @@ impl RustGenerator {
     /// - The check of a case is `is_` & the snake case of its name. (ex: `is_none`)
     fn empty_case_context(&self, case: &VariantCase) -> EmptyCaseContext {
         let name: &str = case.case_name().value();
-        let rust_name: &str = self.rust_name(case, name);
+        let rust_name: &str = Self::LANGUAGE.case_name(case);
         EmptyCaseContext::new(
             name.to_string(),
             rust_name.to_string(),

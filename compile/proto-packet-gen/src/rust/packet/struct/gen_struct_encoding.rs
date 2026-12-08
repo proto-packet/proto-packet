@@ -1,7 +1,7 @@
-use crate::FieldLayout;
 use crate::rust::{
-    FieldKind, RustGenerator, StructBit, StructContext, StructFieldContext, TypedField,
+    FieldKind, RustGenerator, StructContext, StructFieldContext, TypeDecContext, TypedField,
 };
+use crate::{FieldLayout, StructBit};
 
 impl RustGenerator {
     //! Struct Encoding
@@ -29,9 +29,9 @@ impl RustGenerator {
                 self.encode_field_statement(field, target, value.as_str(), Self::SUPPORT_LOCAL)
             })
             .collect();
-        for (index, bits) in context.bits().into_iter().enumerate() {
+        for (index, bits) in context.layout().bits().into_iter().enumerate() {
             let offset: usize = context.layout().bits_offset() + index;
-            statements.push(self.encode_bits_statement(bits, target, offset, &value));
+            statements.push(self.encode_bits_statement(context, bits, target, offset, &value));
         }
         statements
     }
@@ -42,7 +42,8 @@ impl RustGenerator {
     /// - The `value` gives what the getter of a field returns.
     fn encode_bits_statement<F>(
         &self,
-        bits: Vec<(u8, StructBit<'_>)>,
+        context: &StructContext,
+        bits: Vec<StructBit>,
         target: &str,
         offset: usize,
         value: &F,
@@ -52,7 +53,7 @@ impl RustGenerator {
     {
         let terms: Vec<String> = bits
             .into_iter()
-            .map(|(bit, struct_bit): (u8, StructBit<'_>)| self.bit_term(bit, struct_bit, value))
+            .map(|bit: StructBit| self.bit_term(context, bit, value))
             .collect();
         let byte: String = if terms.len() == 1 {
             terms.join("")
@@ -65,22 +66,23 @@ impl RustGenerator {
         )
     }
 
-    /// Gets the term of the `struct_bit` at the `bit` of its byte.
+    /// Gets the term of the `struct_bit` of the struct of the `context`.
     ///
     /// # Note
     /// - The `value` gives what the getter of a field returns.
-    fn bit_term<F>(&self, bit: u8, struct_bit: StructBit<'_>, value: &F) -> String
+    fn bit_term<F>(&self, context: &StructContext, struct_bit: StructBit, value: &F) -> String
     where
         F: Fn(&StructFieldContext) -> String,
     {
-        let is_set: String = match struct_bit {
-            StructBit::Value(field) => self.field_stored_expression(field, value(field).as_str()),
-            StructBit::Presence(field) => format!("{}.is_some()", value(field)),
-        };
-        if bit == 0 {
-            format!("u8::from({is_set})")
+        let field: &StructFieldContext = &context.fields()[struct_bit.field()];
+        let is_set: String = if struct_bit.is_presence() {
+            format!("{}.is_some()", value(field))
         } else {
-            format!("(u8::from({is_set}) << {bit})")
+            self.field_stored_expression(field, value(field).as_str())
+        };
+        match struct_bit.bit() {
+            0 => format!("u8::from({is_set})"),
+            bit => format!("(u8::from({is_set}) << {bit})"),
         }
     }
 

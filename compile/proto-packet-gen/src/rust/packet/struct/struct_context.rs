@@ -1,5 +1,5 @@
-use crate::rust::{Form, PlainStruct, StructBit, StructFieldContext, TypeDecContext};
-use crate::{FieldLayout, FieldPresence, StructLayout, TypeLevels};
+use crate::rust::{Form, PlainStruct, StructFieldContext, TypeDecContext};
+use crate::{FieldLayout, StructLayout, TypeLevels};
 
 /// What the generator knows about a struct.
 #[must_use]
@@ -122,24 +122,6 @@ impl StructContext {
         self.fields.iter().filter(|field: &&StructFieldContext| {
             matches!(field.layout(), FieldLayout::Bytes { .. })
         })
-    }
-
-    /// Gets the bits in each byte of the bits, with their bit numbers.
-    ///
-    /// # Note
-    /// - An optional field can have a presence bit, & a `bool` field has a value bit.
-    pub(crate) fn bits(&self) -> Vec<Vec<(u8, StructBit<'_>)>> {
-        let count: usize = self.layout.bit_count().div_ceil(8);
-        let mut bytes: Vec<Vec<(u8, StructBit<'_>)>> = vec![Vec::default(); count];
-        for field in &self.fields {
-            if let FieldPresence::Bit { offset, bit } = field.presence() {
-                bytes[offset - self.layout.bits_offset()].push((bit, StructBit::Presence(field)));
-            }
-            if let FieldLayout::Bit { offset, bit } = field.layout() {
-                bytes[offset - self.layout.bits_offset()].push((bit, StructBit::Value(field)));
-            }
-        }
-        bytes
     }
 }
 

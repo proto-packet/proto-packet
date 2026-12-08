@@ -13,6 +13,8 @@ This folder holds the ProtoPacket end-to-end tests.
   `args` file of a case has more arguments of the command.
 - `test-rust/`: the Rust project, with its `src/` folder generated from the schema & its tests
   in `tests/`.
+- `test-go/`: the Go project, with its code generated from the schema, its tests, which check
+  every test vector, & its `build.sh`.
 - `vectors/`: the test vectors that every language checks against, which the Rust tests record:
   a line of JSON for each value they check, with the schema name of its type, its JSON & the hex
   of its bytes.
@@ -29,3 +31,6 @@ Run `build.sh` to compile & format the schema, format each case of `format/`, ch
 changes of each case of `breaking/`, then format, lint, document & test the Rust project, which
 records the test vectors, generate, format & lint the benchmarks, format & lint the fuzz targets &
 run each over its seeds, & test the language server.
+
+The `build.sh` of a language project generates its code, then formats, lints & tests its runtime &
+its project. The root `build.sh` runs them all.

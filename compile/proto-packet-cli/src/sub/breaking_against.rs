@@ -29,7 +29,7 @@ impl Command {
             return Ok(());
         }
         let mut changes: Vec<FileChanges> = self
-            .compiler()
+            .compiler()?
             .breaking_changes(temp.path(), source, &self.checker(ignore_renames))
             .map_err(|error: CompileError| error.reports())?;
         for file in &mut changes {

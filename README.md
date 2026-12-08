@@ -16,10 +16,20 @@ cargo add --manifest-path model/Cargo.toml proto-packet
 
 The code of a version of the compiler needs the same version of the `proto-packet` crate.
 
+## Other Languages
+
+The compiler also generates Go code, whose runtime is in `dep/` & isn't published yet.
+
+```sh
+packet compile --lang go --package example.com/model schema model
+```
+
+The `--package` is the import path of the target folder in Go, which needs it.
+
 ## Folders
 
 - `compile/`: the compiler, with the `packet` command in `proto-packet-cli`.
-- `dep/dep-rust/`: the `proto-packet` crate.
+- `dep/`: the runtimes, with the `proto-packet` crate in `dep-rust/`.
 - `test/`: the end-to-end tests & the benchmarks.
 - `plugins/`: the editor plugins, which start the language server of the `packet` command.
 

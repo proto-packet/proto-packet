@@ -3,16 +3,14 @@ use clerr::Report;
 use clerr::colored;
 use clerr::colored::Colorize;
 use proto_packet_compile::{CompileError, Compiler, FileWarnings, SchemaSource};
-use proto_packet_gen::rust::RustGenerator;
-use proto_packet_gen::{GeneratedFile, GeneratedFileQueue};
-use proto_packet_tree::TypeDec;
+use proto_packet_gen::{GeneratedFile, GeneratedFileQueue, Generator};
 use std::io::{Error, IsTerminal};
 use std::path::{Path, PathBuf};
 
 impl Command {
     //! Generate
 
-    /// Generates the Rust code of the schema `file` & prints its files.
+    /// Generates the code of the schema `file` & prints its files.
     ///
     /// # Note
     /// - With a `root` folder, the schema file is a part of the project in it.
@@ -65,7 +63,7 @@ impl Command {
         file: &Path,
     ) -> Result<(Vec<GeneratedFile>, Vec<FileWarnings>), Vec<Report>> {
         let path: PathBuf = self.path_in_root(root, file)?;
-        let compiler: Compiler = self.compiler();
+        let compiler: Compiler = self.compiler()?;
         let schema_sources: Vec<SchemaSource> = compiler
             .project_reader()
             .read_schema_sources(root)
@@ -93,15 +91,11 @@ impl Command {
         let schema_source: &SchemaSource = schema_sources
             .iter()
             .find(|schema_source: &&SchemaSource| schema_source.file_path() == path)?;
-        let generator: RustGenerator = self.generator();
-        let mod_folder: PathBuf = generator.mod_folder(schema_source.mod_path().to_ref());
-        let type_paths: Vec<PathBuf> = schema_source
-            .schema_file()
-            .type_decs()
-            .iter()
-            .map(|type_dec: &TypeDec| generator.type_dec_path(mod_folder.as_path(), type_dec))
-            .collect();
-        Some(type_paths)
+        let generator: Box<dyn Generator> = self.generator().ok()?;
+        Some(generator.type_paths(
+            schema_source.mod_path().to_ref(),
+            schema_source.schema_file(),
+        ))
     }
 
     /// Gets the reports of the schema `file` that isn't part of the project of the `root` folder.
@@ -161,7 +155,7 @@ impl Command {
         file: &Path,
     ) -> Result<(Vec<GeneratedFile>, Vec<FileWarnings>), Vec<Report>> {
         let root: &Path = file.parent().unwrap_or(file);
-        let compiler: Compiler = self.compiler();
+        let compiler: Compiler = self.compiler()?;
         let schema_source: SchemaSource = compiler
             .project_reader()
             .read_schema_source(root, file.to_path_buf())

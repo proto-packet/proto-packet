@@ -19,6 +19,19 @@ impl GeneratedFile {
 }
 
 impl GeneratedFile {
+    //! Marker
+
+    /// Gets the line that marks a file as generated, as a comment that starts with the `comment`.
+    ///
+    /// # Note
+    /// - The `comment` starts a line comment in the language of the file. (ex: `//`)
+    #[must_use]
+    pub fn marker_line(comment: &str) -> String {
+        format!("{comment} {}, the ProtoPacket compiler.", Self::MARKER)
+    }
+}
+
+impl GeneratedFile {
     //! Construction
 
     /// Creates a new [GeneratedFile].

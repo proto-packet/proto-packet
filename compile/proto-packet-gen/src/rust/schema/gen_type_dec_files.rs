@@ -63,7 +63,7 @@ impl RustGenerator {
         name: QualifiedNameRef<'_>,
         type_dec: &TypeDec,
     ) -> Vec<(String, Block)> {
-        let type_name: &str = self.type_rust_name(type_dec);
+        let type_name: &str = Self::LANGUAGE.type_name(type_dec);
         let forms: Vec<(Form, Block)> = match type_dec {
             TypeDec::Struct(structure) => self.gen_struct(project_context, name, structure),
             TypeDec::Message(message) => self.gen_message(project_context, name, message),

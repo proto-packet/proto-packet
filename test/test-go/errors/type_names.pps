@@ -1,0 +1,11 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct named like the type of a case.
+struct ShapeCircle {}
+
+// A variant whose case makes the name of the struct.
+variant Shape {
+
+    // A circle.
+    Circle: u32 = 1;
+}

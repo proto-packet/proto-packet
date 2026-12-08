@@ -1,0 +1,8 @@
+// error: G_RESERVED_CASE_NAME
+
+// An enum whose case makes the name of its parse fn.
+enum Parse {
+
+    // A case.
+    Parse = 1;
+}

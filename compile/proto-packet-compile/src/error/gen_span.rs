@@ -25,7 +25,7 @@ impl CompileError {
                 tree.type_dec_with_name(source, type_name.value())?
                     .type_name(),
             ),
-            GenError::ReservedModName { .. } => None,
+            GenError::ReservedModName { .. } | GenError::ImportLoop { .. } => None,
             GenError::ReservedCaseName {
                 type_name,
                 case_name,

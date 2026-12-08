@@ -1,4 +1,4 @@
-use crate::{FieldLayout, FieldPresence, ProjectLayout, TypeLayout};
+use crate::{FieldLayout, FieldPresence, ProjectLayout, StructBit, TypeLayout};
 use proto_packet_tree::{Struct, StructField, TypeTag};
 
 /// The layout of a struct.
@@ -208,7 +208,13 @@ impl StructLayout {
     /// Gets the offset of the first byte of the bits, right before the end list.
     #[must_use]
     pub fn bits_offset(&self) -> usize {
-        self.ends_offset - self.bit_count.div_ceil(8)
+        self.ends_offset - self.bits_size()
+    }
+
+    /// Gets the number of bytes of the bits.
+    #[must_use]
+    pub fn bits_size(&self) -> usize {
+        self.bit_count.div_ceil(8)
     }
 
     /// Gets the offset of the end list.
@@ -227,5 +233,38 @@ impl StructLayout {
     #[must_use]
     pub fn is_fixed_size(&self) -> bool {
         self.tail_count == 0
+    }
+}
+
+impl StructLayout {
+    //! Bytes of the Bits
+
+    /// Gets the bits of each byte of the bits, from the first byte.
+    ///
+    /// # Note
+    /// - The bits of a byte are in order, from bit 0.
+    /// - The bits are back to back, so every byte has a bit.
+    pub fn bits(&self) -> Vec<Vec<StructBit>> {
+        let first: usize = self.bits_offset();
+        let mut bytes: Vec<Vec<StructBit>> = vec![Vec::default(); self.bits_size()];
+        for (index, (layout, presence)) in self.fields.iter().zip(&self.presences).enumerate() {
+            if let FieldPresence::Bit { offset, bit } = *presence {
+                bytes[offset - first].push(StructBit::new(index, bit, true));
+            }
+            if let FieldLayout::Bit { offset, bit } = *layout {
+                bytes[offset - first].push(StructBit::new(index, bit, false));
+            }
+        }
+        bytes
+    }
+
+    /// Gets the offset of the last byte of the bits & the number of its bits used, if some aren't.
+    ///
+    /// # Note
+    /// - The unused bits are the high bits of the byte, & they are zeros.
+    #[must_use]
+    pub fn partial_bits_byte(&self) -> Option<(usize, usize)> {
+        let used: usize = self.bit_count % 8;
+        (used != 0).then(|| (self.ends_offset - 1, used))
     }
 }

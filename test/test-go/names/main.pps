@@ -1,0 +1,28 @@
+import a.x.X as AX;
+import b.x.X as BX;
+import e.Event;
+import type.Kind;
+import internal.Secret;
+import renamed.Shape;
+
+// A struct in a package whose name is reserved in Go.
+struct Holder {
+
+    // A struct of a package with the name of another.
+    one: AX;
+
+    // A struct of the other package.
+    two: BX;
+
+    // A struct of a package with the name of a variable.
+    three: Event;
+
+    // An enum of a package with the name of a keyword.
+    four: Kind;
+
+    // A struct of a package with the name of a special folder.
+    five: Secret;
+
+    // A variant with renamed cases.
+    six: Shape;
+}

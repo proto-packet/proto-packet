@@ -1,13 +1,11 @@
 pub(crate) use plain_check::*;
 pub(crate) use plain_struct::*;
-pub(crate) use struct_bit::*;
 pub(crate) use struct_context::*;
 pub(crate) use struct_field_context::*;
 pub(crate) use value_check::*;
 
 mod plain_check;
 mod plain_struct;
-mod struct_bit;
 mod struct_context;
 mod struct_field_context;
 mod value_check;

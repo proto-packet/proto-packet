@@ -1,0 +1,13 @@
+// error: G_CASE_NAME_CONFLICT
+
+// An enum with a case renamed like another.
+enum Color {
+
+    // A case renamed in Go.
+    Red = 1 {
+        config go.name = "Blue";
+    };
+
+    // The case with the name.
+    Blue = 2;
+}

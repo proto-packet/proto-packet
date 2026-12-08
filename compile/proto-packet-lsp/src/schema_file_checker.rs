@@ -4,8 +4,7 @@ use lsp_types::{
     Diagnostic, DiagnosticRelatedInformation, DiagnosticSeverity, Location, NumberOrString, Uri,
 };
 use proto_packet_compile::CompileError;
-use proto_packet_gen::Generator;
-use proto_packet_gen::rust::RustGenerator;
+use proto_packet_gen::Language;
 use proto_packet_parse::{ParseError, SchemaFileTree};
 use proto_packet_validate::{SchemaFileValidator, ValidateError};
 
@@ -40,9 +39,9 @@ impl<'a> SchemaFileChecker<'a> {
 impl SchemaFileChecker<'_> {
     //! Config
 
-    /// Gets the mods of the config a schema file can have, which are those of the Rust generator.
+    /// Gets the mods of the config a schema file can have, which are those of every language.
     pub(crate) fn config_mods() -> Vec<&'static str> {
-        vec![RustGenerator::default().config_mod()]
+        Language::config_mods()
     }
 }
 

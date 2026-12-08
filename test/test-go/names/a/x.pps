@@ -1,0 +1,6 @@
+// A struct.
+struct X {
+
+    // A value.
+    value: u8;
+}
