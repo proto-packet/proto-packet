@@ -39,6 +39,9 @@ impl TypeDecTree {
 
     /// The keyword in front of a deprecated type declaration or member.
     pub const DEPRECATED_KEYWORD: &'static str = "deprecated";
+
+    /// The start of a comment, which the span of a comment leaves out.
+    const COMMENT_START: &'static str = "//";
 }
 
 impl TypeDecTree {
@@ -85,6 +88,17 @@ impl TypeDecTree {
             Self::Enum(enumeration) => enumeration.span,
             Self::Variant(variant) => variant.span,
             Self::Service(service) => service.span,
+        }
+    }
+
+    /// Gets the span from the start of the first comment above to the closing brace.
+    pub fn span_with_comments(&self) -> Span {
+        match self.comments().first() {
+            Some(first) => {
+                let start: u32 = Self::COMMENT_START.len() as u32;
+                Span::new(first.offset() - start, first.len() + start).combine(self.span())
+            }
+            None => self.span(),
         }
     }
 

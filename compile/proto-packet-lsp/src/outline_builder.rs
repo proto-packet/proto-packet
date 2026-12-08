@@ -10,13 +10,6 @@ pub(crate) struct OutlineBuilder<'a> {
     lines: &'a LineIndex<'a>,
 }
 
-impl OutlineBuilder<'_> {
-    //! Constants
-
-    /// The start of a comment, which the span of a comment leaves out.
-    const COMMENT_START: &'static str = "//";
-}
-
 impl<'a> OutlineBuilder<'a> {
     //! Construction
 
@@ -39,10 +32,7 @@ impl OutlineBuilder<'_> {
 
     /// Builds the symbol of the `type_dec`, which spans its comments too.
     fn type_dec(&self, type_dec: &TypeDecTree) -> DocumentSymbol {
-        let span: Span = match type_dec.comments().first() {
-            Some(first) => self.whole_comment(*first).combine(type_dec.span()),
-            None => type_dec.span(),
-        };
+        let span: Span = type_dec.span_with_comments();
         let (kind, member_kind): (SymbolKind, SymbolKind) = self.kinds(type_dec);
         let members: Vec<DocumentSymbol> = type_dec
             .members()
@@ -50,12 +40,6 @@ impl OutlineBuilder<'_> {
             .map(|member: &dyn MemberTree| self.member(member, member_kind))
             .collect();
         self.symbol(type_dec.type_name(), None, kind, span, Some(members))
-    }
-
-    /// Gets the span of the `comment` from its start, where its own span is only its text.
-    fn whole_comment(&self, comment: Span) -> Span {
-        let start: u32 = Self::COMMENT_START.len() as u32;
-        Span::new(comment.offset() - start, comment.len() + start)
     }
 
     /// Gets the symbol kind of the `type_dec`, & the symbol kind of its members.

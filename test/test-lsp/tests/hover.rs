@@ -43,6 +43,7 @@ fn declarations() {
     let expected: &str = "```pps
 // A point.
 struct Point {
+
     // The x coordinate.
     x: u8;
 
@@ -64,8 +65,7 @@ struct Point {
     let expected: &str = "```pps
 // A color.
 enum Color {
-    reserved 3;
-    reserved Blue;
+    reserved 3, Blue;
 
     // Red.
     Red = 1;
@@ -76,6 +76,33 @@ enum Color {
 ```";
     assert_eq!(color, expected);
     assert_eq!(hover(&mut client, "shapes.pps", "u8 = 1"), None);
+}
+
+#[test]
+fn formatted_declaration() {
+    // the declaration is as its file has it once formatted, with its trailing comments
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "// A point.\ndeprecated   struct Point{x :u8; // the x\n\n\n  y: u8;}\n";
+    client.open_with("points.pps", text);
+    let point: String = hover(&mut client, "points.pps", "Point{").expect("a hover");
+    let expected: &str = "```pps
+// A point.
+deprecated struct Point {
+    x: u8; // the x
+
+    y: u8;
+}
+```";
+    assert_eq!(point.split("\n\n|").next(), Some(expected));
+}
+
+#[test]
+fn not_parsed() {
+    // a declaration in a file that can't be parsed is its keyword & its name
+    let mut client: LspClient = LspClient::start();
+    client.open_with("points.pps", "// A point.\nstruct Point {\n    x: u8\n}\n");
+    let point: Option<String> = hover(&mut client, "points.pps", "Point {");
+    assert_eq!(point.as_deref(), Some("```pps\nstruct Point\n```"));
 }
 
 #[test]
