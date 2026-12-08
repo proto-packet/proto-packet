@@ -86,6 +86,20 @@ fn general_fields() {
 fn strings_of_every_length() {
     // a string is checked & copied a few bytes at a time, in ways picked by its length
     let text: String = ('a'..='z').cycle().take(80).collect();
+
+    // characters of each size, & sequences that are too long, surrogates, too large or cut off
+    let sequences: [(&[u8], bool); 10] = [
+        ("é".as_bytes(), true),
+        ("中".as_bytes(), true),
+        ("😀".as_bytes(), true),
+        ("\u{10FFFF}".as_bytes(), true),
+        (&[0xC0, 0x80], false),
+        (&[0xE0, 0x80, 0x80], false),
+        (&[0xED, 0xA0, 0x80], false),
+        (&[0xF4, 0x90, 0x80, 0x80], false),
+        (&[0xE2, 0x82], false),
+        (&[0xF0, 0x9F, 0x98], false),
+    ];
     for len in 0..=text.len() {
         let value: GeneralFields =
             GeneralFields::default().with_four(Some(text[..len].to_string()));
@@ -108,13 +122,16 @@ fn strings_of_every_length() {
                     "len: {len}, at: {at}"
                 );
             }
-            if at + 1 < bytes.len() {
-                let mut bytes: Vec<u8> = bytes.clone();
-                bytes[at..at + 2].copy_from_slice("é".as_bytes());
-                assert!(
-                    GeneralFieldsRef::new(&bytes).is_ok(),
-                    "len: {len}, at: {at}"
-                );
+            for (sequence, is_valid) in sequences {
+                if at + sequence.len() <= bytes.len() {
+                    let mut bytes: Vec<u8> = bytes.clone();
+                    bytes[at..at + sequence.len()].copy_from_slice(sequence);
+                    assert_eq!(
+                        GeneralFieldsRef::new(&bytes).is_ok(),
+                        is_valid,
+                        "len: {len}, at: {at}, sequence: {sequence:x?}"
+                    );
+                }
             }
         }
     }

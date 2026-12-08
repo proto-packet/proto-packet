@@ -23,4 +23,14 @@ The code of a version of the compiler needs the same version of this crate.
 
 No feature is on by default.
 
+## x86-64
+
+A message counts the bits of its fields, & Rust's default x86-64 target has no `popcnt` instruction.
+A program for CPUs that have it, which is nearly all of them, can turn it on in `.cargo/config.toml`:
+
+```toml
+[build]
+rustflags = ["-C", "target-cpu=x86-64-v2"]
+```
+
 The guide to the runtime is at [protopacket.com](https://protopacket.com/rust/runtime).

@@ -108,7 +108,8 @@ Some cells mean something a little different for a format, & some are empty.
 The `pipeline` rows time the main job of a service: validate an input, read most of its fields, &
 then build & encode a result. Each row runs over 32,768 different inputs, with each field present at
 100%, 75% or 50%. The inputs are one after another in one buffer. The fields are read in a scrambled
-order, as a program reads them. Each time is for one input, & its bytes are the average input.
+order, as a program reads them. A string is 4 to 23 letters, & one string in 8 has an `é`, which
+isn't ASCII. Each time is for one input, & its bytes are the average input.
 
 A newer CPU can learn the branches of a few thousand inputs that repeat: with 2,048 inputs, an AMD
 EPYC 9555P validated the 8-field input almost 3 times faster than with 8,192.

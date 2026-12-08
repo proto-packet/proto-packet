@@ -806,8 +806,10 @@ impl Profile {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 12 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 4
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0xffff) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -844,30 +846,33 @@ impl Profile {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                id: fields.decode_unchecked::<u64>(1, 0),
-                name: fields.decode_unchecked::<String>(2, 0),
-                email: fields.decode_unchecked::<String>(3, 0),
-                age: fields.decode_unchecked::<u32>(4, 0),
-                country: fields.decode_unchecked::<String>(5, 0),
-                city: fields.decode_unchecked::<String>(6, 0),
-                score: fields.decode_unchecked::<i64>(7, 0),
-                level: fields.decode_unchecked::<u32>(8, 0),
-                created: fields.decode_unchecked::<proto_packet::types::Millitime>(9, 0),
-                updated: fields.decode_unchecked::<proto_packet::types::Millitime>(10, 0),
-                plan: fields.decode_unchecked::<crate::pp_message::pipeline::Kind>(11, 0),
-                visits: fields.decode_unchecked::<u32>(12, 0),
-                spent: fields.decode_unchecked::<i64>(13, 0),
-                referrer: fields.decode_unchecked::<String>(14, 0),
-                lang: fields.decode_unchecked::<String>(15, 0),
-                active: fields.decode_unchecked::<bool>(16, 0),
+                id: walk.decode_number_unchecked::<u64>(1),
+                name: walk.decode_unchecked::<String>(2),
+                email: walk.decode_unchecked::<String>(3),
+                age: walk.decode_number_unchecked::<u32>(4),
+                country: walk.decode_unchecked::<String>(5),
+                city: walk.decode_unchecked::<String>(6),
+                score: walk.decode_number_unchecked::<i64>(7),
+                level: walk.decode_number_unchecked::<u32>(8),
+                created: walk.decode_unchecked::<proto_packet::types::Millitime>(9),
+                updated: walk.decode_unchecked::<proto_packet::types::Millitime>(10),
+                plan: walk.decode_enum_unchecked::<crate::pp_message::pipeline::Kind>(11),
+                visits: walk.decode_number_unchecked::<u32>(12),
+                spent: walk.decode_number_unchecked::<i64>(13),
+                referrer: walk.decode_unchecked::<String>(14),
+                lang: walk.decode_unchecked::<String>(15),
+                active: walk.decode_number_unchecked::<bool>(16),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

@@ -329,8 +329,10 @@ impl Address {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 3 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 1
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0xf) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -345,18 +347,21 @@ impl Address {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                street: fields.decode_unchecked::<String>(1, 0),
-                city: fields.decode_unchecked::<String>(2, 0),
-                zip: fields.decode_unchecked::<String>(3, 0),
-                country: fields.decode_unchecked::<String>(4, 0),
+                street: walk.decode_unchecked::<String>(1),
+                city: walk.decode_unchecked::<String>(2),
+                zip: walk.decode_unchecked::<String>(3),
+                country: walk.decode_unchecked::<String>(4),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

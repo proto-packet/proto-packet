@@ -1428,8 +1428,11 @@ impl Wide {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 24 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 8
+            && let Some(walk) =
+                unsafe { proto_packet::support::MessageWalk::new(fields, 0xffff_ffff) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -1472,46 +1475,49 @@ impl Wide {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                f01: fields.decode_unchecked::<u32>(1, 0),
-                f02: fields.decode_unchecked::<u32>(2, 0),
-                f03: fields.decode_unchecked::<u32>(3, 0),
-                f04: fields.decode_unchecked::<u32>(4, 0),
-                f05: fields.decode_unchecked::<u32>(5, 0),
-                f06: fields.decode_unchecked::<u32>(6, 0),
-                f07: fields.decode_unchecked::<u32>(7, 0),
-                f08: fields.decode_unchecked::<u32>(8, 0),
-                f09: fields.decode_unchecked::<u32>(9, 0),
-                f10: fields.decode_unchecked::<u32>(10, 0),
-                f11: fields.decode_unchecked::<u32>(11, 0),
-                f12: fields.decode_unchecked::<u32>(12, 0),
-                f13: fields.decode_unchecked::<u32>(13, 0),
-                f14: fields.decode_unchecked::<u32>(14, 0),
-                f15: fields.decode_unchecked::<u32>(15, 0),
-                f16: fields.decode_unchecked::<u32>(16, 0),
-                f17: fields.decode_unchecked::<u32>(17, 0),
-                f18: fields.decode_unchecked::<u32>(18, 0),
-                f19: fields.decode_unchecked::<u32>(19, 0),
-                f20: fields.decode_unchecked::<u32>(20, 0),
-                f21: fields.decode_unchecked::<u32>(21, 0),
-                f22: fields.decode_unchecked::<u32>(22, 0),
-                f23: fields.decode_unchecked::<u32>(23, 0),
-                f24: fields.decode_unchecked::<u32>(24, 0),
-                f25: fields.decode_unchecked::<u32>(25, 0),
-                f26: fields.decode_unchecked::<u32>(26, 0),
-                f27: fields.decode_unchecked::<u32>(27, 0),
-                f28: fields.decode_unchecked::<u32>(28, 0),
-                f29: fields.decode_unchecked::<u32>(29, 0),
-                f30: fields.decode_unchecked::<u32>(30, 0),
-                f31: fields.decode_unchecked::<u32>(31, 0),
-                f32: fields.decode_unchecked::<u32>(32, 0),
+                f01: walk.decode_number_unchecked::<u32>(1),
+                f02: walk.decode_number_unchecked::<u32>(2),
+                f03: walk.decode_number_unchecked::<u32>(3),
+                f04: walk.decode_number_unchecked::<u32>(4),
+                f05: walk.decode_number_unchecked::<u32>(5),
+                f06: walk.decode_number_unchecked::<u32>(6),
+                f07: walk.decode_number_unchecked::<u32>(7),
+                f08: walk.decode_number_unchecked::<u32>(8),
+                f09: walk.decode_number_unchecked::<u32>(9),
+                f10: walk.decode_number_unchecked::<u32>(10),
+                f11: walk.decode_number_unchecked::<u32>(11),
+                f12: walk.decode_number_unchecked::<u32>(12),
+                f13: walk.decode_number_unchecked::<u32>(13),
+                f14: walk.decode_number_unchecked::<u32>(14),
+                f15: walk.decode_number_unchecked::<u32>(15),
+                f16: walk.decode_number_unchecked::<u32>(16),
+                f17: walk.decode_number_unchecked::<u32>(17),
+                f18: walk.decode_number_unchecked::<u32>(18),
+                f19: walk.decode_number_unchecked::<u32>(19),
+                f20: walk.decode_number_unchecked::<u32>(20),
+                f21: walk.decode_number_unchecked::<u32>(21),
+                f22: walk.decode_number_unchecked::<u32>(22),
+                f23: walk.decode_number_unchecked::<u32>(23),
+                f24: walk.decode_number_unchecked::<u32>(24),
+                f25: walk.decode_number_unchecked::<u32>(25),
+                f26: walk.decode_number_unchecked::<u32>(26),
+                f27: walk.decode_number_unchecked::<u32>(27),
+                f28: walk.decode_number_unchecked::<u32>(28),
+                f29: walk.decode_number_unchecked::<u32>(29),
+                f30: walk.decode_number_unchecked::<u32>(30),
+                f31: walk.decode_number_unchecked::<u32>(31),
+                f32: walk.decode_number_unchecked::<u32>(32),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

@@ -383,8 +383,10 @@ impl Vine {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 4 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 1
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0x1f) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -414,19 +416,22 @@ impl Vine {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                length: fields.decode_unchecked::<u32>(1, 0),
-                leaf: fields.decode_unchecked::<crate::levels::structs::Leaf>(2, 0),
-                bud: fields.decode_unchecked::<crate::levels::structs::Bud>(3, 0),
-                buds: fields.decode_unchecked::<Vec<crate::levels::structs::Bud>>(4, 0),
-                next: fields.decode_boxed_unchecked::<crate::levels::messages::Vine>(5, 0),
+                length: walk.decode_number_unchecked::<u32>(1),
+                leaf: walk.decode_unchecked::<crate::levels::structs::Leaf>(2),
+                bud: walk.decode_unchecked::<crate::levels::structs::Bud>(3),
+                buds: walk.decode_unchecked::<Vec<crate::levels::structs::Bud>>(4),
+                next: walk.decode_boxed_unchecked::<crate::levels::messages::Vine>(5),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

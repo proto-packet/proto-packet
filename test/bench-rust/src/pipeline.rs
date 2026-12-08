@@ -190,9 +190,14 @@ impl Inputs {
     fn text(&mut self) -> Option<String> {
         self.present().then(|| {
             let len: u64 = 4 + self.rng.below(20);
-            (0..len)
+            let mut text: String = (0..len)
                 .map(|_| char::from(b'a' + self.rng.below(26) as u8))
-                .collect()
+                .collect();
+            if self.rng.below(8) == 0 {
+                let at: usize = self.rng.below(len) as usize;
+                text.replace_range(at..at + 1, "é");
+            }
+            text
         })
     }
 

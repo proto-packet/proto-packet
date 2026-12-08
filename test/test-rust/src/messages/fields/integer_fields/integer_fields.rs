@@ -582,8 +582,10 @@ impl IntegerFields {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 8 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 2
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0x3ff) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -604,24 +606,27 @@ impl IntegerFields {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                one: fields.decode_unchecked::<u8>(1, 0),
-                two: fields.decode_unchecked::<u16>(2, 0),
-                three: fields.decode_unchecked::<u32>(3, 0),
-                four: fields.decode_unchecked::<u64>(4, 0),
-                five: fields.decode_unchecked::<u128>(5, 0),
-                six: fields.decode_unchecked::<i8>(6, 0),
-                seven: fields.decode_unchecked::<i16>(7, 0),
-                eight: fields.decode_unchecked::<i32>(8, 0),
-                nine: fields.decode_unchecked::<i64>(9, 0),
-                ten: fields.decode_unchecked::<i128>(10, 0),
+                one: walk.decode_number_unchecked::<u8>(1),
+                two: walk.decode_number_unchecked::<u16>(2),
+                three: walk.decode_number_unchecked::<u32>(3),
+                four: walk.decode_number_unchecked::<u64>(4),
+                five: walk.decode_unchecked::<u128>(5),
+                six: walk.decode_number_unchecked::<i8>(6),
+                seven: walk.decode_number_unchecked::<i16>(7),
+                eight: walk.decode_number_unchecked::<i32>(8),
+                nine: walk.decode_number_unchecked::<i64>(9),
+                ten: walk.decode_unchecked::<i128>(10),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

@@ -541,8 +541,10 @@ impl Order {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 6 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 2
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0xff) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -584,23 +586,25 @@ impl Order {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                id: fields.decode_unchecked::<u64>(1, 0),
-                customer: fields.decode_unchecked::<crate::pp_message::order::Customer>(2, 0),
-                items: fields.decode_unchecked::<Vec<crate::pp_message::order::LineItem>>(3, 0),
-                attributes: fields
-                    .decode_unchecked::<std::collections::BTreeMap<String, String>>(4, 0),
-                status: fields.decode_unchecked::<crate::pp_message::order::Status>(5, 0),
-                payment: fields.decode_unchecked::<crate::pp_message::order::Payment>(6, 0),
-                created: fields.decode_unchecked::<proto_packet::types::Millitime>(7, 0),
-                notes: fields.decode_unchecked::<String>(8, 0),
+                id: walk.decode_number_unchecked::<u64>(1),
+                customer: walk.decode_unchecked::<crate::pp_message::order::Customer>(2),
+                items: walk.decode_unchecked::<Vec<crate::pp_message::order::LineItem>>(3),
+                attributes: walk.decode_unchecked::<std::collections::BTreeMap<String, String>>(4),
+                status: walk.decode_enum_unchecked::<crate::pp_message::order::Status>(5),
+                payment: walk.decode_unchecked::<crate::pp_message::order::Payment>(6),
+                created: walk.decode_unchecked::<proto_packet::types::Millitime>(7),
+                notes: walk.decode_unchecked::<String>(8),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

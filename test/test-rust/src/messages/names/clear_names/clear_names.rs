@@ -254,8 +254,8 @@ impl ClearNames {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 2 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0x3) } {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -268,16 +268,19 @@ impl ClearNames {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                name: fields.decode_unchecked::<u8>(1, 0),
-                clear_name: fields.decode_unchecked::<u8>(2, 0),
+                name: walk.decode_number_unchecked::<u8>(1),
+                clear_name: walk.decode_number_unchecked::<u8>(2),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };
