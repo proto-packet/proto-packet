@@ -74,14 +74,59 @@ pub const fn check_unused_bits(byte: u8, used: u8) -> Result<(), Error> {
 ///
 /// # Errors
 /// Returns an error if the `bytes` are not valid UTF-8.
-#[inline]
+#[inline(always)]
 pub const fn check_utf8(bytes: &[u8]) -> Result<(), Error> {
+    if bytes.len() <= 32 && is_short_ascii(bytes) {
+        Ok(())
+    } else {
+        check_long_utf8(bytes)
+    }
+}
+
+/// Checks the `bytes` of a string that is long or not ASCII are a string.
+///
+/// # Errors
+/// Returns an error if the `bytes` are not valid UTF-8.
+#[inline(never)]
+const fn check_long_utf8(bytes: &[u8]) -> Result<(), Error> {
     if bytes.is_ascii() {
         return Ok(());
     }
     match std::str::from_utf8(bytes) {
         Ok(_) => Ok(()),
         Err(_) => Err(Error::InvalidUtf8),
+    }
+}
+
+/// Tests the `bytes` of a string of at most 32 bytes for ASCII.
+///
+/// # Note
+/// - The loads overlap, so a length only picks one of 4 ways.
+/// - A loop over the bytes mispredicts its end when the lengths of the strings vary.
+#[inline(always)]
+const fn is_short_ascii(bytes: &[u8]) -> bool {
+    debug_assert!(bytes.len() <= 32);
+
+    let len: usize = bytes.len();
+    let ptr: *const u8 = bytes.as_ptr();
+    unsafe {
+        if len >= 8 {
+            let middle: usize = if len < 16 { len - 8 } else { 8 };
+            let late: usize = len.saturating_sub(16);
+            let bits: u64 = ptr.cast::<u64>().read_unaligned()
+                | ptr.add(middle).cast::<u64>().read_unaligned()
+                | ptr.add(late).cast::<u64>().read_unaligned()
+                | ptr.add(len - 8).cast::<u64>().read_unaligned();
+            bits & 0x8080_8080_8080_8080 == 0
+        } else if len >= 4 {
+            let bits: u32 = ptr.cast::<u32>().read_unaligned()
+                | ptr.add(len - 4).cast::<u32>().read_unaligned();
+            bits & 0x8080_8080 == 0
+        } else if len > 0 {
+            (*ptr | *ptr.add(len / 2) | *ptr.add(len - 1)) & 0x80 == 0
+        } else {
+            true
+        }
     }
 }
 

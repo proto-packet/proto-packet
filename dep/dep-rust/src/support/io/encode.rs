@@ -167,9 +167,7 @@ pub(crate) unsafe fn encode_string_unchecked(
             .is_some_and(|end: usize| end <= target.len())
     );
 
-    unsafe {
-        std::ptr::copy_nonoverlapping(value.as_ptr(), target.as_mut_ptr().add(offset), value.len());
-    }
+    unsafe { copy_bytes(value.as_ptr(), target.as_mut_ptr().add(offset), value.len()) };
     offset + value.len()
 }
 
@@ -182,4 +180,45 @@ pub unsafe fn encode_end_unchecked(end: usize, target: &mut [u8], offset: usize)
     debug_assert!(end <= u32::MAX as usize);
 
     unsafe { encode_u32_unchecked(end as u32, target, offset) }
+}
+
+/// Copies `len` bytes from the `source` to the `target`.
+///
+/// # Note
+/// - A copy of at most 32 bytes is made of overlapping loads & stores, so a length only picks one
+///   of 4 ways.
+/// - A call of `memcpy` picks its way by the length after the call.
+///
+/// # Safety
+/// The `len` bytes must be within the `source` & the `target`, which must not overlap.
+#[inline(always)]
+unsafe fn copy_bytes(source: *const u8, target: *mut u8, len: usize) {
+    unsafe {
+        if len > 32 {
+            std::ptr::copy_nonoverlapping(source, target, len);
+        } else if len >= 8 {
+            let middle: usize = if len < 16 { len - 8 } else { 8 };
+            let late: usize = if len < 17 { 0 } else { len - 16 };
+            let first: u64 = source.cast::<u64>().read_unaligned();
+            let second: u64 = source.add(middle).cast::<u64>().read_unaligned();
+            let third: u64 = source.add(late).cast::<u64>().read_unaligned();
+            let last: u64 = source.add(len - 8).cast::<u64>().read_unaligned();
+            target.cast::<u64>().write_unaligned(first);
+            target.add(middle).cast::<u64>().write_unaligned(second);
+            target.add(late).cast::<u64>().write_unaligned(third);
+            target.add(len - 8).cast::<u64>().write_unaligned(last);
+        } else if len >= 4 {
+            let first: u32 = source.cast::<u32>().read_unaligned();
+            let last: u32 = source.add(len - 4).cast::<u32>().read_unaligned();
+            target.cast::<u32>().write_unaligned(first);
+            target.add(len - 4).cast::<u32>().write_unaligned(last);
+        } else if len > 0 {
+            let first: u8 = *source;
+            let middle: u8 = *source.add(len / 2);
+            let last: u8 = *source.add(len - 1);
+            *target = first;
+            *target.add(len / 2) = middle;
+            *target.add(len - 1) = last;
+        }
+    }
 }

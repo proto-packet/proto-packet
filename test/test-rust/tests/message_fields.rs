@@ -83,6 +83,44 @@ fn general_fields() {
 }
 
 #[test]
+fn strings_of_every_length() {
+    // a string is checked & copied a few bytes at a time, in ways picked by its length
+    let text: String = ('a'..='z').cycle().take(80).collect();
+    for len in 0..=text.len() {
+        let value: GeneralFields =
+            GeneralFields::default().with_four(Some(text[..len].to_string()));
+        let bytes: Vec<u8> = encode!(&value);
+        check_every_byte_written!(&value, &bytes);
+        assert_eq!(
+            GeneralFields::decode_from_slice(&bytes).unwrap(),
+            value,
+            "len: {len}"
+        );
+
+        // a byte that isn't ASCII is found wherever it is, & the string is still checked as UTF-8
+        let start: usize = bytes.len() - len;
+        for at in start..bytes.len() {
+            for byte in [0x80, 0xC3, 0xFF] {
+                let mut bytes: Vec<u8> = bytes.clone();
+                bytes[at] = byte;
+                assert!(
+                    GeneralFieldsRef::new(&bytes).is_err(),
+                    "len: {len}, at: {at}"
+                );
+            }
+            if at + 1 < bytes.len() {
+                let mut bytes: Vec<u8> = bytes.clone();
+                bytes[at..at + 2].copy_from_slice("é".as_bytes());
+                assert!(
+                    GeneralFieldsRef::new(&bytes).is_ok(),
+                    "len: {len}, at: {at}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn integer_fields() {
     for value in [
         IntegerFields::default(),
