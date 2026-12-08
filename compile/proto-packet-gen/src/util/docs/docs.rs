@@ -51,6 +51,16 @@ impl Docs {
 impl Docs {
     //! Properties
 
+    /// Gets the lines of the comments.
+    pub fn comments(&self) -> &[String] {
+        self.comments.as_slice()
+    }
+
+    /// Checks if the element is deprecated.
+    pub const fn is_deprecated(&self) -> bool {
+        self.is_deprecated
+    }
+
     /// Gets the schema text of a type, without the comments of the type.
     pub fn schema(&self) -> Option<&str> {
         self.schema.as_deref()

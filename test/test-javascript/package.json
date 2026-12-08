@@ -1,0 +1,18 @@
+{
+  "name": "proto-packet-test",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The tests of the JavaScript code that the ProtoPacket compiler generates.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "proto-packet": "file:../../dep/dep-typescript"
+  },
+  "devDependencies": {
+    "@types/node": "25.9.12",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2"
+  }
+}

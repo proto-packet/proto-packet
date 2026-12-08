@@ -1,0 +1,79 @@
+/**
+ * The runtime of the TypeScript & JavaScript code that the ProtoPacket compiler generates.
+ *
+ * - The generated code imports it as `pp`.
+ * - Each generated type is a type & a codec of the same name.
+ *
+ * @module
+ */
+
+export type { Codec, Elem, KeyText } from './codec.ts';
+export { array, list, map, nestedOption, option, set } from './collections.ts';
+export { PacketError, type Reason } from './error.ts';
+export { type Json, JsonNumber, JsonObject, parseJson } from './json.ts';
+export { MAX_LEVELS, Reader } from './reader.ts';
+export {
+  bitset,
+  bool,
+  byteArray,
+  bytes,
+  char,
+  compareBigints,
+  compareBools,
+  compareBytes,
+  compareNumbers,
+  date,
+  duration,
+  f32,
+  f64,
+  i128,
+  i16,
+  i32,
+  i64,
+  i8,
+  microtime,
+  millitime,
+  nanotime,
+  string,
+  timeOfDay,
+  u128,
+  u16,
+  u32,
+  u64,
+  u8,
+  uuid,
+} from './scalars.ts';
+export { compareStrings } from './text.ts';
+export {
+  caseValue,
+  checkLevels,
+  checkValue,
+  compareOptional,
+  decode,
+  emptyCase,
+  encode,
+  type Enum,
+  enumeration,
+  type Field,
+  field,
+  type Message,
+  type MessageDef,
+  message,
+  MessageReader,
+  messageJson,
+  MessageWriter,
+  required,
+  type Struct,
+  type StructDef,
+  struct,
+  type Type,
+  type UnknownCase,
+  type UnknownField,
+  unknownCase,
+  unknownCaseJson,
+  type Variant,
+  type VariantDef,
+  variant,
+  variantTag,
+} from './types.ts';
+export { bit, Writer } from './writer.ts';

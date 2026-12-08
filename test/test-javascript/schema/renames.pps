@@ -1,0 +1,62 @@
+// A struct renamed in JavaScript, with a renamed field.
+struct Coords {
+    config javascript.name = "Vec3";
+
+    // A field renamed in JavaScript.
+    x: u32 {
+        config javascript.name = "first";
+    };
+
+    // A field in snake case.
+    set_y: u32;
+}
+
+// A struct that has the name of a type the generated code uses.
+struct Map {
+
+    // A field named like a member of every object.
+    to_string: u8;
+
+    // A field named like the constructor of every object.
+    constructor: u8;
+}
+
+// A message with a renamed field & a field of a renamed type.
+message Labeled {
+
+    // A field renamed in JavaScript, with a rename in snake case like a name in the schema.
+    name: string = 1 {
+        config javascript.name = "page_title";
+    };
+
+    // A field of a renamed type.
+    coords: Coords = 2;
+
+    // A field of a type with an escaped name.
+    map: Map = 3;
+}
+
+// An enum renamed in JavaScript, with a renamed case.
+enum Shade {
+    config javascript.name = "Tone";
+
+    // A case.
+    Light = 1;
+
+    // A case renamed in JavaScript.
+    Dark = 2 {
+        config javascript.name = "Deep";
+    };
+}
+
+// A variant with a renamed case.
+variant Value {
+
+    // A case renamed in JavaScript.
+    Number: u32 = 1 {
+        config javascript.name = "Int";
+    };
+
+    // A case of a renamed enum.
+    Shade: Shade = 2;
+}

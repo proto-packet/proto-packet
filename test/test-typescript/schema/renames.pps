@@ -1,0 +1,62 @@
+// A struct renamed in TypeScript, with a renamed field.
+struct Coords {
+    config typescript.name = "Vec3";
+
+    // A field renamed in TypeScript.
+    x: u32 {
+        config typescript.name = "first";
+    };
+
+    // A field in snake case.
+    set_y: u32;
+}
+
+// A struct that has the name of a type the generated code uses.
+struct Map {
+
+    // A field named like a member of every object.
+    to_string: u8;
+
+    // A field named like the constructor of every object.
+    constructor: u8;
+}
+
+// A message with a renamed field & a field of a renamed type.
+message Labeled {
+
+    // A field renamed in TypeScript, with a rename in snake case like a name in the schema.
+    name: string = 1 {
+        config typescript.name = "page_title";
+    };
+
+    // A field of a renamed type.
+    coords: Coords = 2;
+
+    // A field of a type with an escaped name.
+    map: Map = 3;
+}
+
+// An enum renamed in TypeScript, with a renamed case.
+enum Shade {
+    config typescript.name = "Tone";
+
+    // A case.
+    Light = 1;
+
+    // A case renamed in TypeScript.
+    Dark = 2 {
+        config typescript.name = "Deep";
+    };
+}
+
+// A variant with a renamed case.
+variant Value {
+
+    // A case renamed in TypeScript.
+    Number: u32 = 1 {
+        config typescript.name = "Int";
+    };
+
+    // A case of a renamed enum.
+    Shade: Shade = 2;
+}

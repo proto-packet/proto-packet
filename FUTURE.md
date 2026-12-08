@@ -16,6 +16,10 @@
 - Add YAML & other text formats.
 - Add generic access to the fields of any message or struct.
 
+## JavaScript
+
+- Add services, views, builders & generic access, as for TypeScript.
+
 ## Python
 
 - Add services.
@@ -24,3 +28,14 @@
 - Mark deprecated types & members with `warnings.deprecated` once Python 3.13 is the minimum.
 - Count levels only for the types that can run out of them.
 - Publish the `proto-packet` package to PyPI.
+
+## TypeScript
+
+- Add services: a call interface & binary dispatch, like the Rust services.
+- Add zero-copy views of encoded bytes, like the Rust `Ref`, `Buf` & `Mut` forms.
+- Add builders that write a value straight to bytes.
+- Add generic access to the fields of any packet by tag or by name.
+- Add YAML & the other text forms that Rust has through serde.
+- Add benchmarks & fuzz targets for the runtime.
+- Break type annotations wider than 120 characters like Prettier. (ex: a `Map` of long names)
+- Publish the runtime to npm with each release.

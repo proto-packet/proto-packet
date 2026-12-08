@@ -1,0 +1,36 @@
+{
+  "name": "proto-packet",
+  "version": "0.2.0",
+  "description": "The runtime of the TypeScript & JavaScript code that the ProtoPacket compiler generates.",
+  "license": "MIT",
+  "homepage": "https://github.com/proto-packet/proto-packet/tree/master/dep/dep-typescript",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/proto-packet/proto-packet.git",
+    "directory": "dep/dep-typescript"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "prettier --check . && tsc -p tests",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@types/node": "25.9.12",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2"
+  }
+}
