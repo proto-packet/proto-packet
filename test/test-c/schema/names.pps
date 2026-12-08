@@ -1,0 +1,70 @@
+// A struct renamed in C, with a renamed field & fields named like C keywords & macros.
+struct Point {
+    config c.name = "Vec2";
+
+    // A field renamed in C.
+    x: i32 {
+        config c.name = "first";
+    };
+
+    // A field named like a C keyword.
+    int: i32;
+
+    // A field named like a macro of the C library.
+    errno: u8;
+}
+
+// A message with a field named like its unknown fields, & a field renamed in C.
+message Labels {
+
+    // A field named like the member of the unknown fields.
+    unknown_fields: u8 = 1;
+
+    // A field renamed in C.
+    name: string = 2 {
+        config c.name = "title";
+    };
+
+    // A field of a renamed struct.
+    point: Point = 3;
+}
+
+// An enum renamed in C, with a renamed case.
+enum Shade {
+    config c.name = "Tone";
+
+    // A case.
+    Light = 1;
+
+    // A case renamed in C.
+    Dark = 2 {
+        config c.name = "Deep";
+    };
+}
+
+// A variant with cases named like the members of its tag & its unknown cases, & a renamed case.
+variant Choice {
+
+    // A case named like the member of the tag.
+    Tag: u8 = 1;
+
+    // A case named like the member of the unknown cases.
+    Unknown: string = 2;
+
+    // A case renamed in C.
+    Number: u32 = 3 {
+        config c.name = "Int";
+    };
+
+    // A case without a value, named like a C keyword.
+    Static = 4;
+}
+
+// A struct with a mixed-case field renamed to snake case in C.
+struct Camel {
+
+    // A field renamed to snake case.
+    fooBar: u8 {
+        config c.name = "foo_bar";
+    };
+}

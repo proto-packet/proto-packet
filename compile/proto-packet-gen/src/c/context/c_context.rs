@@ -1,0 +1,407 @@
+use crate::c::{CMember, CMemberName, CType, CTypeDec};
+use crate::{
+    Docs, Language, ProjectLayout, TypeLayout, escape, is_c_family_reserved, snake_case,
+    value_type_decs,
+};
+use proto_packet_tree::{
+    EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField, QualifiedName,
+    StructField, TimeType, TypeDec, TypeTag, VariantCase, WithCaseName, WithFieldName, WithTypeTag,
+};
+use std::collections::BTreeMap;
+
+/// The names & the C types of a linked project, which the generated files share.
+#[must_use]
+#[derive(Debug)]
+pub(crate) struct CContext<'a> {
+    layout: ProjectLayout,
+    prefix: String,
+    type_decs: Vec<CTypeDec<'a>>,
+    names: BTreeMap<String, String>,
+    shapes: BTreeMap<String, (CType, usize)>,
+}
+
+impl CContext<'_> {
+    //! Constants
+
+    /// The names only C code can't have, beside the names neither C nor C++ code can have.
+    ///
+    /// # Note
+    /// - They are the keywords of C23 that C++ doesn't have. (ex: `restrict`)
+    /// - They are the lowercase macros of the headers only C has. (ex: `complex`)
+    const RESERVED: [&'static str; 5] = [
+        "complex",
+        "imaginary",
+        "noreturn",
+        "restrict",
+        "typeof_unqual",
+    ];
+
+    /// The members of the C struct of a message that a field can't be named.
+    const MESSAGE_MEMBERS: [&'static str; 1] = ["unknown_fields"];
+
+    /// The members of the C struct of a variant that a case can't be named.
+    const VARIANT_MEMBERS: [&'static str; 2] = ["tag", "unknown"];
+}
+
+impl<'a> CContext<'a> {
+    //! Construction
+
+    /// Creates the context of the linked `project`, with the `prefix` of every name.
+    ///
+    /// # Note
+    /// - A service has no C code, so it isn't part of the context.
+    pub(crate) fn new(prefix: String, project: &'a LinkedProject) -> Self {
+        let type_decs: Vec<CTypeDec<'a>> = project
+            .schema_files()
+            .flat_map(|(mod_path, schema_file)| {
+                value_type_decs(schema_file)
+                    .map(move |type_dec: &TypeDec| CTypeDec { mod_path, type_dec })
+            })
+            .collect();
+        let mut context: Self = Self {
+            layout: ProjectLayout::new(project),
+            prefix,
+            type_decs,
+            names: BTreeMap::default(),
+            shapes: BTreeMap::default(),
+        };
+        context.names = context.type_dec_names();
+        context.shapes = context.collect_shapes();
+        context
+    }
+
+    /// Gets the C name of each type declaration, by its name in the schema.
+    fn type_dec_names(&self) -> BTreeMap<String, String> {
+        self.type_decs
+            .iter()
+            .map(|type_dec: &CTypeDec<'_>| {
+                let name: &str = Language::C.type_name(type_dec.type_dec);
+                let mods: String = type_dec.mod_path.value().replace('.', "_");
+                let c_name: String = format!("{}{mods}_{name}", self.prefix);
+                (type_dec.schema_name(), c_name)
+            })
+            .collect()
+    }
+
+    /// Gets each shape the members of the type declarations hold, by its atom.
+    ///
+    /// # Note
+    /// - A shape is a list, a set, a map, an array, an option or a box.
+    /// - A shape has the index of the first type declaration that holds it.
+    fn collect_shapes(&self) -> BTreeMap<String, (CType, usize)> {
+        let mut shapes: BTreeMap<String, (CType, usize)> = BTreeMap::default();
+        for (index, type_dec) in self.type_decs.iter().enumerate() {
+            for member in self.members(type_dec.type_dec) {
+                if let Some(c_type) = &member.c_type {
+                    self.collect_shape(c_type, index, &mut shapes);
+                }
+            }
+        }
+        shapes
+    }
+
+    /// Adds the `c_type` & the C types it holds to the `shapes`, with the `owner` index.
+    fn collect_shape(
+        &self,
+        c_type: &CType,
+        owner: usize,
+        shapes: &mut BTreeMap<String, (CType, usize)>,
+    ) {
+        for child in c_type.children() {
+            self.collect_shape(child, owner, shapes);
+        }
+        if !matches!(c_type, CType::Scalar(_) | CType::Named(_)) {
+            shapes
+                .entry(self.atom(c_type))
+                .or_insert_with(|| (c_type.clone(), owner));
+        }
+    }
+}
+
+impl<'a> CContext<'a> {
+    //! Properties
+
+    /// Gets the layout of the project.
+    pub(crate) fn layout(&self) -> &ProjectLayout {
+        &self.layout
+    }
+
+    /// Gets the prefix of every name. (ex: `app_`)
+    pub(crate) fn prefix(&self) -> &str {
+        &self.prefix
+    }
+
+    /// Gets the type declarations, in the order of the schema files.
+    pub(crate) fn type_decs(&self) -> &[CTypeDec<'a>] {
+        &self.type_decs
+    }
+
+    /// Gets the shapes, by their atoms, with the index of the first type declaration of each.
+    pub(crate) fn shapes(&self) -> &BTreeMap<String, (CType, usize)> {
+        &self.shapes
+    }
+
+    /// Gets the C name of the type declaration with the name in the schema.
+    ///
+    /// # Note
+    /// - The project is linked, so every name is a type declaration of it.
+    pub(crate) fn type_name(&self, schema_name: &str) -> &str {
+        self.names
+            .get(schema_name)
+            .map(String::as_str)
+            .unwrap_or_default()
+    }
+
+    /// Gets the C name of the `type_dec`.
+    pub(crate) fn type_dec_name(&self, type_dec: &CTypeDec<'_>) -> &str {
+        self.type_name(type_dec.schema_name().as_str())
+    }
+
+    /// Gets the index of the type declaration with the `name`.
+    pub(crate) fn type_dec_index(&self, name: &QualifiedName) -> Option<usize> {
+        self.type_decs
+            .iter()
+            .position(|type_dec: &CTypeDec<'_>| type_dec.schema_name() == name.value())
+    }
+}
+
+impl<'a> CContext<'a> {
+    //! Members
+
+    /// Gets the members of the `type_dec`: its fields or its cases.
+    pub(crate) fn members(&self, type_dec: &'a TypeDec) -> Vec<CMember<'a>> {
+        match type_dec {
+            TypeDec::Struct(structure) => structure
+                .fields()
+                .iter()
+                .map(|field: &StructField| self.struct_member(field))
+                .collect(),
+            TypeDec::Message(message) => message
+                .fields()
+                .iter()
+                .map(|field: &MessageField| self.message_member(field))
+                .collect(),
+            TypeDec::Enum(enumeration) => enumeration
+                .cases()
+                .iter()
+                .map(|case: &EnumCase| self.enum_member(type_dec, case))
+                .collect(),
+            TypeDec::Variant(variant) => variant
+                .cases()
+                .iter()
+                .map(|case: &VariantCase| self.variant_member(type_dec, case))
+                .collect(),
+            TypeDec::Service(_) => Vec::default(),
+        }
+    }
+
+    /// Gets the member of the struct `field`.
+    fn struct_member(&self, field: &'a StructField) -> CMember<'a> {
+        let is_boxed: bool = self
+            .layout
+            .is_held_boxed(field.is_boxed(), field.type_tag());
+        CMember {
+            name: CMemberName::Field(field.field_name()),
+            member: self.member_ident(Language::C.field_name(field), &[]),
+            constant: String::default(),
+            c_type: Some(CType::member(field.type_tag(), is_boxed)),
+            tag: 0,
+            docs: Docs::of_member(field),
+        }
+    }
+
+    /// Gets the member of the message `field`.
+    fn message_member(&self, field: &'a MessageField) -> CMember<'a> {
+        let is_boxed: bool = self
+            .layout
+            .is_held_boxed(field.is_boxed(), field.type_tag());
+        CMember {
+            name: CMemberName::Field(field.field_name()),
+            member: self.member_ident(Language::C.field_name(field), &Self::MESSAGE_MEMBERS),
+            constant: String::default(),
+            c_type: Some(CType::message_field(field.type_tag(), is_boxed)),
+            tag: field.tag_number().get(),
+            docs: Docs::of_member(field),
+        }
+    }
+
+    /// Gets the member of the enum `case` of the `type_dec`.
+    fn enum_member(&self, type_dec: &TypeDec, case: &'a EnumCase) -> CMember<'a> {
+        CMember {
+            name: CMemberName::Case(case.case_name()),
+            member: String::default(),
+            constant: self.case_constant(type_dec, Language::C.case_name(case)),
+            c_type: None,
+            tag: case.tag_number().get(),
+            docs: Docs::of_member(case),
+        }
+    }
+
+    /// Gets the member of the variant `case` of the `type_dec`.
+    fn variant_member(&self, type_dec: &TypeDec, case: &'a VariantCase) -> CMember<'a> {
+        let ident: &str = Language::C.case_name(case);
+        let c_type: Option<CType> = case.type_tag().map(|type_tag: &TypeTag| {
+            CType::member(
+                type_tag,
+                self.layout.is_held_boxed(case.is_boxed(), type_tag),
+            )
+        });
+        CMember {
+            name: CMemberName::Case(case.case_name()),
+            member: self.member_ident(snake_case(ident).as_str(), &Self::VARIANT_MEMBERS),
+            constant: self.case_constant(type_dec, ident),
+            c_type,
+            tag: case.tag_number().get(),
+            docs: Docs::of_member(case),
+        }
+    }
+
+    /// Gets the C member of the `ident`, with a `_` after a reserved name or one of the `members`.
+    fn member_ident(&self, ident: &str, members: &[&str]) -> String {
+        let is_reserved: bool = is_c_family_reserved(ident)
+            || Self::RESERVED.contains(&ident)
+            || members.contains(&ident);
+        escape(ident, is_reserved)
+    }
+
+    /// Gets the constant of the tag number of the case with the `ident` of the `type_dec`.
+    fn case_constant(&self, type_dec: &TypeDec, ident: &str) -> String {
+        let type_name: &str = self
+            .type_decs
+            .iter()
+            .find(|c_type_dec: &&CTypeDec<'_>| std::ptr::eq(c_type_dec.type_dec, type_dec))
+            .map(|c_type_dec: &CTypeDec<'_>| self.type_dec_name(c_type_dec))
+            .unwrap_or_default();
+        format!("{type_name}_{ident}")
+    }
+}
+
+impl CContext<'_> {
+    //! C Types
+
+    /// Gets the atom of the `c_type`, its name in the names of the shapes that hold it.
+    ///
+    /// # Note
+    /// - A scalar is its name in the schema, & a type declaration is its C name with no prefix.
+    pub(crate) fn atom(&self, c_type: &CType) -> String {
+        match c_type {
+            CType::Scalar(type_tag) => self.scalar_names(type_tag).0.to_string(),
+            CType::Named(name) => {
+                let c_name: &str = self.type_name(name.value());
+                c_name
+                    .strip_prefix(self.prefix.as_str())
+                    .unwrap_or(c_name)
+                    .to_string()
+            }
+            CType::List(base) => format!("List_{}", self.atom(base)),
+            CType::Set(base) => format!("Set_{}", self.atom(base)),
+            CType::Map(key, value) => format!("Map_{}_{}", self.atom(key), self.atom(value)),
+            CType::Array(len, base) => format!("Array{len}_{}", self.atom(base)),
+            CType::Option(base) => format!("Option_{}", self.atom(base)),
+            CType::OptionBox(base) => format!("OptionBox_{}", self.atom(base)),
+            CType::Boxed(base) => format!("Box_{}", self.atom(base)),
+        }
+    }
+
+    /// Gets the C type name of a `c_type` that isn't an array or a pointer.
+    pub(crate) fn c_type_name(&self, c_type: &CType) -> String {
+        match c_type {
+            CType::Scalar(type_tag) => self.scalar_names(type_tag).1.to_string(),
+            CType::Named(name) => self.type_name(name.value()).to_string(),
+            _ => format!("{}{}", self.prefix, self.atom(c_type)),
+        }
+    }
+
+    /// Gets the declaration of the `inner` declarator as the `c_type`. (ex: `uint8_t x[3]`)
+    ///
+    /// # Note
+    /// - An empty `inner` gets the C type of a cast or a `sizeof`. (ex: `uint8_t[3]`)
+    /// - A boxed array is a pointer to its first element, so its elements can be its own type.
+    pub(crate) fn declare(&self, c_type: &CType, inner: &str) -> String {
+        match c_type {
+            CType::Array(len, base) => {
+                if inner.starts_with('*') {
+                    self.declare(base, format!("({inner})[{len}]").as_str())
+                } else {
+                    self.declare(base, format!("{inner}[{len}]").as_str())
+                }
+            }
+            CType::OptionBox(base) | CType::Boxed(base) => match base.as_ref() {
+                CType::Array(_, element) => self.declare(element, format!("*{inner}").as_str()),
+                _ => self.declare(base, format!("*{inner}").as_str()),
+            },
+            _ => {
+                let name: String = self.c_type_name(c_type);
+                if inner.is_empty() || inner.starts_with('[') {
+                    format!("{name}{inner}")
+                } else {
+                    format!("{name} {inner}")
+                }
+            }
+        }
+    }
+
+    /// Gets the name of the `pp_type` of the `c_type`.
+    pub(crate) fn descriptor(&self, c_type: &CType) -> String {
+        match c_type {
+            CType::Scalar(type_tag) => format!("pp_{}_type", self.scalar_names(type_tag).0),
+            _ => format!("{}_type", self.c_type_name(c_type)),
+        }
+    }
+
+    /// Gets the length of every encoded value of the `c_type`, or `None` for variable lengths.
+    pub(crate) fn fixed_size(&self, c_type: &CType) -> Option<usize> {
+        TypeLayout::new(&self.layout, &c_type.type_tag()).value_size()
+    }
+
+    /// Gets the name in the schema & the C type of the scalar `type_tag`.
+    fn scalar_names(&self, type_tag: &TypeTag) -> (&'static str, &'static str) {
+        match type_tag {
+            TypeTag::General(general) => (general.name(), Self::general_c_type(*general)),
+            TypeTag::Integer(integer) => (integer.name(), Self::integer_c_type(*integer)),
+            TypeTag::Float(FloatType::Float32) => ("f32", "float"),
+            TypeTag::Float(FloatType::Float64) => ("f64", "double"),
+            TypeTag::Time(time) => (time.name(), Self::time_c_type(*time)),
+            _ => ("", ""),
+        }
+    }
+
+    /// Gets the C type of the `general` type.
+    const fn general_c_type(general: GeneralType) -> &'static str {
+        match general {
+            GeneralType::Boolean => "bool",
+            GeneralType::Uuid => "pp_uuid",
+            GeneralType::Character => "pp_char",
+            GeneralType::String => "pp_string",
+            GeneralType::Bitset => "pp_bitset",
+        }
+    }
+
+    /// Gets the C type of the `integer` type.
+    const fn integer_c_type(integer: IntegerType) -> &'static str {
+        match integer {
+            IntegerType::UnsignedInt8 => "uint8_t",
+            IntegerType::UnsignedInt16 => "uint16_t",
+            IntegerType::UnsignedInt32 => "uint32_t",
+            IntegerType::UnsignedInt64 => "uint64_t",
+            IntegerType::UnsignedInt128 => "pp_u128",
+            IntegerType::SignedInt8 => "int8_t",
+            IntegerType::SignedInt16 => "int16_t",
+            IntegerType::SignedInt32 => "int32_t",
+            IntegerType::SignedInt64 => "int64_t",
+            IntegerType::SignedInt128 => "pp_i128",
+        }
+    }
+
+    /// Gets the C type of the `time` type.
+    const fn time_c_type(time: TimeType) -> &'static str {
+        match time {
+            TimeType::Date => "pp_date",
+            TimeType::Millitime => "pp_millitime",
+            TimeType::Microtime => "pp_microtime",
+            TimeType::Nanotime => "pp_nanotime",
+            TimeType::Duration => "pp_duration",
+            TimeType::TimeOfDay => "pp_timeofday",
+        }
+    }
+}

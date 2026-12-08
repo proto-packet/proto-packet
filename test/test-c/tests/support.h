@@ -1,0 +1,89 @@
+/**
+ * The checks & the helpers of the tests.
+ */
+
+#ifndef SUPPORT_H
+#define SUPPORT_H
+
+#include "test.h"
+
+#include <stdio.h>
+#include <string.h>
+
+/** A test: a function of checks with its name. */
+typedef struct test_case {
+    const char *name;
+    void (*run)(void);
+} test_case;
+
+/** Runs the `count` tests of the `group`, & counts the ones that fail. */
+void support_run(const char *group, const test_case *tests, size_t count);
+
+/** Gets the number of failed checks. */
+int support_failures(void);
+
+/** Records a failed check of the `text` at the `file` & `line`. */
+void support_fail(const char *text, const char *file, int line);
+
+/** Records a check that the `actual` error is the `expected` one. */
+bool support_check_error(
+    pp_error actual,
+    pp_error expected,
+    const char *text,
+    const char *file,
+    int line
+);
+
+/** Checks the `condition`, & gets it. */
+#define CHECK(condition)                                                                           \
+    ((condition) ? true : (support_fail(#condition, __FILE__, __LINE__), false))
+
+/** Checks that the `call` returns the `expected` error. */
+#define CHECK_ERROR(call, expected)                                                                \
+    support_check_error((call), (expected), #call, __FILE__, __LINE__)
+
+/** Checks that the `call` succeeds. */
+#define CHECK_OK(call) CHECK_ERROR(call, PP_OK)
+
+/** Gets `size` bytes of zeros from the heap, & stops the tests when there are none. */
+void *support_alloc(size_t size);
+
+/** Gets the type of the test schema with the schema `name`, or `NULL`. */
+const pp_type *support_type_named(const char *name);
+
+/** Decodes the `hex` to the `bytes` of the `capacity`, & gets their number. */
+size_t support_from_hex(const char *hex, uint8_t *bytes, size_t capacity);
+
+/** Writes the hex of the `len` `bytes` to the `hex`, which has room for it & a 0 byte. */
+void support_to_hex(const uint8_t *bytes, size_t len, char *hex);
+
+/**
+ * Checks the encodings of the `value` of the `type`: its `hex` & its `json`.
+ *
+ * - The value encodes to the hex, & writes the JSON.
+ * - The hex decodes, & the JSON reads, to a value that is the same.
+ * - Every change to the bytes is rejected, or is the one encoding of another value.
+ */
+void support_check_encodings(
+    const pp_type *type,
+    const void *value,
+    const char *hex,
+    const char *json
+);
+
+/** Checks that every change to the `len` `bytes` of the `type` fails or encodes to itself. */
+void support_check_one_encoding(const pp_type *type, const uint8_t *bytes, size_t len);
+
+/** Checks that the `json` reads to a value of the `type` that writes the `expected` JSON. */
+void support_check_json(const pp_type *type, const char *json, const char *expected);
+
+/** Checks that reading the `json` as the `type` fails with the `error`. */
+void support_check_json_error(const pp_type *type, const char *json, pp_error error);
+
+/** Checks that decoding the `hex` as the `type` fails with the `error`. */
+void support_check_decode_error(const pp_type *type, const char *hex, pp_error error);
+
+/** Creates a string from the `text`. */
+pp_string support_string(const char *text);
+
+#endif

@@ -7,6 +7,17 @@
 - Add support for p8, p16, and p32 probability values.
 - Add a big integer value.
 
+## C
+
+- Add services to the C target.
+- Add zero-copy views of encoded values in C.
+- Add builders that encode C values in place.
+- Generate straight-line encoders & decoders for C, for speed.
+- Write C floats with a shortest round-trip algorithm instead of `printf` & `strtod`.
+- Fuzz the C decoder & JSON reader.
+- Add install rules & a pkg-config file to the C runtime.
+- Add the docs of a C variant case without a value, which only the type's schema block has now.
+
 ## Go
 
 - Add services, with a handler interface & binary dispatch.

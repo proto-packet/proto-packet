@@ -1,0 +1,127 @@
+use crate::c::{CContext, CGenerator, CMember, CType, CTypeDec};
+use crate::{GenError, NameErrors};
+use proto_packet_tree::{
+    CaseNameRef, EnumCase, MessageField, StructField, TypeDec, TypeNameRef, VariantCase,
+    WithCaseName, WithFieldName, WithTypeName,
+};
+
+impl CContext<'_> {
+    //! Name Checks
+
+    /// Checks that no two names of the generated code are the same.
+    ///
+    /// # Note
+    /// - The names of the members of each type declaration are checked first.
+    /// - Every other name is global in C, so the names of all the types are checked together.
+    pub(crate) fn check_names(&self) -> Result<(), GenError> {
+        for type_dec in self.type_decs() {
+            self.check_member_names(type_dec)?;
+        }
+        let mut names: Vec<(&CTypeDec<'_>, String)> = Vec::default();
+        for type_dec in self.type_decs() {
+            for name in self.type_dec_global_names(type_dec) {
+                names.push((type_dec, name));
+            }
+        }
+        for (atom, (c_type, owner)) in self.shapes() {
+            for name in self.shape_global_names(atom, c_type) {
+                names.push((&self.type_decs()[*owner], name));
+            }
+        }
+        match NameErrors::find_conflict(names) {
+            Some((first, second, name)) => {
+                let errors: NameErrors<'_> = NameErrors::new(CGenerator::LANGUAGE, second.mod_path);
+                let first: TypeNameRef<'_> = first.type_dec.type_name();
+                Err(errors.type_conflict(first, second.type_dec.type_name(), name))
+            }
+            None => Ok(()),
+        }
+    }
+
+    /// Gets the global names the `type_dec` makes: its type, its constants & its functions.
+    fn type_dec_global_names(&self, type_dec: &CTypeDec<'_>) -> Vec<String> {
+        let name: &str = self.type_dec_name(type_dec);
+        let mut names: Vec<String> = vec![name.to_string()];
+        for suffix in CGenerator::TYPE_SUFFIXES {
+            names.push(format!("{name}_{suffix}"));
+        }
+        for member in self.members(type_dec.type_dec) {
+            if !member.constant.is_empty() {
+                names.push(member.constant);
+            }
+        }
+        names
+    }
+
+    /// Gets the global names the shape with the `atom` makes.
+    fn shape_global_names(&self, atom: &str, c_type: &CType) -> Vec<String> {
+        let name: String = format!("{}{atom}", self.prefix());
+        let mut names: Vec<String> = vec![format!("{name}_type"), format!("{name}_info")];
+        if c_type.is_shape_struct() {
+            names.push(name.clone());
+        }
+        if matches!(c_type, CType::Map(_, _)) {
+            names.push(format!("{name}_Entry"));
+        }
+        names
+    }
+}
+
+impl CContext<'_> {
+    //! Member Name Checks
+
+    /// Checks that no two members or constants of the `type_dec` are the same.
+    ///
+    /// # Note
+    /// - The members are in the order of the fields or the cases of the `type_dec`.
+    fn check_member_names(&self, type_dec: &CTypeDec<'_>) -> Result<(), GenError> {
+        let errors: NameErrors<'_> = NameErrors::new(CGenerator::LANGUAGE, type_dec.mod_path);
+        let type_name: TypeNameRef<'_> = type_dec.type_dec.type_name();
+        let members: Vec<CMember<'_>> = self.members(type_dec.type_dec);
+        let member = |member: &CMember<'_>| member.member.clone();
+        let constant = |member: &CMember<'_>| member.constant.clone();
+        match type_dec.type_dec {
+            TypeDec::Struct(structure) => errors.check_fields(
+                type_name,
+                structure
+                    .fields()
+                    .iter()
+                    .map(StructField::field_name)
+                    .zip(members.iter().map(member)),
+            ),
+            TypeDec::Message(message) => errors.check_fields(
+                type_name,
+                message
+                    .fields()
+                    .iter()
+                    .map(MessageField::field_name)
+                    .zip(members.iter().map(member)),
+            ),
+            TypeDec::Enum(enumeration) => errors.check_cases(
+                type_name,
+                enumeration
+                    .cases()
+                    .iter()
+                    .map(EnumCase::case_name)
+                    .zip(members.iter().map(constant)),
+            ),
+            TypeDec::Variant(variant) => {
+                let case_names: Vec<CaseNameRef<'_>> =
+                    variant.cases().iter().map(VariantCase::case_name).collect();
+                errors.check_cases(
+                    type_name,
+                    case_names.iter().copied().zip(members.iter().map(constant)),
+                )?;
+                errors.check_cases(
+                    type_name,
+                    (case_names.into_iter().zip(&members))
+                        .filter(|(_, case): &(CaseNameRef<'_>, &CMember<'_>)| case.c_type.is_some())
+                        .map(|(case_name, case): (CaseNameRef<'_>, &CMember<'_>)| {
+                            (case_name, member(case))
+                        }),
+                )
+            }
+            TypeDec::Service(_) => Ok(()),
+        }
+    }
+}

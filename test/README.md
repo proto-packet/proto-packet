@@ -13,9 +13,9 @@ This folder holds the ProtoPacket end-to-end tests.
   `args` file of a case has more arguments of the command.
 - `test-rust/`: the Rust project, with its `src/` folder generated from the schema & its tests
   in `tests/`.
-- `test-go/`, `test-javascript/`, `test-python/` & `test-typescript/`: the project of each other
-  language, with its code generated from the schema, its tests, which check every test vector, &
-  its `build.sh`.
+- `test-c/`, `test-go/`, `test-javascript/`, `test-python/` & `test-typescript/`: the project of
+  each other language, with its code generated from the schema, its tests, which check every test
+  vector, & its `build.sh`.
 - `vectors/`: the test vectors that every language checks against, which the Rust tests record:
   a line of JSON for each value they check, with the schema name of its type, its JSON & the hex
   of its bytes.
