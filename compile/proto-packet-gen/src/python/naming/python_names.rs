@@ -1,0 +1,68 @@
+use crate::python::PythonGenerator;
+use crate::{escape, upper_snake_case};
+use proto_packet_tree::{
+    ModNameRef, ModPathRef, Variant, VariantCase, WithCaseName, WithConfig, WithFieldName,
+    WithTypeName,
+};
+
+impl PythonGenerator {
+    //! Python Names
+
+    /// Gets the class name of the `type_dec`.
+    ///
+    /// # Note
+    /// - A type named like a keyword gets a trailing `_`. (ex: `None_`)
+    pub(crate) fn class_name<T>(&self, type_dec: &T) -> String
+    where
+        T: WithConfig + WithTypeName,
+    {
+        self.ident(Self::LANGUAGE.type_name(type_dec))
+    }
+
+    /// Gets the attribute name of the `field`, of a message with `is_message`.
+    pub(crate) fn field_attr<F>(&self, field: &F, is_message: bool) -> String
+    where
+        F: WithConfig + WithFieldName,
+    {
+        self.field_ident(Self::LANGUAGE.field_name(field), is_message)
+    }
+
+    /// Gets the name of the member of the enum for the `case`. (ex: `DARK_RED`)
+    pub(crate) fn enum_member_name<C>(&self, case: &C) -> String
+    where
+        C: WithConfig + WithCaseName,
+    {
+        upper_snake_case(Self::LANGUAGE.case_name(case))
+    }
+
+    /// Gets the class name of the `case` of the `variant`. (ex: `ShapeCircle`)
+    ///
+    /// # Note
+    /// - A case named like the unrecognized case gets a trailing `_`.
+    pub(crate) fn case_class_name(&self, variant: &Variant, case: &VariantCase) -> String {
+        let name: &str = Self::LANGUAGE.case_name(case);
+        let class_name: String = format!("{}{name}", self.class_name(variant));
+        escape(class_name.as_str(), name == Self::UNRECOGNIZED)
+    }
+
+    /// Gets the class name of the unrecognized case of the `variant`.
+    pub(crate) fn unrecognized_class_name(&self, variant: &Variant) -> String {
+        format!("{}{}", self.class_name(variant), Self::UNRECOGNIZED)
+    }
+
+    /// Gets the name of the file or the folder of the module with the `mod_name`.
+    ///
+    /// # Note
+    /// - A module named like a keyword gets a trailing `_`, since it couldn't be imported.
+    pub(crate) fn mod_file_name(&self, mod_name: ModNameRef<'_>) -> String {
+        self.ident(mod_name.value())
+    }
+
+    /// Gets the names of the files or the folders of the module with the `mod_path`.
+    pub(crate) fn mod_file_names(&self, mod_path: ModPathRef<'_>) -> Vec<String> {
+        mod_path
+            .mod_names()
+            .map(|mod_name: ModNameRef<'_>| self.mod_file_name(mod_name))
+            .collect()
+    }
+}

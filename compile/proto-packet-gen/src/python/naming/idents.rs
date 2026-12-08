@@ -1,0 +1,70 @@
+use crate::python::PythonGenerator;
+use crate::{escape, snake_case};
+
+impl PythonGenerator {
+    //! Constants
+
+    /// The Python keywords.
+    ///
+    /// # Note
+    /// - A soft keyword is a valid name, so it isn't here. (ex: `match` or `type`)
+    const KEYWORDS: &[&str] = &[
+        "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class",
+        "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global",
+        "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return",
+        "try", "while", "with", "yield",
+    ];
+
+    /// The names a field can't have, since its class or its annotations use them.
+    ///
+    /// # Note
+    /// - A field would hide a method of the generated types. (ex: `encode`)
+    /// - A field would hide a type or a module the annotations after it use. (ex: `int`)
+    const RESERVED_FIELDS: &[&str] = &[
+        "bool",
+        "bytes",
+        "dataclasses",
+        "decode",
+        "encode",
+        "enum",
+        "float",
+        "from_json",
+        "frozenset",
+        "int",
+        "pp",
+        "pps",
+        "str",
+        "struct",
+        "to_json",
+        "tuple",
+        "uuid",
+    ];
+
+    /// The name of the field of a message with its unknown fields.
+    pub(crate) const UNKNOWN_FIELDS: &str = "unknown_fields";
+
+    /// The name of the case of a variant with a tag number it doesn't know.
+    pub(crate) const UNRECOGNIZED: &str = "Unrecognized";
+}
+
+impl PythonGenerator {
+    //! Idents
+
+    /// Gets the Python identifier of the `name`, with a trailing `_` if it is a keyword.
+    pub(crate) fn ident(&self, name: &str) -> String {
+        escape(name, Self::KEYWORDS.contains(&name))
+    }
+
+    /// Gets the Python identifier of the field with the `name` in Python.
+    ///
+    /// # Note
+    /// - The name is in snake case, & gets a trailing `_` if it is a keyword or reserved.
+    /// - A field of a message can't be named like its unknown fields, with `is_message`.
+    pub(crate) fn field_ident(&self, name: &str, is_message: bool) -> String {
+        let name: String = snake_case(name);
+        let is_reserved: bool = Self::KEYWORDS.contains(&name.as_str())
+            || Self::RESERVED_FIELDS.contains(&name.as_str())
+            || (is_message && name == Self::UNKNOWN_FIELDS);
+        escape(name.as_str(), is_reserved)
+    }
+}

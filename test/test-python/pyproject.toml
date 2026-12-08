@@ -1,0 +1,10 @@
+# The settings of the tools that check the tests & the generated code, which isn't a package.
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "FURB", "I", "PERF", "PIE", "PLE", "RUF", "SIM", "UP", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+mypy_path = "$MYPY_CONFIG_FILE_DIR/../../dep/dep-python/src"

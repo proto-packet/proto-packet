@@ -1,0 +1,53 @@
+// A struct with fields named like Python keywords & like names the generated code uses.
+struct Keywords {
+
+    // A field named like a keyword.
+    lambda: u8;
+
+    // A field named like a method of a struct.
+    encode: u8;
+
+    // A field named like a type the annotations use.
+    int: i32;
+
+    // A field named like the runtime's module.
+    pp: bool;
+
+    // A field renamed to a keyword in Python.
+    global_value: u8 {
+        config python.name = "global";
+    };
+}
+
+// A message with fields named like Python keywords & like its unknown fields.
+message KeywordMessage {
+
+    // A field named like a keyword.
+    import: Keywords = 1;
+
+    // A field named like the unknown fields.
+    unknown_fields: u8 = 2;
+
+    // A field named like a class method.
+    from_json: string = 3;
+}
+
+// An enum with cases that are upper snake case in Python.
+enum Weekday {
+
+    // A case of one word.
+    Monday = 1;
+
+    // A case of an acronym & a word.
+    HTTPDay = 2;
+}
+
+// A variant with a case named like its unrecognized case.
+variant Signal {
+
+    // A case named like the unrecognized case.
+    Unrecognized: u8 = 1;
+
+    // A case without a value.
+    Empty = 2;
+}

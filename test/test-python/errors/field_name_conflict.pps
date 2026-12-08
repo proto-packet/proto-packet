@@ -1,0 +1,13 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A struct with a field renamed to the name of another.
+struct Pair {
+
+    // The first.
+    a: u8 {
+        config python.name = "b";
+    };
+
+    // The second.
+    b: u8;
+}

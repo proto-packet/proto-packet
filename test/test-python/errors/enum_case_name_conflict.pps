@@ -1,0 +1,11 @@
+// error: G_CASE_NAME_CONFLICT
+
+// An enum with two cases that are the same name in upper snake case.
+enum Kind {
+
+    // The first.
+    FooBar = 1;
+
+    // The second.
+    Foo_Bar = 2;
+}

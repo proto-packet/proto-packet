@@ -1,0 +1,167 @@
+use crate::is_byte;
+use crate::python::{ModuleContext, PyExpr, PyType, PythonGenerator};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+
+impl PythonGenerator {
+    //! Native Types
+
+    /// Gets the Python type of a value of the `type_tag`.
+    ///
+    /// # Note
+    /// - An enum is its class or an `int`, since a tag number it doesn't know stays an `int`.
+    /// - A list or an array of `u8` is `bytes`, & any other is a tuple.
+    /// - An optional value of an optional type is in a `pp.Some`, so an absent one is `None`.
+    pub(crate) fn native_type(&self, context: &ModuleContext<'_>, type_tag: &TypeTag) -> PyType {
+        match type_tag {
+            TypeTag::General(general) => self.general_native_type(*general),
+            TypeTag::Integer(_) => PyType::name("int"),
+            TypeTag::Float(_) => PyType::name("float"),
+            TypeTag::Time(time) => PyType::name(self.time_class(*time)),
+            TypeTag::Named(name) => {
+                let class: PyType = PyType::name(context.class_ref(name));
+                if context.is_enum(type_tag) {
+                    class.or(PyType::name("int"))
+                } else {
+                    class
+                }
+            }
+            TypeTag::List { base } | TypeTag::Array { base, .. } => {
+                if is_byte(base) {
+                    PyType::name("bytes")
+                } else {
+                    self.tuple_type(self.native_type(context, base))
+                }
+            }
+            TypeTag::Set { base } => {
+                PyType::subscript("frozenset", vec![self.native_type(context, base)])
+            }
+            TypeTag::Map { key, value } => PyType::subscript(
+                "pp.FrozenMap",
+                vec![
+                    self.native_type(context, key),
+                    self.native_type(context, value),
+                ],
+            ),
+            TypeTag::Option { base } => self.optional_native_type(context, base),
+        }
+    }
+
+    /// Gets the Python type of an optional value of the `base` type.
+    pub(crate) fn optional_native_type(
+        &self,
+        context: &ModuleContext<'_>,
+        base: &TypeTag,
+    ) -> PyType {
+        let base_type: PyType = self.native_type(context, base);
+        if matches!(base, TypeTag::Option { .. }) {
+            PyType::subscript("pp.Some", vec![base_type]).optional()
+        } else {
+            base_type.optional()
+        }
+    }
+
+    /// Gets the Python type of a value of the `general` type.
+    fn general_native_type(&self, general: GeneralType) -> PyType {
+        match general {
+            GeneralType::Boolean => PyType::name("bool"),
+            GeneralType::Uuid => PyType::name("uuid.UUID"),
+            GeneralType::Character | GeneralType::String => PyType::name("str"),
+            GeneralType::Bitset => self.tuple_type(PyType::name("bool")),
+        }
+    }
+
+    /// Gets the class of a value of the `time` type.
+    fn time_class(&self, time: TimeType) -> &'static str {
+        match time {
+            TimeType::Nanotime => "pp.Nanotime",
+            TimeType::Microtime => "pp.Microtime",
+            TimeType::Millitime => "pp.Millitime",
+            TimeType::Date => "pp.Date",
+            TimeType::Duration => "pp.Duration",
+            TimeType::TimeOfDay => "pp.TimeOfDay",
+        }
+    }
+
+    /// Gets the type of a tuple of any number of values of the `element` type.
+    fn tuple_type(&self, element: PyType) -> PyType {
+        PyType::subscript("tuple", vec![element, PyType::name("...")])
+    }
+}
+
+impl PythonGenerator {
+    //! Codecs
+
+    /// Gets the code of the codec of a value of the `type_tag`. (ex: `pps.ListCodec(pps.U8)`)
+    pub(crate) fn codec(&self, context: &ModuleContext<'_>, type_tag: &TypeTag) -> PyExpr {
+        match type_tag {
+            TypeTag::General(general) => PyExpr::atom(self.general_codec(*general)),
+            TypeTag::Integer(integer) => PyExpr::atom(self.integer_codec(*integer)),
+            TypeTag::Float(FloatType::Float32) => PyExpr::atom("pps.F32"),
+            TypeTag::Float(FloatType::Float64) => PyExpr::atom("pps.F64"),
+            TypeTag::Time(time) => PyExpr::atom(self.time_codec(*time)),
+            TypeTag::Named(name) => PyExpr::atom(context.codec_ref(name)),
+            TypeTag::List { base } => {
+                if is_byte(base) {
+                    PyExpr::atom("pps.BYTES")
+                } else {
+                    PyExpr::call("pps.ListCodec", vec![self.codec(context, base)])
+                }
+            }
+            TypeTag::Array { len, base } => {
+                let len: PyExpr = PyExpr::atom(len.to_string());
+                if is_byte(base) {
+                    PyExpr::call("pps.FixedBytesCodec", vec![len])
+                } else {
+                    PyExpr::call("pps.ArrayCodec", vec![self.codec(context, base), len])
+                }
+            }
+            TypeTag::Set { base } => PyExpr::call("pps.SetCodec", vec![self.codec(context, base)]),
+            TypeTag::Map { key, value } => PyExpr::call(
+                "pps.MapCodec",
+                vec![self.codec(context, key), self.codec(context, value)],
+            ),
+            TypeTag::Option { base } => {
+                PyExpr::call("pps.OptionCodec", vec![self.codec(context, base)])
+            }
+        }
+    }
+
+    /// Gets the codec of a value of the `general` type.
+    fn general_codec(&self, general: GeneralType) -> &'static str {
+        match general {
+            GeneralType::Boolean => "pps.BOOL",
+            GeneralType::Uuid => "pps.UUID",
+            GeneralType::Character => "pps.CHAR",
+            GeneralType::String => "pps.STRING",
+            GeneralType::Bitset => "pps.BITSET",
+        }
+    }
+
+    /// Gets the codec of a value of the `integer` type.
+    pub(crate) fn integer_codec(&self, integer: IntegerType) -> &'static str {
+        match integer {
+            IntegerType::UnsignedInt8 => "pps.U8",
+            IntegerType::UnsignedInt16 => "pps.U16",
+            IntegerType::UnsignedInt32 => "pps.U32",
+            IntegerType::UnsignedInt64 => "pps.U64",
+            IntegerType::UnsignedInt128 => "pps.U128",
+            IntegerType::SignedInt8 => "pps.I8",
+            IntegerType::SignedInt16 => "pps.I16",
+            IntegerType::SignedInt32 => "pps.I32",
+            IntegerType::SignedInt64 => "pps.I64",
+            IntegerType::SignedInt128 => "pps.I128",
+        }
+    }
+
+    /// Gets the codec of a value of the `time` type.
+    pub(crate) fn time_codec(&self, time: TimeType) -> &'static str {
+        match time {
+            TimeType::Nanotime => "pps.NANOTIME",
+            TimeType::Microtime => "pps.MICROTIME",
+            TimeType::Millitime => "pps.MILLITIME",
+            TimeType::Date => "pps.DATE",
+            TimeType::Duration => "pps.DURATION",
+            TimeType::TimeOfDay => "pps.TIME_OF_DAY",
+        }
+    }
+}

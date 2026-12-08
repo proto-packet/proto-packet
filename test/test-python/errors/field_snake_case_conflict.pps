@@ -1,0 +1,11 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A message with two fields that are the same name in snake case.
+message Pair {
+
+    // The first.
+    fooBar: u8 = 1;
+
+    // The second.
+    foo_bar: u8 = 2;
+}

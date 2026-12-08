@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [rust, go]
+        part: [rust, go, python]
     # No debug info, which keeps the cache of the target folders small enough for the runner's disk
     env:
       CARGO_PROFILE_DEV_DEBUG: 0
@@ -39,6 +39,12 @@ jobs:
         with:
           go-version: stable
           cache-dependency-path: test/test-go/go.mod
+      - if: matrix.part == 'python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: matrix.part == 'python'
+        uses: astral-sh/setup-uv@v6
 
       - name: Build
         run: ./build.sh ${{ matrix.part }}

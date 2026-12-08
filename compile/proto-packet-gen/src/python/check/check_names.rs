@@ -1,0 +1,110 @@
+use crate::python::PythonGenerator;
+use crate::{GenError, NameErrors};
+use proto_packet_tree::{
+    EnumCase, LinkedProject, MessageField, SchemaFile, StructField, TypeDec, TypeNameRef,
+    VariantCase, WithCaseName, WithFieldName, WithTypeName,
+};
+
+impl PythonGenerator {
+    //! Check Names
+
+    /// Checks that the names of the linked `project` don't conflict in the generated code.
+    ///
+    /// # Note
+    /// - A name that is a keyword, or that a generated member has, gets a trailing `_`.
+    /// - So only two names that make the same name conflict, such as by a `python.name`.
+    pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
+        for (mod_path, schema_file) in project.schema_files() {
+            let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
+            for type_dec in schema_file.type_decs() {
+                self.check_member_names(errors, type_dec)?;
+            }
+            self.check_class_names(errors, schema_file)?;
+        }
+        Ok(())
+    }
+
+    /// Checks that the members of the `type_dec` don't make the same attribute or member.
+    fn check_member_names(
+        &self,
+        errors: NameErrors<'_>,
+        type_dec: &TypeDec,
+    ) -> Result<(), GenError> {
+        let type_name: TypeNameRef<'_> = type_dec.type_name();
+        match type_dec {
+            TypeDec::Struct(structure) => errors.check_fields(
+                type_name,
+                structure
+                    .fields()
+                    .iter()
+                    .map(|field: &StructField| (field.field_name(), self.field_attr(field, false))),
+            ),
+            TypeDec::Message(message) => errors.check_fields(
+                type_name,
+                message
+                    .fields()
+                    .iter()
+                    .map(|field: &MessageField| (field.field_name(), self.field_attr(field, true))),
+            ),
+            TypeDec::Enum(enumeration) => errors.check_cases(
+                type_name,
+                enumeration
+                    .cases()
+                    .iter()
+                    .map(|case: &EnumCase| (case.case_name(), self.enum_member_name(case))),
+            ),
+            TypeDec::Variant(variant) => errors.check_cases(
+                type_name,
+                variant.cases().iter().map(|case: &VariantCase| {
+                    (case.case_name(), self.case_class_name(variant, case))
+                }),
+            ),
+            TypeDec::Service(_) => Ok(()),
+        }
+    }
+
+    /// Checks that the types of the `schema_file` don't make the same class.
+    ///
+    /// # Note
+    /// - The members are checked first, so no two cases of a variant make the same class.
+    fn check_class_names(
+        &self,
+        errors: NameErrors<'_>,
+        schema_file: &SchemaFile,
+    ) -> Result<(), GenError> {
+        errors.check_types(
+            schema_file
+                .type_decs()
+                .iter()
+                .flat_map(|type_dec: &TypeDec| {
+                    self.class_names(type_dec)
+                        .into_iter()
+                        .map(|class: String| (type_dec.type_name(), class))
+                }),
+        )
+    }
+
+    /// Gets the classes the `type_dec` makes.
+    ///
+    /// # Note
+    /// - A variant makes a class for each of its cases, & one for its unrecognized case.
+    /// - A service makes no class, since Python has no services.
+    fn class_names(&self, type_dec: &TypeDec) -> Vec<String> {
+        match type_dec {
+            TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Enum(_) => {
+                vec![self.class_name(type_dec)]
+            }
+            TypeDec::Variant(variant) => {
+                let mut classes: Vec<String> = vec![
+                    self.class_name(variant),
+                    self.unrecognized_class_name(variant),
+                ];
+                for case in variant.cases() {
+                    classes.push(self.case_class_name(variant, case));
+                }
+                classes
+            }
+            TypeDec::Service(_) => Vec::default(),
+        }
+    }
+}
