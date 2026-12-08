@@ -1,0 +1,7 @@
+// A struct whose C name is the C name of the struct of `my.mod` without a rename.
+struct Item {
+    config c.name = "ModItem";
+
+    // The value.
+    value: u8;
+}

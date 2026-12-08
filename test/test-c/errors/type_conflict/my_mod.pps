@@ -1,0 +1,4 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct whose C name is the C name of the struct of `my.mod`.
+struct Item {}

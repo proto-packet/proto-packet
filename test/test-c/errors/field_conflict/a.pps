@@ -1,0 +1,13 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A struct with a field renamed in C to the name of another field.
+struct Point {
+
+    // A field.
+    x: u8;
+
+    // A field renamed in C.
+    y: u8 {
+        config c.name = "x";
+    };
+}

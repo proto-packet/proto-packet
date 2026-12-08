@@ -1,0 +1,13 @@
+// error: G_CASE_NAME_CONFLICT
+
+// An enum with a case renamed in C to the name of another case.
+enum Color {
+
+    // A case.
+    Red = 1;
+
+    // A case renamed in C.
+    Green = 2 {
+        config c.name = "Red";
+    };
+}

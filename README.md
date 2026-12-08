@@ -18,14 +18,15 @@ The code of a version of the compiler needs the same version of the `proto-packe
 
 ## Other Languages
 
-The compiler also generates Go, JavaScript, Python & TypeScript code, whose runtimes are in `dep/`
-& aren't published yet.
+The compiler also generates C, Go, JavaScript, Python & TypeScript code, whose runtimes are in
+`dep/` & aren't published yet.
 
 ```sh
 packet compile --lang go --package example.com/model schema model
 ```
 
-The `--package` is the import path of the target folder in Go, which needs it.
+The `--package` is the prefix of the names in C, & the import path of the target folder in Go,
+which needs it.
 
 ## Folders
 

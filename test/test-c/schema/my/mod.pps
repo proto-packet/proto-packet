@@ -1,0 +1,6 @@
+// A struct whose C name would be the C name of the struct of `my_mod` without its rename.
+struct Item {
+
+    // The value.
+    value: u8;
+}

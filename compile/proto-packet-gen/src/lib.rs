@@ -10,6 +10,7 @@ mod generator;
 mod language;
 mod util;
 
+pub mod c;
 pub mod go;
 pub mod javascript;
 pub mod python;

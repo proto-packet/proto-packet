@@ -2,6 +2,7 @@ use crate::CliError;
 use clap::Subcommand;
 use clerr::{Report, Severity, colored};
 use proto_packet_compile::{Compiler, FileWarnings};
+use proto_packet_gen::c::CGenerator;
 use proto_packet_gen::go::GoGenerator;
 use proto_packet_gen::javascript::JavaScriptGenerator;
 use proto_packet_gen::python::PythonGenerator;
@@ -41,7 +42,8 @@ pub enum Command {
         lang: Language,
         /// The package of the generated code, for the languages that have one.
         ///
-        /// It is the import path of the target folder in Go, which needs it.
+        /// It is the prefix of the names in C, & the import path of the target folder in Go, which
+        /// needs it.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -103,7 +105,8 @@ pub enum Command {
         lang: Language,
         /// The package of the generated code, for the languages that have one.
         ///
-        /// It is the import path of the target folder in Go, which needs it.
+        /// It is the prefix of the names in C, & the import path of the target folder in Go, which
+        /// needs it.
         #[arg(long)]
         package: Option<String>,
         /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
@@ -177,7 +180,7 @@ impl Command {
     //! Generator
 
     /// The languages whose code has a package. (see `--package`)
-    const PACKAGE_LANGUAGES: [Language; 1] = [Language::Go];
+    const PACKAGE_LANGUAGES: [Language; 2] = [Language::C, Language::Go];
 
     /// Parses the `--lang` of a command, which is the config mod of the language. (ex: `go`)
     fn parse_language(text: &str) -> Result<Language, String> {
@@ -219,6 +222,7 @@ impl Command {
             .map_err(|error: CliError| vec![error.report()])?;
         let package: Option<String> = package.map(str::to_string);
         Ok(match language {
+            Language::C => Box::new(CGenerator::default().with_package(package)),
             Language::Go => Box::new(GoGenerator::default().with_package(package)),
             Language::JavaScript => Box::new(JavaScriptGenerator),
             Language::Python => Box::new(PythonGenerator),

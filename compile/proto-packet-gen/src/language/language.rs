@@ -7,6 +7,9 @@ use std::fmt::{Display, Formatter};
 #[must_use]
 #[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub enum Language {
+    /// C.
+    C,
+
     /// Go.
     Go,
 
@@ -27,7 +30,8 @@ impl Language {
     //! Constants
 
     /// Every language, in the order of their config mods.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
+        Self::C,
         Self::Go,
         Self::JavaScript,
         Self::Python,
@@ -42,6 +46,7 @@ impl Language {
     /// Gets the name.
     pub const fn name(self) -> &'static str {
         match self {
+            Self::C => "C",
             Self::Go => "Go",
             Self::JavaScript => "JavaScript",
             Self::Python => "Python",
@@ -56,6 +61,7 @@ impl Language {
     /// - A config of the mod is read by the generator of the language. (ex: `go.name`)
     pub const fn config_mod(self) -> &'static str {
         match self {
+            Self::C => "c",
             Self::Go => "go",
             Self::JavaScript => "javascript",
             Self::Python => "python",
@@ -78,6 +84,7 @@ impl Language {
     /// - The config value is the new name, with the rules of the name it replaces.
     pub const fn name_config(self) -> &'static str {
         match self {
+            Self::C => "c.name",
             Self::Go => "go.name",
             Self::JavaScript => "javascript.name",
             Self::Python => "python.name",
