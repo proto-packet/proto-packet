@@ -1,5 +1,6 @@
-use crate::{GenError, GeneratedFileQueue, Generator, Language};
-use proto_packet_tree::LinkedProject;
+use crate::{ConfigChecker, GenError, GeneratedFileQueue, Generator, Language};
+use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile, TypeDec};
+use std::path::PathBuf;
 use std::thread::Scope;
 
 /// A generator of Rust code.
@@ -14,9 +15,6 @@ impl RustGenerator {
 
     /// The language of the generator.
     pub(crate) const LANGUAGE: Language = Language::Rust;
-
-    /// The mod of the config names of the generator.
-    pub(crate) const CONFIG_MOD: &'static str = "rust";
 }
 
 impl RustGenerator {
@@ -44,12 +42,12 @@ impl RustGenerator {
 }
 
 impl Generator for RustGenerator {
-    fn config_mod(&self) -> &'static str {
-        Self::CONFIG_MOD
+    fn language(&self) -> Language {
+        Self::LANGUAGE
     }
 
     fn check(&self, project: &LinkedProject) -> Result<(), GenError> {
-        self.check_config(project)?;
+        ConfigChecker::new(Self::LANGUAGE).check(project)?;
         self.check_names(project)
     }
 
@@ -64,5 +62,14 @@ impl Generator for RustGenerator {
             scope.spawn(|| self.gen_type_dec_files(project, queue));
         });
         Ok(())
+    }
+
+    fn type_paths(&self, mod_path: ModPathRef<'_>, schema_file: &SchemaFile) -> Vec<PathBuf> {
+        let mod_folder: PathBuf = self.mod_folder(mod_path);
+        schema_file
+            .type_decs()
+            .iter()
+            .map(|type_dec: &TypeDec| self.type_dec_path(mod_folder.as_path(), type_dec))
+            .collect()
     }
 }

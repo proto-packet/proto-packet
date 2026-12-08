@@ -1,0 +1,62 @@
+use proto_packet_tree::{
+    LinkedProject, MessageField, QualifiedName, SchemaFile, StructField, TypeDec, TypeTag,
+    VariantCase, WithTypeTag,
+};
+use std::collections::BTreeSet;
+
+/// Gets the type tag of each field or case of the `type_dec`, & if the member is boxed.
+///
+/// # Note
+/// - A case without a value has no type tag, so it isn't there.
+/// - An enum or a service holds no values, so it has none.
+pub(crate) fn member_types(type_dec: &TypeDec) -> Vec<(&TypeTag, bool)> {
+    match type_dec {
+        TypeDec::Struct(structure) => structure
+            .fields()
+            .iter()
+            .map(|field: &StructField| (field.type_tag(), field.is_boxed()))
+            .collect(),
+        TypeDec::Message(message) => message
+            .fields()
+            .iter()
+            .map(|field: &MessageField| (field.type_tag(), field.is_boxed()))
+            .collect(),
+        TypeDec::Variant(variant) => variant
+            .cases()
+            .iter()
+            .filter_map(|case: &VariantCase| Some((case.type_tag()?, case.is_boxed())))
+            .collect(),
+        TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
+    }
+}
+
+/// Gets the types of the `schema_file` that have values, which are all but its services.
+pub(crate) fn value_type_decs(schema_file: &SchemaFile) -> impl Iterator<Item = &TypeDec> {
+    schema_file
+        .type_decs()
+        .iter()
+        .filter(|type_dec: &&TypeDec| !matches!(type_dec, TypeDec::Service(_)))
+}
+
+/// Gets the names of the types of the `project` that the `is_found` fn finds.
+///
+/// # Note
+/// - The `is_found` fn gets the names found so far, since a type can be found by those it holds.
+/// - A type can hold one declared after it, so the types are gone through until none is found.
+pub(crate) fn fixed_point_names<F>(project: &LinkedProject, is_found: F) -> BTreeSet<QualifiedName>
+where
+    F: Fn(&BTreeSet<QualifiedName>, &TypeDec) -> bool,
+{
+    let mut names: BTreeSet<QualifiedName> = BTreeSet::default();
+    loop {
+        let mut is_added: bool = false;
+        for (name, type_dec) in project.type_decs() {
+            if !names.contains(&name) && is_found(&names, type_dec) {
+                is_added |= names.insert(name);
+            }
+        }
+        if !is_added {
+            return names;
+        }
+    }
+}

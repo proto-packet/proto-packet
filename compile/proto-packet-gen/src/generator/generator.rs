@@ -1,10 +1,11 @@
-use crate::{GenError, GeneratedFileQueue};
-use proto_packet_tree::LinkedProject;
+use crate::{GenError, GeneratedFileQueue, Language};
+use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile};
+use std::path::PathBuf;
 
 /// A generator of the code of one language.
 pub trait Generator: Send + Sync {
-    /// Gets the mod of the config names the generator reads. (ex: `rust`)
-    fn config_mod(&self) -> &'static str;
+    /// Gets the language of the generated code.
+    fn language(&self) -> Language;
 
     /// Checks that the code of the `project` can be generated, without generating it.
     fn check(&self, project: &LinkedProject) -> Result<(), GenError>;
@@ -16,4 +17,11 @@ pub trait Generator: Send + Sync {
     /// - The structs of the `project` must be within the size & depth limits the compiler checks.
     fn generate(&self, project: &LinkedProject, queue: &GeneratedFileQueue)
     -> Result<(), GenError>;
+
+    /// Gets the paths of the files & folders written for the types of a schema file.
+    ///
+    /// # Note
+    /// - The schema file has the `mod_path` & is the `schema_file`.
+    /// - A path is in the target folder, & a folder holds every file in it.
+    fn type_paths(&self, mod_path: ModPathRef<'_>, schema_file: &SchemaFile) -> Vec<PathBuf>;
 }

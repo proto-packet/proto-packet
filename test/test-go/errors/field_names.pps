@@ -1,0 +1,13 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A struct with a field renamed like another.
+struct Point {
+
+    // A field renamed in Go.
+    x: u32 {
+        config go.name = "y";
+    };
+
+    // The field with the name.
+    y: u32;
+}

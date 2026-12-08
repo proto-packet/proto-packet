@@ -2,7 +2,9 @@ use crate::CliError;
 use clap::Subcommand;
 use clerr::{Report, Severity, colored};
 use proto_packet_compile::{Compiler, FileWarnings};
+use proto_packet_gen::go::GoGenerator;
 use proto_packet_gen::rust::RustGenerator;
+use proto_packet_gen::{Generator, Language};
 use std::io::{Error, ErrorKind, IsTerminal, StderrLock, StdoutLock, Write};
 use std::path::{Path, PathBuf};
 
@@ -22,7 +24,7 @@ pub enum Command {
         file: PathBuf,
     },
 
-    /// Generates the Rust code of a schema file & prints its files.
+    /// Generates the code of a schema file & prints its files.
     Gen {
         /// The schema file.
         file: PathBuf,
@@ -31,7 +33,15 @@ pub enum Command {
         #[arg(long)]
         root: Option<PathBuf>,
 
-        /// Also implements serde for the generated types. (see the `serde` feature of the runtime)
+        /// The language of the generated code. (ex: `go`)
+        #[arg(long, default_value = "rust", value_parser = Command::parse_language)]
+        lang: Language,
+        /// The package of the generated code, for the languages that have one.
+        ///
+        /// It is the import path of the target folder in Go, which needs it.
+        #[arg(long)]
+        package: Option<String>,
+        /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
         #[arg(long)]
         serde: bool,
 
@@ -77,7 +87,7 @@ pub enum Command {
         check: bool,
     },
 
-    /// Compiles the project in a source folder to Rust code in a target folder.
+    /// Compiles the project in a source folder to code in a target folder.
     Compile {
         /// The source folder.
         source: PathBuf,
@@ -85,7 +95,15 @@ pub enum Command {
         /// The target folder.
         target: PathBuf,
 
-        /// Also implements serde for the generated types. (see the `serde` feature of the runtime)
+        /// The language of the generated code. (ex: `go`)
+        #[arg(long, default_value = "rust", value_parser = Command::parse_language)]
+        lang: Language,
+        /// The package of the generated code, for the languages that have one.
+        ///
+        /// It is the import path of the target folder in Go, which needs it.
+        #[arg(long)]
+        package: Option<String>,
+        /// Also implements serde for the generated Rust types. (see the runtime's `serde` feature)
         #[arg(long)]
         serde: bool,
 
@@ -133,8 +151,8 @@ impl Command {
 impl Command {
     //! Compiler
 
-    /// Creates the compiler of Rust code, which denies the warnings when `--deny-warnings` is set.
-    pub(crate) fn compiler(&self) -> Compiler {
+    /// Creates the compiler of the language, which denies warnings with `--deny-warnings`.
+    pub(crate) fn compiler(&self) -> Result<Compiler, Vec<Report>> {
         let deny_warnings: bool = matches!(
             self,
             Self::Gen {
@@ -148,16 +166,87 @@ impl Command {
                 ..
             }
         );
-        Compiler::new(Box::new(self.generator())).with_deny_warnings(deny_warnings)
+        Ok(Compiler::new(self.generator()?).with_deny_warnings(deny_warnings))
+    }
+}
+
+impl Command {
+    //! Generator
+
+    /// The languages whose code has a package. (see `--package`)
+    const PACKAGE_LANGUAGES: [Language; 1] = [Language::Go];
+
+    /// Parses the `--lang` of a command, which is the config mod of the language. (ex: `go`)
+    fn parse_language(text: &str) -> Result<Language, String> {
+        Language::from_config_mod(text).ok_or_else(|| {
+            let names: Vec<&str> = Language::config_mods();
+            format!("expected one of: {}", names.join(", "))
+        })
     }
 
-    /// Creates the generator of Rust code, with serde when the `--serde` flag is set.
-    pub(crate) fn generator(&self) -> RustGenerator {
-        let serde: bool = matches!(
-            self,
-            Self::Gen { serde: true, .. } | Self::Compile { serde: true, .. }
-        );
-        RustGenerator::default().with_serde(serde)
+    /// Gets the language, the package & the serde flag of the command.
+    ///
+    /// # Note
+    /// - A command without a language generates Rust code. (ex: `check`)
+    fn generator_options(&self) -> (Language, Option<&str>, bool) {
+        match self {
+            Self::Gen {
+                lang,
+                package,
+                serde,
+                ..
+            }
+            | Self::Compile {
+                lang,
+                package,
+                serde,
+                ..
+            } => (*lang, package.as_deref(), *serde),
+            _ => (Language::Rust, None, false),
+        }
+    }
+
+    /// Creates the generator of the language of the command, with its options.
+    ///
+    /// # Errors
+    /// - A `--package` or a `--serde` the language doesn't use, or a `--package` it needs.
+    pub(crate) fn generator(&self) -> Result<Box<dyn Generator>, Vec<Report>> {
+        let (language, package, serde): (Language, Option<&str>, bool) = self.generator_options();
+        self.check_generator_options(language, package, serde)
+            .map_err(|error: CliError| vec![error.report()])?;
+        let package: Option<String> = package.map(str::to_string);
+        Ok(match language {
+            Language::Go => Box::new(GoGenerator::default().with_package(package)),
+            Language::Rust => Box::new(RustGenerator::default().with_serde(serde)),
+        })
+    }
+
+    /// Checks that the `language` uses the `package` & the `serde` flag, & has a package it needs.
+    fn check_generator_options(
+        &self,
+        language: Language,
+        package: Option<&str>,
+        serde: bool,
+    ) -> Result<(), CliError> {
+        let has_package: bool = Self::PACKAGE_LANGUAGES.contains(&language);
+        if package.is_some() && !has_package {
+            Err(CliError::UnusedOption {
+                language,
+                option: "package",
+            })
+        } else if package.is_none() && language == Language::Go {
+            Err(CliError::MissingOption {
+                language,
+                option: "package",
+            })
+        } else if serde && language != Language::Rust {
+            Err(CliError::UnusedOption {
+                language,
+                option: "serde",
+            })
+        } else {
+            Ok(())
+        }
     }
 }
 

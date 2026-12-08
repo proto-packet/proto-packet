@@ -1,5 +1,6 @@
 use crate::rust::{RustGenerator, TypedField};
-use proto_packet_tree::{ServiceCall, TypeTag, WithCallName};
+use crate::{escape, snake_case};
+use proto_packet_tree::{ServiceCall, TypeTag};
 
 impl RustGenerator {
     //! Member Naming
@@ -13,7 +14,7 @@ impl RustGenerator {
         F: TypedField,
     {
         if self.is_function_name(field.rust_name()) {
-            format!("{}_", field.rust_name())
+            escape(field.rust_name(), true)
         } else {
             field.ident().to_string()
         }
@@ -41,7 +42,7 @@ impl RustGenerator {
     /// - A getter named like a function of the generated types gets a trailing `_`. (ex: `new_`)
     pub(crate) fn field_getter_ident(&self, field_name: &str) -> String {
         if self.is_function_name(field_name) {
-            format!("{field_name}_")
+            escape(field_name, true)
         } else {
             self.ident(field_name)
         }
@@ -72,7 +73,7 @@ impl RustGenerator {
 
     /// Gets the Rust identifier of the setter of the case with the `case_name` in a buf.
     pub(crate) fn case_setter_ident(&self, case_name: &str) -> String {
-        format!("set_{}", self.snake_case(case_name))
+        format!("set_{}", snake_case(case_name))
     }
 
     /// Gets the Rust identifier of the getter of the case with the `case_name`. (ex: `as_one`)
@@ -94,12 +95,8 @@ impl RustGenerator {
 
     /// Gets the Rust identifier of the function of the case with the `case_name` & the `prefix`.
     fn case_function_ident(&self, prefix: &str, case_name: &str) -> String {
-        let function: String = format!("{prefix}_{}", self.snake_case(case_name));
-        if self.is_function_name(function.as_str()) {
-            format!("{function}_")
-        } else {
-            function
-        }
+        let function: String = format!("{prefix}_{}", snake_case(case_name));
+        escape(function.as_str(), self.is_function_name(function.as_str()))
     }
 
     /// Gets the Rust identifier of the element setter of the collection `field`.
@@ -184,9 +181,9 @@ impl RustGenerator {
     /// # Note
     /// - A call named `new` gets a trailing `_`, since clippy lints a `new` that takes `self`.
     pub(crate) fn call_ident(&self, call: &ServiceCall) -> String {
-        let name: &str = self.rust_name(call, call.call_name().value());
+        let name: &str = Self::LANGUAGE.call_name(call);
         if name == Self::CONSTRUCTOR {
-            format!("{name}_")
+            escape(name, true)
         } else {
             self.ident(name)
         }

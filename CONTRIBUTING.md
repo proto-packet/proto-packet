@@ -31,8 +31,12 @@ The project:
 
 ## Builds
 
-`./build.sh` formats, lints, documents & tests everything. The CI runs it on each pull request & on
-`master`, & fails if it changes a file, such as unformatted code or generated code that wasn't
-regenerated.
+`./build.sh` formats, lints, documents & tests everything, & `./build.sh rust go` only builds those
+parts: `rust` (the runtime, the compiler & the Rust tests) & each language. The CI runs a job for
+each part on each pull request & on `master`, & fails if it changes a file, such as unformatted
+code or generated code that wasn't regenerated.
 
-It needs `jq` & `xxd`, which write the seeds of the fuzz targets.
+Each part needs its tools:
+
+- `rust`: `jq` & `xxd`, which write the seeds of the fuzz targets.
+- `go`: Go 1.24 or later.

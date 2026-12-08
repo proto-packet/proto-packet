@@ -1,17 +1,13 @@
 use crate::rust::RustGenerator;
-use crate::{FieldLayout, GenError, ProjectLayout, StructLayout};
+use crate::{FieldLayout, GenError, NameErrors, ProjectLayout, StructLayout};
 use proto_packet_tree::{
-    CallNameRef, CaseNameRef, FieldNameRef, Message, MessageField, ModPath, Service, Struct,
-    StructField, TypeDec, TypeNameRef, TypeTag, WithCallName, WithCaseName, WithConfig,
-    WithFieldName, WithTypeName, WithTypeTag,
+    FieldNameRef, Message, MessageField, ModPath, ServiceCall, Struct, StructField, TypeDec,
+    TypeNameRef, TypeTag, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+    WithTypeTag,
 };
-use std::collections::BTreeMap;
 
-/// The name of a field in the schema, with the functions it makes in Rust.
-type FieldFunctions<'a> = (FieldNameRef<'a>, Vec<String>);
-
-/// The name of a case in the schema & in Rust.
-type CaseNames<'a> = (CaseNameRef<'a>, &'a str);
+/// A function a field makes in Rust, with the name of the field in the schema.
+type FieldFunction<'a> = (FieldNameRef<'a>, String);
 
 impl RustGenerator {
     //! Check Member Names
@@ -29,27 +25,32 @@ impl RustGenerator {
         mod_path: &ModPath,
         type_dec: &TypeDec,
     ) -> Result<(), GenError> {
+        let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
         let type_name: TypeNameRef<'_> = type_dec.type_name();
         match type_dec {
             TypeDec::Struct(structure) => {
-                let fields: Vec<FieldFunctions<'_>> =
+                let functions: Vec<FieldFunction<'_>> =
                     self.struct_field_functions(project_layout, structure);
-                self.check_field_names(mod_path, type_name, &fields)
+                errors.check_fields(type_name, functions)
             }
             TypeDec::Message(message) => {
-                let fields: Vec<FieldFunctions<'_>> =
+                let functions: Vec<FieldFunction<'_>> =
                     self.message_field_functions(project_layout, message);
-                self.check_field_names(mod_path, type_name, &fields)
+                errors.check_fields(type_name, functions)
             }
             TypeDec::Enum(enumeration) => {
-                let cases: Vec<CaseNames<'_>> = self.case_names(enumeration.cases());
-                self.check_case_names(mod_path, type_name, &cases, false)
+                self.check_case_names(errors, type_name, enumeration.cases(), false)
             }
             TypeDec::Variant(variant) => {
-                let cases: Vec<CaseNames<'_>> = self.case_names(variant.cases());
-                self.check_case_names(mod_path, type_name, &cases, true)
+                self.check_case_names(errors, type_name, variant.cases(), true)
             }
-            TypeDec::Service(service) => self.check_call_names(mod_path, type_name, service),
+            TypeDec::Service(service) => errors.check_calls(
+                type_name,
+                service
+                    .calls()
+                    .iter()
+                    .map(|call: &ServiceCall| (call.call_name(), self.call_ident(call))),
+            ),
         }
     }
 }
@@ -57,7 +58,7 @@ impl RustGenerator {
 impl RustGenerator {
     //! Fields
 
-    /// Gets the functions each field of the `structure` makes.
+    /// Gets the functions the fields of the `structure` make.
     ///
     /// # Note
     /// - A buf clears an optional field in the tail that it sets from any source.
@@ -65,13 +66,13 @@ impl RustGenerator {
         &self,
         project_layout: &ProjectLayout,
         structure: &'a Struct,
-    ) -> Vec<FieldFunctions<'a>> {
+    ) -> Vec<FieldFunction<'a>> {
         let struct_layout: StructLayout = StructLayout::new(project_layout, structure);
         structure
             .fields()
             .iter()
             .zip(struct_layout.fields())
-            .map(|(field, layout): (&StructField, &FieldLayout)| {
+            .flat_map(|(field, layout): (&StructField, &FieldLayout)| {
                 let type_tag: &TypeTag = field.base_type_tag();
                 let is_cleared: bool = field.is_optional()
                     && matches!(layout, FieldLayout::Tail { .. })
@@ -81,7 +82,7 @@ impl RustGenerator {
             .collect()
     }
 
-    /// Gets the functions each field of the `message` makes.
+    /// Gets the functions the fields of the `message` make.
     ///
     /// # Note
     /// - A buf clears a field that it sets from any source.
@@ -89,11 +90,11 @@ impl RustGenerator {
         &self,
         project_layout: &ProjectLayout,
         message: &'a Message,
-    ) -> Vec<FieldFunctions<'a>> {
+    ) -> Vec<FieldFunction<'a>> {
         message
             .fields()
             .iter()
-            .map(|field: &MessageField| {
+            .flat_map(|field: &MessageField| {
                 let type_tag: &TypeTag = field.type_tag();
                 let is_cleared: bool = self.is_source_type(project_layout, type_tag);
                 self.field_functions(field, type_tag, is_cleared)
@@ -118,7 +119,7 @@ impl RustGenerator {
         }
     }
 
-    /// Gets the name of the `field` in the schema, with the functions it makes.
+    /// Gets the functions the `field` makes.
     ///
     /// # Note
     /// - The functions are its getter, its setter, its builder setter & its element setters.
@@ -129,12 +130,11 @@ impl RustGenerator {
         field: &'a F,
         type_tag: &TypeTag,
         is_cleared: bool,
-    ) -> FieldFunctions<'a>
+    ) -> Vec<FieldFunction<'a>>
     where
         F: WithConfig + WithFieldName,
     {
-        let field_name: FieldNameRef<'a> = field.field_name();
-        let rust_name: &str = self.rust_name(field, field_name.value());
+        let rust_name: &str = Self::LANGUAGE.field_name(field);
         let mut functions: Vec<String> = vec![
             self.field_getter_ident(rust_name),
             self.field_setter_ident(rust_name),
@@ -144,154 +144,51 @@ impl RustGenerator {
             functions.push(self.field_clear_ident(rust_name));
         }
         functions.extend(self.element_setter_idents(rust_name, type_tag));
-        (field_name, functions)
-    }
-
-    /// Checks that the `fields` of the type with the `type_name` don't make the same function.
-    ///
-    /// # Note
-    /// - Two fields can make the same function. (ex: `name` & `set_name` make `set_name`)
-    fn check_field_names(
-        &self,
-        mod_path: &ModPath,
-        type_name: TypeNameRef<'_>,
-        fields: &[FieldFunctions<'_>],
-    ) -> Result<(), GenError> {
-        let mut made: BTreeMap<&str, FieldNameRef<'_>> = BTreeMap::default();
-        for (field_name, functions) in fields {
-            for function in functions {
-                if let Some(first) = made.get(function.as_str()) {
-                    return Err(GenError::FieldNameConflict {
-                        language: Self::LANGUAGE,
-                        mod_path: mod_path.clone(),
-                        type_name: type_name.into_owned(),
-                        first: first.into_owned(),
-                        second: field_name.into_owned(),
-                        name: function.clone(),
-                    });
-                }
-                made.insert(function.as_str(), *field_name);
-            }
-        }
-        Ok(())
+        functions
+            .into_iter()
+            .map(|function: String| (field.field_name(), function))
+            .collect()
     }
 }
 
 impl RustGenerator {
     //! Cases
 
-    /// Gets the names of each of the `cases`.
-    fn case_names<'a, C>(&self, cases: &'a [C]) -> Vec<CaseNames<'a>>
-    where
-        C: WithCaseName + WithConfig,
-    {
-        cases
-            .iter()
-            .map(|case: &C| {
-                let case_name: CaseNameRef<'_> = case.case_name();
-                (case_name, self.rust_name(case, case_name.value()))
-            })
-            .collect()
-    }
-
     /// Checks the `cases` of the enum or the variant with the `type_name`.
     ///
     /// # Note
+    /// - No case can be named like the case of unrecognized tag numbers.
     /// - No two cases can make the same case in Rust.
     /// - With `has_setters`, no two cases can make the same setter of a buf.
     /// - Two cases can make the same setter. (ex: `FooBar` & `Foo_Bar` make `set_foo_bar`)
-    fn check_case_names(
+    fn check_case_names<C>(
         &self,
-        mod_path: &ModPath,
+        errors: NameErrors<'_>,
         type_name: TypeNameRef<'_>,
-        cases: &[CaseNames<'_>],
+        cases: &[C],
         has_setters: bool,
-    ) -> Result<(), GenError> {
-        self.check_reserved_cases(mod_path, type_name, cases)?;
-        self.check_case_conflicts(mod_path, type_name, cases, |name: &str| self.ident(name))?;
-        if has_setters {
-            self.check_case_conflicts(mod_path, type_name, cases, |name: &str| {
-                self.case_setter_ident(name)
-            })?;
-        }
-        Ok(())
-    }
-
-    /// Checks that none of the `cases` is named like the case of unrecognized tag numbers.
-    fn check_reserved_cases(
-        &self,
-        mod_path: &ModPath,
-        type_name: TypeNameRef<'_>,
-        cases: &[CaseNames<'_>],
-    ) -> Result<(), GenError> {
-        match cases
-            .iter()
-            .find(|(_, name): &&CaseNames<'_>| *name == Self::UNRECOGNIZED)
-        {
-            Some((case_name, _)) => Err(GenError::ReservedCaseName {
-                language: Self::LANGUAGE,
-                mod_path: mod_path.clone(),
-                type_name: type_name.into_owned(),
-                case_name: case_name.into_owned(),
-            }),
-            None => Ok(()),
-        }
-    }
-
-    /// Checks that no two of the `cases` make the same name with the `make` fn.
-    fn check_case_conflicts<F>(
-        &self,
-        mod_path: &ModPath,
-        type_name: TypeNameRef<'_>,
-        cases: &[CaseNames<'_>],
-        make: F,
     ) -> Result<(), GenError>
     where
-        F: Fn(&str) -> String,
+        C: WithCaseName + WithConfig,
     {
-        let mut made: BTreeMap<String, CaseNameRef<'_>> = BTreeMap::default();
-        for (case_name, name) in cases {
-            let name: String = make(name);
-            if let Some(first) = made.get(&name) {
-                return Err(GenError::CaseNameConflict {
-                    language: Self::LANGUAGE,
-                    mod_path: mod_path.clone(),
-                    type_name: type_name.into_owned(),
-                    first: first.into_owned(),
-                    second: case_name.into_owned(),
-                    name,
-                });
-            }
-            made.insert(name, *case_name);
+        let is_unrecognized = |case: &&C| Self::LANGUAGE.case_name(*case) == Self::UNRECOGNIZED;
+        if let Some(case) = cases.iter().find(is_unrecognized) {
+            return Err(errors.reserved_case(type_name, case.case_name()));
         }
-        Ok(())
-    }
-}
-
-impl RustGenerator {
-    //! Calls
-
-    /// Checks that no two calls of the `service` with the `type_name` make the same function.
-    fn check_call_names(
-        &self,
-        mod_path: &ModPath,
-        type_name: TypeNameRef<'_>,
-        service: &Service,
-    ) -> Result<(), GenError> {
-        let mut made: BTreeMap<String, CallNameRef<'_>> = BTreeMap::default();
-        for call in service.calls() {
-            let function: String = self.call_ident(call);
-            if let Some(first) = made.get(&function) {
-                return Err(GenError::CallNameConflict {
-                    language: Self::LANGUAGE,
-                    mod_path: mod_path.clone(),
-                    type_name: type_name.into_owned(),
-                    first: first.into_owned(),
-                    second: call.call_name().into_owned(),
-                    name: function,
-                });
-            }
-            made.insert(function, call.call_name());
+        errors.check_cases(
+            type_name,
+            cases
+                .iter()
+                .map(|case: &C| (case.case_name(), self.ident(Self::LANGUAGE.case_name(case)))),
+        )?;
+        if has_setters {
+            errors.check_cases(
+                type_name,
+                cases.iter().map(|case: &C| {
+                    let setter: String = self.case_setter_ident(Self::LANGUAGE.case_name(case));
+                    (case.case_name(), setter)
+                }),
+            )?;
         }
         Ok(())
     }

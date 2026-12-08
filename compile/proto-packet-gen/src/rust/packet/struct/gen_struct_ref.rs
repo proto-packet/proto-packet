@@ -77,14 +77,11 @@ impl RustGenerator {
     /// # Note
     /// - The last byte of the bits is right before the end list.
     fn unused_bits_check(&self, context: &StructContext) -> Option<String> {
-        let used_bits: usize = context.layout().bit_count() % 8;
-        (used_bits != 0).then(|| {
-            format!(
-                "{}::check_unused_bits(bytes[{}], {used_bits})?",
-                Self::SUPPORT_LOCAL,
-                context.layout().ends_offset() - 1
-            )
-        })
+        let (offset, used): (usize, usize) = context.layout().partial_bits_byte()?;
+        Some(format!(
+            "{}::check_unused_bits(bytes[{offset}], {used})?",
+            Self::SUPPORT_LOCAL
+        ))
     }
 
     /// Gets the statement that checks the `field`.

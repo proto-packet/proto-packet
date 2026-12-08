@@ -1,8 +1,8 @@
 use crate::rust::{PlainStruct, ProjectContext, RustGenerator};
-use crate::{ProjectLayout, ProjectLevels, StructOrder};
+use crate::{ProjectLayout, ProjectLevels, StructOrder, fixed_point_names, member_types};
 use proto_packet_tree::{
-    LinkedProject, MessageField, QualifiedName, StructField, TypeDec, TypeTag, VariantCase,
-    WithConfig, WithFieldName, WithTypeName, WithTypeTag,
+    LinkedProject, QualifiedName, StructField, TypeDec, TypeTag, WithConfig, WithFieldName,
+    WithTypeName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -62,7 +62,7 @@ impl RustGenerator {
     fn type_names(&self, project: &LinkedProject) -> BTreeMap<QualifiedName, String> {
         let mut type_names: BTreeMap<QualifiedName, String> = BTreeMap::default();
         for (name, type_dec) in project.type_decs() {
-            let rust_name: &str = self.type_rust_name(type_dec);
+            let rust_name: &str = Self::LANGUAGE.type_name(type_dec);
             if rust_name != type_dec.type_name().value() {
                 type_names.insert(name, rust_name.to_string());
             }
@@ -80,25 +80,17 @@ impl RustGenerator {
     /// - A builder borrows when a field or a case of its type borrows.
     /// - Text, a collection, an optional value & a boxed builder borrow.
     /// - A field or a case of a type whose own builder borrows also borrows.
-    /// - A type can hold a type that is declared after it.
-    /// - The types are gone through until none is added.
     fn borrowed_builders(
         &self,
         project: &LinkedProject,
         copy_types: &BTreeSet<QualifiedName>,
     ) -> BTreeSet<QualifiedName> {
-        let mut borrowed: BTreeSet<QualifiedName> = BTreeSet::default();
-        loop {
-            let mut is_added: bool = false;
-            for (name, type_dec) in project.type_decs() {
-                if self.is_builder_borrowing(copy_types, &borrowed, type_dec) {
-                    is_added |= borrowed.insert(name);
-                }
-            }
-            if !is_added {
-                return borrowed;
-            }
-        }
+        fixed_point_names(
+            project,
+            |borrowed: &BTreeSet<QualifiedName>, type_dec: &TypeDec| {
+                self.is_builder_borrowing(copy_types, borrowed, type_dec)
+            },
+        )
     }
 
     /// Checks if the builder of the `type_dec` borrows, when the builders of the `borrowed` do.
@@ -120,24 +112,14 @@ impl RustGenerator {
     /// # Note
     /// - An optional field of a struct is the builder type of its base type, in an `Option`.
     fn builder_members<'a>(&self, type_dec: &'a TypeDec) -> Vec<(&'a TypeTag, bool)> {
-        match type_dec {
-            TypeDec::Struct(structure) => structure
-                .fields()
-                .iter()
-                .map(|field: &StructField| (field.base_type_tag(), field.is_boxed()))
-                .collect(),
-            TypeDec::Message(message) => message
-                .fields()
-                .iter()
-                .map(|field: &MessageField| (field.type_tag(), field.is_boxed()))
-                .collect(),
-            TypeDec::Variant(variant) => variant
-                .cases()
-                .iter()
-                .filter_map(|case: &VariantCase| Some((case.type_tag()?, case.is_boxed())))
-                .collect(),
-            TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
-        }
+        let is_struct: bool = matches!(type_dec, TypeDec::Struct(_));
+        member_types(type_dec)
+            .into_iter()
+            .map(|(type_tag, is_boxed): (&'a TypeTag, bool)| match type_tag {
+                TypeTag::Option { base } if is_struct => (&**base, is_boxed),
+                _ => (type_tag, is_boxed),
+            })
+            .collect()
     }
 }
 
@@ -172,6 +154,6 @@ impl RustGenerator {
     {
         fields
             .iter()
-            .any(|field: &F| self.rust_name(field, field.field_name().value()) == Self::FROM)
+            .any(|field: &F| Self::LANGUAGE.field_name(field) == Self::FROM)
     }
 }

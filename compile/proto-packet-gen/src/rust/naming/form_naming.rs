@@ -1,4 +1,5 @@
 use crate::rust::{Form, ProjectContext, RustGenerator, TypeDecContext};
+use crate::snake_case;
 use proto_packet_tree::{QualifiedNameRef, TypeDec};
 
 impl RustGenerator {
@@ -34,7 +35,7 @@ impl RustGenerator {
 
     /// Gets the Rust identifier of the module of the `form` of the type with the `type_name`.
     pub(crate) fn form_mod_ident(&self, type_name: &str, form: Form) -> String {
-        let snake_case: String = self.snake_case(type_name);
+        let snake_case: String = snake_case(type_name);
         self.mod_ident(format!("{snake_case}{}", form.file_suffix()).as_str())
     }
 

@@ -1,3 +1,4 @@
+use crate::mod_folder;
 use crate::rust::RustGenerator;
 use proto_packet_tree::{ModNameRef, ModPathRef, TypeDec};
 use std::path::{Path, PathBuf};
@@ -8,11 +9,10 @@ impl RustGenerator {
     /// Gets the folder of the module with the `mod_path`, within the target folder.
     #[must_use]
     pub fn mod_folder(&self, mod_path: ModPathRef<'_>) -> PathBuf {
-        mod_path
-            .mod_names()
-            .map(|mod_name: ModNameRef<'_>| self.mod_ident(mod_name.value()))
-            .map(|ident: String| self.mod_file_name(ident.as_str()).to_string())
-            .collect()
+        mod_folder(mod_path, |mod_name: ModNameRef<'_>| {
+            let ident: String = self.mod_ident(mod_name.value());
+            self.mod_file_name(ident.as_str()).to_string()
+        })
     }
 
     /// Gets the folder of the `type_dec` in the `mod_folder`.

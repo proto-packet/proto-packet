@@ -73,6 +73,16 @@ fn float_fields() {
         FloatFields::new(Float32::new(0.0), Float64::new(0.0)),
         FloatFields::new(Float32::new(-1.5), Float64::new(f64::MAX)),
         FloatFields::new(Float32::new(f32::NAN), Float64::new(f64::INFINITY)),
+        // each float is halfway between the two shortest texts that read back as it
+        // - The first is `230181.625`, whose texts are `230181.62` & `230181.63`.
+        FloatFields::new(
+            Float32::new(f32::from_bits(0x4860_C968)),
+            Float64::new(f64::from_bits(0x431C_028A_F07E_7029)),
+        ),
+        FloatFields::new(
+            Float32::new(f32::from_bits(0x4A71_DFC9)),
+            Float64::new(f64::from_bits(0x431B_16FC_0115_D545)),
+        ),
     ] {
         check_forms!(
             &value,

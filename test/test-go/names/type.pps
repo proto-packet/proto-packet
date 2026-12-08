@@ -1,0 +1,6 @@
+// A kind.
+enum Kind {
+
+    // The first.
+    First = 1;
+}

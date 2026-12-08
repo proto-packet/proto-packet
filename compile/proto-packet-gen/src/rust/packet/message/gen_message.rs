@@ -1,7 +1,7 @@
-use crate::SchemaWriter;
 use crate::rust::{
     Form, MemberContext, MessageContext, MessageFieldContext, ProjectContext, RustGenerator,
 };
+use crate::{SchemaWriter, message_tag_order};
 use code_gen::Block;
 use proto_packet_tree::{
     Message, MessageField, QualifiedNameRef, WithDeprecated, WithFieldName, WithTypeName,
@@ -78,12 +78,11 @@ impl RustGenerator {
         name: QualifiedNameRef<'_>,
         message: &Message,
     ) -> MessageContext {
-        let mut tag_numbers: Vec<u16> = message
-            .fields()
+        let by_tag: Vec<usize> = message_tag_order(message);
+        let tag_numbers: Vec<u16> = by_tag
             .iter()
-            .map(|field: &MessageField| field.tag_number().get())
+            .map(|index: &usize| message.fields()[*index].tag_number().get())
             .collect();
-        tag_numbers.sort_unstable();
         let fields: Vec<MessageFieldContext> = message
             .fields()
             .iter()
@@ -93,9 +92,10 @@ impl RustGenerator {
             .collect();
         MessageContext::new(
             message.type_name().to_string(),
-            self.type_rust_name(message).to_string(),
+            Self::LANGUAGE.type_name(message).to_string(),
             SchemaWriter.message_text(message),
             fields,
+            by_tag,
             project_context.levels().named_levels(name),
         )
         .with_builder_borrowed(project_context.is_builder_borrowed(name))

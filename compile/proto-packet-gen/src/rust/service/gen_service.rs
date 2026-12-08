@@ -38,12 +38,12 @@ impl RustGenerator {
 
     /// Gets the Rust identifier of the trait of the `service`.
     fn service_ident(&self, service: &Service) -> String {
-        self.ident(self.type_rust_name(service))
+        self.ident(Self::LANGUAGE.type_name(service))
     }
 
     /// Gets the Rust identifier of the wrapper of the `service`. (ex: `GreeterService`)
     fn service_wrapper_ident(&self, service: &Service) -> String {
-        self.service_wrapper_type_ident(self.type_rust_name(service))
+        self.service_wrapper_type_ident(Self::LANGUAGE.type_name(service))
     }
 
     /// Gets the Rust identifier of the wrapper of the service with the `type_name`.
@@ -63,9 +63,9 @@ impl RustGenerator {
         let calls: Vec<&str> = service
             .calls()
             .iter()
-            .map(|call: &ServiceCall| self.rust_name(call, call.call_name().value()))
+            .map(|call: &ServiceCall| Self::LANGUAGE.call_name(call))
             .collect();
-        self.gen_lints(&[self.type_rust_name(service)], &calls)
+        self.gen_lints(&[Self::LANGUAGE.type_name(service)], &calls)
     }
 
     /// Generates the trait, with a function for each call.

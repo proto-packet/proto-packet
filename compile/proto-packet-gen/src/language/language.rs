@@ -1,11 +1,24 @@
+use proto_packet_tree::{
+    ConfigValue, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+};
 use std::fmt::{Display, Formatter};
 
 /// A language of generated code.
 #[must_use]
-#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
+#[derive(Copy, Clone, Ord, PartialOrd, Eq, PartialEq, Hash, Debug)]
 pub enum Language {
+    /// Go.
+    Go,
+
     /// Rust.
     Rust,
+}
+
+impl Language {
+    //! Constants
+
+    /// Every language, in the order of their config mods.
+    pub const ALL: [Self; 2] = [Self::Go, Self::Rust];
 }
 
 impl Language {
@@ -14,8 +27,114 @@ impl Language {
     /// Gets the name.
     pub const fn name(self) -> &'static str {
         match self {
+            Self::Go => "Go",
             Self::Rust => "Rust",
         }
+    }
+
+    /// Gets the mod of the config names of the language, which is also its name in the CLI.
+    ///
+    /// # Note
+    /// - A config of the mod is read by the generator of the language. (ex: `go.name`)
+    pub const fn config_mod(self) -> &'static str {
+        match self {
+            Self::Go => "go",
+            Self::Rust => "rust",
+        }
+    }
+
+    /// Gets the config mods of every language.
+    pub fn config_mods() -> Vec<&'static str> {
+        Self::ALL
+            .iter()
+            .map(|language: &Self| language.config_mod())
+            .collect()
+    }
+
+    /// Gets the config name that renames an element in the code of the language.
+    ///
+    /// # Note
+    /// - The config value is the new name, with the rules of the name it replaces.
+    pub const fn name_config(self) -> &'static str {
+        match self {
+            Self::Go => "go.name",
+            Self::Rust => "rust.name",
+        }
+    }
+}
+
+impl Language {
+    //! Element Names
+
+    /// Gets the name in the code of the language of the `element` with the schema `name`.
+    ///
+    /// # Note
+    /// - The [Self::name_config] of the `element` replaces the `name`.
+    pub fn element_name<'a, E>(self, element: &'a E, name: &'a str) -> &'a str
+    where
+        E: WithConfig,
+    {
+        element
+            .config()
+            .value_with_name(self.name_config())
+            .and_then(ConfigValue::as_str)
+            .unwrap_or(name)
+    }
+
+    /// Gets the name in the code of the language of the type `type_dec`, before it is converted.
+    ///
+    /// # Note
+    /// - It is the [Self::name_config] of the `type_dec`, or its name in the schema.
+    /// - A generator makes its name from a rename the way it makes it from a name in the schema.
+    pub fn type_name<T>(self, type_dec: &T) -> &str
+    where
+        T: WithConfig + WithTypeName,
+    {
+        self.element_name(type_dec, type_dec.type_name().value())
+    }
+
+    /// Gets the name in the code of the language of the `field`, before it is converted.
+    ///
+    /// # Note
+    /// - It is the [Self::name_config] of the `field`, or its name in the schema.
+    pub fn field_name<F>(self, field: &F) -> &str
+    where
+        F: WithConfig + WithFieldName,
+    {
+        self.element_name(field, field.field_name().value())
+    }
+
+    /// Gets the name in the code of the language of the `case`, before it is converted.
+    ///
+    /// # Note
+    /// - It is the [Self::name_config] of the `case`, or its name in the schema.
+    pub fn case_name<C>(self, case: &C) -> &str
+    where
+        C: WithConfig + WithCaseName,
+    {
+        self.element_name(case, case.case_name().value())
+    }
+
+    /// Gets the name in the code of the language of the `call`, before it is converted.
+    ///
+    /// # Note
+    /// - It is the [Self::name_config] of the `call`, or its name in the schema.
+    pub fn call_name<C>(self, call: &C) -> &str
+    where
+        C: WithConfig + WithCallName,
+    {
+        self.element_name(call, call.call_name().value())
+    }
+}
+
+impl Language {
+    //! Parse
+
+    /// Gets the language with the `config_mod`. (see [Self::config_mod])
+    pub fn from_config_mod(config_mod: &str) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|language: &Self| language.config_mod() == config_mod)
     }
 }
 

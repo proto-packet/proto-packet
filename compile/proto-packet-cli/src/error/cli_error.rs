@@ -1,4 +1,5 @@
 use clerr::{Code, Properties, Report};
+use proto_packet_gen::Language;
 use std::fmt::{Display, Formatter};
 use std::io;
 use std::path::PathBuf;
@@ -72,6 +73,24 @@ pub enum CliError {
         /// The error it wrote.
         message: String,
     },
+
+    /// An option of a command isn't used by the generator of its language. (ex: `--serde`)
+    UnusedOption {
+        /// The language.
+        language: Language,
+
+        /// The name of the option, without its dashes.
+        option: &'static str,
+    },
+
+    /// An option of a command is needed by the generator of its language. (ex: `--package`)
+    MissingOption {
+        /// The language.
+        language: Language,
+
+        /// The name of the option, without its dashes.
+        option: &'static str,
+    },
 }
 
 impl CliError {
@@ -88,6 +107,8 @@ impl CliError {
             Self::FindPath { .. } => "CLI_FIND_PATH",
             Self::FileNotInProject { .. } => "CLI_FILE_NOT_IN_PROJECT",
             Self::Git { .. } => "CLI_GIT",
+            Self::UnusedOption { .. } => "CLI_UNUSED_OPTION",
+            Self::MissingOption { .. } => "CLI_MISSING_OPTION",
         }
     }
 }
@@ -120,6 +141,10 @@ impl CliError {
                 properties.add_property("command", format!("git {command}"));
                 properties.add_property("error", message.as_str());
             }
+            Self::UnusedOption { language, option } | Self::MissingOption { language, option } => {
+                properties.add_property("language", language.to_string());
+                properties.add_property("option", format!("--{option}"));
+            }
         }
         Report::from(Code::error(self.code(), self.to_string())).with_entry(properties)
     }
@@ -133,7 +158,11 @@ impl std::error::Error for CliError {
             | Self::WriteSchemaFile { error, .. }
             | Self::WriteOutput { error }
             | Self::FindPath { error, .. } => Some(error),
-            Self::NotFormatted { .. } | Self::FileNotInProject { .. } | Self::Git { .. } => None,
+            Self::NotFormatted { .. }
+            | Self::FileNotInProject { .. }
+            | Self::Git { .. }
+            | Self::UnusedOption { .. }
+            | Self::MissingOption { .. } => None,
         }
     }
 }
@@ -151,6 +180,12 @@ impl Display for CliError {
                 f.write_str("the schema file is not part of the project in the root folder")
             }
             Self::Git { .. } => f.write_str("the git command failed"),
+            Self::UnusedOption { language, option } => {
+                write!(f, "the {language} generator doesn't use `--{option}`")
+            }
+            Self::MissingOption { language, option } => {
+                write!(f, "the {language} generator needs `--{option}`")
+            }
         }
     }
 }

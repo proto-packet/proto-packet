@@ -166,6 +166,8 @@
 {"type":"structs.empty.Empty","json":"{}","hex":""}
 {"type":"structs.fields.FloatFields","json":"{\"one\":-1.5,\"two\":1.7976931348623157e+308}","hex":"0000c0bfffffffffffffef7f"}
 {"type":"structs.fields.FloatFields","json":"{\"one\":0.0,\"two\":0.0}","hex":"000000000000000000000000"}
+{"type":"structs.fields.FloatFields","json":"{\"one\":230181.62,\"two\":1971023777864714.2}","hex":"68c9604829707ef08a021c43"}
+{"type":"structs.fields.FloatFields","json":"{\"one\":3962866.2,\"two\":1906273994241361.2}","hex":"c9df714a45d51501fc161b43"}
 {"type":"structs.fields.FloatFields","json":"{\"one\":\"NaN\",\"two\":\"Infinity\"}","hex":"0000c07f000000000000f07f"}
 {"type":"structs.fields.GeneralFields","json":"{\"one\":false,\"two\":\"00112233-4455-6677-8899-aabbccddeeff\",\"three\":\"a\",\"four\":\"\"}","hex":"00112233445566778899aabbccddeeff6100000000"}
 {"type":"structs.fields.GeneralFields","json":"{\"one\":true,\"two\":\"00000000-0000-0000-0000-000000000000\",\"three\":\"􏿿\",\"four\":\"é\"}","hex":"00000000000000000000000000000000ffff100001c3a9"}

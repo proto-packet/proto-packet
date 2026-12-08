@@ -10,4 +10,5 @@ mod generator;
 mod language;
 mod util;
 
+pub mod go;
 pub mod rust;

@@ -34,7 +34,7 @@ impl Command {
         for path in paths {
             if path.is_dir() {
                 let found: Vec<PathBuf> = self
-                    .compiler()
+                    .compiler()?
                     .project_reader()
                     .schema_file_paths(path.as_path())
                     .map_err(|error: CompileError| error.reports())?;

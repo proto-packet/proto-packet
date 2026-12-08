@@ -1,7 +1,5 @@
-use crate::post_order;
-use proto_packet_tree::{
-    LinkedProject, QualifiedName, Struct, StructField, TypeDec, TypeTag, WithTypeTag,
-};
+use crate::{named_type_by_value, post_order};
+use proto_packet_tree::{LinkedProject, QualifiedName, Struct, StructField, TypeDec, WithTypeTag};
 use std::collections::BTreeMap;
 
 /// The structs of a linked project, in an order where a struct comes after the structs it holds.
@@ -60,26 +58,11 @@ impl<'a> StructOrder<'a> {
                 structure
                     .fields()
                     .iter()
-                    .filter_map(|field: &StructField| Self::held_name(field.type_tag()))
+                    .filter_map(|field: &StructField| named_type_by_value(field.type_tag()))
                     .filter_map(|name: &QualifiedName| index_of.get(name.value()).copied())
                     .collect()
             })
             .collect()
-    }
-
-    /// Gets the name of the struct a value of the `type_tag` holds.
-    fn held_name(type_tag: &TypeTag) -> Option<&QualifiedName> {
-        match type_tag {
-            TypeTag::Named(name) => Some(name),
-            TypeTag::Array { base, .. } | TypeTag::Option { base } => Self::held_name(base),
-            TypeTag::General(_)
-            | TypeTag::Integer(_)
-            | TypeTag::Float(_)
-            | TypeTag::Time(_)
-            | TypeTag::List { .. }
-            | TypeTag::Set { .. }
-            | TypeTag::Map { .. } => None,
-        }
     }
 }
 

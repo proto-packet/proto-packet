@@ -74,15 +74,14 @@ impl TypeLayout {
     /// - Any other option has a presence byte before its base type.
     /// - An absent value is the presence byte & then zeros, or only the presence byte.
     /// - A `bool` is a byte here, not a bit.
-    fn option(project_layout: &ProjectLayout, base: &TypeTag) -> Self {
+    pub(crate) fn option(project_layout: &ProjectLayout, base: &TypeTag) -> Self {
         let layout: Self = Self::new(project_layout, base);
         if project_layout.is_never_zero(base) {
             return layout;
         }
-        match layout {
-            Self::Bytes { size } => Self::bytes(size.saturating_add(1)),
-            Self::Bit => Self::bytes(2),
-            Self::Tail => Self::Tail,
+        match layout.value_size() {
+            Some(size) => Self::bytes(size.saturating_add(1)),
+            None => Self::Tail,
         }
     }
 
@@ -98,6 +97,23 @@ impl TypeLayout {
     /// Creates the layout of a fixed-size type with the `size`.
     const fn bytes(size: usize) -> Self {
         Self::Bytes { size }
+    }
+}
+
+impl TypeLayout {
+    //! Properties
+
+    /// Gets the size of a value of the type standing alone, if it is fixed-size.
+    ///
+    /// # Note
+    /// - A `bool` is a byte, since it is only a bit in the header of a struct.
+    #[must_use]
+    pub const fn value_size(self) -> Option<usize> {
+        match self {
+            Self::Bytes { size } => Some(size),
+            Self::Bit => Some(1),
+            Self::Tail => None,
+        }
     }
 }
 

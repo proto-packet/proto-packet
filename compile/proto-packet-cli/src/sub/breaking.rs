@@ -19,7 +19,7 @@ impl Command {
         ignore_renames: bool,
     ) -> Result<(), Vec<Report>> {
         let changes: Vec<FileChanges> = self
-            .compiler()
+            .compiler()?
             .breaking_changes(old, new, &self.checker(ignore_renames))
             .map_err(|error: CompileError| error.reports())?;
         self.report_changes(changes.as_slice())

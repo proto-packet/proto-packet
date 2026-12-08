@@ -45,12 +45,12 @@ impl RustGenerator {
 
     /// Gets the Rust identifier of the `enumeration`.
     pub(crate) fn enum_ident(&self, enumeration: &Enum) -> String {
-        self.ident(self.type_rust_name(enumeration))
+        self.ident(Self::LANGUAGE.type_name(enumeration))
     }
 
     /// Gets the Rust identifier of the `case`.
     pub(crate) fn case_ident(&self, case: &EnumCase) -> String {
-        self.ident(self.rust_name(case, case.case_name().value()))
+        self.ident(Self::LANGUAGE.case_name(case))
     }
 
     /// Generates the start of the file of the `enumeration`.
@@ -58,12 +58,12 @@ impl RustGenerator {
     /// # Note
     /// - The cases are linted as camel case, since they are cases of a Rust enum.
     fn gen_enum_lints(&self, enumeration: &Enum) -> Block {
-        let mut names: Vec<&str> = vec![self.type_rust_name(enumeration)];
+        let mut names: Vec<&str> = vec![Self::LANGUAGE.type_name(enumeration)];
         names.extend(
             enumeration
                 .cases()
                 .iter()
-                .map(|case: &EnumCase| self.rust_name(case, case.case_name().value())),
+                .map(|case: &EnumCase| Self::LANGUAGE.case_name(case)),
         );
         self.gen_lints(&names, &[])
     }

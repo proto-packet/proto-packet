@@ -1,0 +1,8 @@
+import a.A;
+
+// A struct that holds a struct of a file that holds it.
+struct B {
+
+    // The structs of the other file.
+    a: []A;
+}

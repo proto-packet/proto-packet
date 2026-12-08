@@ -1,0 +1,129 @@
+use crate::go::{GoFile, GoGenerator, GoNames};
+use crate::{GenError, NameErrors};
+use proto_packet_tree::{
+    CaseNameRef, EnumCase, LinkedProject, MessageField, SchemaFile, StructField, TypeDec,
+    TypeNameRef, VariantCase, WithCaseName, WithFieldName, WithTypeName,
+};
+
+/// A name a type makes in its package, with the case that makes it if a case does.
+type MadeName<'a> = (TypeNameRef<'a>, Option<CaseNameRef<'a>>);
+
+impl GoGenerator {
+    //! Check Names
+
+    /// Checks that the names of the linked `project` don't conflict in the generated code.
+    ///
+    /// # Note
+    /// - A name that only conflicts with a method or a variable of the generated code is renamed.
+    pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
+        for (mod_path, schema_file) in project.schema_files() {
+            let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
+            for type_dec in schema_file.type_decs() {
+                Self::check_member_names(errors, type_dec)?;
+            }
+            Self::check_package_names(errors, schema_file)?;
+        }
+        Ok(())
+    }
+
+    /// Checks that the fields or the cases of the `type_dec` don't make the same name.
+    fn check_member_names(errors: NameErrors<'_>, type_dec: &TypeDec) -> Result<(), GenError> {
+        let type_name: TypeNameRef<'_> = type_dec.type_name();
+        match type_dec {
+            TypeDec::Struct(structure) => errors.check_fields(
+                type_name,
+                structure.fields().iter().map(|field: &StructField| {
+                    (field.field_name(), GoNames.struct_field_name(field))
+                }),
+            ),
+            TypeDec::Message(message) => errors.check_fields(
+                type_name,
+                message.fields().iter().map(|field: &MessageField| {
+                    (field.field_name(), GoNames.message_field_name(field))
+                }),
+            ),
+            TypeDec::Enum(enumeration) => errors.check_cases(
+                type_name,
+                enumeration
+                    .cases()
+                    .iter()
+                    .map(|case: &EnumCase| (case.case_name(), GoNames.case_name(case))),
+            ),
+            TypeDec::Variant(variant) => {
+                let go_name: String = GoNames.type_name(variant);
+                errors.check_cases(
+                    type_name,
+                    variant.cases().iter().map(|case: &VariantCase| {
+                        let case_type: String = GoFile::case_type_name(go_name.as_str(), case);
+                        (case.case_name(), case_type)
+                    }),
+                )
+            }
+            TypeDec::Service(_) => Ok(()),
+        }
+    }
+
+    /// Checks that the types of the `schema_file` don't make the same name in its package.
+    ///
+    /// # Note
+    /// - A case that makes the name of a fn or a type of its own enum or variant is reserved.
+    fn check_package_names(
+        errors: NameErrors<'_>,
+        schema_file: &SchemaFile,
+    ) -> Result<(), GenError> {
+        let names: Vec<(MadeName<'_>, String)> = schema_file
+            .type_decs()
+            .iter()
+            .flat_map(Self::package_names)
+            .collect();
+        match NameErrors::find_conflict(names) {
+            Some((first, second, _)) if first.0 == second.0 => {
+                let case_name: Option<CaseNameRef<'_>> = second.1.or(first.1);
+                let case_name: CaseNameRef<'_> = case_name.expect("a type makes unique names");
+                Err(errors.reserved_case(second.0, case_name))
+            }
+            Some((first, second, name)) => Err(errors.type_conflict(first.0, second.0, name)),
+            None => Ok(()),
+        }
+    }
+
+    /// Gets the names the `type_dec` makes in its package, with the type & the case that make them.
+    fn package_names(type_dec: &TypeDec) -> Vec<(MadeName<'_>, String)> {
+        let type_name: TypeNameRef<'_> = type_dec.type_name();
+        let name: String = GoNames.type_name(type_dec);
+        let mut names: Vec<(MadeName<'_>, String)> = Vec::default();
+        match type_dec {
+            TypeDec::Struct(_) | TypeDec::Message(_) => names.push(((type_name, None), name)),
+            TypeDec::Enum(enumeration) => {
+                names.push(((type_name, None), format!("Parse{name}")));
+                for case in enumeration.cases() {
+                    let case_name: String = GoNames.case_name(case);
+                    names.push((
+                        (type_name, Some(case.case_name())),
+                        format!("{name}{case_name}"),
+                    ));
+                }
+                names.push(((type_name, None), name));
+            }
+            TypeDec::Variant(variant) => {
+                for made in [
+                    format!("{name}{}", GoNames::UNRECOGNIZED),
+                    format!("Unmarshal{name}"),
+                    format!("Unmarshal{name}JSON"),
+                    format!("Decode{name}Packet"),
+                    format!("Decode{name}JSON"),
+                    format!("decode{name}Case"),
+                ] {
+                    names.push(((type_name, None), made));
+                }
+                for case in variant.cases() {
+                    let case_type: String = GoFile::case_type_name(name.as_str(), case);
+                    names.push(((type_name, Some(case.case_name())), case_type));
+                }
+                names.push(((type_name, None), name));
+            }
+            TypeDec::Service(_) => {}
+        }
+        names
+    }
+}

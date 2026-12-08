@@ -19,15 +19,17 @@ impl MessageContext {
     //! Construction
 
     /// Creates the [MessageContext].
-    pub(crate) fn new(
+    ///
+    /// # Note
+    /// - The `by_tag` indexes are of the `fields`, in the order of their tag numbers.
+    pub(crate) const fn new(
         name: String,
         rust_name: String,
         schema: String,
         fields: Vec<MessageFieldContext>,
+        by_tag: Vec<usize>,
         levels: TypeLevels,
     ) -> Self {
-        let mut by_tag: Vec<usize> = (0..fields.len()).collect();
-        by_tag.sort_by_key(|index: &usize| fields[*index].tag_number());
         Self {
             name,
             rust_name,

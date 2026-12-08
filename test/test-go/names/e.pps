@@ -1,0 +1,6 @@
+// An event.
+struct Event {
+
+    // A value.
+    value: u8;
+}
