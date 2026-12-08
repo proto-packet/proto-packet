@@ -11,6 +11,7 @@ mod language;
 mod util;
 
 pub mod c;
+pub mod cpp;
 pub mod go;
 pub mod javascript;
 pub mod python;

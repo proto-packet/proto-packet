@@ -18,6 +18,19 @@
 - Add install rules & a pkg-config file to the C runtime.
 - Add the docs of a C variant case without a value, which only the type's schema block has now.
 
+## C++
+
+- Generate the services of C++.
+- Add views & builders that read & write the encoded bytes in place.
+- Mark the deprecated types & members with `[[deprecated]]`, without warnings in the generated code.
+- Validate the `--package` of C++ as a namespace.
+- Count the levels only of the types that can run out of them.
+- Compare messages & variants without encoding them.
+- Fill a boxed array of enums with the first case by default.
+- Support the compilers without `__int128`. (ex: MSVC)
+- Fix the false `-Wmaybe-uninitialized` warnings of GCC with `-O2` & the sanitizers.
+- Fix a variant whose default case boxes a type that its declaration header only declares.
+
 ## Go
 
 - Add services, with a handler interface & binary dispatch.

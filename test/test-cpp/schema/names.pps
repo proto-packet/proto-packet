@@ -1,0 +1,60 @@
+// A struct with fields named like C++ keywords & names of the standard library.
+struct Keywords {
+    // A field named like a keyword.
+    class: u8;
+
+    // A field named like a type.
+    int: u8;
+
+    // A field named like a namespace.
+    std: u8;
+
+    // A field named like a macro.
+    assert: u8;
+}
+
+// A struct renamed in C++, with a renamed field.
+struct Renamed {
+    config cpp.name = "Moved";
+
+    // A field renamed in C++.
+    x: u32 {
+        config cpp.name = "first";
+    };
+
+    // A field that isn't renamed.
+    y: u32;
+}
+
+// A message with a field named like its unknown fields & a field named like a keyword.
+message Fields {
+    // A field named like the unknown fields.
+    unknown_fields: u8 = 1;
+
+    // A field named like a keyword.
+    delete: string = 2;
+}
+
+// An enum renamed in C++, with a renamed case.
+enum Shade {
+    config cpp.name = "Tone";
+
+    // A case.
+    Light = 1;
+
+    // A case renamed in C++.
+    Dark = 2 {
+        config cpp.name = "Deep";
+    };
+}
+
+// A variant with a renamed case.
+variant Choice {
+    // A case renamed in C++.
+    Number: u32 = 1 {
+        config cpp.name = "Int";
+    };
+
+    // A case of a renamed type.
+    Shade: Shade = 2;
+}

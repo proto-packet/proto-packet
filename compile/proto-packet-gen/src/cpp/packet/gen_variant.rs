@@ -1,0 +1,419 @@
+use crate::cpp::{
+    Check, CppGenerator, FunctionDef, Indented, ProjectContext, Specialization, TypeCode,
+    VariantStruct,
+};
+use code_gen::cpp::{Access, Class, Field, SwitchCase, SwitchStatement, WithAccess, WithComments};
+use code_gen::{Block, Statement, WithStatements};
+use proto_packet_tree::{QualifiedNameRef, TypeDec, TypeTag, Variant, VariantCase, WithCaseName};
+
+/// A case of a variant, with what its code needs.
+struct VariantMember<'a> {
+    /// The C++ identifier, which is the name of its struct.
+    ident: String,
+
+    /// The name in the schema, which is its name in JSON.
+    name: &'a str,
+
+    /// The tag number.
+    tag: u16,
+
+    /// The codec of its value, or `None` for a case without a value.
+    codec: Option<String>,
+}
+
+impl CppGenerator {
+    //! Variants
+
+    /// Generates the code of the `variant` with the linked `name`.
+    pub(crate) fn gen_variant(
+        &self,
+        cx: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        type_dec: &TypeDec,
+        variant: &Variant,
+    ) -> TypeCode {
+        let cpp_name: &str = cx.type_cpp_name(name);
+        let cpp_type: String = self.qualified_name(cx, name);
+        let members: Vec<VariantMember<'_>> = variant
+            .cases()
+            .iter()
+            .map(|case: &VariantCase| VariantMember {
+                ident: self.case_ident(case),
+                name: case.case_name().value(),
+                tag: case.tag_number().get(),
+                codec: case
+                    .type_tag()
+                    .map(|type_tag: &TypeTag| self.member_codec(cx, type_tag, case.is_boxed())),
+            })
+            .collect();
+        let mut native: Vec<Box<dyn Statement>> = vec![Box::new(
+            self.variant_struct(cx, name, type_dec, variant, &members),
+        )];
+        native.extend(self.operator_decs(cpp_name, true));
+        let mut tags: Vec<u16> = members
+            .iter()
+            .map(|member: &VariantMember| member.tag)
+            .collect();
+        tags.sort_unstable();
+        let codec: Specialization = Specialization::new(format!("Type<{cpp_type}>"))
+            .with_comment(format!(" The codec of `{cpp_name}`."))
+            .with_base("VariantTraits")
+            .with_body(self.tagged_codec_body(cpp_type.as_str(), &tags));
+        let operators: Vec<Box<dyn Statement>> = vec![
+            Box::new(self.equal_operator(cpp_name, self.variant_equal(&members))),
+            Box::new(self.compare_operator(cpp_name, self.compare_by_bytes(cpp_type.as_str()))),
+        ];
+        let functions: Vec<Box<dyn Statement>> = vec![
+            self.codec_function(&cpp_type, "measure", self.variant_measure(&members)),
+            self.codec_function(&cpp_type, "write", self.variant_write(&members)),
+            self.codec_function(&cpp_type, "read", self.variant_read(&members)),
+            self.codec_function(&cpp_type, "write_json", self.variant_write_json(&members)),
+            self.codec_function(&cpp_type, "read_json", self.variant_read_json(&members)),
+        ]
+        .into_iter()
+        .map(|function: FunctionDef| Box::new(function) as Box<dyn Statement>)
+        .collect();
+        TypeCode {
+            native: self.spaced(native),
+            codec,
+            operators: self.spaced(operators),
+            functions: self.spaced(functions),
+        }
+    }
+
+    /// Gets the C++ struct of the `variant`, with a struct for each case.
+    ///
+    /// # Note
+    /// - The case is a `std::variant` of the structs, & the case the variant doesn't know.
+    /// - A default value has the first case with a default value.
+    /// - The first case is given when its value has a default, which Clang 18 with libstdc++ needs.
+    fn variant_struct(
+        &self,
+        cx: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        type_dec: &TypeDec,
+        variant: &Variant,
+        members: &[VariantMember<'_>],
+    ) -> VariantStruct {
+        let cases: Vec<Class> = variant
+            .cases()
+            .iter()
+            .map(|case: &VariantCase| self.case_class(cx, case))
+            .collect();
+        let mut alternatives: Vec<&str> = members
+            .iter()
+            .map(|member: &VariantMember<'_>| member.ident.as_str())
+            .collect();
+        alternatives.push("proto_packet::UnknownCase");
+        let mut member: Field = Field::from((
+            "value",
+            format!("std::variant<{}>", alternatives.join(", ")),
+        ))
+        .with_access(Access::Public)
+        .with_comment(" The case.");
+        match cx.default_case(name) {
+            Some(0) if !self.case_has_default_value(cx, &variant.cases()[0]) => {}
+            Some(index) => member.set_default_value(format!("{}{{}}", members[index].ident)),
+            None if !members.is_empty() => member.set_default_value("proto_packet::UnknownCase{}"),
+            None => {}
+        }
+        VariantStruct::new(Self::LANGUAGE.type_name(type_dec), cases, member)
+            .with_comments(self.type_docs(type_dec))
+    }
+
+    /// Checks if the value of the `case` has a default value in its struct. (ex: `value = {}`)
+    fn case_has_default_value(&self, cx: &ProjectContext, case: &VariantCase) -> bool {
+        case.type_tag().is_some_and(|type_tag: &TypeTag| {
+            self.default_value(cx, type_tag, case.is_boxed()).is_some()
+        })
+    }
+
+    /// Gets the C++ struct of the `case`, which holds its value.
+    fn case_class(&self, cx: &ProjectContext, case: &VariantCase) -> Class {
+        let mut class: Class = Class::from(self.case_ident(case)).with_struct(true);
+        for comment in self.member_docs(case) {
+            class.add_comment(comment);
+        }
+        if let Some(type_tag) = case.type_tag() {
+            let member_type: String = self.member_type(cx, type_tag, case.is_boxed());
+            let mut member: Field = Field::from(("value", member_type)).with_access(Access::Public);
+            if let Some(value) = self.default_value(cx, type_tag, case.is_boxed()) {
+                member.set_default_value(value);
+            }
+            class.add_field(member);
+        }
+        class
+    }
+
+    /// Gets the body of the `==` operator of a variant with the `members`.
+    fn variant_equal(&self, members: &[VariantMember<'_>]) -> Block {
+        if members.is_empty() {
+            return Block::default().with_semi("return a.value == b.value");
+        }
+        let mut switch: SwitchStatement = SwitchStatement::from("a.value.index()");
+        for (index, member) in members.iter().enumerate() {
+            if member.codec.is_some() {
+                switch.add_switch_case(
+                    SwitchCase::from(index.to_string())
+                        .with_semi(format!(
+                            "return proto_packet::equal(std::get<{index}>(a.value).value, \
+                             std::get<{index}>(b.value).value)"
+                        ))
+                        .with_break(false),
+                );
+            }
+        }
+        let unknown: usize = members.len();
+        let unknown_case: SwitchCase = self
+            .unknown_switch_case(members)
+            .with_semi(format!(
+                "return std::get<{unknown}>(a.value) == std::get<{unknown}>(b.value)"
+            ))
+            .with_break(false);
+        switch.add_switch_case(unknown_case);
+        if self.has_empty_cases(members) {
+            switch.add_switch_case(
+                SwitchCase::default()
+                    .with_semi("return true")
+                    .with_break(false),
+            );
+        }
+        Block::default()
+            .with_literal("if (a.value.index() != b.value.index()) {")
+            .with_semi("    return false")
+            .with_literal("}")
+            .with_statement(switch)
+    }
+}
+
+impl CppGenerator {
+    //! Variant Codec Functions
+
+    /// Gets the body of the `measure` function of a variant.
+    ///
+    /// # Note
+    /// - A variant is the tag number of its case, then its value.
+    fn variant_measure(&self, members: &[VariantMember<'_>]) -> Block {
+        let mut switch: SwitchStatement = SwitchStatement::from("value.value.index()");
+        for (index, member) in members.iter().enumerate() {
+            if let Some(codec) = &member.codec {
+                switch.add_switch_case(SwitchCase::from(index.to_string()).with_statement(
+                    Check::new(format!(
+                        "{codec}::measure(std::get<{index}>(value.value).value, size, levels)"
+                    )),
+                ));
+            }
+        }
+        switch.add_switch_case(self.unknown_switch_case(members).with_statement(Check::new(
+            format!(
+                "measure_unknown_case(std::get<{}>(value.value), tags, size)",
+                members.len()
+            ),
+        )));
+        if self.has_empty_cases(members) {
+            switch.add_switch_case(SwitchCase::default());
+        }
+        Block::default()
+            .with_statement(Check::new("enter_level(levels)"))
+            .with_semi("std::size_t size = 2")
+            .with_statement(switch)
+            .with_statement(Check::new("check_size(size)"))
+            .with_semi("len += size")
+            .with_semi("return Error::None")
+    }
+
+    /// Checks if one of the `members` is a case without a value.
+    fn has_empty_cases(&self, members: &[VariantMember<'_>]) -> bool {
+        members
+            .iter()
+            .any(|member: &VariantMember<'_>| member.codec.is_none())
+    }
+
+    /// Gets the switch case of the index of the unknown case of a variant of the `members`.
+    ///
+    /// # Note
+    /// - It is the default case, unless the cases without a value share the default case.
+    /// - The cases without a value share a case, since a check of them does the same for each.
+    fn unknown_switch_case(&self, members: &[VariantMember<'_>]) -> SwitchCase {
+        if self.has_empty_cases(members) {
+            SwitchCase::from(members.len().to_string())
+        } else {
+            SwitchCase::default()
+        }
+    }
+
+    /// Gets the body of the `write` function of a variant.
+    fn variant_write(&self, members: &[VariantMember<'_>]) -> Block {
+        let mut switch: SwitchStatement = SwitchStatement::from("value.value.index()");
+        for (index, member) in members.iter().enumerate() {
+            let tag: String = format!("write_tag(out, {})", member.tag);
+            let result: String = match &member.codec {
+                Some(codec) => {
+                    format!("return {codec}::write(std::get<{index}>(value.value).value, {tag})")
+                }
+                None => format!("return {tag}"),
+            };
+            switch.add_switch_case(
+                SwitchCase::from(index.to_string())
+                    .with_semi(result)
+                    .with_break(false),
+            );
+        }
+        switch.add_switch_case(
+            SwitchCase::default()
+                .with_semi(format!(
+                    "return write_unknown_case(std::get<{}>(value.value), out)",
+                    members.len()
+                ))
+                .with_break(false),
+        );
+        Block::default().with_statement(switch)
+    }
+
+    /// Gets the body of the `read` function of a variant.
+    ///
+    /// # Note
+    /// - A case with a tag the variant doesn't know is kept.
+    fn variant_read(&self, members: &[VariantMember<'_>]) -> Block {
+        let mut switch: SwitchStatement = SwitchStatement::from("tag");
+        for (index, member) in members.iter().enumerate() {
+            let mut case: SwitchCase = SwitchCase::from(member.tag.to_string()).with_break(false);
+            match &member.codec {
+                Some(codec) => case.add_semi(format!(
+                    "return {codec}::read(rest, value.value.emplace<{index}>().value, levels)"
+                )),
+                None => {
+                    case.add_semi(format!("value.value.emplace<{index}>()"));
+                    case.add_semi("return read_empty_case(rest)");
+                }
+            }
+            switch.add_switch_case(case);
+        }
+        switch.add_switch_case(
+            SwitchCase::default()
+                .with_semi(format!(
+                    "return read_unknown_case(tag, rest, value.value.emplace<{}>())",
+                    members.len()
+                ))
+                .with_break(false),
+        );
+        Block::default()
+            .with_statement(Check::new("enter_level(levels)"))
+            .with_semi("std::uint16_t tag = 0")
+            .with_statement(Check::new("read_tag(bytes, tag)"))
+            .with_semi("const Bytes rest = bytes.subspan(2)")
+            .with_statement(switch)
+    }
+}
+
+impl CppGenerator {
+    //! Variant JSON
+
+    /// Gets the body of the `write_json` function of a variant.
+    ///
+    /// # Note
+    /// - A case is an object of its name & its value, or its name if it has no value.
+    /// - A case the variant doesn't know is an object of its tag & its value in base 64.
+    fn variant_write_json(&self, members: &[VariantMember<'_>]) -> Block {
+        let mut switch: SwitchStatement = SwitchStatement::from("value.value.index()");
+        for (index, member) in members.iter().enumerate() {
+            let mut case: SwitchCase = SwitchCase::from(index.to_string()).with_break(false);
+            match &member.codec {
+                Some(codec) => {
+                    case.add_semi(format!("begin_case(out, \"{}\")", member.name));
+                    case.add_statement(Check::new(format!(
+                        "{codec}::write_json(out, std::get<{index}>(value.value).value)"
+                    )));
+                    case.add_semi("end_case(out)");
+                }
+                None => case.add_semi(format!("out.string(\"{}\")", member.name)),
+            }
+            case.add_semi("return Error::None");
+            switch.add_switch_case(case);
+        }
+        switch.add_switch_case(
+            SwitchCase::default()
+                .with_semi(format!(
+                    "write_unknown_case_json(out, std::get<{}>(value.value))",
+                    members.len()
+                ))
+                .with_semi("return Error::None")
+                .with_break(false),
+        );
+        Block::default().with_statement(switch)
+    }
+
+    /// Gets the body of the `read_json` function of a variant.
+    ///
+    /// # Note
+    /// - A case is by its name, or by its tag number with its encoded value in base 64.
+    /// - A case without a value can be its name alone, or have a `null` value.
+    fn variant_read_json(&self, members: &[VariantMember<'_>]) -> Block {
+        let mut block: Block = Block::default()
+            .with_statement(Check::new("enter_level(levels)"))
+            .with_semi("CaseReader reader(in)")
+            .with_statement(Check::new("reader.open()"));
+        if !members.is_empty() {
+            block.add_semi("const std::string_view key = reader.key()");
+        }
+        let mut names: Block = Block::default();
+        for (index, member) in members.iter().enumerate() {
+            if member.codec.is_none() {
+                names.add_literal(format!("if (key == \"{}\") {{", member.name));
+                names.add_semi(format!("    value.value.emplace<{index}>()"));
+                names.add_semi("    return Error::None");
+                names.add_literal("}");
+            }
+        }
+        names.add_semi("return Error::UnknownCase");
+        block.add_literal("if (reader.is_name()) {");
+        block.add_statement(Indented(names));
+        block.add_literal("}");
+        block.add_semi("Error error = Error::None");
+        let mut is_first: bool = true;
+        for (index, member) in members.iter().enumerate() {
+            let emplace: String = format!("value.value.emplace<{index}>()");
+            for is_tag in [false, true] {
+                let key: String = if is_tag {
+                    member.tag.to_string()
+                } else {
+                    member.name.to_string()
+                };
+                let start: &str = if is_first { "if" } else { "} else if" };
+                block.add_literal(format!("{start} (key == \"{key}\") {{"));
+                is_first = false;
+                let read: Block = match (&member.codec, is_tag) {
+                    (Some(codec), false) => Block::default().with_semi(format!(
+                        "error = {codec}::read_json(in, {emplace}.value, levels)"
+                    )),
+                    (Some(codec), true) => Block::default().with_semi(format!(
+                        "error = reader.read_encoded<{codec}>({emplace}.value, levels)"
+                    )),
+                    (None, false) => Block::default()
+                        .with_semi(emplace.as_str())
+                        .with_semi("error = reader.read_empty()"),
+                    (None, true) => Block::default()
+                        .with_semi(emplace.as_str())
+                        .with_semi("error = reader.read_encoded_empty()"),
+                };
+                block.add_statement(Indented(read));
+            }
+        }
+        let unknown: String = format!(
+            "error = reader.read_unknown(value.value.emplace<{}>())",
+            members.len()
+        );
+        if members.is_empty() {
+            block.add_semi(unknown);
+        } else {
+            block.add_literal("} else {");
+            block.add_semi(format!("    {unknown}"));
+            block.add_literal("}");
+        }
+        block
+            .with_literal("if (error != Error::None) {")
+            .with_semi("    return error")
+            .with_literal("}")
+            .with_semi("return reader.close()")
+    }
+}

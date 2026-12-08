@@ -1,0 +1,8 @@
+// error: G_INVALID_CONFIG
+
+// A `cpp.name` of a type that isn't a type name.
+struct Bad {
+    config cpp.name = "lowercase";
+
+    one: u8;
+}

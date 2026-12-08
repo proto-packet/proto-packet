@@ -1,0 +1,6 @@
+// error: G_RESERVED_CASE_NAME
+
+// A variant with a case named like the variant, which is the struct of the case in C++.
+variant Bad {
+    Bad: u8 = 1;
+}

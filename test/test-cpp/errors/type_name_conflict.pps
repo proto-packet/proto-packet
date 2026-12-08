@@ -1,0 +1,13 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct renamed in C++ to the name of another struct.
+struct Bad {
+    config cpp.name = "Good";
+
+    one: u8;
+}
+
+// A struct.
+struct Good {
+    one: u8;
+}

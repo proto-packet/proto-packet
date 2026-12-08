@@ -1,0 +1,11 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct whose header has the name of the header of another struct.
+struct HTTPServer {
+    one: u8;
+}
+
+// A struct.
+struct HttpServer {
+    one: u8;
+}

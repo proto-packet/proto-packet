@@ -1,0 +1,38 @@
+# The checks of the runtime, of the generated code & of the tests.
+#
+# - The generated code leaves out the names of the parameters it doesn't use.
+# - The headers of types that hold each other include each other.
+# - An enum is a `u16` that keeps the tag numbers it doesn't know.
+# - The runtime reads into elements it value-initializes, which are 0 for an enum.
+# - The tests add themselves to the runner from static objects.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-invalid-enum-default-initialization,
+  -bugprone-not-null-terminated-result,
+  -bugprone-throwing-static-initialization,
+  clang-analyzer-*,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
+  misc-*,
+  -misc-header-include-cycle,
+  -misc-include-cleaner,
+  -misc-no-recursion,
+  -misc-non-private-member-variables-in-classes,
+  -misc-use-anonymous-namespace,
+  modernize-*,
+  -modernize-use-nodiscard,
+  -modernize-use-trailing-return-type,
+  performance-*,
+  -performance-enum-size,
+  portability-*,
+  -portability-avoid-pragma-once,
+  readability-*,
+  -readability-avoid-nested-conditional-operator,
+  -readability-function-cognitive-complexity,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-math-missing-parentheses,
+  -readability-named-parameter,
+WarningsAsErrors: "*"
+HeaderFilterRegex: ".*/(dep-cpp/include|test-cpp/generated|test-cpp/src)/.*"

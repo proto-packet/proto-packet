@@ -1,0 +1,8 @@
+// error: G_UNKNOWN_CONFIG
+
+// A config of C++ that isn't known.
+struct Bad {
+    config cpp.unknown = "value";
+
+    one: u8;
+}
