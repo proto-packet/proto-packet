@@ -2,7 +2,7 @@
 
 // A config of a mod that no generator reads.
 struct Bad {
-    config java.name = "Other";
+    config swift.name = "Other";
 
     one: u8;
 }

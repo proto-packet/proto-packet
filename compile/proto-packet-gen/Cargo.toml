@@ -19,6 +19,8 @@ code-gen = { workspace = true, features = [
     "cpp",
     "csharp",
     "go",
+    "java",
+    "kotlin",
     "python",
     "rust",
     "typescript",

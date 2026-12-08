@@ -1,0 +1,135 @@
+package io.github.protopacket.test;
+
+import io.github.protopacket.DecodeException;
+import io.github.protopacket.Packet;
+import io.github.protopacket.json.JsonException;
+import io.github.protopacket.json.JsonReader;
+
+import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HexFormat;
+import java.util.List;
+
+/** The test vectors every language shares, & the generated types they are of. */
+final class Vectors {
+
+    private Vectors() {}
+
+    /** The hex text of bytes. */
+    static final HexFormat HEX = HexFormat.of();
+
+    /**
+     * A test vector: a value of a type, as its JSON text & the hex text of its encoding.
+     *
+     * @param type the full name of the type, which is its schema name
+     * @param json the JSON text
+     * @param hex the hex text of the encoding
+     */
+    record Vector(String type, String json, String hex) {
+
+        /**
+         * Gets the encoding.
+         *
+         * @return the bytes
+         */
+        byte[] bytes() {
+            return HEX.parseHex(this.hex);
+        }
+
+        @Override
+        public String toString() {
+            return this.type + " " + this.hex;
+        }
+    }
+
+    /**
+     * Reads every vector, in the order of the file.
+     *
+     * @return the vectors
+     */
+    static List<Vector> all() throws IOException, JsonException {
+        List<Vector> vectors = new ArrayList<>();
+        for (String line : Files.readAllLines(Path.of(System.getProperty("vectors")))) {
+            JsonReader reader = new JsonReader(line);
+            reader.beginObject();
+            String type = null;
+            String json = null;
+            String hex = null;
+            while (reader.hasNext()) {
+                switch (reader.nextName()) {
+                    case "type" -> type = reader.nextString();
+                    case "json" -> json = reader.nextString();
+                    case "hex" -> hex = reader.nextString();
+                    default -> reader.skipValue();
+                }
+            }
+            reader.endObject();
+            reader.end();
+            vectors.add(new Vector(type, json, hex));
+        }
+        return vectors;
+    }
+
+    /** The static functions of a generated type. */
+    static final class Functions {
+
+        /** The static {@code decode(byte[])}. */
+        private final MethodHandle decode;
+
+        /** The static {@code fromJson(String)}. */
+        private final MethodHandle fromJson;
+
+        /**
+         * Finds the functions of the generated type with the {@code name}.
+         *
+         * @param name the full name of the type
+         */
+        Functions(String name) throws ReflectiveOperationException {
+            Class<?> type = Class.forName(name);
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            this.decode =
+                    lookup.findStatic(type, "decode", MethodType.methodType(type, byte[].class));
+            this.fromJson =
+                    lookup.findStatic(type, "fromJson", MethodType.methodType(type, String.class));
+        }
+
+        /**
+         * Decodes a value.
+         *
+         * @param bytes the encoded value
+         * @return the value
+         * @throws DecodeException if the bytes are not an encoding of a value
+         */
+        Packet decode(byte[] bytes) throws DecodeException {
+            try {
+                return (Packet) this.decode.invoke(bytes);
+            } catch (DecodeException | RuntimeException | Error error) {
+                throw error;
+            } catch (Throwable error) {
+                throw new AssertionError(error);
+            }
+        }
+
+        /**
+         * Reads a value from its JSON.
+         *
+         * @param json the JSON text
+         * @return the value
+         * @throws JsonException if the text is not the JSON of a value
+         */
+        Packet fromJson(String json) throws JsonException {
+            try {
+                return (Packet) this.fromJson.invoke(json);
+            } catch (JsonException | RuntimeException | Error error) {
+                throw error;
+            } catch (Throwable error) {
+                throw new AssertionError(error);
+            }
+        }
+    }
+}

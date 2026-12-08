@@ -11,7 +11,7 @@ type NameValidator = fn(&str) -> Result<&str, ValidationError>;
 /// The config of an element, with the name of its member & the validator of its name.
 type ElementConfig<'a> = (Option<&'a str>, &'a Config, NameValidator);
 
-/// A checker of the config of the mod of a language. (ex: `go.name`)
+/// A checker of the config of the mod of a language. (ex: `java.name`)
 ///
 /// # Note
 /// - The only config name of a language is its `name`, which renames an element in its code.

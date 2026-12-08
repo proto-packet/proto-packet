@@ -19,8 +19,14 @@ pub enum Language {
     /// Go.
     Go,
 
+    /// Java.
+    Java,
+
     /// JavaScript.
     JavaScript,
+
+    /// Kotlin.
+    Kotlin,
 
     /// Python.
     Python,
@@ -36,12 +42,14 @@ impl Language {
     //! Constants
 
     /// Every language, in the order of their config mods.
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 10] = [
         Self::C,
         Self::Cpp,
         Self::CSharp,
         Self::Go,
+        Self::Java,
         Self::JavaScript,
+        Self::Kotlin,
         Self::Python,
         Self::Rust,
         Self::TypeScript,
@@ -58,7 +66,9 @@ impl Language {
             Self::Cpp => "C++",
             Self::CSharp => "C#",
             Self::Go => "Go",
+            Self::Java => "Java",
             Self::JavaScript => "JavaScript",
+            Self::Kotlin => "Kotlin",
             Self::Python => "Python",
             Self::Rust => "Rust",
             Self::TypeScript => "TypeScript",
@@ -68,14 +78,16 @@ impl Language {
     /// Gets the mod of the config names of the language, which is also its name in the CLI.
     ///
     /// # Note
-    /// - A config of the mod is read by the generator of the language. (ex: `go.name`)
+    /// - A config of the mod is read by the generator of the language. (ex: `java.name`)
     pub const fn config_mod(self) -> &'static str {
         match self {
             Self::C => "c",
             Self::Cpp => "cpp",
             Self::CSharp => "csharp",
             Self::Go => "go",
+            Self::Java => "java",
             Self::JavaScript => "javascript",
+            Self::Kotlin => "kotlin",
             Self::Python => "python",
             Self::Rust => "rust",
             Self::TypeScript => "typescript",
@@ -100,7 +112,9 @@ impl Language {
             Self::Cpp => "cpp.name",
             Self::CSharp => "csharp.name",
             Self::Go => "go.name",
+            Self::Java => "java.name",
             Self::JavaScript => "javascript.name",
+            Self::Kotlin => "kotlin.name",
             Self::Python => "python.name",
             Self::Rust => "rust.name",
             Self::TypeScript => "typescript.name",

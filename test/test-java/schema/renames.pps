@@ -1,0 +1,46 @@
+// The renames & the escapes of the Java code, which the shared test schema has none of.
+
+// A renamed struct.
+struct Coords {
+    config java.name = "Vec3";
+
+    // A renamed field.
+    x: u32 {
+        config java.name = "first";
+    };
+
+    // A field named like a keyword.
+    default: u32;
+}
+
+// A renamed enum.
+enum Shade {
+    config java.name = "Tone";
+
+    // A renamed case.
+    Dark = 1 {
+        config java.name = "Deep";
+    };
+
+    // A case named like the codec.
+    Codec = 2;
+}
+
+// A variant with a renamed case.
+variant Value {
+    // A renamed case.
+    Number: u32 = 1 {
+        config java.name = "Count";
+    };
+
+    // A case named like a type the code uses.
+    String: string = 2;
+}
+
+// A service renamed in Java like a struct, which is fine since Java has no services.
+service Locator {
+    config java.name = "Vec3";
+
+    // Finds the point.
+    find: Coords returns Coords;
+}
