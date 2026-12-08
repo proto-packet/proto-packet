@@ -362,8 +362,10 @@ impl Aliases {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 3 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 1
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0xf) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -390,18 +392,21 @@ impl Aliases {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                empty_struct: fields.decode_unchecked::<crate::structs::empty::Empty>(1, 0),
-                empty_message: fields.decode_unchecked::<crate::messages::empty::Empty>(2, 0),
-                point: fields.decode_unchecked::<crate::structs::nested::Point>(3, 0),
-                boxing_point: fields.decode_unchecked::<crate::boxing::Point>(4, 0),
+                empty_struct: walk.decode_unchecked::<crate::structs::empty::Empty>(1),
+                empty_message: walk.decode_unchecked::<crate::messages::empty::Empty>(2),
+                point: walk.decode_unchecked::<crate::structs::nested::Point>(3),
+                boxing_point: walk.decode_unchecked::<crate::boxing::Point>(4),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

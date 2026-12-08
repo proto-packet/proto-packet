@@ -1503,7 +1503,7 @@ impl HighTags {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
     /// The `fields` must be a valid encoding.

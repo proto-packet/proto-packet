@@ -449,8 +449,10 @@ impl LogEntry {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 6 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 1
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0x7f) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -471,21 +473,24 @@ impl LogEntry {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                timestamp: fields.decode_unchecked::<proto_packet::types::Millitime>(1, 0),
-                address: fields.decode_unchecked::<String>(2, 0),
-                method: fields.decode_unchecked::<String>(3, 0),
-                path: fields.decode_unchecked::<String>(4, 0),
-                status: fields.decode_unchecked::<u16>(5, 0),
-                size: fields.decode_unchecked::<u32>(6, 0),
-                user_agent: fields.decode_unchecked::<String>(7, 0),
+                timestamp: walk.decode_unchecked::<proto_packet::types::Millitime>(1),
+                address: walk.decode_unchecked::<String>(2),
+                method: walk.decode_unchecked::<String>(3),
+                path: walk.decode_unchecked::<String>(4),
+                status: walk.decode_number_unchecked::<u16>(5),
+                size: walk.decode_number_unchecked::<u32>(6),
+                user_agent: walk.decode_unchecked::<String>(7),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

@@ -392,8 +392,10 @@ impl TimeFields {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 4 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 1
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0x1f) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -424,19 +426,22 @@ impl TimeFields {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                one: fields.decode_unchecked::<proto_packet::types::Nanotime>(1, 0),
-                two: fields.decode_unchecked::<proto_packet::types::Microtime>(2, 0),
-                three: fields.decode_unchecked::<proto_packet::types::Millitime>(3, 0),
-                four: fields.decode_unchecked::<proto_packet::types::Date>(4, 0),
-                five: fields.decode_unchecked::<proto_packet::types::Duration>(5, 0),
+                one: walk.decode_unchecked::<proto_packet::types::Nanotime>(1),
+                two: walk.decode_unchecked::<proto_packet::types::Microtime>(2),
+                three: walk.decode_unchecked::<proto_packet::types::Millitime>(3),
+                four: walk.decode_unchecked::<proto_packet::types::Date>(4),
+                five: walk.decode_unchecked::<proto_packet::types::Duration>(5),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

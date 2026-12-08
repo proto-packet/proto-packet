@@ -368,8 +368,10 @@ impl LineItem {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 4 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 1
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0x1f) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -385,19 +387,22 @@ impl LineItem {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                sku: fields.decode_unchecked::<String>(1, 0),
-                description: fields.decode_unchecked::<String>(2, 0),
-                quantity: fields.decode_unchecked::<u32>(3, 0),
-                unit_price: fields.decode_unchecked::<i64>(4, 0),
-                discount: fields.decode_unchecked::<u32>(5, 0),
+                sku: walk.decode_unchecked::<String>(1),
+                description: walk.decode_unchecked::<String>(2),
+                quantity: walk.decode_number_unchecked::<u32>(3),
+                unit_price: walk.decode_number_unchecked::<i64>(4),
+                discount: walk.decode_number_unchecked::<u32>(5),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

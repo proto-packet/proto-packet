@@ -1,5 +1,5 @@
 use crate::rust::{
-    Form, MessageContext, MessageFieldContext, RustGenerator, TypeDecContext, TypedField,
+    FieldKind, Form, MessageContext, MessageFieldContext, RustGenerator, TypeDecContext, TypedField,
 };
 use code_gen::rust::{
     Access, Function, ImplBlock, MatchCase, MatchStatement, Receiver, Signature,
@@ -7,6 +7,7 @@ use code_gen::rust::{
     WithFunctions, WithReceiver, WithResult, WithStructFields, WithUnsafeFlag, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
+use proto_packet_tree::{GeneralType, IntegerType, TypeTag};
 
 impl RustGenerator {
     //! Native Messages
@@ -422,13 +423,14 @@ impl RustGenerator {
     /// Generates the impl block with the decoding.
     ///
     /// # Note
-    /// - A message mostly doesn't have all the fields of its type.
-    /// - The fields a message has are decoded in one pass, in the order they are stored.
-    /// - The work of the pass is for the fields that are there, not for the ones the type has.
-    /// - A message with at least three of every four fields of its type is decoded by tag number.
-    /// - Most fields of a mostly full message are where they are looked for first.
-    /// - A lookup that finds its field where it looks first is faster than the pass.
-    /// - A message with half of its fields is already faster by the pass.
+    /// - The fields a message has can be decoded in one pass, in the order they are stored.
+    /// - The work of the pass is for the fields that are there, but each is a jump on its tag.
+    /// - The jump is mispredicted when the messages have different fields.
+    /// - So a message is decoded by tag number instead, unless it has few fields of its type.
+    /// - The fields with bits are found by a walk, which keeps the place of the next field.
+    /// - The walk's work is for each field of the type, with no branch on a number or an enum.
+    /// - A message with a field with a bit the type doesn't have is decoded by the pass.
+    /// - A type with only high tags is decoded by tag number when a message has most of its fields.
     /// - A field with a tag number the message doesn't have is kept as its bytes.
     /// - The pass creates its message through `Default`.
     fn gen_message_decoding(&self, context: &MessageContext) -> ImplBlock {
@@ -448,7 +450,15 @@ impl RustGenerator {
                 "let fields: {0}::MessageRef<'_> = unsafe {{ {0}::MessageRef::new_unchecked(bytes) }}",
                 Self::MESSAGE
             ));
-        if !context.fields().is_empty() {
+        if self.has_bit_fields(context) {
+            decode_unchecked.add_literal(format!(
+                "if {}let Some(walk) = unsafe {{ {}::MessageWalk::new(fields, {}) }} {{ return unsafe {{ Self::{}(fields, walk) }}; }}",
+                self.is_not_sparse(context),
+                Self::SUPPORT,
+                self.known_bits(context),
+                Self::DECODE_BY_TAG
+            ));
+        } else if !context.fields().is_empty() {
             decode_unchecked.add_literal(format!(
                 "if {} {{ return unsafe {{ Self::{}(fields) }}; }}",
                 self.is_mostly_full(context),
@@ -473,6 +483,53 @@ impl RustGenerator {
         } else {
             format!("fields.len() >= {least}")
         }
+    }
+
+    /// Checks if the type has a field with a bit.
+    fn has_bit_fields(&self, context: &MessageContext) -> bool {
+        context
+            .fields()
+            .iter()
+            .any(|field: &MessageFieldContext| !field.is_high())
+    }
+
+    /// Gets the condition that the encoded `fields` has more than a few fields, then `&&`.
+    ///
+    /// # Note
+    /// - A few is one of every four fields of the type with bits, rounded down.
+    /// - The condition is empty when that is none, since the walk isn't made for an empty message.
+    fn is_not_sparse(&self, context: &MessageContext) -> String {
+        let few: usize = context
+            .fields()
+            .iter()
+            .filter(|field: &&MessageFieldContext| !field.is_high())
+            .count()
+            / 4;
+        if few == 0 {
+            String::default()
+        } else {
+            format!("fields.len() > {few} && ")
+        }
+    }
+
+    /// Gets the literal of the bits of the fields of the type with bits.
+    fn known_bits(&self, context: &MessageContext) -> String {
+        let bits: u64 = context
+            .fields()
+            .iter()
+            .filter(|field: &&MessageFieldContext| !field.is_high())
+            .fold(0, |bits: u64, field: &MessageFieldContext| {
+                bits | (1 << (field.tag_number() - 1))
+            });
+        let digits: String = format!("{bits:x}");
+        let mut grouped: String = String::default();
+        for (index, digit) in digits.chars().enumerate() {
+            if index != 0 && (digits.len() - index).is_multiple_of(4) {
+                grouped.push('_');
+            }
+            grouped.push(digit);
+        }
+        format!("0x{grouped}")
     }
 
     /// Gets the statement that decodes the `fields` of an encoded message into the `message`.
@@ -507,32 +564,43 @@ impl RustGenerator {
     /// Generates the function that decodes each field of a message by its tag number.
     ///
     /// # Note
-    /// - The function decodes a message with most of the fields of its type.
+    /// - The function decodes a message with more than a few fields of its type.
     /// - The fields are written in the order of their tag numbers.
     /// - The fields are read in the order they are stored.
+    /// - The fields with bits are read by the walk, so in the order of their tag numbers.
     /// - A message with a field that isn't decoded has fields its type doesn't have instead.
     /// - The fields a type doesn't have are kept as their bytes.
     fn gen_message_decode_by_tag(&self, context: &MessageContext) -> Function {
-        Function::from(
-            Signature::from(Self::DECODE_BY_TAG)
-                .with_unsafe(true)
-                .with_param(Var::from((
-                    "fields",
-                    format!("{}::MessageRef<'_>", Self::MESSAGE),
-                )))
-                .with_result("Self"),
-        )
-        .with_comment(" Decodes the `fields` of a message with most of the fields of its type.")
-        .with_comment("")
-        .with_comment(" # Safety")
-        .with_comment(" The `fields` must be a valid encoding.")
-        .with_attribute("inline")
-        .with_semi(format!(
-            "let mut message: Self = unsafe {{ {} }}",
-            self.decode_by_tag_literal(context)
-        ))
-        .with_literal(self.decode_by_tag_keep(context))
-        .with_literal("message")
+        let mut signature: Signature = Signature::from(Self::DECODE_BY_TAG)
+            .with_unsafe(true)
+            .with_param(Var::from((
+                "fields",
+                format!("{}::MessageRef<'_>", Self::MESSAGE),
+            )))
+            .with_result("Self");
+        let comment: &str = if self.has_bit_fields(context) {
+            signature.add_param(Var::from((
+                "mut walk",
+                format!("{}::MessageWalk<'_>", Self::SUPPORT),
+            )));
+            " The `fields` must be a valid encoding, & the `walk` must be a new walk of them."
+        } else {
+            " The `fields` must be a valid encoding."
+        };
+        Function::from(signature)
+            .with_comment(
+                " Decodes the `fields` of a message with more than a few fields of its type.",
+            )
+            .with_comment("")
+            .with_comment(" # Safety")
+            .with_comment(comment)
+            .with_attribute("inline")
+            .with_semi(format!(
+                "let mut message: Self = unsafe {{ {} }}",
+                self.decode_by_tag_literal(context)
+            ))
+            .with_literal(self.decode_by_tag_keep(context))
+            .with_literal("message")
     }
 
     /// Gets the struct literal that decodes each field of the `fields` by its tag number.
@@ -545,14 +613,24 @@ impl RustGenerator {
         let mut fields: Vec<String> = context
             .fields_by_tag()
             .map(|field: &MessageFieldContext| {
-                let decode: &str = self.decode_function(field.is_boxed());
-                format!(
-                    "{}: fields.{decode}::<{}>({}, {})",
-                    field.ident(),
-                    field.value_type(),
-                    field.tag_number(),
-                    field.high_index()
-                )
+                if field.is_high() {
+                    let decode: &str = self.decode_function(field.is_boxed());
+                    format!(
+                        "{}: fields.{decode}::<{}>({}, {})",
+                        field.ident(),
+                        field.value_type(),
+                        field.tag_number(),
+                        field.high_index()
+                    )
+                } else {
+                    format!(
+                        "{}: walk.{}::<{}>({})",
+                        field.ident(),
+                        self.walk_decode_function(field),
+                        field.value_type(),
+                        field.tag_number()
+                    )
+                }
             })
             .collect();
         fields.push(format!(
@@ -561,6 +639,28 @@ impl RustGenerator {
             Self::MESSAGE
         ));
         format!("Self {{\n{},\n}}", fields.join(",\n"))
+    }
+
+    /// Gets the function of the walk that decodes the `field`.
+    ///
+    /// # Note
+    /// - A number or a `bool` is read whether the message has the field, since any bytes are one.
+    /// - An enum is read the same way, & its tag number is replaced when the field isn't there.
+    /// - A float isn't read that way, since `-0.0` & most NaNs aren't values.
+    fn walk_decode_function(&self, field: &MessageFieldContext) -> &'static str {
+        if field.is_boxed() {
+            return "decode_boxed_unchecked";
+        }
+        match (field.type_tag(), field.kind()) {
+            (TypeTag::Integer(IntegerType::UnsignedInt128 | IntegerType::SignedInt128), _) => {
+                "decode_unchecked"
+            }
+            (TypeTag::Integer(_) | TypeTag::General(GeneralType::Boolean), _) => {
+                "decode_number_unchecked"
+            }
+            (_, FieldKind::Enum) => "decode_enum_unchecked",
+            _ => "decode_unchecked",
+        }
     }
 
     /// Gets the statement that keeps the fields of the `fields` that the type doesn't have.

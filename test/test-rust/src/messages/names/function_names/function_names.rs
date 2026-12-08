@@ -500,8 +500,10 @@ impl FunctionNames {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 6 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 2
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0xff) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -520,22 +522,25 @@ impl FunctionNames {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                default: fields.decode_unchecked::<u8>(1, 0),
-                new: fields.decode_unchecked::<u8>(2, 0),
-                validate: fields.decode_unchecked::<u8>(3, 0),
-                as_bytes: fields.decode_unchecked::<u8>(4, 0),
-                unknown_fields: fields.decode_unchecked::<u8>(5, 0),
-                encode_to_vec: fields.decode_unchecked::<u8>(6, 0),
-                min: fields.decode_unchecked::<u8>(7, 0),
-                into: fields.decode_unchecked::<u8>(8, 0),
+                default: walk.decode_number_unchecked::<u8>(1),
+                new: walk.decode_number_unchecked::<u8>(2),
+                validate: walk.decode_number_unchecked::<u8>(3),
+                as_bytes: walk.decode_number_unchecked::<u8>(4),
+                unknown_fields: walk.decode_number_unchecked::<u8>(5),
+                encode_to_vec: walk.decode_number_unchecked::<u8>(6),
+                min: walk.decode_number_unchecked::<u8>(7),
+                into: walk.decode_number_unchecked::<u8>(8),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };

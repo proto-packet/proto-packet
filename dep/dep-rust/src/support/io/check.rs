@@ -89,12 +89,155 @@ pub const fn check_utf8(bytes: &[u8]) -> Result<(), Error> {
 /// Returns an error if the `bytes` are not valid UTF-8.
 #[inline(never)]
 const fn check_long_utf8(bytes: &[u8]) -> Result<(), Error> {
-    if bytes.is_ascii() {
-        return Ok(());
+    if bytes.len() <= 32 {
+        return check_short_utf8(bytes);
     }
-    match std::str::from_utf8(bytes) {
-        Ok(_) => Ok(()),
-        Err(_) => Err(Error::InvalidUtf8),
+    let is_utf8: bool = bytes.is_ascii() || std::str::from_utf8(bytes).is_ok();
+    if is_utf8 {
+        Ok(())
+    } else {
+        Err(Error::InvalidUtf8)
+    }
+}
+
+/// Checks the `bytes` of a string of at most 32 bytes that isn't ASCII are a string.
+///
+/// # Errors
+/// Returns an error if the `bytes` are not valid UTF-8.
+#[inline(never)]
+const fn check_short_utf8(bytes: &[u8]) -> Result<(), Error> {
+    if is_short_utf8(bytes) {
+        Ok(())
+    } else {
+        Err(Error::InvalidUtf8)
+    }
+}
+
+/// Tests the `bytes` of a string of at most 32 bytes for UTF-8.
+///
+/// # Note
+/// - The bytes are copied into 32 bytes of zeros, & an automaton takes all 32.
+/// - So the test has no branch on the length or on the characters.
+/// - A zero after a character that isn't done ends in the reject state, so the end is checked.
+/// - A loop over the characters mispredicts on their sizes & on its end.
+#[inline(always)]
+const fn is_short_utf8(bytes: &[u8]) -> bool {
+    debug_assert!(bytes.len() <= 32);
+
+    let padded: [u8; 32] = copy_short(bytes);
+    let mut state: u64 = Utf8::ACCEPT;
+    let mut index: usize = 0;
+    while index < padded.len() {
+        state = Utf8::ROWS[padded[index] as usize] >> (state & Utf8::STATE_MASK);
+        index += 1;
+    }
+    state & Utf8::STATE_MASK == Utf8::ACCEPT
+}
+
+/// Copies the `bytes` of a string of at most 32 bytes into 32 bytes of zeros.
+///
+/// # Note
+/// - The loads & stores overlap, so a length only picks one of 4 ways.
+#[inline(always)]
+const fn copy_short(bytes: &[u8]) -> [u8; 32] {
+    debug_assert!(bytes.len() <= 32);
+
+    let mut padded: [u8; 32] = [0; 32];
+    let len: usize = bytes.len();
+    let source: *const u8 = bytes.as_ptr();
+    let target: *mut u8 = padded.as_mut_ptr();
+    unsafe {
+        if len >= 8 {
+            let middle: usize = if len < 16 { len - 8 } else { 8 };
+            let late: usize = len.saturating_sub(16);
+            std::ptr::copy_nonoverlapping(source, target, 8);
+            std::ptr::copy_nonoverlapping(source.add(middle), target.add(middle), 8);
+            std::ptr::copy_nonoverlapping(source.add(late), target.add(late), 8);
+            std::ptr::copy_nonoverlapping(source.add(len - 8), target.add(len - 8), 8);
+        } else if len >= 4 {
+            std::ptr::copy_nonoverlapping(source, target, 4);
+            std::ptr::copy_nonoverlapping(source.add(len - 4), target.add(len - 4), 4);
+        } else if len > 0 {
+            *target = *source;
+            *target.add(len / 2) = *source.add(len / 2);
+            *target.add(len - 1) = *source.add(len - 1);
+        }
+    }
+    padded
+}
+
+/// The automaton of UTF-8, as a row of the next states for each byte.
+///
+/// # Note
+/// - A state is the shift of its next state in a row.
+/// - So the next state is the row shifted by the state, & the steps chain by a shift.
+/// - The states follow the table of well-formed byte sequences of the Unicode standard (3-7).
+struct Utf8;
+
+impl Utf8 {
+    const STATE_MASK: u64 = 0x3F;
+
+    const ACCEPT: u64 = 0;
+    const REJECT: u64 = 6;
+    const NEED_1: u64 = 12;
+    const NEED_2: u64 = 18;
+    const NEED_3: u64 = 24;
+    const AFTER_E0: u64 = 30;
+    const AFTER_ED: u64 = 36;
+    const AFTER_F0: u64 = 42;
+    const AFTER_F4: u64 = 48;
+
+    const STATES: [u64; 9] = [
+        Self::ACCEPT,
+        Self::REJECT,
+        Self::NEED_1,
+        Self::NEED_2,
+        Self::NEED_3,
+        Self::AFTER_E0,
+        Self::AFTER_ED,
+        Self::AFTER_F0,
+        Self::AFTER_F4,
+    ];
+
+    const ROWS: [u64; 256] = {
+        let mut rows: [u64; 256] = [0; 256];
+        let mut byte: usize = 0;
+        while byte < rows.len() {
+            let mut index: usize = 0;
+            while index < Self::STATES.len() {
+                let state: u64 = Self::STATES[index];
+                rows[byte] |= Self::next(state, byte as u8) << state;
+                index += 1;
+            }
+            byte += 1;
+        }
+        rows
+    };
+
+    /// Gets the state after the `byte` in the `state`.
+    const fn next(state: u64, byte: u8) -> u64 {
+        let is_continue: bool = byte >= 0x80 && byte <= 0xBF;
+        match state {
+            Self::ACCEPT => match byte {
+                0x00..=0x7F => Self::ACCEPT,
+                0xC2..=0xDF => Self::NEED_1,
+                0xE0 => Self::AFTER_E0,
+                0xE1..=0xEC | 0xEE..=0xEF => Self::NEED_2,
+                0xED => Self::AFTER_ED,
+                0xF0 => Self::AFTER_F0,
+                0xF1..=0xF3 => Self::NEED_3,
+                0xF4 => Self::AFTER_F4,
+                _ => Self::REJECT,
+            },
+            Self::NEED_1 if is_continue => Self::ACCEPT,
+            Self::NEED_2 if is_continue => Self::NEED_1,
+            Self::NEED_3 if is_continue => Self::NEED_2,
+            Self::AFTER_E0 if byte >= 0xA0 && byte <= 0xBF => Self::NEED_1,
+            Self::AFTER_ED if byte >= 0x80 && byte <= 0x9F => Self::NEED_1,
+            Self::AFTER_F0 if byte >= 0x90 && byte <= 0xBF => Self::NEED_2,
+            Self::AFTER_F4 if byte >= 0x80 && byte <= 0x8F => Self::NEED_2,
+            _ => Self::REJECT,
+        }
     }
 }
 

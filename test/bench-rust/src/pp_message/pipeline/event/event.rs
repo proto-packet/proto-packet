@@ -487,8 +487,10 @@ impl Event {
     pub unsafe fn decode_unchecked(bytes: &[u8]) -> Self {
         let fields: proto_packet::message::MessageRef<'_> =
             unsafe { proto_packet::message::MessageRef::new_unchecked(bytes) };
-        if fields.len() >= 6 {
-            return unsafe { Self::decode_by_tag_(fields) };
+        if fields.len() > 2
+            && let Some(walk) = unsafe { proto_packet::support::MessageWalk::new(fields, 0xff) }
+        {
+            return unsafe { Self::decode_by_tag_(fields, walk) };
         }
         let mut message: Self = <Self as Default>::default();
         for field in fields {
@@ -511,22 +513,25 @@ impl Event {
         message
     }
 
-    /// Decodes the `fields` of a message with most of the fields of its type.
+    /// Decodes the `fields` of a message with more than a few fields of its type.
     ///
     /// # Safety
-    /// The `fields` must be a valid encoding.
+    /// The `fields` must be a valid encoding, & the `walk` must be a new walk of them.
     #[inline]
-    unsafe fn decode_by_tag_(fields: proto_packet::message::MessageRef<'_>) -> Self {
+    unsafe fn decode_by_tag_(
+        fields: proto_packet::message::MessageRef<'_>,
+        mut walk: proto_packet::support::MessageWalk<'_>,
+    ) -> Self {
         let mut message: Self = unsafe {
             Self {
-                id: fields.decode_unchecked::<u64>(1, 0),
-                user: fields.decode_unchecked::<String>(2, 0),
-                kind: fields.decode_unchecked::<crate::pp_message::pipeline::Kind>(3, 0),
-                count: fields.decode_unchecked::<u32>(4, 0),
-                page: fields.decode_unchecked::<String>(5, 0),
-                price: fields.decode_unchecked::<i64>(6, 0),
-                region: fields.decode_unchecked::<String>(7, 0),
-                flags: fields.decode_unchecked::<u32>(8, 0),
+                id: walk.decode_number_unchecked::<u64>(1),
+                user: walk.decode_unchecked::<String>(2),
+                kind: walk.decode_enum_unchecked::<crate::pp_message::pipeline::Kind>(3),
+                count: walk.decode_number_unchecked::<u32>(4),
+                page: walk.decode_unchecked::<String>(5),
+                price: walk.decode_number_unchecked::<i64>(6),
+                region: walk.decode_unchecked::<String>(7),
+                flags: walk.decode_number_unchecked::<u32>(8),
                 unknown_fields_: proto_packet::message::UnknownFields::default(),
             }
         };
