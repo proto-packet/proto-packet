@@ -1,0 +1,56 @@
+// The kind of an event.
+enum Kind {
+    Click = 1;
+    Visit = 2;
+    Buy = 3;
+}
+
+// An input of 3 fields.
+message Tiny {
+    id: u64 = 1;
+    name: string = 2;
+    count: u32 = 3;
+}
+
+// An input of 8 fields.
+message Event {
+    id: u64 = 1;
+    user: string = 2;
+    kind: Kind = 3;
+    count: u32 = 4;
+    page: string = 5;
+    price: i64 = 6;
+    region: string = 7;
+    flags: u32 = 8;
+}
+
+// An input of 16 fields.
+message Profile {
+    id: u64 = 1;
+    name: string = 2;
+    email: string = 3;
+    age: u32 = 4;
+    country: string = 5;
+    city: string = 6;
+    score: i64 = 7;
+    level: u32 = 8;
+    created: millitime = 9;
+    updated: millitime = 10;
+    plan: Kind = 11;
+    visits: u32 = 12;
+    spent: i64 = 13;
+    referrer: string = 14;
+    lang: string = 15;
+    active: bool = 16;
+}
+
+// The result built from an input.
+message Summary {
+    id: u64 = 1;
+    user: string = 2;
+    label: string = 3;
+    total: i64 = 4;
+    count: u32 = 5;
+    kind: Kind = 6;
+    region: string = 7;
+}

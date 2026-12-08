@@ -144,6 +144,10 @@ pub fn markdown(cells: &[Cell], runs: usize) -> String {
             .collect();
         let formats: Vec<&'static str> = names(of_dataset.as_slice(), |cell: &Cell| cell.format);
         let _ = writeln!(out, "## {dataset}\n");
+        if find(cells, dataset, formats[0], "pipeline").is_some() {
+            pipeline(&mut out, cells, dataset, formats.as_slice());
+            continue;
+        }
 
         let _ = writeln!(out, "### {dataset}: size\n");
         let titles: Vec<&str> = SIZES
@@ -221,6 +225,38 @@ pub fn markdown(cells: &[Cell], runs: usize) -> String {
         let _ = writeln!(out);
     }
     out
+}
+
+/// The metrics of the pipeline table, in the order of its columns, after its bytes.
+const PIPELINE: [&str; 4] = [
+    "pipeline",
+    "validate",
+    "read, no check",
+    "read & build, no check",
+];
+
+/// Writes the table of a dataset of the pipeline, whose time is for one input.
+fn pipeline(out: &mut String, cells: &[Cell], dataset: &str, formats: &[&'static str]) {
+    let _ = writeln!(out, "| format | bytes | {} |", PIPELINE.join(" | "));
+    let _ = writeln!(out, "|---|---:|{}", "---:|".repeat(PIPELINE.len()));
+    for format in formats {
+        let size: u64 =
+            find(cells, dataset, format, "size").map_or(0, |cell: &Cell| cell.value as u64);
+        let _ = write!(out, "| {format} | {size} |");
+        for metric in PIPELINE {
+            match find(cells, dataset, format, metric) {
+                Some(cell) => {
+                    let mark: &str = if cell.spread > NOISE { " ~" } else { "" };
+                    let _ = write!(out, " {}{mark} |", time(cell.value));
+                }
+                None => {
+                    let _ = write!(out, " |");
+                }
+            }
+        }
+        let _ = writeln!(out);
+    }
+    let _ = writeln!(out);
 }
 
 /// Writes the `cells` as JSON, one object for each value.

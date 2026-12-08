@@ -256,3 +256,57 @@ struct Wide {
     some @63 :UInt32;
   }
 }
+
+# The pipeline: the inputs, & the summary built from one.
+
+enum Kind {
+  click @0;
+  visit @1;
+  buy @2;
+}
+
+struct Tiny {
+  id :union { none @0 :Void; some @1 :UInt64; }
+  name @2 :Text;
+  count :union { none @3 :Void; some @4 :UInt32; }
+}
+
+struct Event {
+  id :union { none @0 :Void; some @1 :UInt64; }
+  user @2 :Text;
+  kind :union { none @3 :Void; some @4 :Kind; }
+  count :union { none @5 :Void; some @6 :UInt32; }
+  page @7 :Text;
+  price :union { none @8 :Void; some @9 :Int64; }
+  region @10 :Text;
+  flags :union { none @11 :Void; some @12 :UInt32; }
+}
+
+struct Profile {
+  id :union { none @0 :Void; some @1 :UInt64; }
+  name @2 :Text;
+  email @3 :Text;
+  age :union { none @4 :Void; some @5 :UInt32; }
+  country @6 :Text;
+  city @7 :Text;
+  score :union { none @8 :Void; some @9 :Int64; }
+  level :union { none @10 :Void; some @11 :UInt32; }
+  created :union { none @12 :Void; some @13 :Int64; }
+  updated :union { none @14 :Void; some @15 :Int64; }
+  plan :union { none @16 :Void; some @17 :Kind; }
+  visits :union { none @18 :Void; some @19 :UInt32; }
+  spent :union { none @20 :Void; some @21 :Int64; }
+  referrer @22 :Text;
+  lang @23 :Text;
+  active :union { none @24 :Void; some @25 :Bool; }
+}
+
+struct Summary {
+  id :union { none @0 :Void; some @1 :UInt64; }
+  user @2 :Text;
+  label @3 :Text;
+  total :union { none @4 :Void; some @5 :Int64; }
+  count :union { none @6 :Void; some @7 :UInt32; }
+  kind :union { none @8 :Void; some @9 :Kind; }
+  region @10 :Text;
+}

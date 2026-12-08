@@ -14,7 +14,8 @@ impl Args {
     //! Constants
 
     /// The datasets of the suite, which `--only` takes one of.
-    pub const DATASETS: [&'static str; 6] = ["small", "log", "mesh", "order", "wide", "high"];
+    pub const DATASETS: [&'static str; 7] =
+        ["small", "log", "mesh", "order", "wide", "high", "pipeline"];
 
     /// The flags of the reports that run in place of the suite.
     pub const REPORTS: [&'static str; 5] = [

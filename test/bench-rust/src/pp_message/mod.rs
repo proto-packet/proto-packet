@@ -3,5 +3,6 @@
 pub mod log;
 pub mod mesh;
 pub mod order;
+pub mod pipeline;
 pub mod small;
 pub mod wide;

@@ -138,3 +138,53 @@ table Wide {
   f31: uint = null;
   f32: uint = null;
 }
+
+// The pipeline: the inputs, & the summary built from one.
+
+enum Kind : ubyte { Click = 1, Visit = 2, Buy = 3 }
+
+table Tiny {
+  id: ulong = null;
+  name: string;
+  count: uint = null;
+}
+
+table Event {
+  id: ulong = null;
+  user: string;
+  kind: Kind = null;
+  count: uint = null;
+  page: string;
+  price: long = null;
+  region: string;
+  flags: uint = null;
+}
+
+table Profile {
+  id: ulong = null;
+  name: string;
+  email: string;
+  age: uint = null;
+  country: string;
+  city: string;
+  score: long = null;
+  level: uint = null;
+  created: long = null;
+  updated: long = null;
+  plan: Kind = null;
+  visits: uint = null;
+  spent: long = null;
+  referrer: string;
+  lang: string;
+  active: bool = null;
+}
+
+table Summary {
+  id: ulong = null;
+  user: string;
+  label: string;
+  total: long = null;
+  count: uint = null;
+  kind: Kind = null;
+  region: string;
+}

@@ -410,6 +410,96 @@ pub mod bench {
             }
         }
     }
+    #[deprecated(
+        since = "2.0.0",
+        note = "Use associated constants instead. This will no longer be generated in 2021."
+    )]
+    pub const ENUM_MIN_KIND: u8 = 1;
+    #[deprecated(
+        since = "2.0.0",
+        note = "Use associated constants instead. This will no longer be generated in 2021."
+    )]
+    pub const ENUM_MAX_KIND: u8 = 3;
+    #[deprecated(
+        since = "2.0.0",
+        note = "Use associated constants instead. This will no longer be generated in 2021."
+    )]
+    #[allow(non_camel_case_types)]
+    pub const ENUM_VALUES_KIND: [Kind; 3] = [Kind::Click, Kind::Visit, Kind::Buy];
+
+    #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+    #[repr(transparent)]
+    pub struct Kind(pub u8);
+    #[allow(non_upper_case_globals)]
+    impl Kind {
+        pub const Click: Self = Self(1);
+        pub const Visit: Self = Self(2);
+        pub const Buy: Self = Self(3);
+
+        pub const ENUM_MIN: u8 = 1;
+        pub const ENUM_MAX: u8 = 3;
+        pub const ENUM_VALUES: &'static [Self] = &[Self::Click, Self::Visit, Self::Buy];
+        /// Returns the variant's name or "" if unknown.
+        pub fn variant_name(self) -> Option<&'static str> {
+            match self {
+                Self::Click => Some("Click"),
+                Self::Visit => Some("Visit"),
+                Self::Buy => Some("Buy"),
+                _ => None,
+            }
+        }
+    }
+    impl ::core::fmt::Debug for Kind {
+        fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+            if let Some(name) = self.variant_name() {
+                f.write_str(name)
+            } else {
+                f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+            }
+        }
+    }
+    impl<'a> ::flatbuffers::Follow<'a> for Kind {
+        type Inner = Self;
+        #[inline]
+        unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+            let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+            Self(b)
+        }
+    }
+
+    impl ::flatbuffers::Push for Kind {
+        type Output = Kind;
+        #[inline]
+        unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+            unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+        }
+    }
+
+    impl ::flatbuffers::EndianScalar for Kind {
+        type Scalar = u8;
+        #[inline]
+        fn to_little_endian(self) -> u8 {
+            self.0.to_le()
+        }
+        #[inline]
+        #[allow(clippy::wrong_self_convention)]
+        fn from_little_endian(v: u8) -> Self {
+            let b = u8::from_le(v);
+            Self(b)
+        }
+    }
+
+    impl<'a> ::flatbuffers::Verifiable for Kind {
+        #[inline]
+        fn run_verifier(
+            v: &mut ::flatbuffers::Verifier,
+            pos: usize,
+        ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+            u8::run_verifier(v, pos)
+        }
+    }
+
+    impl ::flatbuffers::SimpleToVerifyInSlice for Kind {}
     // struct Vec3, aligned to 4
     #[repr(transparent)]
     #[derive(Clone, Copy, PartialEq)]
@@ -4485,6 +4575,1389 @@ pub mod bench {
                     f30,
                     f31,
                     f32_,
+                },
+            )
+        }
+    }
+    pub enum TinyOffset {}
+    #[derive(Copy, Clone, PartialEq)]
+
+    pub struct Tiny<'a> {
+        pub _tab: ::flatbuffers::Table<'a>,
+    }
+
+    impl<'a> ::flatbuffers::Follow<'a> for Tiny<'a> {
+        type Inner = Tiny<'a>;
+        #[inline]
+        unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+            Self {
+                _tab: unsafe { ::flatbuffers::Table::new(buf, loc) },
+            }
+        }
+    }
+
+    impl<'a> Tiny<'a> {
+        pub const VT_ID: ::flatbuffers::VOffsetT = 4;
+        pub const VT_NAME: ::flatbuffers::VOffsetT = 6;
+        pub const VT_COUNT: ::flatbuffers::VOffsetT = 8;
+
+        #[inline]
+        pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+            Tiny { _tab: table }
+        }
+        #[allow(unused_mut)]
+        pub fn create<
+            'bldr: 'args,
+            'args: 'mut_bldr,
+            'mut_bldr,
+            A: ::flatbuffers::Allocator + 'bldr,
+        >(
+            _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+            args: &'args TinyArgs<'args>,
+        ) -> ::flatbuffers::WIPOffset<Tiny<'bldr>> {
+            let mut builder = TinyBuilder::new(_fbb);
+            if let Some(x) = args.id {
+                builder.add_id(x);
+            }
+            if let Some(x) = args.count {
+                builder.add_count(x);
+            }
+            if let Some(x) = args.name {
+                builder.add_name(x);
+            }
+            builder.finish()
+        }
+
+        pub fn unpack(&self) -> TinyT {
+            let id = self.id();
+            let name = self.name().map(|x| alloc::string::ToString::to_string(x));
+            let count = self.count();
+            TinyT { id, name, count }
+        }
+
+        #[inline]
+        pub fn id(&self) -> Option<u64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u64>(Tiny::VT_ID, None) }
+        }
+        #[inline]
+        pub fn name(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Tiny::VT_NAME, None)
+            }
+        }
+        #[inline]
+        pub fn count(&self) -> Option<u32> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u32>(Tiny::VT_COUNT, None) }
+        }
+    }
+
+    impl ::flatbuffers::Verifiable for Tiny<'_> {
+        #[inline]
+        fn run_verifier(
+            v: &mut ::flatbuffers::Verifier,
+            pos: usize,
+        ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+            v.visit_table(pos)?
+                .visit_field::<u64>("id", Self::VT_ID, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
+                .visit_field::<u32>("count", Self::VT_COUNT, false)?
+                .finish();
+            Ok(())
+        }
+    }
+    pub struct TinyArgs<'a> {
+        pub id: Option<u64>,
+        pub name: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub count: Option<u32>,
+    }
+    impl<'a> Default for TinyArgs<'a> {
+        #[inline]
+        fn default() -> Self {
+            TinyArgs {
+                id: None,
+                name: None,
+                count: None,
+            }
+        }
+    }
+
+    pub struct TinyBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+        fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+    }
+    impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TinyBuilder<'a, 'b, A> {
+        #[inline]
+        pub fn add_id(&mut self, id: u64) {
+            self.fbb_.push_slot_always::<u64>(Tiny::VT_ID, id);
+        }
+        #[inline]
+        pub fn add_name(&mut self, name: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Tiny::VT_NAME, name);
+        }
+        #[inline]
+        pub fn add_count(&mut self, count: u32) {
+            self.fbb_.push_slot_always::<u32>(Tiny::VT_COUNT, count);
+        }
+        #[inline]
+        pub fn new(
+            _fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        ) -> TinyBuilder<'a, 'b, A> {
+            let start = _fbb.start_table();
+            TinyBuilder {
+                fbb_: _fbb,
+                start_: start,
+            }
+        }
+        #[inline]
+        pub fn finish(self) -> ::flatbuffers::WIPOffset<Tiny<'a>> {
+            let o = self.fbb_.end_table(self.start_);
+            ::flatbuffers::WIPOffset::new(o.value())
+        }
+    }
+
+    impl ::core::fmt::Debug for Tiny<'_> {
+        fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            let mut ds = f.debug_struct("Tiny");
+            ds.field("id", &self.id());
+            ds.field("name", &self.name());
+            ds.field("count", &self.count());
+            ds.finish()
+        }
+    }
+    #[non_exhaustive]
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct TinyT {
+        pub id: Option<u64>,
+        pub name: Option<alloc::string::String>,
+        pub count: Option<u32>,
+    }
+    impl Default for TinyT {
+        fn default() -> Self {
+            Self {
+                id: None,
+                name: None,
+                count: None,
+            }
+        }
+    }
+    impl TinyT {
+        pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+            &self,
+            _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>,
+        ) -> ::flatbuffers::WIPOffset<Tiny<'b>> {
+            let id = self.id;
+            let name = self.name.as_ref().map(|x| _fbb.create_string(x));
+            let count = self.count;
+            Tiny::create(_fbb, &TinyArgs { id, name, count })
+        }
+    }
+    pub enum EventOffset {}
+    #[derive(Copy, Clone, PartialEq)]
+
+    pub struct Event<'a> {
+        pub _tab: ::flatbuffers::Table<'a>,
+    }
+
+    impl<'a> ::flatbuffers::Follow<'a> for Event<'a> {
+        type Inner = Event<'a>;
+        #[inline]
+        unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+            Self {
+                _tab: unsafe { ::flatbuffers::Table::new(buf, loc) },
+            }
+        }
+    }
+
+    impl<'a> Event<'a> {
+        pub const VT_ID: ::flatbuffers::VOffsetT = 4;
+        pub const VT_USER: ::flatbuffers::VOffsetT = 6;
+        pub const VT_KIND: ::flatbuffers::VOffsetT = 8;
+        pub const VT_COUNT: ::flatbuffers::VOffsetT = 10;
+        pub const VT_PAGE: ::flatbuffers::VOffsetT = 12;
+        pub const VT_PRICE: ::flatbuffers::VOffsetT = 14;
+        pub const VT_REGION: ::flatbuffers::VOffsetT = 16;
+        pub const VT_FLAGS: ::flatbuffers::VOffsetT = 18;
+
+        #[inline]
+        pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+            Event { _tab: table }
+        }
+        #[allow(unused_mut)]
+        pub fn create<
+            'bldr: 'args,
+            'args: 'mut_bldr,
+            'mut_bldr,
+            A: ::flatbuffers::Allocator + 'bldr,
+        >(
+            _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+            args: &'args EventArgs<'args>,
+        ) -> ::flatbuffers::WIPOffset<Event<'bldr>> {
+            let mut builder = EventBuilder::new(_fbb);
+            if let Some(x) = args.price {
+                builder.add_price(x);
+            }
+            if let Some(x) = args.id {
+                builder.add_id(x);
+            }
+            if let Some(x) = args.flags {
+                builder.add_flags(x);
+            }
+            if let Some(x) = args.region {
+                builder.add_region(x);
+            }
+            if let Some(x) = args.page {
+                builder.add_page(x);
+            }
+            if let Some(x) = args.count {
+                builder.add_count(x);
+            }
+            if let Some(x) = args.user {
+                builder.add_user(x);
+            }
+            if let Some(x) = args.kind {
+                builder.add_kind(x);
+            }
+            builder.finish()
+        }
+
+        pub fn unpack(&self) -> EventT {
+            let id = self.id();
+            let user = self.user().map(|x| alloc::string::ToString::to_string(x));
+            let kind = self.kind();
+            let count = self.count();
+            let page = self.page().map(|x| alloc::string::ToString::to_string(x));
+            let price = self.price();
+            let region = self.region().map(|x| alloc::string::ToString::to_string(x));
+            let flags = self.flags();
+            EventT {
+                id,
+                user,
+                kind,
+                count,
+                page,
+                price,
+                region,
+                flags,
+            }
+        }
+
+        #[inline]
+        pub fn id(&self) -> Option<u64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u64>(Event::VT_ID, None) }
+        }
+        #[inline]
+        pub fn user(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Event::VT_USER, None)
+            }
+        }
+        #[inline]
+        pub fn kind(&self) -> Option<Kind> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<Kind>(Event::VT_KIND, None) }
+        }
+        #[inline]
+        pub fn count(&self) -> Option<u32> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u32>(Event::VT_COUNT, None) }
+        }
+        #[inline]
+        pub fn page(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Event::VT_PAGE, None)
+            }
+        }
+        #[inline]
+        pub fn price(&self) -> Option<i64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<i64>(Event::VT_PRICE, None) }
+        }
+        #[inline]
+        pub fn region(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Event::VT_REGION, None)
+            }
+        }
+        #[inline]
+        pub fn flags(&self) -> Option<u32> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u32>(Event::VT_FLAGS, None) }
+        }
+    }
+
+    impl ::flatbuffers::Verifiable for Event<'_> {
+        #[inline]
+        fn run_verifier(
+            v: &mut ::flatbuffers::Verifier,
+            pos: usize,
+        ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+            v.visit_table(pos)?
+                .visit_field::<u64>("id", Self::VT_ID, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("user", Self::VT_USER, false)?
+                .visit_field::<Kind>("kind", Self::VT_KIND, false)?
+                .visit_field::<u32>("count", Self::VT_COUNT, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("page", Self::VT_PAGE, false)?
+                .visit_field::<i64>("price", Self::VT_PRICE, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>(
+                    "region",
+                    Self::VT_REGION,
+                    false,
+                )?
+                .visit_field::<u32>("flags", Self::VT_FLAGS, false)?
+                .finish();
+            Ok(())
+        }
+    }
+    pub struct EventArgs<'a> {
+        pub id: Option<u64>,
+        pub user: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub kind: Option<Kind>,
+        pub count: Option<u32>,
+        pub page: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub price: Option<i64>,
+        pub region: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub flags: Option<u32>,
+    }
+    impl<'a> Default for EventArgs<'a> {
+        #[inline]
+        fn default() -> Self {
+            EventArgs {
+                id: None,
+                user: None,
+                kind: None,
+                count: None,
+                page: None,
+                price: None,
+                region: None,
+                flags: None,
+            }
+        }
+    }
+
+    pub struct EventBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+        fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+    }
+    impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EventBuilder<'a, 'b, A> {
+        #[inline]
+        pub fn add_id(&mut self, id: u64) {
+            self.fbb_.push_slot_always::<u64>(Event::VT_ID, id);
+        }
+        #[inline]
+        pub fn add_user(&mut self, user: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Event::VT_USER, user);
+        }
+        #[inline]
+        pub fn add_kind(&mut self, kind: Kind) {
+            self.fbb_.push_slot_always::<Kind>(Event::VT_KIND, kind);
+        }
+        #[inline]
+        pub fn add_count(&mut self, count: u32) {
+            self.fbb_.push_slot_always::<u32>(Event::VT_COUNT, count);
+        }
+        #[inline]
+        pub fn add_page(&mut self, page: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Event::VT_PAGE, page);
+        }
+        #[inline]
+        pub fn add_price(&mut self, price: i64) {
+            self.fbb_.push_slot_always::<i64>(Event::VT_PRICE, price);
+        }
+        #[inline]
+        pub fn add_region(&mut self, region: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Event::VT_REGION, region);
+        }
+        #[inline]
+        pub fn add_flags(&mut self, flags: u32) {
+            self.fbb_.push_slot_always::<u32>(Event::VT_FLAGS, flags);
+        }
+        #[inline]
+        pub fn new(
+            _fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        ) -> EventBuilder<'a, 'b, A> {
+            let start = _fbb.start_table();
+            EventBuilder {
+                fbb_: _fbb,
+                start_: start,
+            }
+        }
+        #[inline]
+        pub fn finish(self) -> ::flatbuffers::WIPOffset<Event<'a>> {
+            let o = self.fbb_.end_table(self.start_);
+            ::flatbuffers::WIPOffset::new(o.value())
+        }
+    }
+
+    impl ::core::fmt::Debug for Event<'_> {
+        fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            let mut ds = f.debug_struct("Event");
+            ds.field("id", &self.id());
+            ds.field("user", &self.user());
+            ds.field("kind", &self.kind());
+            ds.field("count", &self.count());
+            ds.field("page", &self.page());
+            ds.field("price", &self.price());
+            ds.field("region", &self.region());
+            ds.field("flags", &self.flags());
+            ds.finish()
+        }
+    }
+    #[non_exhaustive]
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct EventT {
+        pub id: Option<u64>,
+        pub user: Option<alloc::string::String>,
+        pub kind: Option<Kind>,
+        pub count: Option<u32>,
+        pub page: Option<alloc::string::String>,
+        pub price: Option<i64>,
+        pub region: Option<alloc::string::String>,
+        pub flags: Option<u32>,
+    }
+    impl Default for EventT {
+        fn default() -> Self {
+            Self {
+                id: None,
+                user: None,
+                kind: None,
+                count: None,
+                page: None,
+                price: None,
+                region: None,
+                flags: None,
+            }
+        }
+    }
+    impl EventT {
+        pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+            &self,
+            _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>,
+        ) -> ::flatbuffers::WIPOffset<Event<'b>> {
+            let id = self.id;
+            let user = self.user.as_ref().map(|x| _fbb.create_string(x));
+            let kind = self.kind;
+            let count = self.count;
+            let page = self.page.as_ref().map(|x| _fbb.create_string(x));
+            let price = self.price;
+            let region = self.region.as_ref().map(|x| _fbb.create_string(x));
+            let flags = self.flags;
+            Event::create(
+                _fbb,
+                &EventArgs {
+                    id,
+                    user,
+                    kind,
+                    count,
+                    page,
+                    price,
+                    region,
+                    flags,
+                },
+            )
+        }
+    }
+    pub enum ProfileOffset {}
+    #[derive(Copy, Clone, PartialEq)]
+
+    pub struct Profile<'a> {
+        pub _tab: ::flatbuffers::Table<'a>,
+    }
+
+    impl<'a> ::flatbuffers::Follow<'a> for Profile<'a> {
+        type Inner = Profile<'a>;
+        #[inline]
+        unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+            Self {
+                _tab: unsafe { ::flatbuffers::Table::new(buf, loc) },
+            }
+        }
+    }
+
+    impl<'a> Profile<'a> {
+        pub const VT_ID: ::flatbuffers::VOffsetT = 4;
+        pub const VT_NAME: ::flatbuffers::VOffsetT = 6;
+        pub const VT_EMAIL: ::flatbuffers::VOffsetT = 8;
+        pub const VT_AGE: ::flatbuffers::VOffsetT = 10;
+        pub const VT_COUNTRY: ::flatbuffers::VOffsetT = 12;
+        pub const VT_CITY: ::flatbuffers::VOffsetT = 14;
+        pub const VT_SCORE: ::flatbuffers::VOffsetT = 16;
+        pub const VT_LEVEL: ::flatbuffers::VOffsetT = 18;
+        pub const VT_CREATED: ::flatbuffers::VOffsetT = 20;
+        pub const VT_UPDATED: ::flatbuffers::VOffsetT = 22;
+        pub const VT_PLAN: ::flatbuffers::VOffsetT = 24;
+        pub const VT_VISITS: ::flatbuffers::VOffsetT = 26;
+        pub const VT_SPENT: ::flatbuffers::VOffsetT = 28;
+        pub const VT_REFERRER: ::flatbuffers::VOffsetT = 30;
+        pub const VT_LANG: ::flatbuffers::VOffsetT = 32;
+        pub const VT_ACTIVE: ::flatbuffers::VOffsetT = 34;
+
+        #[inline]
+        pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+            Profile { _tab: table }
+        }
+        #[allow(unused_mut)]
+        pub fn create<
+            'bldr: 'args,
+            'args: 'mut_bldr,
+            'mut_bldr,
+            A: ::flatbuffers::Allocator + 'bldr,
+        >(
+            _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+            args: &'args ProfileArgs<'args>,
+        ) -> ::flatbuffers::WIPOffset<Profile<'bldr>> {
+            let mut builder = ProfileBuilder::new(_fbb);
+            if let Some(x) = args.spent {
+                builder.add_spent(x);
+            }
+            if let Some(x) = args.updated {
+                builder.add_updated(x);
+            }
+            if let Some(x) = args.created {
+                builder.add_created(x);
+            }
+            if let Some(x) = args.score {
+                builder.add_score(x);
+            }
+            if let Some(x) = args.id {
+                builder.add_id(x);
+            }
+            if let Some(x) = args.lang {
+                builder.add_lang(x);
+            }
+            if let Some(x) = args.referrer {
+                builder.add_referrer(x);
+            }
+            if let Some(x) = args.visits {
+                builder.add_visits(x);
+            }
+            if let Some(x) = args.level {
+                builder.add_level(x);
+            }
+            if let Some(x) = args.city {
+                builder.add_city(x);
+            }
+            if let Some(x) = args.country {
+                builder.add_country(x);
+            }
+            if let Some(x) = args.age {
+                builder.add_age(x);
+            }
+            if let Some(x) = args.email {
+                builder.add_email(x);
+            }
+            if let Some(x) = args.name {
+                builder.add_name(x);
+            }
+            if let Some(x) = args.active {
+                builder.add_active(x);
+            }
+            if let Some(x) = args.plan {
+                builder.add_plan(x);
+            }
+            builder.finish()
+        }
+
+        pub fn unpack(&self) -> ProfileT {
+            let id = self.id();
+            let name = self.name().map(|x| alloc::string::ToString::to_string(x));
+            let email = self.email().map(|x| alloc::string::ToString::to_string(x));
+            let age = self.age();
+            let country = self
+                .country()
+                .map(|x| alloc::string::ToString::to_string(x));
+            let city = self.city().map(|x| alloc::string::ToString::to_string(x));
+            let score = self.score();
+            let level = self.level();
+            let created = self.created();
+            let updated = self.updated();
+            let plan = self.plan();
+            let visits = self.visits();
+            let spent = self.spent();
+            let referrer = self
+                .referrer()
+                .map(|x| alloc::string::ToString::to_string(x));
+            let lang = self.lang().map(|x| alloc::string::ToString::to_string(x));
+            let active = self.active();
+            ProfileT {
+                id,
+                name,
+                email,
+                age,
+                country,
+                city,
+                score,
+                level,
+                created,
+                updated,
+                plan,
+                visits,
+                spent,
+                referrer,
+                lang,
+                active,
+            }
+        }
+
+        #[inline]
+        pub fn id(&self) -> Option<u64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u64>(Profile::VT_ID, None) }
+        }
+        #[inline]
+        pub fn name(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Profile::VT_NAME, None)
+            }
+        }
+        #[inline]
+        pub fn email(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Profile::VT_EMAIL, None)
+            }
+        }
+        #[inline]
+        pub fn age(&self) -> Option<u32> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u32>(Profile::VT_AGE, None) }
+        }
+        #[inline]
+        pub fn country(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Profile::VT_COUNTRY, None)
+            }
+        }
+        #[inline]
+        pub fn city(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Profile::VT_CITY, None)
+            }
+        }
+        #[inline]
+        pub fn score(&self) -> Option<i64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<i64>(Profile::VT_SCORE, None) }
+        }
+        #[inline]
+        pub fn level(&self) -> Option<u32> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u32>(Profile::VT_LEVEL, None) }
+        }
+        #[inline]
+        pub fn created(&self) -> Option<i64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<i64>(Profile::VT_CREATED, None) }
+        }
+        #[inline]
+        pub fn updated(&self) -> Option<i64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<i64>(Profile::VT_UPDATED, None) }
+        }
+        #[inline]
+        pub fn plan(&self) -> Option<Kind> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<Kind>(Profile::VT_PLAN, None) }
+        }
+        #[inline]
+        pub fn visits(&self) -> Option<u32> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u32>(Profile::VT_VISITS, None) }
+        }
+        #[inline]
+        pub fn spent(&self) -> Option<i64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<i64>(Profile::VT_SPENT, None) }
+        }
+        #[inline]
+        pub fn referrer(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Profile::VT_REFERRER, None)
+            }
+        }
+        #[inline]
+        pub fn lang(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Profile::VT_LANG, None)
+            }
+        }
+        #[inline]
+        pub fn active(&self) -> Option<bool> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<bool>(Profile::VT_ACTIVE, None) }
+        }
+    }
+
+    impl ::flatbuffers::Verifiable for Profile<'_> {
+        #[inline]
+        fn run_verifier(
+            v: &mut ::flatbuffers::Verifier,
+            pos: usize,
+        ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+            v.visit_table(pos)?
+                .visit_field::<u64>("id", Self::VT_ID, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>(
+                    "email",
+                    Self::VT_EMAIL,
+                    false,
+                )?
+                .visit_field::<u32>("age", Self::VT_AGE, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>(
+                    "country",
+                    Self::VT_COUNTRY,
+                    false,
+                )?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("city", Self::VT_CITY, false)?
+                .visit_field::<i64>("score", Self::VT_SCORE, false)?
+                .visit_field::<u32>("level", Self::VT_LEVEL, false)?
+                .visit_field::<i64>("created", Self::VT_CREATED, false)?
+                .visit_field::<i64>("updated", Self::VT_UPDATED, false)?
+                .visit_field::<Kind>("plan", Self::VT_PLAN, false)?
+                .visit_field::<u32>("visits", Self::VT_VISITS, false)?
+                .visit_field::<i64>("spent", Self::VT_SPENT, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>(
+                    "referrer",
+                    Self::VT_REFERRER,
+                    false,
+                )?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("lang", Self::VT_LANG, false)?
+                .visit_field::<bool>("active", Self::VT_ACTIVE, false)?
+                .finish();
+            Ok(())
+        }
+    }
+    pub struct ProfileArgs<'a> {
+        pub id: Option<u64>,
+        pub name: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub email: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub age: Option<u32>,
+        pub country: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub city: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub score: Option<i64>,
+        pub level: Option<u32>,
+        pub created: Option<i64>,
+        pub updated: Option<i64>,
+        pub plan: Option<Kind>,
+        pub visits: Option<u32>,
+        pub spent: Option<i64>,
+        pub referrer: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub lang: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub active: Option<bool>,
+    }
+    impl<'a> Default for ProfileArgs<'a> {
+        #[inline]
+        fn default() -> Self {
+            ProfileArgs {
+                id: None,
+                name: None,
+                email: None,
+                age: None,
+                country: None,
+                city: None,
+                score: None,
+                level: None,
+                created: None,
+                updated: None,
+                plan: None,
+                visits: None,
+                spent: None,
+                referrer: None,
+                lang: None,
+                active: None,
+            }
+        }
+    }
+
+    pub struct ProfileBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+        fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+    }
+    impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ProfileBuilder<'a, 'b, A> {
+        #[inline]
+        pub fn add_id(&mut self, id: u64) {
+            self.fbb_.push_slot_always::<u64>(Profile::VT_ID, id);
+        }
+        #[inline]
+        pub fn add_name(&mut self, name: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Profile::VT_NAME, name);
+        }
+        #[inline]
+        pub fn add_email(&mut self, email: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Profile::VT_EMAIL, email);
+        }
+        #[inline]
+        pub fn add_age(&mut self, age: u32) {
+            self.fbb_.push_slot_always::<u32>(Profile::VT_AGE, age);
+        }
+        #[inline]
+        pub fn add_country(&mut self, country: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Profile::VT_COUNTRY, country);
+        }
+        #[inline]
+        pub fn add_city(&mut self, city: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Profile::VT_CITY, city);
+        }
+        #[inline]
+        pub fn add_score(&mut self, score: i64) {
+            self.fbb_.push_slot_always::<i64>(Profile::VT_SCORE, score);
+        }
+        #[inline]
+        pub fn add_level(&mut self, level: u32) {
+            self.fbb_.push_slot_always::<u32>(Profile::VT_LEVEL, level);
+        }
+        #[inline]
+        pub fn add_created(&mut self, created: i64) {
+            self.fbb_
+                .push_slot_always::<i64>(Profile::VT_CREATED, created);
+        }
+        #[inline]
+        pub fn add_updated(&mut self, updated: i64) {
+            self.fbb_
+                .push_slot_always::<i64>(Profile::VT_UPDATED, updated);
+        }
+        #[inline]
+        pub fn add_plan(&mut self, plan: Kind) {
+            self.fbb_.push_slot_always::<Kind>(Profile::VT_PLAN, plan);
+        }
+        #[inline]
+        pub fn add_visits(&mut self, visits: u32) {
+            self.fbb_
+                .push_slot_always::<u32>(Profile::VT_VISITS, visits);
+        }
+        #[inline]
+        pub fn add_spent(&mut self, spent: i64) {
+            self.fbb_.push_slot_always::<i64>(Profile::VT_SPENT, spent);
+        }
+        #[inline]
+        pub fn add_referrer(&mut self, referrer: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Profile::VT_REFERRER, referrer);
+        }
+        #[inline]
+        pub fn add_lang(&mut self, lang: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Profile::VT_LANG, lang);
+        }
+        #[inline]
+        pub fn add_active(&mut self, active: bool) {
+            self.fbb_
+                .push_slot_always::<bool>(Profile::VT_ACTIVE, active);
+        }
+        #[inline]
+        pub fn new(
+            _fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        ) -> ProfileBuilder<'a, 'b, A> {
+            let start = _fbb.start_table();
+            ProfileBuilder {
+                fbb_: _fbb,
+                start_: start,
+            }
+        }
+        #[inline]
+        pub fn finish(self) -> ::flatbuffers::WIPOffset<Profile<'a>> {
+            let o = self.fbb_.end_table(self.start_);
+            ::flatbuffers::WIPOffset::new(o.value())
+        }
+    }
+
+    impl ::core::fmt::Debug for Profile<'_> {
+        fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            let mut ds = f.debug_struct("Profile");
+            ds.field("id", &self.id());
+            ds.field("name", &self.name());
+            ds.field("email", &self.email());
+            ds.field("age", &self.age());
+            ds.field("country", &self.country());
+            ds.field("city", &self.city());
+            ds.field("score", &self.score());
+            ds.field("level", &self.level());
+            ds.field("created", &self.created());
+            ds.field("updated", &self.updated());
+            ds.field("plan", &self.plan());
+            ds.field("visits", &self.visits());
+            ds.field("spent", &self.spent());
+            ds.field("referrer", &self.referrer());
+            ds.field("lang", &self.lang());
+            ds.field("active", &self.active());
+            ds.finish()
+        }
+    }
+    #[non_exhaustive]
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct ProfileT {
+        pub id: Option<u64>,
+        pub name: Option<alloc::string::String>,
+        pub email: Option<alloc::string::String>,
+        pub age: Option<u32>,
+        pub country: Option<alloc::string::String>,
+        pub city: Option<alloc::string::String>,
+        pub score: Option<i64>,
+        pub level: Option<u32>,
+        pub created: Option<i64>,
+        pub updated: Option<i64>,
+        pub plan: Option<Kind>,
+        pub visits: Option<u32>,
+        pub spent: Option<i64>,
+        pub referrer: Option<alloc::string::String>,
+        pub lang: Option<alloc::string::String>,
+        pub active: Option<bool>,
+    }
+    impl Default for ProfileT {
+        fn default() -> Self {
+            Self {
+                id: None,
+                name: None,
+                email: None,
+                age: None,
+                country: None,
+                city: None,
+                score: None,
+                level: None,
+                created: None,
+                updated: None,
+                plan: None,
+                visits: None,
+                spent: None,
+                referrer: None,
+                lang: None,
+                active: None,
+            }
+        }
+    }
+    impl ProfileT {
+        pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+            &self,
+            _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>,
+        ) -> ::flatbuffers::WIPOffset<Profile<'b>> {
+            let id = self.id;
+            let name = self.name.as_ref().map(|x| _fbb.create_string(x));
+            let email = self.email.as_ref().map(|x| _fbb.create_string(x));
+            let age = self.age;
+            let country = self.country.as_ref().map(|x| _fbb.create_string(x));
+            let city = self.city.as_ref().map(|x| _fbb.create_string(x));
+            let score = self.score;
+            let level = self.level;
+            let created = self.created;
+            let updated = self.updated;
+            let plan = self.plan;
+            let visits = self.visits;
+            let spent = self.spent;
+            let referrer = self.referrer.as_ref().map(|x| _fbb.create_string(x));
+            let lang = self.lang.as_ref().map(|x| _fbb.create_string(x));
+            let active = self.active;
+            Profile::create(
+                _fbb,
+                &ProfileArgs {
+                    id,
+                    name,
+                    email,
+                    age,
+                    country,
+                    city,
+                    score,
+                    level,
+                    created,
+                    updated,
+                    plan,
+                    visits,
+                    spent,
+                    referrer,
+                    lang,
+                    active,
+                },
+            )
+        }
+    }
+    pub enum SummaryOffset {}
+    #[derive(Copy, Clone, PartialEq)]
+
+    pub struct Summary<'a> {
+        pub _tab: ::flatbuffers::Table<'a>,
+    }
+
+    impl<'a> ::flatbuffers::Follow<'a> for Summary<'a> {
+        type Inner = Summary<'a>;
+        #[inline]
+        unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+            Self {
+                _tab: unsafe { ::flatbuffers::Table::new(buf, loc) },
+            }
+        }
+    }
+
+    impl<'a> Summary<'a> {
+        pub const VT_ID: ::flatbuffers::VOffsetT = 4;
+        pub const VT_USER: ::flatbuffers::VOffsetT = 6;
+        pub const VT_LABEL: ::flatbuffers::VOffsetT = 8;
+        pub const VT_TOTAL: ::flatbuffers::VOffsetT = 10;
+        pub const VT_COUNT: ::flatbuffers::VOffsetT = 12;
+        pub const VT_KIND: ::flatbuffers::VOffsetT = 14;
+        pub const VT_REGION: ::flatbuffers::VOffsetT = 16;
+
+        #[inline]
+        pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+            Summary { _tab: table }
+        }
+        #[allow(unused_mut)]
+        pub fn create<
+            'bldr: 'args,
+            'args: 'mut_bldr,
+            'mut_bldr,
+            A: ::flatbuffers::Allocator + 'bldr,
+        >(
+            _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+            args: &'args SummaryArgs<'args>,
+        ) -> ::flatbuffers::WIPOffset<Summary<'bldr>> {
+            let mut builder = SummaryBuilder::new(_fbb);
+            if let Some(x) = args.total {
+                builder.add_total(x);
+            }
+            if let Some(x) = args.id {
+                builder.add_id(x);
+            }
+            if let Some(x) = args.region {
+                builder.add_region(x);
+            }
+            if let Some(x) = args.count {
+                builder.add_count(x);
+            }
+            if let Some(x) = args.label {
+                builder.add_label(x);
+            }
+            if let Some(x) = args.user {
+                builder.add_user(x);
+            }
+            if let Some(x) = args.kind {
+                builder.add_kind(x);
+            }
+            builder.finish()
+        }
+
+        pub fn unpack(&self) -> SummaryT {
+            let id = self.id();
+            let user = self.user().map(|x| alloc::string::ToString::to_string(x));
+            let label = self.label().map(|x| alloc::string::ToString::to_string(x));
+            let total = self.total();
+            let count = self.count();
+            let kind = self.kind();
+            let region = self.region().map(|x| alloc::string::ToString::to_string(x));
+            SummaryT {
+                id,
+                user,
+                label,
+                total,
+                count,
+                kind,
+                region,
+            }
+        }
+
+        #[inline]
+        pub fn id(&self) -> Option<u64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u64>(Summary::VT_ID, None) }
+        }
+        #[inline]
+        pub fn user(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Summary::VT_USER, None)
+            }
+        }
+        #[inline]
+        pub fn label(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Summary::VT_LABEL, None)
+            }
+        }
+        #[inline]
+        pub fn total(&self) -> Option<i64> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<i64>(Summary::VT_TOTAL, None) }
+        }
+        #[inline]
+        pub fn count(&self) -> Option<u32> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<u32>(Summary::VT_COUNT, None) }
+        }
+        #[inline]
+        pub fn kind(&self) -> Option<Kind> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe { self._tab.get::<Kind>(Summary::VT_KIND, None) }
+        }
+        #[inline]
+        pub fn region(&self) -> Option<&'a str> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self._tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(Summary::VT_REGION, None)
+            }
+        }
+    }
+
+    impl ::flatbuffers::Verifiable for Summary<'_> {
+        #[inline]
+        fn run_verifier(
+            v: &mut ::flatbuffers::Verifier,
+            pos: usize,
+        ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+            v.visit_table(pos)?
+                .visit_field::<u64>("id", Self::VT_ID, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("user", Self::VT_USER, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>(
+                    "label",
+                    Self::VT_LABEL,
+                    false,
+                )?
+                .visit_field::<i64>("total", Self::VT_TOTAL, false)?
+                .visit_field::<u32>("count", Self::VT_COUNT, false)?
+                .visit_field::<Kind>("kind", Self::VT_KIND, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>(
+                    "region",
+                    Self::VT_REGION,
+                    false,
+                )?
+                .finish();
+            Ok(())
+        }
+    }
+    pub struct SummaryArgs<'a> {
+        pub id: Option<u64>,
+        pub user: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub label: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub total: Option<i64>,
+        pub count: Option<u32>,
+        pub kind: Option<Kind>,
+        pub region: Option<::flatbuffers::WIPOffset<&'a str>>,
+    }
+    impl<'a> Default for SummaryArgs<'a> {
+        #[inline]
+        fn default() -> Self {
+            SummaryArgs {
+                id: None,
+                user: None,
+                label: None,
+                total: None,
+                count: None,
+                kind: None,
+                region: None,
+            }
+        }
+    }
+
+    pub struct SummaryBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+        fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+    }
+    impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SummaryBuilder<'a, 'b, A> {
+        #[inline]
+        pub fn add_id(&mut self, id: u64) {
+            self.fbb_.push_slot_always::<u64>(Summary::VT_ID, id);
+        }
+        #[inline]
+        pub fn add_user(&mut self, user: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Summary::VT_USER, user);
+        }
+        #[inline]
+        pub fn add_label(&mut self, label: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Summary::VT_LABEL, label);
+        }
+        #[inline]
+        pub fn add_total(&mut self, total: i64) {
+            self.fbb_.push_slot_always::<i64>(Summary::VT_TOTAL, total);
+        }
+        #[inline]
+        pub fn add_count(&mut self, count: u32) {
+            self.fbb_.push_slot_always::<u32>(Summary::VT_COUNT, count);
+        }
+        #[inline]
+        pub fn add_kind(&mut self, kind: Kind) {
+            self.fbb_.push_slot_always::<Kind>(Summary::VT_KIND, kind);
+        }
+        #[inline]
+        pub fn add_region(&mut self, region: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Summary::VT_REGION, region);
+        }
+        #[inline]
+        pub fn new(
+            _fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        ) -> SummaryBuilder<'a, 'b, A> {
+            let start = _fbb.start_table();
+            SummaryBuilder {
+                fbb_: _fbb,
+                start_: start,
+            }
+        }
+        #[inline]
+        pub fn finish(self) -> ::flatbuffers::WIPOffset<Summary<'a>> {
+            let o = self.fbb_.end_table(self.start_);
+            ::flatbuffers::WIPOffset::new(o.value())
+        }
+    }
+
+    impl ::core::fmt::Debug for Summary<'_> {
+        fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            let mut ds = f.debug_struct("Summary");
+            ds.field("id", &self.id());
+            ds.field("user", &self.user());
+            ds.field("label", &self.label());
+            ds.field("total", &self.total());
+            ds.field("count", &self.count());
+            ds.field("kind", &self.kind());
+            ds.field("region", &self.region());
+            ds.finish()
+        }
+    }
+    #[non_exhaustive]
+    #[derive(Debug, Clone, PartialEq)]
+    pub struct SummaryT {
+        pub id: Option<u64>,
+        pub user: Option<alloc::string::String>,
+        pub label: Option<alloc::string::String>,
+        pub total: Option<i64>,
+        pub count: Option<u32>,
+        pub kind: Option<Kind>,
+        pub region: Option<alloc::string::String>,
+    }
+    impl Default for SummaryT {
+        fn default() -> Self {
+            Self {
+                id: None,
+                user: None,
+                label: None,
+                total: None,
+                count: None,
+                kind: None,
+                region: None,
+            }
+        }
+    }
+    impl SummaryT {
+        pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+            &self,
+            _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>,
+        ) -> ::flatbuffers::WIPOffset<Summary<'b>> {
+            let id = self.id;
+            let user = self.user.as_ref().map(|x| _fbb.create_string(x));
+            let label = self.label.as_ref().map(|x| _fbb.create_string(x));
+            let total = self.total;
+            let count = self.count;
+            let kind = self.kind;
+            let region = self.region.as_ref().map(|x| _fbb.create_string(x));
+            Summary::create(
+                _fbb,
+                &SummaryArgs {
+                    id,
+                    user,
+                    label,
+                    total,
+                    count,
+                    kind,
+                    region,
                 },
             )
         }
