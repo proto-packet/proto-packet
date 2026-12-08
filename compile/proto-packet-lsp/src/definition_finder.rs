@@ -1,9 +1,6 @@
-use crate::{IndexedFile, ProjectIndex, SchemaFileChecker};
+use crate::{IndexedFile, ProjectIndex};
 use lex::lexer::Span;
-use proto_packet_gen::SchemaWriter;
-use proto_packet_parse::{ParseError, SchemaFileTree, TypeDecTree};
-use proto_packet_tree::SchemaFile;
-use proto_packet_validate::SchemaFileValidator;
+use proto_packet_parse::{SchemaFileTree, SchemaFormatter, TypeDecTree};
 use std::path::{Path, PathBuf};
 
 /// The declaration of a type that a name in a schema file names.
@@ -38,19 +35,18 @@ impl Definition {
         self.name
     }
 
-    /// Gets the declaration as the schema writes it, with its comments.
+    /// Gets the declaration as its schema file has it once formatted, with its comments.
     ///
     /// # Note
-    /// - A declaration in a schema file that isn't valid is only its keyword & its name.
+    /// - A declaration in a schema file that can't be parsed is only its keyword & its name.
     pub(crate) fn declaration(&self) -> String {
         let name: &str = self.type_name.text(self.source());
-        let (tree, errors): (SchemaFileTree, Vec<ParseError>) =
-            SchemaFileTree::parse_source_partial(self.source());
-        if errors.is_empty()
-            && let Some(written) = self.written(&tree, name)
+        if let Ok(formatted) = SchemaFormatter.format(self.source())
+            && let Some(declaration) = self.formatted(formatted.as_str(), name)
         {
-            return written;
+            return declaration;
         }
+        let (tree, _): (SchemaFileTree, _) = SchemaFileTree::parse_source_partial(self.source());
         match tree
             .type_decs
             .iter()
@@ -61,15 +57,14 @@ impl Definition {
         }
     }
 
-    /// Gets the declaration with the `name` of the parsed `tree`, as the schema writes it.
-    ///
-    /// There is none when the schema file isn't valid.
-    fn written(&self, tree: &SchemaFileTree, name: &str) -> Option<String> {
-        let schema_file: SchemaFile =
-            SchemaFileValidator::new(self.source(), &SchemaFileChecker::config_mods())
-                .validate(tree)
-                .ok()?;
-        Some(SchemaWriter.text(schema_file.type_dec_with_name(name)?))
+    /// Gets the declaration with the `name` in the `formatted` source of its schema file.
+    fn formatted(&self, formatted: &str, name: &str) -> Option<String> {
+        let tree: SchemaFileTree = SchemaFileTree::parse_source(formatted).ok()?;
+        let type_dec: &TypeDecTree = tree
+            .type_decs
+            .iter()
+            .find(|type_dec: &&TypeDecTree| type_dec.type_name().text(formatted) == name)?;
+        Some(type_dec.span_with_comments().text(formatted).to_string())
     }
 }
 

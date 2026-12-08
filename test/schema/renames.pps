@@ -43,9 +43,11 @@ message Labeled {
     link: NodeRef = 2;
 }
 
-// An enum renamed in Rust, with a renamed case.
+// An enum renamed in Rust, with a renamed case & a reserved tag number.
 enum Shade {
     config rust.name = "Tone";
+
+    reserved 3;
 
     // A case.
     Light = 1;

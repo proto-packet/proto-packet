@@ -9,7 +9,7 @@ use lex::lexer::Token;
 /// - Each import, type declaration, field, case, call & statement is on its own line.
 /// - A line is indented by four spaces for each block it is in.
 /// - The blank lines of the file are kept, but at most one in a row.
-/// - No blank line is at the start or the end of a block.
+/// - No blank line is at the end of a block.
 /// - A blank line is after the imports & between the type declarations.
 /// - A blank line is after the config & the reserved statements of a type.
 /// - A comment at the end of a line stays at the end of the line.

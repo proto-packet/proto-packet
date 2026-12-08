@@ -9,6 +9,7 @@ use proto_packet_tree::{
 ///
 /// # Note
 /// - The text is for the docs of generated code, so it has the comments of each element.
+/// - The text is formatted, so `packet fmt` leaves it as it is.
 #[must_use]
 #[derive(Copy, Clone, Debug, Default)]
 pub struct SchemaWriter;
@@ -222,7 +223,8 @@ impl SchemaWriter {
     /// Gets the schema text of the body of a type, from its `{` to its `}`.
     ///
     /// # Note
-    /// - The `config` & the `reserved` items go first, with a blank line before the `members`.
+    /// - The `config`, the `reserved` items & the `members` are in that order.
+    /// - A blank line is between each two of them.
     fn body_text(
         &self,
         config: &Config,
@@ -237,6 +239,9 @@ impl SchemaWriter {
         }
         let mut text: String = "{\n".to_string();
         text.push_str(self.config_leading_text(config).as_str());
+        if !config.is_empty() && !reserved.is_empty() {
+            text.push('\n');
+        }
         text.push_str(reserved.as_str());
         if !members.is_empty() && (!config.is_empty() || !reserved.is_empty()) {
             text.push('\n');
