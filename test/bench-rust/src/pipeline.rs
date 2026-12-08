@@ -1,7 +1,8 @@
 //! The main pipeline: validate an input, read most of its fields, & then build & encode a summary.
 //!
 //! # Note
-//! - A row runs over 2,048 different inputs with each field present at a rate, so the branches can't learn one input.
+//! - A row runs over enough different inputs that a branch predictor can't learn them, with each field present at a rate.
+//! - The inputs are one after another in one buffer, as a program reads them from a network buffer.
 //! - The fields are read in a scrambled order, as a program reads them, not in the order of their tag numbers.
 //! - The summary is written to a buffer that is reused.
 //! - Cap'n Proto has no pass that validates a message: a reader checks each pointer as it follows it.
@@ -11,7 +12,7 @@ use crate::model::Rng;
 use std::hint::black_box;
 
 /// The number of different inputs of a row.
-const COUNT: usize = 2048;
+const COUNT: usize = 32_768;
 
 /// The rates at which the fields of an input are present, in percent.
 const RATES: [u64; 3] = [100, 75, 50];
@@ -246,28 +247,37 @@ impl Inputs {
     }
 }
 
-/// Encoded bytes that start at a multiple of 8, as Cap'n Proto reads them.
-pub struct Aligned {
+/// Encoded inputs one after another in one buffer, each at a multiple of 8 as Cap'n Proto reads them.
+pub struct Packed {
     words: Vec<u64>,
-    len: usize,
+    spans: Vec<(usize, usize)>,
 }
 
-impl Aligned {
-    fn new(bytes: &[u8]) -> Self {
-        let mut words: Vec<u64> = vec![0; bytes.len().div_ceil(8)];
-        for (word, chunk) in words.iter_mut().zip(bytes.chunks(8)) {
-            let mut padded: [u8; 8] = [0; 8];
-            padded[..chunk.len()].copy_from_slice(chunk);
-            *word = u64::from_ne_bytes(padded);
+impl Packed {
+    fn new(inputs: impl IntoIterator<Item = Vec<u8>>) -> Self {
+        let mut words: Vec<u64> = Vec::new();
+        let mut spans: Vec<(usize, usize)> = Vec::new();
+        for bytes in inputs {
+            spans.push((words.len(), bytes.len()));
+            for chunk in bytes.chunks(8) {
+                let mut padded: [u8; 8] = [0; 8];
+                padded[..chunk.len()].copy_from_slice(chunk);
+                words.push(u64::from_ne_bytes(padded));
+            }
         }
-        Self {
-            words,
-            len: bytes.len(),
-        }
+        Self { words, spans }
     }
 
-    fn bytes(&self) -> &[u8] {
-        unsafe { std::slice::from_raw_parts(self.words.as_ptr().cast::<u8>(), self.len) }
+    /// Gets the bytes of each input.
+    fn iter(&self) -> impl Iterator<Item = &[u8]> {
+        self.spans.iter().map(|(start, len)| unsafe {
+            std::slice::from_raw_parts(self.words.as_ptr().add(*start).cast::<u8>(), *len)
+        })
+    }
+
+    /// Gets the average length of an input.
+    fn average_len(&self) -> f64 {
+        self.spans.iter().map(|(_, len)| len).sum::<usize>() as f64 / self.spans.len() as f64
     }
 }
 
@@ -805,7 +815,7 @@ mod capnp {
     //! Cap'n Proto, with a struct for each input, an optional number as a union with a void case, & a scratch space
     //! that is reused for the summary.
 
-    use super::{Aligned, Format, Profile, Summary, Tiny, profile_count, profile_total};
+    use super::{Format, Packed, Profile, Summary, Tiny, profile_count, profile_total};
     use crate::bench_capnp as cp;
     use capnp::message::{
         Builder, HeapAllocator, Reader, ReaderOptions, ScratchSpaceHeapAllocator,
@@ -1064,8 +1074,8 @@ mod capnp {
         }
 
         fn read_summary(bytes: &[u8]) -> Summary {
-            let aligned: Aligned = Aligned::new(bytes);
-            let message: Reader<NoAllocSliceSegments<'_>> = open(aligned.bytes());
+            let aligned: Packed = Packed::new([bytes.to_vec()]);
+            let message: Reader<NoAllocSliceSegments<'_>> = open(aligned.iter().next().unwrap());
             let summary: cp::summary::Reader<'_> = message.get_root().unwrap();
             Summary {
                 id: get_option!(summary, get_id, summary::id),
@@ -1342,13 +1352,13 @@ fn measure<F: Format>(
     harness: &Harness,
     records: &mut Vec<Record>,
     dataset: &'static str,
-    inputs: &[Aligned],
+    inputs: &Packed,
     expected: &[Summary],
     run: fn(&mut F, &[u8]) -> usize,
 ) {
     let mut format: F = F::default();
     for (input, expected) in inputs.iter().zip(expected) {
-        run(&mut format, input.bytes());
+        run(&mut format, input);
         assert_eq!(
             &F::read_summary(format.summary()),
             expected,
@@ -1358,8 +1368,8 @@ fn measure<F: Format>(
     }
     let time: f64 = harness.measure(|| {
         let mut len: usize = 0;
-        for input in inputs {
-            len += run(&mut format, black_box(input.bytes()));
+        for input in inputs.iter() {
+            len += run(&mut format, black_box(input));
         }
         len
     });
@@ -1372,43 +1382,37 @@ fn measure<F: Format>(
             unit,
         });
     };
-    let size: f64 = inputs
-        .iter()
-        .map(|input: &Aligned| input.len)
-        .sum::<usize>() as f64
-        / COUNT as f64;
-    push(records, "size", size, "bytes");
+    push(records, "size", inputs.average_len(), "bytes");
     push(records, "pipeline", time / COUNT as f64, "ns");
 }
 
 /// Measures where the time of the ProtoPacket pipeline goes: validating, reading, & building & encoding.
 macro_rules! breakdown {
     ($harness:expr, $records:expr, $dataset:expr, $inputs:expr, $reference:ident, $parts:path, $build:path) => {{
-        let inputs: &[Aligned] = $inputs;
+        let inputs: &Packed = $inputs;
         let mut target: Vec<u8> = vec![0; 4096];
         let per_input = |time: f64| time / COUNT as f64;
         let validate: f64 = $harness.measure(|| {
             inputs
                 .iter()
-                .filter(|input: &&Aligned| {
-                    crate::pp_message::pipeline::$reference::validate(black_box(input.bytes()))
-                        .is_ok()
+                .filter(|input: &&[u8]| {
+                    crate::pp_message::pipeline::$reference::validate(black_box(input)).is_ok()
                 })
                 .count()
         });
         let read: f64 = $harness.measure(|| {
-            for input in inputs {
+            for input in inputs.iter() {
                 let input = unsafe {
-                    crate::pp_message::pipeline::$reference::new_unchecked(black_box(input.bytes()))
+                    crate::pp_message::pipeline::$reference::new_unchecked(black_box(input))
                 };
                 black_box($parts(input));
             }
         });
         let build: f64 = $harness.measure(|| {
             let mut len: usize = 0;
-            for input in inputs {
+            for input in inputs.iter() {
                 let input = unsafe {
-                    crate::pp_message::pipeline::$reference::new_unchecked(black_box(input.bytes()))
+                    crate::pp_message::pipeline::$reference::new_unchecked(black_box(input))
                 };
                 len += $build($parts(input), target.as_mut_slice());
             }
@@ -1446,22 +1450,17 @@ pub fn run(harness: &Harness, records: &mut Vec<Record>) {
 
         macro_rules! formats {
             ($($format:ty),*) => {$({
-                let encode = |bytes: Vec<u8>| Aligned::new(bytes.as_slice());
-                let inputs: Vec<Aligned> = tiny.iter().map(|input| encode(<$format>::encode_tiny(input))).collect();
+                let inputs: Packed = Packed::new(tiny.iter().map(<$format>::encode_tiny));
                 measure::<$format>(harness, records, TINY[index], &inputs, &tiny_expected, <$format>::tiny);
-                let inputs: Vec<Aligned> = event.iter().map(|input| encode(<$format>::encode_event(input))).collect();
+                let inputs: Packed = Packed::new(event.iter().map(<$format>::encode_event));
                 measure::<$format>(harness, records, EVENT[index], &inputs, &event_expected, <$format>::event);
-                let inputs: Vec<Aligned> = profile.iter().map(|input| encode(<$format>::encode_profile(input))).collect();
+                let inputs: Packed = Packed::new(profile.iter().map(<$format>::encode_profile));
                 measure::<$format>(harness, records, PROFILE[index], &inputs, &profile_expected, <$format>::profile);
             })*};
         }
         formats!(pp::Pp, fb::Fb, capnp::Capnp, prost::Prost);
 
-        let encode = |bytes: Vec<u8>| Aligned::new(bytes.as_slice());
-        let inputs: Vec<Aligned> = tiny
-            .iter()
-            .map(|input| encode(pp::Pp::encode_tiny(input)))
-            .collect();
+        let inputs: Packed = Packed::new(tiny.iter().map(pp::Pp::encode_tiny));
         breakdown!(
             harness,
             records,
@@ -1471,10 +1470,7 @@ pub fn run(harness: &Harness, records: &mut Vec<Record>) {
             pp::tiny_parts,
             pp::build_tiny
         );
-        let inputs: Vec<Aligned> = event
-            .iter()
-            .map(|input| encode(pp::Pp::encode_event(input)))
-            .collect();
+        let inputs: Packed = Packed::new(event.iter().map(pp::Pp::encode_event));
         breakdown!(
             harness,
             records,
@@ -1484,10 +1480,7 @@ pub fn run(harness: &Harness, records: &mut Vec<Record>) {
             pp::event_parts,
             pp::build_event
         );
-        let inputs: Vec<Aligned> = profile
-            .iter()
-            .map(|input| encode(pp::Pp::encode_profile(input)))
-            .collect();
+        let inputs: Packed = Packed::new(profile.iter().map(pp::Pp::encode_profile));
         breakdown!(
             harness,
             records,

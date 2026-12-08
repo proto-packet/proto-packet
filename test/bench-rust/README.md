@@ -106,9 +106,12 @@ Some cells mean something a little different for a format, & some are empty.
 ## Pipeline
 
 The `pipeline` rows time the main job of a service: validate an input, read most of its fields, &
-then build & encode a result. Each row runs over 2,048 different inputs, with each field present at
-100%, 75% or 50%, so the branches can't learn one input. The fields are read in a scrambled order,
-as a program reads them. Each time is for one input, & its bytes are the average input.
+then build & encode a result. Each row runs over 32,768 different inputs, with each field present at
+100%, 75% or 50%. The inputs are one after another in one buffer. The fields are read in a scrambled
+order, as a program reads them. Each time is for one input, & its bytes are the average input.
+
+A newer CPU can learn the branches of a few thousand inputs that repeat: with 2,048 inputs, an AMD
+EPYC 9555P validated the 8-field input almost 3 times faster than with 8,192.
 
 | Column                   | What is timed                                                     |
 |--------------------------|-------------------------------------------------------------------|
