@@ -14,5 +14,5 @@ workspace = true
 [dependencies]
 proto-packet-tree = { workspace = true }
 
-code-gen = { workspace = true, features = ["go", "python", "rust"] }
+code-gen = { workspace = true, features = ["go", "python", "rust", "typescript"] }
 custom-string = { workspace = true }

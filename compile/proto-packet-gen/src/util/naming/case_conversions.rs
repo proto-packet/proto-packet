@@ -48,3 +48,16 @@ pub(crate) fn pascal_case(name: &str) -> String {
     }
     pascal_case
 }
+
+/// Gets the camel case of the `name`. (ex: `first_name` is `firstName`)
+///
+/// # Note
+/// - It is the [pascal_case] with its first letter lowercase.
+pub(crate) fn camel_case(name: &str) -> String {
+    let pascal_case: String = pascal_case(name);
+    let mut chars: std::str::Chars<'_> = pascal_case.chars();
+    match chars.next() {
+        Some(first) => format!("{}{}", first.to_ascii_lowercase(), chars.as_str()),
+        None => String::default(),
+    }
+}

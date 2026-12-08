@@ -40,4 +40,5 @@ Each part needs its tools:
 
 - `rust`: `jq` & `xxd`, which write the seeds of the fuzz targets.
 - `go`: Go 1.24 or later.
+- `javascript` & `typescript`: Node 25 & npm.
 - `python`: Python 3.12 or later & `uv`. (`PYTHON`)

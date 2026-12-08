@@ -1,0 +1,131 @@
+use crate::typescript::ScriptGenerator;
+use crate::{ProjectLayout, pascal_case, value_type_decs};
+use proto_packet_tree::{
+    LinkedProject, ModPathRef, QualifiedNameRef, SchemaFile, TypeDec, TypeTag, WithTypeName,
+};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+/// The context of the code of a schema file, while it is generated.
+///
+/// # Note
+/// - It holds the names of the module: its types, its imports & the codecs of its composite types.
+/// - An imported type has its own name, or its mod path & its name when that is taken.
+#[must_use]
+#[derive(Debug)]
+pub(crate) struct FileContext<'a> {
+    pub(super) generator: ScriptGenerator,
+    pub(super) project: &'a LinkedProject,
+    pub(super) layout: &'a ProjectLayout,
+    pub(super) mod_path: ModPathRef<'a>,
+    pub(super) schema_file: &'a SchemaFile,
+    pub(super) local_names: BTreeMap<&'a str, String>,
+    pub(super) names: BTreeSet<String>,
+    pub(super) imports: BTreeMap<String, BTreeMap<String, String>>,
+    pub(super) import_names: BTreeMap<String, String>,
+    pub(super) codecs: Vec<(String, &'static str, Vec<String>)>,
+    pub(super) codec_names: HashMap<TypeTag, String>,
+}
+
+impl<'a> FileContext<'a> {
+    //! Construction
+
+    /// Creates a new context of the `schema_file` with the `mod_path` in the `project`.
+    pub(crate) fn new(
+        generator: ScriptGenerator,
+        project: &'a LinkedProject,
+        layout: &'a ProjectLayout,
+        mod_path: ModPathRef<'a>,
+        schema_file: &'a SchemaFile,
+    ) -> Self {
+        let local_names: BTreeMap<&'a str, String> = value_type_decs(schema_file)
+            .map(|type_dec: &TypeDec| (type_dec.type_name().value(), generator.type_name(type_dec)))
+            .collect();
+        Self {
+            generator,
+            project,
+            layout,
+            mod_path,
+            schema_file,
+            names: local_names.values().cloned().collect(),
+            local_names,
+            imports: BTreeMap::default(),
+            import_names: BTreeMap::default(),
+            codecs: Vec::default(),
+            codec_names: HashMap::default(),
+        }
+    }
+}
+
+impl<'a> FileContext<'a> {
+    //! Properties
+
+    /// Gets the generator.
+    pub(crate) const fn generator(&self) -> ScriptGenerator {
+        self.generator
+    }
+
+    /// Gets the layout of the project.
+    pub(crate) const fn layout(&self) -> &'a ProjectLayout {
+        self.layout
+    }
+}
+
+impl FileContext<'_> {
+    //! Names
+
+    /// Gets the name in this module of the type with the `name`, & imports it from another.
+    ///
+    /// # Note
+    /// - A linked name has a mod path & a type, so a name without either is taken as it is.
+    pub(crate) fn named(&mut self, name: QualifiedNameRef<'_>) -> String {
+        let type_name: &str = name.type_name().value();
+        let Some(mod_path) = name.mod_path() else {
+            return type_name.to_string();
+        };
+        if mod_path.value() == self.mod_path.value() {
+            return self
+                .local_names
+                .get(type_name)
+                .cloned()
+                .unwrap_or_else(|| type_name.to_string());
+        }
+        if let Some(imported) = self.import_names.get(name.value()) {
+            return imported.clone();
+        }
+        let type_name: String = match self.project.type_dec_with_name(name) {
+            Some(type_dec) => self.generator.type_name(type_dec),
+            None => type_name.to_string(),
+        };
+        let alias: String = self.import_alias(mod_path, type_name.as_str());
+        let path: String = self.generator.import_path(self.mod_path, mod_path);
+        self.imports
+            .entry(path)
+            .or_default()
+            .insert(type_name, alias.clone());
+        self.import_names
+            .insert(name.value().to_string(), alias.clone());
+        alias
+    }
+
+    /// Gets the name of the imported type with the `type_name` from the module with the `mod_path`.
+    ///
+    /// # Note
+    /// - The name is the type name, or the mod path & the type name in Pascal case if it's taken.
+    fn import_alias(&mut self, mod_path: ModPathRef<'_>, type_name: &str) -> String {
+        let mut alias: String = type_name.to_string();
+        if self.names.contains(alias.as_str()) {
+            alias = format!(
+                "{}{type_name}",
+                pascal_case(&mod_path.value().replace('.', "_"))
+            );
+        }
+        let base: String = alias.clone();
+        let mut index: usize = 2;
+        while self.names.contains(alias.as_str()) {
+            alias = format!("{base}{index}");
+            index += 1;
+        }
+        self.names.insert(alias.clone());
+        alias
+    }
+}

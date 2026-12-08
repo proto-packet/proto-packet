@@ -3,8 +3,10 @@ use clap::Subcommand;
 use clerr::{Report, Severity, colored};
 use proto_packet_compile::{Compiler, FileWarnings};
 use proto_packet_gen::go::GoGenerator;
+use proto_packet_gen::javascript::JavaScriptGenerator;
 use proto_packet_gen::python::PythonGenerator;
 use proto_packet_gen::rust::RustGenerator;
+use proto_packet_gen::typescript::TypeScriptGenerator;
 use proto_packet_gen::{Generator, Language};
 use std::io::{Error, ErrorKind, IsTerminal, StderrLock, StdoutLock, Write};
 use std::path::{Path, PathBuf};
@@ -218,8 +220,10 @@ impl Command {
         let package: Option<String> = package.map(str::to_string);
         Ok(match language {
             Language::Go => Box::new(GoGenerator::default().with_package(package)),
+            Language::JavaScript => Box::new(JavaScriptGenerator),
             Language::Python => Box::new(PythonGenerator),
             Language::Rust => Box::new(RustGenerator::default().with_serde(serde)),
+            Language::TypeScript => Box::new(TypeScriptGenerator),
         })
     }
 
