@@ -60,6 +60,25 @@ impl NameErrors<'_> {
         }
     }
 
+    /// Checks that no two types make files with the same name, when case is ignored.
+    ///
+    /// # Note
+    /// - Each of the `files` is the name of a file, with the name of the type that makes it.
+    /// - The file systems of macOS & Windows ignore case, so `Foo.cs` & `FOO.cs` are one file.
+    /// - The name of an error is in lowercase. (ex: `foo.cs`)
+    pub(crate) fn check_type_files<'t, I>(&self, files: I) -> Result<(), GenError>
+    where
+        I: IntoIterator<Item = (TypeNameRef<'t>, String)>,
+    {
+        self.check_types(
+            files
+                .into_iter()
+                .map(|(type_name, file): (TypeNameRef<'t>, String)| {
+                    (type_name, file.to_ascii_lowercase())
+                }),
+        )
+    }
+
     /// Checks that no two fields of the type with the `type_name` make the same name.
     ///
     /// # Note

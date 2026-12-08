@@ -1,0 +1,64 @@
+// A struct renamed in C#, with renamed fields.
+struct Coords {
+    config csharp.name = "Vec3";
+
+    // A field renamed in C#.
+    x: u32 {
+        config csharp.name = "first";
+    };
+
+    // A field renamed to the name of a member of every class, so it gets a trailing `_`.
+    y: u32 {
+        config csharp.name = "to_json";
+    };
+
+    // A field with a mixed-case name, renamed to snake case in C#.
+    fooBar: u8 {
+        config csharp.name = "foo_bar";
+    };
+}
+
+// A message with a renamed field & a field of a renamed type.
+message Labeled {
+
+    // A field renamed in C#.
+    name: string = 1 {
+        config csharp.name = "title";
+    };
+
+    // A field of a renamed type.
+    coords: Coords = 2;
+}
+
+// An enum renamed in C#, with a renamed case.
+enum Shade {
+    config csharp.name = "Tone";
+
+    // A case.
+    Light = 1;
+
+    // A case renamed in C#.
+    Dark = 2 {
+        config csharp.name = "Deep";
+    };
+}
+
+// A variant renamed in C#, with renamed cases.
+variant Value {
+    config csharp.name = "Amount";
+
+    // A case renamed in C#.
+    Number: u32 = 1 {
+        config csharp.name = "Int";
+    };
+
+    // A case named like the case of unknown tag numbers, renamed in C#.
+    Unrecognized: u8 = 2 {
+        config csharp.name = "Unknown";
+    };
+
+    // A case renamed to the name of the variant, so it gets a trailing `_`.
+    Other = 3 {
+        config csharp.name = "Amount";
+    };
+}

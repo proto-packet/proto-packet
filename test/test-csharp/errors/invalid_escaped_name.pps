@@ -1,0 +1,9 @@
+// error: G_INVALID_CONFIG
+
+// A `csharp.name` with a trailing `_`, which only an escaped name has.
+struct Point {
+    decode: u8;
+    other: u8 {
+        config csharp.name = "decode_";
+    };
+}

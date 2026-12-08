@@ -1,0 +1,6 @@
+// error: G_RESERVED_TYPE_NAME
+
+// A struct named like a method of every class.
+struct Equals {
+    value: u8;
+}

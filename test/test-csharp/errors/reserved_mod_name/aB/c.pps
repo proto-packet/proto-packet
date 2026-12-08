@@ -1,0 +1,6 @@
+// error: G_RESERVED_MOD_NAME
+
+// A module whose folder is `AB`, like the folder of the module `a_b`.
+struct Point {
+    x: i32;
+}

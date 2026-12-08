@@ -1,0 +1,87 @@
+using System;
+using ProtoPacket.Codecs;
+using ProtoPacket.Test.Tests.Support;
+using Xunit;
+
+namespace ProtoPacket.Test.Tests;
+
+/// <summary>
+/// Tests the generated code with the vectors every language shares.
+/// </summary>
+public class VectorTests
+{
+    /// <summary>
+    /// Gets each vector.
+    /// </summary>
+    public static TheoryData<string, string, string> Vectors => Support.Vectors.All();
+
+    /// <summary>
+    /// Checks that the bytes decode to the JSON, and that both encode to the bytes.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Vectors))]
+    public void DecodesAndEncodes(string type, string json, string hex)
+    {
+        SchemaTypes.Call(typeof(VectorTests), nameof(Check), type, json, hex);
+    }
+
+    /// <summary>
+    /// Checks that a change of the bytes fails to decode, or decodes to a value that encodes to it.
+    /// </summary>
+    /// <remarks>
+    /// The changes flip each bit, cut the bytes short at each length and add a 0 byte.
+    /// </remarks>
+    [Theory]
+    [MemberData(nameof(Vectors))]
+    public void HasOneEncoding(string type, string json, string hex)
+    {
+        _ = json;
+        byte[] bytes = Convert.FromHexString(hex);
+        SchemaTypes.Call(typeof(VectorTests), nameof(CheckOneEncoding), type, bytes);
+    }
+
+    private static void Check<T, TCodec>(string json, string hex)
+        where TCodec : ICodec<T>
+    {
+        T decoded = Packet.Decode<T, TCodec>(Convert.FromHexString(hex));
+        Assert.Equal(json, Packet.ToJson<T, TCodec>(decoded));
+        Assert.Equal(hex, Convert.ToHexStringLower(Packet.Encode<T, TCodec>(decoded)));
+        T read = Packet.FromJson<T, TCodec>(json);
+        Assert.Equal(hex, Convert.ToHexStringLower(Packet.Encode<T, TCodec>(read)));
+        Assert.True(TCodec.AreEqual(decoded, read));
+        Assert.Equal(TCodec.Hash(decoded), TCodec.Hash(read));
+        Assert.Equal(0, TCodec.Compare(decoded, read));
+    }
+
+    private static void CheckOneEncoding<T, TCodec>(byte[] bytes)
+        where TCodec : ICodec<T>
+    {
+        for (int offset = 0; offset < bytes.Length; offset++)
+        {
+            for (int bit = 0; bit < 8; bit++)
+            {
+                byte[] changed = (byte[])bytes.Clone();
+                changed[offset] ^= (byte)(1 << bit);
+                CheckChange<T, TCodec>(changed);
+            }
+            CheckChange<T, TCodec>(bytes[..offset]);
+        }
+        CheckChange<T, TCodec>([.. bytes, 0]);
+    }
+
+    private static void CheckChange<T, TCodec>(byte[] changed)
+        where TCodec : ICodec<T>
+    {
+        T decoded;
+        try
+        {
+            decoded = Packet.Decode<T, TCodec>(changed);
+        }
+        catch (PacketException)
+        {
+            return;
+        }
+        byte[] encoded = Packet.Encode<T, TCodec>(decoded);
+        Assert.Equal(Convert.ToHexStringLower(changed), Convert.ToHexStringLower(encoded));
+    }
+}
