@@ -45,10 +45,21 @@ find "$CPP_DIR/generated" -name '*.hpp' -print0 |
     xargs -0 "$CLANG_FORMAT" --style="file:$DEP_DIR/.clang-format" --dry-run --Werror
 
 # Headers: each generated header compiles on its own
+# - The runtime's header is precompiled once & included first, so it isn't parsed per header.
+# - Clang & GCC both use the `.gch` next to the header given to `-include`.
+# - Every declaration header includes the runtime, & one is checked without the precompiled one.
+# - That one includes no other generated header, which would include the runtime for it.
+check_header=("${compilers[0]}" -std=c++20 -Wall -Wextra -Wpedantic -Werror -I"$DEP_DIR/include")
+precompiled="$BUILD_DIR/headers/proto_packet.hpp"
+mkdir -p "$BUILD_DIR/headers"
+echo "#include <proto_packet/proto_packet.hpp>" >"$precompiled"
+"${check_header[@]}" -x c++-header "$precompiled" -o "$precompiled.gch"
 find "$CPP_DIR/generated" -name '*.hpp' -print0 |
-    xargs -0 -P 8 -I {} bash -c 'echo "#include \"$1\"" |
-        "$2" -std=c++20 -Wall -Wextra -Wpedantic -Werror -I"$3/include" -fsyntax-only -x c++ -' \
-        _ {} "${compilers[0]}" "$DEP_DIR"
+    xargs -0 -P 8 -I {} bash -c 'echo "#include \"$1\"" | "${@:2}" -fsyntax-only -x c++ -' \
+        _ {} "${check_header[@]}" -include "$precompiled"
+alone="$(grep -rL --include='*.decl.hpp' '#include "' "$CPP_DIR/generated" | LC_ALL=C sort |
+    head -n 1)"
+echo "#include \"$alone\"" | "${check_header[@]}" -fsyntax-only -x c++ -
 
 # Build & Test: with each compiler, under AddressSanitizer & UndefinedBehaviorSanitizer
 for compiler in "${compilers[@]}"; do
