@@ -1,0 +1,99 @@
+"""What the tests share: the test vectors & the check that a value has one encoding."""
+
+from __future__ import annotations
+
+import importlib
+import json
+import unittest
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import proto_packet as pp
+
+VECTORS: Path = Path(__file__).parents[2] / "vectors" / "encodings.jsonl"
+"""The test vectors the Rust tests record, which every language checks."""
+
+
+@dataclass(frozen=True)
+class Vector:
+    """A test vector: a value of a type, as its JSON & its bytes."""
+
+    type_name: str
+    """The name of the type in the schema. (ex: `structs.fields.Point`)"""
+
+    json: str
+    """The JSON text."""
+
+    data: bytes
+    """The encoded bytes."""
+
+    def type(self) -> type[Any]:
+        """Gets the class of the type, in the generated package of the test schema."""
+        mod_path, _, name = self.type_name.rpartition(".")
+        module: Any = importlib.import_module(f"proto_packet_test.{mod_path}")
+        cls: type[Any] = getattr(module, name)
+        return cls
+
+
+def vectors() -> list[Vector]:
+    """Gets every test vector."""
+    with VECTORS.open(encoding="utf-8") as file:
+        lines: list[dict[str, str]] = [json.loads(line) for line in file]
+    return [
+        Vector(line["type"], line["json"], bytes.fromhex(line["hex"])) for line in lines
+    ]
+
+
+def changes(data: bytes) -> list[bytes]:
+    """Gets each change of the `data`: every flipped bit, every shorter prefix & a `0` appended."""
+    result: list[bytes] = []
+    for offset in range(len(data)):
+        for bit in range(8):
+            changed: bytearray = bytearray(data)
+            changed[offset] ^= 1 << bit
+            result.append(bytes(changed))
+        result.append(data[:offset])
+    result.append(data + b"\0")
+    return result
+
+
+def check_one_encoding(test: unittest.TestCase, cls: type[Any], data: bytes) -> None:
+    """Checks that each change of the `data` fails to decode, or decodes to a value that encodes to
+    exactly the changed bytes."""
+    for changed in changes(data):
+        try:
+            value: Any = pp.decode(cls, changed)
+        except pp.DecodeError:
+            continue
+        test.assertEqual(pp.encode(cls, value), changed, f"{value!r}")
+
+
+def check_codec(test: unittest.TestCase, value: Any, data: bytes, text: str) -> None:
+    """Checks the `value` encodes to the `data` & is written as the JSON `text`, & both read back
+    to it."""
+    cls: type[Any] = type(value)
+    test.assertEqual(pp.encode(cls, value), data)
+    test.assertEqual(pp.decode(cls, data), value)
+    test.assertEqual(pp.to_json(cls, value), text)
+    test.assertEqual(pp.from_json(cls, text), value)
+    check_one_encoding(test, cls, data)
+
+
+def check_decode_error(
+    test: unittest.TestCase, cls: type[Any], data: bytes, reason: pp.Reason
+) -> None:
+    """Checks the `data` fails to decode with the `reason`."""
+    with test.assertRaises(pp.DecodeError) as context:
+        pp.decode(cls, data)
+    test.assertEqual(context.exception.reason, reason)
+
+
+def le16(value: int) -> bytes:
+    """Gets the little-endian bytes of the `u16`."""
+    return value.to_bytes(2, "little")
+
+
+def le32(value: int) -> bytes:
+    """Gets the little-endian bytes of the `u32`."""
+    return value.to_bytes(4, "little")

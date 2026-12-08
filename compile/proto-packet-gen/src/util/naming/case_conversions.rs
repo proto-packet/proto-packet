@@ -24,6 +24,14 @@ pub(crate) fn snake_case(name: &str) -> String {
     snake_case
 }
 
+/// Gets the upper snake case of the `name`. (ex: `HTTPServer` is `HTTP_SERVER`)
+///
+/// # Note
+/// - It is the [snake_case] in uppercase.
+pub(crate) fn upper_snake_case(name: &str) -> String {
+    snake_case(name).to_ascii_uppercase()
+}
+
 /// Gets the pascal case of the `name`. (ex: `first_name` is `FirstName`)
 ///
 /// # Note

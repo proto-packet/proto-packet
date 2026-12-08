@@ -1,0 +1,13 @@
+// error: G_CASE_NAME_CONFLICT
+
+// A variant with a case renamed to the name of another.
+variant Kind {
+
+    // The first.
+    One = 1 {
+        config python.name = "Two";
+    };
+
+    // The second.
+    Two = 2;
+}

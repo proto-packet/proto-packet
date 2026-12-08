@@ -4,7 +4,7 @@ set -euo pipefail
 # Parts: the arguments are the parts to build, & no arguments build every part
 # - `rust` is the Rust runtime, the compiler & the end-to-end tests of the Rust code.
 # - Each other part is a language, whose test project builds & tests its runtime & generated code.
-LANGUAGES=(go)
+LANGUAGES=(go python)
 if [[ $# == 0 ]]; then
     set -- rust "${LANGUAGES[@]}"
 fi

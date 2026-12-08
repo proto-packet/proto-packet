@@ -1,0 +1,60 @@
+// A struct renamed in Python, with renamed fields.
+struct Coords {
+    config python.name = "Point";
+
+    // A field renamed in Python.
+    x: u32 {
+        config python.name = "first";
+    };
+
+    // A field whose rename in Rust isn't used in Python.
+    y: u32 {
+        config rust.name = "second";
+    };
+}
+
+// A message with a renamed field & a field of a renamed type.
+message Labeled {
+
+    // A field renamed in Python.
+    name: string = 1 {
+        config python.name = "title";
+    };
+
+    // A field of a renamed type.
+    point: Coords = 2;
+}
+
+// An enum renamed in Python, with a renamed case.
+enum Shade {
+    config python.name = "Tone";
+
+    // A case named in camel case.
+    LightGray = 1;
+
+    // A case renamed in Python.
+    Dark = 2 {
+        config python.name = "Deep";
+    };
+}
+
+// A variant renamed in Python, with a renamed case.
+variant Value {
+    config python.name = "Amount";
+
+    // A case renamed in Python.
+    Number: u32 = 1 {
+        config python.name = "Int";
+    };
+
+    // A case of a renamed enum.
+    Shade: Shade = 2;
+}
+
+// A service renamed in Python like a struct, which is fine since Python has no services.
+service Locator {
+    config python.name = "Point";
+
+    // Finds the point.
+    find: Coords returns Coords;
+}

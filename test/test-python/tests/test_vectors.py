@@ -1,0 +1,32 @@
+"""The test vectors: each decodes, encodes & reads its JSON to exactly what the Rust code does."""
+
+from __future__ import annotations
+
+import unittest
+from typing import Any
+
+import proto_packet as pp
+
+from tests.support import check_one_encoding, vectors
+
+
+class TestVectors(unittest.TestCase):
+    """The test vectors."""
+
+    def test_vectors(self) -> None:
+        """Each vector decodes to a value with its JSON, which encodes to its bytes."""
+        for vector in vectors():
+            with self.subTest(vector.type_name, json=vector.json):
+                cls: type[Any] = vector.type()
+                value: Any = pp.decode(cls, vector.data)
+                self.assertEqual(pp.to_json(cls, value), vector.json)
+                self.assertEqual(pp.encode(cls, value), vector.data)
+                self.assertEqual(
+                    pp.encode(cls, pp.from_json(cls, vector.json)), vector.data
+                )
+
+    def test_one_encoding(self) -> None:
+        """Each change of the bytes of each vector fails or encodes back to exactly itself."""
+        for vector in vectors():
+            with self.subTest(vector.type_name, json=vector.json):
+                check_one_encoding(self, vector.type(), vector.data)

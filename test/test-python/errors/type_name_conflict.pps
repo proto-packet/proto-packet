@@ -1,0 +1,11 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct named like the class of a case of a variant.
+struct ShapeCircle {}
+
+// A variant whose case makes the class of the struct.
+variant Shape {
+
+    // A circle.
+    Circle = 1;
+}

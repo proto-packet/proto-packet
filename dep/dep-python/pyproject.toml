@@ -1,0 +1,24 @@
+[project]
+name = "proto-packet"
+version = "0.2.0"
+description = "This library provides the dependencies for generated ProtoPacket code."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/proto-packet/proto-packet/tree/master/dep/dep-python"
+Repository = "https://github.com/proto-packet/proto-packet"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "FURB", "I", "PERF", "PIE", "PLE", "RUF", "SIM", "UP", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"

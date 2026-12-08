@@ -1,0 +1,6 @@
+// A struct named like a Python constant, in a schema file named like a Python keyword.
+struct None {
+
+    // A field named like a Python keyword.
+    from: u8;
+}

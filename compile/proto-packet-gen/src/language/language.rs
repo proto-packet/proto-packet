@@ -10,6 +10,9 @@ pub enum Language {
     /// Go.
     Go,
 
+    /// Python.
+    Python,
+
     /// Rust.
     Rust,
 }
@@ -18,7 +21,7 @@ impl Language {
     //! Constants
 
     /// Every language, in the order of their config mods.
-    pub const ALL: [Self; 2] = [Self::Go, Self::Rust];
+    pub const ALL: [Self; 3] = [Self::Go, Self::Python, Self::Rust];
 }
 
 impl Language {
@@ -28,6 +31,7 @@ impl Language {
     pub const fn name(self) -> &'static str {
         match self {
             Self::Go => "Go",
+            Self::Python => "Python",
             Self::Rust => "Rust",
         }
     }
@@ -39,6 +43,7 @@ impl Language {
     pub const fn config_mod(self) -> &'static str {
         match self {
             Self::Go => "go",
+            Self::Python => "python",
             Self::Rust => "rust",
         }
     }
@@ -58,6 +63,7 @@ impl Language {
     pub const fn name_config(self) -> &'static str {
         match self {
             Self::Go => "go.name",
+            Self::Python => "python.name",
             Self::Rust => "rust.name",
         }
     }

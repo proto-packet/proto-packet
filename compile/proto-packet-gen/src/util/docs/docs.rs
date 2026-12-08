@@ -74,4 +74,21 @@ impl Docs {
         }
         lines
     }
+
+    /// Gets the lines of a Markdown doc: the prose with the deprecated `note`, & then the schema.
+    ///
+    /// # Note
+    /// - The schema text of a type is a `pps` code block, after a blank line if prose is before it.
+    pub fn markdown_lines(&self, note: &str) -> Vec<String> {
+        let mut lines: Vec<String> = self.prose(note);
+        if let Some(schema) = self.schema.as_deref() {
+            if !lines.is_empty() {
+                lines.push(String::default());
+            }
+            lines.push("```pps".to_string());
+            lines.extend(schema.lines().map(str::to_string));
+            lines.push("```".to_string());
+        }
+        lines
+    }
 }
