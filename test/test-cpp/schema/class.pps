@@ -1,0 +1,11 @@
+import names.Keywords;
+import names.Renamed;
+
+// A struct in a mod named like a keyword, which holds the types of another mod.
+struct Holder {
+    // A struct of another mod.
+    keywords: Keywords;
+
+    // A renamed struct of another mod.
+    renamed: Renamed;
+}

@@ -10,6 +10,9 @@ pub enum Language {
     /// C.
     C,
 
+    /// C++.
+    Cpp,
+
     /// Go.
     Go,
 
@@ -30,8 +33,9 @@ impl Language {
     //! Constants
 
     /// Every language, in the order of their config mods.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::C,
+        Self::Cpp,
         Self::Go,
         Self::JavaScript,
         Self::Python,
@@ -47,6 +51,7 @@ impl Language {
     pub const fn name(self) -> &'static str {
         match self {
             Self::C => "C",
+            Self::Cpp => "C++",
             Self::Go => "Go",
             Self::JavaScript => "JavaScript",
             Self::Python => "Python",
@@ -62,6 +67,7 @@ impl Language {
     pub const fn config_mod(self) -> &'static str {
         match self {
             Self::C => "c",
+            Self::Cpp => "cpp",
             Self::Go => "go",
             Self::JavaScript => "javascript",
             Self::Python => "python",
@@ -85,6 +91,7 @@ impl Language {
     pub const fn name_config(self) -> &'static str {
         match self {
             Self::C => "c.name",
+            Self::Cpp => "cpp.name",
             Self::Go => "go.name",
             Self::JavaScript => "javascript.name",
             Self::Python => "python.name",

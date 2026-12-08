@@ -1,0 +1,138 @@
+#pragma once
+
+// The headers of the standard library the generated code uses.
+#include <array>
+#include <compare>
+#include <cstddef>
+#include <cstdint>
+#include <optional>
+#include <span>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <variant>
+#include <vector>
+
+#include <proto_packet/codec/collections.hpp>
+#include <proto_packet/codec/scalars.hpp>
+#include <proto_packet/codec/support.hpp>
+#include <proto_packet/codec/traits.hpp>
+#include <proto_packet/error.hpp>
+#include <proto_packet/json.hpp>
+#include <proto_packet/order.hpp>
+#include <proto_packet/result.hpp>
+#include <proto_packet/types.hpp>
+
+namespace proto_packet {
+
+/// Encodes the `value` of a generated type to the `bytes`, which it replaces.
+///
+/// # Errors
+/// - The `value` can't be encoded. (ex: a string that isn't UTF-8, or an enum of 0)
+/// - The `value` is past a limit of the format. (ex: more than 64 levels)
+template <typename T>
+Error encode(const T& value, std::vector<std::uint8_t>& bytes) {
+    return codec::encode_to<codec::Type<T>>(value, bytes);
+}
+
+/// Encodes the `value` of a generated type.
+///
+/// # Errors
+/// - The `value` can't be encoded. (ex: a string that isn't UTF-8, or an enum of 0)
+/// - The `value` is past a limit of the format. (ex: more than 64 levels)
+template <typename T>
+Result<std::vector<std::uint8_t>> encode(const T& value) {
+    Result<std::vector<std::uint8_t>> result(std::in_place);
+    result.fail(encode(value, *result));
+    return result;
+}
+
+/// Gets the length of the encoded `value` of a generated type, without encoding it.
+///
+/// # Errors
+/// - The `value` can't be encoded. (see [encode])
+template <typename T>
+Result<std::size_t> encoded_len(const T& value) {
+    std::size_t len = 0;
+    if (const Error error = codec::Type<T>::measure(value, len, codec::max_levels);
+        error != Error::None) {
+        return error;
+    }
+    return len;
+}
+
+/// Decodes the `bytes`, which are exactly an encoded value of a generated type, into the `value`.
+///
+/// # Errors
+/// - The `bytes` aren't the one encoding of a value. (ex: a NaN that isn't the one NaN)
+/// - The value nests more than 64 levels.
+template <typename T>
+Error decode(Bytes bytes, T& value) {
+    return codec::Type<T>::read(bytes, value, codec::max_levels);
+}
+
+/// Decodes the `bytes`, which are exactly an encoded value of the generated type `T`.
+///
+/// # Errors
+/// - The `bytes` aren't the one encoding of a value. (ex: a NaN that isn't the one NaN)
+/// - The value nests more than 64 levels.
+template <typename T>
+Result<T> decode(Bytes bytes) {
+    Result<T> result(std::in_place);
+    result.fail(decode(bytes, *result));
+    return result;
+}
+
+/// Writes the compact JSON of the `value` of a generated type to the `text`, which it replaces.
+///
+/// # Errors
+/// - The `value` can't be written. (ex: a string that isn't UTF-8, or an enum of 0)
+template <typename T>
+Error to_json(const T& value, std::string& text) {
+    text.clear();
+    JsonWriter writer(text);
+    return codec::Type<T>::write_json(writer, value);
+}
+
+/// Gets the compact JSON text of the `value` of a generated type.
+///
+/// # Errors
+/// - The `value` can't be written. (ex: a string that isn't UTF-8, or an enum of 0)
+template <typename T>
+Result<std::string> to_json(const T& value) {
+    Result<std::string> result(std::in_place);
+    result.fail(to_json(value, *result));
+    return result;
+}
+
+/// Reads the JSON `text` of a value of a generated type into the `value`.
+///
+/// # Errors
+/// - The `text` isn't JSON of a value of the type.
+/// - The value nests more than 64 levels.
+template <typename T>
+Error from_json(std::string_view text, T& value) {
+    if (!detail::is_utf8(text)) {
+        return Error::InvalidUtf8;
+    }
+    JsonReader reader(text);
+    if (const Error error = codec::Type<T>::read_json(reader, value, codec::max_levels);
+        error != Error::None) {
+        return error;
+    }
+    return reader.finish();
+}
+
+/// Reads the JSON `text` of a value of the generated type `T`.
+///
+/// # Errors
+/// - The `text` isn't JSON of a value of the type.
+/// - The value nests more than 64 levels.
+template <typename T>
+Result<T> from_json(std::string_view text) {
+    Result<T> result(std::in_place);
+    result.fail(from_json(text, *result));
+    return result;
+}
+
+} // namespace proto_packet

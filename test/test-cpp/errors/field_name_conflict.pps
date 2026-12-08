@@ -1,0 +1,10 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A struct with a field renamed in C++ to the name of another field.
+struct Bad {
+    one: u8;
+
+    two: u8 {
+        config cpp.name = "one";
+    };
+}
