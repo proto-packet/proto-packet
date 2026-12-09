@@ -1,10 +1,10 @@
-use crate::java::{CallDec, CodecConstants, JavaFile, JavaGenerator, ServiceInterface};
+use crate::java::{CodecConstants, JavaFile, JavaGenerator};
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::WithStatements;
 use code_gen::java::{
-    Access, Class, Constructor, Field, Function, Modifier, Signature, SwitchCase, SwitchStatement,
-    Var, WithAccess, WithAnnotations, WithComments, WithConstructors, WithFields, WithFunctions,
-    WithImplements, WithModifiers, WithResult, WithVarParams,
+    Access, Class, Constructor, Field, Function, Interface, Modifier, Signature, SignatureDec,
+    SwitchCase, SwitchStatement, Var, WithAccess, WithAnnotations, WithComments, WithConstructors,
+    WithFields, WithFunctions, WithImplements, WithModifiers, WithResult, WithVarParams,
 };
 use proto_packet_tree::{
     ModPath, QualifiedName, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
@@ -24,10 +24,11 @@ impl JavaGenerator {
         mod_path: &ModPath,
         type_dec: &TypeDec,
         service: &Service,
-    ) -> Result<ServiceInterface, GenError> {
+    ) -> Result<Interface, GenError> {
         let names: Vec<String> = self.call_names(mod_path, service)?;
         let request: String = file.local("request");
-        let mut interface: ServiceInterface = ServiceInterface::from(file.type_name());
+        let mut interface: Interface =
+            Interface::from(file.type_name()).with_access(Access::Public);
         for (call, name) in service.calls().iter().zip(&names) {
             let exception: String = file.rt("service.ServiceException");
             let request_type: String = self.value_type(file, call.request());
@@ -35,7 +36,7 @@ impl JavaGenerator {
                 .with_result(self.value_type(file, call.response()))
                 .with_param(Var::from((request.as_str(), request_type.as_str())))
                 .with_throws(exception.as_str());
-            let mut call_dec: CallDec = CallDec::from(signature);
+            let mut call_dec: SignatureDec = SignatureDec::from(signature);
             let docs: Docs = Docs::of_member(call);
             let fallback: String = format!("The <code>{}</code> call.", call.call_name());
             self.add_comments_or(&mut call_dec, docs.comments(), fallback.as_str());
@@ -46,7 +47,7 @@ impl JavaGenerator {
             if docs.is_deprecated() {
                 self.add_deprecated(&mut call_dec);
             }
-            interface.add_call(call_dec);
+            interface.add_signature_dec(call_dec);
         }
         self.add_type_docs(file, &mut interface, type_dec);
         Ok(interface)
