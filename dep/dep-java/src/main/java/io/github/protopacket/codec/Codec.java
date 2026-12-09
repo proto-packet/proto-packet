@@ -1,56 +1,23 @@
 package io.github.protopacket.codec;
 
 import io.github.protopacket.DecodeException;
-import io.github.protopacket.Writer;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonWriter;
 
 /**
- * The encoding, the JSON, the order and the text of the values of a type.
+ * The encoding, the decoding, the JSON, the order and the text of the values of a type.
  *
  * <p>The functions are for values of the type, which are never {@code null}. The equality and the
  * hash code agree with the order.
  *
  * @param <T> the type
  */
-public interface Codec<T> {
-
-    /** The size of a type whose values are not all the same size. */
-    int VARIABLE = -1;
-
-    /** How an absent optional value of a type is encoded. */
-    enum Absence {
-
-        /** A presence byte of 0, then zeros or no bytes. A present value has a presence byte of 1. */
-        PRESENCE_BYTE,
-
-        /** The tag number 0 of an enum, which no case has. */
-        ZERO_TAG,
-
-        /** No bytes, which no variant is. */
-        EMPTY
-    }
+public interface Codec<T> extends Encoder<T> {
 
     //
     // Properties
     //
-
-    /**
-     * Gets the size of every encoding, or {@link #VARIABLE}.
-     *
-     * @return the size
-     */
-    int size();
-
-    /**
-     * Gets how an absent optional value of the type is encoded, when it isn't a struct field.
-     *
-     * @return the absence
-     */
-    default Absence absence() {
-        return Absence.PRESENCE_BYTE;
-    }
 
     /**
      * Checks if the type is an optional type, which an optional value of it is written as a JSON
@@ -72,26 +39,6 @@ public interface Codec<T> {
     }
 
     /**
-     * Checks if a value is a bit, which lists and arrays store 8 to a byte.
-     *
-     * @return whether a value is a bit
-     */
-    default boolean isBit() {
-        return false;
-    }
-
-    /**
-     * Gets the bit of a value, if a value is a bit.
-     *
-     * @param value the value
-     * @return the bit
-     * @throws UnsupportedOperationException if a value is not a bit
-     */
-    default boolean toBit(T value) {
-        throw new UnsupportedOperationException();
-    }
-
-    /**
      * Gets the value of a bit, if a value is a bit.
      *
      * @param bit the bit
@@ -103,16 +50,8 @@ public interface Codec<T> {
     }
 
     //
-    // Encoding
+    // Decoding
     //
-
-    /**
-     * Encodes the value.
-     *
-     * @param value the value
-     * @param writer the writer
-     */
-    void encode(T value, Writer writer);
 
     /**
      * Decodes a value.
@@ -125,6 +64,22 @@ public interface Codec<T> {
      * @throws DecodeException if the bytes are not an encoding of a value
      */
     T decode(byte[] bytes, int start, int end, int levels) throws DecodeException;
+
+    /**
+     * Checks the bytes are an encoding of a value, which {@link #decode} would accept.
+     *
+     * <p>A ref checks its bytes with this, which decodes the value unless the codec checks it
+     * without decoding it.
+     *
+     * @param bytes the bytes
+     * @param start the start of the value
+     * @param end the end of the value
+     * @param levels the levels left for the value
+     * @throws DecodeException if the bytes are not an encoding of a value
+     */
+    default void validate(byte[] bytes, int start, int end, int levels) throws DecodeException {
+        decode(bytes, start, end, levels);
+    }
 
     //
     // Order

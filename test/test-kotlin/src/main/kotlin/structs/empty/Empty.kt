@@ -19,7 +19,7 @@ import io.github.protopacket.json.JsonWriter
  * struct Empty {}
  * ```
  */
-class Empty : Packet, Comparable<Empty> {
+class Empty : Packet, Comparable<Empty>, EmptyView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(): Empty = Empty()
 
@@ -46,7 +46,14 @@ class Empty : Packet, Comparable<Empty> {
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Empty> = Named.struct(0, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Empty> =
+            Named.struct(
+                0,
+                ::decode,
+                { bytes, start, end, levels_ -> EmptyRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

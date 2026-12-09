@@ -6,6 +6,8 @@
 
 namespace renames {
 
+class CoordsBuf;
+
 /// A struct renamed in Rust, with renamed fields.
 ///
 /// ```pps
@@ -43,6 +45,143 @@ inline bool operator==(const Coords& a, const Coords& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Coords& a, const Coords& b);
 
+/// A view of an encoded `Coords`, whose bytes were checked like decoding.
+class CoordsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<CoordsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    CoordsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Coords`.
+    Coords decode() const;
+
+    /// Copies the bytes to a buf.
+    CoordsBuf to_buf() const;
+
+    /// A field renamed in Rust.
+    std::uint32_t x() const noexcept;
+
+    /// A field whose setter another field has the name of.
+    std::uint32_t y() const noexcept;
+
+    /// A field named like the setter of `y`, renamed in Rust.
+    std::uint32_t set_y() const noexcept;
+
+private:
+    friend class proto_packet::Result<CoordsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    CoordsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Coords` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class CoordsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<CoordsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    CoordsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    CoordsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Coords`.
+    Coords decode() const;
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(std::uint32_t value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(std::uint32_t value);
+
+    /// Sets the `set_y` field.
+    proto_packet::Error set_set_y(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<CoordsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    CoordsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Coords` that owns its bytes, which were checked like decoding.
+class CoordsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<CoordsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Coords`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<CoordsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    CoordsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    CoordsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    CoordsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Coords`.
+    Coords decode() const;
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(std::uint32_t value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(std::uint32_t value);
+
+    /// Sets the `set_y` field.
+    proto_packet::Error set_set_y(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<CoordsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    CoordsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace renames
 
 namespace proto_packet::codec {
@@ -51,6 +190,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::renames::Coords> : FixedTraits<12> {
     using Value = ::renames::Coords;
+    using Ref = ::renames::CoordsRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -58,6 +198,8 @@ struct Type<::renames::Coords> : FixedTraits<12> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

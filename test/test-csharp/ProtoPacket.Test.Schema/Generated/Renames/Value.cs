@@ -21,11 +21,13 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class Value : global::System.IEquatable<global::ProtoPacket.Test.Renames.Value>, global::System.IComparable<global::ProtoPacket.Test.Renames.Value>
+public abstract partial class Value : global::System.IEquatable<global::ProtoPacket.Test.Renames.Value>, global::System.IComparable<global::ProtoPacket.Test.Renames.Value>, global::ProtoPacket.Test.Renames.IValueView
 {
     private Value()
     {
     }
+
+    ushort global::ProtoPacket.Test.Renames.IValueView.TagNumber => this switch { global::ProtoPacket.Test.Renames.Value.Number => 1, global::ProtoPacket.Test.Renames.Value.Unrecognized_ => 2, global::ProtoPacket.Test.Renames.Value.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -163,6 +165,28 @@ public abstract partial class Value : global::System.IEquatable<global::ProtoPac
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Renames.IValueView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (this is global::ProtoPacket.Test.Renames.Value.Number item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Renames.IValueView.TryGetUnrecognized_([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        if (this is global::ProtoPacket.Test.Renames.Value.Unrecognized_ item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A case renamed in Rust.
     /// </summary>
@@ -230,7 +254,7 @@ public abstract partial class Value : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Value"/>.
 /// </summary>
-public readonly struct ValueCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Renames.Value>
+public readonly struct ValueCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Renames.Value, global::ProtoPacket.Test.Renames.ValueRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -283,6 +307,33 @@ public readonly struct ValueCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             default:
                 return new global::ProtoPacket.Test.Renames.Value.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.ValueRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Renames.ValueRef(source);
     }
 
     /// <summary>
@@ -405,4 +456,360 @@ public readonly struct ValueCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Value"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ValueRef : global::ProtoPacket.Test.Renames.IValueView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ValueRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Renames.IValueView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.ValueRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Renames.Value, global::ProtoPacket.Test.Renames.ValueRef, global::ProtoPacket.Test.Renames.ValueCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.Value Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Renames.Value, global::ProtoPacket.Test.Renames.ValueCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Unrecognized</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetUnrecognized_([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Renames.IValueView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return TryGetNumber(out value);
+    }
+
+    bool global::ProtoPacket.Test.Renames.IValueView.TryGetUnrecognized_([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        return TryGetUnrecognized_(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Value"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ValueBuf : global::ProtoPacket.Test.Renames.IValueView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ValueBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Renames.IValueView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ValueBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Renames.Value, global::ProtoPacket.Test.Renames.ValueRef, global::ProtoPacket.Test.Renames.ValueCodec>(bytes);
+        return new ValueBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ValueBuf From(global::ProtoPacket.Test.Renames.Value value)
+    {
+        return new ValueBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.Value, global::ProtoPacket.Test.Renames.ValueCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ValueBuf From(global::ProtoPacket.Test.Renames.ValueRef value)
+    {
+        return new ValueBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.ValueRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Renames.ValueRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.Value Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Renames.Value, global::ProtoPacket.Test.Renames.ValueCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Number</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetNumber(uint value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Unrecognized</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetUnrecognized_(byte value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 2, value);
+    }
+
+    bool global::ProtoPacket.Test.Renames.IValueView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return AsRef().TryGetNumber(out value);
+    }
+
+    bool global::ProtoPacket.Test.Renames.IValueView.TryGetUnrecognized_([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        return AsRef().TryGetUnrecognized_(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Value"/>, from the values of the program.
+/// </summary>
+public abstract class ValueBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.ValueBuilder>
+{
+    private ValueBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.ValueBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.ValueBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.ValueBuilder, global::ProtoPacket.Test.Renames.ValueBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.ValueBuilder, global::ProtoPacket.Test.Renames.ValueBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.ValueBuilder From(global::ProtoPacket.Test.Renames.Value value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Renames.Value.Number item:
+                return new global::ProtoPacket.Test.Renames.ValueBuilder.Number(item.Value);
+            case global::ProtoPacket.Test.Renames.Value.Unrecognized_ item:
+                return new global::ProtoPacket.Test.Renames.ValueBuilder.Unrecognized_(item.Value);
+            case global::ProtoPacket.Test.Renames.Value.Unrecognized item:
+                return new global::ProtoPacket.Test.Renames.ValueBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.ValueBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Renames.ValueBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Renames.ValueBuilder.Number item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Renames.ValueBuilder.Unrecognized_ item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Renames.ValueBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A case renamed in Rust.
+    /// </summary>
+    public sealed class Number : global::ProtoPacket.Test.Renames.ValueBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Number(uint value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public uint Value { get; }
+    }
+
+    /// <summary>
+    /// A case named like the case of unrecognized tag numbers, renamed in Rust.
+    /// </summary>
+    public sealed class Unrecognized_ : global::ProtoPacket.Test.Renames.ValueBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized_(byte value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public byte Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Renames.ValueBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Value"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IValueView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value);
+
+    /// <summary>
+    /// Gets the value of the <c>Unrecognized</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetUnrecognized_([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value);
 }

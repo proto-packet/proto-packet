@@ -56,23 +56,23 @@ import structs.nested.Point
 class ArrayFields
 private constructor(
     /** An array of fixed-size elements. */
-    val one: FloatList,
+    override val one: FloatList,
     /** An array of `bool` elements. */
-    val two: BooleanList,
+    override val two: BooleanList,
     /** An array of structs. */
-    val three: List<Point>,
+    override val three: List<Point>,
     /** An array of arrays. */
-    val four: List<ByteList>,
+    override val four: List<ByteList>,
     /** An optional array. */
-    val five: ShortList?,
+    override val five: ShortList?,
     /** A list of arrays. */
-    val six: List<IntList>,
+    override val six: List<IntList>,
     /** An array of variable-size elements. */
-    val seven: List<String>,
+    override val seven: List<String>,
     /** An optional array of variable-size elements. */
-    val eight: List<ByteList>?,
+    override val eight: List<ByteList>?,
     unit: Unit,
-) : Packet, Comparable<ArrayFields> {
+) : Packet, Comparable<ArrayFields>, ArrayFieldsView {
     /** Creates a new [ArrayFields]. */
     constructor(
         one: List<Float>,
@@ -254,7 +254,16 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ArrayFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ArrayFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    ArrayFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val ONE_CODEC: Codec<FloatList> = Lists.f32List(3)
         private val TWO_CODEC: Codec<BooleanList> = Lists.boolList(2)

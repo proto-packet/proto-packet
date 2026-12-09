@@ -40,6 +40,7 @@ export const Color = pp.enumeration(['Red:1']);
 export const Point = pp.struct({
   size: 8,
   fields: ['x', 'y'],
+  ref: () => PointRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.i32(value.x);
@@ -48,6 +49,9 @@ export const Point = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { x: r.i32(start), y: r.i32(start + 4) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.i32.compare(a.x, b.x);
@@ -64,6 +68,48 @@ export const Point = pp.struct({
     return { x: pp.required(pp.i32, f[0], levels), y: pp.required(pp.i32, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Point}, which reads each field when it is got. */
+export class PointRef extends pp.PacketRef {
+  get $type() {
+    return Point;
+  }
+
+  get x() {
+    return this.$r.i32(this.$start);
+  }
+
+  get y() {
+    return this.$r.i32(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link Point} in the program's bytes, whose fixed-size fields are set in place. */
+export class PointMut extends PointRef {
+  get x() {
+    return super.x;
+  }
+
+  set x(value) {
+    this.$setBytes(0, pp.i32, value);
+  }
+
+  get y() {
+    return super.y;
+  }
+
+  set y(value) {
+    this.$setBytes(4, pp.i32, value);
+  }
+}
+
+/** A buf of an encoded {@link Point}, which owns its bytes & sets each field. */
+export class PointBuf extends PointMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with boxed fields.
@@ -90,6 +136,7 @@ export const Point = pp.struct({
 export const BoxedFields = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three', 'four?', 'five'],
+  ref: () => BoxedFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -120,6 +167,24 @@ export const BoxedFields = pp.struct({
       four: r.bit(start + 24, 1) ? array2String.read(r, start + 25, end, levels - 1) : r.empty(start + 25, end),
       five: Color.read(r, start + 22, start + 24, levels - 1),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 25, 0);
+    r.unused(start + 24, 2);
+    Point.check(r, start, start + 8, levels - 1);
+    if (r.bit(start + 24, 0)) {
+      Point.check(r, start + 8, start + 16, levels - 1);
+    } else {
+      r.absent(start + 8, 8);
+    }
+    array3U16.check(r, start + 16, start + 22, levels - 1);
+    if (r.bit(start + 24, 1)) {
+      array2String.check(r, start + 25, end, levels - 1);
+    } else {
+      r.empty(start + 25, end);
+    }
+    Color.check(r, start + 22, start + 24, levels - 1);
   },
   compare(a, b) {
     let c = Point.compare(a.one, b.one);
@@ -156,6 +221,84 @@ export const BoxedFields = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link BoxedFields}, which reads each field when it is got. */
+export class BoxedFieldsRef extends pp.PacketRef {
+  get $type() {
+    return BoxedFields;
+  }
+
+  get one() {
+    return Point.view(this.$r, this.$start, this.$start + 8);
+  }
+
+  get two() {
+    return this.$r.bit(this.$start + 24, 0) ? Point.view(this.$r, this.$start + 8, this.$start + 16) : undefined;
+  }
+
+  get three() {
+    return array3U16.view(this.$r, this.$start + 16, this.$start + 22);
+  }
+
+  get four() {
+    return this.$r.bit(this.$start + 24, 1) ? array2String.view(this.$r, this.$start + 25, this.$end) : undefined;
+  }
+
+  get five() {
+    return Color.view(this.$r, this.$start + 22, this.$start + 24);
+  }
+}
+
+/** A ref of an encoded {@link BoxedFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class BoxedFieldsMut extends BoxedFieldsRef {
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setBytes(0, Point, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setOption(8, Point, value, 24, 0);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setBytes(16, array3U16, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setBytes(22, Color, value);
+  }
+}
+
+/** A buf of an encoded {@link BoxedFields}, which owns its bytes & sets each field. */
+export class BoxedFieldsBuf extends BoxedFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setTail(25, 0, 0, array2String, value, 24, 1);
+  }
+}
+
 /**
  * A struct of a fixed size that isn't `Copy`, since its field is boxed.
  *
@@ -169,6 +312,7 @@ export const BoxedFields = pp.struct({
 export const BoxedPoint = pp.struct({
   size: 8,
   fields: ['point'],
+  ref: () => BoxedPointRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     Point.write(w, value.point, levels - 1);
@@ -176,6 +320,10 @@ export const BoxedPoint = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { point: Point.read(r, start, start + 8, levels - 1) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    Point.check(r, start, start + 8, levels - 1);
   },
   compare(a, b) {
     return Point.compare(a.point, b.point);
@@ -190,6 +338,36 @@ export const BoxedPoint = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link BoxedPoint}, which reads each field when it is got. */
+export class BoxedPointRef extends pp.PacketRef {
+  get $type() {
+    return BoxedPoint;
+  }
+
+  get point() {
+    return Point.view(this.$r, this.$start, this.$start + 8);
+  }
+}
+
+/** A ref of an encoded {@link BoxedPoint} in the program's bytes, whose fixed-size fields are set in place. */
+export class BoxedPointMut extends BoxedPointRef {
+  get point() {
+    return super.point;
+  }
+
+  set point(value) {
+    this.$setBytes(0, Point, value);
+  }
+}
+
+/** A buf of an encoded {@link BoxedPoint}, which owns its bytes & sets each field. */
+export class BoxedPointBuf extends BoxedPointMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct with a list of fixed-size structs that aren't `Copy`.
  *
@@ -203,6 +381,7 @@ export const BoxedPoint = pp.struct({
 export const BoxedPoints = pp.struct({
   size: -1,
   fields: ['points'],
+  ref: () => BoxedPointsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -213,6 +392,11 @@ export const BoxedPoints = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 0, 0);
     return { points: listBoxedPoint.read(r, start, end, levels - 1) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 0, 0);
+    listBoxedPoint.check(r, start, end, levels - 1);
   },
   compare(a, b) {
     return listBoxedPoint.compare(a.points, b.points);
@@ -226,6 +410,36 @@ export const BoxedPoints = pp.struct({
     return { points: pp.required(listBoxedPoint, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link BoxedPoints}, which reads each field when it is got. */
+export class BoxedPointsRef extends pp.PacketRef {
+  get $type() {
+    return BoxedPoints;
+  }
+
+  get points() {
+    return listBoxedPoint.view(this.$r, this.$start, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link BoxedPoints} in the program's bytes, whose fixed-size fields are set in place. */
+export class BoxedPointsMut extends BoxedPointsRef {}
+
+/** A buf of an encoded {@link BoxedPoints}, which owns its bytes & sets each field. */
+export class BoxedPointsBuf extends BoxedPointsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get points() {
+    return super.points;
+  }
+
+  set points(value) {
+    this.$setTail(0, 0, 0, listBoxedPoint, value);
+  }
+}
 
 /**
  * A struct that holds itself.
@@ -243,6 +457,7 @@ export const BoxedPoints = pp.struct({
 export const Node = pp.struct({
   size: -1,
   fields: ['value', 'next?'],
+  ref: () => NodeRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -262,6 +477,16 @@ export const Node = pp.struct({
       next: r.bit(start + 4, 0) ? Node.read(r, start + 5, end, levels - 1) : r.empty(start + 5, end),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 5, 0);
+    r.unused(start + 4, 1);
+    if (r.bit(start + 4, 0)) {
+      Node.check(r, start + 5, end, levels - 1);
+    } else {
+      r.empty(start + 5, end);
+    }
+  },
   compare(a, b) {
     let c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
@@ -280,6 +505,48 @@ export const Node = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Node}, which reads each field when it is got. */
+export class NodeRef extends pp.PacketRef {
+  get $type() {
+    return Node;
+  }
+
+  get value() {
+    return this.$r.u32(this.$start);
+  }
+
+  get next() {
+    return this.$r.bit(this.$start + 4, 0) ? Node.view(this.$r, this.$start + 5, this.$end) : undefined;
+  }
+}
+
+/** A ref of an encoded {@link Node} in the program's bytes, whose fixed-size fields are set in place. */
+export class NodeMut extends NodeRef {
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Node}, which owns its bytes & sets each field. */
+export class NodeBuf extends NodeMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get next() {
+    return super.next;
+  }
+
+  set next(value) {
+    this.$setTail(5, 0, 0, Node, value, 4, 0);
+  }
+}
+
 /**
  * A struct that holds an array of itself.
  *
@@ -296,6 +563,7 @@ export const Node = pp.struct({
 export const Fork = pp.struct({
   size: -1,
   fields: ['value', 'branches?'],
+  ref: () => ForkRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -315,6 +583,16 @@ export const Fork = pp.struct({
       branches: r.bit(start + 4, 0) ? array2Fork.read(r, start + 5, end, levels - 1) : r.empty(start + 5, end),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 5, 0);
+    r.unused(start + 4, 1);
+    if (r.bit(start + 4, 0)) {
+      array2Fork.check(r, start + 5, end, levels - 1);
+    } else {
+      r.empty(start + 5, end);
+    }
+  },
   compare(a, b) {
     let c = pp.u32.compare(a.value, b.value);
     if (c !== 0) return c;
@@ -332,6 +610,48 @@ export const Fork = pp.struct({
     return { value: pp.required(pp.u32, f[0], levels), branches: pp.field(array2Fork, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Fork}, which reads each field when it is got. */
+export class ForkRef extends pp.PacketRef {
+  get $type() {
+    return Fork;
+  }
+
+  get value() {
+    return this.$r.u32(this.$start);
+  }
+
+  get branches() {
+    return this.$r.bit(this.$start + 4, 0) ? array2Fork.view(this.$r, this.$start + 5, this.$end) : undefined;
+  }
+}
+
+/** A ref of an encoded {@link Fork} in the program's bytes, whose fixed-size fields are set in place. */
+export class ForkMut extends ForkRef {
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Fork}, which owns its bytes & sets each field. */
+export class ForkBuf extends ForkMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get branches() {
+    return super.branches;
+  }
+
+  set branches(value) {
+    this.$setTail(5, 0, 0, array2Fork, value, 4, 0);
+  }
+}
 
 /**
  * A message with boxed fields.
@@ -351,6 +671,7 @@ export const Fork = pp.struct({
  */
 export const BoxedMessage = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3??'],
+  ref: () => BoxedMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, BoxedMessage.tags);
@@ -393,6 +714,23 @@ export const BoxedMessage = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          Point.check(r, m.fixed(8), m.end, levels - 1);
+          break;
+        case 2:
+          m.fixed(2);
+          break;
+        case 3:
+          optionPoint.check(r, m.fixed(9), m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -415,6 +753,57 @@ export const BoxedMessage = pp.message({
   },
 });
 
+/** A ref of an encoded {@link BoxedMessage}, which finds each field when it is got. */
+export class BoxedMessageRef extends pp.MessageRef {
+  get $type() {
+    return BoxedMessage;
+  }
+
+  get one() {
+    return this.$get(1, Point);
+  }
+
+  get two() {
+    return this.$get(2, array2U8);
+  }
+
+  get three() {
+    return this.$get(3, optionPoint);
+  }
+}
+
+/** A buf of an encoded {@link BoxedMessage}, which owns its bytes & sets each field. */
+export class BoxedMessageBuf extends BoxedMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, Point, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, array2U8, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, optionPoint, value);
+  }
+}
+
 /**
  * A message that holds itself.
  *
@@ -433,6 +822,7 @@ export const BoxedMessage = pp.message({
  */
 export const Tree = pp.message({
   fields: ['value:1?', 'left:2?', 'right:3?'],
+  ref: () => TreeRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Tree.tags);
@@ -475,6 +865,23 @@ export const Tree = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(4);
+          break;
+        case 2:
+          Tree.check(r, m.start, m.end, levels - 1);
+          break;
+        case 3:
+          Tree.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.value !== undefined) {
@@ -496,6 +903,57 @@ export const Tree = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link Tree}, which finds each field when it is got. */
+export class TreeRef extends pp.MessageRef {
+  get $type() {
+    return Tree;
+  }
+
+  get value() {
+    return this.$get(1, pp.u32);
+  }
+
+  get left() {
+    return this.$get(2, Tree);
+  }
+
+  get right() {
+    return this.$get(3, Tree);
+  }
+}
+
+/** A buf of an encoded {@link Tree}, which owns its bytes & sets each field. */
+export class TreeBuf extends TreeRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$set(1, pp.u32, value);
+  }
+
+  get left() {
+    return super.left;
+  }
+
+  set left(value) {
+    this.$set(2, Tree, value);
+  }
+
+  get right() {
+    return super.right;
+  }
+
+  set right(value) {
+    this.$set(3, Tree, value);
+  }
+}
 
 /**
  * A variant with boxed cases.
@@ -548,6 +1006,32 @@ export const BoxedVariant = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        Point.check(r, r.exact(start + 2, end, 8), end, levels - 1);
+        break;
+      case 2:
+        r.exact(start + 2, end, 2);
+        break;
+      case 3:
+        optionPoint.check(r, r.exact(start + 2, end, 9), end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: Point.view(r, start + 2, end) };
+      case 2:
+        return { case: 'Two', value: array2U8.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Three', value: optionPoint.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -571,6 +1055,12 @@ export const BoxedVariant = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link BoxedVariant}. */
+export const BoxedVariantRef = BoxedVariant.Ref;
+
+/** The class of the bufs of {@link BoxedVariant}. */
+export const BoxedVariantBuf = BoxedVariant.Buf;
 
 /**
  * A variant that holds itself.
@@ -632,6 +1122,37 @@ export const Expression = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 8);
+        break;
+      case 2:
+        Expression.check(r, start + 2, end, levels - 1);
+        break;
+      case 3:
+        array2Expression.check(r, start + 2, end, levels - 1);
+        break;
+      case 4:
+        listExpression.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Number', value: r.i64(start + 2) };
+      case 2:
+        return { case: 'Negate', value: Expression.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Pair', value: array2Expression.view(r, start + 2, end) };
+      case 4:
+        return { case: 'All', value: listExpression.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Number':
@@ -660,6 +1181,12 @@ export const Expression = pp.variant({
   },
 });
 
+/** The class of the refs of {@link Expression}. */
+export const ExpressionRef = Expression.Ref;
+
+/** The class of the bufs of {@link Expression}. */
+export const ExpressionBuf = Expression.Buf;
+
 /**
  * A struct with a boxed array larger than the stack of a test thread.
  *
@@ -673,6 +1200,7 @@ export const Expression = pp.variant({
 export const LargeStruct = pp.struct({
   size: 4194304,
   fields: ['large'],
+  ref: () => LargeStructRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     array4194304U8.write(w, value.large, levels - 1);
@@ -680,6 +1208,9 @@ export const LargeStruct = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { large: array4194304U8.read(r, start, start + 4194304, levels - 1) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return array4194304U8.compare(a.large, b.large);
@@ -694,6 +1225,36 @@ export const LargeStruct = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link LargeStruct}, which reads each field when it is got. */
+export class LargeStructRef extends pp.PacketRef {
+  get $type() {
+    return LargeStruct;
+  }
+
+  get large() {
+    return array4194304U8.view(this.$r, this.$start, this.$start + 4194304);
+  }
+}
+
+/** A ref of an encoded {@link LargeStruct} in the program's bytes, whose fixed-size fields are set in place. */
+export class LargeStructMut extends LargeStructRef {
+  get large() {
+    return super.large;
+  }
+
+  set large(value) {
+    this.$setBytes(0, array4194304U8, value);
+  }
+}
+
+/** A buf of an encoded {@link LargeStruct}, which owns its bytes & sets each field. */
+export class LargeStructBuf extends LargeStructMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A message with a boxed array larger than the stack of a test thread.
  *
@@ -706,6 +1267,7 @@ export const LargeStruct = pp.struct({
  */
 export const LargeMessage = pp.message({
   fields: ['large:1?'],
+  ref: () => LargeMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, LargeMessage.tags);
@@ -732,6 +1294,17 @@ export const LargeMessage = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(4194304);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.large !== undefined) {
@@ -743,6 +1316,33 @@ export const LargeMessage = pp.message({
     return { large: pp.field(array4194304U8, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link LargeMessage}, which finds each field when it is got. */
+export class LargeMessageRef extends pp.MessageRef {
+  get $type() {
+    return LargeMessage;
+  }
+
+  get large() {
+    return this.$get(1, array4194304U8);
+  }
+}
+
+/** A buf of an encoded {@link LargeMessage}, which owns its bytes & sets each field. */
+export class LargeMessageBuf extends LargeMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get large() {
+    return super.large;
+  }
+
+  set large(value) {
+    this.$set(1, array4194304U8, value);
+  }
+}
 
 /**
  * A variant with a boxed array larger than the stack of a test thread.
@@ -777,6 +1377,22 @@ export const LargeVariant = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4194304);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Large', value: array4194304U8.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Large':
@@ -792,6 +1408,12 @@ export const LargeVariant = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link LargeVariant}. */
+export const LargeVariantRef = LargeVariant.Ref;
+
+/** The class of the bufs of {@link LargeVariant}. */
+export const LargeVariantBuf = LargeVariant.Buf;
 
 /**
  * A chain of links, which ends at a case without a value.
@@ -835,6 +1457,27 @@ export const Chain = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        Link.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'End' };
+      case 2:
+        return { case: 'Next', value: Link.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'End':
@@ -856,6 +1499,12 @@ export const Chain = pp.variant({
   },
 });
 
+/** The class of the refs of {@link Chain}. */
+export const ChainRef = Chain.Ref;
+
+/** The class of the bufs of {@link Chain}. */
+export const ChainBuf = Chain.Buf;
+
 /**
  * A link of a chain, which holds the rest of the chain.
  *
@@ -872,6 +1521,7 @@ export const Chain = pp.variant({
 export const Link = pp.struct({
   size: -1,
   fields: ['value', 'rest'],
+  ref: () => LinkRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -883,6 +1533,11 @@ export const Link = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 4, 0);
     return { value: r.u32(start), rest: Chain.read(r, start + 4, end, levels - 1) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 4, 0);
+    Chain.check(r, start + 4, end, levels - 1);
   },
   compare(a, b) {
     let c = pp.u32.compare(a.value, b.value);
@@ -899,3 +1554,45 @@ export const Link = pp.struct({
     return { value: pp.required(pp.u32, f[0], levels), rest: pp.required(Chain, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Link}, which reads each field when it is got. */
+export class LinkRef extends pp.PacketRef {
+  get $type() {
+    return Link;
+  }
+
+  get value() {
+    return this.$r.u32(this.$start);
+  }
+
+  get rest() {
+    return Chain.view(this.$r, this.$start + 4, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link Link} in the program's bytes, whose fixed-size fields are set in place. */
+export class LinkMut extends LinkRef {
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Link}, which owns its bytes & sets each field. */
+export class LinkBuf extends LinkMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get rest() {
+    return super.rest;
+  }
+
+  set rest(value) {
+    this.$setTail(4, 0, 0, Chain, value);
+  }
+}

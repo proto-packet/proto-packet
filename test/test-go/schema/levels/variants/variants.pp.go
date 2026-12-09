@@ -416,3 +416,290 @@ func DecodeFruitJSON(r *protopacket.JSONReader, dst *Fruit) {
 	}
 	r.Exit()
 }
+
+// FruitRef is a view of the encoded bytes of a [Fruit], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type FruitRef []byte
+
+// NewFruitRef checks the bytes of a variant like its decoding, & views them.
+func NewFruitRef(b []byte) (FruitRef, error) {
+	if err := FruitRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FruitRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r FruitRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 4); err != nil {
+			return err
+		}
+	case 2:
+		if err := structs.LeafRef(b).Validate(levels - 1); err != nil {
+			return err
+		}
+	case 3:
+		if err := structs.BudRef(b).Validate(levels - 1); err != nil {
+			return err
+		}
+	case 4:
+		if s0 := b; len(s0) > 0 {
+			count0, err := protopacket.PackedCount(s0, 5)
+			if err != nil {
+				return err
+			}
+			for i0 := range count0 {
+				if err := structs.BudRef(protopacket.Slot(s0, 5, i0)).Validate(levels - 1); err != nil {
+					return err
+				}
+			}
+		}
+	case 5:
+		if err := FruitRef(b).Validate(levels - 1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r FruitRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r FruitRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Seed gets the value of the case `Seed`, if it is the case.
+func (r FruitRef) Seed() (value uint32, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.DecodeUint32(r[2:]), true
+}
+
+// Leaf gets the value of the case `Leaf`, if it is the case.
+func (r FruitRef) Leaf() (value structs.LeafRef, ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadRef[structs.LeafRef](r[2:]), true
+}
+
+// Bud gets the value of the case `Bud`, if it is the case.
+func (r FruitRef) Bud() (value structs.BudRef, ok bool) {
+	if r.Tag() != 3 {
+		return value, false
+	}
+	return protopacket.ReadRef[structs.BudRef](r[2:]), true
+}
+
+// Buds gets the value of the case `Buds`, if it is the case.
+func (r FruitRef) Buds() (value protopacket.ListRef[structs.BudRef], ok bool) {
+	if r.Tag() != 4 {
+		return value, false
+	}
+	return protopacket.NewListRef(r[2:], 5, protopacket.ReadRef[structs.BudRef]), true
+}
+
+// Inner gets the value of the case `Inner`, if it is the case.
+func (r FruitRef) Inner() (value FruitRef, ok bool) {
+	if r.Tag() != 5 {
+		return value, false
+	}
+	return protopacket.ReadRef[FruitRef](r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r FruitRef) Decode() Fruit {
+	var v Fruit
+	protopacket.Must(DecodeFruitPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r FruitRef) Buf() FruitBuf {
+	return FruitBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r FruitRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r FruitRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// FruitBuf owns the encoded bytes of a [Fruit], which its setters change.
+type FruitBuf struct {
+	b []byte
+}
+
+// NewFruitBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewFruitBuf(b []byte) (FruitBuf, error) {
+	r, err := NewFruitRef(b)
+	if err != nil {
+		return FruitBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// FruitBufOf encodes the variant into a buf.
+func FruitBufOf(v Fruit) (FruitBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return FruitBuf{}, err
+	}
+	return FruitBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *FruitBuf) Ref() FruitRef {
+	return FruitRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *FruitBuf) Decode() Fruit {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *FruitBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *FruitBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetSeed sets the case `Seed`.
+func (b *FruitBuf) SetSeed(v uint32) error {
+	set, err := protopacket.MarshalVariant(&FruitSeed{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetLeaf sets the case `Leaf`.
+func (b *FruitBuf) SetLeaf(v structs.Leaf) error {
+	set, err := protopacket.MarshalVariant(&FruitLeaf{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetBud sets the case `Bud`.
+func (b *FruitBuf) SetBud(v structs.Bud) error {
+	set, err := protopacket.MarshalVariant(&FruitBud{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetBuds sets the case `Buds`.
+func (b *FruitBuf) SetBuds(v []structs.Bud) error {
+	set, err := protopacket.MarshalVariant(&FruitBuds{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetInner sets the case `Inner`.
+func (b *FruitBuf) SetInner(v Fruit) error {
+	set, err := protopacket.MarshalVariant(&FruitInner{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// FruitBuilder is a case of a [Fruit] or its builder, to encode the variant without making one.
+type FruitBuilder interface {
+	protopacket.Encodable
+	isFruit()
+}
+
+// FruitBudsBuilder is the builder of the case `Buds` of [Fruit].
+type FruitBudsBuilder struct {
+	Value protopacket.Elements[structs.Bud]
+}
+
+func (*FruitBudsBuilder) isFruit() {}
+
+// MarshalBinary encodes the variant.
+func (v *FruitBudsBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the variant to the bytes.
+func (v *FruitBudsBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the case.
+func (v *FruitBudsBuilder) EncodePacket(e *protopacket.Encoder) {
+	if start, ok := e.Case(4); ok {
+		for i0 := range protopacket.Len(v.Value) {
+			el0 := v.Value.At(i0)
+			el0.EncodePacket(e)
+		}
+		e.EndCase(start)
+	}
+}
+
+// FruitInnerBuilder is the builder of the case `Inner` of [Fruit].
+type FruitInnerBuilder struct {
+	Value FruitBuilder
+}
+
+func (*FruitInnerBuilder) isFruit() {}
+
+// MarshalBinary encodes the variant.
+func (v *FruitInnerBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the variant to the bytes.
+func (v *FruitInnerBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the case.
+func (v *FruitInnerBuilder) EncodePacket(e *protopacket.Encoder) {
+	if start, ok := e.Case(5); ok {
+		e.Variant(v.Value)
+		e.EndCase(start)
+	}
+}
+
+// FruitBuilderOf gets the builder of the case, which reads its value.
+func FruitBuilderOf(v Fruit) FruitBuilder {
+	switch c := v.(type) {
+	case *FruitBuds:
+		return &FruitBudsBuilder{Value: protopacket.Slice[structs.Bud](c.Value)}
+	case *FruitInner:
+		return &FruitInnerBuilder{Value: FruitBuilderOf(c.Value)}
+	}
+	return v
+}

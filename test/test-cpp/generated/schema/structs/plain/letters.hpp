@@ -18,6 +18,63 @@ inline std::strong_ordering operator<=>(const Letters& a, const Letters& b) {
     return proto_packet::compare(a.second, b.second);
 }
 
+inline proto_packet::Result<LettersRef> LettersRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Letters>, LettersRef>(bytes);
+}
+
+inline Letters LettersRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::plain::Letters>>(encoded_);
+}
+
+inline LettersBuf LettersRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LettersBuf>(encoded_);
+}
+
+inline char32_t LettersRef::first() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Char>(encoded_.subspan(0, 4));
+}
+
+inline char32_t LettersRef::second() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Char>(encoded_.subspan(4, 4));
+}
+
+inline proto_packet::Result<LettersMut> LettersMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Letters>, LettersMut>(bytes);
+}
+
+inline Letters LettersMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LettersMut::set_first(char32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 0, value);
+}
+
+inline proto_packet::Error LettersMut::set_second(char32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 4, value);
+}
+
+inline proto_packet::Result<LettersBuf> LettersBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::plain::Letters>, LettersBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LettersBuf> LettersBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::plain::Letters>, LettersBuf>(source);
+}
+
+inline Letters LettersBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LettersBuf::set_first(char32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 0, value);
+}
+
+inline proto_packet::Error LettersBuf::set_second(char32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 4, value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -93,6 +150,23 @@ inline Error Type<::structs::plain::Letters>::read_json(JsonReader& in, Value& v
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::plain::Letters>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Char>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Char>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::plain::Letters>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -18,6 +19,28 @@ class Empty(pp.Struct):
     """
 
 
+class EmptyView(typing.Protocol):
+    """The fields of a `Empty`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+
+class EmptyRef(pp.StructRef[Empty]):
+    """The encoded bytes of a `Empty`, read in place."""
+
+    __slots__ = ()
+
+
+class EmptyMut(pp.StructMut[Empty], EmptyRef):
+    """The encoded bytes of a `Empty` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class EmptyBuf(pp.StructBuf[Empty, EmptyView], EmptyMut):
+    """The owned encoded bytes of a `Empty`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _Empty__Codec(pps.StructCodec[Empty]):
     __slots__ = ()
 
@@ -30,6 +53,6 @@ class _Empty__Codec(pps.StructCodec[Empty]):
         pps.check_encode_level(levels)
 
 
-_Empty = _Empty__Codec(Empty, 0)
+_Empty = _Empty__Codec(Empty, EmptyRef, 0)
 
 _Empty.define()

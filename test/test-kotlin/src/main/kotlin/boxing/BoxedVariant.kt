@@ -34,16 +34,31 @@ import java.util.Optional
  * }
  * ```
  */
-sealed interface BoxedVariant : Packet, Comparable<BoxedVariant> {
+sealed interface BoxedVariant : Packet, Comparable<BoxedVariant>, BoxedVariantView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asOne(): Point? = (this as? One)?.value
+
+    override fun asTwo(): ByteList? = (this as? Two)?.value
+
+    override fun asThree(): Optional<Point>? =
+        (this as? Three)?.let { Optional.ofNullable(it.value) }
 
     override fun compareTo(other: BoxedVariant): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<BoxedVariant> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<BoxedVariant> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    BoxedVariantRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

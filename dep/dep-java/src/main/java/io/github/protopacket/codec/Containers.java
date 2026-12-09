@@ -167,6 +167,15 @@ public final class Containers {
         }
 
         @Override
+        public void validate(byte[] bytes, int start, int end, int levels) throws DecodeException {
+            if (this.length < 0) {
+                Elements.validateList(bytes, start, end, this.element, levels);
+            } else {
+                Elements.validateArray(bytes, start, end, this.length, this.element, levels);
+            }
+        }
+
+        @Override
         public int compare(List<T> a, List<T> b) {
             int common = Math.min(a.size(), b.size());
             for (int index = 0; index < common; index++) {
@@ -426,14 +435,7 @@ public final class Containers {
 
         @Override
         public void encode(SortedMap<K, V> value, Writer writer) {
-            if (value.isEmpty()) {
-                return;
-            }
-            checkOrder(value.keySet(), this.key);
-            int start = writer.reserve(4);
-            Elements.encodeList(value.keySet(), this.key, writer);
-            writer.setInt(start, writer.length() - start);
-            Elements.encodeArray(value.values(), this.value, writer);
+            encodeMap(value, this.key, this.value, writer);
         }
 
         @Override
@@ -462,6 +464,26 @@ public final class Containers {
                 last = key;
             }
             return Collections.unmodifiableSortedMap(map);
+        }
+
+        @Override
+        public void validate(byte[] bytes, int start, int end, int levels) throws DecodeException {
+            if (start == end) {
+                return;
+            }
+            Read.checkMinSize(start, end, 4);
+            long keysEnd = Integer.toUnsignedLong(Read.u32(bytes, start));
+            if (keysEnd <= 4 || keysEnd > end - start) {
+                throw new DecodeException(Reason.INVALID_MAP);
+            }
+            int values = start + (int) keysEnd;
+            List<K> keys = Elements.decodeList(bytes, start + 4, values, this.key, levels);
+            Elements.validateArray(bytes, values, end, keys.size(), this.value, levels);
+            for (int index = 1; index < keys.size(); index++) {
+                if (this.key.compare(keys.get(index - 1), keys.get(index)) >= 0) {
+                    throw new DecodeException(Reason.INVALID_MAP);
+                }
+            }
         }
 
         @Override
@@ -639,25 +661,7 @@ public final class Containers {
 
         @Override
         public void encode(Optional<T> value, Writer writer) {
-            switch (this.base.absence()) {
-                case PRESENCE_BYTE -> {
-                    if (value.isPresent()) {
-                        writer.writeByte(1);
-                        this.base.encode(value.get(), writer);
-                    } else {
-                        writer.writeByte(0);
-                        writer.writeZeros(Math.max(this.base.size(), 0));
-                    }
-                }
-                case ZERO_TAG -> {
-                    if (value.isPresent()) {
-                        this.base.encode(value.get(), writer);
-                    } else {
-                        writer.writeShort(0);
-                    }
-                }
-                case EMPTY -> value.ifPresent(present -> this.base.encode(present, writer));
-            }
+            encodeOption(value, this.base, writer);
         }
 
         @Override
@@ -699,6 +703,32 @@ public final class Containers {
                         return Optional.empty();
                     }
                     return Optional.of(this.base.decode(bytes, start, end, levels));
+                }
+            }
+        }
+
+        @Override
+        public void validate(byte[] bytes, int start, int end, int levels) throws DecodeException {
+            switch (this.base.absence()) {
+                case PRESENCE_BYTE -> {
+                    Read.checkMinSize(start, end, 1);
+                    byte presence = bytes[start];
+                    if (presence == 1) {
+                        this.base.validate(bytes, start + 1, end, levels);
+                        return;
+                    }
+                    decode(bytes, start, end, levels);
+                }
+                case ZERO_TAG -> {
+                    Read.checkSize(start, end, 2);
+                    if (Read.u16(bytes, start) != 0) {
+                        this.base.validate(bytes, start, end, levels);
+                    }
+                }
+                default -> {
+                    if (start != end) {
+                        this.base.validate(bytes, start, end, levels);
+                    }
                 }
             }
         }
@@ -782,13 +812,85 @@ public final class Containers {
      * @param <T> the type of a value
      * @throws EncodeException if they are not
      */
-    private static <T> void checkOrder(Collection<T> values, Codec<T> codec) {
+    static <T> void checkOrder(Collection<? extends T> values, Codec<T> codec) {
+        if (!isInOrder(values, codec)) {
+            throw new EncodeException(EncodeException.Reason.REPEATED_KEY);
+        }
+    }
+
+    /**
+     * Checks if the values are strictly increasing in the order of the codec.
+     *
+     * @param values the values, in order
+     * @param codec the codec
+     * @param <T> the type of a value
+     * @return whether they are
+     */
+    static <T> boolean isInOrder(Collection<? extends T> values, Codec<T> codec) {
         T last = null;
         for (T value : values) {
             if (last != null && codec.compare(last, value) >= 0) {
-                throw new EncodeException(EncodeException.Reason.REPEATED_KEY);
+                return false;
             }
             last = value;
+        }
+        return true;
+    }
+
+    /**
+     * Encodes a map, of any form of its values.
+     *
+     * @param map the entries, in the order of their keys
+     * @param key the codec of a key
+     * @param value the encoder of a value
+     * @param writer the writer
+     * @param <K> the type of a key
+     * @param <V> the type of a value
+     * @throws EncodeException if the keys are not strictly increasing in the order of their codec
+     */
+    static <K, V> void encodeMap(
+            Map<? extends K, ? extends V> map, Codec<K> key, Encoder<V> value, Writer writer) {
+        if (map.isEmpty()) {
+            return;
+        }
+        checkOrder(map.keySet(), key);
+        int start = writer.reserve(4);
+        Elements.encodeList(map.keySet(), key, writer);
+        writer.setInt(start, writer.length() - start);
+        Elements.encodeArray(map.values(), value, writer);
+    }
+
+    /**
+     * Encodes an optional value, of any form of the value.
+     *
+     * @param value the optional value
+     * @param base the encoder of a value
+     * @param writer the writer
+     * @param <T> the type of a value
+     */
+    static <T> void encodeOption(Optional<? extends T> value, Encoder<T> base, Writer writer) {
+        switch (base.absence()) {
+            case PRESENCE_BYTE -> {
+                if (value.isPresent()) {
+                    writer.writeByte(1);
+                    base.encode(value.get(), writer);
+                } else {
+                    writer.writeByte(0);
+                    writer.writeZeros(Math.max(base.size(), 0));
+                }
+            }
+            case ZERO_TAG -> {
+                if (value.isPresent()) {
+                    base.encode(value.get(), writer);
+                } else {
+                    writer.writeShort(0);
+                }
+            }
+            case EMPTY -> {
+                if (value.isPresent()) {
+                    base.encode(value.get(), writer);
+                }
+            }
         }
     }
 

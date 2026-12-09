@@ -23,7 +23,33 @@ export interface GreetRequest {
 }
 
 /** The codec of {@link GreetRequest}, with its binary & JSON functions. */
-export declare const GreetRequest: pp.Message<GreetRequest>;
+export declare const GreetRequest: pp.Message<GreetRequest, GreetRequestRef>;
+
+/** The read-only fields of {@link GreetRequest}, which its native value & its forms have. */
+export interface GreetRequestView {
+  /** The name to greet. */
+  readonly name?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link GreetRequest}, which finds each field when it is got. */
+export declare class GreetRequestRef extends pp.MessageRef<GreetRequest> implements GreetRequestView {
+  protected get $type(): pp.Message<GreetRequest, GreetRequestRef>;
+
+  /** The name to greet. */
+  get name(): string | undefined;
+}
+
+/** A buf of an encoded {@link GreetRequest}, which owns its bytes & sets each field. */
+export declare class GreetRequestBuf extends GreetRequestRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get name(): string | undefined;
+  set name(value: string | undefined);
+}
 
 /**
  * A greeting response.
@@ -44,7 +70,33 @@ export interface GreetResponse {
 }
 
 /** The codec of {@link GreetResponse}, with its binary & JSON functions. */
-export declare const GreetResponse: pp.Message<GreetResponse>;
+export declare const GreetResponse: pp.Message<GreetResponse, GreetResponseRef>;
+
+/** The read-only fields of {@link GreetResponse}, which its native value & its forms have. */
+export interface GreetResponseView {
+  /** The greeting. */
+  readonly greeting?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link GreetResponse}, which finds each field when it is got. */
+export declare class GreetResponseRef extends pp.MessageRef<GreetResponse> implements GreetResponseView {
+  protected get $type(): pp.Message<GreetResponse, GreetResponseRef>;
+
+  /** The greeting. */
+  get greeting(): string | undefined;
+}
+
+/** A buf of an encoded {@link GreetResponse}, which owns its bytes & sets each field. */
+export declare class GreetResponseBuf extends GreetResponseRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get greeting(): string | undefined;
+  set greeting(value: string | undefined);
+}
 
 /**
  * A greeter.

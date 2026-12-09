@@ -158,6 +158,192 @@ func (v *VariantFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// VariantFieldsRef is a view of the encoded bytes of a [VariantFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type VariantFieldsRef []byte
+
+// NewVariantFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewVariantFieldsRef(b []byte) (VariantFieldsRef, error) {
+	if err := VariantFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return VariantFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r VariantFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 1, 1); err != nil {
+		return err
+	}
+	if err := shapes.ShapeRef(protopacket.Element(r[1:], 2, 0)).Validate(levels - 1); err != nil {
+		return err
+	}
+	if len(protopacket.Element(r[1:], 2, 1)) > 0 {
+		if err := shapes.ShapeRef(protopacket.Element(r[1:], 2, 1)).Validate(levels - 1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r VariantFieldsRef) One() shapes.ShapeRef {
+	return protopacket.ReadRef[shapes.ShapeRef](protopacket.Element(r[1:], 2, 0))
+}
+
+// Two gets the field `two`, if it is present.
+func (r VariantFieldsRef) Two() protopacket.Option[shapes.ShapeRef] {
+	return protopacket.ReadVariantOption[shapes.ShapeRef](protopacket.Element(r[1:], 2, 1))
+}
+
+// Three gets the field `three`.
+func (r VariantFieldsRef) Three() uint8 {
+	return protopacket.ReadUint8(r[0:1])
+}
+
+// Decode decodes the struct.
+func (r VariantFieldsRef) Decode() VariantFields {
+	var v VariantFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r VariantFieldsRef) Buf() VariantFieldsBuf {
+	return VariantFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r VariantFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r VariantFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// VariantFieldsBuf owns the encoded bytes of a [VariantFields], which its setters change.
+type VariantFieldsBuf struct {
+	b []byte
+}
+
+// NewVariantFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewVariantFieldsBuf(b []byte) (VariantFieldsBuf, error) {
+	r, err := NewVariantFieldsRef(b)
+	if err != nil {
+		return VariantFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// VariantFieldsBufOf encodes the struct into a buf.
+func VariantFieldsBufOf(v *VariantFields) (VariantFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return VariantFieldsBuf{}, err
+	}
+	return VariantFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *VariantFieldsBuf) Ref() VariantFieldsRef {
+	return VariantFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *VariantFieldsBuf) Decode() VariantFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *VariantFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *VariantFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *VariantFieldsBuf) SetOne(v shapes.Shape) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Variant(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 1, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *VariantFieldsBuf) SetTwo(v protopacket.Option[shapes.Shape]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Variant(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 1, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *VariantFieldsBuf) SetThree(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// VariantFieldsMut is a view of the encoded bytes of a [VariantFields], which sets its fixed-size fields in place.
+type VariantFieldsMut []byte
+
+// NewVariantFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewVariantFieldsMut(b []byte) (VariantFieldsMut, error) {
+	if err := VariantFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return VariantFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m VariantFieldsMut) Ref() VariantFieldsRef {
+	return VariantFieldsRef(m)
+}
+
+// SetThree sets the field `three`.
+func (m VariantFieldsMut) SetThree(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
+}
+
 // A message with variant fields.
 //
 //	message VariantMessage {
@@ -475,4 +661,392 @@ func (v *VariantMessage) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// VariantMessageRef is a view of the encoded bytes of a [VariantMessage], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type VariantMessageRef []byte
+
+// NewVariantMessageRef checks the bytes of a message like its decoding, & views them.
+func NewVariantMessageRef(b []byte) (VariantMessageRef, error) {
+	if err := VariantMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return VariantMessageRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r VariantMessageRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := shapes.ShapeRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 2:
+			if s0 := b; len(s0) > 0 {
+				count0, err := protopacket.ListCount(s0)
+				if err != nil {
+					return err
+				}
+				for i0 := range count0 {
+					if err := shapes.ShapeRef(protopacket.Element(s0[4:], count0, i0)).Validate(levels - 1); err != nil {
+						return err
+					}
+				}
+			}
+		case 3:
+			if s1 := b; len(s1) > 0 {
+				keys1, values1, err := protopacket.MapKeys(s1)
+				if err != nil {
+					return err
+				}
+				var key1 []shapes.Shape
+				if s2 := keys1; len(s2) > 0 {
+					count2, err := protopacket.ListCount(s2)
+					if err != nil {
+						return err
+					}
+					key1 = make([]shapes.Shape, count2)
+					for i2 := range key1 {
+						if err := shapes.DecodeShapePacket(protopacket.Element(s2[4:], count2, i2), levels-1, &key1[i2]); err != nil {
+							return err
+						}
+					}
+				}
+				count1 := len(key1)
+				if err := protopacket.CheckEnds(values1, count1); err != nil {
+					return err
+				}
+				for i1 := range count1 {
+					if err := shapes.ShapeRef(protopacket.Element(values1, count1, i1)).Validate(levels - 1); err != nil {
+						return err
+					}
+				}
+				if !protopacket.StrictlyIncreasing(key1, func(a0, b0 shapes.Shape) int {
+					return protopacket.CompareEncoded(a0, b0)
+				}) {
+					return protopacket.ErrInvalidMap
+				}
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r VariantMessageRef) One() protopacket.Option[shapes.ShapeRef] {
+	return protopacket.ReadField(r, 1, protopacket.ReadRef[shapes.ShapeRef])
+}
+
+// Two gets the field `two`, if it is present.
+func (r VariantMessageRef) Two() protopacket.Option[protopacket.ListRef[shapes.ShapeRef]] {
+	return protopacket.ReadField(r, 2, func(b0 []byte) protopacket.ListRef[shapes.ShapeRef] {
+		return protopacket.NewListRef(b0, protopacket.SizeVariable, protopacket.ReadRef[shapes.ShapeRef])
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r VariantMessageRef) Three() protopacket.Option[protopacket.MapRef[shapes.Shape, shapes.ShapeRef]] {
+	return protopacket.ReadField(r, 3, func(b0 []byte) protopacket.MapRef[shapes.Shape, shapes.ShapeRef] {
+		return protopacket.NewMapRef(b0, protopacket.SizeVariable, protopacket.SizeVariable, func(b1 []byte) shapes.Shape {
+			return shapes.ShapeRef(b1).Decode()
+		}, protopacket.ReadRef[shapes.ShapeRef], func(a1, b1 shapes.Shape) int {
+			return protopacket.CompareEncoded(a1, b1)
+		})
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r VariantMessageRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3)
+}
+
+// Decode decodes the message.
+func (r VariantMessageRef) Decode() VariantMessage {
+	var v VariantMessage
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r VariantMessageRef) Buf() VariantMessageBuf {
+	return VariantMessageBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r VariantMessageRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r VariantMessageRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// VariantMessageBuf owns the encoded bytes of a [VariantMessage], which its setters change.
+type VariantMessageBuf struct {
+	b []byte
+}
+
+// NewVariantMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewVariantMessageBuf(b []byte) (VariantMessageBuf, error) {
+	r, err := NewVariantMessageRef(b)
+	if err != nil {
+		return VariantMessageBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// VariantMessageBufOf encodes the message into a buf.
+func VariantMessageBufOf(v *VariantMessage) (VariantMessageBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return VariantMessageBuf{}, err
+	}
+	return VariantMessageBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *VariantMessageBuf) Ref() VariantMessageRef {
+	return VariantMessageRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *VariantMessageBuf) Decode() VariantMessage {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *VariantMessageBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *VariantMessageBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *VariantMessageBuf) SetOne(v protopacket.Option[shapes.Shape]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Variant(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *VariantMessageBuf) SetTwo(v protopacket.Option[[]shapes.Shape]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if count0 := len(v.Value); count0 > 0 {
+			start0 := e.Len()
+			e.Count(count0)
+			ends0 := e.Reserve(4 * (count0 - 1))
+			for i0 := range count0 {
+				if i0 > 0 {
+					e.End(ends0, i0-1)
+				}
+				e.Variant(v.Value[i0])
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *VariantMessageBuf) SetThree(v protopacket.Option[[]protopacket.Entry[shapes.Shape, shapes.Shape]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		ents0, ok0 := protopacket.SortEntries(v.Value, func(a0, b0 shapes.Shape) int {
+			return protopacket.CompareEncoded(a0, b0)
+		})
+		if !ok0 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count0 := len(ents0); count0 > 0 {
+			start0 := e.Reserve(4)
+			if count1 := count0; count1 > 0 {
+				start1 := e.Len()
+				e.Count(count1)
+				ends1 := e.Reserve(4 * (count1 - 1))
+				for i1 := range count1 {
+					if i1 > 0 {
+						e.End(ends1, i1-1)
+					}
+					e.Variant(ents0[i1].Key)
+				}
+				e.Limit(start1)
+			}
+			e.End(start0, 0)
+			ends0 := e.Reserve(4 * (count0 - 1))
+			for i0 := range ents0 {
+				if i0 > 0 {
+					e.End(ends0, i0-1)
+				}
+				e.Variant(ents0[i0].Value)
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// VariantMessageBuilder has the fields of a [VariantMessage], to encode the message without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type VariantMessageBuilder struct {
+	// A variant field.
+	One protopacket.Option[shapes.Shape]
+
+	// A list of variants.
+	Two protopacket.Option[protopacket.Elements[shapes.Shape]]
+
+	// A map of variant keys & values.
+	Three protopacket.Option[protopacket.Entries[shapes.Shape, shapes.Shape]]
+
+	// The fields of tags the schema doesn't have.
+	UnknownFields protopacket.UnknownFields
+}
+
+// MarshalBinary encodes the message.
+func (v *VariantMessageBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the message to the bytes.
+func (v *VariantMessageBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the message, with its unknown fields.
+func (v *VariantMessageBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	var tags [3]uint16
+	n := 0
+	if v.One.Valid {
+		tags[n] = 1
+		n++
+	}
+	if v.Two.Valid {
+		tags[n] = 2
+		n++
+	}
+	if v.Three.Valid {
+		tags[n] = 3
+		n++
+	}
+	m := e.Message(tags[:n], v.UnknownFields)
+	if v.One.Valid {
+		m.Field(1)
+		e.Variant(v.One.Value)
+	}
+	if v.Two.Valid {
+		m.Field(2)
+		if count0 := protopacket.Len(v.Two.Value); count0 > 0 {
+			start0 := e.Len()
+			e.Count(count0)
+			ends0 := e.Reserve(4 * (count0 - 1))
+			for i0 := range count0 {
+				if i0 > 0 {
+					e.End(ends0, i0-1)
+				}
+				el0 := v.Two.Value.At(i0)
+				e.Variant(el0)
+			}
+			e.Limit(start0)
+		}
+	}
+	if v.Three.Valid {
+		m.Field(3)
+		count1 := protopacket.Len(v.Three.Value)
+		compare1 := func(a0, b0 shapes.Shape) int {
+			return protopacket.CompareEncoded(a0, b0)
+		}
+		order1, ok1 := protopacket.Order(count1, func(i, j int) int {
+			return compare1(v.Three.Value.Key(i), v.Three.Value.Key(j))
+		})
+		if !ok1 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count1 > 0 {
+			start1 := e.Reserve(4)
+			if count2 := count1; count2 > 0 {
+				start2 := e.Len()
+				e.Count(count2)
+				ends2 := e.Reserve(4 * (count2 - 1))
+				for i2 := range count2 {
+					if i2 > 0 {
+						e.End(ends2, i2-1)
+					}
+					el2 := v.Three.Value.Key(protopacket.At(order1, i2))
+					e.Variant(el2)
+				}
+				e.Limit(start2)
+			}
+			e.End(start1, 0)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				el1 := v.Three.Value.Value(protopacket.At(order1, i1))
+				e.Variant(el1)
+			}
+			e.Limit(start1)
+		}
+	}
+	m.End()
+	e.Exit()
+}
+
+// VariantMessageBuilderOf gets the builder of the message, which reads its fields.
+func VariantMessageBuilderOf(v *VariantMessage) VariantMessageBuilder {
+	var b VariantMessageBuilder
+	b.One = v.One
+	b.Two = protopacket.MapOption(v.Two, func(e0 []shapes.Shape) protopacket.Elements[shapes.Shape] {
+		return protopacket.Slice[shapes.Shape](e0)
+	})
+	b.Three = protopacket.MapOption(v.Three, func(e0 []protopacket.Entry[shapes.Shape, shapes.Shape]) protopacket.Entries[shapes.Shape, shapes.Shape] {
+		return protopacket.EntrySlice[shapes.Shape, shapes.Shape](e0)
+	})
+	b.UnknownFields = v.UnknownFields
+	return b
 }

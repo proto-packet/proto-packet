@@ -36,7 +36,60 @@ export interface GeneralFields {
 }
 
 /** The codec of {@link GeneralFields}, with its binary & JSON functions. */
-export declare const GeneralFields: pp.Struct<GeneralFields>;
+export declare const GeneralFields: pp.Struct<GeneralFields, GeneralFieldsRef>;
+
+/** The read-only fields of {@link GeneralFields}, which its native value & its forms have. */
+export interface GeneralFieldsView {
+  /** An optional `bool` field. */
+  readonly one?: boolean | undefined;
+
+  /** An optional `uuid` field. */
+  readonly two?: string | undefined;
+
+  /** An optional `char` field. */
+  readonly three?: string | undefined;
+
+  /** An optional `string` field. */
+  readonly four?: string | undefined;
+}
+
+/** A ref of an encoded {@link GeneralFields}, which reads each field when it is got. */
+export declare class GeneralFieldsRef extends pp.PacketRef<GeneralFields> implements GeneralFieldsView {
+  protected get $type(): pp.Struct<GeneralFields, GeneralFieldsRef>;
+
+  /** An optional `bool` field. */
+  get one(): boolean | undefined;
+
+  /** An optional `uuid` field. */
+  get two(): string | undefined;
+
+  /** An optional `char` field. */
+  get three(): string | undefined;
+
+  /** An optional `string` field. */
+  get four(): string | undefined;
+}
+
+/** A ref of an encoded {@link GeneralFields} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class GeneralFieldsMut extends GeneralFieldsRef {
+  get one(): boolean | undefined;
+  set one(value: boolean | undefined);
+
+  get two(): string | undefined;
+  set two(value: string | undefined);
+
+  get three(): string | undefined;
+  set three(value: string | undefined);
+}
+
+/** A buf of an encoded {@link GeneralFields}, which owns its bytes & sets each field. */
+export declare class GeneralFieldsBuf extends GeneralFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get four(): string | undefined;
+  set four(value: string | undefined);
+}
 
 /**
  * A struct with optional integer fields.
@@ -108,7 +161,114 @@ export interface IntegerFields {
 }
 
 /** The codec of {@link IntegerFields}, with its binary & JSON functions. */
-export declare const IntegerFields: pp.Struct<IntegerFields>;
+export declare const IntegerFields: pp.Struct<IntegerFields, IntegerFieldsRef>;
+
+/** The read-only fields of {@link IntegerFields}, which its native value & its forms have. */
+export interface IntegerFieldsView {
+  /** An optional `u8` field. */
+  readonly one?: number | undefined;
+
+  /** An optional `u16` field. */
+  readonly two?: number | undefined;
+
+  /** An optional `u32` field. */
+  readonly three?: number | undefined;
+
+  /** An optional `u64` field. */
+  readonly four?: bigint | undefined;
+
+  /** An optional `u128` field. */
+  readonly five?: bigint | undefined;
+
+  /** An optional `i8` field. */
+  readonly six?: number | undefined;
+
+  /** An optional `i16` field. */
+  readonly seven?: number | undefined;
+
+  /** An optional `i32` field. */
+  readonly eight?: number | undefined;
+
+  /** An optional `i64` field. */
+  readonly nine?: bigint | undefined;
+
+  /** An optional `i128` field. */
+  readonly ten?: bigint | undefined;
+}
+
+/** A ref of an encoded {@link IntegerFields}, which reads each field when it is got. */
+export declare class IntegerFieldsRef extends pp.PacketRef<IntegerFields> implements IntegerFieldsView {
+  protected get $type(): pp.Struct<IntegerFields, IntegerFieldsRef>;
+
+  /** An optional `u8` field. */
+  get one(): number | undefined;
+
+  /** An optional `u16` field. */
+  get two(): number | undefined;
+
+  /** An optional `u32` field. */
+  get three(): number | undefined;
+
+  /** An optional `u64` field. */
+  get four(): bigint | undefined;
+
+  /** An optional `u128` field. */
+  get five(): bigint | undefined;
+
+  /** An optional `i8` field. */
+  get six(): number | undefined;
+
+  /** An optional `i16` field. */
+  get seven(): number | undefined;
+
+  /** An optional `i32` field. */
+  get eight(): number | undefined;
+
+  /** An optional `i64` field. */
+  get nine(): bigint | undefined;
+
+  /** An optional `i128` field. */
+  get ten(): bigint | undefined;
+}
+
+/** A ref of an encoded {@link IntegerFields} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class IntegerFieldsMut extends IntegerFieldsRef {
+  get one(): number | undefined;
+  set one(value: number | undefined);
+
+  get two(): number | undefined;
+  set two(value: number | undefined);
+
+  get three(): number | undefined;
+  set three(value: number | undefined);
+
+  get four(): bigint | undefined;
+  set four(value: bigint | undefined);
+
+  get five(): bigint | undefined;
+  set five(value: bigint | undefined);
+
+  get six(): number | undefined;
+  set six(value: number | undefined);
+
+  get seven(): number | undefined;
+  set seven(value: number | undefined);
+
+  get eight(): number | undefined;
+  set eight(value: number | undefined);
+
+  get nine(): bigint | undefined;
+  set nine(value: bigint | undefined);
+
+  get ten(): bigint | undefined;
+  set ten(value: bigint | undefined);
+}
+
+/** A buf of an encoded {@link IntegerFields}, which owns its bytes & sets each field. */
+export declare class IntegerFieldsBuf extends IntegerFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct with optional float fields.
@@ -132,7 +292,42 @@ export interface FloatFields {
 }
 
 /** The codec of {@link FloatFields}, with its binary & JSON functions. */
-export declare const FloatFields: pp.Struct<FloatFields>;
+export declare const FloatFields: pp.Struct<FloatFields, FloatFieldsRef>;
+
+/** The read-only fields of {@link FloatFields}, which its native value & its forms have. */
+export interface FloatFieldsView {
+  /** An optional `f32` field. */
+  readonly one?: number | undefined;
+
+  /** An optional `f64` field. */
+  readonly two?: number | undefined;
+}
+
+/** A ref of an encoded {@link FloatFields}, which reads each field when it is got. */
+export declare class FloatFieldsRef extends pp.PacketRef<FloatFields> implements FloatFieldsView {
+  protected get $type(): pp.Struct<FloatFields, FloatFieldsRef>;
+
+  /** An optional `f32` field. */
+  get one(): number | undefined;
+
+  /** An optional `f64` field. */
+  get two(): number | undefined;
+}
+
+/** A ref of an encoded {@link FloatFields} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class FloatFieldsMut extends FloatFieldsRef {
+  get one(): number | undefined;
+  set one(value: number | undefined);
+
+  get two(): number | undefined;
+  set two(value: number | undefined);
+}
+
+/** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
+export declare class FloatFieldsBuf extends FloatFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct with optional time fields.
@@ -174,7 +369,69 @@ export interface TimeFields {
 }
 
 /** The codec of {@link TimeFields}, with its binary & JSON functions. */
-export declare const TimeFields: pp.Struct<TimeFields>;
+export declare const TimeFields: pp.Struct<TimeFields, TimeFieldsRef>;
+
+/** The read-only fields of {@link TimeFields}, which its native value & its forms have. */
+export interface TimeFieldsView {
+  /** An optional `nanotime` field. */
+  readonly one?: bigint | undefined;
+
+  /** An optional `microtime` field. */
+  readonly two?: bigint | undefined;
+
+  /** An optional `millitime` field. */
+  readonly three?: bigint | undefined;
+
+  /** An optional `date` field. */
+  readonly four?: number | undefined;
+
+  /** An optional `duration` field. */
+  readonly five?: bigint | undefined;
+}
+
+/** A ref of an encoded {@link TimeFields}, which reads each field when it is got. */
+export declare class TimeFieldsRef extends pp.PacketRef<TimeFields> implements TimeFieldsView {
+  protected get $type(): pp.Struct<TimeFields, TimeFieldsRef>;
+
+  /** An optional `nanotime` field. */
+  get one(): bigint | undefined;
+
+  /** An optional `microtime` field. */
+  get two(): bigint | undefined;
+
+  /** An optional `millitime` field. */
+  get three(): bigint | undefined;
+
+  /** An optional `date` field. */
+  get four(): number | undefined;
+
+  /** An optional `duration` field. */
+  get five(): bigint | undefined;
+}
+
+/** A ref of an encoded {@link TimeFields} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class TimeFieldsMut extends TimeFieldsRef {
+  get one(): bigint | undefined;
+  set one(value: bigint | undefined);
+
+  get two(): bigint | undefined;
+  set two(value: bigint | undefined);
+
+  get three(): bigint | undefined;
+  set three(value: bigint | undefined);
+
+  get four(): number | undefined;
+  set four(value: number | undefined);
+
+  get five(): bigint | undefined;
+  set five(value: bigint | undefined);
+}
+
+/** A buf of an encoded {@link TimeFields}, which owns its bytes & sets each field. */
+export declare class TimeFieldsBuf extends TimeFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct with optional list fields.
@@ -204,7 +461,51 @@ export interface ListFields {
 }
 
 /** The codec of {@link ListFields}, with its binary & JSON functions. */
-export declare const ListFields: pp.Struct<ListFields>;
+export declare const ListFields: pp.Struct<ListFields, ListFieldsRef>;
+
+/** The read-only fields of {@link ListFields}, which its native value & its forms have. */
+export interface ListFieldsView {
+  /** An optional array field. */
+  readonly one?: Uint8Array | undefined;
+
+  /** An optional list field. */
+  readonly two?: Uint8Array | undefined;
+
+  /** An optional map field. */
+  readonly three?: pp.MapView<string, number> | undefined;
+}
+
+/** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
+export declare class ListFieldsRef extends pp.PacketRef<ListFields> implements ListFieldsView {
+  protected get $type(): pp.Struct<ListFields, ListFieldsRef>;
+
+  /** An optional array field. */
+  get one(): Uint8Array | undefined;
+
+  /** An optional list field. */
+  get two(): Uint8Array | undefined;
+
+  /** An optional map field. */
+  get three(): pp.MapView<string, number> | undefined;
+}
+
+/** A ref of an encoded {@link ListFields} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class ListFieldsMut extends ListFieldsRef {
+  get one(): Uint8Array | undefined;
+  set one(value: Uint8Array | undefined);
+}
+
+/** A buf of an encoded {@link ListFields}, which owns its bytes & sets each field. */
+export declare class ListFieldsBuf extends ListFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get two(): Uint8Array | undefined;
+  set two(value: Uint8Array | undefined);
+
+  get three(): pp.MapView<string, number> | undefined;
+  set three(value: pp.Build<Map<string, number>> | undefined);
+}
 
 /**
  * A struct with optional named fields.
@@ -222,4 +523,30 @@ export interface NamedFields {
 }
 
 /** The codec of {@link NamedFields}, with its binary & JSON functions. */
-export declare const NamedFields: pp.Struct<NamedFields>;
+export declare const NamedFields: pp.Struct<NamedFields, NamedFieldsRef>;
+
+/** The read-only fields of {@link NamedFields}, which its native value & its forms have. */
+export interface NamedFieldsView {
+  /** An optional same-file field. */
+  readonly one?: GeneralFieldsView | undefined;
+}
+
+/** A ref of an encoded {@link NamedFields}, which reads each field when it is got. */
+export declare class NamedFieldsRef extends pp.PacketRef<NamedFields> implements NamedFieldsView {
+  protected get $type(): pp.Struct<NamedFields, NamedFieldsRef>;
+
+  /** An optional same-file field. */
+  get one(): GeneralFieldsRef | undefined;
+}
+
+/** A ref of an encoded {@link NamedFields} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class NamedFieldsMut extends NamedFieldsRef {}
+
+/** A buf of an encoded {@link NamedFields}, which owns its bytes & sets each field. */
+export declare class NamedFieldsBuf extends NamedFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): GeneralFieldsRef | undefined;
+  set one(value: pp.Build<GeneralFields> | undefined);
+}

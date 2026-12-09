@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 
 /** The test vectors every language shares, & the generated types they are of. */
 final class Vectors {
@@ -22,6 +23,20 @@ final class Vectors {
 
     /** The hex text of bytes. */
     static final HexFormat HEX = HexFormat.of();
+
+    /** The Java names of the types the schema renames, by their schema names. */
+    private static final Map<String, String> RENAMES =
+            Map.of("renames.NodeRef", "renames.NodeLink");
+
+    /**
+     * Gets the generated class of the type with the schema {@code name}.
+     *
+     * @param name the full name of the type in the schema
+     * @return the class
+     */
+    static Class<?> type(String name) throws ClassNotFoundException {
+        return Class.forName(RENAMES.getOrDefault(name, name));
+    }
 
     /**
      * A test vector: a value of a type, as its JSON text & the hex text of its encoding.
@@ -90,7 +105,7 @@ final class Vectors {
          * @param name the full name of the type
          */
         Functions(String name) throws ReflectiveOperationException {
-            Class<?> type = Class.forName(name);
+            Class<?> type = type(name);
             MethodHandles.Lookup lookup = MethodHandles.publicLookup();
             this.decode =
                     lookup.findStatic(type, "decode", MethodType.methodType(type, byte[].class));

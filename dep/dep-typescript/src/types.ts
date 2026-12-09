@@ -7,10 +7,12 @@
  * @module
  */
 
+import type { Build } from './build.ts';
 import type { Codec } from './codec.ts';
 import { invalid, invalidJson, invalidValue, tooDeep, tooLong, tooShort } from './error.ts';
 import { type Json, JsonNumber, JsonObject, jsonType, parseJson, stringJson } from './json.ts';
 import { MAX_LEVELS, Reader } from './reader.ts';
+import { type CaseView, type PacketClass, trusted, VariantBuf, VariantRef } from './refs.ts';
 import { compareBytes, readBase64 } from './scalars.ts';
 import { encodeBase64 } from './text.ts';
 import { Writer } from './writer.ts';
@@ -43,10 +45,10 @@ export interface UnknownCase {
  */
 export type Field = Json | Uint8Array | undefined;
 
-/** A type declared in a schema, with its codec & its API. */
-export interface Type<T> extends Codec<T> {
-  /** Encodes the `value` to its bytes. */
-  encode(value: T): Uint8Array;
+/** A type declared in a schema, with its codec, its API & the views `V` of its values. */
+export interface Type<T, V = unknown> extends Codec<T, V> {
+  /** Encodes the `value` to its bytes: a native value or a builder. */
+  encode(value: T | Build<T>): Uint8Array;
 
   /** Decodes a value from its `bytes`, which are checked to be its only encoding. */
   decode(bytes: Uint8Array): T;
@@ -58,8 +60,8 @@ export interface Type<T> extends Codec<T> {
   equals(a: T, b: T): boolean;
 }
 
-/** The definition of a struct, which the generated code gives. */
-export interface StructDef<T> {
+/** The definition of a struct, with its refs `R`, which the generated code gives. */
+export interface StructDef<T, R> {
   /** The size of a fixed-size struct, or -1 when it is variable-size. */
   readonly size: number;
 
@@ -79,6 +81,12 @@ export interface StructDef<T> {
   /** Reads a value from the `start` to the `end`. */
   read(r: Reader, start: number, end: number, levels: number): T;
 
+  /** Checks the value from the `start` to the `end`, like `read`. */
+  check(r: Reader, start: number, end: number, levels: number): void;
+
+  /** Gets the class of the refs, which is declared after the struct. */
+  ref(): { readonly prototype: R };
+
   /** Compares the values `a` & `b` by their fields, in declaration order. */
   compare(a: T, b: T): number;
 
@@ -89,14 +97,14 @@ export interface StructDef<T> {
   readFields(fields: Field[], levels: number): T;
 }
 
-/** A struct, with its codec & its API. */
-export interface Struct<T> extends Type<T> {
+/** A struct, with its codec, its API & its refs `R`. */
+export interface Struct<T, R = unknown> extends Type<T, R> {
   /** The schema names of the fields. (see {@link StructDef.fields}) */
   readonly fields: readonly string[];
 }
 
-/** The definition of a message, which the generated code gives. */
-export interface MessageDef<T> {
+/** The definition of a message, with its refs `R`, which the generated code gives. */
+export interface MessageDef<T, R> {
   /**
    * The schema names & the tag numbers of the fields, in declaration order. (ex: `name:1?`)
    *
@@ -112,6 +120,12 @@ export interface MessageDef<T> {
   /** Reads a value from the `start` to the `end`. */
   read(r: Reader, start: number, end: number, levels: number): T;
 
+  /** Checks the value from the `start` to the `end`, like `read`. */
+  check(r: Reader, start: number, end: number, levels: number): void;
+
+  /** Gets the class of the refs, which is declared after the message. */
+  ref(): { readonly prototype: R };
+
   /** Gets the JSON text of the `value`. */
   toJson(value: T): string;
 
@@ -119,8 +133,8 @@ export interface MessageDef<T> {
   readFields(fields: Field[], levels: number): T;
 }
 
-/** A message, with its codec & its API. */
-export interface Message<T> extends Type<T> {
+/** A message, with its codec, its API & its refs `R`. */
+export interface Message<T, R = unknown> extends Type<T, R> {
   /** The schema names & the tag numbers of the fields. (see {@link MessageDef.fields}) */
   readonly fields: readonly string[];
 
@@ -139,6 +153,12 @@ export interface VariantDef<T> {
   /** Reads a value from the `start` to the `end`. */
   read(r: Reader, start: number, end: number, levels: number): T;
 
+  /** Checks the value from the `start` to the `end`, like `read`. */
+  check(r: Reader, start: number, end: number, levels: number): void;
+
+  /** Gets the view of the case from the `start` to the `end`, whose bytes are checked. */
+  viewCase(r: Reader, start: number, end: number): CaseView;
+
   /** Gets the JSON text of the `value`. */
   toJson(value: T): string;
 
@@ -151,20 +171,26 @@ export interface VariantDef<T> {
   readCase?(tag: number, value: Field, levels: number): T;
 }
 
-/** A variant, with its codec & its API. */
-export interface Variant<T> extends Type<T> {
+/** A variant, with its codec, its API, & the classes of its refs `R` & its bufs `B`. */
+export interface Variant<T, R = unknown, B = unknown> extends Type<T, R> {
   /** The schema names & the tag numbers of the cases. (see {@link VariantDef.cases}) */
   readonly cases: readonly string[];
 
   /** The tag numbers of the cases. */
   readonly tags: ReadonlySet<number>;
 
+  /** The class of the refs. */
+  readonly Ref: PacketClass<T, R>;
+
+  /** The class of the bufs. */
+  readonly Buf: PacketClass<T, B>;
+
   /** Writes the unknown `value`, whose tag number isn't the tag number of a case. */
   writeUnknown(w: Writer, value: UnknownCase): void;
 }
 
 /** An enum, with its codec & its API. */
-export interface Enum<T> extends Type<T> {
+export interface Enum<T> extends Type<T, T> {
   /** The schema names & the tag numbers of the cases, in declaration order. (ex: `Red:1`) */
   readonly cases: readonly string[];
 
@@ -274,12 +300,12 @@ export function compareOptional<T>(codec: Codec<T>, a: T | undefined, b: T | und
  *
  * - The order of a message or a variant is the order of its bytes, when its `compare` isn't given.
  */
-function api<T>(codec: Omit<Codec<T>, 'compare'> & { compare?: (a: T, b: T) => number }): Type<T> {
+function api<T, V>(codec: Omit<Codec<T, V>, 'compare'> & { compare?: (a: T, b: T) => number }): Type<T, V> {
   const compare = codec.compare ?? ((a: T, b: T): number => compareBytes(encode(type, a), encode(type, b)));
-  const type: Type<T> = {
+  const type: Type<T, V> = {
     ...codec,
     compare,
-    encode: (value: T): Uint8Array => encode(type, value),
+    encode: (value: T | Build<T>): Uint8Array => encode(type, value as T),
     decode: (bytes: Uint8Array): T => decode(type, bytes),
     fromJson: (text: string): T => type.readJson(parseJson(text), MAX_LEVELS),
     equals: (a: T, b: T): boolean => compare(a, b) === 0,
@@ -288,16 +314,18 @@ function api<T>(codec: Omit<Codec<T>, 'compare'> & { compare?: (a: T, b: T) => n
 }
 
 /** Creates a struct from its definition, which the generated code gives. */
-export function struct<T>(def: StructDef<NoInfer<T>>): Struct<T> {
+export function struct<T, R>(def: StructDef<NoInfer<T>, R>): Struct<T, R> {
   const members: Member[] = def.fields.map(member);
   const indexes: Map<string, number> = new Map(
     members.map((m: Member, index: number): [string, number] => [m.name, index]),
   );
   return {
-    ...api<T>({
+    ...api<T, R>({
       size: def.size,
       write: def.write,
       read: def.read,
+      check: def.check,
+      view: (r: Reader, start: number, end: number): R => trusted(def.ref().prototype, r, start, end),
       compare: def.compare,
       toJson: def.toJson,
       readJson: (json: Json, levels: number): T => {
@@ -373,7 +401,7 @@ function setField(fields: Field[], index: number, m: Member, value: Field): void
 }
 
 /** Creates a message from its definition, which the generated code gives. */
-export function message<T>(def: MessageDef<NoInfer<T>>): Message<T> {
+export function message<T, R>(def: MessageDef<NoInfer<T>, R>): Message<T, R> {
   const members: Member[] = def.fields.map(member);
   const indexes: Map<string, number> = new Map(
     members.map((m: Member, index: number): [string, number] => [m.name, index]),
@@ -383,10 +411,12 @@ export function message<T>(def: MessageDef<NoInfer<T>>): Message<T> {
   );
   const tags: ReadonlySet<number> = new Set(byTag.keys());
   return {
-    ...api<T>({
+    ...api<T, R>({
       size: -1,
       write: def.write,
       read: def.read,
+      check: def.check,
+      view: (r: Reader, start: number, end: number): R => trusted(def.ref().prototype, r, start, end),
       toJson: def.toJson,
       readJson: (json: Json, levels: number): T => {
         checkLevels(levels);
@@ -606,7 +636,7 @@ export class MessageWriter {
 }
 
 /** Counts the bits of the 32-bit `value` that are 1. */
-function bitCount(value: number): number {
+export function bitCount(value: number): number {
   value -= (value >>> 1) & 0x5555_5555;
   value = (value & 0x3333_3333) + ((value >>> 2) & 0x3333_3333);
   return (Math.imul((value + (value >>> 4)) & 0x0f0f_0f0f, 0x0101_0101) >>> 24) & 0xff;
@@ -753,16 +783,36 @@ function trailingZeros(value: number): number {
 }
 
 /** Creates a variant from its definition, which the generated code gives. */
-export function variant<T>(def: VariantDef<NoInfer<T>>): Variant<T> {
+export function variant<T, R = unknown, B = unknown>(def: VariantDef<NoInfer<T>>): Variant<T, R, B> {
   const members: Member[] = def.cases.map(member);
   const byName: Map<string, number> = new Map(members.map((m: Member): [string, number] => [m.name, m.tag]));
   const tags: ReadonlySet<number> = new Set(members.map((m: Member): number => m.tag));
-  return {
-    ...api<T>({
+  class Ref extends VariantRef<T> {
+    protected override get $type(): Type<T> {
+      return type;
+    }
+
+    protected override $case(r: Reader, start: number, end: number): CaseView {
+      return def.viewCase(r, start, end);
+    }
+  }
+  class Buf extends VariantBuf<T> {
+    protected override get $type(): Type<T> {
+      return type;
+    }
+
+    protected override $case(r: Reader, start: number, end: number): CaseView {
+      return def.viewCase(r, start, end);
+    }
+  }
+  const type: Variant<T, R, B> = {
+    ...api<T, R>({
       size: -1,
       kind: 'variant',
       write: def.write,
       read: def.read,
+      check: def.check,
+      view: (r: Reader, start: number, end: number): R => trusted(Ref.prototype as R, r, start, end),
       toJson: def.toJson,
       readJson: (json: Json, levels: number): T => {
         checkLevels(levels);
@@ -801,6 +851,8 @@ export function variant<T>(def: VariantDef<NoInfer<T>>): Variant<T> {
     }),
     cases: def.cases,
     tags,
+    Ref: Ref as unknown as PacketClass<T, R>,
+    Buf: Buf as unknown as PacketClass<T, B>,
     writeUnknown: (w: Writer, value: UnknownCase): void => {
       if (!isTag(value.tag) || tags.has(value.tag) || !(value.bytes instanceof Uint8Array)) {
         throw invalidValue('an unknown case with a tag number no case has & its bytes');
@@ -810,6 +862,7 @@ export function variant<T>(def: VariantDef<NoInfer<T>>): Variant<T> {
       w.raw(value.bytes);
     },
   };
+  return type;
 }
 
 /** Checks the tag number of a variant from the `start` to the `end`, & gets it. */
@@ -895,7 +948,7 @@ export function enumeration<T extends string | number>(cases: readonly string[])
     return jsonByTag.get(tag) ?? String(tag);
   };
   return {
-    ...api<T>({
+    ...api<T, T>({
       size: 2,
       kind: 'enum',
       key: { text, parse: fromText },
@@ -911,6 +964,12 @@ export function enumeration<T extends string | number>(cases: readonly string[])
         }
         return fromTag(tag);
       },
+      check: (r: Reader, start: number): void => {
+        if (r.u16(start) === 0) {
+          throw invalid('InvalidEnum');
+        }
+      },
+      view: (r: Reader, start: number): T => fromTag(r.u16(start)),
       compare: (a: T, b: T): number => tagOf(a) - tagOf(b),
       toJson: (value: T): string => {
         const tag: number = tagOf(value);

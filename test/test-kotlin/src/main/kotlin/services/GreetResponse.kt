@@ -30,15 +30,15 @@ import io.github.protopacket.types.UnknownField
 class GreetResponse
 private constructor(
     /** The greeting. */
-    val greeting: String?,
+    override val greeting: String?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<GreetResponse> {
+) : Packet, Comparable<GreetResponse>, GreetResponseView {
     /** Creates a new [GreetResponse]. */
     constructor(
         greeting: String? = null,
@@ -122,7 +122,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<GreetResponse> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<GreetResponse> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    GreetResponseRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1)
 

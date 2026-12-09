@@ -19,6 +19,74 @@ inline std::strong_ordering operator<=>(const VariantMessage& a, const VariantMe
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::fields::VariantMessage>>(a, b);
 }
 
+inline proto_packet::Result<VariantMessageRef> VariantMessageRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::fields::VariantMessage>, VariantMessageRef>(bytes);
+}
+
+inline VariantMessage VariantMessageRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::fields::VariantMessage>>(encoded_);
+}
+
+inline VariantMessageBuf VariantMessageRef::to_buf() const {
+    return proto_packet::codec::copied_buf<VariantMessageBuf>(encoded_);
+}
+
+inline std::optional<::variants::shapes::ShapeRef> VariantMessageRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Type<::variants::shapes::Shape>>(encoded_, 1);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::variants::shapes::Shape>>> VariantMessageRef::two() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::List<proto_packet::codec::Type<::variants::shapes::Shape>>>(encoded_, 2);
+}
+
+inline std::optional<proto_packet::MapRef<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>> VariantMessageRef::three() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::MapCodec<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>>(encoded_, 3);
+}
+
+inline proto_packet::UnknownFieldsRef VariantMessageRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::variants::fields::VariantMessage>::tags};
+}
+
+inline proto_packet::Result<VariantMessageBuf> VariantMessageBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::fields::VariantMessage>, VariantMessageBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<VariantMessageBuf> VariantMessageBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::fields::VariantMessage>, VariantMessageBuf>(source);
+}
+
+inline VariantMessage VariantMessageBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error VariantMessageBuf::set_one(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Type<::variants::shapes::Shape>>(encoded_, 1, value);
+}
+
+inline void VariantMessageBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+template <typename S>
+proto_packet::Error VariantMessageBuf::set_two(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::Type<::variants::shapes::Shape>>>(encoded_, 2, value);
+}
+
+inline void VariantMessageBuf::clear_two() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+template <typename S>
+proto_packet::Error VariantMessageBuf::set_three(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::MapCodec<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>>(encoded_, 3, value);
+}
+
+inline void VariantMessageBuf::clear_three() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
 } // namespace variants::fields
 
 namespace proto_packet::codec {
@@ -151,6 +219,69 @@ inline Error Type<::variants::fields::VariantMessage>::read_json(JsonReader& in,
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::variants::fields::VariantMessage>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<Type<::variants::shapes::Shape>>(field, levels);
+            }
+            case 2: {
+                return check_value<List<Type<::variants::shapes::Shape>>>(field, levels);
+            }
+            case 3: {
+                return check_value<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::variants::fields::VariantMessage>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<Type<::variants::shapes::Shape>>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.two) {
+        if (const Error error = measure_source<List<Type<::variants::shapes::Shape>>>(*value.two, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.three) {
+        if (const Error error = measure_source<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(*value.three, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::variants::fields::VariantMessage>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.add(2, value.two.has_value());
+    writer.add(3, value.three.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<Type<::variants::shapes::Shape>>(*value.one, writer.begin(1)));
+    }
+    if (value.two) {
+        writer.end(write_source<List<Type<::variants::shapes::Shape>>>(*value.two, writer.begin(2)));
+    }
+    if (value.three) {
+        writer.end(write_source<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(*value.three, writer.begin(3)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

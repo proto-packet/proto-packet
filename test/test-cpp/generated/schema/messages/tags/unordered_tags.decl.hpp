@@ -6,6 +6,8 @@
 
 namespace messages::tags {
 
+class UnorderedTagsBuf;
+
 /// A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
 /// & the names of removed fields reserved.
 ///
@@ -44,14 +46,130 @@ inline bool operator==(const UnorderedTags& a, const UnorderedTags& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const UnorderedTags& a, const UnorderedTags& b);
 
+/// A view of an encoded `UnorderedTags`, whose bytes were checked like decoding.
+class UnorderedTagsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<UnorderedTagsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    UnorderedTagsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `UnorderedTags`.
+    UnorderedTags decode() const;
+
+    /// Copies the bytes to a buf.
+    UnorderedTagsBuf to_buf() const;
+
+    /// The field with the largest tag number.
+    std::optional<std::string_view> three() const noexcept;
+
+    /// The field with the smallest tag number.
+    std::optional<std::string_view> one() const noexcept;
+
+    /// The field with the tag number in between.
+    std::optional<std::string_view> two() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<UnorderedTagsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    UnorderedTagsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `UnorderedTags` that owns its bytes, which were checked like decoding.
+class UnorderedTagsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<UnorderedTagsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `UnorderedTags`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<UnorderedTagsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    UnorderedTagsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    UnorderedTagsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `UnorderedTags`.
+    UnorderedTags decode() const;
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::string_view value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::string_view value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(std::string_view value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+private:
+    friend class proto_packet::Result<UnorderedTagsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    UnorderedTagsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `UnorderedTags` to encode, whose values can be borrowed.
+struct UnorderedTagsBuilder {
+    /// The field with the largest tag number.
+    std::optional<std::string_view> three;
+
+    /// The field with the smallest tag number.
+    std::optional<std::string_view> one;
+
+    /// The field with the tag number in between.
+    std::optional<std::string_view> two;
+};
+
 } // namespace messages::tags
 
 namespace proto_packet::codec {
 
 /// The codec of `UnorderedTags`.
 template <>
-struct Type<::messages::tags::UnorderedTags> : Traits {
+struct Type<::messages::tags::UnorderedTags> : MessageTraits {
     using Value = ::messages::tags::UnorderedTags;
+    using Ref = ::messages::tags::UnorderedTagsRef;
+    using Builder = ::messages::tags::UnorderedTagsBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
 
@@ -60,6 +178,9 @@ struct Type<::messages::tags::UnorderedTags> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

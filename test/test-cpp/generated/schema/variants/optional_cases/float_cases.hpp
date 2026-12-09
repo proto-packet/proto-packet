@@ -27,6 +27,55 @@ inline std::strong_ordering operator<=>(const FloatCases& a, const FloatCases& b
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::optional_cases::FloatCases>>(a, b);
 }
 
+inline proto_packet::Result<FloatCasesRef> FloatCasesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::optional_cases::FloatCases>, FloatCasesRef>(bytes);
+}
+
+inline FloatCases FloatCasesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::optional_cases::FloatCases>>(encoded_);
+}
+
+inline FloatCasesBuf FloatCasesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FloatCasesBuf>(encoded_);
+}
+
+inline std::uint16_t FloatCasesRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes FloatCasesRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::optional<float>> FloatCasesRef::as_one() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::F32>>(encoded_, 1);
+}
+
+inline std::optional<std::optional<double>> FloatCasesRef::as_two() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::F64>>(encoded_, 2);
+}
+
+inline proto_packet::Result<FloatCasesBuf> FloatCasesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::optional_cases::FloatCases>, FloatCasesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FloatCasesBuf> FloatCasesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::optional_cases::FloatCases>, FloatCasesBuf>(source);
+}
+
+inline FloatCases FloatCasesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FloatCasesBuf::set_one(std::optional<float> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::F32>>(encoded_, 1, value);
+}
+
+inline proto_packet::Error FloatCasesBuf::set_two(std::optional<double> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::F64>>(encoded_, 2, value);
+}
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {
@@ -152,6 +201,68 @@ inline Error Type<::variants::optional_cases::FloatCases>::read_json(JsonReader&
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::variants::optional_cases::FloatCases>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<Option<F32>>(rest, levels);
+        }
+        case 2: {
+            return check_value<Option<F64>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::variants::optional_cases::FloatCases>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<Option<F32>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<Option<F64>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::variants::optional_cases::FloatCases>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<Option<F32>>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        default: {
+            return write_source<Option<F64>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

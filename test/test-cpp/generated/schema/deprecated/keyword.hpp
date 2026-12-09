@@ -14,6 +14,51 @@ inline std::strong_ordering operator<=>(const Keyword& a, const Keyword& b) {
     return proto_packet::compare(a.deprecated, b.deprecated);
 }
 
+inline proto_packet::Result<KeywordRef> KeywordRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::deprecated::Keyword>, KeywordRef>(bytes);
+}
+
+inline Keyword KeywordRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::deprecated::Keyword>>(encoded_);
+}
+
+inline KeywordBuf KeywordRef::to_buf() const {
+    return proto_packet::codec::copied_buf<KeywordBuf>(encoded_);
+}
+
+inline bool KeywordRef::deprecated() const noexcept {
+    return (encoded_[0] & 1U) != 0;
+}
+
+inline proto_packet::Result<KeywordMut> KeywordMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::deprecated::Keyword>, KeywordMut>(bytes);
+}
+
+inline Keyword KeywordMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error KeywordMut::set_deprecated(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 1U, value);
+}
+
+inline proto_packet::Result<KeywordBuf> KeywordBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::deprecated::Keyword>, KeywordBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<KeywordBuf> KeywordBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::deprecated::Keyword>, KeywordBuf>(source);
+}
+
+inline Keyword KeywordBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error KeywordBuf::set_deprecated(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 1U, value);
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {
@@ -71,6 +116,20 @@ inline Error Type<::deprecated::Keyword>::read_json(JsonReader& in, Value& value
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::deprecated::Keyword>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[0], 1); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::deprecated::Keyword>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

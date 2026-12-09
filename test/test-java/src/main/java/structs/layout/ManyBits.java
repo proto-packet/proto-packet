@@ -52,12 +52,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class ManyBits implements Packet, Comparable<ManyBits> {
+public final class ManyBits implements Packet, Comparable<ManyBits>, ManyBitsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<ManyBits> CODEC =
-            Named.struct(2, ManyBits::decode, ManyBits::readJson);
+            Named.struct(2, ManyBits::decode, ManyBitsRef::validate, ManyBits::readJson);
 
     private boolean one;
     private boolean two;

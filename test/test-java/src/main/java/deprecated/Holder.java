@@ -26,11 +26,12 @@ import java.util.Objects;
  * }</pre>
  */
 @SuppressWarnings("deprecation")
-public final class Holder implements Packet, Comparable<Holder> {
+public final class Holder implements Packet, Comparable<Holder>, HolderView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Holder> CODEC = Named.struct(1, Holder::decode, Holder::readJson);
+    public static final Codec<Holder> CODEC =
+            Named.struct(1, Holder::decode, HolderRef::validate, Holder::readJson);
 
     private OldPoint point;
 

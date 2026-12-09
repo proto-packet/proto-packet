@@ -28,10 +28,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class Flags(
     /** A `bool` field. */
-    val set: Boolean,
+    override val set: Boolean,
     /** An optional field, which keeps the struct fixed-size. */
-    val count: Byte? = null,
-) : Packet, Comparable<Flags> {
+    override val count: Byte? = null,
+) : Packet, Comparable<Flags>, FlagsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(set: Boolean = this.set, count: Byte? = this.count): Flags = Flags(set, count)
 
@@ -97,7 +97,14 @@ class Flags(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Flags> = Named.struct(2, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Flags> =
+            Named.struct(
+                2,
+                ::decode,
+                { bytes, start, end, levels_ -> FlagsRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

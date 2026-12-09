@@ -6,6 +6,8 @@
 
 namespace messages::versions {
 
+class VersionTwoBuf;
+
 /// A later version of the message, with fields before, between & after the first ones.
 ///
 /// ```pps
@@ -52,14 +54,155 @@ inline bool operator==(const VersionTwo& a, const VersionTwo& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const VersionTwo& a, const VersionTwo& b);
 
+/// A view of an encoded `VersionTwo`, whose bytes were checked like decoding.
+class VersionTwoRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VersionTwoRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VersionTwoRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `VersionTwo`.
+    VersionTwo decode() const;
+
+    /// Copies the bytes to a buf.
+    VersionTwoBuf to_buf() const;
+
+    /// If the message is new.
+    std::optional<bool> is_new() const noexcept;
+
+    /// The id.
+    std::optional<std::uint32_t> id() const noexcept;
+
+    /// The score.
+    std::optional<float> score() const noexcept;
+
+    /// The name.
+    std::optional<std::string_view> name() const noexcept;
+
+    /// The notes.
+    std::optional<proto_packet::ListRef<proto_packet::codec::String>> notes() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<VersionTwoRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    VersionTwoRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `VersionTwo` that owns its bytes, which were checked like decoding.
+class VersionTwoBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VersionTwoBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `VersionTwo`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<VersionTwoBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VersionTwoBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    VersionTwoRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `VersionTwo`.
+    VersionTwo decode() const;
+
+    /// Sets the `is_new` field.
+    proto_packet::Error set_is_new(bool value);
+
+    /// Clears the `is_new` field, so it is absent.
+    void clear_is_new();
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(std::uint32_t value);
+
+    /// Clears the `id` field, so it is absent.
+    void clear_id();
+
+    /// Sets the `score` field.
+    proto_packet::Error set_score(float value);
+
+    /// Clears the `score` field, so it is absent.
+    void clear_score();
+
+    /// Sets the `name` field.
+    proto_packet::Error set_name(std::string_view value);
+
+    /// Clears the `name` field, so it is absent.
+    void clear_name();
+
+    /// Sets the `notes` field.
+    template <typename S>
+    proto_packet::Error set_notes(const S& value);
+
+    /// Clears the `notes` field, so it is absent.
+    void clear_notes();
+
+private:
+    friend class proto_packet::Result<VersionTwoBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    VersionTwoBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `VersionTwo` to encode, whose values can be borrowed.
+struct VersionTwoBuilder {
+    /// If the message is new.
+    std::optional<bool> is_new;
+
+    /// The id.
+    std::optional<std::uint32_t> id;
+
+    /// The score.
+    std::optional<float> score;
+
+    /// The name.
+    std::optional<std::string_view> name;
+
+    /// The notes.
+    std::optional<proto_packet::build::List<std::string_view>> notes;
+};
+
 } // namespace messages::versions
 
 namespace proto_packet::codec {
 
 /// The codec of `VersionTwo`.
 template <>
-struct Type<::messages::versions::VersionTwo> : Traits {
+struct Type<::messages::versions::VersionTwo> : MessageTraits {
     using Value = ::messages::versions::VersionTwo;
+    using Ref = ::messages::versions::VersionTwoRef;
+    using Builder = ::messages::versions::VersionTwoBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
 
@@ -68,6 +211,9 @@ struct Type<::messages::versions::VersionTwo> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

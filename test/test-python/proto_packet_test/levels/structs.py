@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -129,6 +130,320 @@ class Branch(pp.Struct):
 
     next: Branch | None
     """The next branch."""
+
+
+class LeafView(typing.Protocol):
+    """The fields of a `Leaf`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def value(self) -> int: ...
+
+
+class LeafRef(pp.StructRef[Leaf]):
+    """The encoded bytes of a `Leaf`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class LeafMut(pp.StructMut[Leaf], LeafRef):
+    """The encoded bytes of a `Leaf` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @value.setter
+    def value(self, value: int) -> None:
+        self._set(0, value)
+
+
+class LeafBuf(pp.StructBuf[Leaf, LeafView], LeafMut):
+    """The owned encoded bytes of a `Leaf`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class TwigView(typing.Protocol):
+    """The fields of a `Twig`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def leaf(self) -> LeafView: ...
+
+
+class TwigRef(pp.StructRef[Twig]):
+    """The encoded bytes of a `Twig`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def leaf(self) -> LeafRef:
+        value: LeafRef = self._get(0)
+        return value
+
+
+class TwigMut(pp.StructMut[Twig], TwigRef):
+    """The encoded bytes of a `Twig` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def leaf(self) -> LeafRef:
+        value: LeafRef = self._get(0)
+        return value
+
+    @leaf.setter
+    def leaf(self, value: LeafView) -> None:
+        self._set(0, value)
+
+
+class TwigBuf(pp.StructBuf[Twig, TwigView], TwigMut):
+    """The owned encoded bytes of a `Twig`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class BudView(typing.Protocol):
+    """The fields of a `Bud`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def leaf(self) -> LeafView | None: ...
+
+
+class BudRef(pp.StructRef[Bud]):
+    """The encoded bytes of a `Bud`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def leaf(self) -> LeafRef | None:
+        value: LeafRef | None = self._get(0)
+        return value
+
+
+class BudMut(pp.StructMut[Bud], BudRef):
+    """The encoded bytes of a `Bud` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def leaf(self) -> LeafRef | None:
+        value: LeafRef | None = self._get(0)
+        return value
+
+    @leaf.setter
+    def leaf(self, value: LeafView | None) -> None:
+        self._set(0, value)
+
+
+class BudBuf(pp.StructBuf[Bud, BudView], BudMut):
+    """The owned encoded bytes of a `Bud`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class PotView(typing.Protocol):
+    """The fields of a `Pot`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def bud(self) -> BudView: ...
+
+    @property
+    def buds(self) -> pp.ListView[BudView]: ...
+
+
+class PotRef(pp.StructRef[Pot]):
+    """The encoded bytes of a `Pot`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def bud(self) -> BudRef:
+        value: BudRef = self._get(0)
+        return value
+
+    @property
+    def buds(self) -> pp.ListRef[BudRef]:
+        value: pp.ListRef[BudRef] = self._get(1)
+        return value
+
+
+class PotMut(pp.StructMut[Pot], PotRef):
+    """The encoded bytes of a `Pot` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def bud(self) -> BudRef:
+        value: BudRef = self._get(0)
+        return value
+
+    @bud.setter
+    def bud(self, value: BudView) -> None:
+        self._set(0, value)
+
+
+class PotBuf(pp.StructBuf[Pot, PotView], PotMut):
+    """The owned encoded bytes of a `Pot`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def buds(self) -> pp.ListRef[BudRef]:
+        value: pp.ListRef[BudRef] = self._get(1)
+        return value
+
+    @buds.setter
+    def buds(self, value: pp.ListView[BudView]) -> None:
+        self._set(1, value)
+
+
+class BranchView(typing.Protocol):
+    """The fields of a `Branch`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def leaf(self) -> LeafView | None: ...
+
+    @property
+    def twig(self) -> TwigView | None: ...
+
+    @property
+    def bud(self) -> BudView | None: ...
+
+    @property
+    def pair(self) -> pp.ListView[BudView] | None: ...
+
+    @property
+    def buds(self) -> pp.ListView[BudView]: ...
+
+    @property
+    def labels(self) -> pp.MapView[int, BudView]: ...
+
+    @property
+    def next(self) -> BranchView | None: ...
+
+
+class BranchRef(pp.StructRef[Branch]):
+    """The encoded bytes of a `Branch`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def leaf(self) -> LeafRef | None:
+        value: LeafRef | None = self._get(0)
+        return value
+
+    @property
+    def twig(self) -> TwigRef | None:
+        value: TwigRef | None = self._get(1)
+        return value
+
+    @property
+    def bud(self) -> BudRef | None:
+        value: BudRef | None = self._get(2)
+        return value
+
+    @property
+    def pair(self) -> pp.ListRef[BudRef] | None:
+        value: pp.ListRef[BudRef] | None = self._get(3)
+        return value
+
+    @property
+    def buds(self) -> pp.ListRef[BudRef]:
+        value: pp.ListRef[BudRef] = self._get(4)
+        return value
+
+    @property
+    def labels(self) -> pp.MapRef[int, BudRef]:
+        value: pp.MapRef[int, BudRef] = self._get(5)
+        return value
+
+    @property
+    def next(self) -> BranchRef | None:
+        value: BranchRef | None = self._get(6)
+        return value
+
+
+class BranchMut(pp.StructMut[Branch], BranchRef):
+    """The encoded bytes of a `Branch` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def leaf(self) -> LeafRef | None:
+        value: LeafRef | None = self._get(0)
+        return value
+
+    @leaf.setter
+    def leaf(self, value: LeafView | None) -> None:
+        self._set(0, value)
+
+    @property
+    def twig(self) -> TwigRef | None:
+        value: TwigRef | None = self._get(1)
+        return value
+
+    @twig.setter
+    def twig(self, value: TwigView | None) -> None:
+        self._set(1, value)
+
+    @property
+    def bud(self) -> BudRef | None:
+        value: BudRef | None = self._get(2)
+        return value
+
+    @bud.setter
+    def bud(self, value: BudView | None) -> None:
+        self._set(2, value)
+
+    @property
+    def pair(self) -> pp.ListRef[BudRef] | None:
+        value: pp.ListRef[BudRef] | None = self._get(3)
+        return value
+
+    @pair.setter
+    def pair(self, value: pp.ListView[BudView] | None) -> None:
+        self._set(3, value)
+
+
+class BranchBuf(pp.StructBuf[Branch, BranchView], BranchMut):
+    """The owned encoded bytes of a `Branch`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def buds(self) -> pp.ListRef[BudRef]:
+        value: pp.ListRef[BudRef] = self._get(4)
+        return value
+
+    @buds.setter
+    def buds(self, value: pp.ListView[BudView]) -> None:
+        self._set(4, value)
+
+    @property
+    def labels(self) -> pp.MapRef[int, BudRef]:
+        value: pp.MapRef[int, BudRef] = self._get(5)
+        return value
+
+    @labels.setter
+    def labels(self, value: pp.MapView[int, BudView]) -> None:
+        self._set(5, value)
+
+    @property
+    def next(self) -> BranchRef | None:
+        value: BranchRef | None = self._get(6)
+        return value
+
+    @next.setter
+    def next(self, value: BranchView | None) -> None:
+        self._set(6, value)
 
 
 class _Leaf__Codec(pps.StructCodec[Leaf]):
@@ -286,11 +601,11 @@ class _Branch__Codec(pps.StructCodec[Branch]):
         pps.check_len(out, start)
 
 
-_Leaf = _Leaf__Codec(Leaf, 4)
-_Twig = _Twig__Codec(Twig, 4)
-_Bud = _Bud__Codec(Bud, 5)
-_Pot = _Pot__Codec(Pot, None)
-_Branch = _Branch__Codec(Branch, None)
+_Leaf = _Leaf__Codec(Leaf, LeafRef, 4)
+_Twig = _Twig__Codec(Twig, TwigRef, 4)
+_Bud = _Bud__Codec(Bud, BudRef, 5)
+_Pot = _Pot__Codec(Pot, PotRef, None, 5)
+_Branch = _Branch__Codec(Branch, BranchRef, None, 24)
 
 _Leaf__S0 = struct.Struct("<I")
 _Bud__S0 = struct.Struct("<B")
@@ -302,24 +617,24 @@ _Branch__S0 = struct.Struct("<BII")
 _Branch__E = struct.Struct("<2I")
 
 _Leaf.define(
-    pps.Field("value", "value", pps.U32),
+    pps.Field("value", "value", pps.U32, at=0),
 )
 _Twig.define(
-    pps.Field("leaf", "leaf", _Leaf),
+    pps.Field("leaf", "leaf", _Leaf, at=0),
 )
 _Bud.define(
-    pps.Field("leaf", "leaf", _Leaf, optional=True),
+    pps.Field("leaf", "leaf", _Leaf, optional=True, at=0, flag=32),
 )
 _Pot.define(
-    pps.Field("bud", "bud", _Bud),
-    pps.Field("buds", "buds", _Pot__buds),
+    pps.Field("bud", "bud", _Bud, at=0),
+    pps.Field("buds", "buds", _Pot__buds, entry=0),
 )
 _Branch.define(
-    pps.Field("leaf", "leaf", _Leaf, optional=True),
-    pps.Field("twig", "twig", _Twig, optional=True),
-    pps.Field("bud", "bud", _Bud, optional=True),
-    pps.Field("pair", "pair", _Branch__pair, optional=True),
-    pps.Field("buds", "buds", _Branch__buds),
-    pps.Field("labels", "labels", _Branch__labels),
-    pps.Field("next", "next", _Branch, optional=True),
+    pps.Field("leaf", "leaf", _Leaf, optional=True, at=0, flag=184),
+    pps.Field("twig", "twig", _Twig, optional=True, at=4, flag=185),
+    pps.Field("bud", "bud", _Bud, optional=True, at=8, flag=186),
+    pps.Field("pair", "pair", _Branch__pair, optional=True, at=13, flag=187),
+    pps.Field("buds", "buds", _Branch__buds, entry=0),
+    pps.Field("labels", "labels", _Branch__labels, entry=1),
+    pps.Field("next", "next", _Branch, optional=True, entry=2, flag=188),
 )

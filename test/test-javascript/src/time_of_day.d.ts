@@ -24,7 +24,42 @@ export interface Hours {
 }
 
 /** The codec of {@link Hours}, with its binary & JSON functions. */
-export declare const Hours: pp.Struct<Hours>;
+export declare const Hours: pp.Struct<Hours, HoursRef>;
+
+/** The read-only fields of {@link Hours}, which its native value & its forms have. */
+export interface HoursView {
+  /** The time it opens. */
+  readonly opens: number;
+
+  /** The time it closes. */
+  readonly closes: number;
+}
+
+/** A ref of an encoded {@link Hours}, which reads each field when it is got. */
+export declare class HoursRef extends pp.PacketRef<Hours> implements HoursView {
+  protected get $type(): pp.Struct<Hours, HoursRef>;
+
+  /** The time it opens. */
+  get opens(): number;
+
+  /** The time it closes. */
+  get closes(): number;
+}
+
+/** A ref of an encoded {@link Hours} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class HoursMut extends HoursRef {
+  get opens(): number;
+  set opens(value: number);
+
+  get closes(): number;
+  set closes(value: number);
+}
+
+/** A buf of an encoded {@link Hours}, which owns its bytes & sets each field. */
+export declare class HoursBuf extends HoursMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct with `timeofday` fields of each kind.
@@ -66,7 +101,69 @@ export interface TimeOfDayFields {
 }
 
 /** The codec of {@link TimeOfDayFields}, with its binary & JSON functions. */
-export declare const TimeOfDayFields: pp.Struct<TimeOfDayFields>;
+export declare const TimeOfDayFields: pp.Struct<TimeOfDayFields, TimeOfDayFieldsRef>;
+
+/** The read-only fields of {@link TimeOfDayFields}, which its native value & its forms have. */
+export interface TimeOfDayFieldsView {
+  /** A `timeofday` field. */
+  readonly one: number;
+
+  /** An optional `timeofday` field. */
+  readonly two?: number | undefined;
+
+  /** A list of times of day. */
+  readonly three: pp.ListView<number>;
+
+  /** An array of times of day. */
+  readonly four: pp.ListView<number>;
+
+  /** A list of plain structs of times of day. */
+  readonly five: pp.ListView<HoursView>;
+}
+
+/** A ref of an encoded {@link TimeOfDayFields}, which reads each field when it is got. */
+export declare class TimeOfDayFieldsRef extends pp.PacketRef<TimeOfDayFields> implements TimeOfDayFieldsView {
+  protected get $type(): pp.Struct<TimeOfDayFields, TimeOfDayFieldsRef>;
+
+  /** A `timeofday` field. */
+  get one(): number;
+
+  /** An optional `timeofday` field. */
+  get two(): number | undefined;
+
+  /** A list of times of day. */
+  get three(): pp.ListView<number>;
+
+  /** An array of times of day. */
+  get four(): pp.ListView<number>;
+
+  /** A list of plain structs of times of day. */
+  get five(): pp.ListView<HoursRef>;
+}
+
+/** A ref of an encoded {@link TimeOfDayFields} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class TimeOfDayFieldsMut extends TimeOfDayFieldsRef {
+  get one(): number;
+  set one(value: number);
+
+  get two(): number | undefined;
+  set two(value: number | undefined);
+
+  get four(): pp.ListView<number>;
+  set four(value: pp.Build<number[]>);
+}
+
+/** A buf of an encoded {@link TimeOfDayFields}, which owns its bytes & sets each field. */
+export declare class TimeOfDayFieldsBuf extends TimeOfDayFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get three(): pp.ListView<number>;
+  set three(value: pp.Build<number[]>);
+
+  get five(): pp.ListView<HoursRef>;
+  set five(value: pp.Build<Hours[]>);
+}
 
 /**
  * A message with a `timeofday` field.
@@ -87,7 +184,33 @@ export interface TimeOfDayMessage {
 }
 
 /** The codec of {@link TimeOfDayMessage}, with its binary & JSON functions. */
-export declare const TimeOfDayMessage: pp.Message<TimeOfDayMessage>;
+export declare const TimeOfDayMessage: pp.Message<TimeOfDayMessage, TimeOfDayMessageRef>;
+
+/** The read-only fields of {@link TimeOfDayMessage}, which its native value & its forms have. */
+export interface TimeOfDayMessageView {
+  /** A `timeofday` field. */
+  readonly one?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link TimeOfDayMessage}, which finds each field when it is got. */
+export declare class TimeOfDayMessageRef extends pp.MessageRef<TimeOfDayMessage> implements TimeOfDayMessageView {
+  protected get $type(): pp.Message<TimeOfDayMessage, TimeOfDayMessageRef>;
+
+  /** A `timeofday` field. */
+  get one(): number | undefined;
+}
+
+/** A buf of an encoded {@link TimeOfDayMessage}, which owns its bytes & sets each field. */
+export declare class TimeOfDayMessageBuf extends TimeOfDayMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): number | undefined;
+  set one(value: number | undefined);
+}
 
 /**
  * A variant with a `timeofday` case.
@@ -108,4 +231,25 @@ export type TimeOfDayCase =
   | pp.UnknownCase;
 
 /** The codec of {@link TimeOfDayCase}, with its binary & JSON functions. */
-export declare const TimeOfDayCase: pp.Variant<TimeOfDayCase>;
+export declare const TimeOfDayCase: pp.Variant<TimeOfDayCase, TimeOfDayCaseRef, TimeOfDayCaseBuf>;
+
+/** The read-only cases of {@link TimeOfDayCase}, which its native value & its forms have. */
+export type TimeOfDayCaseView =
+  | {
+      /** A `timeofday` case. */
+      readonly case: 'One';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link TimeOfDayCase}, with its case & the view of its value. */
+export type TimeOfDayCaseRef = pp.VariantRef<TimeOfDayCase> & TimeOfDayCaseView;
+
+/** A buf of an encoded {@link TimeOfDayCase}, which owns its bytes & is set to a value. */
+export type TimeOfDayCaseBuf = pp.VariantBuf<TimeOfDayCase> & TimeOfDayCaseView;
+
+/** The class of the refs of {@link TimeOfDayCase}. */
+export declare const TimeOfDayCaseRef: pp.PacketClass<TimeOfDayCase, TimeOfDayCaseRef>;
+
+/** The class of the bufs of {@link TimeOfDayCase}. */
+export declare const TimeOfDayCaseBuf: pp.PacketClass<TimeOfDayCase, TimeOfDayCaseBuf>;

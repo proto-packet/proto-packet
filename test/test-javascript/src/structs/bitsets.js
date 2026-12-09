@@ -27,6 +27,7 @@ const mapBitsetBitset = pp.map(pp.bitset, pp.bitset);
 export const BitsetFields = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three', 'four'],
+  ref: () => BitsetFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -57,6 +58,22 @@ export const BitsetFields = pp.struct({
       four: mapBitsetBitset.read(r, t3, end, levels - 1),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 1, 3);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    const t3 = r.end(ends, 2);
+    r.unused(start, 1);
+    pp.bitset.check(r, start + 13, t1, levels - 1);
+    if (r.bit(start, 0)) {
+      pp.bitset.check(r, t1, t2, levels - 1);
+    } else {
+      r.empty(t1, t2);
+    }
+    listBitset.check(r, t2, t3, levels - 1);
+    mapBitsetBitset.check(r, t3, end, levels - 1);
+  },
   compare(a, b) {
     let c = pp.bitset.compare(a.one, b.one);
     if (c !== 0) return c;
@@ -86,6 +103,74 @@ export const BitsetFields = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link BitsetFields}, which reads each field when it is got. */
+export class BitsetFieldsRef extends pp.PacketRef {
+  get $type() {
+    return BitsetFields;
+  }
+
+  get one() {
+    return pp.bitset.view(this.$r, this.$start + 13, this.$r.end(this.$start + 1, 0));
+  }
+
+  get two() {
+    return this.$r.bit(this.$start, 0)
+      ? pp.bitset.view(this.$r, this.$r.end(this.$start + 1, 0), this.$r.end(this.$start + 1, 1))
+      : undefined;
+  }
+
+  get three() {
+    return listBitset.view(this.$r, this.$r.end(this.$start + 1, 1), this.$r.end(this.$start + 1, 2));
+  }
+
+  get four() {
+    return mapBitsetBitset.view(this.$r, this.$r.end(this.$start + 1, 2), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link BitsetFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class BitsetFieldsMut extends BitsetFieldsRef {}
+
+/** A buf of an encoded {@link BitsetFields}, which owns its bytes & sets each field. */
+export class BitsetFieldsBuf extends BitsetFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(1, 3, 0, pp.bitset, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(1, 3, 1, pp.bitset, value, 0, 0);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(1, 3, 2, listBitset, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setTail(1, 3, 3, mapBitsetBitset, value);
+  }
+}
+
 /**
  * A message with a bitset field.
  *
@@ -98,6 +183,7 @@ export const BitsetFields = pp.struct({
  */
 export const BitsetMessage = pp.message({
   fields: ['one:1?'],
+  ref: () => BitsetMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, BitsetMessage.tags);
@@ -124,6 +210,17 @@ export const BitsetMessage = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          pp.bitset.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -135,6 +232,33 @@ export const BitsetMessage = pp.message({
     return { one: pp.field(pp.bitset, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link BitsetMessage}, which finds each field when it is got. */
+export class BitsetMessageRef extends pp.MessageRef {
+  get $type() {
+    return BitsetMessage;
+  }
+
+  get one() {
+    return this.$get(1, pp.bitset);
+  }
+}
+
+/** A buf of an encoded {@link BitsetMessage}, which owns its bytes & sets each field. */
+export class BitsetMessageBuf extends BitsetMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, pp.bitset, value);
+  }
+}
 
 /**
  * A variant with a bitset case.
@@ -169,6 +293,22 @@ export const BitsetVariant = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        pp.bitset.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Bits', value: pp.bitset.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Bits':
@@ -184,3 +324,9 @@ export const BitsetVariant = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link BitsetVariant}. */
+export const BitsetVariantRef = BitsetVariant.Ref;
+
+/** The class of the bufs of {@link BitsetVariant}. */
+export const BitsetVariantBuf = BitsetVariant.Buf;

@@ -6,6 +6,8 @@
 
 namespace messages::names {
 
+class FunctionNamesBuf;
+
 /// A message with fields named like the functions of its forms.
 ///
 /// ```pps
@@ -70,14 +72,190 @@ inline bool operator==(const FunctionNames& a, const FunctionNames& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const FunctionNames& a, const FunctionNames& b);
 
+/// A view of an encoded `FunctionNames`, whose bytes were checked like decoding.
+class FunctionNamesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FunctionNamesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FunctionNamesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// Copies the bytes to a buf.
+    FunctionNamesBuf to_buf() const;
+
+    /// A field named like the function that creates a native message.
+    std::optional<std::uint8_t> default_() const noexcept;
+
+    /// A field named like a constructor.
+    std::optional<std::uint8_t> new_() const noexcept;
+
+    /// A field named like the function that validates an encoded message.
+    std::optional<std::uint8_t> validate() const noexcept;
+
+    /// A field named like the function that gets the bytes of an encoded message.
+    std::optional<std::uint8_t> as_bytes() const noexcept;
+
+    /// A field named like the function that gets the unknown fields of a native message.
+    std::optional<std::uint8_t> unknown_fields_() const noexcept;
+
+    /// A field named like the function that encodes a value to new bytes.
+    std::optional<std::uint8_t> encode_to_vec() const noexcept;
+
+    /// A field named like the function that gets the smaller of two values.
+    std::optional<std::uint8_t> min() const noexcept;
+
+    /// A field named like the function that converts a value.
+    std::optional<std::uint8_t> into() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<FunctionNamesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FunctionNamesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `FunctionNames` that owns its bytes, which were checked like decoding.
+class FunctionNamesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FunctionNamesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `FunctionNames`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<FunctionNamesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FunctionNamesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    FunctionNamesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// Sets the `default` field.
+    proto_packet::Error set_default(std::uint8_t value);
+
+    /// Clears the `default` field, so it is absent.
+    void clear_default();
+
+    /// Sets the `new` field.
+    proto_packet::Error set_new(std::uint8_t value);
+
+    /// Clears the `new` field, so it is absent.
+    void clear_new();
+
+    /// Sets the `validate` field.
+    proto_packet::Error set_validate(std::uint8_t value);
+
+    /// Clears the `validate` field, so it is absent.
+    void clear_validate();
+
+    /// Sets the `as_bytes` field.
+    proto_packet::Error set_as_bytes(std::uint8_t value);
+
+    /// Clears the `as_bytes` field, so it is absent.
+    void clear_as_bytes();
+
+    /// Sets the `unknown_fields` field.
+    proto_packet::Error set_unknown_fields(std::uint8_t value);
+
+    /// Clears the `unknown_fields` field, so it is absent.
+    void clear_unknown_fields();
+
+    /// Sets the `encode_to_vec` field.
+    proto_packet::Error set_encode_to_vec(std::uint8_t value);
+
+    /// Clears the `encode_to_vec` field, so it is absent.
+    void clear_encode_to_vec();
+
+    /// Sets the `min` field.
+    proto_packet::Error set_min(std::uint8_t value);
+
+    /// Clears the `min` field, so it is absent.
+    void clear_min();
+
+    /// Sets the `into` field.
+    proto_packet::Error set_into(std::uint8_t value);
+
+    /// Clears the `into` field, so it is absent.
+    void clear_into();
+
+private:
+    friend class proto_packet::Result<FunctionNamesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    FunctionNamesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `FunctionNames` to encode, whose values can be borrowed.
+struct FunctionNamesBuilder {
+    /// A field named like the function that creates a native message.
+    std::optional<std::uint8_t> default_;
+
+    /// A field named like a constructor.
+    std::optional<std::uint8_t> new_;
+
+    /// A field named like the function that validates an encoded message.
+    std::optional<std::uint8_t> validate;
+
+    /// A field named like the function that gets the bytes of an encoded message.
+    std::optional<std::uint8_t> as_bytes;
+
+    /// A field named like the function that gets the unknown fields of a native message.
+    std::optional<std::uint8_t> unknown_fields_;
+
+    /// A field named like the function that encodes a value to new bytes.
+    std::optional<std::uint8_t> encode_to_vec;
+
+    /// A field named like the function that gets the smaller of two values.
+    std::optional<std::uint8_t> min;
+
+    /// A field named like the function that converts a value.
+    std::optional<std::uint8_t> into;
+};
+
 } // namespace messages::names
 
 namespace proto_packet::codec {
 
 /// The codec of `FunctionNames`.
 template <>
-struct Type<::messages::names::FunctionNames> : Traits {
+struct Type<::messages::names::FunctionNames> : MessageTraits {
     using Value = ::messages::names::FunctionNames;
+    using Ref = ::messages::names::FunctionNamesRef;
+    using Builder = ::messages::names::FunctionNamesBuilder;
 
     static constexpr std::array<std::uint16_t, 8> tags = {1, 2, 3, 4, 5, 6, 7, 8};
 
@@ -86,6 +264,9 @@ struct Type<::messages::names::FunctionNames> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

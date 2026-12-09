@@ -3,6 +3,7 @@ mod codec_members;
 mod docs;
 mod r#enum;
 mod fields;
+mod forms;
 mod message;
 mod r#struct;
 mod variant;

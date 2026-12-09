@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Fork : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Fork>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Fork>
+public sealed partial class Fork : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Fork>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Fork>, global::ProtoPacket.Test.Boxing.IForkView
 {
     /// <summary>
     /// The value.
@@ -28,6 +28,9 @@ public sealed partial class Fork : global::System.IEquatable<global::ProtoPacket
     /// The two branches.
     /// </summary>
     public global::ProtoPacket.Test.Boxing.Fork[]? Branches { get; set; }
+
+    uint global::ProtoPacket.Test.Boxing.IForkView.Value => Value;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>? global::ProtoPacket.Test.Boxing.IForkView.Branches => Branches;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Fork : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Fork"/>.
 /// </summary>
-public readonly struct ForkCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.Fork>
+public readonly struct ForkCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -205,6 +208,28 @@ public readonly struct ForkCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Value = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(0, 4), levels),
             Branches = global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Boxing.Fork[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkCodec, global::ProtoPacket.Codecs.Digit2>>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), (bits0 & 0x01) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 5);
+        global::System.ReadOnlySpan<byte> tail = source[5..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[4], 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Boxing.Fork[], global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.ForkCodec>, global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.ForkCodec, global::ProtoPacket.Codecs.Digit2>>(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), (source[4] & 0x01) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.ForkRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.ForkRef(source);
     }
 
     /// <summary>
@@ -294,4 +319,302 @@ public readonly struct ForkCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Branches = field1.IsSet ? field1.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Fork"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ForkRef : global::ProtoPacket.Test.Boxing.IForkView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ForkRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public uint Value => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// The two branches.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.ForkCodec>? Branches => (_bytes.Span[4] & 0x01) != 0 ? global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.ForkCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[5..], 1, 0)) : null;
+
+    uint global::ProtoPacket.Test.Boxing.IForkView.Value => Value;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>? global::ProtoPacket.Test.Boxing.IForkView.Branches => Branches is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.IForkView>(v0, static e1 => e1) : null;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.ForkRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.ForkCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Fork Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Fork"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ForkBuf : global::ProtoPacket.Test.Boxing.IForkView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ForkBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint global::ProtoPacket.Test.Boxing.IForkView.Value => AsRef().Value;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>? global::ProtoPacket.Test.Boxing.IForkView.Branches => AsRef().Branches is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.IForkView>(v0, static e1 => e1) : null;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ForkBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.ForkCodec>(bytes);
+        return new ForkBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ForkBuf From(global::ProtoPacket.Test.Boxing.Fork value)
+    {
+        return new ForkBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ForkBuf From(global::ProtoPacket.Test.Boxing.ForkRef value)
+    {
+        return new ForkBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ForkRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.ForkRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ForkMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Boxing.ForkMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Fork Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>branches</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBranches(global::ProtoPacket.Test.Boxing.Fork[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Boxing.Fork[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkCodec, global::ProtoPacket.Codecs.Digit2>>(ref _bytes, 5, 1, 0, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 5, 1, 0);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Fork"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct ForkMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ForkMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.ForkMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkRef, global::ProtoPacket.Test.Boxing.ForkCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Boxing.ForkMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ForkRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.ForkRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Fork"/>, from the values of the program.
+/// </summary>
+public readonly struct ForkBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.ForkBuilder>
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public required uint Value { get; init; }
+
+    /// <summary>
+    /// The two branches.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Codecs.Digit2>? Branches { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.ForkBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Test.Boxing.ForkBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Test.Boxing.ForkBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.ForkBuilder From(global::ProtoPacket.Test.Boxing.Fork value)
+    {
+        return new global::ProtoPacket.Test.Boxing.ForkBuilder
+        {
+            Value = value.Value,
+            Branches = value.Branches is { } x1_0 ? global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Codecs.Digit2>.Map(x1_0, static x1_1 => global::ProtoPacket.Test.Boxing.ForkBuilder.From(x1_1)) : null,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.ForkBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.ForkBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.Value, levels);
+        int bits0 = 0;
+        bits0 |= value.Branches is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Test.Boxing.ForkBuilder, global::ProtoPacket.Codecs.Digit2>>.WriteField(ref writer, value.Branches, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Fork"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IForkView
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    uint Value { get; }
+
+    /// <summary>
+    /// The two branches.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>? Branches { get; }
 }

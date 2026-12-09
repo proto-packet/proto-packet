@@ -52,26 +52,26 @@ import io.github.protopacket.json.JsonWriter
  */
 class ManyBits(
     /** The first `bool` field. */
-    val one: Boolean,
+    override val one: Boolean,
     /** The second `bool` field. */
-    val two: Boolean,
+    override val two: Boolean,
     /** The third `bool` field. */
-    val three: Boolean,
+    override val three: Boolean,
     /** The fourth `bool` field. */
-    val four: Boolean,
+    override val four: Boolean,
     /** The fifth `bool` field. */
-    val five: Boolean,
+    override val five: Boolean,
     /** The sixth `bool` field. */
-    val six: Boolean,
+    override val six: Boolean,
     /** The seventh `bool` field. */
-    val seven: Boolean,
+    override val seven: Boolean,
     /** The eighth `bool` field. */
-    val eight: Boolean,
+    override val eight: Boolean,
     /** The ninth `bool` field, the first bit of the second byte. */
-    val nine: Boolean,
+    override val nine: Boolean,
     /** An optional `bool` field, with its presence bit & its value bit. */
-    val ten: Boolean? = null,
-) : Packet, Comparable<ManyBits> {
+    override val ten: Boolean? = null,
+) : Packet, Comparable<ManyBits>, ManyBitsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Boolean = this.one,
@@ -239,7 +239,14 @@ class ManyBits(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ManyBits> = Named.struct(2, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ManyBits> =
+            Named.struct(
+                2,
+                ::decode,
+                { bytes, start, end, levels_ -> ManyBitsRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

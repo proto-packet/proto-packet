@@ -125,3 +125,161 @@ func (v *SpecialTypes) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[1], "two")
 	r.Exit()
 }
+
+// SpecialTypesRef is a view of the encoded bytes of a [SpecialTypes], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type SpecialTypesRef []byte
+
+// NewSpecialTypesRef checks the bytes of a struct like its decoding, & views them.
+func NewSpecialTypesRef(b []byte) (SpecialTypesRef, error) {
+	if err := SpecialTypesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return SpecialTypesRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r SpecialTypesRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 16, 0); err != nil {
+		return err
+	}
+	if err := protopacket.CheckString(r[16:]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r SpecialTypesRef) One() protopacket.UUID {
+	return protopacket.DecodeUUID(r[0:16])
+}
+
+// Two gets the field `two`.
+func (r SpecialTypesRef) Two() string {
+	return protopacket.ReadString(r[16:])
+}
+
+// Decode decodes the struct.
+func (r SpecialTypesRef) Decode() SpecialTypes {
+	var v SpecialTypes
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r SpecialTypesRef) Buf() SpecialTypesBuf {
+	return SpecialTypesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r SpecialTypesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r SpecialTypesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// SpecialTypesBuf owns the encoded bytes of a [SpecialTypes], which its setters change.
+type SpecialTypesBuf struct {
+	b []byte
+}
+
+// NewSpecialTypesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewSpecialTypesBuf(b []byte) (SpecialTypesBuf, error) {
+	r, err := NewSpecialTypesRef(b)
+	if err != nil {
+		return SpecialTypesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// SpecialTypesBufOf encodes the struct into a buf.
+func SpecialTypesBufOf(v *SpecialTypes) (SpecialTypesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return SpecialTypesBuf{}, err
+	}
+	return SpecialTypesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *SpecialTypesBuf) Ref() SpecialTypesRef {
+	return SpecialTypesRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *SpecialTypesBuf) Decode() SpecialTypes {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *SpecialTypesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *SpecialTypesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *SpecialTypesBuf) SetOne(v protopacket.UUID) error {
+	e := protopacket.FieldEncoder(nil)
+	e.UUID(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:16], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *SpecialTypesBuf) SetTwo(v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 16, 0, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SpecialTypesMut is a view of the encoded bytes of a [SpecialTypes], which sets its fixed-size fields in place.
+type SpecialTypesMut []byte
+
+// NewSpecialTypesMut checks the bytes of a struct, & views them to set fields.
+func NewSpecialTypesMut(b []byte) (SpecialTypesMut, error) {
+	if err := SpecialTypesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return SpecialTypesMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m SpecialTypesMut) Ref() SpecialTypesRef {
+	return SpecialTypesRef(m)
+}
+
+// SetOne sets the field `one`.
+func (m SpecialTypesMut) SetOne(v protopacket.UUID) error {
+	e := protopacket.FieldEncoder(nil)
+	e.UUID(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:16], value)
+	return nil
+}

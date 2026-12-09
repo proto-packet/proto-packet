@@ -4,6 +4,7 @@
  * - A type is described by a `pp_type`, & every function of the runtime takes the one of its value.
  * - The generated code has a `pp_type` for each type, & typed functions that call these ones.
  * - A decoded value, or one read from JSON, points into the `pp_arena` it was read with.
+ * - A ref reads valid encoded bytes in place, a buf owns & changes them, & a mut changes a struct's.
  * - A service is a C struct of the functions of its calls, with a `pp_service_info` of them.
  */
 
@@ -558,6 +559,9 @@ typedef struct pp_option_info {
 
     /** The offset of the value in the C struct of an option. */
     size_t value_offset;
+
+    /** The offset of the value in the C struct of the view of an option. (see `pp_ref_struct_field`) */
+    size_t view_offset;
 } pp_option_info;
 
 /** The types of the scalars. */
@@ -625,6 +629,228 @@ pp_error pp_decode(
     size_t len,
     pp_arena *arena,
     void *value
+);
+
+/* Refs */
+
+/**
+ * Validates the `len` `bytes` as the encoding of a value of the `type`, without decoding them.
+ *
+ * - It accepts exactly the bytes `pp_decode` accepts, & fails with the same error.
+ * - It needs no memory.
+ */
+pp_error pp_validate(const pp_type *type, const uint8_t *bytes, size_t len);
+
+/**
+ * Validates the `len` `bytes` of a value of the `type`, & sets the `ref` to them.
+ *
+ * - A ref is a C struct `{ const uint8_t *data; size_t len; }` of valid bytes, which it doesn't own.
+ * - The ref is `{NULL, 0}` when the bytes aren't valid.
+ */
+pp_error pp_ref_new(const pp_type *type, const uint8_t *bytes, size_t len, void *ref);
+
+/**
+ * Copies the `len` bytes at the `data` of a ref to the `buffer` of the `capacity`.
+ *
+ * - The `written` is set to the `len`, also when the bytes don't fit.
+ * - Fails with `PP_ERROR_TOO_SHORT` when the bytes don't fit, & then writes nothing.
+ */
+pp_error pp_ref_encode(
+    const uint8_t *data,
+    size_t len,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *written
+);
+
+/**
+ * Reads the view of the field `index` of the valid encoded struct of the `type`.
+ *
+ * - The fields are in declaration order.
+ * - The `view` has the `size`, & is set to zeros first.
+ * - The view of a scalar or an enum is its C value, & a string or a bitset points into the bytes.
+ * - The view of a struct, a message, a variant, an array, a list, a set or a map is its ref.
+ * - The view of an option is a C struct `{ bool present; T value; }` of the view of its value.
+ * - The view of a box is the view of its value.
+ */
+void pp_ref_struct_field(
+    const pp_type *type,
+    const uint8_t *data,
+    size_t len,
+    size_t index,
+    void *view,
+    size_t size
+);
+
+/** Reads the view of the option of the field with the `tag` of the valid encoded message. */
+void pp_ref_message_field(
+    const pp_type *type,
+    const uint8_t *data,
+    size_t len,
+    uint16_t tag,
+    void *view,
+    size_t size
+);
+
+/** Gets the number of fields of the valid encoded message, with the ones its type doesn't know. */
+size_t pp_ref_message_len(const uint8_t *data, size_t len);
+
+/** Gets the field `index` of the valid encoded message, in tag order, or zeros past the end. */
+pp_unknown_field pp_ref_message_field_at(const uint8_t *data, size_t len, size_t index);
+
+/** Finds the field with the `tag` of the valid encoded message, & sets its encoded `value`. */
+bool pp_ref_message_find(const uint8_t *data, size_t len, uint16_t tag, pp_bytes *value);
+
+/**
+ * Gets the fields of the valid encoded message that its `type` doesn't know.
+ *
+ * The list of the fields is new memory of the `arena`, & their values point into the bytes.
+ */
+pp_error pp_ref_unknown_fields(
+    const pp_type *type,
+    const uint8_t *data,
+    size_t len,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+);
+
+/** Gets the tag number of the case of the valid encoded variant. */
+uint16_t pp_ref_variant_tag(const uint8_t *data, size_t len);
+
+/**
+ * Reads the view of the value of the case with the `tag` of the valid encoded variant.
+ *
+ * Gets whether the variant is that case, & leaves the view zeros when it isn't.
+ */
+bool pp_ref_variant_case(
+    const pp_type *type,
+    const uint8_t *data,
+    size_t len,
+    uint16_t tag,
+    void *view,
+    size_t size
+);
+
+/** Gets whether the valid encoded variant is a case its `type` doesn't know, & its `value`. */
+bool pp_ref_variant_unknown(const pp_type *type, const uint8_t *data, size_t len, pp_bytes *value);
+
+/** Gets the number of elements or entries of the valid encoded array, list, set or map. */
+size_t pp_ref_len(const pp_type *type, const uint8_t *data, size_t len);
+
+/** Reads the view of the element `index` of the valid encoded array, list or set. */
+void pp_ref_element(
+    const pp_type *type,
+    const uint8_t *data,
+    size_t len,
+    size_t index,
+    void *view,
+    size_t size
+);
+
+/** Reads the view of the key of the entry `index` of the valid encoded map. */
+void pp_ref_key(
+    const pp_type *type,
+    const uint8_t *data,
+    size_t len,
+    size_t index,
+    void *view,
+    size_t size
+);
+
+/** Reads the view of the value of the entry `index` of the valid encoded map. */
+void pp_ref_value(
+    const pp_type *type,
+    const uint8_t *data,
+    size_t len,
+    size_t index,
+    void *view,
+    size_t size
+);
+
+/**
+ * Finds the C value `key` in the valid encoded set or map keys, & sets its `index`.
+ *
+ * - The search is a binary search, in the order of the set or of the keys.
+ * - A key that can't be encoded, or that gets no memory to be encoded, isn't found.
+ * - The `index` can be `NULL`.
+ */
+bool pp_ref_find(
+    const pp_type *type,
+    const uint8_t *data,
+    size_t len,
+    const void *key,
+    size_t *index
+);
+
+/* Bufs */
+
+/**
+ * Validates & copies the `len` `bytes` of a value of the `type` to the new `buf`.
+ *
+ * - A buf is a C struct `{ uint8_t *data; size_t len; size_t capacity; }` of valid bytes.
+ * - It owns its bytes, from `malloc`, & `pp_buf_free` frees them.
+ * - The buf is `{NULL, 0, 0}` when this fails.
+ */
+pp_error pp_buf_new(const pp_type *type, const uint8_t *bytes, size_t len, void *buf);
+
+/** Copies the `len` bytes at the `data` of a ref to the new `buf`. */
+pp_error pp_buf_copy(const uint8_t *data, size_t len, void *buf);
+
+/** Encodes the `value` of the `type` to the new `buf`. */
+pp_error pp_buf_from_value(const pp_type *type, const void *value, void *buf);
+
+/** Frees the bytes of the `buf`, which is then `{NULL, 0, 0}`. */
+void pp_buf_free(void *buf);
+
+/**
+ * Sets the field `index` of the struct of the `type` in the `buf` to the `value`.
+ *
+ * - The `value` is the C value of the field, or of the value of an optional or a boxed field.
+ * - A `NULL` value clears an optional field, so it is absent.
+ * - A fixed-size field is written in place, & the bytes after another one are moved.
+ * - The buf is left as it was when this fails.
+ */
+pp_error pp_buf_set_struct_field(const pp_type *type, void *buf, size_t index, const void *value);
+
+/**
+ * Sets the field with the `tag` of the message of the `type` in the `buf` to the `value`.
+ *
+ * - The `value` is the C value of the value of the field, or `NULL` to clear it.
+ * - A field of the same encoded length is written in place, & else the fields are written again.
+ * - The fields the type doesn't know are kept as they are.
+ */
+pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, const void *value);
+
+/**
+ * Sets the variant of the `type` in the `buf` to the case with the `tag` & the `value`.
+ *
+ * The `value` is `NULL` for a case without one.
+ */
+pp_error pp_buf_set_variant_case(const pp_type *type, void *buf, uint16_t tag, const void *value);
+
+/* Muts */
+
+/**
+ * Validates the `len` `bytes` of a struct of the `type`, & sets the `mut` to them.
+ *
+ * - A mut is a C struct `{ uint8_t *data; size_t len; }` of valid bytes, which it doesn't own.
+ * - The mut is `{NULL, 0}` when the bytes aren't valid.
+ */
+pp_error pp_mut_new(const pp_type *type, uint8_t *bytes, size_t len, void *mut);
+
+/**
+ * Sets the fixed-size field `index` of the valid encoded struct of the `type` to the `value`.
+ *
+ * - The `value` is like the one of `pp_buf_set_struct_field`.
+ * - The field is written in place, so the length of the struct stays the same.
+ * - A field of a variable size fails with `PP_ERROR_TOO_LARGE`.
+ */
+pp_error pp_mut_set_struct_field(
+    const pp_type *type,
+    uint8_t *data,
+    size_t len,
+    size_t index,
+    const void *value
 );
 
 /* Order */

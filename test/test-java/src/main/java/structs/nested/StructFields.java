@@ -37,12 +37,16 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class StructFields implements Packet, Comparable<StructFields> {
+public final class StructFields implements Packet, Comparable<StructFields>, StructFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<StructFields> CODEC =
-            Named.struct(Codec.VARIABLE, StructFields::decode, StructFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    StructFields::decode,
+                    StructFieldsRef::validate,
+                    StructFields::readJson);
 
     private Point one;
     private Point two;

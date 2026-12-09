@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 import uuid
 
 import proto_packet as pp
@@ -66,6 +67,147 @@ class MapFields(pp.Struct):
     """A map of values of no size."""
 
 
+class MapFieldsView(typing.Protocol):
+    """The fields of a `MapFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.MapView[int, int]: ...
+
+    @property
+    def two(self) -> pp.MapView[str, str]: ...
+
+    @property
+    def three(self) -> pp.MapView[_nested.Point, _types.SpecialTypesView]: ...
+
+    @property
+    def four(self) -> pp.MapView[bytes, pp.ListView[str]]: ...
+
+    @property
+    def five(self) -> pp.MapView[int, pp.MapView[int, bool]]: ...
+
+    @property
+    def six(self) -> pp.MapView[uuid.UUID, pp.ListView[float]] | None: ...
+
+    @property
+    def seven(self) -> pp.MapView[int, _empty.EmptyView]: ...
+
+
+class MapFieldsRef(pp.StructRef[MapFields]):
+    """The encoded bytes of a `MapFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.MapRef[int, int]:
+        value: pp.MapRef[int, int] = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.MapRef[str, str]:
+        value: pp.MapRef[str, str] = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.MapRef[_nested.Point, _types.SpecialTypesRef]:
+        value: pp.MapRef[_nested.Point, _types.SpecialTypesRef] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.MapRef[bytes, pp.ListRef[str]]:
+        value: pp.MapRef[bytes, pp.ListRef[str]] = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.MapRef[int, pp.MapRef[int, bool]]:
+        value: pp.MapRef[int, pp.MapRef[int, bool]] = self._get(4)
+        return value
+
+    @property
+    def six(self) -> pp.MapRef[uuid.UUID, pp.ListRef[float]] | None:
+        value: pp.MapRef[uuid.UUID, pp.ListRef[float]] | None = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> pp.MapRef[int, _empty.EmptyRef]:
+        value: pp.MapRef[int, _empty.EmptyRef] = self._get(6)
+        return value
+
+
+class MapFieldsMut(pp.StructMut[MapFields], MapFieldsRef):
+    """The encoded bytes of a `MapFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class MapFieldsBuf(pp.StructBuf[MapFields, MapFieldsView], MapFieldsMut):
+    """The owned encoded bytes of a `MapFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.MapRef[int, int]:
+        value: pp.MapRef[int, int] = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.MapView[int, int]) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.MapRef[str, str]:
+        value: pp.MapRef[str, str] = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.MapView[str, str]) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.MapRef[_nested.Point, _types.SpecialTypesRef]:
+        value: pp.MapRef[_nested.Point, _types.SpecialTypesRef] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.MapView[_nested.Point, _types.SpecialTypesView]) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> pp.MapRef[bytes, pp.ListRef[str]]:
+        value: pp.MapRef[bytes, pp.ListRef[str]] = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.MapView[bytes, pp.ListView[str]]) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> pp.MapRef[int, pp.MapRef[int, bool]]:
+        value: pp.MapRef[int, pp.MapRef[int, bool]] = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.MapView[int, pp.MapView[int, bool]]) -> None:
+        self._set(4, value)
+
+    @property
+    def six(self) -> pp.MapRef[uuid.UUID, pp.ListRef[float]] | None:
+        value: pp.MapRef[uuid.UUID, pp.ListRef[float]] | None = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: pp.MapView[uuid.UUID, pp.ListView[float]] | None) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> pp.MapRef[int, _empty.EmptyRef]:
+        value: pp.MapRef[int, _empty.EmptyRef] = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: pp.MapView[int, _empty.EmptyView]) -> None:
+        self._set(6, value)
+
+
 class _MapFields__Codec(pps.StructCodec[MapFields]):
     __slots__ = ()
 
@@ -116,7 +258,7 @@ class _MapFields__Codec(pps.StructCodec[MapFields]):
         pps.check_len(out, start)
 
 
-_MapFields = _MapFields__Codec(MapFields, None)
+_MapFields = _MapFields__Codec(MapFields, MapFieldsRef, None, 1)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
@@ -133,11 +275,11 @@ _MapFields__S0 = struct.Struct("<BIIIIII")
 _MapFields__E = struct.Struct("<6I")
 
 _MapFields.define(
-    pps.Field("one", "one", _MapFields__one),
-    pps.Field("two", "two", _MapFields__two),
-    pps.Field("three", "three", _MapFields__three),
-    pps.Field("four", "four", _MapFields__four),
-    pps.Field("five", "five", _MapFields__five),
-    pps.Field("six", "six", _MapFields__six, optional=True),
-    pps.Field("seven", "seven", _MapFields__seven),
+    pps.Field("one", "one", _MapFields__one, entry=0),
+    pps.Field("two", "two", _MapFields__two, entry=1),
+    pps.Field("three", "three", _MapFields__three, entry=2),
+    pps.Field("four", "four", _MapFields__four, entry=3),
+    pps.Field("five", "five", _MapFields__five, entry=4),
+    pps.Field("six", "six", _MapFields__six, optional=True, entry=5, flag=0),
+    pps.Field("seven", "seven", _MapFields__seven, entry=6),
 )

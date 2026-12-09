@@ -32,6 +32,30 @@ Each schema file is a package, in the folder of its mod path under the target fo
 - A message keeps the fields of the tags the schema doesn't have, & writes them back.
 - A value is encoded in one pass, with no reflection, by the methods generated for its type.
 
+## Forms
+
+A struct, a message or a variant `Point` has forms that read & write its bytes without decoding them.
+
+| Form             | Go                                                                                 |
+|------------------|------------------------------------------------------------------------------------|
+| `PointRef`       | A `[]byte`, checked by `NewPointRef`, with a getter for each field or case.        |
+| `PointBuf`       | Owns its bytes, with a setter for each field or case. (ex: `PointBufOf(&point)`)   |
+| `PointMut`       | A `[]byte` of a struct, with a setter for each field of a fixed size.              |
+| `PointBuilder`   | A struct of the sources of the fields, for a type with collections to map.         |
+
+- A getter of a struct, a message or a variant gets its ref, & a getter of a list, a set or a map
+  gets a `protopacket.ListRef`, `SetRef` or `MapRef`, which reads an element when it is got.
+- A getter of a `string` copies it, since Go can't borrow one from bytes the caller can change, &
+  a getter of `[]byte` is a slice of the bytes.
+- A `PointRef(b)` conversion doesn't check the bytes, so it is only for bytes already checked.
+- A setter of a buf rewrites the bytes after the field when its size changes, & a setter of a mut
+  is only for a field of a fixed size, so the bytes never move.
+- A builder holds `protopacket.Elements` & `Entries`, so a list of the program is mapped when it is
+  written, with `protopacket.MapList`, `MapEntries`, `MapOption` or `MapPointer`.
+- A type with nothing to map, & a case of a variant without a builder, is its own builder.
+- A map of a builder is in any order, & is sorted when it is written.
+- There is no view of a native value, since a method on a native struct could clash with a field.
+
 ## Services
 
 A service `Greeter` is an interface with a method for each call, which takes a `context.Context` &

@@ -22,6 +22,99 @@ inline std::strong_ordering operator<=>(const Vine& a, const Vine& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::levels::messages::Vine>>(a, b);
 }
 
+inline proto_packet::Result<VineRef> VineRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::messages::Vine>, VineRef>(bytes);
+}
+
+inline Vine VineRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::levels::messages::Vine>>(encoded_);
+}
+
+inline VineBuf VineRef::to_buf() const {
+    return proto_packet::codec::copied_buf<VineBuf>(encoded_);
+}
+
+inline std::optional<std::uint32_t> VineRef::length() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U32>(encoded_, 1);
+}
+
+inline std::optional<::levels::structs::LeafRef> VineRef::leaf() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 2);
+}
+
+inline std::optional<::levels::structs::BudRef> VineRef::bud() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_, 3);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>>> VineRef::buds() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 4);
+}
+
+inline std::optional<::levels::messages::VineRef> VineRef::next() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::messages::Vine>>>(encoded_, 5);
+}
+
+inline proto_packet::UnknownFieldsRef VineRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::levels::messages::Vine>::tags};
+}
+
+inline proto_packet::Result<VineBuf> VineBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::levels::messages::Vine>, VineBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<VineBuf> VineBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::levels::messages::Vine>, VineBuf>(source);
+}
+
+inline Vine VineBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error VineBuf::set_length(std::uint32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+inline void VineBuf::clear_length() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+template <typename S>
+proto_packet::Error VineBuf::set_leaf(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 2, value);
+}
+
+inline void VineBuf::clear_leaf() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+template <typename S>
+proto_packet::Error VineBuf::set_bud(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_, 3, value);
+}
+
+inline void VineBuf::clear_bud() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
+template <typename S>
+proto_packet::Error VineBuf::set_buds(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 4, value);
+}
+
+inline void VineBuf::clear_buds() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
+template <typename S>
+proto_packet::Error VineBuf::set_next(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::messages::Vine>>>(encoded_, 5, value);
+}
+
+inline void VineBuf::clear_next() {
+    proto_packet::codec::clear_field(encoded_, 5);
+}
+
 } // namespace levels::messages
 
 namespace proto_packet::codec {
@@ -208,6 +301,93 @@ inline Error Type<::levels::messages::Vine>::read_json(JsonReader& in, Value& va
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::levels::messages::Vine>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<U32>(field, levels);
+            }
+            case 2: {
+                return check_value<Type<::levels::structs::Leaf>>(field, levels);
+            }
+            case 3: {
+                return check_value<Type<::levels::structs::Bud>>(field, levels);
+            }
+            case 4: {
+                return check_value<List<Type<::levels::structs::Bud>>>(field, levels);
+            }
+            case 5: {
+                return check_value<Boxed<Type<::levels::messages::Vine>>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::levels::messages::Vine>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.length) {
+        if (const Error error = measure_source<U32>(*value.length, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.leaf) {
+        if (const Error error = measure_source<Type<::levels::structs::Leaf>>(*value.leaf, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.bud) {
+        if (const Error error = measure_source<Type<::levels::structs::Bud>>(*value.bud, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.buds) {
+        if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(*value.buds, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.next) {
+        if (const Error error = measure_source<Boxed<Type<::levels::messages::Vine>>>(*value.next, size.add(5), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::levels::messages::Vine>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.length.has_value());
+    writer.add(2, value.leaf.has_value());
+    writer.add(3, value.bud.has_value());
+    writer.add(4, value.buds.has_value());
+    writer.add(5, value.next.has_value());
+    writer.start();
+    if (value.length) {
+        writer.end(write_source<U32>(*value.length, writer.begin(1)));
+    }
+    if (value.leaf) {
+        writer.end(write_source<Type<::levels::structs::Leaf>>(*value.leaf, writer.begin(2)));
+    }
+    if (value.bud) {
+        writer.end(write_source<Type<::levels::structs::Bud>>(*value.bud, writer.begin(3)));
+    }
+    if (value.buds) {
+        writer.end(write_source<List<Type<::levels::structs::Bud>>>(*value.buds, writer.begin(4)));
+    }
+    if (value.next) {
+        writer.end(write_source<Boxed<Type<::levels::messages::Vine>>>(*value.next, writer.begin(5)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

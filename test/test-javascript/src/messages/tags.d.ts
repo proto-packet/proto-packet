@@ -27,7 +27,42 @@ export interface EdgeTags {
 }
 
 /** The codec of {@link EdgeTags}, with its binary & JSON functions. */
-export declare const EdgeTags: pp.Message<EdgeTags>;
+export declare const EdgeTags: pp.Message<EdgeTags, EdgeTagsRef>;
+
+/** The read-only fields of {@link EdgeTags}, which its native value & its forms have. */
+export interface EdgeTagsView {
+  /** The field with the smallest tag number. */
+  readonly min?: number | undefined;
+
+  /** The field with the largest tag number. */
+  readonly max?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link EdgeTags}, which finds each field when it is got. */
+export declare class EdgeTagsRef extends pp.MessageRef<EdgeTags> implements EdgeTagsView {
+  protected get $type(): pp.Message<EdgeTags, EdgeTagsRef>;
+
+  /** The field with the smallest tag number. */
+  get min(): number | undefined;
+
+  /** The field with the largest tag number. */
+  get max(): number | undefined;
+}
+
+/** A buf of an encoded {@link EdgeTags}, which owns its bytes & sets each field. */
+export declare class EdgeTagsBuf extends EdgeTagsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get min(): number | undefined;
+  set min(value: number | undefined);
+
+  get max(): number | undefined;
+  set max(value: number | undefined);
+}
 
 /**
  * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
@@ -64,4 +99,48 @@ export interface UnorderedTags {
 }
 
 /** The codec of {@link UnorderedTags}, with its binary & JSON functions. */
-export declare const UnorderedTags: pp.Message<UnorderedTags>;
+export declare const UnorderedTags: pp.Message<UnorderedTags, UnorderedTagsRef>;
+
+/** The read-only fields of {@link UnorderedTags}, which its native value & its forms have. */
+export interface UnorderedTagsView {
+  /** The field with the largest tag number. */
+  readonly three?: string | undefined;
+
+  /** The field with the smallest tag number. */
+  readonly one?: string | undefined;
+
+  /** The field with the tag number in between. */
+  readonly two?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link UnorderedTags}, which finds each field when it is got. */
+export declare class UnorderedTagsRef extends pp.MessageRef<UnorderedTags> implements UnorderedTagsView {
+  protected get $type(): pp.Message<UnorderedTags, UnorderedTagsRef>;
+
+  /** The field with the largest tag number. */
+  get three(): string | undefined;
+
+  /** The field with the smallest tag number. */
+  get one(): string | undefined;
+
+  /** The field with the tag number in between. */
+  get two(): string | undefined;
+}
+
+/** A buf of an encoded {@link UnorderedTags}, which owns its bytes & sets each field. */
+export declare class UnorderedTagsBuf extends UnorderedTagsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get three(): string | undefined;
+  set three(value: string | undefined);
+
+  get one(): string | undefined;
+  set one(value: string | undefined);
+
+  get two(): string | undefined;
+  set two(value: string | undefined);
+}

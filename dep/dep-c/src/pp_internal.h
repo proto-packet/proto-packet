@@ -31,6 +31,22 @@ typedef struct pp_list_layout {
     size_t len;
 } pp_list_layout;
 
+/** The C layout of every buf. */
+typedef struct pp_buf_layout {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} pp_buf_layout;
+
+/** The C layout of every mut. */
+typedef struct pp_mut_layout {
+    uint8_t *data;
+    size_t len;
+} pp_mut_layout;
+
+/** The levels left for the values in a struct, a message or a variant of a ref, a buf or a mut. */
+#define PP_FIELD_LEVELS (PP_MAX_NESTED_LEVELS - 1)
+
 /* Bytes */
 
 static inline uint16_t pp_read_u16(const uint8_t *p) {
@@ -180,6 +196,96 @@ const pp_message_field *pp_message_field_of(const pp_message_info *info, uint16_
 /** Finds the name of the enum case with the `tag`, or `NULL`. */
 const char *pp_enum_name_of(const pp_enum_info *info, uint16_t tag);
 
+/** Counts the 1 bits of the `bits`. */
+static inline size_t pp_count_bits(uint64_t bits) {
+#if defined(__GNUC__) || defined(__clang__)
+    return (size_t)__builtin_popcountll(bits);
+#else
+    size_t count = 0;
+    while (bits != 0) {
+        bits &= bits - 1;
+        count++;
+    }
+    return count;
+#endif
+}
+
+/** Gets the bit of the byte at the `offset` of the `p`. */
+static inline bool pp_bit(const uint8_t *p, size_t offset, uint8_t bit) {
+    return ((p[offset] >> bit) & 1) != 0;
+}
+
+/** Gets the start & the end of the value `index` of `count`, after a checked end list at `p`. */
+static inline void pp_entry_of(
+    const uint8_t *p,
+    size_t n,
+    size_t count,
+    size_t first,
+    size_t index,
+    size_t *start,
+    size_t *end
+) {
+    *start = index == 0 ? first : pp_read_u32(p + PP_END_SIZE * (index - 1));
+    *end = index + 1 == count ? n : pp_read_u32(p + PP_END_SIZE * index);
+}
+
+/** Gets the number of bits of the bitset of the `n` bytes. */
+pp_error pp_bitset_len(const uint8_t *p, size_t n, size_t *len);
+
+/** Gets the number of elements of the list of the `n` bytes. */
+pp_error pp_list_count(const pp_type *element, const uint8_t *p, size_t n, size_t *count);
+
+/* Refs */
+
+/** The bytes of a `bool` stored as a bit, read as if it were stored as a byte. */
+extern const uint8_t pp_bit_bytes[2];
+
+/**
+ * Gets the bytes of the `field` of the valid encoded struct `value`, & whether it is present.
+ *
+ * - The bytes of a `bool` stored as a bit are one of the `pp_bit_bytes`.
+ * - The bytes are of the value of an optional field, without its presence.
+ */
+bool pp_struct_slice(
+    const pp_struct_info *info,
+    pp_bytes value,
+    const pp_struct_field *field,
+    pp_bytes *slice
+);
+
+/** Gets the bytes of the element `index` of the `count` elements of a valid array or list. */
+pp_bytes pp_element_slice(
+    const pp_type *element,
+    pp_bytes value,
+    size_t count,
+    bool is_list,
+    size_t index
+);
+
+/** Gets whether the valid encoded option of the `type` is present, & the bytes of its value. */
+bool pp_option_slice(const pp_type *type, pp_bytes value, pp_bytes *base);
+
+/** Gets the keys of the valid encoded map `value` as a list, & the bytes of its values. */
+pp_bytes pp_map_keys(pp_bytes value, pp_bytes *values);
+
+/** Reads the C value of the valid encoded scalar `value` of the `type` to the `out`. */
+void pp_read_scalar(const pp_type *type, pp_bytes value, void *out);
+
+/** Compares the valid encoded values `a` & `b` of the `type`, in the order of `pp_compare`. */
+int pp_compare_slices(const pp_type *type, pp_bytes a, pp_bytes b);
+
+/**
+ * Checks that the `count` elements of the valid encoded `list` are strictly increasing.
+ *
+ * Fails with the `error` when two aren't.
+ */
+pp_error pp_check_encoded_increasing(
+    const pp_type *element,
+    pp_bytes list,
+    size_t count,
+    pp_error error
+);
+
 /* Order */
 
 /**
@@ -246,7 +352,22 @@ pp_error pp_encode_value(
     size_t *len
 );
 
-/** Decodes the `len` `bytes` to the `value`, with the `levels` left. */
+/** Encodes the `value` of the `type` with the `levels` left, checking it, & gets its `len`. */
+static inline pp_error pp_value_len(
+    const pp_type *type,
+    const void *value,
+    int levels,
+    size_t *len
+) {
+    pp_encode_target target = {NULL, 0, true};
+    return pp_encode_value(type, value, levels, target, len);
+}
+
+/**
+ * Decodes the `len` `bytes` to the `value`, with the `levels` left.
+ *
+ * With no `arena` & no `value`, it only validates the bytes.
+ */
 pp_error pp_decode_value(
     const pp_type *type,
     const uint8_t *bytes,

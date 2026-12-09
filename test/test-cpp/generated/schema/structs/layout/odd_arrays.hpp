@@ -24,6 +24,79 @@ inline std::strong_ordering operator<=>(const OddArrays& a, const OddArrays& b) 
     return proto_packet::compare(a.last, b.last);
 }
 
+inline proto_packet::Result<OddArraysRef> OddArraysRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::layout::OddArrays>, OddArraysRef>(bytes);
+}
+
+inline OddArrays OddArraysRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::layout::OddArrays>>(encoded_);
+}
+
+inline OddArraysBuf OddArraysRef::to_buf() const {
+    return proto_packet::codec::copied_buf<OddArraysBuf>(encoded_);
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Array<proto_packet::codec::Bool, 3>> OddArraysRef::flags() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(encoded_.subspan(0, 2));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::empty::Empty>> OddArraysRef::empties() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(encoded_.subspan(2, 0));
+}
+
+inline bool OddArraysRef::last() const noexcept {
+    return (encoded_[2] & 1U) != 0;
+}
+
+inline proto_packet::Result<OddArraysMut> OddArraysMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::layout::OddArrays>, OddArraysMut>(bytes);
+}
+
+inline OddArrays OddArraysMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error OddArraysMut::set_flags(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error OddArraysMut::set_empties(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(encoded_, 2, value);
+}
+
+inline proto_packet::Error OddArraysMut::set_last(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 2, 1U, value);
+}
+
+inline proto_packet::Result<OddArraysBuf> OddArraysBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::layout::OddArrays>, OddArraysBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<OddArraysBuf> OddArraysBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::layout::OddArrays>, OddArraysBuf>(source);
+}
+
+inline OddArrays OddArraysBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error OddArraysBuf::set_flags(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error OddArraysBuf::set_empties(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(encoded_, 2, value);
+}
+
+inline proto_packet::Error OddArraysBuf::set_last(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 2, 1U, value);
+}
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -112,6 +185,26 @@ inline Error Type<::structs::layout::OddArrays>::read_json(JsonReader& in, Value
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::layout::OddArrays>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Array<Array<Bool, 3>, 2>>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Array<Type<::structs::empty::Empty>, 2>>(p + 2, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[2], 1); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::layout::OddArrays>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

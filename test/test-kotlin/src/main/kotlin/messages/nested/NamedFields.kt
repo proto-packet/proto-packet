@@ -44,23 +44,23 @@ import structs.types.SpecialTypes
 class NamedFields
 private constructor(
     /** A fixed-size struct field. */
-    val one: Point?,
+    override val one: Point?,
     /** A variable-size struct field of a type named with its mod path. */
-    val two: SpecialTypes?,
+    override val two: SpecialTypes?,
     /** A message field. */
-    val three: Label?,
+    override val three: Label?,
     /** A struct field of no size. */
-    val four: Empty?,
+    override val four: Empty?,
     /** A boxed field of the message itself. */
-    val five: NamedFields?,
+    override val five: NamedFields?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<NamedFields> {
+) : Packet, Comparable<NamedFields>, NamedFieldsView {
     /** Creates a new [NamedFields]. */
     constructor(
         one: Point? = null,
@@ -233,7 +233,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<NamedFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<NamedFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    NamedFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5)
 

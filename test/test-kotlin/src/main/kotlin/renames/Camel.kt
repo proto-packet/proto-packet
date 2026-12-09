@@ -27,8 +27,8 @@ import io.github.protopacket.json.JsonWriter
  */
 class Camel(
     /** A field renamed to snake case. */
-    val fooBar: Byte
-) : Packet, Comparable<Camel> {
+    override val fooBar: Byte
+) : Packet, Comparable<Camel>, CamelView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(fooBar: Byte = this.fooBar): Camel = Camel(fooBar)
 
@@ -70,7 +70,14 @@ class Camel(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Camel> = Named.struct(1, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Camel> =
+            Named.struct(
+                1,
+                ::decode,
+                { bytes, start, end, levels_ -> CamelRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

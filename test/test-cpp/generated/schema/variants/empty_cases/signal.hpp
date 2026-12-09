@@ -24,6 +24,55 @@ inline std::strong_ordering operator<=>(const Signal& a, const Signal& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::empty_cases::Signal>>(a, b);
 }
 
+inline proto_packet::Result<SignalRef> SignalRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::empty_cases::Signal>, SignalRef>(bytes);
+}
+
+inline Signal SignalRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::empty_cases::Signal>>(encoded_);
+}
+
+inline SignalBuf SignalRef::to_buf() const {
+    return proto_packet::codec::copied_buf<SignalBuf>(encoded_);
+}
+
+inline std::uint16_t SignalRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes SignalRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline bool SignalRef::is_start() const noexcept {
+    return tag() == 1;
+}
+
+inline bool SignalRef::is_stop() const noexcept {
+    return tag() == 2;
+}
+
+inline proto_packet::Result<SignalBuf> SignalBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::empty_cases::Signal>, SignalBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<SignalBuf> SignalBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::empty_cases::Signal>, SignalBuf>(source);
+}
+
+inline Signal SignalBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline void SignalBuf::set_start() {
+    proto_packet::codec::set_empty_case(encoded_, 1);
+}
+
+inline void SignalBuf::set_stop() {
+    proto_packet::codec::set_empty_case(encoded_, 2);
+}
+
 } // namespace variants::empty_cases
 
 namespace proto_packet::codec {
@@ -146,6 +195,45 @@ inline Error Type<::variants::empty_cases::Signal>::read_json(JsonReader& in, Va
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::variants::empty_cases::Signal>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1:
+        case 2: {
+            return read_empty_case(rest);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::variants::empty_cases::Signal>::measure(const Builder&, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    len += 2;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::variants::empty_cases::Signal>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_tag(out, 1);
+        }
+        default: {
+            return write_tag(out, 2);
+        }
+    }
 }
 
 } // namespace proto_packet::codec

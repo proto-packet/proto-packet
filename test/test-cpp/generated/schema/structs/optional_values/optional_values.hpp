@@ -45,6 +45,136 @@ inline std::strong_ordering operator<=>(const OptionalValues& a, const OptionalV
     return proto_packet::compare(a.eight, b.eight);
 }
 
+inline proto_packet::Result<OptionalValuesRef> OptionalValuesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::optional_values::OptionalValues>, OptionalValuesRef>(bytes);
+}
+
+inline OptionalValues OptionalValuesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::optional_values::OptionalValues>>(encoded_);
+}
+
+inline OptionalValuesBuf OptionalValuesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<OptionalValuesBuf>(encoded_);
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::U32>> OptionalValuesRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::U32>>>(proto_packet::codec::entry_at(encoded_.subspan(7), 6, 0));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::String>> OptionalValuesRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::String>, 3>>(proto_packet::codec::entry_at(encoded_.subspan(7), 6, 1));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>> OptionalValuesRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>>>(proto_packet::codec::entry_at(encoded_.subspan(7), 6, 2));
+}
+
+inline std::optional<std::optional<std::uint8_t>> OptionalValuesRef::four() const noexcept {
+    if ((encoded_[6] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.subspan(0, 2));
+}
+
+inline std::optional<std::optional<std::string_view>> OptionalValuesRef::five() const noexcept {
+    if ((encoded_[6] & 2U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Option<proto_packet::codec::String>>(proto_packet::codec::entry_at(encoded_.subspan(7), 6, 3));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>> OptionalValuesRef::six() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>>>(proto_packet::codec::entry_at(encoded_.subspan(7), 6, 4));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>> OptionalValuesRef::seven() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>>>(proto_packet::codec::entry_at(encoded_.subspan(7), 6, 5));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::Bool>> OptionalValuesRef::eight() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_.subspan(2, 4));
+}
+
+inline proto_packet::Result<OptionalValuesMut> OptionalValuesMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::optional_values::OptionalValues>, OptionalValuesMut>(bytes);
+}
+
+inline OptionalValues OptionalValuesMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error OptionalValuesMut::set_four(std::optional<std::uint8_t> value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_, 0, value, 6, 1U);
+}
+
+inline void OptionalValuesMut::clear_four() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 2, 6, 1U);
+}
+
+template <typename S>
+proto_packet::Error OptionalValuesMut::set_eight(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_, 2, value);
+}
+
+inline proto_packet::Result<OptionalValuesBuf> OptionalValuesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::optional_values::OptionalValues>, OptionalValuesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<OptionalValuesBuf> OptionalValuesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::optional_values::OptionalValues>, OptionalValuesBuf>(source);
+}
+
+inline OptionalValues OptionalValuesBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error OptionalValuesBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::U32>>>(encoded_, 7, 6, 0, value);
+}
+
+template <typename S>
+proto_packet::Error OptionalValuesBuf::set_two(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::String>, 3>>(encoded_, 7, 6, 1, value);
+}
+
+template <typename S>
+proto_packet::Error OptionalValuesBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>>>(encoded_, 7, 6, 2, value);
+}
+
+inline proto_packet::Error OptionalValuesBuf::set_four(std::optional<std::uint8_t> value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_, 0, value, 6, 1U);
+}
+
+inline void OptionalValuesBuf::clear_four() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 2, 6, 1U);
+}
+
+inline proto_packet::Error OptionalValuesBuf::set_five(std::optional<std::string_view> value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_, 7, 6, 3, value, 6, 2U);
+}
+
+inline void OptionalValuesBuf::clear_five() {
+    proto_packet::codec::clear_entry(encoded_, 7, 6, 3, 6, 2U);
+}
+
+template <typename S>
+proto_packet::Error OptionalValuesBuf::set_six(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>>>(encoded_, 7, 6, 4, value);
+}
+
+template <typename S>
+proto_packet::Error OptionalValuesBuf::set_seven(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>>>(encoded_, 7, 6, 5, value);
+}
+
+template <typename S>
+proto_packet::Error OptionalValuesBuf::set_eight(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_, 2, value);
+}
+
 } // namespace structs::optional_values
 
 namespace proto_packet::codec {
@@ -225,6 +355,95 @@ inline Error Type<::structs::optional_values::OptionalValues>::read_json(JsonRea
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::optional_values::OptionalValues>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 27); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed_slot<Option<U8>>(p, (p[6] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Array<Option<Bool>, 2>>(p + 2, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[6], 2); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(7), 6);
+    if (const Error error = check_entry<List<Option<U32>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<Array<Option<String>, 3>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<Option<U8>, Option<String>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<Option<String>>(entries, (p[6] & 2) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Option<Enum<::structs::optional_values::Color>>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Option<Type<::structs::optional_values::Shape>>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::optional_values::OptionalValues>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 21;
+    if (const Error error = measure_source<List<Option<U32>>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Array<Option<String>, 3>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<Option<U8>, Option<String>>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Option<U8>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Option<String>>(value.five, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Array<Option<Bool>, 2>>(value.eight, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::optional_values::OptionalValues>::write(const Builder& value, std::uint8_t* out) {
+    write_slot_source<Option<U8>>(value.four, out);
+    write_source<Array<Option<Bool>, 2>>(value.eight, out + 2);
+    out[6] = static_cast<std::uint8_t>((value.four ? 1U : 0U) | (value.five ? 2U : 0U));
+    EntryWriter entries(out + 7, 6);
+    entries.end(write_source<List<Option<U32>>>(value.one, entries.out()));
+    entries.end(write_source<Array<Option<String>, 3>>(value.two, entries.out()));
+    entries.end(write_source<MapCodec<Option<U8>, Option<String>>>(value.three, entries.out()));
+    entries.end(write_slot_source<Option<String>>(value.five, entries.out()));
+    entries.end(write_source<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, entries.out()));
+    entries.end(write_source<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

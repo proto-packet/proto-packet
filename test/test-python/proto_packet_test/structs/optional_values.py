@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import enum
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -131,6 +132,196 @@ class OptionalValues(pp.Struct):
     """An array of optional `bool` values."""
 
 
+type ShapeView = Shape | ShapeRef
+"""A `Shape`, or its encoded bytes."""
+
+
+class ShapeRef(pp.VariantRef[Shape]):
+    """The encoded bytes of a `Shape`, read in place."""
+
+    __slots__ = ()
+
+    def as_circle(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_name(self) -> str | None:
+        value: str | None = self._case(2)
+        return value
+
+
+class ShapeBuf(pp.VariantBuf[Shape, ShapeView], ShapeRef):
+    """The owned encoded bytes of a `Shape`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_circle(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_name(self, value: str) -> None:
+        self._set_case(2, value)
+
+
+class OptionalValuesView(typing.Protocol):
+    """The fields of a `OptionalValues`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.ListView[int | None]: ...
+
+    @property
+    def two(self) -> pp.ListView[str | None]: ...
+
+    @property
+    def three(self) -> pp.MapView[int | None, str | None]: ...
+
+    @property
+    def four(self) -> pp.Some[int | None] | None: ...
+
+    @property
+    def five(self) -> pp.Some[str | None] | None: ...
+
+    @property
+    def six(self) -> pp.ListView[Color | int | None]: ...
+
+    @property
+    def seven(self) -> pp.ListView[ShapeView | None]: ...
+
+    @property
+    def eight(self) -> pp.ListView[bool | None]: ...
+
+
+class OptionalValuesRef(pp.StructRef[OptionalValues]):
+    """The encoded bytes of a `OptionalValues`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[int | None]:
+        value: pp.ListRef[int | None] = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.ListRef[str | None]:
+        value: pp.ListRef[str | None] = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.MapRef[int | None, str | None]:
+        value: pp.MapRef[int | None, str | None] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.Some[str | None] | None:
+        value: pp.Some[str | None] | None = self._get(4)
+        return value
+
+    @property
+    def six(self) -> pp.ListRef[Color | int | None]:
+        value: pp.ListRef[Color | int | None] = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> pp.ListRef[ShapeRef | None]:
+        value: pp.ListRef[ShapeRef | None] = self._get(6)
+        return value
+
+    @property
+    def eight(self) -> pp.ListRef[bool | None]:
+        value: pp.ListRef[bool | None] = self._get(7)
+        return value
+
+
+class OptionalValuesMut(pp.StructMut[OptionalValues], OptionalValuesRef):
+    """The encoded bytes of a `OptionalValues` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def four(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.Some[int | None] | None) -> None:
+        self._set(3, value)
+
+    @property
+    def eight(self) -> pp.ListRef[bool | None]:
+        value: pp.ListRef[bool | None] = self._get(7)
+        return value
+
+    @eight.setter
+    def eight(self, value: pp.ListView[bool | None]) -> None:
+        self._set(7, value)
+
+
+class OptionalValuesBuf(
+    pp.StructBuf[OptionalValues, OptionalValuesView], OptionalValuesMut
+):
+    """The owned encoded bytes of a `OptionalValues`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[int | None]:
+        value: pp.ListRef[int | None] = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.ListView[int | None]) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.ListRef[str | None]:
+        value: pp.ListRef[str | None] = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[str | None]) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.MapRef[int | None, str | None]:
+        value: pp.MapRef[int | None, str | None] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.MapView[int | None, str | None]) -> None:
+        self._set(2, value)
+
+    @property
+    def five(self) -> pp.Some[str | None] | None:
+        value: pp.Some[str | None] | None = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.Some[str | None] | None) -> None:
+        self._set(4, value)
+
+    @property
+    def six(self) -> pp.ListRef[Color | int | None]:
+        value: pp.ListRef[Color | int | None] = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: pp.ListView[Color | int | None]) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> pp.ListRef[ShapeRef | None]:
+        value: pp.ListRef[ShapeRef | None] = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: pp.ListView[ShapeView | None]) -> None:
+        self._set(6, value)
+
+
 class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
     __slots__ = ()
 
@@ -192,8 +383,8 @@ class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
 
 
 _Color = pps.EnumCodec(Color)
-_Shape = pps.VariantCodec(Shape, ShapeUnrecognized)
-_OptionalValues = _OptionalValues__Codec(OptionalValues, None)
+_Shape = pps.VariantCodec(Shape, ShapeUnrecognized, ShapeRef)
+_OptionalValues = _OptionalValues__Codec(OptionalValues, OptionalValuesRef, None, 7)
 
 _OptionalValues__one = pps.ListCodec(pps.OptionCodec(pps.U32))
 _OptionalValues__two = pps.ArrayCodec(pps.OptionCodec(pps.STRING), 3)
@@ -218,12 +409,28 @@ _Shape.define(
     pps.Case("Name", 2, ShapeName, pps.STRING),
 )
 _OptionalValues.define(
-    pps.Field("one", "one", _OptionalValues__one),
-    pps.Field("two", "two", _OptionalValues__two),
-    pps.Field("three", "three", _OptionalValues__three),
-    pps.Field("four", "four", _OptionalValues__four, optional=True, some=True),
-    pps.Field("five", "five", _OptionalValues__five, optional=True, some=True),
-    pps.Field("six", "six", _OptionalValues__six),
-    pps.Field("seven", "seven", _OptionalValues__seven),
-    pps.Field("eight", "eight", _OptionalValues__eight),
+    pps.Field("one", "one", _OptionalValues__one, entry=0),
+    pps.Field("two", "two", _OptionalValues__two, entry=1),
+    pps.Field("three", "three", _OptionalValues__three, entry=2),
+    pps.Field(
+        "four",
+        "four",
+        _OptionalValues__four,
+        optional=True,
+        some=True,
+        at=0,
+        flag=48,
+    ),
+    pps.Field(
+        "five",
+        "five",
+        _OptionalValues__five,
+        optional=True,
+        some=True,
+        entry=3,
+        flag=49,
+    ),
+    pps.Field("six", "six", _OptionalValues__six, entry=4),
+    pps.Field("seven", "seven", _OptionalValues__seven, entry=5),
+    pps.Field("eight", "eight", _OptionalValues__eight, at=2),
 )

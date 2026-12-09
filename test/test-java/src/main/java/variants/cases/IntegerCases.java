@@ -18,6 +18,7 @@ import io.github.protopacket.types.ByteList;
 import io.github.protopacket.types.Int128;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with integer cases.
@@ -56,11 +57,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface IntegerCases extends Packet, Comparable<IntegerCases> {
+public sealed interface IntegerCases extends Packet, Comparable<IntegerCases>, IntegerCasesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<IntegerCases> CODEC = Named.variant(IntegerCases::decode, IntegerCases::readJson);
+    Codec<IntegerCases> CODEC =
+            Named.variant(IntegerCases::decode, IntegerCasesRef::validate, IntegerCases::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -68,6 +70,56 @@ public sealed interface IntegerCases extends Packet, Comparable<IntegerCases> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Byte> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Short> asTwo() {
+        return this instanceof Two that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Integer> asThree() {
+        return this instanceof Three that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Long> asFour() {
+        return this instanceof Four that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Int128> asFive() {
+        return this instanceof Five that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Byte> asSix() {
+        return this instanceof Six that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Short> asSeven() {
+        return this instanceof Seven that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Integer> asEight() {
+        return this instanceof Eight that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Long> asNine() {
+        return this instanceof Nine that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Int128> asTen() {
+        return this instanceof Ten that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(IntegerCases other) {

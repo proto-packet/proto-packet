@@ -81,8 +81,33 @@ void support_check_encodings(
     const char *json
 );
 
-/** Checks that every change to the `len` `bytes` of the `type` fails or encodes to itself. */
+/**
+ * Checks that every change to the `len` `bytes` of the `type` fails or encodes to itself.
+ *
+ * - A ref accepts a change when decoding does, & fails with the same error otherwise.
+ * - The views of a change that is accepted are the views of the value it decodes to.
+ */
 void support_check_one_encoding(const pp_type *type, const uint8_t *bytes, size_t len);
+
+/** Gets the number of changes to bytes that were checked. */
+size_t support_change_count(void);
+
+/**
+ * Checks the forms of the `len` `bytes` of a struct, a message or a variant of the `type`.
+ *
+ * - The ref of the bytes has the views of the parts of the C `value`, deeply.
+ * - A buf of the bytes, of the value & of the ref has the bytes, & so does a mut of a struct.
+ * - Each form decodes to the value, & encodes to the bytes, writing each byte of them.
+ */
+void support_check_forms(const pp_type *type, const uint8_t *bytes, size_t len, const void *value);
+
+/**
+ * Checks that the `len` encoded bytes at the `data` are copied as the `size` `bytes`.
+ *
+ * - Every byte of them is written, & no byte after them.
+ * - A target too short for them is left as it was.
+ */
+void support_check_written(const uint8_t *data, size_t len, const uint8_t *bytes, size_t size);
 
 /** Checks that the `json` reads to a value of the `type` that writes the `expected` JSON. */
 void support_check_json(const pp_type *type, const char *json, const char *expected);

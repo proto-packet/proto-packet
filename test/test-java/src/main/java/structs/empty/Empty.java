@@ -19,11 +19,12 @@ import io.github.protopacket.json.JsonWriter;
  * struct Empty {}
  * }</pre>
  */
-public final class Empty implements Packet, Comparable<Empty> {
+public final class Empty implements Packet, Comparable<Empty>, EmptyView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Empty> CODEC = Named.struct(0, Empty::decode, Empty::readJson);
+    public static final Codec<Empty> CODEC =
+            Named.struct(0, Empty::decode, EmptyRef::validate, Empty::readJson);
 
     /**
      * Creates a struct with every field absent.

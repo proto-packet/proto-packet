@@ -6,6 +6,8 @@
 
 namespace variants::cases {
 
+class GeneralCasesBuf;
+
 /// A variant with general cases.
 ///
 /// ```pps
@@ -54,6 +56,134 @@ inline bool operator==(const GeneralCases& a, const GeneralCases& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const GeneralCases& a, const GeneralCases& b);
 
+/// A view of an encoded `GeneralCases`, whose bytes were checked like decoding.
+class GeneralCasesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GeneralCasesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GeneralCasesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `GeneralCases`.
+    GeneralCases decode() const;
+
+    /// Copies the bytes to a buf.
+    GeneralCasesBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<bool> as_one() const noexcept;
+
+    /// Gets the value of the `Two` case, if the variant is it.
+    std::optional<proto_packet::Uuid> as_two() const noexcept;
+
+    /// Gets the value of the `Three` case, if the variant is it.
+    std::optional<char32_t> as_three() const noexcept;
+
+    /// Gets the value of the `Four` case, if the variant is it.
+    std::optional<std::string_view> as_four() const noexcept;
+
+private:
+    friend class proto_packet::Result<GeneralCasesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    GeneralCasesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `GeneralCases` that owns its bytes, which were checked like decoding.
+class GeneralCasesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GeneralCasesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `GeneralCases`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<GeneralCasesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GeneralCasesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    GeneralCasesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `GeneralCases`.
+    GeneralCases decode() const;
+
+    /// Sets the variant to the `One` case.
+    proto_packet::Error set_one(bool value);
+
+    /// Sets the variant to the `Two` case.
+    proto_packet::Error set_two(proto_packet::Uuid value);
+
+    /// Sets the variant to the `Three` case.
+    proto_packet::Error set_three(char32_t value);
+
+    /// Sets the variant to the `Four` case.
+    proto_packet::Error set_four(std::string_view value);
+
+private:
+    friend class proto_packet::Result<GeneralCasesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    GeneralCasesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `GeneralCases` to encode, whose values can be borrowed.
+struct GeneralCasesBuilder {
+    /// A `bool` case.
+    struct One {
+        bool value = {};
+    };
+
+    /// A `uuid` case.
+    struct Two {
+        proto_packet::Uuid value;
+    };
+
+    /// A `char` case.
+    struct Three {
+        char32_t value = {};
+    };
+
+    /// A `string` case.
+    struct Four {
+        std::string_view value;
+    };
+
+    /// The case.
+    std::variant<One, Two, Three, Four> value = One{};
+};
+
 } // namespace variants::cases
 
 namespace proto_packet::codec {
@@ -62,6 +192,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::cases::GeneralCases> : VariantTraits {
     using Value = ::variants::cases::GeneralCases;
+    using Ref = ::variants::cases::GeneralCasesRef;
+    using Builder = ::variants::cases::GeneralCasesBuilder;
 
     static constexpr std::array<std::uint16_t, 4> tags = {1, 2, 3, 4};
 
@@ -70,6 +202,9 @@ struct Type<::variants::cases::GeneralCases> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

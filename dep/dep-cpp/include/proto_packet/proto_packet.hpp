@@ -5,6 +5,7 @@
 #include <compare>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <span>
 #include <string>
@@ -13,13 +14,16 @@
 #include <variant>
 #include <vector>
 
+#include <proto_packet/build.hpp>
 #include <proto_packet/codec/collections.hpp>
+#include <proto_packet/codec/forms.hpp>
 #include <proto_packet/codec/scalars.hpp>
 #include <proto_packet/codec/support.hpp>
 #include <proto_packet/codec/traits.hpp>
 #include <proto_packet/error.hpp>
 #include <proto_packet/json.hpp>
 #include <proto_packet/order.hpp>
+#include <proto_packet/refs.hpp>
 #include <proto_packet/result.hpp>
 #include <proto_packet/types.hpp>
 

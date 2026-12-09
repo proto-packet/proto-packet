@@ -1,8 +1,9 @@
 use crate::Docs;
-use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator};
+use crate::csharp::packet::forms::FormNames;
+use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator, ViewSource};
 use code_gen::csharp::{
-    Access, Class, Field, Modifier, Property, Struct, WithAccess, WithComments, WithFields,
-    WithFunctions, WithModifiers, WithProperties,
+    Access, Class, Field, Modifier, Property, Struct, WithAccess, WithBaseTypes, WithComments,
+    WithFields, WithFunctions, WithModifiers, WithProperties,
 };
 use code_gen::{Statement, WithStatements};
 use proto_packet_tree::{
@@ -12,7 +13,7 @@ use proto_packet_tree::{
 impl CSharpGenerator {
     //! Message
 
-    /// Generates the class & the codec of the `message` with the linked `name`.
+    /// Generates the class, the codec & the forms of the `message` with the linked `name`.
     pub(crate) fn gen_message(
         &self,
         context: &CSharpContext,
@@ -21,12 +22,13 @@ impl CSharpGenerator {
         message: &Message,
     ) -> Vec<String> {
         let type_ident: &str = self.type_ident(message);
-        let type_path: String = context.type_path(name);
-        let codec_path: String = context.codec_path(name);
+        let names: FormNames = self.form_names(context, name, type_ident);
+        let type_path: &str = names.type_path();
         let fields: Vec<CSharpField> = self.message_fields(message);
         let mut class: Class = self
-            .packet_class(type_path.as_str(), type_ident)
+            .packet_class(type_path, type_ident)
             .with_modifier(Modifier::Sealed)
+            .with_base_type(names.view_path())
             .with_field(
                 Field::from(("_unknownFields", "global::ProtoPacket.UnknownFields?"))
                     .with_access(Access::Internal),
@@ -36,10 +38,20 @@ impl CSharpGenerator {
             class.add_property(self.field_property(context, field));
         }
         class.add_property(self.unknown_fields_property());
-        self.add_class_members(&mut class, type_path.as_str(), codec_path.as_str());
-        let codec: Struct =
-            self.gen_message_codec(context, &fields, type_path.as_str(), type_ident);
-        vec![class.to_code(), codec.to_code()]
+        for property in self.field_view_properties(context, &names, &fields, ViewSource::Native, "")
+        {
+            class.add_property(property);
+        }
+        self.add_class_members(&mut class, type_path, names.codec_path());
+        let codec: Struct = self.gen_message_codec(context, &fields, &names);
+        vec![
+            class.to_code(),
+            codec.to_code(),
+            self.gen_message_ref(context, &names, &fields).to_code(),
+            self.gen_message_buf(context, &names, &fields).to_code(),
+            self.gen_message_builder(context, &names, &fields).to_code(),
+            self.gen_fields_view(context, &names, &fields).to_code(),
+        ]
     }
 
     /// Gets the fields of the `message`, in the declared order.
@@ -51,15 +63,18 @@ impl CSharpGenerator {
             .map(|field: &MessageField| {
                 let name: &str = field.field_name().value();
                 let ident: String = self.field_ident(field, type_ident, true);
+                let form_ident: String = self.form_field_ident(ident.as_str(), type_ident);
                 let tag_number: u16 = field.tag_number().get();
                 CSharpField::new(
                     name,
                     ident,
+                    form_ident,
                     field.type_tag(),
                     true,
                     tag_number,
                     Docs::of_member(field),
                 )
+                .with_boxed(field.is_boxed())
             })
             .collect()
     }
@@ -72,22 +87,24 @@ impl CSharpGenerator {
             .with_expression("_unknownFields ??= new global::ProtoPacket.UnknownFields()")
     }
 
-    /// Generates the codec of a message with the `fields` & the C# `type_path`.
+    /// Generates the codec of a message with the `fields` & the `names`.
     fn gen_message_codec(
         &self,
         context: &CSharpContext,
         fields: &[CSharpField],
-        type_path: &str,
-        type_ident: &str,
+        names: &FormNames,
     ) -> Struct {
+        let type_path: &str = names.type_path();
         let compare: String = format!(
             "return global::ProtoPacket.Packet.CompareEncoded<{type_path}, {}>(x, y)",
-            self.codec_ident(type_ident)
+            self.codec_ident(names.type_ident())
         );
-        self.codec_struct(type_path, type_ident)
+        self.ref_codec_struct(type_path, names.type_ident(), names.ref_path())
             .with_property(self.codec_size(None))
             .with_function(self.gen_message_write(context, fields, type_path))
             .with_function(self.gen_message_read(context, fields, type_path))
+            .with_function(self.gen_message_validate(context, fields))
+            .with_function(self.codec_read_ref(names))
             .with_function(self.codec_compare(type_path).with_semi(compare))
             .with_function(self.fields_are_equal(context, fields, type_path, true))
             .with_function(self.fields_hash(context, fields, type_path, true))

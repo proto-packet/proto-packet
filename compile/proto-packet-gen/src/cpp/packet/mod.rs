@@ -1,8 +1,13 @@
+pub(crate) use gen_forms::*;
 pub(crate) use type_code::*;
 
 mod gen_common;
 mod gen_enum;
+mod gen_forms;
 mod gen_message;
+mod gen_message_forms;
 mod gen_struct;
+mod gen_struct_forms;
 mod gen_variant;
+mod gen_variant_forms;
 mod type_code;

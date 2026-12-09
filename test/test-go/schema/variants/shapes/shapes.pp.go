@@ -95,6 +95,100 @@ func DecodeEmptyJSON(r *protopacket.JSONReader, dst *Empty) {
 	r.Exit()
 }
 
+// EmptyRef is a view of the encoded bytes of a [Empty], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type EmptyRef []byte
+
+// NewEmptyRef checks the bytes of a variant like its decoding, & views them.
+func NewEmptyRef(b []byte) (EmptyRef, error) {
+	if err := EmptyRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EmptyRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r EmptyRef) Validate(levels int) error {
+	_, _, err := protopacket.DecodeCase(r, levels)
+	return err
+}
+
+// Tag gets the tag number of the case.
+func (r EmptyRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r EmptyRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Decode decodes the variant.
+func (r EmptyRef) Decode() Empty {
+	var v Empty
+	protopacket.Must(DecodeEmptyPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r EmptyRef) Buf() EmptyBuf {
+	return EmptyBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r EmptyRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r EmptyRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EmptyBuf owns the encoded bytes of a [Empty], which its setters change.
+type EmptyBuf struct {
+	b []byte
+}
+
+// NewEmptyBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewEmptyBuf(b []byte) (EmptyBuf, error) {
+	r, err := NewEmptyRef(b)
+	if err != nil {
+		return EmptyBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EmptyBufOf encodes the variant into a buf.
+func EmptyBufOf(v Empty) (EmptyBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return EmptyBuf{}, err
+	}
+	return EmptyBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EmptyBuf) Ref() EmptyRef {
+	return EmptyRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *EmptyBuf) Decode() Empty {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EmptyBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EmptyBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
 // A shape, with the tag number & the name of a removed case reserved.
 //
 //	variant Shape {
@@ -430,6 +524,196 @@ func DecodeShapeJSON(r *protopacket.JSONReader, dst *Shape) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// ShapeRef is a view of the encoded bytes of a [Shape], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ShapeRef []byte
+
+// NewShapeRef checks the bytes of a variant like its decoding, & views them.
+func NewShapeRef(b []byte) (ShapeRef, error) {
+	if err := ShapeRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ShapeRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r ShapeRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 4); err != nil {
+			return err
+		}
+	case 2:
+		if err := nested.PointRef(b).Validate(levels - 1); err != nil {
+			return err
+		}
+	case 3:
+		if err := protopacket.CheckString(b); err != nil {
+			return err
+		}
+	case 4:
+		if err := protopacket.CheckLen(b, 1); err != nil {
+			return err
+		}
+		if err := protopacket.CheckBool(b); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r ShapeRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r ShapeRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Circle gets the value of the case `Circle`, if it is the case.
+func (r ShapeRef) Circle() (value uint32, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.DecodeUint32(r[2:]), true
+}
+
+// Square gets the value of the case `Square`, if it is the case.
+func (r ShapeRef) Square() (value nested.PointRef, ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadRef[nested.PointRef](r[2:]), true
+}
+
+// Text gets the value of the case `Text`, if it is the case.
+func (r ShapeRef) Text() (value string, ok bool) {
+	if r.Tag() != 3 {
+		return value, false
+	}
+	return protopacket.ReadString(r[2:]), true
+}
+
+// Flag gets the value of the case `Flag`, if it is the case.
+func (r ShapeRef) Flag() (value bool, ok bool) {
+	if r.Tag() != 4 {
+		return value, false
+	}
+	return protopacket.ReadBool(r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r ShapeRef) Decode() Shape {
+	var v Shape
+	protopacket.Must(DecodeShapePacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ShapeRef) Buf() ShapeBuf {
+	return ShapeBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ShapeRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ShapeRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ShapeBuf owns the encoded bytes of a [Shape], which its setters change.
+type ShapeBuf struct {
+	b []byte
+}
+
+// NewShapeBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewShapeBuf(b []byte) (ShapeBuf, error) {
+	r, err := NewShapeRef(b)
+	if err != nil {
+		return ShapeBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ShapeBufOf encodes the variant into a buf.
+func ShapeBufOf(v Shape) (ShapeBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return ShapeBuf{}, err
+	}
+	return ShapeBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ShapeBuf) Ref() ShapeRef {
+	return ShapeRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *ShapeBuf) Decode() Shape {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ShapeBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ShapeBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetCircle sets the case `Circle`.
+func (b *ShapeBuf) SetCircle(v uint32) error {
+	set, err := protopacket.MarshalVariant(&ShapeCircle{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSquare sets the case `Square`.
+func (b *ShapeBuf) SetSquare(v nested.Point) error {
+	set, err := protopacket.MarshalVariant(&ShapeSquare{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetText sets the case `Text`.
+func (b *ShapeBuf) SetText(v string) error {
+	set, err := protopacket.MarshalVariant(&ShapeText{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFlag sets the case `Flag`.
+func (b *ShapeBuf) SetFlag(v bool) error {
+	set, err := protopacket.MarshalVariant(&ShapeFlag{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }
 
 // A later version of the shape, with one more case.
@@ -841,4 +1125,261 @@ func DecodeShapeTwoJSON(r *protopacket.JSONReader, dst *ShapeTwo) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// ShapeTwoRef is a view of the encoded bytes of a [ShapeTwo], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ShapeTwoRef []byte
+
+// NewShapeTwoRef checks the bytes of a variant like its decoding, & views them.
+func NewShapeTwoRef(b []byte) (ShapeTwoRef, error) {
+	if err := ShapeTwoRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ShapeTwoRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r ShapeTwoRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 4); err != nil {
+			return err
+		}
+	case 2:
+		if err := nested.PointRef(b).Validate(levels - 1); err != nil {
+			return err
+		}
+	case 3:
+		if err := protopacket.CheckString(b); err != nil {
+			return err
+		}
+	case 4:
+		if err := protopacket.CheckLen(b, 1); err != nil {
+			return err
+		}
+		if err := protopacket.CheckBool(b); err != nil {
+			return err
+		}
+	case 5:
+		if s0 := b; len(s0) > 0 {
+			if _, err := protopacket.PackedCount(s0, 4); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r ShapeTwoRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r ShapeTwoRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Circle gets the value of the case `Circle`, if it is the case.
+func (r ShapeTwoRef) Circle() (value uint32, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.DecodeUint32(r[2:]), true
+}
+
+// Square gets the value of the case `Square`, if it is the case.
+func (r ShapeTwoRef) Square() (value nested.PointRef, ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadRef[nested.PointRef](r[2:]), true
+}
+
+// Text gets the value of the case `Text`, if it is the case.
+func (r ShapeTwoRef) Text() (value string, ok bool) {
+	if r.Tag() != 3 {
+		return value, false
+	}
+	return protopacket.ReadString(r[2:]), true
+}
+
+// Flag gets the value of the case `Flag`, if it is the case.
+func (r ShapeTwoRef) Flag() (value bool, ok bool) {
+	if r.Tag() != 4 {
+		return value, false
+	}
+	return protopacket.ReadBool(r[2:]), true
+}
+
+// Polygon gets the value of the case `Polygon`, if it is the case.
+func (r ShapeTwoRef) Polygon() (value protopacket.ListRef[uint32], ok bool) {
+	if r.Tag() != 5 {
+		return value, false
+	}
+	return protopacket.NewListRef(r[2:], 4, protopacket.DecodeUint32), true
+}
+
+// Decode decodes the variant.
+func (r ShapeTwoRef) Decode() ShapeTwo {
+	var v ShapeTwo
+	protopacket.Must(DecodeShapeTwoPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ShapeTwoRef) Buf() ShapeTwoBuf {
+	return ShapeTwoBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ShapeTwoRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ShapeTwoRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ShapeTwoBuf owns the encoded bytes of a [ShapeTwo], which its setters change.
+type ShapeTwoBuf struct {
+	b []byte
+}
+
+// NewShapeTwoBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewShapeTwoBuf(b []byte) (ShapeTwoBuf, error) {
+	r, err := NewShapeTwoRef(b)
+	if err != nil {
+		return ShapeTwoBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ShapeTwoBufOf encodes the variant into a buf.
+func ShapeTwoBufOf(v ShapeTwo) (ShapeTwoBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return ShapeTwoBuf{}, err
+	}
+	return ShapeTwoBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ShapeTwoBuf) Ref() ShapeTwoRef {
+	return ShapeTwoRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *ShapeTwoBuf) Decode() ShapeTwo {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ShapeTwoBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ShapeTwoBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetCircle sets the case `Circle`.
+func (b *ShapeTwoBuf) SetCircle(v uint32) error {
+	set, err := protopacket.MarshalVariant(&ShapeTwoCircle{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSquare sets the case `Square`.
+func (b *ShapeTwoBuf) SetSquare(v nested.Point) error {
+	set, err := protopacket.MarshalVariant(&ShapeTwoSquare{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetText sets the case `Text`.
+func (b *ShapeTwoBuf) SetText(v string) error {
+	set, err := protopacket.MarshalVariant(&ShapeTwoText{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFlag sets the case `Flag`.
+func (b *ShapeTwoBuf) SetFlag(v bool) error {
+	set, err := protopacket.MarshalVariant(&ShapeTwoFlag{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetPolygon sets the case `Polygon`.
+func (b *ShapeTwoBuf) SetPolygon(v []uint32) error {
+	set, err := protopacket.MarshalVariant(&ShapeTwoPolygon{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// ShapeTwoBuilder is a case of a [ShapeTwo] or its builder, to encode the variant without making one.
+type ShapeTwoBuilder interface {
+	protopacket.Encodable
+	isShapeTwo()
+}
+
+// ShapeTwoPolygonBuilder is the builder of the case `Polygon` of [ShapeTwo].
+type ShapeTwoPolygonBuilder struct {
+	Value protopacket.Elements[uint32]
+}
+
+func (*ShapeTwoPolygonBuilder) isShapeTwo() {}
+
+// MarshalBinary encodes the variant.
+func (v *ShapeTwoPolygonBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the variant to the bytes.
+func (v *ShapeTwoPolygonBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the case.
+func (v *ShapeTwoPolygonBuilder) EncodePacket(e *protopacket.Encoder) {
+	if start, ok := e.Case(5); ok {
+		for i0 := range protopacket.Len(v.Value) {
+			el0 := v.Value.At(i0)
+			e.Uint32(el0)
+		}
+		e.EndCase(start)
+	}
+}
+
+// ShapeTwoBuilderOf gets the builder of the case, which reads its value.
+func ShapeTwoBuilderOf(v ShapeTwo) ShapeTwoBuilder {
+	switch c := v.(type) {
+	case *ShapeTwoPolygon:
+		return &ShapeTwoPolygonBuilder{Value: protopacket.Slice[uint32](c.Value)}
+	}
+	return v
 }

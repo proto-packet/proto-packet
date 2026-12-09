@@ -1,3 +1,4 @@
+use crate::jvm::Form;
 use crate::kotlin::{
     CodecConstants, KotlinField, KotlinFile, KotlinGenerator, Locals, StoredField,
 };
@@ -49,7 +50,8 @@ impl KotlinGenerator {
         let mut class: Class = self
             .gen_fields_class(file, &constants, &fields, None, "struct")
             .with_supertype(file.rt("Packet"))
-            .with_supertype(format!("{}<{name}>", file.kt("Comparable")));
+            .with_supertype(format!("{}<{name}>", file.kt("Comparable")))
+            .with_supertype(self.form_name(file, type_dec, Form::View));
         class.add_function(self.gen_struct_encode(file, &locals, &layout, &laid));
         class.add_function(self.gen_fields_write_json(file, &locals, &fields, None));
         class.add_function(self.gen_struct_compare(file, &locals, &fields));
@@ -77,8 +79,9 @@ impl KotlinGenerator {
             file,
             file.rt("codec.Codec").as_str(),
             format!(
-                "{}.struct({size}, ::decode, ::readJson)",
-                file.rt("codec.Named")
+                "{}.struct({size}, ::decode, {}, ::readJson)",
+                file.rt("codec.Named"),
+                self.validator(file, type_dec)
             ),
         ));
         let decode_all: Function = self.gen_decode_all(file, &locals);
@@ -115,7 +118,7 @@ impl KotlinGenerator {
     }
 
     /// Generates the `encodeTo` function of a struct.
-    fn gen_struct_encode(
+    pub(crate) fn gen_struct_encode(
         &self,
         file: &KotlinFile,
         locals: &Locals,

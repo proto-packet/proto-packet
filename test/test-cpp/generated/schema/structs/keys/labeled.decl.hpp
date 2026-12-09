@@ -8,6 +8,8 @@
 
 namespace structs::keys {
 
+class LabeledBuf;
+
 /// A key with a message field, which is ordered by its fields & not by its bytes.
 ///
 /// ```pps
@@ -33,6 +35,141 @@ inline bool operator==(const Labeled& a, const Labeled& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Labeled& a, const Labeled& b);
 
+/// A view of an encoded `Labeled`, whose bytes were checked like decoding.
+class LabeledRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LabeledRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LabeledRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Labeled`.
+    Labeled decode() const;
+
+    /// Copies the bytes to a buf.
+    LabeledBuf to_buf() const;
+
+    /// The message field, which is in the tail.
+    ::messages::nested::LabelRef label() const noexcept;
+
+    /// The field in the header, which comes first in the bytes.
+    std::uint8_t number() const noexcept;
+
+private:
+    friend class proto_packet::Result<LabeledRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LabeledRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Labeled` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class LabeledMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LabeledMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LabeledMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    LabeledRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Labeled`.
+    Labeled decode() const;
+
+    /// Sets the `number` field.
+    proto_packet::Error set_number(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<LabeledMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LabeledMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Labeled` that owns its bytes, which were checked like decoding.
+class LabeledBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LabeledBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Labeled`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<LabeledBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LabeledBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    LabeledRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    LabeledMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Labeled`.
+    Labeled decode() const;
+
+    /// Sets the `label` field.
+    template <typename S>
+    proto_packet::Error set_label(const S& value);
+
+    /// Sets the `number` field.
+    proto_packet::Error set_number(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<LabeledBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    LabeledBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Labeled` to encode, whose values can be borrowed.
+struct LabeledBuilder {
+    /// The message field, which is in the tail.
+    ::messages::nested::LabelBuilder label;
+
+    /// The field in the header, which comes first in the bytes.
+    std::uint8_t number = {};
+};
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {
@@ -41,12 +178,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::keys::Labeled> : Traits {
     using Value = ::structs::keys::Labeled;
+    using Ref = ::structs::keys::LabeledRef;
+    using Builder = ::structs::keys::LabeledBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

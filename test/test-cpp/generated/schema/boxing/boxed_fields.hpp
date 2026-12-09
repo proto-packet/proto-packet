@@ -33,6 +33,120 @@ inline std::strong_ordering operator<=>(const BoxedFields& a, const BoxedFields&
     return proto_packet::compare(a.five, b.five);
 }
 
+inline proto_packet::Result<BoxedFieldsRef> BoxedFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::BoxedFields>, BoxedFieldsRef>(bytes);
+}
+
+inline BoxedFields BoxedFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::BoxedFields>>(encoded_);
+}
+
+inline BoxedFieldsBuf BoxedFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<BoxedFieldsBuf>(encoded_);
+}
+
+inline ::boxing::PointRef BoxedFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_.subspan(0, 8));
+}
+
+inline std::optional<::boxing::PointRef> BoxedFieldsRef::two() const noexcept {
+    if ((encoded_[24] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_.subspan(8, 8));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::U16> BoxedFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_.subspan(16, 6));
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::String>> BoxedFieldsRef::four() const noexcept {
+    if ((encoded_[24] & 2U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::String, 2>>>(proto_packet::codec::entry_at(encoded_.subspan(25), 1, 0));
+}
+
+inline ::boxing::Color BoxedFieldsRef::five() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Enum<::boxing::Color>>(encoded_.subspan(22, 2));
+}
+
+inline proto_packet::Result<BoxedFieldsMut> BoxedFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::BoxedFields>, BoxedFieldsMut>(bytes);
+}
+
+inline BoxedFields BoxedFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsMut::set_one(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsMut::set_two(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 8, value, 24, 1U);
+}
+
+inline void BoxedFieldsMut::clear_two() {
+    proto_packet::codec::clear_fixed(encoded_, 8, 8, 24, 1U);
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsMut::set_three(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_, 16, value);
+}
+
+inline proto_packet::Error BoxedFieldsMut::set_five(::boxing::Color value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::boxing::Color>>(encoded_, 22, value);
+}
+
+inline proto_packet::Result<BoxedFieldsBuf> BoxedFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::BoxedFields>, BoxedFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<BoxedFieldsBuf> BoxedFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::BoxedFields>, BoxedFieldsBuf>(source);
+}
+
+inline BoxedFields BoxedFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 8, value, 24, 1U);
+}
+
+inline void BoxedFieldsBuf::clear_two() {
+    proto_packet::codec::clear_fixed(encoded_, 8, 8, 24, 1U);
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_, 16, value);
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::String, 2>>>(encoded_, 25, 1, 0, value, 24, 2U);
+}
+
+inline void BoxedFieldsBuf::clear_four() {
+    proto_packet::codec::clear_entry(encoded_, 25, 1, 0, 24, 2U);
+}
+
+inline proto_packet::Error BoxedFieldsBuf::set_five(::boxing::Color value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::boxing::Color>>(encoded_, 22, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -168,6 +282,74 @@ inline Error Type<::boxing::BoxedFields>::read_json(JsonReader& in, Value& value
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::boxing::BoxedFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 25); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<Boxed<Type<::boxing::Point>>>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<Boxed<Type<::boxing::Point>>>(p + 8, (p[24] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Boxed<Array<U16, 3>>>(p + 16, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Enum<::boxing::Color>>(p + 22, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[24], 2); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(25), 1);
+    if (const Error error = check_entry_slot<Boxed<Array<String, 2>>>(entries, (p[24] & 2) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::boxing::BoxedFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 1;
+    if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Boxed<Type<::boxing::Point>>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Boxed<Array<U16, 3>>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Boxed<Array<String, 2>>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Enum<::boxing::Color>>(value.five, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::BoxedFields>::write(const Builder& value, std::uint8_t* out) {
+    write_source<Boxed<Type<::boxing::Point>>>(value.one, out);
+    write_slot_source<Boxed<Type<::boxing::Point>>>(value.two, out + 8);
+    write_source<Boxed<Array<U16, 3>>>(value.three, out + 16);
+    write_source<Enum<::boxing::Color>>(value.five, out + 22);
+    out[24] = static_cast<std::uint8_t>((value.two ? 1U : 0U) | (value.four ? 2U : 0U));
+    EntryWriter entries(out + 25, 1);
+    entries.end(write_slot_source<Boxed<Array<String, 2>>>(value.four, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

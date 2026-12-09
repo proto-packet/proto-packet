@@ -18,6 +18,83 @@ inline std::strong_ordering operator<=>(const GeneralFields& a, const GeneralFie
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::fields::GeneralFields>>(a, b);
 }
 
+inline proto_packet::Result<GeneralFieldsRef> GeneralFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::fields::GeneralFields>, GeneralFieldsRef>(bytes);
+}
+
+inline GeneralFields GeneralFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::fields::GeneralFields>>(encoded_);
+}
+
+inline GeneralFieldsBuf GeneralFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<GeneralFieldsBuf>(encoded_);
+}
+
+inline std::optional<bool> GeneralFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Bool>(encoded_, 1);
+}
+
+inline std::optional<proto_packet::Uuid> GeneralFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::UuidCodec>(encoded_, 2);
+}
+
+inline std::optional<char32_t> GeneralFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Char>(encoded_, 3);
+}
+
+inline std::optional<std::string_view> GeneralFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 4);
+}
+
+inline proto_packet::UnknownFieldsRef GeneralFieldsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::fields::GeneralFields>::tags};
+}
+
+inline proto_packet::Result<GeneralFieldsBuf> GeneralFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::fields::GeneralFields>, GeneralFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<GeneralFieldsBuf> GeneralFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::fields::GeneralFields>, GeneralFieldsBuf>(source);
+}
+
+inline GeneralFields GeneralFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error GeneralFieldsBuf::set_one(bool value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Bool>(encoded_, 1, value);
+}
+
+inline void GeneralFieldsBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error GeneralFieldsBuf::set_two(proto_packet::Uuid value) {
+    return proto_packet::codec::set_field<proto_packet::codec::UuidCodec>(encoded_, 2, value);
+}
+
+inline void GeneralFieldsBuf::clear_two() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline proto_packet::Error GeneralFieldsBuf::set_three(char32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Char>(encoded_, 3, value);
+}
+
+inline void GeneralFieldsBuf::clear_three() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
+inline proto_packet::Error GeneralFieldsBuf::set_four(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 4, value);
+}
+
+inline void GeneralFieldsBuf::clear_four() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
 } // namespace messages::fields
 
 namespace proto_packet::codec {
@@ -177,6 +254,81 @@ inline Error Type<::messages::fields::GeneralFields>::read_json(JsonReader& in, 
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::fields::GeneralFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<Bool>(field, levels);
+            }
+            case 2: {
+                return check_value<UuidCodec>(field, levels);
+            }
+            case 3: {
+                return check_value<Char>(field, levels);
+            }
+            case 4: {
+                return check_value<String>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::fields::GeneralFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<Bool>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.two) {
+        if (const Error error = measure_source<UuidCodec>(*value.two, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.three) {
+        if (const Error error = measure_source<Char>(*value.three, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.four) {
+        if (const Error error = measure_source<String>(*value.four, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::fields::GeneralFields>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.add(2, value.two.has_value());
+    writer.add(3, value.three.has_value());
+    writer.add(4, value.four.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<Bool>(*value.one, writer.begin(1)));
+    }
+    if (value.two) {
+        writer.end(write_source<UuidCodec>(*value.two, writer.begin(2)));
+    }
+    if (value.three) {
+        writer.end(write_source<Char>(*value.three, writer.begin(3)));
+    }
+    if (value.four) {
+        writer.end(write_source<String>(*value.four, writer.begin(4)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

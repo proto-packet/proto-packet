@@ -26,6 +26,83 @@ inline std::strong_ordering operator<=>(const GeneralFields& a, const GeneralFie
     return proto_packet::compare(a.four, b.four);
 }
 
+inline proto_packet::Result<GeneralFieldsRef> GeneralFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::fields::GeneralFields>, GeneralFieldsRef>(bytes);
+}
+
+inline GeneralFields GeneralFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::fields::GeneralFields>>(encoded_);
+}
+
+inline GeneralFieldsBuf GeneralFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<GeneralFieldsBuf>(encoded_);
+}
+
+inline bool GeneralFieldsRef::one() const noexcept {
+    return (encoded_[20] & 1U) != 0;
+}
+
+inline proto_packet::Uuid GeneralFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::UuidCodec>(encoded_.subspan(0, 16));
+}
+
+inline char32_t GeneralFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Char>(encoded_.subspan(16, 4));
+}
+
+inline std::string_view GeneralFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::String>(proto_packet::codec::entry_at(encoded_.subspan(21), 1, 0));
+}
+
+inline proto_packet::Result<GeneralFieldsMut> GeneralFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::fields::GeneralFields>, GeneralFieldsMut>(bytes);
+}
+
+inline GeneralFields GeneralFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error GeneralFieldsMut::set_one(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 20, 1U, value);
+}
+
+inline proto_packet::Error GeneralFieldsMut::set_two(proto_packet::Uuid value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::UuidCodec>(encoded_, 0, value);
+}
+
+inline proto_packet::Error GeneralFieldsMut::set_three(char32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 16, value);
+}
+
+inline proto_packet::Result<GeneralFieldsBuf> GeneralFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::fields::GeneralFields>, GeneralFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<GeneralFieldsBuf> GeneralFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::fields::GeneralFields>, GeneralFieldsBuf>(source);
+}
+
+inline GeneralFields GeneralFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error GeneralFieldsBuf::set_one(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 20, 1U, value);
+}
+
+inline proto_packet::Error GeneralFieldsBuf::set_two(proto_packet::Uuid value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::UuidCodec>(encoded_, 0, value);
+}
+
+inline proto_packet::Error GeneralFieldsBuf::set_three(char32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 16, value);
+}
+
+inline proto_packet::Error GeneralFieldsBuf::set_four(std::string_view value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 21, 1, 0, value);
+}
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {
@@ -134,6 +211,60 @@ inline Error Type<::structs::fields::GeneralFields>::read_json(JsonReader& in, V
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::fields::GeneralFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 21); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<UuidCodec>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Char>(p + 16, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[20], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(21), 1);
+    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::fields::GeneralFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 1;
+    if (const Error error = measure_source<UuidCodec>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Char>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<String>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::fields::GeneralFields>::write(const Builder& value, std::uint8_t* out) {
+    write_source<UuidCodec>(value.two, out);
+    write_source<Char>(value.three, out + 16);
+    out[20] = static_cast<std::uint8_t>((value.one ? 1U : 0U));
+    EntryWriter entries(out + 21, 1);
+    entries.end(write_source<String>(value.four, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

@@ -62,6 +62,7 @@ impl CGenerator {
         for function in functions {
             self.write_function(name, &function, code);
         }
+        self.write_form_functions(context, type_dec, code);
     }
 
     /// Writes the `function` of the type with the C `name`.

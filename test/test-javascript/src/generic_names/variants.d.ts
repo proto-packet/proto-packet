@@ -21,7 +21,28 @@ export type A =
   | pp.UnknownCase;
 
 /** The codec of {@link A}, with its binary & JSON functions. */
-export declare const A: pp.Variant<A>;
+export declare const A: pp.Variant<A, ARef, ABuf>;
+
+/** The read-only cases of {@link A}, which its native value & its forms have. */
+export type AView =
+  | {
+      /** A case. */
+      readonly case: 'One';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link A}, with its case & the view of its value. */
+export type ARef = pp.VariantRef<A> & AView;
+
+/** A buf of an encoded {@link A}, which owns its bytes & is set to a value. */
+export type ABuf = pp.VariantBuf<A> & AView;
+
+/** The class of the refs of {@link A}. */
+export declare const ARef: pp.PacketClass<A, ARef>;
+
+/** The class of the bufs of {@link A}. */
+export declare const ABuf: pp.PacketClass<A, ABuf>;
 
 /**
  * A variant with a case without a value, named like the generic param of a visitor.
@@ -49,4 +70,29 @@ export type E =
   | pp.UnknownCase;
 
 /** The codec of {@link E}, with its binary & JSON functions. */
-export declare const E: pp.Variant<E>;
+export declare const E: pp.Variant<E, ERef, EBuf>;
+
+/** The read-only cases of {@link E}, which its native value & its forms have. */
+export type EView =
+  | {
+      /** A case without a value. */
+      readonly case: 'None';
+    }
+  | {
+      /** A case. */
+      readonly case: 'One';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link E}, with its case & the view of its value. */
+export type ERef = pp.VariantRef<E> & EView;
+
+/** A buf of an encoded {@link E}, which owns its bytes & is set to a value. */
+export type EBuf = pp.VariantBuf<E> & EView;
+
+/** The class of the refs of {@link E}. */
+export declare const ERef: pp.PacketClass<E, ERef>;
+
+/** The class of the bufs of {@link E}. */
+export declare const EBuf: pp.PacketClass<E, EBuf>;

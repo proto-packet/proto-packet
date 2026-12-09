@@ -391,12 +391,291 @@ class NamedCasesUnrecognized(NamedCases):
     """The encoded value."""
 
 
-_GeneralCases = pps.VariantCodec(GeneralCases, GeneralCasesUnrecognized)
-_IntegerCases = pps.VariantCodec(IntegerCases, IntegerCasesUnrecognized)
-_FloatCases = pps.VariantCodec(FloatCases, FloatCasesUnrecognized)
-_TimeCases = pps.VariantCodec(TimeCases, TimeCasesUnrecognized)
-_ListCases = pps.VariantCodec(ListCases, ListCasesUnrecognized)
-_NamedCases = pps.VariantCodec(NamedCases, NamedCasesUnrecognized)
+type GeneralCasesView = GeneralCases | GeneralCasesRef
+"""A `GeneralCases`, or its encoded bytes."""
+
+
+class GeneralCasesRef(pp.VariantRef[GeneralCases]):
+    """The encoded bytes of a `GeneralCases`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> pp.Some[bool | None] | None:
+        value: pp.Some[bool | None] | None = self._case(1)
+        return value
+
+    def as_two(self) -> pp.Some[uuid.UUID | None] | None:
+        value: pp.Some[uuid.UUID | None] | None = self._case(2)
+        return value
+
+    def as_three(self) -> pp.Some[str | None] | None:
+        value: pp.Some[str | None] | None = self._case(3)
+        return value
+
+    def as_four(self) -> pp.Some[str | None] | None:
+        value: pp.Some[str | None] | None = self._case(4)
+        return value
+
+
+class GeneralCasesBuf(pp.VariantBuf[GeneralCases, GeneralCasesView], GeneralCasesRef):
+    """The owned encoded bytes of a `GeneralCases`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: bool | None) -> None:
+        self._set_case(1, value)
+
+    def set_two(self, value: uuid.UUID | None) -> None:
+        self._set_case(2, value)
+
+    def set_three(self, value: str | None) -> None:
+        self._set_case(3, value)
+
+    def set_four(self, value: str | None) -> None:
+        self._set_case(4, value)
+
+
+type IntegerCasesView = IntegerCases | IntegerCasesRef
+"""A `IntegerCases`, or its encoded bytes."""
+
+
+class IntegerCasesRef(pp.VariantRef[IntegerCases]):
+    """The encoded bytes of a `IntegerCases`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(1)
+        return value
+
+    def as_two(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(2)
+        return value
+
+    def as_three(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(3)
+        return value
+
+    def as_four(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(4)
+        return value
+
+    def as_five(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(5)
+        return value
+
+    def as_six(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(6)
+        return value
+
+    def as_seven(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(7)
+        return value
+
+    def as_eight(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(8)
+        return value
+
+    def as_nine(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(9)
+        return value
+
+    def as_ten(self) -> pp.Some[int | None] | None:
+        value: pp.Some[int | None] | None = self._case(10)
+        return value
+
+
+class IntegerCasesBuf(pp.VariantBuf[IntegerCases, IntegerCasesView], IntegerCasesRef):
+    """The owned encoded bytes of a `IntegerCases`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: int | None) -> None:
+        self._set_case(1, value)
+
+    def set_two(self, value: int | None) -> None:
+        self._set_case(2, value)
+
+    def set_three(self, value: int | None) -> None:
+        self._set_case(3, value)
+
+    def set_four(self, value: int | None) -> None:
+        self._set_case(4, value)
+
+    def set_five(self, value: int | None) -> None:
+        self._set_case(5, value)
+
+    def set_six(self, value: int | None) -> None:
+        self._set_case(6, value)
+
+    def set_seven(self, value: int | None) -> None:
+        self._set_case(7, value)
+
+    def set_eight(self, value: int | None) -> None:
+        self._set_case(8, value)
+
+    def set_nine(self, value: int | None) -> None:
+        self._set_case(9, value)
+
+    def set_ten(self, value: int | None) -> None:
+        self._set_case(10, value)
+
+
+type FloatCasesView = FloatCases | FloatCasesRef
+"""A `FloatCases`, or its encoded bytes."""
+
+
+class FloatCasesRef(pp.VariantRef[FloatCases]):
+    """The encoded bytes of a `FloatCases`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> pp.Some[float | None] | None:
+        value: pp.Some[float | None] | None = self._case(1)
+        return value
+
+    def as_two(self) -> pp.Some[float | None] | None:
+        value: pp.Some[float | None] | None = self._case(2)
+        return value
+
+
+class FloatCasesBuf(pp.VariantBuf[FloatCases, FloatCasesView], FloatCasesRef):
+    """The owned encoded bytes of a `FloatCases`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: float | None) -> None:
+        self._set_case(1, value)
+
+    def set_two(self, value: float | None) -> None:
+        self._set_case(2, value)
+
+
+type TimeCasesView = TimeCases | TimeCasesRef
+"""A `TimeCases`, or its encoded bytes."""
+
+
+class TimeCasesRef(pp.VariantRef[TimeCases]):
+    """The encoded bytes of a `TimeCases`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> pp.Some[pp.Nanotime | None] | None:
+        value: pp.Some[pp.Nanotime | None] | None = self._case(1)
+        return value
+
+    def as_two(self) -> pp.Some[pp.Microtime | None] | None:
+        value: pp.Some[pp.Microtime | None] | None = self._case(2)
+        return value
+
+    def as_three(self) -> pp.Some[pp.Millitime | None] | None:
+        value: pp.Some[pp.Millitime | None] | None = self._case(3)
+        return value
+
+    def as_four(self) -> pp.Some[pp.Date | None] | None:
+        value: pp.Some[pp.Date | None] | None = self._case(4)
+        return value
+
+    def as_five(self) -> pp.Some[pp.Duration | None] | None:
+        value: pp.Some[pp.Duration | None] | None = self._case(5)
+        return value
+
+
+class TimeCasesBuf(pp.VariantBuf[TimeCases, TimeCasesView], TimeCasesRef):
+    """The owned encoded bytes of a `TimeCases`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: pp.Nanotime | None) -> None:
+        self._set_case(1, value)
+
+    def set_two(self, value: pp.Microtime | None) -> None:
+        self._set_case(2, value)
+
+    def set_three(self, value: pp.Millitime | None) -> None:
+        self._set_case(3, value)
+
+    def set_four(self, value: pp.Date | None) -> None:
+        self._set_case(4, value)
+
+    def set_five(self, value: pp.Duration | None) -> None:
+        self._set_case(5, value)
+
+
+type ListCasesView = ListCases | ListCasesRef
+"""A `ListCases`, or its encoded bytes."""
+
+
+class ListCasesRef(pp.VariantRef[ListCases]):
+    """The encoded bytes of a `ListCases`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> pp.Some[memoryview | None] | None:
+        value: pp.Some[memoryview | None] | None = self._case(1)
+        return value
+
+    def as_two(self) -> pp.Some[memoryview | None] | None:
+        value: pp.Some[memoryview | None] | None = self._case(2)
+        return value
+
+    def as_three(self) -> pp.Some[pp.MapRef[str, int] | None] | None:
+        value: pp.Some[pp.MapRef[str, int] | None] | None = self._case(3)
+        return value
+
+
+class ListCasesBuf(pp.VariantBuf[ListCases, ListCasesView], ListCasesRef):
+    """The owned encoded bytes of a `ListCases`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: bytes | memoryview | None) -> None:
+        self._set_case(1, value)
+
+    def set_two(self, value: bytes | memoryview | None) -> None:
+        self._set_case(2, value)
+
+    def set_three(self, value: pp.MapView[str, int] | None) -> None:
+        self._set_case(3, value)
+
+
+type NamedCasesView = NamedCases | NamedCasesRef
+"""A `NamedCases`, or its encoded bytes."""
+
+
+class NamedCasesRef(pp.VariantRef[NamedCases]):
+    """The encoded bytes of a `NamedCases`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> pp.Some[GeneralCasesRef | None] | None:
+        value: pp.Some[GeneralCasesRef | None] | None = self._case(1)
+        return value
+
+
+class NamedCasesBuf(pp.VariantBuf[NamedCases, NamedCasesView], NamedCasesRef):
+    """The owned encoded bytes of a `NamedCases`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: GeneralCasesView | None) -> None:
+        self._set_case(1, value)
+
+
+_GeneralCases = pps.VariantCodec(
+    GeneralCases,
+    GeneralCasesUnrecognized,
+    GeneralCasesRef,
+)
+_IntegerCases = pps.VariantCodec(
+    IntegerCases,
+    IntegerCasesUnrecognized,
+    IntegerCasesRef,
+)
+_FloatCases = pps.VariantCodec(FloatCases, FloatCasesUnrecognized, FloatCasesRef)
+_TimeCases = pps.VariantCodec(TimeCases, TimeCasesUnrecognized, TimeCasesRef)
+_ListCases = pps.VariantCodec(ListCases, ListCasesUnrecognized, ListCasesRef)
+_NamedCases = pps.VariantCodec(NamedCases, NamedCasesUnrecognized, NamedCasesRef)
 
 _GeneralCases.define(
     pps.Case("One", 1, GeneralCasesOne, pps.OptionCodec(pps.BOOL)),

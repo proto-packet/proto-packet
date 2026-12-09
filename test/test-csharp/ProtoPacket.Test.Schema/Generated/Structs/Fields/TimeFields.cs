@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Structs.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class TimeFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.TimeFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.TimeFields>
+public sealed partial class TimeFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.TimeFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.TimeFields>, global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView
 {
     /// <summary>
     /// A `nanotime` field.
@@ -52,6 +52,12 @@ public sealed partial class TimeFields : global::System.IEquatable<global::Proto
     /// A `duration` field.
     /// </summary>
     public required global::ProtoPacket.Duration Five { get; set; }
+
+    global::ProtoPacket.Nanotime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.One => One;
+    global::ProtoPacket.Microtime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Two => Two;
+    global::ProtoPacket.Millitime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Three => Three;
+    global::ProtoPacket.Date global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Four => Four;
+    global::ProtoPacket.Duration global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Five => Five;
 
     /// <summary>
     /// Encodes the value.
@@ -193,7 +199,7 @@ public sealed partial class TimeFields : global::System.IEquatable<global::Proto
 /// <summary>
 /// The codec of <see cref="TimeFields"/>.
 /// </summary>
-public readonly struct TimeFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Fields.TimeFields>
+public readonly struct TimeFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Fields.TimeFields, global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -228,6 +234,28 @@ public readonly struct TimeFieldsCodec : global::ProtoPacket.Codecs.ICodec<globa
             Four = global::ProtoPacket.Codecs.DateCodec.Read(source.Slice(24, 4), levels),
             Five = global::ProtoPacket.Codecs.DurationCodec.Read(source.Slice(28, 8), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 36);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>.Validate(source.Slice(0, 8), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>.Validate(source.Slice(8, 8), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>.Validate(source.Slice(16, 8), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>.Validate(source.Slice(24, 4), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>.Validate(source.Slice(28, 8), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef(source);
     }
 
     /// <summary>
@@ -368,4 +396,403 @@ public readonly struct TimeFieldsCodec : global::ProtoPacket.Codecs.ICodec<globa
             Five = field4.Required("five"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="TimeFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TimeFieldsRef : global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TimeFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A `nanotime` field.
+    /// </summary>
+    public global::ProtoPacket.Nanotime One => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>.ReadRef(_bytes.Slice(0, 8));
+
+    /// <summary>
+    /// A `microtime` field.
+    /// </summary>
+    public global::ProtoPacket.Microtime Two => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>.ReadRef(_bytes.Slice(8, 8));
+
+    /// <summary>
+    /// A `millitime` field.
+    /// </summary>
+    public global::ProtoPacket.Millitime Three => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>.ReadRef(_bytes.Slice(16, 8));
+
+    /// <summary>
+    /// A `date` field.
+    /// </summary>
+    public global::ProtoPacket.Date Four => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>.ReadRef(_bytes.Slice(24, 4));
+
+    /// <summary>
+    /// A `duration` field.
+    /// </summary>
+    public global::ProtoPacket.Duration Five => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>.ReadRef(_bytes.Slice(28, 8));
+
+    global::ProtoPacket.Nanotime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.One => One;
+    global::ProtoPacket.Microtime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Two => Two;
+    global::ProtoPacket.Millitime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Three => Three;
+    global::ProtoPacket.Date global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Four => Four;
+    global::ProtoPacket.Duration global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Five => Five;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Fields.TimeFields, global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef, global::ProtoPacket.Test.Structs.Fields.TimeFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.TimeFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Fields.TimeFields, global::ProtoPacket.Test.Structs.Fields.TimeFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="TimeFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TimeFieldsBuf : global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TimeFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Nanotime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.One => AsRef().One;
+    global::ProtoPacket.Microtime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Two => AsRef().Two;
+    global::ProtoPacket.Millitime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Three => AsRef().Three;
+    global::ProtoPacket.Date global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Four => AsRef().Four;
+    global::ProtoPacket.Duration global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Five => AsRef().Five;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TimeFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Fields.TimeFields, global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef, global::ProtoPacket.Test.Structs.Fields.TimeFieldsCodec>(bytes);
+        return new TimeFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TimeFieldsBuf From(global::ProtoPacket.Test.Structs.Fields.TimeFields value)
+    {
+        return new TimeFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Fields.TimeFields, global::ProtoPacket.Test.Structs.Fields.TimeFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TimeFieldsBuf From(global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef value)
+    {
+        return new TimeFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.TimeFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.TimeFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.TimeFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Fields.TimeFields, global::ProtoPacket.Test.Structs.Fields.TimeFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Nanotime value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>(new global::System.Span<byte>(_bytes, 0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Microtime value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>(new global::System.Span<byte>(_bytes, 8, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Millitime value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>(new global::System.Span<byte>(_bytes, 16, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.Date value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>(new global::System.Span<byte>(_bytes, 24, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::ProtoPacket.Duration value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>(new global::System.Span<byte>(_bytes, 28, 8), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="TimeFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct TimeFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TimeFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Fields.TimeFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Fields.TimeFields, global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef, global::ProtoPacket.Test.Structs.Fields.TimeFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Fields.TimeFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.TimeFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Nanotime value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>(_bytes.Span.Slice(0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Microtime value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>(_bytes.Span.Slice(8, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Millitime value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>(_bytes.Span.Slice(16, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.Date value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>(_bytes.Span.Slice(24, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::ProtoPacket.Duration value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>(_bytes.Span.Slice(28, 8), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="TimeFields"/>, from the values of the program.
+/// </summary>
+public readonly struct TimeFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder>
+{
+    /// <summary>
+    /// A `nanotime` field.
+    /// </summary>
+    public required global::ProtoPacket.Nanotime One { get; init; }
+
+    /// <summary>
+    /// A `microtime` field.
+    /// </summary>
+    public required global::ProtoPacket.Microtime Two { get; init; }
+
+    /// <summary>
+    /// A `millitime` field.
+    /// </summary>
+    public required global::ProtoPacket.Millitime Three { get; init; }
+
+    /// <summary>
+    /// A `date` field.
+    /// </summary>
+    public required global::ProtoPacket.Date Four { get; init; }
+
+    /// <summary>
+    /// A `duration` field.
+    /// </summary>
+    public required global::ProtoPacket.Duration Five { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder>.Size => 36;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder, global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder, global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder From(global::ProtoPacket.Test.Structs.Fields.TimeFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+            Three = value.Three,
+            Four = value.Four,
+            Five = value.Five,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Fields.TimeFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>(ref writer, value.One, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>(ref writer, value.Two, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>(ref writer, value.Three, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>(ref writer, value.Four, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>(ref writer, value.Five, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="TimeFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITimeFieldsView
+{
+    /// <summary>
+    /// A `nanotime` field.
+    /// </summary>
+    global::ProtoPacket.Nanotime One { get; }
+
+    /// <summary>
+    /// A `microtime` field.
+    /// </summary>
+    global::ProtoPacket.Microtime Two { get; }
+
+    /// <summary>
+    /// A `millitime` field.
+    /// </summary>
+    global::ProtoPacket.Millitime Three { get; }
+
+    /// <summary>
+    /// A `date` field.
+    /// </summary>
+    global::ProtoPacket.Date Four { get; }
+
+    /// <summary>
+    /// A `duration` field.
+    /// </summary>
+    global::ProtoPacket.Duration Five { get; }
 }

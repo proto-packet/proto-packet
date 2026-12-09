@@ -14,6 +14,39 @@ inline std::strong_ordering operator<=>(const Empty&, const Empty&) {
     return std::strong_ordering::equal;
 }
 
+inline proto_packet::Result<EmptyRef> EmptyRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::empty::Empty>, EmptyRef>(bytes);
+}
+
+inline Empty EmptyRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::empty::Empty>>(encoded_);
+}
+
+inline EmptyBuf EmptyRef::to_buf() const {
+    return proto_packet::codec::copied_buf<EmptyBuf>(encoded_);
+}
+
+inline proto_packet::Result<EmptyMut> EmptyMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::empty::Empty>, EmptyMut>(bytes);
+}
+
+inline Empty EmptyMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<EmptyBuf> EmptyBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::empty::Empty>, EmptyBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<EmptyBuf> EmptyBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::empty::Empty>, EmptyBuf>(source);
+}
+
+inline Empty EmptyBuf::decode() const {
+    return as_ref().decode();
+}
+
 } // namespace structs::empty
 
 namespace proto_packet::codec {
@@ -54,6 +87,17 @@ inline Error Type<::structs::empty::Empty>::read_json(JsonReader& in, Value&, in
     return read_object(in, [&](std::string_view) {
         return in.skip();
     });
+}
+
+inline Error Type<::structs::empty::Empty>::validate_fixed(const std::uint8_t*, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::empty::Empty>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

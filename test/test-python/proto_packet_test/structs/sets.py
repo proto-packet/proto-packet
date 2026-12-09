@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 import uuid
 
 import proto_packet as pp
@@ -71,6 +72,164 @@ class SetFields(pp.Struct):
     """A set of `bool` elements."""
 
 
+class SetFieldsView(typing.Protocol):
+    """The fields of a `SetFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.SetView[int]: ...
+
+    @property
+    def two(self) -> pp.SetView[str]: ...
+
+    @property
+    def three(self) -> pp.SetView[_nested.Point]: ...
+
+    @property
+    def four(self) -> pp.SetView[bytes]: ...
+
+    @property
+    def five(self) -> pp.SetView[frozenset[int]]: ...
+
+    @property
+    def six(self) -> pp.SetView[uuid.UUID] | None: ...
+
+    @property
+    def seven(self) -> pp.SetView[_empty.Empty]: ...
+
+    @property
+    def eight(self) -> pp.SetView[bool]: ...
+
+
+class SetFieldsRef(pp.StructRef[SetFields]):
+    """The encoded bytes of a `SetFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.SetRef[int]:
+        value: pp.SetRef[int] = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.SetRef[str]:
+        value: pp.SetRef[str] = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.SetRef[_nested.Point]:
+        value: pp.SetRef[_nested.Point] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.SetRef[bytes]:
+        value: pp.SetRef[bytes] = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.SetRef[frozenset[int]]:
+        value: pp.SetRef[frozenset[int]] = self._get(4)
+        return value
+
+    @property
+    def six(self) -> pp.SetRef[uuid.UUID] | None:
+        value: pp.SetRef[uuid.UUID] | None = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> pp.SetRef[_empty.Empty]:
+        value: pp.SetRef[_empty.Empty] = self._get(6)
+        return value
+
+    @property
+    def eight(self) -> pp.SetRef[bool]:
+        value: pp.SetRef[bool] = self._get(7)
+        return value
+
+
+class SetFieldsMut(pp.StructMut[SetFields], SetFieldsRef):
+    """The encoded bytes of a `SetFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class SetFieldsBuf(pp.StructBuf[SetFields, SetFieldsView], SetFieldsMut):
+    """The owned encoded bytes of a `SetFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.SetRef[int]:
+        value: pp.SetRef[int] = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.SetView[int]) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.SetRef[str]:
+        value: pp.SetRef[str] = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.SetView[str]) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.SetRef[_nested.Point]:
+        value: pp.SetRef[_nested.Point] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.SetView[_nested.Point]) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> pp.SetRef[bytes]:
+        value: pp.SetRef[bytes] = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.SetView[bytes]) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> pp.SetRef[frozenset[int]]:
+        value: pp.SetRef[frozenset[int]] = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.SetView[frozenset[int]]) -> None:
+        self._set(4, value)
+
+    @property
+    def six(self) -> pp.SetRef[uuid.UUID] | None:
+        value: pp.SetRef[uuid.UUID] | None = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: pp.SetView[uuid.UUID] | None) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> pp.SetRef[_empty.Empty]:
+        value: pp.SetRef[_empty.Empty] = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: pp.SetView[_empty.Empty]) -> None:
+        self._set(6, value)
+
+    @property
+    def eight(self) -> pp.SetRef[bool]:
+        value: pp.SetRef[bool] = self._get(7)
+        return value
+
+    @eight.setter
+    def eight(self, value: pp.SetView[bool]) -> None:
+        self._set(7, value)
+
+
 class _SetFields__Codec(pps.StructCodec[SetFields]):
     __slots__ = ()
 
@@ -124,7 +283,7 @@ class _SetFields__Codec(pps.StructCodec[SetFields]):
         pps.check_len(out, start)
 
 
-_SetFields = _SetFields__Codec(SetFields, None)
+_SetFields = _SetFields__Codec(SetFields, SetFieldsRef, None, 1)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
@@ -141,12 +300,12 @@ _SetFields__S0 = struct.Struct("<BIIIIIII")
 _SetFields__E = struct.Struct("<7I")
 
 _SetFields.define(
-    pps.Field("one", "one", _SetFields__one),
-    pps.Field("two", "two", _SetFields__two),
-    pps.Field("three", "three", _SetFields__three),
-    pps.Field("four", "four", _SetFields__four),
-    pps.Field("five", "five", _SetFields__five),
-    pps.Field("six", "six", _SetFields__six, optional=True),
-    pps.Field("seven", "seven", _SetFields__seven),
-    pps.Field("eight", "eight", _SetFields__eight),
+    pps.Field("one", "one", _SetFields__one, entry=0),
+    pps.Field("two", "two", _SetFields__two, entry=1),
+    pps.Field("three", "three", _SetFields__three, entry=2),
+    pps.Field("four", "four", _SetFields__four, entry=3),
+    pps.Field("five", "five", _SetFields__five, entry=4),
+    pps.Field("six", "six", _SetFields__six, optional=True, entry=5, flag=0),
+    pps.Field("seven", "seven", _SetFields__seven, entry=6),
+    pps.Field("eight", "eight", _SetFields__eight, entry=7),
 )

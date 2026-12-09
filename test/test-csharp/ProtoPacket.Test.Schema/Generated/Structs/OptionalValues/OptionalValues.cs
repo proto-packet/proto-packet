@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.OptionalValues_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class OptionalValues : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>
+public sealed partial class OptionalValues : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>, global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView
 {
     /// <summary>
     /// A list of optional fixed-size values.
@@ -76,6 +76,15 @@ public sealed partial class OptionalValues : global::System.IEquatable<global::P
     /// An array of optional `bool` values.
     /// </summary>
     public required bool?[] Eight { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyList<uint?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Option<byte>, string?>> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => Three;
+    global::ProtoPacket.Option<byte?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Four => Four;
+    global::ProtoPacket.Option<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Five => Five;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Six => Six;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.IShapeView?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Seven => Seven;
+    global::System.Collections.Generic.IReadOnlyList<bool?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Eight => Eight;
 
     /// <summary>
     /// Encodes the value.
@@ -217,7 +226,7 @@ public sealed partial class OptionalValues : global::System.IEquatable<global::P
 /// <summary>
 /// The codec of <see cref="OptionalValues"/>.
 /// </summary>
-public readonly struct OptionalValuesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>
+public readonly struct OptionalValuesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -273,6 +282,34 @@ public readonly struct OptionalValuesCodec : global::ProtoPacket.Codecs.ICodec<g
             Seven = global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeCodec>>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 6, 5), levels),
             Eight = global::ProtoPacket.Codecs.ArrayCodec<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>.Read(source.Slice(2, 4), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 7);
+        global::System.ReadOnlySpan<byte> tail = source[7..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 6);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[6], 2);
+        global::ProtoPacket.Codecs.ListRefCodec<uint?, uint?, global::ProtoPacket.Codecs.DecodedRefCodec<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 6, 0), levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<string?, string?, global::ProtoPacket.Codecs.NullableStringRefCodec, global::ProtoPacket.Codecs.Digit3>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 6, 1), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Option<byte>, global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, string?, string?, global::ProtoPacket.Codecs.NullableStringRefCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 6, 2), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<byte?, byte?, global::ProtoPacket.Codecs.DecodedRefCodec<byte?, global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>>>(source.Slice(0, 2), (source[6] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<string?, string?, global::ProtoPacket.Codecs.NullableStringRefCodec>(global::ProtoPacket.Codecs.Ends.Value(tail, 6, 3), (source[6] & 0x02) != 0, levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 6, 4), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape?, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeRef?, global::ProtoPacket.Codecs.NullableRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeRef, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeCodec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 6, 5), levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<bool?, bool?, global::ProtoPacket.Codecs.DecodedRefCodec<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.Codecs.Digit2>.Validate(source.Slice(2, 4), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef(source);
     }
 
     /// <summary>
@@ -473,4 +510,498 @@ public readonly struct OptionalValuesCodec : global::ProtoPacket.Codecs.ICodec<g
             Eight = field7.Required("eight"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="OptionalValues"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct OptionalValuesRef : global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal OptionalValuesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A list of optional fixed-size values.
+    /// </summary>
+    public global::ProtoPacket.ListRef<uint?, uint?, global::ProtoPacket.Codecs.DecodedRefCodec<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>> One => global::ProtoPacket.Codecs.ListRefCodec<uint?, uint?, global::ProtoPacket.Codecs.DecodedRefCodec<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[7..], 6, 0));
+
+    /// <summary>
+    /// An array of optional variable-size values.
+    /// </summary>
+    public global::ProtoPacket.ListRef<string?, string?, global::ProtoPacket.Codecs.NullableStringRefCodec> Two => global::ProtoPacket.Codecs.ArrayRefCodec<string?, string?, global::ProtoPacket.Codecs.NullableStringRefCodec, global::ProtoPacket.Codecs.Digit3>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[7..], 6, 1));
+
+    /// <summary>
+    /// A map of optional keys to optional values.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::ProtoPacket.Option<byte>, global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, string?, string?, global::ProtoPacket.Codecs.NullableStringRefCodec> Three => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Option<byte>, global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, string?, string?, global::ProtoPacket.Codecs.NullableStringRefCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[7..], 6, 2));
+
+    /// <summary>
+    /// An optional field of an optional fixed-size value.
+    /// </summary>
+    public global::ProtoPacket.Option<byte?> Four => (_bytes.Span[6] & 0x01) != 0 ? new global::ProtoPacket.Option<byte?>(global::ProtoPacket.Codecs.DecodedRefCodec<byte?, global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(_bytes.Slice(0, 2))) : default;
+
+    /// <summary>
+    /// An optional field of an optional variable-size value.
+    /// </summary>
+    public global::ProtoPacket.Option<string?> Five => (_bytes.Span[6] & 0x02) != 0 ? new global::ProtoPacket.Option<string?>(global::ProtoPacket.Codecs.NullableStringRefCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[7..], 6, 3))) : default;
+
+    /// <summary>
+    /// A list of optional enums.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>>> Six => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[7..], 6, 4));
+
+    /// <summary>
+    /// A list of optional variants.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.OptionalValues_.Shape?, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeRef?, global::ProtoPacket.Codecs.NullableRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeRef, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeCodec>> Seven => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape?, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeRef?, global::ProtoPacket.Codecs.NullableRefCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeRef, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[7..], 6, 5));
+
+    /// <summary>
+    /// An array of optional `bool` values.
+    /// </summary>
+    public global::ProtoPacket.ListRef<bool?, bool?, global::ProtoPacket.Codecs.DecodedRefCodec<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>> Eight => global::ProtoPacket.Codecs.ArrayRefCodec<bool?, bool?, global::ProtoPacket.Codecs.DecodedRefCodec<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes.Slice(2, 4));
+
+    global::System.Collections.Generic.IReadOnlyList<uint?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Option<byte>, string?>> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => Three;
+    global::ProtoPacket.Option<byte?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Four => Four;
+    global::ProtoPacket.Option<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Five => Five;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Six => Six;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.IShapeView?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Seven => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeRef?, global::ProtoPacket.Test.Structs.OptionalValues_.IShapeView?>(Seven, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<bool?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Eight => Eight;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="OptionalValues"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class OptionalValuesBuf : global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private OptionalValuesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyList<uint?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.One => AsRef().One;
+    global::System.Collections.Generic.IReadOnlyList<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Option<byte>, string?>> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Three => AsRef().Three;
+    global::ProtoPacket.Option<byte?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Four => AsRef().Four;
+    global::ProtoPacket.Option<string?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Five => AsRef().Five;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Six => AsRef().Six;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.IShapeView?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Seven => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeRef?, global::ProtoPacket.Test.Structs.OptionalValues_.IShapeView?>(AsRef().Seven, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<bool?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Eight => AsRef().Eight;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static OptionalValuesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesCodec>(bytes);
+        return new OptionalValuesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static OptionalValuesBuf From(global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues value)
+    {
+        return new OptionalValuesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static OptionalValuesBuf From(global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef value)
+    {
+        return new OptionalValuesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::System.Collections.Generic.List<uint?> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<uint?>, global::ProtoPacket.Codecs.ListCodec<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>>(ref _bytes, 7, 6, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(string?[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<string?[], global::ProtoPacket.Codecs.ArrayCodec<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.Digit3>>(ref _bytes, 7, 6, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Option<byte>, string?> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Option<byte>, string?>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Option<byte>, string?, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>>(ref _bytes, 7, 6, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.Option<byte?> value)
+    {
+        if (value.TryGetValue(out byte? present))
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<byte?, global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>>(new global::System.Span<byte>(_bytes, 0, 2), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 6, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 0, 2).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 6, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::ProtoPacket.Option<string?> value)
+    {
+        if (value.TryGetValue(out string? present))
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref _bytes, 7, 6, 3, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 6, 1, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 7, 6, 3);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 6, 1, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.OptionalValues_.Color?>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>>>(ref _bytes, 7, 6, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.OptionalValues_.Shape?> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.OptionalValues_.Shape?>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeCodec>>>(ref _bytes, 7, 6, 5, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(bool?[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<bool?[], global::ProtoPacket.Codecs.ArrayCodec<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 2, 4), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="OptionalValues"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct OptionalValuesMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal OptionalValuesMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.Option<byte?> value)
+    {
+        if (value.TryGetValue(out byte? present))
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<byte?, global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>>(_bytes.Span.Slice(0, 2), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 6, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(0, 2).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 6, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(bool?[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<bool?[], global::ProtoPacket.Codecs.ArrayCodec<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(2, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="OptionalValues"/>, from the values of the program.
+/// </summary>
+public readonly struct OptionalValuesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder>
+{
+    /// <summary>
+    /// A list of optional fixed-size values.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>> One { get; init; }
+
+    /// <summary>
+    /// An array of optional variable-size values.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.Digit3> Two { get; init; }
+
+    /// <summary>
+    /// A map of optional keys to optional values.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>, string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>> Three { get; init; }
+
+    /// <summary>
+    /// An optional field of an optional fixed-size value.
+    /// </summary>
+    public global::ProtoPacket.Option<byte?> Four { get; init; }
+
+    /// <summary>
+    /// An optional field of an optional variable-size value.
+    /// </summary>
+    public global::ProtoPacket.Option<string?> Five { get; init; }
+
+    /// <summary>
+    /// A list of optional enums.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>> Six { get; init; }
+
+    /// <summary>
+    /// A list of optional variants.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder?, global::ProtoPacket.Codecs.NullableEncoder<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder>> Seven { get; init; }
+
+    /// <summary>
+    /// An array of optional `bool` values.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2> Eight { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder From(global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues value)
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder
+        {
+            One = global::ProtoPacket.BuildList<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>.Of(value.One),
+            Two = global::ProtoPacket.BuildArray<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.Digit3>.Of(value.Two),
+            Three = global::ProtoPacket.BuildMap<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>, string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>.Of(value.Three),
+            Four = value.Four,
+            Five = value.Five,
+            Six = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>>.Of(value.Six),
+            Seven = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder?, global::ProtoPacket.Codecs.NullableEncoder<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder>>.Map(value.Seven, static x6_0 => x6_0 is { } x6_1 ? global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder.From(x6_1) : null),
+            Eight = global::ProtoPacket.BuildArray<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>.Of(value.Eight),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValuesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.OptionCodec<byte?, global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.WriteField(ref writer, value.Four, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>>(ref writer, value.Eight, levels);
+        int bits0 = 0;
+        bits0 |= value.Four.HasValue ? 0x01 : 0;
+        bits0 |= value.Five.HasValue ? 0x02 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(20);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>, global::ProtoPacket.BuildList<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>>(ref writer, value.One, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.Digit3>>(ref writer, value.Two, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>, string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>, global::ProtoPacket.BuildMap<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>, string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>>(ref writer, value.Three, levels);
+        writer.SetEnd(ends, 2);
+        global::ProtoPacket.Codecs.OptionCodec<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>.WriteField(ref writer, value.Five, levels);
+        writer.SetEnd(ends, 3);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>>>(ref writer, value.Six, levels);
+        writer.SetEnd(ends, 4);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder?, global::ProtoPacket.Codecs.NullableEncoder<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder>>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder?, global::ProtoPacket.Codecs.NullableEncoder<global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder>>>(ref writer, value.Seven, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="OptionalValues"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IOptionalValuesView
+{
+    /// <summary>
+    /// A list of optional fixed-size values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<uint?> One { get; }
+
+    /// <summary>
+    /// An array of optional variable-size values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<string?> Two { get; }
+
+    /// <summary>
+    /// A map of optional keys to optional values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Option<byte>, string?>> Three { get; }
+
+    /// <summary>
+    /// An optional field of an optional fixed-size value.
+    /// </summary>
+    global::ProtoPacket.Option<byte?> Four { get; }
+
+    /// <summary>
+    /// An optional field of an optional variable-size value.
+    /// </summary>
+    global::ProtoPacket.Option<string?> Five { get; }
+
+    /// <summary>
+    /// A list of optional enums.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> Six { get; }
+
+    /// <summary>
+    /// A list of optional variants.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.IShapeView?> Seven { get; }
+
+    /// <summary>
+    /// An array of optional `bool` values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<bool?> Eight { get; }
 }

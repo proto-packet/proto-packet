@@ -80,8 +80,57 @@ class EUnrecognized(E):
     """The encoded value."""
 
 
-_A = pps.VariantCodec(A, AUnrecognized)
-_E = pps.VariantCodec(E, EUnrecognized)
+type AView = A | ARef
+"""A `A`, or its encoded bytes."""
+
+
+class ARef(pp.VariantRef[A]):
+    """The encoded bytes of a `A`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+
+class ABuf(pp.VariantBuf[A, AView], ARef):
+    """The owned encoded bytes of a `A`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: int) -> None:
+        self._set_case(1, value)
+
+
+type EView = E | ERef
+"""A `E`, or its encoded bytes."""
+
+
+class ERef(pp.VariantRef[E]):
+    """The encoded bytes of a `E`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> int | None:
+        value: int | None = self._case(2)
+        return value
+
+
+class EBuf(pp.VariantBuf[E, EView], ERef):
+    """The owned encoded bytes of a `E`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_none(self) -> None:
+        self._set_case(1, None)
+
+    def set_one(self, value: int) -> None:
+        self._set_case(2, value)
+
+
+_A = pps.VariantCodec(A, AUnrecognized, ARef)
+_E = pps.VariantCodec(E, EUnrecognized, ERef)
 
 _A.define(
     pps.Case("One", 1, AOne, pps.U8),

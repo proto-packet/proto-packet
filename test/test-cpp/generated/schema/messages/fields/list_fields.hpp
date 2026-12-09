@@ -17,6 +17,72 @@ inline std::strong_ordering operator<=>(const ListFields& a, const ListFields& b
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::fields::ListFields>>(a, b);
 }
 
+inline proto_packet::Result<ListFieldsRef> ListFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::fields::ListFields>, ListFieldsRef>(bytes);
+}
+
+inline ListFields ListFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::fields::ListFields>>(encoded_);
+}
+
+inline ListFieldsBuf ListFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ListFieldsBuf>(encoded_);
+}
+
+inline std::optional<std::span<const std::uint8_t, 3>> ListFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 1);
+}
+
+inline std::optional<proto_packet::Bytes> ListFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::List<proto_packet::codec::U8>>(encoded_, 2);
+}
+
+inline std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U8>> ListFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(encoded_, 3);
+}
+
+inline proto_packet::UnknownFieldsRef ListFieldsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::fields::ListFields>::tags};
+}
+
+inline proto_packet::Result<ListFieldsBuf> ListFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::fields::ListFields>, ListFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ListFieldsBuf> ListFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::fields::ListFields>, ListFieldsBuf>(source);
+}
+
+inline ListFields ListFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ListFieldsBuf::set_one(std::span<const std::uint8_t, 3> value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 1, value);
+}
+
+inline void ListFieldsBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error ListFieldsBuf::set_two(proto_packet::Bytes value) {
+    return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::U8>>(encoded_, 2, value);
+}
+
+inline void ListFieldsBuf::clear_two() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+template <typename S>
+proto_packet::Error ListFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(encoded_, 3, value);
+}
+
+inline void ListFieldsBuf::clear_three() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
 } // namespace messages::fields
 
 namespace proto_packet::codec {
@@ -149,6 +215,69 @@ inline Error Type<::messages::fields::ListFields>::read_json(JsonReader& in, Val
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::fields::ListFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<Array<U8, 3>>(field, levels);
+            }
+            case 2: {
+                return check_value<List<U8>>(field, levels);
+            }
+            case 3: {
+                return check_value<MapCodec<String, U8>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::fields::ListFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<Array<U8, 3>>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.two) {
+        if (const Error error = measure_source<List<U8>>(*value.two, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.three) {
+        if (const Error error = measure_source<MapCodec<String, U8>>(*value.three, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::fields::ListFields>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.add(2, value.two.has_value());
+    writer.add(3, value.three.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<Array<U8, 3>>(*value.one, writer.begin(1)));
+    }
+    if (value.two) {
+        writer.end(write_source<List<U8>>(*value.two, writer.begin(2)));
+    }
+    if (value.three) {
+        writer.end(write_source<MapCodec<String, U8>>(*value.three, writer.begin(3)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

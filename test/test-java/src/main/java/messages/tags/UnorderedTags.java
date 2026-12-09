@@ -41,12 +41,13 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class UnorderedTags implements Packet, Comparable<UnorderedTags> {
+public final class UnorderedTags implements Packet, Comparable<UnorderedTags>, UnorderedTagsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<UnorderedTags> CODEC =
-            Named.message(UnorderedTags::decode, UnorderedTags::readJson);
+            Named.message(
+                    UnorderedTags::decode, UnorderedTagsRef::validate, UnorderedTags::readJson);
 
     private String three;
     private String one;

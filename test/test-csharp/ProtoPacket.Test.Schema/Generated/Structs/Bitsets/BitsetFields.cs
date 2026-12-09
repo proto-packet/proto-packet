@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Structs.Bitsets;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BitsetFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>
+public sealed partial class BitsetFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>, global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView
 {
     /// <summary>
     /// A bitset field.
@@ -44,6 +44,11 @@ public sealed partial class BitsetFields : global::System.IEquatable<global::Pro
     /// A map of bitset keys &amp; values.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset> Four { get; set; }
+
+    global::ProtoPacket.Bitset global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.One => One;
+    global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => Four;
 
     /// <summary>
     /// Encodes the value.
@@ -185,7 +190,7 @@ public sealed partial class BitsetFields : global::System.IEquatable<global::Pro
 /// <summary>
 /// The codec of <see cref="BitsetFields"/>.
 /// </summary>
-public readonly struct BitsetFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>
+public readonly struct BitsetFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -230,6 +235,30 @@ public readonly struct BitsetFieldsCodec : global::ProtoPacket.Codecs.ICodec<glo
             Three = global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 4, 2), levels),
             Four = global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Codecs.BitsetCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 4, 3), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 1);
+        global::System.ReadOnlySpan<byte> tail = source[1..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 4);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[0], 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 4, 0), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>(global::ProtoPacket.Codecs.Ends.Value(tail, 4, 1), (source[0] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 4, 2), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 4, 3), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef(source);
     }
 
     /// <summary>
@@ -355,4 +384,353 @@ public readonly struct BitsetFieldsCodec : global::ProtoPacket.Codecs.ICodec<glo
             Four = field3.Required("four"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="BitsetFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct BitsetFieldsRef : global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BitsetFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A bitset field.
+    /// </summary>
+    public global::ProtoPacket.Bitset One => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 4, 0));
+
+    /// <summary>
+    /// An optional bitset field.
+    /// </summary>
+    public global::ProtoPacket.Bitset? Two => (_bytes.Span[0] & 0x01) != 0 ? global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 4, 1)) : null;
+
+    /// <summary>
+    /// A list of bitsets.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>> Three => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 4, 2));
+
+    /// <summary>
+    /// A map of bitset keys &amp; values.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>> Four => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 4, 3));
+
+    global::ProtoPacket.Bitset global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.One => One;
+    global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => Four;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="BitsetFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class BitsetFieldsBuf : global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private BitsetFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Bitset global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.One => AsRef().One;
+    global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Three => AsRef().Three;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => AsRef().Four;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static BitsetFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsCodec>(bytes);
+        return new BitsetFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static BitsetFieldsBuf From(global::ProtoPacket.Test.Structs.Bitsets.BitsetFields value)
+    {
+        return new BitsetFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static BitsetFieldsBuf From(global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef value)
+    {
+        return new BitsetFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Bitset value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(ref _bytes, 1, 4, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Bitset? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(ref _bytes, 1, 4, 1, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 1, 4, 1);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.List<global::ProtoPacket.Bitset> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Bitset>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>(ref _bytes, 1, 4, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Codecs.BitsetCodec>>(ref _bytes, 1, 4, 3, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="BitsetFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct BitsetFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BitsetFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="BitsetFields"/>, from the values of the program.
+/// </summary>
+public readonly struct BitsetFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder>
+{
+    /// <summary>
+    /// A bitset field.
+    /// </summary>
+    public required global::ProtoPacket.Bitset One { get; init; }
+
+    /// <summary>
+    /// An optional bitset field.
+    /// </summary>
+    public global::ProtoPacket.Bitset? Two { get; init; }
+
+    /// <summary>
+    /// A list of bitsets.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec> Three { get; init; }
+
+    /// <summary>
+    /// A map of bitset keys &amp; values.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec> Four { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder From(global::ProtoPacket.Test.Structs.Bitsets.BitsetFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+            Three = global::ProtoPacket.BuildList<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.Of(value.Three),
+            Four = global::ProtoPacket.BuildMap<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.Of(value.Four),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int bits0 = 0;
+        bits0 |= value.Two is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(12);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(ref writer, value.One, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.WriteField(ref writer, value.Two, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>, global::ProtoPacket.BuildList<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>(ref writer, value.Three, levels);
+        writer.SetEnd(ends, 2);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>, global::ProtoPacket.BuildMap<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>>(ref writer, value.Four, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="BitsetFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IBitsetFieldsView
+{
+    /// <summary>
+    /// A bitset field.
+    /// </summary>
+    global::ProtoPacket.Bitset One { get; }
+
+    /// <summary>
+    /// An optional bitset field.
+    /// </summary>
+    global::ProtoPacket.Bitset? Two { get; }
+
+    /// <summary>
+    /// A list of bitsets.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bitset> Three { get; }
+
+    /// <summary>
+    /// A map of bitset keys &amp; values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> Four { get; }
 }

@@ -6,6 +6,8 @@
 
 namespace boxing {
 
+class LargeMessageBuf;
+
 /// A message with a boxed array larger than the stack of a test thread.
 ///
 /// ```pps
@@ -28,14 +30,106 @@ inline bool operator==(const LargeMessage& a, const LargeMessage& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const LargeMessage& a, const LargeMessage& b);
 
+/// A view of an encoded `LargeMessage`, whose bytes were checked like decoding.
+class LargeMessageRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LargeMessageRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LargeMessageRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `LargeMessage`.
+    LargeMessage decode() const;
+
+    /// Copies the bytes to a buf.
+    LargeMessageBuf to_buf() const;
+
+    /// An array of 4 MiB.
+    std::optional<std::span<const std::uint8_t, 4194304>> large() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<LargeMessageRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LargeMessageRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `LargeMessage` that owns its bytes, which were checked like decoding.
+class LargeMessageBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LargeMessageBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `LargeMessage`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<LargeMessageBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LargeMessageBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    LargeMessageRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `LargeMessage`.
+    LargeMessage decode() const;
+
+    /// Sets the `large` field.
+    proto_packet::Error set_large(std::span<const std::uint8_t, 4194304> value);
+
+    /// Clears the `large` field, so it is absent.
+    void clear_large();
+
+private:
+    friend class proto_packet::Result<LargeMessageBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    LargeMessageBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `LargeMessage` to encode, whose values can be borrowed.
+struct LargeMessageBuilder {
+    /// An array of 4 MiB.
+    std::optional<std::span<const std::uint8_t, 4194304>> large;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
 
 /// The codec of `LargeMessage`.
 template <>
-struct Type<::boxing::LargeMessage> : Traits {
+struct Type<::boxing::LargeMessage> : MessageTraits {
     using Value = ::boxing::LargeMessage;
+    using Ref = ::boxing::LargeMessageRef;
+    using Builder = ::boxing::LargeMessageBuilder;
 
     static constexpr std::array<std::uint16_t, 1> tags = {1};
 
@@ -44,6 +138,9 @@ struct Type<::boxing::LargeMessage> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

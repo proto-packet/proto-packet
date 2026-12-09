@@ -32,6 +32,7 @@ const mapLabeledU8 = pp.map(() => Labeled, pp.u8);
 export const Pair = pp.struct({
   size: 4,
   fields: ['first?', 'second'],
+  ref: () => PairRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     if (value.first !== undefined) {
@@ -46,6 +47,13 @@ export const Pair = pp.struct({
     pp.checkLevels(levels);
     r.unused(start + 3, 1);
     return { first: r.bit(start + 3, 0) ? r.u8(start) : r.absent(start, 1), second: r.u16(start + 1) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.unused(start + 3, 1);
+    if (!r.bit(start + 3, 0)) {
+      r.absent(start, 1);
+    }
   },
   compare(a, b) {
     let c = pp.compareOptional(pp.u8, a.first, b.first);
@@ -65,6 +73,48 @@ export const Pair = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Pair}, which reads each field when it is got. */
+export class PairRef extends pp.PacketRef {
+  get $type() {
+    return Pair;
+  }
+
+  get first() {
+    return this.$r.bit(this.$start + 3, 0) ? this.$r.u8(this.$start) : undefined;
+  }
+
+  get second() {
+    return this.$r.u16(this.$start + 1);
+  }
+}
+
+/** A ref of an encoded {@link Pair} in the program's bytes, whose fixed-size fields are set in place. */
+export class PairMut extends PairRef {
+  get first() {
+    return super.first;
+  }
+
+  set first(value) {
+    this.$setOption(0, pp.u8, value, 3, 0);
+  }
+
+  get second() {
+    return super.second;
+  }
+
+  set second(value) {
+    this.$setBytes(1, pp.u16, value);
+  }
+}
+
+/** A buf of an encoded {@link Pair}, which owns its bytes & sets each field. */
+export class PairBuf extends PairMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A key with a message field, which is ordered by its fields & not by its bytes.
  *
@@ -81,6 +131,7 @@ export const Pair = pp.struct({
 export const Labeled = pp.struct({
   size: -1,
   fields: ['label', 'number'],
+  ref: () => LabeledRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -92,6 +143,11 @@ export const Labeled = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 1, 0);
     return { label: Label.read(r, start + 1, end, levels - 1), number: r.u8(start) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 1, 0);
+    Label.check(r, start + 1, end, levels - 1);
   },
   compare(a, b) {
     let c = Label.compare(a.label, b.label);
@@ -108,6 +164,48 @@ export const Labeled = pp.struct({
     return { label: pp.required(Label, f[0], levels), number: pp.required(pp.u8, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Labeled}, which reads each field when it is got. */
+export class LabeledRef extends pp.PacketRef {
+  get $type() {
+    return Labeled;
+  }
+
+  get label() {
+    return Label.view(this.$r, this.$start + 1, this.$end);
+  }
+
+  get number() {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link Labeled} in the program's bytes, whose fixed-size fields are set in place. */
+export class LabeledMut extends LabeledRef {
+  get number() {
+    return super.number;
+  }
+
+  set number(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+export class LabeledBuf extends LabeledMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get label() {
+    return super.label;
+  }
+
+  set label(value) {
+    this.$setTail(1, 0, 0, Label, value);
+  }
+}
 
 /**
  * A struct with maps of the keys whose order isn't the order of their bytes.
@@ -149,6 +247,7 @@ export const Labeled = pp.struct({
 export const KeyOrder = pp.struct({
   size: -1,
   fields: ['signed', 'chars', 'floats', 'dates', 'ids', 'lists', 'arrays', 'maps', 'pairs', 'labeled'],
+  ref: () => KeyOrderRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -198,6 +297,29 @@ export const KeyOrder = pp.struct({
       pairs: mapPairU8.read(r, t8, t9, levels - 1),
       labeled: mapLabeledU8.read(r, t9, end, levels - 1),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 0, 9);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    const t3 = r.end(ends, 2);
+    const t4 = r.end(ends, 3);
+    const t5 = r.end(ends, 4);
+    const t6 = r.end(ends, 5);
+    const t7 = r.end(ends, 6);
+    const t8 = r.end(ends, 7);
+    const t9 = r.end(ends, 8);
+    mapI32U8.check(r, start + 36, t1, levels - 1);
+    mapCharU8.check(r, t1, t2, levels - 1);
+    mapF32U8.check(r, t2, t3, levels - 1);
+    mapDateU8.check(r, t3, t4, levels - 1);
+    mapUuidU8.check(r, t4, t5, levels - 1);
+    mapBytesU8.check(r, t5, t6, levels - 1);
+    mapArray2U16U8.check(r, t6, t7, levels - 1);
+    mapMapU8U8U8.check(r, t7, t8, levels - 1);
+    mapPairU8.check(r, t8, t9, levels - 1);
+    mapLabeledU8.check(r, t9, end, levels - 1);
   },
   compare(a, b) {
     let c = mapI32U8.compare(a.signed, b.signed);
@@ -249,3 +371,141 @@ export const KeyOrder = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link KeyOrder}, which reads each field when it is got. */
+export class KeyOrderRef extends pp.PacketRef {
+  get $type() {
+    return KeyOrder;
+  }
+
+  get signed() {
+    return mapI32U8.view(this.$r, this.$start + 36, this.$r.end(this.$start, 0));
+  }
+
+  get chars() {
+    return mapCharU8.view(this.$r, this.$r.end(this.$start, 0), this.$r.end(this.$start, 1));
+  }
+
+  get floats() {
+    return mapF32U8.view(this.$r, this.$r.end(this.$start, 1), this.$r.end(this.$start, 2));
+  }
+
+  get dates() {
+    return mapDateU8.view(this.$r, this.$r.end(this.$start, 2), this.$r.end(this.$start, 3));
+  }
+
+  get ids() {
+    return mapUuidU8.view(this.$r, this.$r.end(this.$start, 3), this.$r.end(this.$start, 4));
+  }
+
+  get lists() {
+    return mapBytesU8.view(this.$r, this.$r.end(this.$start, 4), this.$r.end(this.$start, 5));
+  }
+
+  get arrays() {
+    return mapArray2U16U8.view(this.$r, this.$r.end(this.$start, 5), this.$r.end(this.$start, 6));
+  }
+
+  get maps() {
+    return mapMapU8U8U8.view(this.$r, this.$r.end(this.$start, 6), this.$r.end(this.$start, 7));
+  }
+
+  get pairs() {
+    return mapPairU8.view(this.$r, this.$r.end(this.$start, 7), this.$r.end(this.$start, 8));
+  }
+
+  get labeled() {
+    return mapLabeledU8.view(this.$r, this.$r.end(this.$start, 8), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link KeyOrder} in the program's bytes, whose fixed-size fields are set in place. */
+export class KeyOrderMut extends KeyOrderRef {}
+
+/** A buf of an encoded {@link KeyOrder}, which owns its bytes & sets each field. */
+export class KeyOrderBuf extends KeyOrderMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get signed() {
+    return super.signed;
+  }
+
+  set signed(value) {
+    this.$setTail(0, 9, 0, mapI32U8, value);
+  }
+
+  get chars() {
+    return super.chars;
+  }
+
+  set chars(value) {
+    this.$setTail(0, 9, 1, mapCharU8, value);
+  }
+
+  get floats() {
+    return super.floats;
+  }
+
+  set floats(value) {
+    this.$setTail(0, 9, 2, mapF32U8, value);
+  }
+
+  get dates() {
+    return super.dates;
+  }
+
+  set dates(value) {
+    this.$setTail(0, 9, 3, mapDateU8, value);
+  }
+
+  get ids() {
+    return super.ids;
+  }
+
+  set ids(value) {
+    this.$setTail(0, 9, 4, mapUuidU8, value);
+  }
+
+  get lists() {
+    return super.lists;
+  }
+
+  set lists(value) {
+    this.$setTail(0, 9, 5, mapBytesU8, value);
+  }
+
+  get arrays() {
+    return super.arrays;
+  }
+
+  set arrays(value) {
+    this.$setTail(0, 9, 6, mapArray2U16U8, value);
+  }
+
+  get maps() {
+    return super.maps;
+  }
+
+  set maps(value) {
+    this.$setTail(0, 9, 7, mapMapU8U8U8, value);
+  }
+
+  get pairs() {
+    return super.pairs;
+  }
+
+  set pairs(value) {
+    this.$setTail(0, 9, 8, mapPairU8, value);
+  }
+
+  get labeled() {
+    return super.labeled;
+  }
+
+  set labeled(value) {
+    this.$setTail(0, 9, 9, mapLabeledU8, value);
+  }
+}

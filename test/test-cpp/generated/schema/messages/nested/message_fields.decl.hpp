@@ -8,6 +8,8 @@
 
 namespace messages::nested {
 
+class MessageFieldsBuf;
+
 /// A struct with message fields.
 ///
 /// ```pps
@@ -39,6 +41,154 @@ inline bool operator==(const MessageFields& a, const MessageFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const MessageFields& a, const MessageFields& b);
 
+/// A view of an encoded `MessageFields`, whose bytes were checked like decoding.
+class MessageFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<MessageFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    MessageFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `MessageFields`.
+    MessageFields decode() const;
+
+    /// Copies the bytes to a buf.
+    MessageFieldsBuf to_buf() const;
+
+    /// A message field.
+    ::messages::nested::LabelRef one() const noexcept;
+
+    /// An optional message field.
+    std::optional<::messages::nested::LabelRef> two() const noexcept;
+
+    /// A fixed-size field, after the message fields.
+    std::uint32_t three() const noexcept;
+
+private:
+    friend class proto_packet::Result<MessageFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    MessageFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `MessageFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class MessageFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<MessageFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    MessageFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    MessageFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `MessageFields`.
+    MessageFields decode() const;
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<MessageFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    MessageFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `MessageFields` that owns its bytes, which were checked like decoding.
+class MessageFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<MessageFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `MessageFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<MessageFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    MessageFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    MessageFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    MessageFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `MessageFields`.
+    MessageFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<MessageFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    MessageFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `MessageFields` to encode, whose values can be borrowed.
+struct MessageFieldsBuilder {
+    /// A message field.
+    ::messages::nested::LabelBuilder one;
+
+    /// An optional message field.
+    std::optional<::messages::nested::LabelBuilder> two;
+
+    /// A fixed-size field, after the message fields.
+    std::uint32_t three = {};
+};
+
 } // namespace messages::nested
 
 namespace proto_packet::codec {
@@ -47,12 +197,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::messages::nested::MessageFields> : Traits {
     using Value = ::messages::nested::MessageFields;
+    using Ref = ::messages::nested::MessageFieldsRef;
+    using Builder = ::messages::nested::MessageFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

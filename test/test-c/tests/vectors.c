@@ -31,6 +31,7 @@ static void test_encodings(void) {
         count++;
     }
     CHECK(count > 0);
+    (void)printf("  %zu vectors, %zu changes\n", count, support_change_count());
     (void)fclose(file);
 }
 

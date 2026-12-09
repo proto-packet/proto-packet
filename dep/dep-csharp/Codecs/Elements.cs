@@ -32,7 +32,7 @@ public static class Elements
     /// </summary>
     public static void WriteList<T, TCodec>(
         ref PacketWriter writer, ReadOnlySpan<T> values, int levels)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         if (values.IsEmpty)
         {
@@ -58,7 +58,7 @@ public static class Elements
     /// </summary>
     public static void WriteArray<T, TCodec>(
         ref PacketWriter writer, ReadOnlySpan<T> values, int levels)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         if (TCodec.IsBit)
         {
@@ -274,6 +274,139 @@ public static class Elements
     }
 
     /// <summary>
+    /// Validates the list of the <paramref name="source"/>, which is read like <see cref="ReadList"/>.
+    /// </summary>
+    /// <exception cref="PacketException">The bytes aren't the one encoding of a list.</exception>
+    public static void ValidateList<T, TRef, TCodec>(ReadOnlySpan<byte> source, int levels)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        if (source.IsEmpty)
+        {
+            return;
+        }
+        if (TCodec.IsBit)
+        {
+            BitCount(source);
+        }
+        else if (TCodec.Size > 0)
+        {
+            if (source.Length % TCodec.Size != 0)
+            {
+                throw new PacketException(PacketError.InvalidList);
+            }
+            ValidatePacked<T, TRef, TCodec>(source, source.Length / TCodec.Size, levels);
+        }
+        else
+        {
+            int count = Count(source);
+            ValidateEnded<T, TRef, TCodec>(source[CountSize..], count, levels);
+        }
+    }
+
+    /// <summary>
+    /// Validates the array of the <paramref name="count"/> of elements, read like <see cref="ReadArray"/>.
+    /// </summary>
+    /// <exception cref="PacketException">The bytes aren't the one encoding of an array.</exception>
+    public static void ValidateArray<T, TRef, TCodec>(
+        ReadOnlySpan<byte> source, int count, int levels)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        if (TCodec.IsBit)
+        {
+            Check.Exact(source, (int)(((long)count + 7) / 8));
+            if (count % 8 != 0)
+            {
+                Check.UnusedBits(source[^1], count % 8);
+            }
+        }
+        else if (TCodec.Size >= 0)
+        {
+            Check.Exact(source, (int)Math.Min((long)TCodec.Size * count, int.MaxValue));
+            ValidatePacked<T, TRef, TCodec>(source, count, levels);
+        }
+        else if (count == 0)
+        {
+            Check.Exact(source, 0);
+        }
+        else
+        {
+            ValidateEnded<T, TRef, TCodec>(source, count, levels);
+        }
+    }
+
+    /// <summary>
+    /// Gets the count of the elements of a valid list, of elements of the <typeparamref name="TCodec"/>.
+    /// </summary>
+    internal static int ListCount<T, TCodec>(ReadOnlySpan<byte> source)
+        where TCodec : ICodec<T>
+    {
+        if (source.IsEmpty)
+        {
+            return 0;
+        }
+        if (TCodec.IsBit)
+        {
+            return BitCount(source);
+        }
+        if (TCodec.Size > 0)
+        {
+            return source.Length / TCodec.Size;
+        }
+        return (int)BinaryPrimitives.ReadUInt32LittleEndian(source);
+    }
+
+    /// <summary>
+    /// Gets the count of the bits of a list of bit elements, which end with a 1 bit.
+    /// </summary>
+    /// <exception cref="PacketException">The bytes aren't the one encoding of the bits.</exception>
+    private static int BitCount(ReadOnlySpan<byte> source)
+    {
+        byte last = source[^1];
+        if (last == 0 || (source.Length == 1 && last == 1))
+        {
+            throw new PacketException(PacketError.InvalidBitPadding);
+        }
+        long count = (source.Length - 1) * 8L + 31 - BitOperations.LeadingZeroCount(last);
+        if (count > Array.MaxLength)
+        {
+            throw new PacketException(PacketError.TooLarge);
+        }
+        return (int)count;
+    }
+
+    /// <summary>
+    /// Validates the fixed-size elements of the <paramref name="source"/>, like <see cref="ReadPacked"/>.
+    /// </summary>
+    private static void ValidatePacked<T, TRef, TCodec>(
+        ReadOnlySpan<byte> source, int count, int levels)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        if (IsPlain<T, TCodec>())
+        {
+            return;
+        }
+        int size = TCodec.Size;
+        for (int index = 0; index < count; index++)
+        {
+            TCodec.Validate(source.Slice(index * size, size), levels);
+        }
+    }
+
+    /// <summary>
+    /// Validates the end list and the elements of the <paramref name="source"/>.
+    /// </summary>
+    private static void ValidateEnded<T, TRef, TCodec>(
+        ReadOnlySpan<byte> source, int count, int levels)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        Ends.Validate(source, count);
+        for (int index = 0; index < count; index++)
+        {
+            TCodec.Validate(Ends.Value(source, count, index), levels);
+        }
+    }
+
+    /// <summary>
     /// Gets the stored count of a list, which is at least 1 and leaves room for its end list.
     /// </summary>
     private static int Count(ReadOnlySpan<byte> source)
@@ -298,7 +431,7 @@ public static class Elements
     /// </summary>
     private static void WriteBits<T, TCodec>(
         ref PacketWriter writer, ReadOnlySpan<T> values, bool marker)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         int count = values.Length;
         int length = marker ? (count >> 3) + 1 : (int)(((long)count + 7) >> 3);
@@ -323,17 +456,7 @@ public static class Elements
     private static void ReadBits<T, TCodec>(ReadOnlySpan<byte> source, List<T> target)
         where TCodec : ICodec<T>
     {
-        byte last = source[^1];
-        if (last == 0 || (source.Length == 1 && last == 1))
-        {
-            throw new PacketException(PacketError.InvalidBitPadding);
-        }
-        long count = (source.Length - 1) * 8L + 31 - BitOperations.LeadingZeroCount(last);
-        if (count > Array.MaxLength)
-        {
-            throw new PacketException(PacketError.TooLarge);
-        }
-        CollectionsMarshal.SetCount(target, (int)count);
+        CollectionsMarshal.SetCount(target, BitCount(source));
         Span<T> values = CollectionsMarshal.AsSpan(target);
         for (int index = 0; index < values.Length; index++)
         {
@@ -346,7 +469,7 @@ public static class Elements
     /// </summary>
     private static void WritePacked<T, TCodec>(
         ref PacketWriter writer, ReadOnlySpan<T> values, int levels)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         if (IsPlain<T, TCodec>())
         {
@@ -385,7 +508,7 @@ public static class Elements
     /// </summary>
     private static void WriteEnded<T, TCodec>(
         ref PacketWriter writer, ReadOnlySpan<T> values, int levels)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         int ends = writer.Position;
         writer.WriteZeros(Ends.Size(values.Length));
@@ -416,7 +539,7 @@ public static class Elements
     /// Checks if the values are copied as the bytes in their memory.
     /// </summary>
     private static bool IsPlain<T, TCodec>()
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         return TCodec.IsPlain
             && !RuntimeHelpers.IsReferenceOrContainsReferences<T>()

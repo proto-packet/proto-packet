@@ -40,11 +40,12 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public sealed interface GeneralCases extends Packet, Comparable<GeneralCases> {
+public sealed interface GeneralCases extends Packet, Comparable<GeneralCases>, GeneralCasesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<GeneralCases> CODEC = Named.variant(GeneralCases::decode, GeneralCases::readJson);
+    Codec<GeneralCases> CODEC =
+            Named.variant(GeneralCases::decode, GeneralCasesRef::validate, GeneralCases::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -52,6 +53,26 @@ public sealed interface GeneralCases extends Packet, Comparable<GeneralCases> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Optional<Boolean>> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<UUID>> asTwo() {
+        return this instanceof Two that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<Integer>> asThree() {
+        return this instanceof Three that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<String>> asFour() {
+        return this instanceof Four that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(GeneralCases other) {

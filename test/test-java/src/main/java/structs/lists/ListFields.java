@@ -59,12 +59,16 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class ListFields implements Packet, Comparable<ListFields> {
+public final class ListFields implements Packet, Comparable<ListFields>, ListFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<ListFields> CODEC =
-            Named.struct(Codec.VARIABLE, ListFields::decode, ListFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    ListFields::decode,
+                    ListFieldsRef::validate,
+                    ListFields::readJson);
 
     private static final Codec<List<String>> THREE_CODEC = Containers.list(Scalars.STRING);
     private static final Codec<List<Point>> FOUR_CODEC = Containers.list(Point.CODEC);

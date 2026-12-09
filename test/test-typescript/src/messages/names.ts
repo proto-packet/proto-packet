@@ -63,7 +63,7 @@ export interface FunctionNames {
 }
 
 /** The codec of {@link FunctionNames}, with its binary & JSON functions. */
-export const FunctionNames: pp.Message<FunctionNames> = pp.message({
+export const FunctionNames: pp.Message<FunctionNames, FunctionNamesRef> = pp.message({
   fields: [
     'default:1?',
     'new:2?',
@@ -74,6 +74,7 @@ export const FunctionNames: pp.Message<FunctionNames> = pp.message({
     'min:7?',
     'into:8?',
   ],
+  ref: () => FunctionNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, FunctionNames.tags);
@@ -156,6 +157,38 @@ export const FunctionNames: pp.Message<FunctionNames> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(1);
+          break;
+        case 2:
+          m.fixed(1);
+          break;
+        case 3:
+          m.fixed(1);
+          break;
+        case 4:
+          m.fixed(1);
+          break;
+        case 5:
+          m.fixed(1);
+          break;
+        case 6:
+          m.fixed(1);
+          break;
+        case 7:
+          m.fixed(1);
+          break;
+        case 8:
+          m.fixed(1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.default !== undefined) {
@@ -198,6 +231,155 @@ export const FunctionNames: pp.Message<FunctionNames> = pp.message({
   },
 });
 
+/** The read-only fields of {@link FunctionNames}, which its native value & its forms have. */
+export interface FunctionNamesView {
+  /** A field named like the function that creates a native message. */
+  readonly default?: number | undefined;
+
+  /** A field named like a constructor. */
+  readonly new?: number | undefined;
+
+  /** A field named like the function that validates an encoded message. */
+  readonly validate?: number | undefined;
+
+  /** A field named like the function that gets the bytes of an encoded message. */
+  readonly asBytes?: number | undefined;
+
+  /** A field named like the function that gets the unknown fields of a native message. */
+  readonly unknownFields?: number | undefined;
+
+  /** A field named like the function that encodes a value to new bytes. */
+  readonly encodeToVec?: number | undefined;
+
+  /** A field named like the function that gets the smaller of two values. */
+  readonly min?: number | undefined;
+
+  /** A field named like the function that converts a value. */
+  readonly into?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link FunctionNames}, which finds each field when it is got. */
+export class FunctionNamesRef extends pp.MessageRef<FunctionNames> implements FunctionNamesView {
+  protected override get $type(): pp.Message<FunctionNames, FunctionNamesRef> {
+    return FunctionNames;
+  }
+
+  /** A field named like the function that creates a native message. */
+  get default(): number | undefined {
+    return this.$get(1, pp.u8);
+  }
+
+  /** A field named like a constructor. */
+  get new(): number | undefined {
+    return this.$get(2, pp.u8);
+  }
+
+  /** A field named like the function that validates an encoded message. */
+  get validate(): number | undefined {
+    return this.$get(3, pp.u8);
+  }
+
+  /** A field named like the function that gets the bytes of an encoded message. */
+  get asBytes(): number | undefined {
+    return this.$get(4, pp.u8);
+  }
+
+  /** A field named like the function that gets the unknown fields of a native message. */
+  get unknownFields(): number | undefined {
+    return this.$get(5, pp.u8);
+  }
+
+  /** A field named like the function that encodes a value to new bytes. */
+  get encodeToVec(): number | undefined {
+    return this.$get(6, pp.u8);
+  }
+
+  /** A field named like the function that gets the smaller of two values. */
+  get min(): number | undefined {
+    return this.$get(7, pp.u8);
+  }
+
+  /** A field named like the function that converts a value. */
+  get into(): number | undefined {
+    return this.$get(8, pp.u8);
+  }
+}
+
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+export class FunctionNamesBuf extends FunctionNamesRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get default(): number | undefined {
+    return super.default;
+  }
+
+  override set default(value: number | undefined) {
+    this.$set(1, pp.u8, value);
+  }
+
+  override get new(): number | undefined {
+    return super.new;
+  }
+
+  override set new(value: number | undefined) {
+    this.$set(2, pp.u8, value);
+  }
+
+  override get validate(): number | undefined {
+    return super.validate;
+  }
+
+  override set validate(value: number | undefined) {
+    this.$set(3, pp.u8, value);
+  }
+
+  override get asBytes(): number | undefined {
+    return super.asBytes;
+  }
+
+  override set asBytes(value: number | undefined) {
+    this.$set(4, pp.u8, value);
+  }
+
+  override get unknownFields(): number | undefined {
+    return super.unknownFields;
+  }
+
+  override set unknownFields(value: number | undefined) {
+    this.$set(5, pp.u8, value);
+  }
+
+  override get encodeToVec(): number | undefined {
+    return super.encodeToVec;
+  }
+
+  override set encodeToVec(value: number | undefined) {
+    this.$set(6, pp.u8, value);
+  }
+
+  override get min(): number | undefined {
+    return super.min;
+  }
+
+  override set min(value: number | undefined) {
+    this.$set(7, pp.u8, value);
+  }
+
+  override get into(): number | undefined {
+    return super.into;
+  }
+
+  override set into(value: number | undefined) {
+    this.$set(8, pp.u8, value);
+  }
+}
+
 /**
  * A message with a field named like the clear function another field doesn't have.
  *
@@ -223,8 +405,9 @@ export interface ClearNames {
 }
 
 /** The codec of {@link ClearNames}, with its binary & JSON functions. */
-export const ClearNames: pp.Message<ClearNames> = pp.message({
+export const ClearNames: pp.Message<ClearNames, ClearNamesRef> = pp.message({
   fields: ['name:1?', 'clear_name:2?'],
+  ref: () => ClearNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, ClearNames.tags);
@@ -259,6 +442,20 @@ export const ClearNames: pp.Message<ClearNames> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(1);
+          break;
+        case 2:
+          m.fixed(1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.name !== undefined) {
@@ -273,3 +470,56 @@ export const ClearNames: pp.Message<ClearNames> = pp.message({
     return { name: pp.field(pp.u8, f[0], levels), clearName: pp.field(pp.u8, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link ClearNames}, which its native value & its forms have. */
+export interface ClearNamesView {
+  /** A field without a clear function, since a buf sets it from its value. */
+  readonly name?: number | undefined;
+
+  /** A field named like the clear function of `name`. */
+  readonly clearName?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link ClearNames}, which finds each field when it is got. */
+export class ClearNamesRef extends pp.MessageRef<ClearNames> implements ClearNamesView {
+  protected override get $type(): pp.Message<ClearNames, ClearNamesRef> {
+    return ClearNames;
+  }
+
+  /** A field without a clear function, since a buf sets it from its value. */
+  get name(): number | undefined {
+    return this.$get(1, pp.u8);
+  }
+
+  /** A field named like the clear function of `name`. */
+  get clearName(): number | undefined {
+    return this.$get(2, pp.u8);
+  }
+}
+
+/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+export class ClearNamesBuf extends ClearNamesRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get name(): number | undefined {
+    return super.name;
+  }
+
+  override set name(value: number | undefined) {
+    this.$set(1, pp.u8, value);
+  }
+
+  override get clearName(): number | undefined {
+    return super.clearName;
+  }
+
+  override set clearName(value: number | undefined) {
+    this.$set(2, pp.u8, value);
+  }
+}

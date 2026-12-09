@@ -27,16 +27,26 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface LargeVariant : Packet, Comparable<LargeVariant> {
+sealed interface LargeVariant : Packet, Comparable<LargeVariant>, LargeVariantView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asLarge(): ByteList? = (this as? Large)?.value
 
     override fun compareTo(other: LargeVariant): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<LargeVariant> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<LargeVariant> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    LargeVariantRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

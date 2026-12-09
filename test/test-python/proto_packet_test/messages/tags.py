@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -64,6 +65,125 @@ class UnorderedTags(pp.Message):
     """The field with the tag number in between."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class EdgeTagsView(typing.Protocol):
+    """The fields of a `EdgeTags`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def min(self) -> int | None: ...
+
+    @property
+    def max(self) -> int | None: ...
+
+
+class EdgeTagsRef(pp.MessageRef[EdgeTags]):
+    """The encoded bytes of a `EdgeTags`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def min(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @property
+    def max(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+
+class EdgeTagsBuf(pp.MessageBuf[EdgeTags, EdgeTagsView], EdgeTagsRef):
+    """The owned encoded bytes of a `EdgeTags`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def min(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @min.setter
+    def min(self, value: int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def max(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @max.setter
+    def max(self, value: int | None) -> None:
+        self._set(1, value)
+
+
+class UnorderedTagsView(typing.Protocol):
+    """The fields of a `UnorderedTags`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def three(self) -> str | None: ...
+
+    @property
+    def one(self) -> str | None: ...
+
+    @property
+    def two(self) -> str | None: ...
+
+
+class UnorderedTagsRef(pp.MessageRef[UnorderedTags]):
+    """The encoded bytes of a `UnorderedTags`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def three(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @property
+    def one(self) -> str | None:
+        value: str | None = self._get(1)
+        return value
+
+    @property
+    def two(self) -> str | None:
+        value: str | None = self._get(2)
+        return value
+
+
+class UnorderedTagsBuf(
+    pp.MessageBuf[UnorderedTags, UnorderedTagsView], UnorderedTagsRef
+):
+    """The owned encoded bytes of a `UnorderedTags`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def three(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @three.setter
+    def three(self, value: str | None) -> None:
+        self._set(0, value)
+
+    @property
+    def one(self) -> str | None:
+        value: str | None = self._get(1)
+        return value
+
+    @one.setter
+    def one(self, value: str | None) -> None:
+        self._set(1, value)
+
+    @property
+    def two(self) -> str | None:
+        value: str | None = self._get(2)
+        return value
+
+    @two.setter
+    def two(self, value: str | None) -> None:
+        self._set(2, value)
 
 
 class _EdgeTags__Codec(pps.MessageCodec[EdgeTags]):
@@ -151,8 +271,8 @@ class _UnorderedTags__Codec(pps.MessageCodec[UnorderedTags]):
         w.finish()
 
 
-_EdgeTags = _EdgeTags__Codec(EdgeTags)
-_UnorderedTags = _UnorderedTags__Codec(UnorderedTags)
+_EdgeTags = _EdgeTags__Codec(EdgeTags, EdgeTagsRef)
+_UnorderedTags = _UnorderedTags__Codec(UnorderedTags, UnorderedTagsRef)
 
 _EdgeTags.define(
     pps.Field("min", "min", pps.U32, tag=1),

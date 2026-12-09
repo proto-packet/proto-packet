@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Messages.Versions;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class VersionTwo : global::System.IEquatable<global::ProtoPacket.Test.Messages.Versions.VersionTwo>, global::System.IComparable<global::ProtoPacket.Test.Messages.Versions.VersionTwo>
+public sealed partial class VersionTwo : global::System.IEquatable<global::ProtoPacket.Test.Messages.Versions.VersionTwo>, global::System.IComparable<global::ProtoPacket.Test.Messages.Versions.VersionTwo>, global::ProtoPacket.Test.Messages.Versions.IVersionTwoView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -59,6 +59,12 @@ public sealed partial class VersionTwo : global::System.IEquatable<global::Proto
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    bool? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.IsNew => IsNew;
+    uint? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Id => Id;
+    float? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Score => Score;
+    string? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Name => Name;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Notes => Notes;
 
     /// <summary>
     /// Encodes the value.
@@ -200,7 +206,7 @@ public sealed partial class VersionTwo : global::System.IEquatable<global::Proto
 /// <summary>
 /// The codec of <see cref="VersionTwo"/>.
 /// </summary>
-public readonly struct VersionTwoCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Versions.VersionTwo>
+public readonly struct VersionTwoCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Versions.VersionTwo, global::ProtoPacket.Test.Messages.Versions.VersionTwoRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -281,6 +287,44 @@ public readonly struct VersionTwoCodec : global::ProtoPacket.Codecs.ICodec<globa
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                    break;
+                case 5:
+                    global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Versions.VersionTwoRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Versions.VersionTwoRef(source);
     }
 
     /// <summary>
@@ -445,4 +489,396 @@ public readonly struct VersionTwoCodec : global::ProtoPacket.Codecs.ICodec<globa
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="VersionTwo"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct VersionTwoRef : global::ProtoPacket.Test.Messages.Versions.IVersionTwoView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal VersionTwoRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// If the message is new.
+    /// </summary>
+    public bool? IsNew => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// The id.
+    /// </summary>
+    public uint? Id => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// The score.
+    /// </summary>
+    public float? Score => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// The name.
+    /// </summary>
+    public string? Name => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.StringCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// The notes.
+    /// </summary>
+    public global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>? Notes => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    bool? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.IsNew => IsNew;
+    uint? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Id => Id;
+    float? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Score => Score;
+    string? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Name => Name;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Notes => Notes;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Versions.VersionTwoRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Versions.VersionTwo, global::ProtoPacket.Test.Messages.Versions.VersionTwoRef, global::ProtoPacket.Test.Messages.Versions.VersionTwoCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Versions.VersionTwo Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Versions.VersionTwo, global::ProtoPacket.Test.Messages.Versions.VersionTwoCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="VersionTwo"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class VersionTwoBuf : global::ProtoPacket.Test.Messages.Versions.IVersionTwoView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private VersionTwoBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    bool? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.IsNew => AsRef().IsNew;
+    uint? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Id => AsRef().Id;
+    float? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Score => AsRef().Score;
+    string? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Name => AsRef().Name;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Versions.IVersionTwoView.Notes => AsRef().Notes;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static VersionTwoBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Versions.VersionTwo, global::ProtoPacket.Test.Messages.Versions.VersionTwoRef, global::ProtoPacket.Test.Messages.Versions.VersionTwoCodec>(bytes);
+        return new VersionTwoBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static VersionTwoBuf From(global::ProtoPacket.Test.Messages.Versions.VersionTwo value)
+    {
+        return new VersionTwoBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Versions.VersionTwo, global::ProtoPacket.Test.Messages.Versions.VersionTwoCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static VersionTwoBuf From(global::ProtoPacket.Test.Messages.Versions.VersionTwoRef value)
+    {
+        return new VersionTwoBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Versions.VersionTwoRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Versions.VersionTwoRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Versions.VersionTwo Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Versions.VersionTwo, global::ProtoPacket.Test.Messages.Versions.VersionTwoCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>is_new</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetIsNew(bool? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<bool, global::ProtoPacket.Codecs.BoolCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetId(uint? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>score</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetScore(float? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<float, global::ProtoPacket.Codecs.F32Codec>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetName(string? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>notes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNotes(global::System.Collections.Generic.List<string>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.List<string>, global::ProtoPacket.Codecs.ListCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref _bytes, 5, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="VersionTwo"/>, from the values of the program.
+/// </summary>
+public readonly struct VersionTwoBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder>
+{
+    /// <summary>
+    /// If the message is new.
+    /// </summary>
+    public bool? IsNew { get; init; }
+
+    /// <summary>
+    /// The id.
+    /// </summary>
+    public uint? Id { get; init; }
+
+    /// <summary>
+    /// The score.
+    /// </summary>
+    public float? Score { get; init; }
+
+    /// <summary>
+    /// The name.
+    /// </summary>
+    public string? Name { get; init; }
+
+    /// <summary>
+    /// The notes.
+    /// </summary>
+    public global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>? Notes { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder, global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder, global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder From(global::ProtoPacket.Test.Messages.Versions.VersionTwo value)
+    {
+        return new global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder
+        {
+            IsNew = value.IsNew,
+            Id = value.Id,
+            Score = value.Score,
+            Name = value.Name,
+            Notes = value.Notes is { } x4_0 ? global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>.Of(x4_0) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Versions.VersionTwoBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.IsNew is not null ? 1UL << 0 : 0;
+        bits |= value.Id is not null ? 1UL << 1 : 0;
+        bits |= value.Score is not null ? 1UL << 2 : 0;
+        bits |= value.Name is not null ? 1UL << 3 : 0;
+        bits |= value.Notes is not null ? 1UL << 4 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.IsNew is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<bool, global::ProtoPacket.Codecs.BoolCodec>(ref writer, value0, levels);
+        }
+        if (value.Id is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value1, levels);
+        }
+        if (value.Score is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<float, global::ProtoPacket.Codecs.F32Codec>(ref writer, value2, levels);
+        }
+        if (value.Name is { } value3)
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value3, levels);
+        }
+        if (value.Notes is { } value4)
+        {
+            message.Field(ref writer, 5);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>>(ref writer, value4, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="VersionTwo"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IVersionTwoView
+{
+    /// <summary>
+    /// If the message is new.
+    /// </summary>
+    bool? IsNew { get; }
+
+    /// <summary>
+    /// The id.
+    /// </summary>
+    uint? Id { get; }
+
+    /// <summary>
+    /// The score.
+    /// </summary>
+    float? Score { get; }
+
+    /// <summary>
+    /// The name.
+    /// </summary>
+    string? Name { get; }
+
+    /// <summary>
+    /// The notes.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<string>? Notes { get; }
 }

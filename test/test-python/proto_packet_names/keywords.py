@@ -6,6 +6,7 @@ import abc
 import dataclasses
 import enum
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -244,6 +245,208 @@ class CommandsService(pp.Service):
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
+class KeywordsView(typing.Protocol):
+    """The fields of a `Keywords`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def lambda_(self) -> int: ...
+
+    @property
+    def encode_(self) -> int: ...
+
+    @property
+    def int_(self) -> int: ...
+
+    @property
+    def pp_(self) -> bool: ...
+
+    @property
+    def global_(self) -> int: ...
+
+
+class KeywordsRef(pp.StructRef[Keywords]):
+    """The encoded bytes of a `Keywords`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def lambda_(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def encode_(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @property
+    def int_(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @property
+    def pp_(self) -> bool:
+        value: bool = self._get(3)
+        return value
+
+    @property
+    def global_(self) -> int:
+        value: int = self._get(4)
+        return value
+
+
+class KeywordsMut(pp.StructMut[Keywords], KeywordsRef):
+    """The encoded bytes of a `Keywords` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def lambda_(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @lambda_.setter
+    def lambda_(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def encode_(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @encode_.setter
+    def encode_(self, value: int) -> None:
+        self._set(1, value)
+
+    @property
+    def int_(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @int_.setter
+    def int_(self, value: int) -> None:
+        self._set(2, value)
+
+    @property
+    def pp_(self) -> bool:
+        value: bool = self._get(3)
+        return value
+
+    @pp_.setter
+    def pp_(self, value: bool) -> None:
+        self._set(3, value)
+
+    @property
+    def global_(self) -> int:
+        value: int = self._get(4)
+        return value
+
+    @global_.setter
+    def global_(self, value: int) -> None:
+        self._set(4, value)
+
+
+class KeywordsBuf(pp.StructBuf[Keywords, KeywordsView], KeywordsMut):
+    """The owned encoded bytes of a `Keywords`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class KeywordMessageView(typing.Protocol):
+    """The fields of a `KeywordMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def import_(self) -> KeywordsView | None: ...
+
+    @property
+    def unknown_fields_(self) -> int | None: ...
+
+    @property
+    def from_json_(self) -> str | None: ...
+
+
+class KeywordMessageRef(pp.MessageRef[KeywordMessage]):
+    """The encoded bytes of a `KeywordMessage`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def import_(self) -> KeywordsRef | None:
+        value: KeywordsRef | None = self._get(0)
+        return value
+
+    @property
+    def unknown_fields_(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @property
+    def from_json_(self) -> str | None:
+        value: str | None = self._get(2)
+        return value
+
+
+class KeywordMessageBuf(
+    pp.MessageBuf[KeywordMessage, KeywordMessageView], KeywordMessageRef
+):
+    """The owned encoded bytes of a `KeywordMessage`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def import_(self) -> KeywordsRef | None:
+        value: KeywordsRef | None = self._get(0)
+        return value
+
+    @import_.setter
+    def import_(self, value: KeywordsView | None) -> None:
+        self._set(0, value)
+
+    @property
+    def unknown_fields_(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @unknown_fields_.setter
+    def unknown_fields_(self, value: int | None) -> None:
+        self._set(1, value)
+
+    @property
+    def from_json_(self) -> str | None:
+        value: str | None = self._get(2)
+        return value
+
+    @from_json_.setter
+    def from_json_(self, value: str | None) -> None:
+        self._set(2, value)
+
+
+type SignalView = Signal | SignalRef
+"""A `Signal`, or its encoded bytes."""
+
+
+class SignalRef(pp.VariantRef[Signal]):
+    """The encoded bytes of a `Signal`, read in place."""
+
+    __slots__ = ()
+
+    def as_unrecognized(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+
+class SignalBuf(pp.VariantBuf[Signal, SignalView], SignalRef):
+    """The owned encoded bytes of a `Signal`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_unrecognized(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_empty(self) -> None:
+        self._set_case(2, None)
+
+
 class _Keywords__Codec(pps.StructCodec[Keywords]):
     __slots__ = ()
 
@@ -310,20 +513,20 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
         w.finish()
 
 
-_Keywords = _Keywords__Codec(Keywords, 8)
-_KeywordMessage = _KeywordMessage__Codec(KeywordMessage)
+_Keywords = _Keywords__Codec(Keywords, KeywordsRef, 8)
+_KeywordMessage = _KeywordMessage__Codec(KeywordMessage, KeywordMessageRef)
 _Weekday = pps.EnumCodec(Weekday)
-_Signal = pps.VariantCodec(Signal, SignalUnrecognized)
+_Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef)
 
 _Keywords__S0 = struct.Struct("<BBiBB")
 _Commands__import__response = pps.OptionCodec(pps.U8)
 
 _Keywords.define(
-    pps.Field("lambda", "lambda_", pps.U8),
-    pps.Field("encode", "encode_", pps.U8),
-    pps.Field("int", "int_", pps.I32),
-    pps.Field("pp", "pp_", pps.BOOL),
-    pps.Field("global_value", "global_", pps.U8),
+    pps.Field("lambda", "lambda_", pps.U8, at=0),
+    pps.Field("encode", "encode_", pps.U8, at=1),
+    pps.Field("int", "int_", pps.I32, at=2),
+    pps.Field("pp", "pp_", pps.BOOL, bit=56),
+    pps.Field("global_value", "global_", pps.U8, at=6),
 )
 _KeywordMessage.define(
     pps.Field("import", "import_", _Keywords, tag=1),

@@ -181,6 +181,157 @@ func (v *EdgeTags) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// EdgeTagsRef is a view of the encoded bytes of a [EdgeTags], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type EdgeTagsRef []byte
+
+// NewEdgeTagsRef checks the bytes of a message like its decoding, & views them.
+func NewEdgeTagsRef(b []byte) (EdgeTagsRef, error) {
+	if err := EdgeTagsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EdgeTagsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r EdgeTagsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		case 65535:
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Min gets the field `min`, if it is present.
+func (r EdgeTagsRef) Min() protopacket.Option[uint32] {
+	return protopacket.ReadField(r, 1, protopacket.DecodeUint32)
+}
+
+// Max gets the field `max`, if it is present.
+func (r EdgeTagsRef) Max() protopacket.Option[uint32] {
+	return protopacket.ReadField(r, 65535, protopacket.DecodeUint32)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r EdgeTagsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 65535)
+}
+
+// Decode decodes the message.
+func (r EdgeTagsRef) Decode() EdgeTags {
+	var v EdgeTags
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r EdgeTagsRef) Buf() EdgeTagsBuf {
+	return EdgeTagsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r EdgeTagsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r EdgeTagsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EdgeTagsBuf owns the encoded bytes of a [EdgeTags], which its setters change.
+type EdgeTagsBuf struct {
+	b []byte
+}
+
+// NewEdgeTagsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewEdgeTagsBuf(b []byte) (EdgeTagsBuf, error) {
+	r, err := NewEdgeTagsRef(b)
+	if err != nil {
+		return EdgeTagsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EdgeTagsBufOf encodes the message into a buf.
+func EdgeTagsBufOf(v *EdgeTags) (EdgeTagsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return EdgeTagsBuf{}, err
+	}
+	return EdgeTagsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EdgeTagsBuf) Ref() EdgeTagsRef {
+	return EdgeTagsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *EdgeTagsBuf) Decode() EdgeTags {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EdgeTagsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EdgeTagsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetMin sets the field `min`, or removes it when it is absent.
+func (b *EdgeTagsBuf) SetMin(v protopacket.Option[uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint32(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetMax sets the field `max`, or removes it when it is absent.
+func (b *EdgeTagsBuf) SetMax(v protopacket.Option[uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint32(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 65535, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
 // & the names of removed fields reserved.
 //
@@ -390,4 +541,182 @@ func (v *UnorderedTags) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// UnorderedTagsRef is a view of the encoded bytes of a [UnorderedTags], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type UnorderedTagsRef []byte
+
+// NewUnorderedTagsRef checks the bytes of a message like its decoding, & views them.
+func NewUnorderedTagsRef(b []byte) (UnorderedTagsRef, error) {
+	if err := UnorderedTagsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return UnorderedTagsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r UnorderedTagsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		case 2:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		case 3:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r UnorderedTagsRef) One() protopacket.Option[string] {
+	return protopacket.ReadField(r, 1, protopacket.ReadString)
+}
+
+// Two gets the field `two`, if it is present.
+func (r UnorderedTagsRef) Two() protopacket.Option[string] {
+	return protopacket.ReadField(r, 2, protopacket.ReadString)
+}
+
+// Three gets the field `three`, if it is present.
+func (r UnorderedTagsRef) Three() protopacket.Option[string] {
+	return protopacket.ReadField(r, 3, protopacket.ReadString)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r UnorderedTagsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3)
+}
+
+// Decode decodes the message.
+func (r UnorderedTagsRef) Decode() UnorderedTags {
+	var v UnorderedTags
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r UnorderedTagsRef) Buf() UnorderedTagsBuf {
+	return UnorderedTagsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r UnorderedTagsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r UnorderedTagsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// UnorderedTagsBuf owns the encoded bytes of a [UnorderedTags], which its setters change.
+type UnorderedTagsBuf struct {
+	b []byte
+}
+
+// NewUnorderedTagsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewUnorderedTagsBuf(b []byte) (UnorderedTagsBuf, error) {
+	r, err := NewUnorderedTagsRef(b)
+	if err != nil {
+		return UnorderedTagsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// UnorderedTagsBufOf encodes the message into a buf.
+func UnorderedTagsBufOf(v *UnorderedTags) (UnorderedTagsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return UnorderedTagsBuf{}, err
+	}
+	return UnorderedTagsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *UnorderedTagsBuf) Ref() UnorderedTagsRef {
+	return UnorderedTagsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *UnorderedTagsBuf) Decode() UnorderedTags {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *UnorderedTagsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *UnorderedTagsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *UnorderedTagsBuf) SetOne(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *UnorderedTagsBuf) SetTwo(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *UnorderedTagsBuf) SetThree(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

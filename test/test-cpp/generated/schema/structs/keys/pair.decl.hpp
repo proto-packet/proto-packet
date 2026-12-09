@@ -6,6 +6,8 @@
 
 namespace structs::keys {
 
+class PairBuf;
+
 /// A key with an optional field, where an absent field comes before a present one.
 ///
 /// ```pps
@@ -31,6 +33,140 @@ inline bool operator==(const Pair& a, const Pair& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Pair& a, const Pair& b);
 
+/// A view of an encoded `Pair`, whose bytes were checked like decoding.
+class PairRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PairRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PairRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Pair`.
+    Pair decode() const;
+
+    /// Copies the bytes to a buf.
+    PairBuf to_buf() const;
+
+    /// The optional field.
+    std::optional<std::uint8_t> first() const noexcept;
+
+    /// The field after it.
+    std::uint16_t second() const noexcept;
+
+private:
+    friend class proto_packet::Result<PairRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PairRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Pair` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class PairMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PairMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PairMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    PairRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Pair`.
+    Pair decode() const;
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(std::uint8_t value);
+
+    /// Clears the `first` field, so it is absent.
+    void clear_first();
+
+    /// Sets the `second` field.
+    proto_packet::Error set_second(std::uint16_t value);
+
+private:
+    friend class proto_packet::Result<PairMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PairMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Pair` that owns its bytes, which were checked like decoding.
+class PairBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PairBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Pair`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<PairBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PairBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    PairRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    PairMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Pair`.
+    Pair decode() const;
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(std::uint8_t value);
+
+    /// Clears the `first` field, so it is absent.
+    void clear_first();
+
+    /// Sets the `second` field.
+    proto_packet::Error set_second(std::uint16_t value);
+
+private:
+    friend class proto_packet::Result<PairBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    PairBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {
@@ -39,6 +175,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::keys::Pair> : FixedTraits<4> {
     using Value = ::structs::keys::Pair;
+    using Ref = ::structs::keys::PairRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -46,6 +183,8 @@ struct Type<::structs::keys::Pair> : FixedTraits<4> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

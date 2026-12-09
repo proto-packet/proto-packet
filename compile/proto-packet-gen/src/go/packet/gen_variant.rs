@@ -5,21 +5,21 @@ use proto_packet_tree::{Variant, VariantCase, WithCaseName};
 
 /// A case of a variant, with the name of its Go type.
 #[derive(Clone, Debug)]
-struct GoCase<'a> {
-    case: &'a VariantCase,
-    type_name: String,
+pub(super) struct GoCase<'a> {
+    pub(super) case: &'a VariantCase,
+    pub(super) type_name: String,
 }
 
 impl GoCase<'_> {
     //! Properties
 
     /// Gets the tag number.
-    fn tag(&self) -> u16 {
+    pub(super) fn tag(&self) -> u16 {
         self.case.tag_number().get()
     }
 
     /// Gets the schema name.
-    fn name(&self) -> &str {
+    pub(super) fn name(&self) -> &str {
         self.case.case_name().value()
     }
 }
@@ -31,12 +31,13 @@ impl GoFile<'_> {
     ///
     /// # Note
     /// - A case named like the case of an unrecognized tag gets a trailing `_`.
+    /// - So does a case named like a form of the variant. (ex: `Ref` for `ShapeRef`)
     pub(crate) fn case_type_name(type_name: &str, case: &VariantCase) -> String {
         let name: String = GoNames.case_name(case);
-        escape(
-            format!("{type_name}{name}").as_str(),
-            name == GoNames::UNRECOGNIZED,
-        )
+        let case_type: String = format!("{type_name}{name}");
+        let is_reserved: bool = name == GoNames::UNRECOGNIZED
+            || GoNames.form_names(type_name, false).contains(&case_type);
+        escape(case_type.as_str(), is_reserved)
     }
 
     /// Writes the variant: an interface, & a struct for each case that implements it.
@@ -62,6 +63,7 @@ impl GoFile<'_> {
         self.gen_variant_unmarshal(code, type_name.as_str());
         self.gen_variant_decode(code, type_name.as_str(), &cases, unrecognized.as_str());
         self.gen_variant_decode_json(code, type_name.as_str(), &cases);
+        self.gen_variant_forms(code, variant, type_name.as_str(), &cases);
     }
 
     /// Writes the type of a case & its methods.

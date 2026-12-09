@@ -26,6 +26,82 @@ inline std::strong_ordering operator<=>(const BitsetFields& a, const BitsetField
     return proto_packet::compare(a.four, b.four);
 }
 
+inline proto_packet::Result<BitsetFieldsRef> BitsetFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::bitsets::BitsetFields>, BitsetFieldsRef>(bytes);
+}
+
+inline BitsetFields BitsetFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::bitsets::BitsetFields>>(encoded_);
+}
+
+inline BitsetFieldsBuf BitsetFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<BitsetFieldsBuf>(encoded_);
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Bool> BitsetFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::BitsetCodec>(proto_packet::codec::entry_at(encoded_.subspan(1), 4, 0));
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Bool>> BitsetFieldsRef::two() const noexcept {
+    if ((encoded_[0] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::BitsetCodec>(proto_packet::codec::entry_at(encoded_.subspan(1), 4, 1));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::BitsetCodec> BitsetFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::BitsetCodec>>(proto_packet::codec::entry_at(encoded_.subspan(1), 4, 2));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec> BitsetFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec>>(proto_packet::codec::entry_at(encoded_.subspan(1), 4, 3));
+}
+
+inline proto_packet::Result<BitsetFieldsMut> BitsetFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::bitsets::BitsetFields>, BitsetFieldsMut>(bytes);
+}
+
+inline BitsetFields BitsetFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<BitsetFieldsBuf> BitsetFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::bitsets::BitsetFields>, BitsetFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<BitsetFieldsBuf> BitsetFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::bitsets::BitsetFields>, BitsetFieldsBuf>(source);
+}
+
+inline BitsetFields BitsetFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BitsetFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::BitsetCodec>(encoded_, 1, 4, 0, value);
+}
+
+template <typename S>
+proto_packet::Error BitsetFieldsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::BitsetCodec>(encoded_, 1, 4, 1, value, 0, 1U);
+}
+
+inline void BitsetFieldsBuf::clear_two() {
+    proto_packet::codec::clear_entry(encoded_, 1, 4, 1, 0, 1U);
+}
+
+template <typename S>
+proto_packet::Error BitsetFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::BitsetCodec>>(encoded_, 1, 4, 2, value);
+}
+
+template <typename S>
+proto_packet::Error BitsetFieldsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec>>(encoded_, 1, 4, 3, value);
+}
+
 } // namespace structs::bitsets
 
 namespace proto_packet::codec {
@@ -143,6 +219,67 @@ inline Error Type<::structs::bitsets::BitsetFields>::read_json(JsonReader& in, V
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::bitsets::BitsetFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 13); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_padding(p[0], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(1), 4);
+    if (const Error error = check_entry<BitsetCodec>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<BitsetCodec>(entries, (p[0] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<BitsetCodec>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<BitsetCodec, BitsetCodec>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::bitsets::BitsetFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 13;
+    if (const Error error = measure_source<BitsetCodec>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<BitsetCodec>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<BitsetCodec>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<BitsetCodec, BitsetCodec>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::bitsets::BitsetFields>::write(const Builder& value, std::uint8_t* out) {
+    out[0] = static_cast<std::uint8_t>((value.two ? 1U : 0U));
+    EntryWriter entries(out + 1, 4);
+    entries.end(write_source<BitsetCodec>(value.one, entries.out()));
+    entries.end(write_slot_source<BitsetCodec>(value.two, entries.out()));
+    entries.end(write_source<List<BitsetCodec>>(value.three, entries.out()));
+    entries.end(write_source<MapCodec<BitsetCodec, BitsetCodec>>(value.four, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

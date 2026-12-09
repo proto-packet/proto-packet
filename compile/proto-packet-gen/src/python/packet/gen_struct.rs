@@ -2,6 +2,7 @@ use crate::python::{
     FieldPlan, ModuleContext, ModuleSections, PyCode, PyExpr, PyType, PythonGenerator, Segment,
     SegmentItem, StructPlan,
 };
+use crate::{FieldLayout, FieldPresence};
 use proto_packet_tree::{Struct, TypeDec, WithFieldName, WithTypeTag};
 
 impl PythonGenerator {
@@ -11,6 +12,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - A struct is a frozen dataclass, with a codec class that encodes & decodes it.
+    /// - Its forms read & set its encoded bytes, with the places of its fields in its codec.
     pub(crate) fn gen_struct(
         &self,
         context: &ModuleContext<'_>,
@@ -22,18 +24,21 @@ impl PythonGenerator {
         sections
             .classes
             .push(self.struct_class(context, &plan, type_dec));
+        self.gen_struct_forms(context, sections, &plan, type_dec);
         sections.codec_classes.push(self.struct_codec_class(&plan));
-        let size: String = if plan.layout.is_fixed_size() {
-            plan.layout.size().to_string()
+        let mut args: Vec<PyExpr> = vec![
+            PyExpr::atom(plan.class.as_str()),
+            PyExpr::atom(format!("{}Ref", plan.class)),
+        ];
+        if plan.layout.is_fixed_size() {
+            args.push(PyExpr::atom(plan.layout.size().to_string()));
         } else {
-            "None".to_string()
-        };
+            args.push(PyExpr::atom("None"));
+            args.push(PyExpr::atom(plan.layout.ends_offset().to_string()));
+        }
         sections.codecs.push((
             format!("_{}", plan.class),
-            PyExpr::call(
-                format!("_{}__Codec", plan.class),
-                vec![PyExpr::atom(plan.class.as_str()), PyExpr::atom(size)],
-            ),
+            PyExpr::call(format!("_{}__Codec", plan.class), args),
         ));
         for (index, segment) in plan.segments.iter().enumerate() {
             sections.constants.push((
@@ -95,6 +100,9 @@ impl PythonGenerator {
     }
 
     /// Gets the code that creates the field descriptor of the `field`.
+    ///
+    /// # Note
+    /// - A bit is from the start of the struct. (ex: bit 2 of the byte at 4 is `34`)
     fn struct_field(&self, field: &FieldPlan<'_>) -> PyExpr {
         let mut args: Vec<PyExpr> = vec![
             PyExpr::atom(format!("\"{}\"", field.field.field_name())),
@@ -106,6 +114,17 @@ impl PythonGenerator {
         }
         if field.is_some() {
             args.push(PyExpr::atom("some=True"));
+        }
+        args.push(PyExpr::atom(match field.layout {
+            FieldLayout::Bytes { offset, .. } => format!("at={offset}"),
+            FieldLayout::Bit { offset, bit } => format!("bit={}", offset * 8 + usize::from(bit)),
+            FieldLayout::Tail { index, .. } => format!("entry={index}"),
+        }));
+        if let FieldPresence::Bit { offset, bit } = field.presence {
+            args.push(PyExpr::atom(format!(
+                "flag={}",
+                offset * 8 + usize::from(bit)
+            )));
         }
         PyExpr::call("pps.Field", args)
     }

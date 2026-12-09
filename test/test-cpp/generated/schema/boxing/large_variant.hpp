@@ -24,6 +24,47 @@ inline std::strong_ordering operator<=>(const LargeVariant& a, const LargeVarian
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::LargeVariant>>(a, b);
 }
 
+inline proto_packet::Result<LargeVariantRef> LargeVariantRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::LargeVariant>, LargeVariantRef>(bytes);
+}
+
+inline LargeVariant LargeVariantRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::LargeVariant>>(encoded_);
+}
+
+inline LargeVariantBuf LargeVariantRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LargeVariantBuf>(encoded_);
+}
+
+inline std::uint16_t LargeVariantRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes LargeVariantRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::span<const std::uint8_t, 4194304>> LargeVariantRef::as_large() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 1);
+}
+
+inline proto_packet::Result<LargeVariantBuf> LargeVariantBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::LargeVariant>, LargeVariantBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LargeVariantBuf> LargeVariantBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::LargeVariant>, LargeVariantBuf>(source);
+}
+
+inline LargeVariant LargeVariantBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LargeVariantBuf::set_large(std::span<const std::uint8_t, 4194304> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 1, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -125,6 +166,52 @@ inline Error Type<::boxing::LargeVariant>::read_json(JsonReader& in, Value& valu
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::boxing::LargeVariant>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<Boxed<Array<U8, 4194304>>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::boxing::LargeVariant>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::LargeVariant>::write(const Builder& value, std::uint8_t* out) {
+    return write_source<Boxed<Array<U8, 4194304>>>(std::get<0>(value.value).value, write_tag(out, 1));
 }
 
 } // namespace proto_packet::codec

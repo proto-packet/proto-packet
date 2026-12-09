@@ -104,6 +104,140 @@ func (v *Leaf) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// LeafRef is a view of the encoded bytes of a [Leaf], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type LeafRef []byte
+
+// NewLeafRef checks the bytes of a struct like its decoding, & views them.
+func NewLeafRef(b []byte) (LeafRef, error) {
+	if err := LeafRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return LeafRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r LeafRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 4); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Value gets the field `value`.
+func (r LeafRef) Value() uint32 {
+	return protopacket.DecodeUint32(r[0:4])
+}
+
+// Decode decodes the struct.
+func (r LeafRef) Decode() Leaf {
+	var v Leaf
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r LeafRef) Buf() LeafBuf {
+	return LeafBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r LeafRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r LeafRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// LeafBuf owns the encoded bytes of a [Leaf], which its setters change.
+type LeafBuf struct {
+	b []byte
+}
+
+// NewLeafBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewLeafBuf(b []byte) (LeafBuf, error) {
+	r, err := NewLeafRef(b)
+	if err != nil {
+		return LeafBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// LeafBufOf encodes the struct into a buf.
+func LeafBufOf(v *Leaf) (LeafBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return LeafBuf{}, err
+	}
+	return LeafBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *LeafBuf) Ref() LeafRef {
+	return LeafRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *LeafBuf) Decode() Leaf {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *LeafBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *LeafBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetValue sets the field `value`.
+func (b *LeafBuf) SetValue(v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:4], value)
+	return nil
+}
+
+// LeafMut is a view of the encoded bytes of a [Leaf], which sets its fixed-size fields in place.
+type LeafMut []byte
+
+// NewLeafMut checks the bytes of a struct, & views them to set fields.
+func NewLeafMut(b []byte) (LeafMut, error) {
+	if err := LeafRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return LeafMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m LeafMut) Ref() LeafRef {
+	return LeafRef(m)
+}
+
+// SetValue sets the field `value`.
+func (m LeafMut) SetValue(v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:4], value)
+	return nil
+}
+
 // A struct whose values all have two levels.
 //
 //	struct Twig {
@@ -202,6 +336,143 @@ func (v *Twig) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Require(seen[0], "leaf")
 	r.Exit()
+}
+
+// TwigRef is a view of the encoded bytes of a [Twig], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type TwigRef []byte
+
+// NewTwigRef checks the bytes of a struct like its decoding, & views them.
+func NewTwigRef(b []byte) (TwigRef, error) {
+	if err := TwigRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TwigRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r TwigRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 4); err != nil {
+		return err
+	}
+	if err := LeafRef(r[0:4]).Validate(levels - 1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Leaf gets the field `leaf`.
+func (r TwigRef) Leaf() LeafRef {
+	return protopacket.ReadRef[LeafRef](r[0:4])
+}
+
+// Decode decodes the struct.
+func (r TwigRef) Decode() Twig {
+	var v Twig
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r TwigRef) Buf() TwigBuf {
+	return TwigBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r TwigRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r TwigRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// TwigBuf owns the encoded bytes of a [Twig], which its setters change.
+type TwigBuf struct {
+	b []byte
+}
+
+// NewTwigBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewTwigBuf(b []byte) (TwigBuf, error) {
+	r, err := NewTwigRef(b)
+	if err != nil {
+		return TwigBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// TwigBufOf encodes the struct into a buf.
+func TwigBufOf(v *Twig) (TwigBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return TwigBuf{}, err
+	}
+	return TwigBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *TwigBuf) Ref() TwigRef {
+	return TwigRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *TwigBuf) Decode() Twig {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *TwigBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *TwigBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetLeaf sets the field `leaf`.
+func (b *TwigBuf) SetLeaf(v Leaf) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:4], value)
+	return nil
+}
+
+// TwigMut is a view of the encoded bytes of a [Twig], which sets its fixed-size fields in place.
+type TwigMut []byte
+
+// NewTwigMut checks the bytes of a struct, & views them to set fields.
+func NewTwigMut(b []byte) (TwigMut, error) {
+	if err := TwigRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TwigMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m TwigMut) Ref() TwigRef {
+	return TwigRef(m)
+}
+
+// SetLeaf sets the field `leaf`.
+func (m TwigMut) SetLeaf(v Leaf) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:4], value)
+	return nil
 }
 
 // A struct whose values have one or two levels.
@@ -318,6 +589,163 @@ func (v *Bud) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// BudRef is a view of the encoded bytes of a [Bud], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type BudRef []byte
+
+// NewBudRef checks the bytes of a struct like its decoding, & views them.
+func NewBudRef(b []byte) (BudRef, error) {
+	if err := BudRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return BudRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r BudRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 5); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[4], 1); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[4], 0) {
+		if err := LeafRef(r[0:4]).Validate(levels - 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckZeros(r[0:4]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Leaf gets the field `leaf`, if it is present.
+func (r BudRef) Leaf() protopacket.Option[LeafRef] {
+	if !protopacket.GetBit(r[4], 0) {
+		return protopacket.None[LeafRef]()
+	}
+	return protopacket.Some(protopacket.ReadRef[LeafRef](r[0:4]))
+}
+
+// Decode decodes the struct.
+func (r BudRef) Decode() Bud {
+	var v Bud
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r BudRef) Buf() BudBuf {
+	return BudBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r BudRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r BudRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// BudBuf owns the encoded bytes of a [Bud], which its setters change.
+type BudBuf struct {
+	b []byte
+}
+
+// NewBudBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewBudBuf(b []byte) (BudBuf, error) {
+	r, err := NewBudRef(b)
+	if err != nil {
+		return BudBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// BudBufOf encodes the struct into a buf.
+func BudBufOf(v *Bud) (BudBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return BudBuf{}, err
+	}
+	return BudBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *BudBuf) Ref() BudRef {
+	return BudRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *BudBuf) Decode() Bud {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *BudBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *BudBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetLeaf sets the field `leaf`.
+func (b *BudBuf) SetLeaf(v protopacket.Option[Leaf]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	} else {
+		e.Zeros(4)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:4], value)
+	protopacket.SetBit(b.b, 4, 0, v.Valid)
+	return nil
+}
+
+// BudMut is a view of the encoded bytes of a [Bud], which sets its fixed-size fields in place.
+type BudMut []byte
+
+// NewBudMut checks the bytes of a struct, & views them to set fields.
+func NewBudMut(b []byte) (BudMut, error) {
+	if err := BudRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return BudMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m BudMut) Ref() BudRef {
+	return BudRef(m)
+}
+
+// SetLeaf sets the field `leaf`.
+func (m BudMut) SetLeaf(v protopacket.Option[Leaf]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	} else {
+		e.Zeros(4)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:4], value)
+	protopacket.SetBit(m, 4, 0, v.Valid)
+	return nil
 }
 
 // A struct that doesn't hold itself, with structs of one or two levels.
@@ -462,6 +890,221 @@ func (v *Pot) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[0], "bud")
 	r.Require(seen[1], "buds")
 	r.Exit()
+}
+
+// PotRef is a view of the encoded bytes of a [Pot], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type PotRef []byte
+
+// NewPotRef checks the bytes of a struct like its decoding, & views them.
+func NewPotRef(b []byte) (PotRef, error) {
+	if err := PotRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return PotRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r PotRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 5, 0); err != nil {
+		return err
+	}
+	if err := BudRef(r[0:5]).Validate(levels - 1); err != nil {
+		return err
+	}
+	if s0 := r[5:]; len(s0) > 0 {
+		count0, err := protopacket.PackedCount(s0, 5)
+		if err != nil {
+			return err
+		}
+		for i0 := range count0 {
+			if err := BudRef(protopacket.Slot(s0, 5, i0)).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Bud gets the field `bud`.
+func (r PotRef) Bud() BudRef {
+	return protopacket.ReadRef[BudRef](r[0:5])
+}
+
+// Buds gets the field `buds`.
+func (r PotRef) Buds() protopacket.ListRef[BudRef] {
+	return protopacket.NewListRef(r[5:], 5, protopacket.ReadRef[BudRef])
+}
+
+// Decode decodes the struct.
+func (r PotRef) Decode() Pot {
+	var v Pot
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r PotRef) Buf() PotBuf {
+	return PotBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r PotRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r PotRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// PotBuf owns the encoded bytes of a [Pot], which its setters change.
+type PotBuf struct {
+	b []byte
+}
+
+// NewPotBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewPotBuf(b []byte) (PotBuf, error) {
+	r, err := NewPotRef(b)
+	if err != nil {
+		return PotBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// PotBufOf encodes the struct into a buf.
+func PotBufOf(v *Pot) (PotBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return PotBuf{}, err
+	}
+	return PotBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *PotBuf) Ref() PotRef {
+	return PotRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *PotBuf) Decode() Pot {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *PotBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *PotBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetBud sets the field `bud`.
+func (b *PotBuf) SetBud(v Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:5], value)
+	return nil
+}
+
+// SetBuds sets the field `buds`.
+func (b *PotBuf) SetBuds(v []Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		v[i0].EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 5, 0, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// PotMut is a view of the encoded bytes of a [Pot], which sets its fixed-size fields in place.
+type PotMut []byte
+
+// NewPotMut checks the bytes of a struct, & views them to set fields.
+func NewPotMut(b []byte) (PotMut, error) {
+	if err := PotRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return PotMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m PotMut) Ref() PotRef {
+	return PotRef(m)
+}
+
+// SetBud sets the field `bud`.
+func (m PotMut) SetBud(v Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:5], value)
+	return nil
+}
+
+// PotBuilder has the fields of a [Pot], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type PotBuilder struct {
+	// A struct of one or two levels.
+	Bud Bud
+
+	// A list of structs of one or two levels.
+	Buds protopacket.Elements[Bud]
+}
+
+// MarshalBinary encodes the struct.
+func (v *PotBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *PotBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *PotBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	v.Bud.EncodePacket(e)
+	for i0 := range protopacket.Len(v.Buds) {
+		el0 := v.Buds.At(i0)
+		el0.EncodePacket(e)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// PotBuilderOf gets the builder of the struct, which reads its fields.
+func PotBuilderOf(v *Pot) PotBuilder {
+	var b PotBuilder
+	b.Bud = v.Bud
+	b.Buds = protopacket.Slice[Bud](v.Buds)
+	return b
 }
 
 // A struct that holds itself, with a field of each kind that is a level below it.
@@ -853,4 +1496,550 @@ func (v *Branch) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[0], "buds")
 	r.Require(seen[1], "labels")
 	r.Exit()
+}
+
+// BranchRef is a view of the encoded bytes of a [Branch], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type BranchRef []byte
+
+// NewBranchRef checks the bytes of a struct like its decoding, & views them.
+func NewBranchRef(b []byte) (BranchRef, error) {
+	if err := BranchRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return BranchRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r BranchRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 24, 2); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[23], 5); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[23], 0) {
+		if err := LeafRef(r[0:4]).Validate(levels - 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckZeros(r[0:4]); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[23], 1) {
+		if err := TwigRef(r[4:8]).Validate(levels - 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckZeros(r[4:8]); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[23], 2) {
+		if err := BudRef(r[8:13]).Validate(levels - 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckZeros(r[8:13]); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[23], 3) {
+		for i0 := range 2 {
+			if err := BudRef(protopacket.Slot(r[13:23], 5, i0)).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	} else if err := protopacket.CheckZeros(r[13:23]); err != nil {
+		return err
+	}
+	if s1 := protopacket.Element(r[24:], 3, 0); len(s1) > 0 {
+		count1, err := protopacket.PackedCount(s1, 5)
+		if err != nil {
+			return err
+		}
+		for i1 := range count1 {
+			if err := BudRef(protopacket.Slot(s1, 5, i1)).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	}
+	if s2 := protopacket.Element(r[24:], 3, 1); len(s2) > 0 {
+		keys2, values2, err := protopacket.MapKeys(s2)
+		if err != nil {
+			return err
+		}
+		var key2 []byte
+		key2 = protopacket.DecodeBytes(keys2)
+		count2 := len(key2)
+		if err := protopacket.CheckLen(values2, count2*5); err != nil {
+			return err
+		}
+		for i2 := range count2 {
+			if err := BudRef(protopacket.Slot(values2, 5, i2)).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key2, protopacket.Compare[uint8]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if protopacket.GetBit(r[23], 4) {
+		if err := BranchRef(protopacket.Element(r[24:], 3, 2)).Validate(levels - 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckEmpty(protopacket.Element(r[24:], 3, 2)); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Leaf gets the field `leaf`, if it is present.
+func (r BranchRef) Leaf() protopacket.Option[LeafRef] {
+	if !protopacket.GetBit(r[23], 0) {
+		return protopacket.None[LeafRef]()
+	}
+	return protopacket.Some(protopacket.ReadRef[LeafRef](r[0:4]))
+}
+
+// Twig gets the field `twig`, if it is present.
+func (r BranchRef) Twig() protopacket.Option[TwigRef] {
+	if !protopacket.GetBit(r[23], 1) {
+		return protopacket.None[TwigRef]()
+	}
+	return protopacket.Some(protopacket.ReadRef[TwigRef](r[4:8]))
+}
+
+// Bud gets the field `bud`, if it is present.
+func (r BranchRef) Bud() protopacket.Option[BudRef] {
+	if !protopacket.GetBit(r[23], 2) {
+		return protopacket.None[BudRef]()
+	}
+	return protopacket.Some(protopacket.ReadRef[BudRef](r[8:13]))
+}
+
+// Pair gets the field `pair`, if it is present.
+func (r BranchRef) Pair() protopacket.Option[protopacket.ListRef[BudRef]] {
+	if !protopacket.GetBit(r[23], 3) {
+		return protopacket.None[protopacket.ListRef[BudRef]]()
+	}
+	return protopacket.Some(protopacket.NewArrayRef(r[13:23], 2, 5, protopacket.ReadRef[BudRef]))
+}
+
+// Buds gets the field `buds`.
+func (r BranchRef) Buds() protopacket.ListRef[BudRef] {
+	return protopacket.NewListRef(protopacket.Element(r[24:], 3, 0), 5, protopacket.ReadRef[BudRef])
+}
+
+// Labels gets the field `labels`.
+func (r BranchRef) Labels() protopacket.MapRef[uint8, BudRef] {
+	return protopacket.NewMapRef(protopacket.Element(r[24:], 3, 1), 1, 5, protopacket.ReadUint8, protopacket.ReadRef[BudRef], protopacket.Compare[uint8])
+}
+
+// Next gets the field `next`, if it is present.
+func (r BranchRef) Next() protopacket.Option[BranchRef] {
+	if !protopacket.GetBit(r[23], 4) {
+		return protopacket.None[BranchRef]()
+	}
+	return protopacket.Some(protopacket.ReadRef[BranchRef](protopacket.Element(r[24:], 3, 2)))
+}
+
+// Decode decodes the struct.
+func (r BranchRef) Decode() Branch {
+	var v Branch
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r BranchRef) Buf() BranchBuf {
+	return BranchBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r BranchRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r BranchRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// BranchBuf owns the encoded bytes of a [Branch], which its setters change.
+type BranchBuf struct {
+	b []byte
+}
+
+// NewBranchBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewBranchBuf(b []byte) (BranchBuf, error) {
+	r, err := NewBranchRef(b)
+	if err != nil {
+		return BranchBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// BranchBufOf encodes the struct into a buf.
+func BranchBufOf(v *Branch) (BranchBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return BranchBuf{}, err
+	}
+	return BranchBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *BranchBuf) Ref() BranchRef {
+	return BranchRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *BranchBuf) Decode() Branch {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *BranchBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *BranchBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetLeaf sets the field `leaf`.
+func (b *BranchBuf) SetLeaf(v protopacket.Option[Leaf]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	} else {
+		e.Zeros(4)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:4], value)
+	protopacket.SetBit(b.b, 23, 0, v.Valid)
+	return nil
+}
+
+// SetTwig sets the field `twig`.
+func (b *BranchBuf) SetTwig(v protopacket.Option[Twig]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	} else {
+		e.Zeros(4)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[4:8], value)
+	protopacket.SetBit(b.b, 23, 1, v.Valid)
+	return nil
+}
+
+// SetBud sets the field `bud`.
+func (b *BranchBuf) SetBud(v protopacket.Option[Bud]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	} else {
+		e.Zeros(5)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[8:13], value)
+	protopacket.SetBit(b.b, 23, 2, v.Valid)
+	return nil
+}
+
+// SetPair sets the field `pair`.
+func (b *BranchBuf) SetPair(v protopacket.Option[[2]Bud]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		for i0 := range v.Value {
+			v.Value[i0].EncodePacket(e)
+		}
+	} else {
+		e.Zeros(10)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[13:23], value)
+	protopacket.SetBit(b.b, 23, 3, v.Valid)
+	return nil
+}
+
+// SetBuds sets the field `buds`.
+func (b *BranchBuf) SetBuds(v []Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		v[i0].EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 24, 2, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetLabels sets the field `labels`.
+func (b *BranchBuf) SetLabels(v map[uint8]Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[uint8])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Uint8(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			ents0[i0].Value.EncodePacket(e)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 24, 2, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNext sets the field `next`.
+func (b *BranchBuf) SetNext(v *Branch) error {
+	e := protopacket.FieldEncoder(nil)
+	if v != nil {
+		v.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 24, 2, 2, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 23, 4, v != nil)
+	return nil
+}
+
+// BranchMut is a view of the encoded bytes of a [Branch], which sets its fixed-size fields in place.
+type BranchMut []byte
+
+// NewBranchMut checks the bytes of a struct, & views them to set fields.
+func NewBranchMut(b []byte) (BranchMut, error) {
+	if err := BranchRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return BranchMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m BranchMut) Ref() BranchRef {
+	return BranchRef(m)
+}
+
+// SetLeaf sets the field `leaf`.
+func (m BranchMut) SetLeaf(v protopacket.Option[Leaf]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	} else {
+		e.Zeros(4)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:4], value)
+	protopacket.SetBit(m, 23, 0, v.Valid)
+	return nil
+}
+
+// SetTwig sets the field `twig`.
+func (m BranchMut) SetTwig(v protopacket.Option[Twig]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	} else {
+		e.Zeros(4)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[4:8], value)
+	protopacket.SetBit(m, 23, 1, v.Valid)
+	return nil
+}
+
+// SetBud sets the field `bud`.
+func (m BranchMut) SetBud(v protopacket.Option[Bud]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	} else {
+		e.Zeros(5)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[8:13], value)
+	protopacket.SetBit(m, 23, 2, v.Valid)
+	return nil
+}
+
+// SetPair sets the field `pair`.
+func (m BranchMut) SetPair(v protopacket.Option[[2]Bud]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		for i0 := range v.Value {
+			v.Value[i0].EncodePacket(e)
+		}
+	} else {
+		e.Zeros(10)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[13:23], value)
+	protopacket.SetBit(m, 23, 3, v.Valid)
+	return nil
+}
+
+// BranchBuilder has the fields of a [Branch], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type BranchBuilder struct {
+	// A struct of one level, in the header.
+	Leaf protopacket.Option[Leaf]
+
+	// A struct of two levels, in the header.
+	Twig protopacket.Option[Twig]
+
+	// A struct of one or two levels, in the header.
+	Bud protopacket.Option[Bud]
+
+	// An array of structs of one or two levels, in the header.
+	Pair protopacket.Option[[2]Bud]
+
+	// A list of structs of one or two levels.
+	Buds protopacket.Elements[Bud]
+
+	// A map of structs of one or two levels.
+	Labels protopacket.Entries[uint8, Bud]
+
+	// The next branch.
+	Next *BranchBuilder
+}
+
+// MarshalBinary encodes the struct.
+func (v *BranchBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *BranchBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *BranchBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	if v.Leaf.Valid {
+		v.Leaf.Value.EncodePacket(e)
+	} else {
+		e.Zeros(4)
+	}
+	if v.Twig.Valid {
+		v.Twig.Value.EncodePacket(e)
+	} else {
+		e.Zeros(4)
+	}
+	if v.Bud.Valid {
+		v.Bud.Value.EncodePacket(e)
+	} else {
+		e.Zeros(5)
+	}
+	if v.Pair.Valid {
+		for i0 := range v.Pair.Value {
+			v.Pair.Value[i0].EncodePacket(e)
+		}
+	} else {
+		e.Zeros(10)
+	}
+	e.Uint8(protopacket.Bit(v.Leaf.Valid, 0) | protopacket.Bit(v.Twig.Valid, 1) | protopacket.Bit(v.Bud.Valid, 2) | protopacket.Bit(v.Pair.Valid, 3) | protopacket.Bit(v.Next != nil, 4))
+	ends := e.Reserve(8)
+	for i1 := range protopacket.Len(v.Buds) {
+		el1 := v.Buds.At(i1)
+		el1.EncodePacket(e)
+	}
+	e.End(ends, 0)
+	count2 := protopacket.Len(v.Labels)
+	compare2 := protopacket.Compare[uint8]
+	order2, ok2 := protopacket.Order(count2, func(i, j int) int {
+		return compare2(v.Labels.Key(i), v.Labels.Key(j))
+	})
+	if !ok2 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count2 > 0 {
+		start2 := e.Reserve(4)
+		for i3 := range count2 {
+			el3 := v.Labels.Key(protopacket.At(order2, i3))
+			e.Uint8(el3)
+		}
+		e.End(start2, 0)
+		for i2 := range count2 {
+			el2 := v.Labels.Value(protopacket.At(order2, i2))
+			el2.EncodePacket(e)
+		}
+		e.Limit(start2)
+	}
+	e.End(ends, 1)
+	if v.Next != nil {
+		v.Next.EncodePacket(e)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// BranchBuilderOf gets the builder of the struct, which reads its fields.
+func BranchBuilderOf(v *Branch) BranchBuilder {
+	var b BranchBuilder
+	b.Leaf = v.Leaf
+	b.Twig = v.Twig
+	b.Bud = v.Bud
+	b.Pair = v.Pair
+	b.Buds = protopacket.Slice[Bud](v.Buds)
+	b.Labels = protopacket.EntriesOf(v.Labels)
+	b.Next = protopacket.MapPointer(v.Next, BranchBuilderOf)
+	return b
 }

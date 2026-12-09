@@ -19,6 +19,7 @@ import io.github.protopacket.types.ByteList;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant that holds itself.
@@ -39,11 +40,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface Expression extends Packet, Comparable<Expression> {
+public sealed interface Expression extends Packet, Comparable<Expression>, ExpressionView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<Expression> CODEC = Named.variant(Expression::decode, Expression::readJson);
+    Codec<Expression> CODEC =
+            Named.variant(Expression::decode, ExpressionRef::validate, Expression::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -51,6 +53,26 @@ public sealed interface Expression extends Packet, Comparable<Expression> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Long> asNumber() {
+        return this instanceof Number that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Expression> asNegate() {
+        return this instanceof Negate that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<List<Expression>> asPair() {
+        return this instanceof Pair that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<List<Expression>> asAll() {
+        return this instanceof All that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(Expression other) {

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -69,6 +70,164 @@ class ArrayFields(pp.Struct):
     """An optional array of variable-size elements."""
 
 
+class ArrayFieldsView(typing.Protocol):
+    """The fields of a `ArrayFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.ListView[float]: ...
+
+    @property
+    def two(self) -> pp.ListView[bool]: ...
+
+    @property
+    def three(self) -> pp.ListView[_nested.PointView]: ...
+
+    @property
+    def four(self) -> pp.ListView[bytes | memoryview]: ...
+
+    @property
+    def five(self) -> pp.ListView[int] | None: ...
+
+    @property
+    def six(self) -> pp.ListView[pp.ListView[int]]: ...
+
+    @property
+    def seven(self) -> pp.ListView[str]: ...
+
+    @property
+    def eight(self) -> pp.ListView[bytes | memoryview] | None: ...
+
+
+class ArrayFieldsRef(pp.StructRef[ArrayFields]):
+    """The encoded bytes of a `ArrayFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[float]:
+        value: pp.ListRef[float] = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.BitsRef:
+        value: pp.BitsRef = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.ListRef[_nested.PointRef]:
+        value: pp.ListRef[_nested.PointRef] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.ListRef[memoryview]:
+        value: pp.ListRef[memoryview] = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._get(4)
+        return value
+
+    @property
+    def six(self) -> pp.ListRef[pp.ListRef[int]]:
+        value: pp.ListRef[pp.ListRef[int]] = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> pp.ListRef[str]:
+        value: pp.ListRef[str] = self._get(6)
+        return value
+
+    @property
+    def eight(self) -> pp.ListRef[memoryview] | None:
+        value: pp.ListRef[memoryview] | None = self._get(7)
+        return value
+
+
+class ArrayFieldsMut(pp.StructMut[ArrayFields], ArrayFieldsRef):
+    """The encoded bytes of a `ArrayFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[float]:
+        value: pp.ListRef[float] = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.ListView[float]) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.BitsRef:
+        value: pp.BitsRef = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[bool]) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.ListRef[_nested.PointRef]:
+        value: pp.ListRef[_nested.PointRef] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.ListView[_nested.PointView]) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> pp.ListRef[memoryview]:
+        value: pp.ListRef[memoryview] = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.ListView[bytes | memoryview]) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.ListView[int] | None) -> None:
+        self._set(4, value)
+
+
+class ArrayFieldsBuf(pp.StructBuf[ArrayFields, ArrayFieldsView], ArrayFieldsMut):
+    """The owned encoded bytes of a `ArrayFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def six(self) -> pp.ListRef[pp.ListRef[int]]:
+        value: pp.ListRef[pp.ListRef[int]] = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: pp.ListView[pp.ListView[int]]) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> pp.ListRef[str]:
+        value: pp.ListRef[str] = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: pp.ListView[str]) -> None:
+        self._set(6, value)
+
+    @property
+    def eight(self) -> pp.ListRef[memoryview] | None:
+        value: pp.ListRef[memoryview] | None = self._get(7)
+        return value
+
+    @eight.setter
+    def eight(self, value: pp.ListView[bytes | memoryview] | None) -> None:
+        self._set(7, value)
+
+
 class _ArrayFields__Codec(pps.StructCodec[ArrayFields]):
     __slots__ = ()
 
@@ -126,7 +285,7 @@ class _ArrayFields__Codec(pps.StructCodec[ArrayFields]):
         pps.check_len(out, start)
 
 
-_ArrayFields = _ArrayFields__Codec(ArrayFields, None)
+_ArrayFields = _ArrayFields__Codec(ArrayFields, ArrayFieldsRef, None, 44)
 
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 
@@ -142,12 +301,12 @@ _ArrayFields__S0 = struct.Struct("<BII")
 _ArrayFields__E = struct.Struct("<2I")
 
 _ArrayFields.define(
-    pps.Field("one", "one", _ArrayFields__one),
-    pps.Field("two", "two", _ArrayFields__two),
-    pps.Field("three", "three", _ArrayFields__three),
-    pps.Field("four", "four", _ArrayFields__four),
-    pps.Field("five", "five", _ArrayFields__five, optional=True),
-    pps.Field("six", "six", _ArrayFields__six),
-    pps.Field("seven", "seven", _ArrayFields__seven),
-    pps.Field("eight", "eight", _ArrayFields__eight, optional=True),
+    pps.Field("one", "one", _ArrayFields__one, at=0),
+    pps.Field("two", "two", _ArrayFields__two, at=12),
+    pps.Field("three", "three", _ArrayFields__three, at=13),
+    pps.Field("four", "four", _ArrayFields__four, at=29),
+    pps.Field("five", "five", _ArrayFields__five, optional=True, at=35, flag=344),
+    pps.Field("six", "six", _ArrayFields__six, entry=0),
+    pps.Field("seven", "seven", _ArrayFields__seven, entry=1),
+    pps.Field("eight", "eight", _ArrayFields__eight, optional=True, entry=2, flag=345),
 )

@@ -30,11 +30,11 @@ import io.github.protopacket.json.JsonWriter
 class Tree
 private constructor(
     /** The value. */
-    val value: Int,
+    override val value: Int,
     /** The child trees. */
-    val children: List<Tree>,
+    override val children: List<Tree>,
     unit: Unit,
-) : Packet, Comparable<Tree> {
+) : Packet, Comparable<Tree>, TreeView {
     /** Creates a new [Tree]. */
     constructor(value: Int, children: List<Tree>) : this(value, Containers.copyList(children), Unit)
 
@@ -93,7 +93,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Tree> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Tree> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> TreeRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val CHILDREN_CODEC: Codec<List<Tree>> = Containers.list(Tree.CODEC)
 

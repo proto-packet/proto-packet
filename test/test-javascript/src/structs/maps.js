@@ -50,6 +50,7 @@ const mapU32Empty = pp.map(pp.u32, () => Empty);
 export const MapFields = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four', 'five', 'six?', 'seven'],
+  ref: () => MapFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -92,6 +93,28 @@ export const MapFields = pp.struct({
       seven: mapU32Empty.read(r, t6, end, levels - 1),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 1, 6);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    const t3 = r.end(ends, 2);
+    const t4 = r.end(ends, 3);
+    const t5 = r.end(ends, 4);
+    const t6 = r.end(ends, 5);
+    r.unused(start, 1);
+    mapU32U64.check(r, start + 25, t1, levels - 1);
+    mapStringString.check(r, t1, t2, levels - 1);
+    mapPointSpecialTypes.check(r, t2, t3, levels - 1);
+    mapBytesListString.check(r, t3, t4, levels - 1);
+    mapU8MapU8Bool.check(r, t4, t5, levels - 1);
+    if (r.bit(start, 0)) {
+      mapUuidArray2F32.check(r, t5, t6, levels - 1);
+    } else {
+      r.empty(t5, t6);
+    }
+    mapU32Empty.check(r, t6, end, levels - 1);
+  },
   compare(a, b) {
     let c = mapU32U64.compare(a.one, b.one);
     if (c !== 0) return c;
@@ -132,3 +155,107 @@ export const MapFields = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link MapFields}, which reads each field when it is got. */
+export class MapFieldsRef extends pp.PacketRef {
+  get $type() {
+    return MapFields;
+  }
+
+  get one() {
+    return mapU32U64.view(this.$r, this.$start + 25, this.$r.end(this.$start + 1, 0));
+  }
+
+  get two() {
+    return mapStringString.view(this.$r, this.$r.end(this.$start + 1, 0), this.$r.end(this.$start + 1, 1));
+  }
+
+  get three() {
+    return mapPointSpecialTypes.view(this.$r, this.$r.end(this.$start + 1, 1), this.$r.end(this.$start + 1, 2));
+  }
+
+  get four() {
+    return mapBytesListString.view(this.$r, this.$r.end(this.$start + 1, 2), this.$r.end(this.$start + 1, 3));
+  }
+
+  get five() {
+    return mapU8MapU8Bool.view(this.$r, this.$r.end(this.$start + 1, 3), this.$r.end(this.$start + 1, 4));
+  }
+
+  get six() {
+    return this.$r.bit(this.$start, 0)
+      ? mapUuidArray2F32.view(this.$r, this.$r.end(this.$start + 1, 4), this.$r.end(this.$start + 1, 5))
+      : undefined;
+  }
+
+  get seven() {
+    return mapU32Empty.view(this.$r, this.$r.end(this.$start + 1, 5), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link MapFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class MapFieldsMut extends MapFieldsRef {}
+
+/** A buf of an encoded {@link MapFields}, which owns its bytes & sets each field. */
+export class MapFieldsBuf extends MapFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(1, 6, 0, mapU32U64, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(1, 6, 1, mapStringString, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(1, 6, 2, mapPointSpecialTypes, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setTail(1, 6, 3, mapBytesListString, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setTail(1, 6, 4, mapU8MapU8Bool, value);
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$setTail(1, 6, 5, mapUuidArray2F32, value, 0, 0);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$setTail(1, 6, 6, mapU32Empty, value);
+  }
+}

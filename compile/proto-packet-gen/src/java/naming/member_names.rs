@@ -85,13 +85,15 @@ impl JavaField<'_> {
 impl JavaGenerator {
     //! Constants
 
-    /// The names of the functions of a generated struct or message that a getter can't have.
+    /// The names of the functions of a struct or a message & its forms, which a getter can't have.
     const FUNCTION_NAMES: &[&str] = &[
         "clone",
         "compareTo",
+        "asRef",
         "decode",
         "encode",
         "encodeTo",
+        "encodedLength",
         "equals",
         "finalize",
         "fromJson",
@@ -100,6 +102,7 @@ impl JavaGenerator {
         "notify",
         "notifyAll",
         "readJson",
+        "toBuf",
         "toJson",
         "toString",
         "wait",

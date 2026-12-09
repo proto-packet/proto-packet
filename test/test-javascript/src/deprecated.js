@@ -19,6 +19,7 @@ const listString = pp.list(pp.string);
 export const OldPoint = pp.struct({
   size: 1,
   fields: ['x'],
+  ref: () => OldPointRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.x);
@@ -26,6 +27,9 @@ export const OldPoint = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { x: r.u8(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return pp.u8.compare(a.x, b.x);
@@ -40,6 +44,36 @@ export const OldPoint = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link OldPoint}, which reads each field when it is got. */
+export class OldPointRef extends pp.PacketRef {
+  get $type() {
+    return OldPoint;
+  }
+
+  get x() {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link OldPoint} in the program's bytes, whose fixed-size fields are set in place. */
+export class OldPointMut extends OldPointRef {
+  get x() {
+    return super.x;
+  }
+
+  set x(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link OldPoint}, which owns its bytes & sets each field. */
+export class OldPointBuf extends OldPointMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct that holds a deprecated struct, which the generated code uses without a warning.
  *
@@ -53,6 +87,7 @@ export const OldPoint = pp.struct({
 export const Holder = pp.struct({
   size: 1,
   fields: ['point'],
+  ref: () => HolderRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     OldPoint.write(w, value.point, levels - 1);
@@ -60,6 +95,10 @@ export const Holder = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { point: OldPoint.read(r, start, start + 1, levels - 1) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    OldPoint.check(r, start, start + 1, levels - 1);
   },
   compare(a, b) {
     return OldPoint.compare(a.point, b.point);
@@ -73,6 +112,36 @@ export const Holder = pp.struct({
     return { point: pp.required(OldPoint, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link Holder}, which reads each field when it is got. */
+export class HolderRef extends pp.PacketRef {
+  get $type() {
+    return Holder;
+  }
+
+  get point() {
+    return OldPoint.view(this.$r, this.$start, this.$start + 1);
+  }
+}
+
+/** A ref of an encoded {@link Holder} in the program's bytes, whose fixed-size fields are set in place. */
+export class HolderMut extends HolderRef {
+  get point() {
+    return super.point;
+  }
+
+  set point(value) {
+    this.$setBytes(0, OldPoint, value);
+  }
+}
+
+/** A buf of an encoded {@link Holder}, which owns its bytes & sets each field. */
+export class HolderBuf extends HolderMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with deprecated fields.
@@ -93,6 +162,7 @@ export const Holder = pp.struct({
 export const Sizes = pp.struct({
   size: -1,
   fields: ['width', 'old_width', 'old_names'],
+  ref: () => SizesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -105,6 +175,11 @@ export const Sizes = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 2, 0);
     return { width: r.u8(start), oldWidth: r.u8(start + 1), oldNames: listString.read(r, start + 2, end, levels - 1) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 2, 0);
+    listString.check(r, start + 2, end, levels - 1);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.width, b.width);
@@ -129,6 +204,60 @@ export const Sizes = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Sizes}, which reads each field when it is got. */
+export class SizesRef extends pp.PacketRef {
+  get $type() {
+    return Sizes;
+  }
+
+  get width() {
+    return this.$r.u8(this.$start);
+  }
+
+  get oldWidth() {
+    return this.$r.u8(this.$start + 1);
+  }
+
+  get oldNames() {
+    return listString.view(this.$r, this.$start + 2, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link Sizes} in the program's bytes, whose fixed-size fields are set in place. */
+export class SizesMut extends SizesRef {
+  get width() {
+    return super.width;
+  }
+
+  set width(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  get oldWidth() {
+    return super.oldWidth;
+  }
+
+  set oldWidth(value) {
+    this.$setBytes(1, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link Sizes}, which owns its bytes & sets each field. */
+export class SizesBuf extends SizesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get oldNames() {
+    return super.oldNames;
+  }
+
+  set oldNames(value) {
+    this.$setTail(2, 0, 0, listString, value);
+  }
+}
+
 /**
  * A deprecated message.
  *
@@ -143,6 +272,7 @@ export const Sizes = pp.struct({
  */
 export const OldLabel = pp.message({
   fields: ['text:1?'],
+  ref: () => OldLabelRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, OldLabel.tags);
@@ -169,6 +299,17 @@ export const OldLabel = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.text !== undefined) {
@@ -180,6 +321,33 @@ export const OldLabel = pp.message({
     return { text: pp.field(pp.string, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link OldLabel}, which finds each field when it is got. */
+export class OldLabelRef extends pp.MessageRef {
+  get $type() {
+    return OldLabel;
+  }
+
+  get text() {
+    return this.$get(1, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link OldLabel}, which owns its bytes & sets each field. */
+export class OldLabelBuf extends OldLabelRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get text() {
+    return super.text;
+  }
+
+  set text(value) {
+    this.$set(1, pp.string, value);
+  }
+}
 
 /**
  * A message with a deprecated field.
@@ -196,6 +364,7 @@ export const OldLabel = pp.message({
  */
 export const Label = pp.message({
   fields: ['text:1?', 'old_text:2?'],
+  ref: () => LabelRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Label.tags);
@@ -230,6 +399,20 @@ export const Label = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+        case 2:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.text !== undefined) {
@@ -244,6 +427,45 @@ export const Label = pp.message({
     return { text: pp.field(pp.string, f[0], levels), oldText: pp.field(pp.string, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Label}, which finds each field when it is got. */
+export class LabelRef extends pp.MessageRef {
+  get $type() {
+    return Label;
+  }
+
+  get text() {
+    return this.$get(1, pp.string);
+  }
+
+  get oldText() {
+    return this.$get(2, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link Label}, which owns its bytes & sets each field. */
+export class LabelBuf extends LabelRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get text() {
+    return super.text;
+  }
+
+  set text(value) {
+    this.$set(1, pp.string, value);
+  }
+
+  get oldText() {
+    return super.oldText;
+  }
+
+  set oldText(value) {
+    this.$set(2, pp.string, value);
+  }
+}
 
 /**
  * An enum with a deprecated case.
@@ -311,6 +533,32 @@ export const Amount = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        r.exact(start + 2, end, 2);
+        break;
+      case 3:
+        r.exact(start + 2, end, 0);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Number', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'OldNumber', value: r.u16(start + 2) };
+      case 3:
+        return { case: 'Nothing' };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Number':
@@ -335,6 +583,12 @@ export const Amount = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link Amount}. */
+export const AmountRef = Amount.Ref;
+
+/** The class of the bufs of {@link Amount}. */
+export const AmountBuf = Amount.Buf;
 
 /**
  * An implementation of {@link OldGreeter} as a runtime service.
@@ -409,6 +663,7 @@ export class PingerService {
 export const Keyword = pp.struct({
   size: 1,
   fields: ['deprecated'],
+  ref: () => KeywordRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.byte(pp.bit(value.deprecated));
@@ -417,6 +672,10 @@ export const Keyword = pp.struct({
     pp.checkLevels(levels);
     r.unused(start, 1);
     return { deprecated: r.bit(start, 0) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.unused(start, 1);
   },
   compare(a, b) {
     return pp.bool.compare(a.deprecated, b.deprecated);
@@ -430,3 +689,33 @@ export const Keyword = pp.struct({
     return { deprecated: pp.required(pp.bool, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link Keyword}, which reads each field when it is got. */
+export class KeywordRef extends pp.PacketRef {
+  get $type() {
+    return Keyword;
+  }
+
+  get deprecated() {
+    return this.$r.bit(this.$start, 0);
+  }
+}
+
+/** A ref of an encoded {@link Keyword} in the program's bytes, whose fixed-size fields are set in place. */
+export class KeywordMut extends KeywordRef {
+  get deprecated() {
+    return super.deprecated;
+  }
+
+  set deprecated(value) {
+    this.$setBit(0, 0, value);
+  }
+}
+
+/** A buf of an encoded {@link Keyword}, which owns its bytes & sets each field. */
+export class KeywordBuf extends KeywordMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}

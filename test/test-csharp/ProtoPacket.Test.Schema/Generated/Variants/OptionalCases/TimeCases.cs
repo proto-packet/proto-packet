@@ -26,11 +26,13 @@ namespace ProtoPacket.Test.Variants.OptionalCases;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class TimeCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases>
+public abstract partial class TimeCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases>, global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView
 {
     private TimeCases()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TagNumber => this switch { global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.One => 1, global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Two => 2, global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Three => 3, global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Four => 4, global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Five => 5, global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -168,6 +170,61 @@ public abstract partial class TimeCases : global::System.IEquatable<global::Prot
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Nanotime? value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.One item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Microtime? value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Two item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Millitime? value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Three item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Date? value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Four item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Duration? value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Five item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// An optional `nanotime` case.
     /// </summary>
@@ -292,7 +349,7 @@ public abstract partial class TimeCases : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="TimeCases"/>.
 /// </summary>
-public readonly struct TimeCasesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases>
+public readonly struct TimeCasesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -363,6 +420,42 @@ public readonly struct TimeCasesCodec : global::ProtoPacket.Codecs.ICodec<global
             default:
                 return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Nanotime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Microtime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>>.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Millitime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>>.Validate(field, levels);
+                break;
+            case 4:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>>.Validate(field, levels);
+                break;
+            case 5:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Duration?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef(source);
     }
 
     /// <summary>
@@ -536,4 +629,546 @@ public readonly struct TimeCasesCodec : global::ProtoPacket.Codecs.ICodec<global
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="TimeCases"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TimeCasesRef : global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TimeCasesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.OptionalCases.TimeCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Nanotime? value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Nanotime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Microtime? value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Microtime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Millitime? value)
+    {
+        if (TagNumber != 3)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Millitime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Date? value)
+    {
+        if (TagNumber != 4)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Five</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Duration? value)
+    {
+        if (TagNumber != 5)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Duration?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Nanotime? value)
+    {
+        return TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Microtime? value)
+    {
+        return TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Millitime? value)
+    {
+        return TryGetThree(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Date? value)
+    {
+        return TryGetFour(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Duration? value)
+    {
+        return TryGetFive(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="TimeCases"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TimeCasesBuf : global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TimeCasesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TimeCasesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesCodec>(bytes);
+        return new TimeCasesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TimeCasesBuf From(global::ProtoPacket.Test.Variants.OptionalCases.TimeCases value)
+    {
+        return new TimeCasesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TimeCasesBuf From(global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef value)
+    {
+        return new TimeCasesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.OptionalCases.TimeCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.OptionalCases.TimeCases, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>One</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Nanotime? value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Nanotime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Two</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Microtime? value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Microtime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Three</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Millitime? value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Millitime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>>(ref _bytes, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Four</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.Date? value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Date?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>>(ref _bytes, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Five</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::ProtoPacket.Duration? value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Duration?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>>(ref _bytes, 5, value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Nanotime? value)
+    {
+        return AsRef().TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Microtime? value)
+    {
+        return AsRef().TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Millitime? value)
+    {
+        return AsRef().TryGetThree(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Date? value)
+    {
+        return AsRef().TryGetFour(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.ITimeCasesView.TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Duration? value)
+    {
+        return AsRef().TryGetFive(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="TimeCases"/>, from the values of the program.
+/// </summary>
+public abstract class TimeCasesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder>
+{
+    private TimeCasesBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder From(global::ProtoPacket.Test.Variants.OptionalCases.TimeCases value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.One item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.One(item.Value);
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Two item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Two(item.Value);
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Three item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Three(item.Value);
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Four item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Four(item.Value);
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Five item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Five(item.Value);
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCases.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.One item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Nanotime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Two item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Microtime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Three item:
+                writer.WriteU16(3);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Millitime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Four item:
+                writer.WriteU16(4);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Date?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Five item:
+                writer.WriteU16(5);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Duration?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// An optional `nanotime` case.
+    /// </summary>
+    public sealed class One : global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public One(global::ProtoPacket.Nanotime? value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Nanotime? Value { get; }
+    }
+
+    /// <summary>
+    /// An optional `microtime` case.
+    /// </summary>
+    public sealed class Two : global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Two(global::ProtoPacket.Microtime? value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Microtime? Value { get; }
+    }
+
+    /// <summary>
+    /// An optional `millitime` case.
+    /// </summary>
+    public sealed class Three : global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Three(global::ProtoPacket.Millitime? value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Millitime? Value { get; }
+    }
+
+    /// <summary>
+    /// An optional `date` case.
+    /// </summary>
+    public sealed class Four : global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Four(global::ProtoPacket.Date? value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Date? Value { get; }
+    }
+
+    /// <summary>
+    /// An optional `duration` case.
+    /// </summary>
+    public sealed class Five : global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Five(global::ProtoPacket.Duration? value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Duration? Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.OptionalCases.TimeCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="TimeCases"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITimeCasesView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Nanotime? value);
+
+    /// <summary>
+    /// Gets the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Microtime? value);
+
+    /// <summary>
+    /// Gets the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Millitime? value);
+
+    /// <summary>
+    /// Gets the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Date? value);
+
+    /// <summary>
+    /// Gets the value of the <c>Five</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Duration? value);
 }

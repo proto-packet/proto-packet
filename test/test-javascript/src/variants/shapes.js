@@ -23,10 +23,23 @@ export const Empty = pp.variant({
     const tag = pp.variantTag(r, start, end);
     return pp.unknownCase(r, tag, start + 2, end);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    pp.variantTag(r, start, end);
+  },
+  viewCase(r, start, end) {
+    return pp.unknownCaseView(r, start, end);
+  },
   toJson(value) {
     return pp.unknownCaseJson(value);
   },
 });
+
+/** The class of the refs of {@link Empty}. */
+export const EmptyRef = Empty.Ref;
+
+/** The class of the bufs of {@link Empty}. */
+export const EmptyBuf = Empty.Buf;
 
 /**
  * A shape, with the tag number & the name of a removed case reserved.
@@ -91,6 +104,37 @@ export const Shape = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        Point.check(r, r.exact(start + 2, end, 8), end, levels - 1);
+        break;
+      case 3:
+        r.utf8(start + 2, end);
+        break;
+      case 4:
+        r.bool(r.exact(start + 2, end, 1));
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Circle', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'Square', value: Point.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Text', value: r.string(start + 2, end) };
+      case 4:
+        return { case: 'Flag', value: r.bool(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Circle':
@@ -118,6 +162,12 @@ export const Shape = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link Shape}. */
+export const ShapeRef = Shape.Ref;
+
+/** The class of the bufs of {@link Shape}. */
+export const ShapeBuf = Shape.Buf;
 
 /**
  * A later version of the shape, with one more case.
@@ -188,6 +238,42 @@ export const ShapeTwo = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        Point.check(r, r.exact(start + 2, end, 8), end, levels - 1);
+        break;
+      case 3:
+        r.utf8(start + 2, end);
+        break;
+      case 4:
+        r.bool(r.exact(start + 2, end, 1));
+        break;
+      case 5:
+        listU32.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Circle', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'Square', value: Point.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Text', value: r.string(start + 2, end) };
+      case 4:
+        return { case: 'Flag', value: r.bool(start + 2) };
+      case 5:
+        return { case: 'Polygon', value: listU32.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Circle':
@@ -219,3 +305,9 @@ export const ShapeTwo = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link ShapeTwo}. */
+export const ShapeTwoRef = ShapeTwo.Ref;
+
+/** The class of the bufs of {@link ShapeTwo}. */
+export const ShapeTwoBuf = ShapeTwo.Buf;

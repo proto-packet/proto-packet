@@ -28,6 +28,7 @@ const mapShapeShape = pp.map(
 export const VariantFields = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three'],
+  ref: () => VariantFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -49,6 +50,15 @@ export const VariantFields = pp.struct({
       two: t1 === end ? undefined : Shape.read(r, t1, end, levels - 1),
       three: r.u8(start),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 1, 1);
+    const t1 = r.end(ends, 0);
+    Shape.check(r, start + 5, t1, levels - 1);
+    if (t1 !== end) {
+      Shape.check(r, t1, end, levels - 1);
+    }
   },
   compare(a, b) {
     let c = Shape.compare(a.one, b.one);
@@ -75,6 +85,62 @@ export const VariantFields = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link VariantFields}, which reads each field when it is got. */
+export class VariantFieldsRef extends pp.PacketRef {
+  get $type() {
+    return VariantFields;
+  }
+
+  get one() {
+    return Shape.view(this.$r, this.$start + 5, this.$r.end(this.$start + 1, 0));
+  }
+
+  get two() {
+    const start = this.$r.end(this.$start + 1, 0);
+    const end = this.$end;
+    return start === end ? undefined : Shape.view(this.$r, start, end);
+  }
+
+  get three() {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link VariantFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class VariantFieldsMut extends VariantFieldsRef {
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link VariantFields}, which owns its bytes & sets each field. */
+export class VariantFieldsBuf extends VariantFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(1, 1, 0, Shape, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(1, 1, 1, Shape, value, -1);
+  }
+}
+
 /**
  * A message with variant fields.
  *
@@ -93,6 +159,7 @@ export const VariantFields = pp.struct({
  */
 export const VariantMessage = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?'],
+  ref: () => VariantMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, VariantMessage.tags);
@@ -135,6 +202,23 @@ export const VariantMessage = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          Shape.check(r, m.start, m.end, levels - 1);
+          break;
+        case 2:
+          listShape.check(r, m.start, m.end, levels - 1);
+          break;
+        case 3:
+          mapShapeShape.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -156,3 +240,54 @@ export const VariantMessage = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link VariantMessage}, which finds each field when it is got. */
+export class VariantMessageRef extends pp.MessageRef {
+  get $type() {
+    return VariantMessage;
+  }
+
+  get one() {
+    return this.$get(1, Shape);
+  }
+
+  get two() {
+    return this.$get(2, listShape);
+  }
+
+  get three() {
+    return this.$get(3, mapShapeShape);
+  }
+}
+
+/** A buf of an encoded {@link VariantMessage}, which owns its bytes & sets each field. */
+export class VariantMessageBuf extends VariantMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, Shape, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, listShape, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, mapShapeShape, value);
+  }
+}

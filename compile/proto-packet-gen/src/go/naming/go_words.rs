@@ -105,6 +105,31 @@ pub(crate) const GO_STRUCT_METHODS: &[&str] = &[
     "UnmarshalJSON",
 ];
 
+/// The methods of the ref of a struct, which a getter can't be named.
+pub(crate) const GO_STRUCT_REF_METHODS: &[&str] =
+    &["AppendBinary", "Buf", "Decode", "MarshalBinary", "Validate"];
+
+/// The methods of the ref of a message, which a getter can't be named.
+pub(crate) const GO_MESSAGE_REF_METHODS: &[&str] = &[
+    "AppendBinary",
+    "Buf",
+    "Decode",
+    "MarshalBinary",
+    "UnknownFields",
+    "Validate",
+];
+
+/// The methods of the ref of a variant, which a getter can't be named.
+pub(crate) const GO_VARIANT_REF_METHODS: &[&str] = &[
+    "AppendBinary",
+    "Buf",
+    "Decode",
+    "MarshalBinary",
+    "Tag",
+    "Validate",
+    "Value",
+];
+
 /// The methods & the field of unknown fields of a generated message, which a field can't be named.
 pub(crate) const GO_MESSAGE_MEMBERS: &[&str] = &[
     "AppendBinary",

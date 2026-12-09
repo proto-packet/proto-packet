@@ -38,11 +38,12 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public sealed interface ListCases extends Packet, Comparable<ListCases> {
+public sealed interface ListCases extends Packet, Comparable<ListCases>, ListCasesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<ListCases> CODEC = Named.variant(ListCases::decode, ListCases::readJson);
+    Codec<ListCases> CODEC =
+            Named.variant(ListCases::decode, ListCasesRef::validate, ListCases::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -50,6 +51,21 @@ public sealed interface ListCases extends Packet, Comparable<ListCases> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Optional<ByteList>> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<ByteList>> asTwo() {
+        return this instanceof Two that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<SortedMap<String, Byte>>> asThree() {
+        return this instanceof Three that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(ListCases other) {

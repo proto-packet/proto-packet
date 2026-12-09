@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Messages.Collections_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Collections : global::System.IEquatable<global::ProtoPacket.Test.Messages.Collections_.Collections>, global::System.IComparable<global::ProtoPacket.Test.Messages.Collections_.Collections>
+public sealed partial class Collections : global::System.IEquatable<global::ProtoPacket.Test.Messages.Collections_.Collections>, global::System.IComparable<global::ProtoPacket.Test.Messages.Collections_.Collections>, global::ProtoPacket.Test.Messages.Collections_.ICollectionsView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -99,6 +99,17 @@ public sealed partial class Collections : global::System.IEquatable<global::Prot
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    global::System.Collections.Generic.IReadOnlyList<uint>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyList<ushort>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Four => Four;
+    global::System.Collections.Generic.IReadOnlyList<bool>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Five => Five;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Six => Six;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, uint>>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Seven => Seven;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Eight => Eight is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.Entry>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(e1.Key, e1.Value)) : null;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Nine => Nine;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Ten => Ten;
 
     /// <summary>
     /// Encodes the value.
@@ -240,7 +251,7 @@ public sealed partial class Collections : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="Collections"/>.
 /// </summary>
-public readonly struct CollectionsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Collections_.Collections>
+public readonly struct CollectionsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Collections_.Collections, global::ProtoPacket.Test.Messages.Collections_.CollectionsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -366,6 +377,59 @@ public readonly struct CollectionsCodec : global::ProtoPacket.Codecs.ICodec<glob
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.ListRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit3>.Validate(field, levels);
+                    break;
+                case 5:
+                    global::ProtoPacket.Codecs.ArrayRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>.Validate(field, levels);
+                    break;
+                case 6:
+                    global::ProtoPacket.Codecs.ArrayRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.Validate(field, levels);
+                    break;
+                case 7:
+                    global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>.Validate(field, levels);
+                    break;
+                case 8:
+                    global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>.Validate(field, levels);
+                    break;
+                case 9:
+                    global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Codecs.Digit2>.Validate(field, levels);
+                    break;
+                case 10:
+                    global::ProtoPacket.Codecs.SetRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Collections_.CollectionsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Collections_.CollectionsRef(source);
     }
 
     /// <summary>
@@ -625,4 +689,591 @@ public readonly struct CollectionsCodec : global::ProtoPacket.Codecs.ICodec<glob
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Collections"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct CollectionsRef : global::ProtoPacket.Test.Messages.Collections_.ICollectionsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal CollectionsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A list of fixed-size elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>? One => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ListRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A list of variable-size elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>? Two => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A list of messages.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>? Three => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// An array of fixed-size elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>? Four => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit3>.ReadRef(value) : null;
+
+    /// <summary>
+    /// An array of `bool` elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>? Five => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ArrayRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>.ReadRef(value) : null;
+
+    /// <summary>
+    /// An array of variable-size elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>? Six => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 6, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ArrayRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A map.
+    /// </summary>
+    public global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>? Seven => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 7, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A map of message keys &amp; values.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>? Eight => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 8, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A boxed array of messages.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>? Nine => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 9, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A set of messages.
+    /// </summary>
+    public global::ProtoPacket.SetRef<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>? Ten => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 10, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.SetRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    global::System.Collections.Generic.IReadOnlyList<uint>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Three => Three is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(v0, static e1 => e1) : null;
+    global::System.Collections.Generic.IReadOnlyList<ushort>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Four => Four;
+    global::System.Collections.Generic.IReadOnlyList<bool>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Five => Five;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Six => Six;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, uint>>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Seven => Seven;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Eight => Eight is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryRef>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(e1.Key, e1.Value)) : null;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Nine => Nine is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(v0, static e1 => e1) : null;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Ten => Ten is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Messages.Collections_.IEntryView>)new global::ProtoPacket.ViewCollection<global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(v0, static e1 => e1) : null;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Collections_.CollectionsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Collections_.Collections, global::ProtoPacket.Test.Messages.Collections_.CollectionsRef, global::ProtoPacket.Test.Messages.Collections_.CollectionsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Collections_.Collections Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Collections_.Collections, global::ProtoPacket.Test.Messages.Collections_.CollectionsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Collections"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class CollectionsBuf : global::ProtoPacket.Test.Messages.Collections_.ICollectionsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private CollectionsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyList<uint>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.One => AsRef().One;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Three => AsRef().Three is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(v0, static e1 => e1) : null;
+    global::System.Collections.Generic.IReadOnlyList<ushort>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Four => AsRef().Four;
+    global::System.Collections.Generic.IReadOnlyList<bool>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Five => AsRef().Five;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Six => AsRef().Six;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, uint>>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Seven => AsRef().Seven;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Eight => AsRef().Eight is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryRef>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(e1.Key, e1.Value)) : null;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Nine => AsRef().Nine is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(v0, static e1 => e1) : null;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? global::ProtoPacket.Test.Messages.Collections_.ICollectionsView.Ten => AsRef().Ten is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Messages.Collections_.IEntryView>)new global::ProtoPacket.ViewCollection<global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.IEntryView>(v0, static e1 => e1) : null;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static CollectionsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Collections_.Collections, global::ProtoPacket.Test.Messages.Collections_.CollectionsRef, global::ProtoPacket.Test.Messages.Collections_.CollectionsCodec>(bytes);
+        return new CollectionsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static CollectionsBuf From(global::ProtoPacket.Test.Messages.Collections_.Collections value)
+    {
+        return new CollectionsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Collections_.Collections, global::ProtoPacket.Test.Messages.Collections_.CollectionsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static CollectionsBuf From(global::ProtoPacket.Test.Messages.Collections_.CollectionsRef value)
+    {
+        return new CollectionsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Collections_.CollectionsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Collections_.CollectionsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Collections_.Collections Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Collections_.Collections, global::ProtoPacket.Test.Messages.Collections_.CollectionsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::System.Collections.Generic.List<uint>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.List<uint>, global::ProtoPacket.Codecs.ListCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::System.Collections.Generic.List<string>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.List<string>, global::ProtoPacket.Codecs.ListCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.List<global::ProtoPacket.Test.Messages.Collections_.Entry>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.List<global::ProtoPacket.Test.Messages.Collections_.Entry>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(ushort[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(bool[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>>(ref _bytes, 5, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(string[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string[], global::ProtoPacket.Codecs.ArrayCodec<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>(ref _bytes, 6, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 6);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(global::System.Collections.Generic.SortedDictionary<string, uint>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.SortedDictionary<string, uint>, global::ProtoPacket.Codecs.MapCodec<string, uint, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.U32Codec>>(ref _bytes, 7, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 7);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.Entry>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.Entry>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>>(ref _bytes, 8, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 8);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNine(global::ProtoPacket.Test.Messages.Collections_.Entry[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Messages.Collections_.Entry[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Codecs.Digit2>>(ref _bytes, 9, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 9);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>ten</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTen(global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Messages.Collections_.Entry>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Messages.Collections_.Entry>, global::ProtoPacket.Codecs.SetCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>>(ref _bytes, 10, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 10);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Collections"/>, from the values of the program.
+/// </summary>
+public readonly struct CollectionsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder>
+{
+    /// <summary>
+    /// A list of fixed-size elements.
+    /// </summary>
+    public global::ProtoPacket.BuildList<uint, global::ProtoPacket.Codecs.U32Codec>? One { get; init; }
+
+    /// <summary>
+    /// A list of variable-size elements.
+    /// </summary>
+    public global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>? Two { get; init; }
+
+    /// <summary>
+    /// A list of messages.
+    /// </summary>
+    public global::ProtoPacket.BuildList<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>? Three { get; init; }
+
+    /// <summary>
+    /// An array of fixed-size elements.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>? Four { get; init; }
+
+    /// <summary>
+    /// An array of `bool` elements.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>? Five { get; init; }
+
+    /// <summary>
+    /// An array of variable-size elements.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>? Six { get; init; }
+
+    /// <summary>
+    /// A map.
+    /// </summary>
+    public global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, uint, global::ProtoPacket.Codecs.U32Codec>? Seven { get; init; }
+
+    /// <summary>
+    /// A map of message keys &amp; values.
+    /// </summary>
+    public global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>? Eight { get; init; }
+
+    /// <summary>
+    /// A boxed array of messages.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Codecs.Digit2>? Nine { get; init; }
+
+    /// <summary>
+    /// A set of messages.
+    /// </summary>
+    public global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>? Ten { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder, global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder, global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder From(global::ProtoPacket.Test.Messages.Collections_.Collections value)
+    {
+        return new global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder
+        {
+            One = value.One is { } x0_0 ? global::ProtoPacket.BuildList<uint, global::ProtoPacket.Codecs.U32Codec>.Of(x0_0) : null,
+            Two = value.Two is { } x1_0 ? global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>.Of(x1_0) : null,
+            Three = value.Three is { } x2_0 ? global::ProtoPacket.BuildList<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>.Map(x2_0, static x2_1 => global::ProtoPacket.Test.Messages.Collections_.EntryBuilder.From(x2_1)) : null,
+            Four = value.Four is { } x3_0 ? global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>.Of(x3_0) : null,
+            Five = value.Five is { } x4_0 ? global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>.Of(x4_0) : null,
+            Six = value.Six is { } x5_0 ? global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.Of(x5_0) : null,
+            Seven = value.Seven is { } x6_0 ? global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, uint, global::ProtoPacket.Codecs.U32Codec>.Of(x6_0) : null,
+            Eight = value.Eight is { } x7_0 ? global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>.Map(x7_0, static x7_1 => x7_1.Key, static x7_1 => global::ProtoPacket.Test.Messages.Collections_.EntryBuilder.From(x7_1.Value)) : null,
+            Nine = value.Nine is { } x8_0 ? global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Codecs.Digit2>.Map(x8_0, static x8_1 => global::ProtoPacket.Test.Messages.Collections_.EntryBuilder.From(x8_1)) : null,
+            Ten = value.Ten is { } x9_0 ? global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>.Of(x9_0) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Collections_.CollectionsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.One is not null ? 1UL << 0 : 0;
+        bits |= value.Two is not null ? 1UL << 1 : 0;
+        bits |= value.Three is not null ? 1UL << 2 : 0;
+        bits |= value.Four is not null ? 1UL << 3 : 0;
+        bits |= value.Five is not null ? 1UL << 4 : 0;
+        bits |= value.Six is not null ? 1UL << 5 : 0;
+        bits |= value.Seven is not null ? 1UL << 6 : 0;
+        bits |= value.Eight is not null ? 1UL << 7 : 0;
+        bits |= value.Nine is not null ? 1UL << 8 : 0;
+        bits |= value.Ten is not null ? 1UL << 9 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.One is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.BuildList<uint, global::ProtoPacket.Codecs.U32Codec>>(ref writer, value0, levels);
+        }
+        if (value.Two is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>>(ref writer, value1, levels);
+        }
+        if (value.Three is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>>(ref writer, value2, levels);
+        }
+        if (value.Four is { } value3)
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>>(ref writer, value3, levels);
+        }
+        if (value.Five is { } value4)
+        {
+            message.Field(ref writer, 5);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>, global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>>(ref writer, value4, levels);
+        }
+        if (value.Six is { } value5)
+        {
+            message.Field(ref writer, 6);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>(ref writer, value5, levels);
+        }
+        if (value.Seven is { } value6)
+        {
+            message.Field(ref writer, 7);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, uint, global::ProtoPacket.Codecs.U32Codec>>(ref writer, value6, levels);
+        }
+        if (value.Eight is { } value7)
+        {
+            message.Field(ref writer, 8);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>, global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>>(ref writer, value7, levels);
+        }
+        if (value.Nine is { } value8)
+        {
+            message.Field(ref writer, 9);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Codecs.Digit2>>(ref writer, value8, levels);
+        }
+        if (value.Ten is { } value9)
+        {
+            message.Field(ref writer, 10);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>, global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>>(ref writer, value9, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Collections"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ICollectionsView
+{
+    /// <summary>
+    /// A list of fixed-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<uint>? One { get; }
+
+    /// <summary>
+    /// A list of variable-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<string>? Two { get; }
+
+    /// <summary>
+    /// A list of messages.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? Three { get; }
+
+    /// <summary>
+    /// An array of fixed-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<ushort>? Four { get; }
+
+    /// <summary>
+    /// An array of `bool` elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<bool>? Five { get; }
+
+    /// <summary>
+    /// An array of variable-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<string>? Six { get; }
+
+    /// <summary>
+    /// A map.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, uint>>? Seven { get; }
+
+    /// <summary>
+    /// A map of message keys &amp; values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Messages.Collections_.IEntryView, global::ProtoPacket.Test.Messages.Collections_.IEntryView>>? Eight { get; }
+
+    /// <summary>
+    /// A boxed array of messages.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? Nine { get; }
+
+    /// <summary>
+    /// A set of messages.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Messages.Collections_.IEntryView>? Ten { get; }
 }

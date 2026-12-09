@@ -37,12 +37,12 @@ import io.github.protopacket.json.JsonWriter
  */
 class Coords(
     /** A field renamed in Rust. */
-    val x: Int,
+    override val x: Int,
     /** A field whose setter another field has the name of. */
-    val y: Int,
+    override val y: Int,
     /** A field named like the setter of `y`, renamed in Rust. */
-    val setY: Int,
-) : Packet, Comparable<Coords> {
+    override val setY: Int,
+) : Packet, Comparable<Coords>, CoordsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(x: Int = this.x, y: Int = this.y, setY: Int = this.setY): Coords = Coords(x, y, setY)
 
@@ -105,7 +105,14 @@ class Coords(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Coords> = Named.struct(12, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Coords> =
+            Named.struct(
+                12,
+                ::decode,
+                { bytes, start, end, levels_ -> CoordsRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

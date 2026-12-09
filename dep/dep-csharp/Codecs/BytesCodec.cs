@@ -9,7 +9,7 @@ namespace ProtoPacket.Codecs;
 /// <remarks>
 /// In JSON, a value is its padded base-64 text.
 /// </remarks>
-public readonly struct BytesCodec : ICodec<byte[]>
+public readonly struct BytesCodec : IRefCodec<byte[], ReadOnlyMemory<byte>>
 {
     /// <inheritdoc/>
     public static int Size => Codec.VariableSize;
@@ -24,6 +24,17 @@ public readonly struct BytesCodec : ICodec<byte[]>
     public static byte[] Read(ReadOnlySpan<byte> source, int levels)
     {
         return source.ToArray();
+    }
+
+    /// <inheritdoc/>
+    public static void Validate(ReadOnlySpan<byte> source, int levels)
+    {
+    }
+
+    /// <inheritdoc/>
+    public static ReadOnlyMemory<byte> ReadRef(ReadOnlyMemory<byte> source)
+    {
+        return source;
     }
 
     /// <inheritdoc/>

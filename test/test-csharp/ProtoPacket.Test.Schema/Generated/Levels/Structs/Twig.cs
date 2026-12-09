@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Twig : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Twig>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Twig>
+public sealed partial class Twig : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Twig>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Twig>, global::ProtoPacket.Test.Levels.Structs.ITwigView
 {
     /// <summary>
     /// The leaf.
     /// </summary>
     public required global::ProtoPacket.Test.Levels.Structs.Leaf Leaf { get; set; }
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView global::ProtoPacket.Test.Levels.Structs.ITwigView.Leaf => Leaf;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class Twig : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Twig"/>.
 /// </summary>
-public readonly struct TwigCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Levels.Structs.Twig>
+public readonly struct TwigCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -188,6 +190,24 @@ public readonly struct TwigCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
         {
             Leaf = global::ProtoPacket.Test.Levels.Structs.LeafCodec.Read(source.Slice(0, 4), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 4);
+        global::ProtoPacket.Test.Levels.Structs.LeafCodec.Validate(source.Slice(0, 4), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.TwigRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.TwigRef(source);
     }
 
     /// <summary>
@@ -256,4 +276,263 @@ public readonly struct TwigCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Leaf = field0.Required("leaf"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Twig"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TwigRef : global::ProtoPacket.Test.Levels.Structs.ITwigView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TwigRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The leaf.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.LeafRef Leaf => global::ProtoPacket.Test.Levels.Structs.LeafCodec.ReadRef(_bytes.Slice(0, 4));
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView global::ProtoPacket.Test.Levels.Structs.ITwigView.Leaf => Leaf;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.TwigRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigRef, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.Twig Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Twig"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TwigBuf : global::ProtoPacket.Test.Levels.Structs.ITwigView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TwigBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView global::ProtoPacket.Test.Levels.Structs.ITwigView.Leaf => AsRef().Leaf;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TwigBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigRef, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(bytes);
+        return new TwigBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TwigBuf From(global::ProtoPacket.Test.Levels.Structs.Twig value)
+    {
+        return new TwigBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TwigBuf From(global::ProtoPacket.Test.Levels.Structs.TwigRef value)
+    {
+        return new TwigBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.TwigRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.TwigRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.TwigMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.TwigMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.Twig Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Twig"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct TwigMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TwigMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.TwigMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigRef, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Levels.Structs.TwigMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.TwigRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.TwigRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(_bytes.Span.Slice(0, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Twig"/>, from the values of the program.
+/// </summary>
+public readonly struct TwigBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.TwigBuilder>
+{
+    /// <summary>
+    /// The leaf.
+    /// </summary>
+    public required global::ProtoPacket.Test.Levels.Structs.LeafBuilder Leaf { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.TwigBuilder>.Size => 4;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.TwigBuilder, global::ProtoPacket.Test.Levels.Structs.TwigBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.TwigBuilder, global::ProtoPacket.Test.Levels.Structs.TwigBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.TwigBuilder From(global::ProtoPacket.Test.Levels.Structs.Twig value)
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.TwigBuilder
+        {
+            Leaf = global::ProtoPacket.Test.Levels.Structs.LeafBuilder.From(value.Leaf),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.TwigBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Levels.Structs.TwigBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Levels.Structs.LeafBuilder, global::ProtoPacket.Test.Levels.Structs.LeafBuilder>(ref writer, value.Leaf, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Twig"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITwigView
+{
+    /// <summary>
+    /// The leaf.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.ILeafView Leaf { get; }
 }

@@ -16,6 +16,7 @@ import io.github.protopacket.json.JsonWriter;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A chain of links, which ends at a case without a value.
@@ -30,11 +31,11 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface Chain extends Packet, Comparable<Chain> {
+public sealed interface Chain extends Packet, Comparable<Chain>, ChainView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<Chain> CODEC = Named.variant(Chain::decode, Chain::readJson);
+    Codec<Chain> CODEC = Named.variant(Chain::decode, ChainRef::validate, Chain::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -42,6 +43,16 @@ public sealed interface Chain extends Packet, Comparable<Chain> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default boolean isEnd() {
+        return this instanceof End;
+    }
+
+    @Override
+    default Optional<Link> asNext() {
+        return this instanceof Next that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(Chain other) {

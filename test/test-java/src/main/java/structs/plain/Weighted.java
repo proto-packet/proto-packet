@@ -27,12 +27,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Weighted implements Packet, Comparable<Weighted> {
+public final class Weighted implements Packet, Comparable<Weighted>, WeightedView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Weighted> CODEC =
-            Named.struct(8, Weighted::decode, Weighted::readJson);
+            Named.struct(8, Weighted::decode, WeightedRef::validate, Weighted::readJson);
 
     private int id;
     private float weight;

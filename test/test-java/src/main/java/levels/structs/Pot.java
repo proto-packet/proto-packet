@@ -30,11 +30,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Pot implements Packet, Comparable<Pot> {
+public final class Pot implements Packet, Comparable<Pot>, PotView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Pot> CODEC = Named.struct(Codec.VARIABLE, Pot::decode, Pot::readJson);
+    public static final Codec<Pot> CODEC =
+            Named.struct(Codec.VARIABLE, Pot::decode, PotRef::validate, Pot::readJson);
 
     private static final Codec<List<Bud>> BUDS_CODEC = Containers.list(Bud.CODEC);
     private Bud bud;

@@ -22,6 +22,72 @@ inline std::strong_ordering operator<=>(const Sizes& a, const Sizes& b) {
     return proto_packet::compare(a.old_names, b.old_names);
 }
 
+inline proto_packet::Result<SizesRef> SizesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::deprecated::Sizes>, SizesRef>(bytes);
+}
+
+inline Sizes SizesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::deprecated::Sizes>>(encoded_);
+}
+
+inline SizesBuf SizesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<SizesBuf>(encoded_);
+}
+
+inline std::uint8_t SizesRef::width() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline std::uint8_t SizesRef::old_width() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(1, 1));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::String> SizesRef::old_names() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::String>>(proto_packet::codec::entry_at(encoded_.subspan(2), 1, 0));
+}
+
+inline proto_packet::Result<SizesMut> SizesMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::deprecated::Sizes>, SizesMut>(bytes);
+}
+
+inline Sizes SizesMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error SizesMut::set_width(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error SizesMut::set_old_width(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline proto_packet::Result<SizesBuf> SizesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::deprecated::Sizes>, SizesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<SizesBuf> SizesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::deprecated::Sizes>, SizesBuf>(source);
+}
+
+inline Sizes SizesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error SizesBuf::set_width(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error SizesBuf::set_old_width(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+template <typename S>
+proto_packet::Error SizesBuf::set_old_names(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::String>>(encoded_, 2, 1, 0, value);
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {
@@ -117,6 +183,56 @@ inline Error Type<::deprecated::Sizes>::read_json(JsonReader& in, Value& value, 
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::deprecated::Sizes>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 2); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 1, levels); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(2), 1);
+    if (const Error error = check_entry<List<String>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::deprecated::Sizes>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<U8>(value.width, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<U8>(value.old_width, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<String>>(value.old_names, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::deprecated::Sizes>::write(const Builder& value, std::uint8_t* out) {
+    write_source<U8>(value.width, out);
+    write_source<U8>(value.old_width, out + 1);
+    EntryWriter entries(out + 2, 1);
+    entries.end(write_source<List<String>>(value.old_names, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

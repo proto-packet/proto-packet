@@ -36,16 +36,32 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface FunctionNames : Packet, Comparable<FunctionNames> {
+sealed interface FunctionNames : Packet, Comparable<FunctionNames>, FunctionNamesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asBytes(): Byte? = (this as? Bytes)?.value
+
+    override fun asRef_(): Byte? = (this as? Ref)?.value
+
+    override fun asVariant(): Byte? = (this as? Variant)?.value
+
+    override fun asView(): Byte? = (this as? View)?.value
 
     override fun compareTo(other: FunctionNames): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<FunctionNames> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<FunctionNames> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    FunctionNamesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

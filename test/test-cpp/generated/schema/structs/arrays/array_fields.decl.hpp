@@ -8,6 +8,8 @@
 
 namespace structs::arrays {
 
+class ArrayFieldsBuf;
+
 /// A struct with array fields of each kind of element.
 ///
 /// ```pps
@@ -69,6 +71,228 @@ inline bool operator==(const ArrayFields& a, const ArrayFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const ArrayFields& a, const ArrayFields& b);
 
+/// A view of an encoded `ArrayFields`, whose bytes were checked like decoding.
+class ArrayFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ArrayFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ArrayFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `ArrayFields`.
+    ArrayFields decode() const;
+
+    /// Copies the bytes to a buf.
+    ArrayFieldsBuf to_buf() const;
+
+    /// An array of fixed-size elements.
+    proto_packet::ListRef<proto_packet::codec::F32> one() const noexcept;
+
+    /// An array of `bool` elements.
+    proto_packet::ListRef<proto_packet::codec::Bool> two() const noexcept;
+
+    /// An array of structs.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::nested::Point>> three() const noexcept;
+
+    /// An array of arrays.
+    proto_packet::ListRef<proto_packet::codec::Array<proto_packet::codec::U8, 3>> four() const noexcept;
+
+    /// An optional array.
+    std::optional<proto_packet::ListRef<proto_packet::codec::U16>> five() const noexcept;
+
+    /// A list of arrays.
+    proto_packet::ListRef<proto_packet::codec::Array<proto_packet::codec::U32, 2>> six() const noexcept;
+
+    /// An array of variable-size elements.
+    proto_packet::ListRef<proto_packet::codec::String> seven() const noexcept;
+
+    /// An optional array of variable-size elements.
+    std::optional<proto_packet::ListRef<proto_packet::codec::List<proto_packet::codec::U8>>> eight() const noexcept;
+
+private:
+    friend class proto_packet::Result<ArrayFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ArrayFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `ArrayFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class ArrayFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ArrayFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ArrayFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    ArrayFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `ArrayFields`.
+    ArrayFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Sets the `five` field.
+    template <typename S>
+    proto_packet::Error set_five(const S& value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+private:
+    friend class proto_packet::Result<ArrayFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ArrayFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `ArrayFields` that owns its bytes, which were checked like decoding.
+class ArrayFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ArrayFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `ArrayFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ArrayFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ArrayFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ArrayFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    ArrayFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `ArrayFields`.
+    ArrayFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Sets the `five` field.
+    template <typename S>
+    proto_packet::Error set_five(const S& value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+    /// Sets the `six` field.
+    template <typename S>
+    proto_packet::Error set_six(const S& value);
+
+    /// Sets the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven(const S& value);
+
+    /// Sets the `eight` field.
+    template <typename S>
+    proto_packet::Error set_eight(const S& value);
+
+    /// Clears the `eight` field, so it is absent.
+    void clear_eight();
+
+private:
+    friend class proto_packet::Result<ArrayFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ArrayFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `ArrayFields` to encode, whose values can be borrowed.
+struct ArrayFieldsBuilder {
+    /// An array of fixed-size elements.
+    proto_packet::build::List<float> one;
+
+    /// An array of `bool` elements.
+    proto_packet::build::List<bool> two;
+
+    /// An array of structs.
+    proto_packet::build::List<::structs::nested::Point> three;
+
+    /// An array of arrays.
+    proto_packet::build::List<std::span<const std::uint8_t, 3>> four;
+
+    /// An optional array.
+    std::optional<proto_packet::build::List<std::uint16_t>> five;
+
+    /// A list of arrays.
+    proto_packet::build::List<proto_packet::build::List<std::uint32_t>> six;
+
+    /// An array of variable-size elements.
+    proto_packet::build::List<std::string_view> seven;
+
+    /// An optional array of variable-size elements.
+    std::optional<proto_packet::build::List<proto_packet::Bytes>> eight;
+};
+
 } // namespace structs::arrays
 
 namespace proto_packet::codec {
@@ -77,12 +301,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::arrays::ArrayFields> : Traits {
     using Value = ::structs::arrays::ArrayFields;
+    using Ref = ::structs::arrays::ArrayFieldsRef;
+    using Builder = ::structs::arrays::ArrayFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

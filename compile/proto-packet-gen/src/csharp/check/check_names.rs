@@ -25,7 +25,7 @@ impl CSharpGenerator {
     ///
     /// # Note
     /// - No class can be named like one of its members.
-    /// - Each type declaration has two types. (see [Self::type_dec_idents])
+    /// - Each type declaration has many types. (see [Self::type_dec_idents])
     fn check_type_names(
         &self,
         errors: NameErrors<'_>,
@@ -38,6 +38,7 @@ impl CSharpGenerator {
         }
         errors.check_types(type_decs.iter().flat_map(|type_dec: &TypeDec| {
             self.type_dec_idents(type_dec)
+                .into_iter()
                 .map(|name: String| (type_dec.type_name(), name))
         }))?;
         errors.check_type_files(

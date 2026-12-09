@@ -33,6 +33,71 @@ inline std::strong_ordering operator<=>(const FunctionNames& a, const FunctionNa
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::names::FunctionNames>>(a, b);
 }
 
+inline proto_packet::Result<FunctionNamesRef> FunctionNamesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::names::FunctionNames>, FunctionNamesRef>(bytes);
+}
+
+inline FunctionNames FunctionNamesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::names::FunctionNames>>(encoded_);
+}
+
+inline FunctionNamesBuf FunctionNamesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FunctionNamesBuf>(encoded_);
+}
+
+inline std::uint16_t FunctionNamesRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes FunctionNamesRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::as_bytes() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U8>(encoded_, 1);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::as_ref() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U8>(encoded_, 2);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::as_variant() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U8>(encoded_, 3);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::as_view() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U8>(encoded_, 4);
+}
+
+inline proto_packet::Result<FunctionNamesBuf> FunctionNamesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::names::FunctionNames>, FunctionNamesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FunctionNamesBuf> FunctionNamesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::names::FunctionNames>, FunctionNamesBuf>(source);
+}
+
+inline FunctionNames FunctionNamesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_bytes(std::uint8_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_ref(std::uint8_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U8>(encoded_, 2, value);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_variant(std::uint8_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U8>(encoded_, 3, value);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_view(std::uint8_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U8>(encoded_, 4, value);
+}
+
 } // namespace variants::names
 
 namespace proto_packet::codec {
@@ -206,6 +271,86 @@ inline Error Type<::variants::names::FunctionNames>::read_json(JsonReader& in, V
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::variants::names::FunctionNames>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1:
+        case 2:
+        case 3:
+        case 4: {
+            return check_value<U8>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::variants::names::FunctionNames>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<U8>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<U8>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 2: {
+            if (const Error error = measure_source<U8>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 3: {
+            if (const Error error = measure_source<U8>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::variants::names::FunctionNames>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<U8>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<U8>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        case 2: {
+            return write_source<U8>(std::get<2>(value.value).value, write_tag(out, 3));
+        }
+        default: {
+            return write_source<U8>(std::get<3>(value.value).value, write_tag(out, 4));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

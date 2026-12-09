@@ -16,6 +16,64 @@ inline std::strong_ordering operator<=>(const Bud& a, const Bud& b) {
     return proto_packet::compare(a.leaf, b.leaf);
 }
 
+inline proto_packet::Result<BudRef> BudRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Bud>, BudRef>(bytes);
+}
+
+inline Bud BudRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_);
+}
+
+inline BudBuf BudRef::to_buf() const {
+    return proto_packet::codec::copied_buf<BudBuf>(encoded_);
+}
+
+inline std::optional<::levels::structs::LeafRef> BudRef::leaf() const noexcept {
+    if ((encoded_[4] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_.subspan(0, 4));
+}
+
+inline proto_packet::Result<BudMut> BudMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Bud>, BudMut>(bytes);
+}
+
+inline Bud BudMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BudMut::set_leaf(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 0, value, 4, 1U);
+}
+
+inline void BudMut::clear_leaf() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 4, 4, 1U);
+}
+
+inline proto_packet::Result<BudBuf> BudBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::levels::structs::Bud>, BudBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<BudBuf> BudBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::levels::structs::Bud>, BudBuf>(source);
+}
+
+inline Bud BudBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BudBuf::set_leaf(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 0, value, 4, 1U);
+}
+
+inline void BudBuf::clear_leaf() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 4, 4, 1U);
+}
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {
@@ -80,6 +138,23 @@ inline Error Type<::levels::structs::Bud>::read_json(JsonReader& in, Value& valu
         }
         return in.skip();
     });
+}
+
+inline Error Type<::levels::structs::Bud>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<Type<::levels::structs::Leaf>>(p, (p[4] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[4], 1); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::levels::structs::Bud>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

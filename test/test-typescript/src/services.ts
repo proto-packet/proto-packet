@@ -26,8 +26,9 @@ export interface GreetRequest {
 }
 
 /** The codec of {@link GreetRequest}, with its binary & JSON functions. */
-export const GreetRequest: pp.Message<GreetRequest> = pp.message({
+export const GreetRequest: pp.Message<GreetRequest, GreetRequestRef> = pp.message({
   fields: ['name:1?'],
+  ref: () => GreetRequestRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, GreetRequest.tags);
@@ -54,6 +55,17 @@ export const GreetRequest: pp.Message<GreetRequest> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.name !== undefined) {
@@ -65,6 +77,43 @@ export const GreetRequest: pp.Message<GreetRequest> = pp.message({
     return { name: pp.field(pp.string, f[0], levels) };
   },
 });
+
+/** The read-only fields of {@link GreetRequest}, which its native value & its forms have. */
+export interface GreetRequestView {
+  /** The name to greet. */
+  readonly name?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link GreetRequest}, which finds each field when it is got. */
+export class GreetRequestRef extends pp.MessageRef<GreetRequest> implements GreetRequestView {
+  protected override get $type(): pp.Message<GreetRequest, GreetRequestRef> {
+    return GreetRequest;
+  }
+
+  /** The name to greet. */
+  get name(): string | undefined {
+    return this.$get(1, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link GreetRequest}, which owns its bytes & sets each field. */
+export class GreetRequestBuf extends GreetRequestRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get name(): string | undefined {
+    return super.name;
+  }
+
+  override set name(value: string | undefined) {
+    this.$set(1, pp.string, value);
+  }
+}
 
 /**
  * A greeting response.
@@ -85,8 +134,9 @@ export interface GreetResponse {
 }
 
 /** The codec of {@link GreetResponse}, with its binary & JSON functions. */
-export const GreetResponse: pp.Message<GreetResponse> = pp.message({
+export const GreetResponse: pp.Message<GreetResponse, GreetResponseRef> = pp.message({
   fields: ['greeting:1?'],
+  ref: () => GreetResponseRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, GreetResponse.tags);
@@ -113,6 +163,17 @@ export const GreetResponse: pp.Message<GreetResponse> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.greeting !== undefined) {
@@ -124,6 +185,43 @@ export const GreetResponse: pp.Message<GreetResponse> = pp.message({
     return { greeting: pp.field(pp.string, f[0], levels) };
   },
 });
+
+/** The read-only fields of {@link GreetResponse}, which its native value & its forms have. */
+export interface GreetResponseView {
+  /** The greeting. */
+  readonly greeting?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link GreetResponse}, which finds each field when it is got. */
+export class GreetResponseRef extends pp.MessageRef<GreetResponse> implements GreetResponseView {
+  protected override get $type(): pp.Message<GreetResponse, GreetResponseRef> {
+    return GreetResponse;
+  }
+
+  /** The greeting. */
+  get greeting(): string | undefined {
+    return this.$get(1, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link GreetResponse}, which owns its bytes & sets each field. */
+export class GreetResponseBuf extends GreetResponseRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get greeting(): string | undefined {
+    return super.greeting;
+  }
+
+  override set greeting(value: string | undefined) {
+    this.$set(1, pp.string, value);
+  }
+}
 
 /**
  * A greeter.

@@ -120,6 +120,44 @@ impl GoCode {
 }
 
 impl GoCode {
+    //! Sub Writers
+
+    /// Creates a writer of code to write into this one later, whose temporary variables follow.
+    pub(crate) fn sub(&self) -> Self {
+        Self {
+            buffer: CodeBuffer::new("\t", "\n", 1024),
+            level: 0,
+            temps: self.temps,
+        }
+    }
+
+    /// Checks if the writer has no code.
+    pub(crate) fn is_empty(&self) -> bool {
+        self.buffer.is_empty()
+    }
+
+    /// Writes the code of the `sub` writer at the current level, & continues its temporary
+    /// variables.
+    pub(crate) fn join(&mut self, sub: Self) {
+        self.temps = sub.temps;
+        let code: String = sub.into_code();
+        if !code.is_empty() {
+            self.line(code.trim_end_matches('\n'));
+        }
+    }
+
+    /// Gets the code of the `sub` writer, indented a level, to put inside braces in a line.
+    pub(crate) fn indented(sub: Self) -> String {
+        let code: String = sub.into_code();
+        code.trim_end_matches('\n')
+            .split('\n')
+            .map(|line: &str| format!("\t{line}"))
+            .collect::<Vec<String>>()
+            .join("\n")
+    }
+}
+
+impl GoCode {
     //! Export
 
     /// Gets the code.

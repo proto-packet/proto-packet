@@ -13,7 +13,7 @@ namespace ProtoPacket.Codecs;
 /// <item>The values are ordered by their UTF-8 bytes, the order of their code points.</item>
 /// </list>
 /// </remarks>
-public readonly struct StringCodec : ICodec<string>
+public readonly struct StringCodec : IRefCodec<string, string>
 {
     /// <inheritdoc/>
     public static int Size => Codec.VariableSize;
@@ -35,6 +35,24 @@ public readonly struct StringCodec : ICodec<string>
             throw new PacketException(PacketError.InvalidUtf8);
         }
         return Encoding.UTF8.GetString(source);
+    }
+
+    /// <inheritdoc/>
+    public static void Validate(ReadOnlySpan<byte> source, int levels)
+    {
+        if (!System.Text.Unicode.Utf8.IsValid(source))
+        {
+            throw new PacketException(PacketError.InvalidUtf8);
+        }
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// A string is decoded each time it is read.
+    /// </remarks>
+    public static string ReadRef(ReadOnlyMemory<byte> source)
+    {
+        return Encoding.UTF8.GetString(source.Span);
     }
 
     /// <inheritdoc/>

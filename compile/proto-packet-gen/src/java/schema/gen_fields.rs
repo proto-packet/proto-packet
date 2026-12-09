@@ -97,7 +97,7 @@ impl JavaGenerator {
     }
 
     /// Gets the code name of the `field` in a doc comment.
-    fn doc_name(&self, field: &StoredField) -> String {
+    pub(crate) fn doc_name(&self, field: &StoredField) -> String {
         format!("{{@code {}}}", field.field.schema_name)
     }
 
@@ -251,7 +251,7 @@ impl JavaGenerator {
     }
 
     /// Generates the function that clears the `field`.
-    fn gen_clear(&self, field: &StoredField) -> Function {
+    pub(crate) fn gen_clear(&self, field: &StoredField) -> Function {
         let mut function: Function = Function::from(Signature::from(field.field.function("clear")))
             .with_access(Access::Public);
         function.add_comment(format!(" Clears {}.", self.doc_name(field)));
@@ -264,7 +264,7 @@ impl JavaGenerator {
     }
 
     /// Generates the function that clears the `field` & returns the type with the `noun`.
-    fn gen_without(&self, file: &JavaFile, field: &StoredField, noun: &str) -> Function {
+    pub(crate) fn gen_without(&self, file: &JavaFile, field: &StoredField, noun: &str) -> Function {
         let mut function: Function =
             self.gen_public_function(field.field.function("without").as_str(), file.type_name());
         function.add_comment(format!(" Clears {}.", self.doc_name(field)));

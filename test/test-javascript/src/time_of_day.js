@@ -2,8 +2,8 @@
 
 import * as pp from 'proto-packet';
 
-const array2TimeOfDay = pp.array(pp.timeOfDay, 2);
 const listTimeOfDay = pp.list(pp.timeOfDay);
+const array2TimeOfDay = pp.array(pp.timeOfDay, 2);
 const listHours = pp.list(() => Hours);
 
 /**
@@ -22,6 +22,7 @@ const listHours = pp.list(() => Hours);
 export const Hours = pp.struct({
   size: 16,
   fields: ['opens', 'closes'],
+  ref: () => HoursRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.timeOfDay(value.opens);
@@ -30,6 +31,11 @@ export const Hours = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { opens: r.timeOfDay(start), closes: r.timeOfDay(start + 8) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.timeOfDay(start);
+    r.timeOfDay(start + 8);
   },
   compare(a, b) {
     let c = pp.timeOfDay.compare(a.opens, b.opens);
@@ -46,6 +52,48 @@ export const Hours = pp.struct({
     return { opens: pp.required(pp.timeOfDay, f[0], levels), closes: pp.required(pp.timeOfDay, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Hours}, which reads each field when it is got. */
+export class HoursRef extends pp.PacketRef {
+  get $type() {
+    return Hours;
+  }
+
+  get opens() {
+    return this.$r.timeOfDay(this.$start);
+  }
+
+  get closes() {
+    return this.$r.timeOfDay(this.$start + 8);
+  }
+}
+
+/** A ref of an encoded {@link Hours} in the program's bytes, whose fixed-size fields are set in place. */
+export class HoursMut extends HoursRef {
+  get opens() {
+    return super.opens;
+  }
+
+  set opens(value) {
+    this.$setBytes(0, pp.timeOfDay, value);
+  }
+
+  get closes() {
+    return super.closes;
+  }
+
+  set closes(value) {
+    this.$setBytes(8, pp.timeOfDay, value);
+  }
+}
+
+/** A buf of an encoded {@link Hours}, which owns its bytes & sets each field. */
+export class HoursBuf extends HoursMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with `timeofday` fields of each kind.
@@ -72,6 +120,7 @@ export const Hours = pp.struct({
 export const TimeOfDayFields = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three', 'four', 'five'],
+  ref: () => TimeOfDayFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -101,6 +150,21 @@ export const TimeOfDayFields = pp.struct({
       four: array2TimeOfDay.read(r, start + 16, start + 32, levels - 1),
       five: listHours.read(r, t1, end, levels - 1),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 33, 1);
+    const t1 = r.end(ends, 0);
+    r.unused(start + 32, 1);
+    r.timeOfDay(start);
+    if (r.bit(start + 32, 0)) {
+      r.timeOfDay(start + 8);
+    } else {
+      r.absent(start + 8, 8);
+    }
+    listTimeOfDay.check(r, start + 37, t1, levels - 1);
+    array2TimeOfDay.check(r, start + 16, start + 32, levels - 1);
+    listHours.check(r, t1, end, levels - 1);
   },
   compare(a, b) {
     let c = pp.timeOfDay.compare(a.one, b.one);
@@ -135,6 +199,84 @@ export const TimeOfDayFields = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link TimeOfDayFields}, which reads each field when it is got. */
+export class TimeOfDayFieldsRef extends pp.PacketRef {
+  get $type() {
+    return TimeOfDayFields;
+  }
+
+  get one() {
+    return this.$r.timeOfDay(this.$start);
+  }
+
+  get two() {
+    return this.$r.bit(this.$start + 32, 0) ? this.$r.timeOfDay(this.$start + 8) : undefined;
+  }
+
+  get three() {
+    return listTimeOfDay.view(this.$r, this.$start + 37, this.$r.end(this.$start + 33, 0));
+  }
+
+  get four() {
+    return array2TimeOfDay.view(this.$r, this.$start + 16, this.$start + 32);
+  }
+
+  get five() {
+    return listHours.view(this.$r, this.$r.end(this.$start + 33, 0), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link TimeOfDayFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class TimeOfDayFieldsMut extends TimeOfDayFieldsRef {
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setBytes(0, pp.timeOfDay, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setOption(8, pp.timeOfDay, value, 32, 0);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setBytes(16, array2TimeOfDay, value);
+  }
+}
+
+/** A buf of an encoded {@link TimeOfDayFields}, which owns its bytes & sets each field. */
+export class TimeOfDayFieldsBuf extends TimeOfDayFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(33, 1, 0, listTimeOfDay, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setTail(33, 1, 1, listHours, value);
+  }
+}
+
 /**
  * A message with a `timeofday` field.
  *
@@ -147,6 +289,7 @@ export const TimeOfDayFields = pp.struct({
  */
 export const TimeOfDayMessage = pp.message({
   fields: ['one:1?'],
+  ref: () => TimeOfDayMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, TimeOfDayMessage.tags);
@@ -173,6 +316,17 @@ export const TimeOfDayMessage = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.timeOfDay(m.fixed(8));
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -184,6 +338,33 @@ export const TimeOfDayMessage = pp.message({
     return { one: pp.field(pp.timeOfDay, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link TimeOfDayMessage}, which finds each field when it is got. */
+export class TimeOfDayMessageRef extends pp.MessageRef {
+  get $type() {
+    return TimeOfDayMessage;
+  }
+
+  get one() {
+    return this.$get(1, pp.timeOfDay);
+  }
+}
+
+/** A buf of an encoded {@link TimeOfDayMessage}, which owns its bytes & sets each field. */
+export class TimeOfDayMessageBuf extends TimeOfDayMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, pp.timeOfDay, value);
+  }
+}
 
 /**
  * A variant with a `timeofday` case.
@@ -218,6 +399,22 @@ export const TimeOfDayCase = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.timeOfDay(r.exact(start + 2, end, 8));
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: r.timeOfDay(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -233,3 +430,9 @@ export const TimeOfDayCase = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link TimeOfDayCase}. */
+export const TimeOfDayCaseRef = TimeOfDayCase.Ref;
+
+/** The class of the bufs of {@link TimeOfDayCase}. */
+export const TimeOfDayCaseBuf = TimeOfDayCase.Buf;

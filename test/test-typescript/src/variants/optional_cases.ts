@@ -73,7 +73,7 @@ export type GeneralCases =
   | pp.UnknownCase;
 
 /** The codec of {@link GeneralCases}, with its binary & JSON functions. */
-export const GeneralCases: pp.Variant<GeneralCases> = pp.variant({
+export const GeneralCases: pp.Variant<GeneralCases, GeneralCasesRef, GeneralCasesBuf> = pp.variant({
   cases: ['One:1', 'Two:2', 'Three:3', 'Four:4'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -114,6 +114,37 @@ export const GeneralCases: pp.Variant<GeneralCases> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        optionBool.check(r, r.exact(start + 2, end, 2), end, levels - 1);
+        break;
+      case 2:
+        optionUuid.check(r, r.exact(start + 2, end, 17), end, levels - 1);
+        break;
+      case 3:
+        optionChar.check(r, r.exact(start + 2, end, 5), end, levels - 1);
+        break;
+      case 4:
+        optionString.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: optionBool.view(r, start + 2, end) };
+      case 2:
+        return { case: 'Two', value: optionUuid.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Three', value: optionChar.view(r, start + 2, end) };
+      case 4:
+        return { case: 'Four', value: optionString.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -141,6 +172,42 @@ export const GeneralCases: pp.Variant<GeneralCases> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link GeneralCases}, which its native value & its forms have. */
+export type GeneralCasesView =
+  | {
+      /** An optional `bool` case. */
+      readonly case: 'One';
+      readonly value: boolean | null;
+    }
+  | {
+      /** An optional `uuid` case. */
+      readonly case: 'Two';
+      readonly value: string | null;
+    }
+  | {
+      /** An optional `char` case. */
+      readonly case: 'Three';
+      readonly value: string | null;
+    }
+  | {
+      /** An optional `string` case. */
+      readonly case: 'Four';
+      readonly value: string | null;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link GeneralCases}, with its case & the view of its value. */
+export type GeneralCasesRef = pp.VariantRef<GeneralCases> & GeneralCasesView;
+
+/** A buf of an encoded {@link GeneralCases}, which owns its bytes & is set to a value. */
+export type GeneralCasesBuf = pp.VariantBuf<GeneralCases> & GeneralCasesView;
+
+/** The class of the refs of {@link GeneralCases}. */
+export const GeneralCasesRef: pp.PacketClass<GeneralCases, GeneralCasesRef> = GeneralCases.Ref;
+
+/** The class of the bufs of {@link GeneralCases}. */
+export const GeneralCasesBuf: pp.PacketClass<GeneralCases, GeneralCasesBuf> = GeneralCases.Buf;
 
 /**
  * A variant with optional integer cases.
@@ -233,7 +300,7 @@ export type IntegerCases =
   | pp.UnknownCase;
 
 /** The codec of {@link IntegerCases}, with its binary & JSON functions. */
-export const IntegerCases: pp.Variant<IntegerCases> = pp.variant({
+export const IntegerCases: pp.Variant<IntegerCases, IntegerCasesRef, IntegerCasesBuf> = pp.variant({
   cases: ['One:1', 'Two:2', 'Three:3', 'Four:4', 'Five:5', 'Six:6', 'Seven:7', 'Eight:8', 'Nine:9', 'Ten:10'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -310,6 +377,67 @@ export const IntegerCases: pp.Variant<IntegerCases> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        optionU8.check(r, r.exact(start + 2, end, 2), end, levels - 1);
+        break;
+      case 2:
+        optionU16.check(r, r.exact(start + 2, end, 3), end, levels - 1);
+        break;
+      case 3:
+        optionU32.check(r, r.exact(start + 2, end, 5), end, levels - 1);
+        break;
+      case 4:
+        optionU64.check(r, r.exact(start + 2, end, 9), end, levels - 1);
+        break;
+      case 5:
+        optionU128.check(r, r.exact(start + 2, end, 17), end, levels - 1);
+        break;
+      case 6:
+        optionI8.check(r, r.exact(start + 2, end, 2), end, levels - 1);
+        break;
+      case 7:
+        optionI16.check(r, r.exact(start + 2, end, 3), end, levels - 1);
+        break;
+      case 8:
+        optionI32.check(r, r.exact(start + 2, end, 5), end, levels - 1);
+        break;
+      case 9:
+        optionI64.check(r, r.exact(start + 2, end, 9), end, levels - 1);
+        break;
+      case 10:
+        optionI128.check(r, r.exact(start + 2, end, 17), end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: optionU8.view(r, start + 2, end) };
+      case 2:
+        return { case: 'Two', value: optionU16.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Three', value: optionU32.view(r, start + 2, end) };
+      case 4:
+        return { case: 'Four', value: optionU64.view(r, start + 2, end) };
+      case 5:
+        return { case: 'Five', value: optionU128.view(r, start + 2, end) };
+      case 6:
+        return { case: 'Six', value: optionI8.view(r, start + 2, end) };
+      case 7:
+        return { case: 'Seven', value: optionI16.view(r, start + 2, end) };
+      case 8:
+        return { case: 'Eight', value: optionI32.view(r, start + 2, end) };
+      case 9:
+        return { case: 'Nine', value: optionI64.view(r, start + 2, end) };
+      case 10:
+        return { case: 'Ten', value: optionI128.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -362,6 +490,72 @@ export const IntegerCases: pp.Variant<IntegerCases> = pp.variant({
   },
 });
 
+/** The read-only cases of {@link IntegerCases}, which its native value & its forms have. */
+export type IntegerCasesView =
+  | {
+      /** An optional `u8` case. */
+      readonly case: 'One';
+      readonly value: number | null;
+    }
+  | {
+      /** An optional `u16` case. */
+      readonly case: 'Two';
+      readonly value: number | null;
+    }
+  | {
+      /** An optional `u32` case. */
+      readonly case: 'Three';
+      readonly value: number | null;
+    }
+  | {
+      /** An optional `u64` case. */
+      readonly case: 'Four';
+      readonly value: bigint | null;
+    }
+  | {
+      /** An optional `u128` case. */
+      readonly case: 'Five';
+      readonly value: bigint | null;
+    }
+  | {
+      /** An optional `i8` case. */
+      readonly case: 'Six';
+      readonly value: number | null;
+    }
+  | {
+      /** An optional `i16` case. */
+      readonly case: 'Seven';
+      readonly value: number | null;
+    }
+  | {
+      /** An optional `i32` case. */
+      readonly case: 'Eight';
+      readonly value: number | null;
+    }
+  | {
+      /** An optional `i64` case. */
+      readonly case: 'Nine';
+      readonly value: bigint | null;
+    }
+  | {
+      /** An optional `i128` case. */
+      readonly case: 'Ten';
+      readonly value: bigint | null;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link IntegerCases}, with its case & the view of its value. */
+export type IntegerCasesRef = pp.VariantRef<IntegerCases> & IntegerCasesView;
+
+/** A buf of an encoded {@link IntegerCases}, which owns its bytes & is set to a value. */
+export type IntegerCasesBuf = pp.VariantBuf<IntegerCases> & IntegerCasesView;
+
+/** The class of the refs of {@link IntegerCases}. */
+export const IntegerCasesRef: pp.PacketClass<IntegerCases, IntegerCasesRef> = IntegerCases.Ref;
+
+/** The class of the bufs of {@link IntegerCases}. */
+export const IntegerCasesBuf: pp.PacketClass<IntegerCases, IntegerCasesBuf> = IntegerCases.Buf;
+
 /**
  * A variant with optional float cases.
  *
@@ -389,7 +583,7 @@ export type FloatCases =
   | pp.UnknownCase;
 
 /** The codec of {@link FloatCases}, with its binary & JSON functions. */
-export const FloatCases: pp.Variant<FloatCases> = pp.variant({
+export const FloatCases: pp.Variant<FloatCases, FloatCasesRef, FloatCasesBuf> = pp.variant({
   cases: ['One:1', 'Two:2'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -418,6 +612,27 @@ export const FloatCases: pp.Variant<FloatCases> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        optionF32.check(r, r.exact(start + 2, end, 5), end, levels - 1);
+        break;
+      case 2:
+        optionF64.check(r, r.exact(start + 2, end, 9), end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: optionF32.view(r, start + 2, end) };
+      case 2:
+        return { case: 'Two', value: optionF64.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -437,6 +652,32 @@ export const FloatCases: pp.Variant<FloatCases> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link FloatCases}, which its native value & its forms have. */
+export type FloatCasesView =
+  | {
+      /** An optional `f32` case. */
+      readonly case: 'One';
+      readonly value: number | null;
+    }
+  | {
+      /** An optional `f64` case. */
+      readonly case: 'Two';
+      readonly value: number | null;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link FloatCases}, with its case & the view of its value. */
+export type FloatCasesRef = pp.VariantRef<FloatCases> & FloatCasesView;
+
+/** A buf of an encoded {@link FloatCases}, which owns its bytes & is set to a value. */
+export type FloatCasesBuf = pp.VariantBuf<FloatCases> & FloatCasesView;
+
+/** The class of the refs of {@link FloatCases}. */
+export const FloatCasesRef: pp.PacketClass<FloatCases, FloatCasesRef> = FloatCases.Ref;
+
+/** The class of the bufs of {@link FloatCases}. */
+export const FloatCasesBuf: pp.PacketClass<FloatCases, FloatCasesBuf> = FloatCases.Buf;
 
 /**
  * A variant with optional time cases.
@@ -489,7 +730,7 @@ export type TimeCases =
   | pp.UnknownCase;
 
 /** The codec of {@link TimeCases}, with its binary & JSON functions. */
-export const TimeCases: pp.Variant<TimeCases> = pp.variant({
+export const TimeCases: pp.Variant<TimeCases, TimeCasesRef, TimeCasesBuf> = pp.variant({
   cases: ['One:1', 'Two:2', 'Three:3', 'Four:4', 'Five:5'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -536,6 +777,42 @@ export const TimeCases: pp.Variant<TimeCases> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        optionNanotime.check(r, r.exact(start + 2, end, 9), end, levels - 1);
+        break;
+      case 2:
+        optionMicrotime.check(r, r.exact(start + 2, end, 9), end, levels - 1);
+        break;
+      case 3:
+        optionMillitime.check(r, r.exact(start + 2, end, 9), end, levels - 1);
+        break;
+      case 4:
+        optionDate.check(r, r.exact(start + 2, end, 5), end, levels - 1);
+        break;
+      case 5:
+        optionDuration.check(r, r.exact(start + 2, end, 9), end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: optionNanotime.view(r, start + 2, end) };
+      case 2:
+        return { case: 'Two', value: optionMicrotime.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Three', value: optionMillitime.view(r, start + 2, end) };
+      case 4:
+        return { case: 'Four', value: optionDate.view(r, start + 2, end) };
+      case 5:
+        return { case: 'Five', value: optionDuration.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -567,6 +844,47 @@ export const TimeCases: pp.Variant<TimeCases> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link TimeCases}, which its native value & its forms have. */
+export type TimeCasesView =
+  | {
+      /** An optional `nanotime` case. */
+      readonly case: 'One';
+      readonly value: bigint | null;
+    }
+  | {
+      /** An optional `microtime` case. */
+      readonly case: 'Two';
+      readonly value: bigint | null;
+    }
+  | {
+      /** An optional `millitime` case. */
+      readonly case: 'Three';
+      readonly value: bigint | null;
+    }
+  | {
+      /** An optional `date` case. */
+      readonly case: 'Four';
+      readonly value: number | null;
+    }
+  | {
+      /** An optional `duration` case. */
+      readonly case: 'Five';
+      readonly value: bigint | null;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link TimeCases}, with its case & the view of its value. */
+export type TimeCasesRef = pp.VariantRef<TimeCases> & TimeCasesView;
+
+/** A buf of an encoded {@link TimeCases}, which owns its bytes & is set to a value. */
+export type TimeCasesBuf = pp.VariantBuf<TimeCases> & TimeCasesView;
+
+/** The class of the refs of {@link TimeCases}. */
+export const TimeCasesRef: pp.PacketClass<TimeCases, TimeCasesRef> = TimeCases.Ref;
+
+/** The class of the bufs of {@link TimeCases}. */
+export const TimeCasesBuf: pp.PacketClass<TimeCases, TimeCasesBuf> = TimeCases.Buf;
 
 /**
  * A variant with optional list cases.
@@ -603,7 +921,7 @@ export type ListCases =
   | pp.UnknownCase;
 
 /** The codec of {@link ListCases}, with its binary & JSON functions. */
-export const ListCases: pp.Variant<ListCases> = pp.variant({
+export const ListCases: pp.Variant<ListCases, ListCasesRef, ListCasesBuf> = pp.variant({
   cases: ['One:1', 'Two:2', 'Three:3'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -638,6 +956,32 @@ export const ListCases: pp.Variant<ListCases> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        optionArray3U8.check(r, r.exact(start + 2, end, 4), end, levels - 1);
+        break;
+      case 2:
+        optionBytes.check(r, start + 2, end, levels - 1);
+        break;
+      case 3:
+        optionMapStringU8.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: optionArray3U8.view(r, start + 2, end) };
+      case 2:
+        return { case: 'Two', value: optionBytes.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Three', value: optionMapStringU8.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -662,6 +1006,37 @@ export const ListCases: pp.Variant<ListCases> = pp.variant({
   },
 });
 
+/** The read-only cases of {@link ListCases}, which its native value & its forms have. */
+export type ListCasesView =
+  | {
+      /** An optional array case. */
+      readonly case: 'One';
+      readonly value: Uint8Array | null;
+    }
+  | {
+      /** An optional list case. */
+      readonly case: 'Two';
+      readonly value: Uint8Array | null;
+    }
+  | {
+      /** An optional map case. */
+      readonly case: 'Three';
+      readonly value: pp.MapView<string, number> | null;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link ListCases}, with its case & the view of its value. */
+export type ListCasesRef = pp.VariantRef<ListCases> & ListCasesView;
+
+/** A buf of an encoded {@link ListCases}, which owns its bytes & is set to a value. */
+export type ListCasesBuf = pp.VariantBuf<ListCases> & ListCasesView;
+
+/** The class of the refs of {@link ListCases}. */
+export const ListCasesRef: pp.PacketClass<ListCases, ListCasesRef> = ListCases.Ref;
+
+/** The class of the bufs of {@link ListCases}. */
+export const ListCasesBuf: pp.PacketClass<ListCases, ListCasesBuf> = ListCases.Buf;
+
 /**
  * A variant with optional named cases.
  *
@@ -681,7 +1056,7 @@ export type NamedCases =
   | pp.UnknownCase;
 
 /** The codec of {@link NamedCases}, with its binary & JSON functions. */
-export const NamedCases: pp.Variant<NamedCases> = pp.variant({
+export const NamedCases: pp.Variant<NamedCases, NamedCasesRef, NamedCasesBuf> = pp.variant({
   cases: ['One:1'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -704,6 +1079,22 @@ export const NamedCases: pp.Variant<NamedCases> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        optionGeneralCases.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: optionGeneralCases.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -719,3 +1110,24 @@ export const NamedCases: pp.Variant<NamedCases> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link NamedCases}, which its native value & its forms have. */
+export type NamedCasesView =
+  | {
+      /** An optional same-file case. */
+      readonly case: 'One';
+      readonly value: GeneralCasesView | null;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link NamedCases}, with its case & the view of its value. */
+export type NamedCasesRef = pp.VariantRef<NamedCases> & NamedCasesView;
+
+/** A buf of an encoded {@link NamedCases}, which owns its bytes & is set to a value. */
+export type NamedCasesBuf = pp.VariantBuf<NamedCases> & NamedCasesView;
+
+/** The class of the refs of {@link NamedCases}. */
+export const NamedCasesRef: pp.PacketClass<NamedCases, NamedCasesRef> = NamedCases.Ref;
+
+/** The class of the bufs of {@link NamedCases}. */
+export const NamedCasesBuf: pp.PacketClass<NamedCases, NamedCasesBuf> = NamedCases.Buf;

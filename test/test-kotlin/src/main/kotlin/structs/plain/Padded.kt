@@ -28,10 +28,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class Padded(
     /** The small field. */
-    val small: Byte,
+    override val small: Byte,
     /** The large field. */
-    val large: Int,
-) : Packet, Comparable<Padded> {
+    override val large: Int,
+) : Packet, Comparable<Padded>, PaddedView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(small: Byte = this.small, large: Int = this.large): Padded = Padded(small, large)
 
@@ -84,7 +84,14 @@ class Padded(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Padded> = Named.struct(5, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Padded> =
+            Named.struct(
+                5,
+                ::decode,
+                { bytes, start, end, levels_ -> PaddedRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

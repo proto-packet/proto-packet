@@ -39,15 +39,31 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface Fruit : Packet, Comparable<Fruit> {
+sealed interface Fruit : Packet, Comparable<Fruit>, FruitView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asSeed(): Int? = (this as? Seed)?.value
+
+    override fun asLeaf(): levels.structs.Leaf? = (this as? Leaf)?.value
+
+    override fun asBud(): levels.structs.Bud? = (this as? Bud)?.value
+
+    override fun asBuds(): List<levels.structs.Bud>? = (this as? Buds)?.value
+
+    override fun asInner(): Fruit? = (this as? Inner)?.value
 
     override fun compareTo(other: Fruit): Int = Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Fruit> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Fruit> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> FruitRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

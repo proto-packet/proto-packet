@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import abc
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -249,6 +250,74 @@ class SilentService(pp.Service):
         raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
+class GreetRequestView(typing.Protocol):
+    """The fields of a `GreetRequest`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def name(self) -> str | None: ...
+
+
+class GreetRequestRef(pp.MessageRef[GreetRequest]):
+    """The encoded bytes of a `GreetRequest`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def name(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+
+class GreetRequestBuf(pp.MessageBuf[GreetRequest, GreetRequestView], GreetRequestRef):
+    """The owned encoded bytes of a `GreetRequest`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def name(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @name.setter
+    def name(self, value: str | None) -> None:
+        self._set(0, value)
+
+
+class GreetResponseView(typing.Protocol):
+    """The fields of a `GreetResponse`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def greeting(self) -> str | None: ...
+
+
+class GreetResponseRef(pp.MessageRef[GreetResponse]):
+    """The encoded bytes of a `GreetResponse`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def greeting(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+
+class GreetResponseBuf(
+    pp.MessageBuf[GreetResponse, GreetResponseView], GreetResponseRef
+):
+    """The owned encoded bytes of a `GreetResponse`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def greeting(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @greeting.setter
+    def greeting(self, value: str | None) -> None:
+        self._set(0, value)
+
+
 class _GreetRequest__Codec(pps.MessageCodec[GreetRequest]):
     __slots__ = ()
 
@@ -307,8 +376,8 @@ class _GreetResponse__Codec(pps.MessageCodec[GreetResponse]):
         w.finish()
 
 
-_GreetRequest = _GreetRequest__Codec(GreetRequest)
-_GreetResponse = _GreetResponse__Codec(GreetResponse)
+_GreetRequest = _GreetRequest__Codec(GreetRequest, GreetRequestRef)
+_GreetResponse = _GreetResponse__Codec(GreetResponse, GreetResponseRef)
 
 _colors__Color = pps.LazyEnum(lambda: _colors.Color)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)

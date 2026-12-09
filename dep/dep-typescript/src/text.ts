@@ -54,6 +54,20 @@ export function decodeUtf8(bytes: Uint8Array, start: number, end: number): strin
   return decodeUtf8Slow(bytes, start, end);
 }
 
+/**
+ * Checks the `bytes` from the `start` to the `end` are well-formed UTF-8, like {@link decodeUtf8}.
+ *
+ * - ASCII is checked without decoding it.
+ */
+export function checkUtf8(bytes: Uint8Array, start: number, end: number): void {
+  for (let index: number = start; index < end; index++) {
+    if (bytes[index]! >= 0x80) {
+      decodeUtf8Slow(bytes, index, end);
+      return;
+    }
+  }
+}
+
 /** Decodes the UTF-8 `bytes` from the `start` to the `end` with the decoder. */
 function decodeUtf8Slow(bytes: Uint8Array, start: number, end: number): string {
   try {

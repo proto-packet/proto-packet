@@ -30,12 +30,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Triangle implements Packet, Comparable<Triangle> {
+public final class Triangle implements Packet, Comparable<Triangle>, TriangleView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Triangle> CODEC =
-            Named.struct(48, Triangle::decode, Triangle::readJson);
+            Named.struct(48, Triangle::decode, TriangleRef::validate, Triangle::readJson);
 
     private static final Codec<List<Vector>> CORNERS_CODEC = Containers.array(Vector.CODEC, 3);
     private List<Vector> corners;

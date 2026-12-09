@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -25,6 +26,45 @@ class A(pp.Struct):
     """A field."""
 
 
+class AView(typing.Protocol):
+    """The fields of a `A`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> int: ...
+
+
+class ARef(pp.StructRef[A]):
+    """The encoded bytes of a `A`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class AMut(pp.StructMut[A], ARef):
+    """The encoded bytes of a `A` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: int) -> None:
+        self._set(0, value)
+
+
+class ABuf(pp.StructBuf[A, AView], AMut):
+    """The owned encoded bytes of a `A`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _A__Codec(pps.StructCodec[A]):
     __slots__ = ()
 
@@ -39,10 +79,10 @@ class _A__Codec(pps.StructCodec[A]):
         out += _A__S0.pack(v.one)
 
 
-_A = _A__Codec(A, 1)
+_A = _A__Codec(A, ARef, 1)
 
 _A__S0 = struct.Struct("<B")
 
 _A.define(
-    pps.Field("one", "one", pps.U8),
+    pps.Field("one", "one", pps.U8, at=0),
 )

@@ -36,14 +36,14 @@ import io.github.protopacket.json.JsonWriter
  */
 class EnumFields(
     /** An enum field. */
-    val one: Color,
+    override val one: Color,
     /** An optional enum field. */
-    val two: Color? = null,
+    override val two: Color? = null,
     /** A field after the enum fields. */
-    val three: Byte,
+    override val three: Byte,
     /** A boxed enum field of a type named with its mod path. */
-    val four: Level,
-) : Packet, Comparable<EnumFields> {
+    override val four: Level,
+) : Packet, Comparable<EnumFields>, EnumFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Color = this.one,
@@ -134,7 +134,16 @@ class EnumFields(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<EnumFields> = Named.struct(7, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<EnumFields> =
+            Named.struct(
+                7,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    EnumFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

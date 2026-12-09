@@ -52,23 +52,23 @@ import structs.nested.Point
 class PlainLists
 private constructor(
     /** A list of structs of numbers that are always valid. */
-    val one: List<Point>,
+    override val one: List<Point>,
     /** A list of structs of only `f32` fields. */
-    val two: List<Vector>,
+    override val two: List<Vector>,
     /** A list of structs of structs. */
-    val three: List<Triangle>,
+    override val three: List<Triangle>,
     /** A list of structs that are checked field by field. */
-    val four: List<Weighted>,
+    override val four: List<Weighted>,
     /** A list of structs with more than one check. */
-    val five: List<Glyph>,
+    override val five: List<Glyph>,
     /** A list of structs with padding in memory. */
-    val six: List<Padded>,
+    override val six: List<Padded>,
     /** A list of `f64` values. */
-    val seven: DoubleList,
+    override val seven: DoubleList,
     /** A list of `char` values. */
-    val eight: IntList,
+    override val eight: IntList,
     unit: Unit,
-) : Packet, Comparable<PlainLists> {
+) : Packet, Comparable<PlainLists>, PlainListsView {
     /** Creates a new [PlainLists]. */
     constructor(
         one: List<Point>,
@@ -228,7 +228,16 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<PlainLists> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<PlainLists> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    PlainListsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val ONE_CODEC: Codec<List<Point>> = Containers.list(Point.CODEC)
         private val TWO_CODEC: Codec<List<Vector>> = Containers.list(Vector.CODEC)

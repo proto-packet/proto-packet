@@ -6,6 +6,8 @@
 
 namespace messages::fields {
 
+class ListFieldsBuf;
+
 /// A message with list fields.
 ///
 /// ```pps
@@ -40,14 +42,131 @@ inline bool operator==(const ListFields& a, const ListFields& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const ListFields& a, const ListFields& b);
 
+/// A view of an encoded `ListFields`, whose bytes were checked like decoding.
+class ListFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ListFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ListFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `ListFields`.
+    ListFields decode() const;
+
+    /// Copies the bytes to a buf.
+    ListFieldsBuf to_buf() const;
+
+    /// An array field.
+    std::optional<std::span<const std::uint8_t, 3>> one() const noexcept;
+
+    /// A list field.
+    std::optional<proto_packet::Bytes> two() const noexcept;
+
+    /// A map field.
+    std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U8>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<ListFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ListFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `ListFields` that owns its bytes, which were checked like decoding.
+class ListFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ListFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `ListFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ListFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ListFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ListFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `ListFields`.
+    ListFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::span<const std::uint8_t, 3> value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Bytes value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+private:
+    friend class proto_packet::Result<ListFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ListFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `ListFields` to encode, whose values can be borrowed.
+struct ListFieldsBuilder {
+    /// An array field.
+    std::optional<std::span<const std::uint8_t, 3>> one;
+
+    /// A list field.
+    std::optional<proto_packet::Bytes> two;
+
+    /// A map field.
+    std::optional<proto_packet::build::Map<std::string_view, std::uint8_t>> three;
+};
+
 } // namespace messages::fields
 
 namespace proto_packet::codec {
 
 /// The codec of `ListFields`.
 template <>
-struct Type<::messages::fields::ListFields> : Traits {
+struct Type<::messages::fields::ListFields> : MessageTraits {
     using Value = ::messages::fields::ListFields;
+    using Ref = ::messages::fields::ListFieldsRef;
+    using Builder = ::messages::fields::ListFieldsBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
 
@@ -56,6 +175,9 @@ struct Type<::messages::fields::ListFields> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

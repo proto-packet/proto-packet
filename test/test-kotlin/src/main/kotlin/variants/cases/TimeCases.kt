@@ -43,16 +43,32 @@ import io.github.protopacket.types.Nanotime
  * }
  * ```
  */
-sealed interface TimeCases : Packet, Comparable<TimeCases> {
+sealed interface TimeCases : Packet, Comparable<TimeCases>, TimeCasesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asOne(): Nanotime? = (this as? One)?.value
+
+    override fun asTwo(): Microtime? = (this as? Two)?.value
+
+    override fun asThree(): Millitime? = (this as? Three)?.value
+
+    override fun asFour(): Date? = (this as? Four)?.value
+
+    override fun asFive(): Duration? = (this as? Five)?.value
 
     override fun compareTo(other: TimeCases): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<TimeCases> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<TimeCases> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> TimeCasesRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

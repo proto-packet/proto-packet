@@ -29,9 +29,9 @@ import io.github.protopacket.types.ByteList
 class LargeStruct
 private constructor(
     /** An array of 4 MiB. */
-    val large: ByteList,
+    override val large: ByteList,
     unit: Unit,
-) : Packet, Comparable<LargeStruct> {
+) : Packet, Comparable<LargeStruct>, LargeStructView {
     /** Creates a new [LargeStruct]. */
     constructor(
         large: List<Byte>
@@ -79,7 +79,16 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<LargeStruct> = Named.struct(4194304, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<LargeStruct> =
+            Named.struct(
+                4194304,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    LargeStructRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val LARGE_CODEC: Codec<ByteList> = Lists.u8List(4194304)
 

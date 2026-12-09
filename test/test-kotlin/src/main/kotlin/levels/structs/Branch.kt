@@ -47,21 +47,21 @@ import java.util.SortedMap
 class Branch
 private constructor(
     /** A struct of one level, in the header. */
-    val leaf: Leaf?,
+    override val leaf: Leaf?,
     /** A struct of two levels, in the header. */
-    val twig: Twig?,
+    override val twig: Twig?,
     /** A struct of one or two levels, in the header. */
-    val bud: Bud?,
+    override val bud: Bud?,
     /** An array of structs of one or two levels, in the header. */
-    val pair: List<Bud>?,
+    override val pair: List<Bud>?,
     /** A list of structs of one or two levels. */
-    val buds: List<Bud>,
+    override val buds: List<Bud>,
     /** A map of structs of one or two levels. */
-    val labels: SortedMap<Byte, Bud>,
+    override val labels: SortedMap<Byte, Bud>,
     /** The next branch. */
-    val next: Branch?,
+    override val next: Branch?,
     unit: Unit,
-) : Packet, Comparable<Branch> {
+) : Packet, Comparable<Branch>, BranchView {
     /** Creates a new [Branch]. */
     constructor(
         leaf: Leaf? = null,
@@ -273,7 +273,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Branch> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Branch> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> BranchRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val PAIR_CODEC: Codec<List<Bud>> = Containers.array(Bud.CODEC, 2)
         private val BUDS_CODEC: Codec<List<Bud>> = Containers.list(Bud.CODEC)

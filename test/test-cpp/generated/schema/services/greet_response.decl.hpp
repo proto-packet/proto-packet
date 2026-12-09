@@ -6,6 +6,8 @@
 
 namespace services {
 
+class GreetResponseBuf;
+
 /// A greeting response.
 ///
 /// ```pps
@@ -28,14 +30,106 @@ inline bool operator==(const GreetResponse& a, const GreetResponse& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const GreetResponse& a, const GreetResponse& b);
 
+/// A view of an encoded `GreetResponse`, whose bytes were checked like decoding.
+class GreetResponseRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GreetResponseRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GreetResponseRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `GreetResponse`.
+    GreetResponse decode() const;
+
+    /// Copies the bytes to a buf.
+    GreetResponseBuf to_buf() const;
+
+    /// The greeting.
+    std::optional<std::string_view> greeting() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<GreetResponseRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    GreetResponseRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `GreetResponse` that owns its bytes, which were checked like decoding.
+class GreetResponseBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GreetResponseBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `GreetResponse`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<GreetResponseBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GreetResponseBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    GreetResponseRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `GreetResponse`.
+    GreetResponse decode() const;
+
+    /// Sets the `greeting` field.
+    proto_packet::Error set_greeting(std::string_view value);
+
+    /// Clears the `greeting` field, so it is absent.
+    void clear_greeting();
+
+private:
+    friend class proto_packet::Result<GreetResponseBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    GreetResponseBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `GreetResponse` to encode, whose values can be borrowed.
+struct GreetResponseBuilder {
+    /// The greeting.
+    std::optional<std::string_view> greeting;
+};
+
 } // namespace services
 
 namespace proto_packet::codec {
 
 /// The codec of `GreetResponse`.
 template <>
-struct Type<::services::GreetResponse> : Traits {
+struct Type<::services::GreetResponse> : MessageTraits {
     using Value = ::services::GreetResponse;
+    using Ref = ::services::GreetResponseRef;
+    using Builder = ::services::GreetResponseBuilder;
 
     static constexpr std::array<std::uint16_t, 1> tags = {1};
 
@@ -44,6 +138,9 @@ struct Type<::services::GreetResponse> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

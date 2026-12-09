@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -20,6 +21,22 @@ class Empty(pp.Message):
     unknown_fields: tuple[pp.UnknownField, ...] = ()
 
 
+class EmptyView(typing.Protocol):
+    """The fields of a `Empty`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+
+class EmptyRef(pp.MessageRef[Empty]):
+    """The encoded bytes of a `Empty`, read in place."""
+
+    __slots__ = ()
+
+
+class EmptyBuf(pp.MessageBuf[Empty, EmptyView], EmptyRef):
+    """The owned encoded bytes of a `Empty`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _Empty__Codec(pps.MessageCodec[Empty]):
     __slots__ = ()
 
@@ -28,6 +45,6 @@ class _Empty__Codec(pps.MessageCodec[Empty]):
         return Empty(unknown_fields=pps.all_unknown(b, s, e))
 
 
-_Empty = _Empty__Codec(Empty)
+_Empty = _Empty__Codec(Empty, EmptyRef)
 
 _Empty.define()

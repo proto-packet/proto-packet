@@ -45,12 +45,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class VersionTwo implements Packet, Comparable<VersionTwo> {
+public final class VersionTwo implements Packet, Comparable<VersionTwo>, VersionTwoView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<VersionTwo> CODEC =
-            Named.message(VersionTwo::decode, VersionTwo::readJson);
+            Named.message(VersionTwo::decode, VersionTwoRef::validate, VersionTwo::readJson);
 
     private static final Codec<List<String>> NOTES_CODEC = Containers.list(Scalars.STRING);
     private boolean isNew;

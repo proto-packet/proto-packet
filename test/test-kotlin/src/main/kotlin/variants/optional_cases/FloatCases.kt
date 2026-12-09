@@ -32,16 +32,28 @@ import java.util.Optional
  * }
  * ```
  */
-sealed interface FloatCases : Packet, Comparable<FloatCases> {
+sealed interface FloatCases : Packet, Comparable<FloatCases>, FloatCasesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asOne(): Optional<Float>? = (this as? One)?.let { Optional.ofNullable(it.value) }
+
+    override fun asTwo(): Optional<Double>? = (this as? Two)?.let { Optional.ofNullable(it.value) }
 
     override fun compareTo(other: FloatCases): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<FloatCases> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<FloatCases> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    FloatCasesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

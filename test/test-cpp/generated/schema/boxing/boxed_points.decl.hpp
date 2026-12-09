@@ -7,6 +7,9 @@
 namespace boxing {
 
 struct BoxedPoint;
+class BoxedPointRef;
+struct BoxedPointBuilder;
+class BoxedPointsBuf;
 
 /// A struct with a list of fixed-size structs that aren't `Copy`.
 ///
@@ -27,6 +30,129 @@ inline bool operator==(const BoxedPoints& a, const BoxedPoints& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const BoxedPoints& a, const BoxedPoints& b);
 
+/// A view of an encoded `BoxedPoints`, whose bytes were checked like decoding.
+class BoxedPointsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BoxedPointsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BoxedPointsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `BoxedPoints`.
+    BoxedPoints decode() const;
+
+    /// Copies the bytes to a buf.
+    BoxedPointsBuf to_buf() const;
+
+    /// The points.
+    proto_packet::ListRef<proto_packet::codec::Type<::boxing::BoxedPoint>> points() const noexcept;
+
+private:
+    friend class proto_packet::Result<BoxedPointsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    BoxedPointsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `BoxedPoints` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class BoxedPointsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BoxedPointsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BoxedPointsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    BoxedPointsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `BoxedPoints`.
+    BoxedPoints decode() const;
+
+private:
+    friend class proto_packet::Result<BoxedPointsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    BoxedPointsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `BoxedPoints` that owns its bytes, which were checked like decoding.
+class BoxedPointsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BoxedPointsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `BoxedPoints`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<BoxedPointsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BoxedPointsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    BoxedPointsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    BoxedPointsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `BoxedPoints`.
+    BoxedPoints decode() const;
+
+    /// Sets the `points` field.
+    template <typename S>
+    proto_packet::Error set_points(const S& value);
+
+private:
+    friend class proto_packet::Result<BoxedPointsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    BoxedPointsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `BoxedPoints` to encode, whose values can be borrowed.
+struct BoxedPointsBuilder {
+    /// The points.
+    proto_packet::build::List<::boxing::BoxedPointBuilder> points;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -35,12 +161,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::boxing::BoxedPoints> : Traits {
     using Value = ::boxing::BoxedPoints;
+    using Ref = ::boxing::BoxedPointsRef;
+    using Builder = ::boxing::BoxedPointsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

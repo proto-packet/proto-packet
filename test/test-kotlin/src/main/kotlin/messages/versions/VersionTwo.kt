@@ -44,23 +44,23 @@ import io.github.protopacket.types.UnknownField
 class VersionTwo
 private constructor(
     /** If the message is new. */
-    val isNew: Boolean?,
+    override val isNew: Boolean?,
     /** The id. */
-    val id: Int?,
+    override val id: Int?,
     /** The score. */
-    val score: Float?,
+    override val score: Float?,
     /** The name. */
-    val name: String?,
+    override val name: String?,
     /** The notes. */
-    val notes: List<String>?,
+    override val notes: List<String>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<VersionTwo> {
+) : Packet, Comparable<VersionTwo>, VersionTwoView {
     /** Creates a new [VersionTwo]. */
     constructor(
         isNew: Boolean? = null,
@@ -235,7 +235,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<VersionTwo> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<VersionTwo> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    VersionTwoRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5)
         private val NOTES_CODEC: Codec<List<String>> = Containers.list(Scalars.STRING)

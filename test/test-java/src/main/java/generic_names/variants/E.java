@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonWriter;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with a case without a value, named like the generic param of a visitor.
@@ -31,11 +32,11 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface E extends Packet, Comparable<E> {
+public sealed interface E extends Packet, Comparable<E>, EView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<E> CODEC = Named.variant(E::decode, E::readJson);
+    Codec<E> CODEC = Named.variant(E::decode, ERef::validate, E::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -43,6 +44,16 @@ public sealed interface E extends Packet, Comparable<E> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default boolean isNone() {
+        return this instanceof None;
+    }
+
+    @Override
+    default Optional<Byte> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(E other) {

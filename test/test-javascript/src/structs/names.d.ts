@@ -42,7 +42,69 @@ export interface FunctionNames {
 }
 
 /** The codec of {@link FunctionNames}, with its binary & JSON functions. */
-export declare const FunctionNames: pp.Struct<FunctionNames>;
+export declare const FunctionNames: pp.Struct<FunctionNames, FunctionNamesRef>;
+
+/** The read-only fields of {@link FunctionNames}, which its native value & its forms have. */
+export interface FunctionNamesView {
+  /** A field named like a constructor. */
+  readonly new: number;
+
+  /** A field named like the function that decodes an encoded struct. */
+  readonly decode: number;
+
+  /** A field named like the function that gets the bytes of an encoded struct. */
+  readonly asBytes: number;
+
+  /** A field named like the function that gets the smaller of two values. */
+  readonly min: number;
+
+  /** A field named like the function that converts a value. */
+  readonly into: number;
+}
+
+/** A ref of an encoded {@link FunctionNames}, which reads each field when it is got. */
+export declare class FunctionNamesRef extends pp.PacketRef<FunctionNames> implements FunctionNamesView {
+  protected get $type(): pp.Struct<FunctionNames, FunctionNamesRef>;
+
+  /** A field named like a constructor. */
+  get new(): number;
+
+  /** A field named like the function that decodes an encoded struct. */
+  get decode(): number;
+
+  /** A field named like the function that gets the bytes of an encoded struct. */
+  get asBytes(): number;
+
+  /** A field named like the function that gets the smaller of two values. */
+  get min(): number;
+
+  /** A field named like the function that converts a value. */
+  get into(): number;
+}
+
+/** A ref of an encoded {@link FunctionNames} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class FunctionNamesMut extends FunctionNamesRef {
+  get new(): number;
+  set new(value: number);
+
+  get decode(): number;
+  set decode(value: number);
+
+  get asBytes(): number;
+  set asBytes(value: number);
+
+  get min(): number;
+  set min(value: number);
+
+  get into(): number;
+  set into(value: number);
+}
+
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+export declare class FunctionNamesBuf extends FunctionNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct with a field named like the keyword of an option.
@@ -60,7 +122,33 @@ export interface KeywordNames {
 }
 
 /** The codec of {@link KeywordNames}, with its binary & JSON functions. */
-export declare const KeywordNames: pp.Struct<KeywordNames>;
+export declare const KeywordNames: pp.Struct<KeywordNames, KeywordNamesRef>;
+
+/** The read-only fields of {@link KeywordNames}, which its native value & its forms have. */
+export interface KeywordNamesView {
+  /** A field named like the keyword of an option. */
+  readonly option: number;
+}
+
+/** A ref of an encoded {@link KeywordNames}, which reads each field when it is got. */
+export declare class KeywordNamesRef extends pp.PacketRef<KeywordNames> implements KeywordNamesView {
+  protected get $type(): pp.Struct<KeywordNames, KeywordNamesRef>;
+
+  /** A field named like the keyword of an option. */
+  get option(): number;
+}
+
+/** A ref of an encoded {@link KeywordNames} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class KeywordNamesMut extends KeywordNamesRef {
+  get option(): number;
+  set option(value: number);
+}
+
+/** A buf of an encoded {@link KeywordNames}, which owns its bytes & sets each field. */
+export declare class KeywordNamesBuf extends KeywordNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct with a field named like the clear function another field doesn't have.
@@ -84,4 +172,39 @@ export interface ClearNames {
 }
 
 /** The codec of {@link ClearNames}, with its binary & JSON functions. */
-export declare const ClearNames: pp.Struct<ClearNames>;
+export declare const ClearNames: pp.Struct<ClearNames, ClearNamesRef>;
+
+/** The read-only fields of {@link ClearNames}, which its native value & its forms have. */
+export interface ClearNamesView {
+  /** A field without a clear function, since it isn't optional. */
+  readonly name: number;
+
+  /** A field named like the clear function of `name`. */
+  readonly clearName: number;
+}
+
+/** A ref of an encoded {@link ClearNames}, which reads each field when it is got. */
+export declare class ClearNamesRef extends pp.PacketRef<ClearNames> implements ClearNamesView {
+  protected get $type(): pp.Struct<ClearNames, ClearNamesRef>;
+
+  /** A field without a clear function, since it isn't optional. */
+  get name(): number;
+
+  /** A field named like the clear function of `name`. */
+  get clearName(): number;
+}
+
+/** A ref of an encoded {@link ClearNames} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class ClearNamesMut extends ClearNamesRef {
+  get name(): number;
+  set name(value: number);
+
+  get clearName(): number;
+  set clearName(value: number);
+}
+
+/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+export declare class ClearNamesBuf extends ClearNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}

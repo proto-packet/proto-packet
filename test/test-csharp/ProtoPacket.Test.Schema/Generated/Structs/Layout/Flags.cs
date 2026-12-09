@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Flags : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.Flags>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.Flags>
+public sealed partial class Flags : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.Flags>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.Flags>, global::ProtoPacket.Test.Structs.Layout.IFlagsView
 {
     /// <summary>
     /// A `bool` field.
@@ -28,6 +28,9 @@ public sealed partial class Flags : global::System.IEquatable<global::ProtoPacke
     /// An optional field, which keeps the struct fixed-size.
     /// </summary>
     public byte? Count { get; set; }
+
+    bool global::ProtoPacket.Test.Structs.Layout.IFlagsView.Set => Set;
+    byte? global::ProtoPacket.Test.Structs.Layout.IFlagsView.Count => Count;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Flags : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Flags"/>.
 /// </summary>
-public readonly struct FlagsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Layout.Flags>
+public readonly struct FlagsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Layout.Flags, global::ProtoPacket.Test.Structs.Layout.FlagsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -203,6 +206,25 @@ public readonly struct FlagsCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Set = (bits0 & 0x01) != 0,
             Count = global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadField(source.Slice(0, 1), (bits0 & 0x02) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 2);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[1], 2);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>(source.Slice(0, 1), (source[1] & 0x02) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.FlagsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.FlagsRef(source);
     }
 
     /// <summary>
@@ -292,4 +314,319 @@ public readonly struct FlagsCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Count = field1.IsSet ? field1.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Flags"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct FlagsRef : global::ProtoPacket.Test.Structs.Layout.IFlagsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FlagsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A `bool` field.
+    /// </summary>
+    public bool Set => (_bytes.Span[1] & 0x01) != 0;
+
+    /// <summary>
+    /// An optional field, which keeps the struct fixed-size.
+    /// </summary>
+    public byte? Count => (_bytes.Span[1] & 0x02) != 0 ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1)) : null;
+
+    bool global::ProtoPacket.Test.Structs.Layout.IFlagsView.Set => Set;
+    byte? global::ProtoPacket.Test.Structs.Layout.IFlagsView.Count => Count;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.FlagsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Layout.Flags, global::ProtoPacket.Test.Structs.Layout.FlagsRef, global::ProtoPacket.Test.Structs.Layout.FlagsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.Flags Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Layout.Flags, global::ProtoPacket.Test.Structs.Layout.FlagsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Flags"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class FlagsBuf : global::ProtoPacket.Test.Structs.Layout.IFlagsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private FlagsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    bool global::ProtoPacket.Test.Structs.Layout.IFlagsView.Set => AsRef().Set;
+    byte? global::ProtoPacket.Test.Structs.Layout.IFlagsView.Count => AsRef().Count;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static FlagsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Layout.Flags, global::ProtoPacket.Test.Structs.Layout.FlagsRef, global::ProtoPacket.Test.Structs.Layout.FlagsCodec>(bytes);
+        return new FlagsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static FlagsBuf From(global::ProtoPacket.Test.Structs.Layout.Flags value)
+    {
+        return new FlagsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.Flags, global::ProtoPacket.Test.Structs.Layout.FlagsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static FlagsBuf From(global::ProtoPacket.Test.Structs.Layout.FlagsRef value)
+    {
+        return new FlagsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.FlagsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.FlagsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.FlagsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.FlagsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.Flags Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Layout.Flags, global::ProtoPacket.Test.Structs.Layout.FlagsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>set</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSet(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 1, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>count</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCount(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 1, 1, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 0, 1).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 1, 1, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Flags"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct FlagsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FlagsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.FlagsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Layout.Flags, global::ProtoPacket.Test.Structs.Layout.FlagsRef, global::ProtoPacket.Test.Structs.Layout.FlagsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Layout.FlagsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.FlagsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.FlagsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>set</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSet(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 1, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>count</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCount(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 1, 1, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(0, 1).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 1, 1, false);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Flags"/>, from the values of the program.
+/// </summary>
+public readonly struct FlagsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.FlagsBuilder>
+{
+    /// <summary>
+    /// A `bool` field.
+    /// </summary>
+    public required bool Set { get; init; }
+
+    /// <summary>
+    /// An optional field, which keeps the struct fixed-size.
+    /// </summary>
+    public byte? Count { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.FlagsBuilder>.Size => 2;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.FlagsBuilder, global::ProtoPacket.Test.Structs.Layout.FlagsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.FlagsBuilder, global::ProtoPacket.Test.Structs.Layout.FlagsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.FlagsBuilder From(global::ProtoPacket.Test.Structs.Layout.Flags value)
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.FlagsBuilder
+        {
+            Set = value.Set,
+            Count = value.Count,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.FlagsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Layout.FlagsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>.WriteField(ref writer, value.Count, levels);
+        int bits0 = 0;
+        bits0 |= value.Set ? 0x01 : 0;
+        bits0 |= value.Count is not null ? 0x02 : 0;
+        writer.WriteByte((byte)bits0);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Flags"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IFlagsView
+{
+    /// <summary>
+    /// A `bool` field.
+    /// </summary>
+    bool Set { get; }
+
+    /// <summary>
+    /// An optional field, which keeps the struct fixed-size.
+    /// </summary>
+    byte? Count { get; }
 }

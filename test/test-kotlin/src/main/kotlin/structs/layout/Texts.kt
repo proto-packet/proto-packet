@@ -32,12 +32,12 @@ import io.github.protopacket.json.JsonWriter
  */
 class Texts(
     /** The first entry. */
-    val one: String,
+    override val one: String,
     /** The second entry. */
-    val two: String,
+    override val two: String,
     /** The third entry. */
-    val three: String,
-) : Packet, Comparable<Texts> {
+    override val three: String,
+) : Packet, Comparable<Texts>, TextsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(one: String = this.one, two: String = this.two, three: String = this.three): Texts =
         Texts(one, two, three)
@@ -107,7 +107,14 @@ class Texts(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Texts> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Texts> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> TextsRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

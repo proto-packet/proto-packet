@@ -44,6 +44,154 @@ inline std::strong_ordering operator<=>(const ArrayFields& a, const ArrayFields&
     return proto_packet::compare(a.eight, b.eight);
 }
 
+inline proto_packet::Result<ArrayFieldsRef> ArrayFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::arrays::ArrayFields>, ArrayFieldsRef>(bytes);
+}
+
+inline ArrayFields ArrayFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::arrays::ArrayFields>>(encoded_);
+}
+
+inline ArrayFieldsBuf ArrayFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ArrayFieldsBuf>(encoded_);
+}
+
+inline proto_packet::ListRef<proto_packet::codec::F32> ArrayFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(encoded_.subspan(0, 12));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Bool> ArrayFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(encoded_.subspan(12, 1));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::nested::Point>> ArrayFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(encoded_.subspan(13, 16));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Array<proto_packet::codec::U8, 3>> ArrayFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(encoded_.subspan(29, 6));
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::U16>> ArrayFieldsRef::five() const noexcept {
+    if ((encoded_[43] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::U16, 4>>(encoded_.subspan(35, 8));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Array<proto_packet::codec::U32, 2>> ArrayFieldsRef::six() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Array<proto_packet::codec::U32, 2>>>(proto_packet::codec::entry_at(encoded_.subspan(44), 3, 0));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::String> ArrayFieldsRef::seven() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::String, 2>>(proto_packet::codec::entry_at(encoded_.subspan(44), 3, 1));
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::List<proto_packet::codec::U8>>> ArrayFieldsRef::eight() const noexcept {
+    if ((encoded_[43] & 2U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::List<proto_packet::codec::U8>, 2>>(proto_packet::codec::entry_at(encoded_.subspan(44), 3, 2));
+}
+
+inline proto_packet::Result<ArrayFieldsMut> ArrayFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::arrays::ArrayFields>, ArrayFieldsMut>(bytes);
+}
+
+inline ArrayFields ArrayFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsMut::set_one(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsMut::set_two(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(encoded_, 12, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsMut::set_three(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(encoded_, 13, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsMut::set_four(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(encoded_, 29, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsMut::set_five(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::U16, 4>>(encoded_, 35, value, 43, 1U);
+}
+
+inline void ArrayFieldsMut::clear_five() {
+    proto_packet::codec::clear_fixed(encoded_, 35, 8, 43, 1U);
+}
+
+inline proto_packet::Result<ArrayFieldsBuf> ArrayFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::arrays::ArrayFields>, ArrayFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ArrayFieldsBuf> ArrayFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::arrays::ArrayFields>, ArrayFieldsBuf>(source);
+}
+
+inline ArrayFields ArrayFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(encoded_, 12, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(encoded_, 13, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(encoded_, 29, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_five(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::U16, 4>>(encoded_, 35, value, 43, 1U);
+}
+
+inline void ArrayFieldsBuf::clear_five() {
+    proto_packet::codec::clear_fixed(encoded_, 35, 8, 43, 1U);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_six(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Array<proto_packet::codec::U32, 2>>>(encoded_, 44, 3, 0, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_seven(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Array<proto_packet::codec::String, 2>>(encoded_, 44, 3, 1, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_eight(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Array<proto_packet::codec::List<proto_packet::codec::U8>, 2>>(encoded_, 44, 3, 2, value, 43, 2U);
+}
+
+inline void ArrayFieldsBuf::clear_eight() {
+    proto_packet::codec::clear_entry(encoded_, 44, 3, 2, 43, 2U);
+}
+
 } // namespace structs::arrays
 
 namespace proto_packet::codec {
@@ -224,6 +372,95 @@ inline Error Type<::structs::arrays::ArrayFields>::read_json(JsonReader& in, Val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::arrays::ArrayFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 52); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<Array<F32, 3>>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Array<Bool, 2>>(p + 12, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Array<Type<::structs::nested::Point>, 2>>(p + 13, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Array<Array<U8, 3>, 2>>(p + 29, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<Array<U16, 4>>(p + 35, (p[43] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[43], 2); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(44), 3);
+    if (const Error error = check_entry<List<Array<U32, 2>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<Array<String, 2>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<Array<List<U8>, 2>>(entries, (p[43] & 2) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::arrays::ArrayFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 9;
+    if (const Error error = measure_source<Array<F32, 3>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Array<Bool, 2>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Array<Type<::structs::nested::Point>, 2>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Array<Array<U8, 3>, 2>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Array<U16, 4>>(value.five, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Array<U32, 2>>>(value.six, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Array<String, 2>>(value.seven, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Array<List<U8>, 2>>(value.eight, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::arrays::ArrayFields>::write(const Builder& value, std::uint8_t* out) {
+    write_source<Array<F32, 3>>(value.one, out);
+    write_source<Array<Bool, 2>>(value.two, out + 12);
+    write_source<Array<Type<::structs::nested::Point>, 2>>(value.three, out + 13);
+    write_source<Array<Array<U8, 3>, 2>>(value.four, out + 29);
+    write_slot_source<Array<U16, 4>>(value.five, out + 35);
+    out[43] = static_cast<std::uint8_t>((value.five ? 1U : 0U) | (value.eight ? 2U : 0U));
+    EntryWriter entries(out + 44, 3);
+    entries.end(write_source<List<Array<U32, 2>>>(value.six, entries.out()));
+    entries.end(write_source<Array<String, 2>>(value.seven, entries.out()));
+    entries.end(write_slot_source<Array<List<U8>, 2>>(value.eight, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

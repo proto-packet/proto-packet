@@ -138,6 +138,190 @@ func (v *Pair) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// PairRef is a view of the encoded bytes of a [Pair], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type PairRef []byte
+
+// NewPairRef checks the bytes of a struct like its decoding, & views them.
+func NewPairRef(b []byte) (PairRef, error) {
+	if err := PairRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return PairRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r PairRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 4); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[3], 1); err != nil {
+		return err
+	}
+	if !protopacket.GetBit(r[3], 0) {
+		if err := protopacket.CheckZeros(r[0:1]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// First gets the field `first`, if it is present.
+func (r PairRef) First() protopacket.Option[uint8] {
+	if !protopacket.GetBit(r[3], 0) {
+		return protopacket.None[uint8]()
+	}
+	return protopacket.Some(protopacket.ReadUint8(r[0:1]))
+}
+
+// Second gets the field `second`.
+func (r PairRef) Second() uint16 {
+	return protopacket.DecodeUint16(r[1:3])
+}
+
+// Decode decodes the struct.
+func (r PairRef) Decode() Pair {
+	var v Pair
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r PairRef) Buf() PairBuf {
+	return PairBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r PairRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r PairRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// PairBuf owns the encoded bytes of a [Pair], which its setters change.
+type PairBuf struct {
+	b []byte
+}
+
+// NewPairBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewPairBuf(b []byte) (PairBuf, error) {
+	r, err := NewPairRef(b)
+	if err != nil {
+		return PairBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// PairBufOf encodes the struct into a buf.
+func PairBufOf(v *Pair) (PairBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return PairBuf{}, err
+	}
+	return PairBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *PairBuf) Ref() PairRef {
+	return PairRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *PairBuf) Decode() Pair {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *PairBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *PairBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetFirst sets the field `first`.
+func (b *PairBuf) SetFirst(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	} else {
+		e.Zeros(1)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	protopacket.SetBit(b.b, 3, 0, v.Valid)
+	return nil
+}
+
+// SetSecond sets the field `second`.
+func (b *PairBuf) SetSecond(v uint16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[1:3], value)
+	return nil
+}
+
+// PairMut is a view of the encoded bytes of a [Pair], which sets its fixed-size fields in place.
+type PairMut []byte
+
+// NewPairMut checks the bytes of a struct, & views them to set fields.
+func NewPairMut(b []byte) (PairMut, error) {
+	if err := PairRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return PairMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m PairMut) Ref() PairRef {
+	return PairRef(m)
+}
+
+// SetFirst sets the field `first`.
+func (m PairMut) SetFirst(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	} else {
+		e.Zeros(1)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	protopacket.SetBit(m, 3, 0, v.Valid)
+	return nil
+}
+
+// SetSecond sets the field `second`.
+func (m PairMut) SetSecond(v uint16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[1:3], value)
+	return nil
+}
+
 // A key with a message field, which is ordered by its fields & not by its bytes.
 //
 //	struct Labeled {
@@ -256,6 +440,164 @@ func (v *Labeled) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[0], "label")
 	r.Require(seen[1], "number")
 	r.Exit()
+}
+
+// LabeledRef is a view of the encoded bytes of a [Labeled], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type LabeledRef []byte
+
+// NewLabeledRef checks the bytes of a struct like its decoding, & views them.
+func NewLabeledRef(b []byte) (LabeledRef, error) {
+	if err := LabeledRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return LabeledRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r LabeledRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 1, 0); err != nil {
+		return err
+	}
+	if err := nested.LabelRef(r[1:]).Validate(levels - 1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Label gets the field `label`.
+func (r LabeledRef) Label() nested.LabelRef {
+	return protopacket.ReadRef[nested.LabelRef](r[1:])
+}
+
+// Number gets the field `number`.
+func (r LabeledRef) Number() uint8 {
+	return protopacket.ReadUint8(r[0:1])
+}
+
+// Decode decodes the struct.
+func (r LabeledRef) Decode() Labeled {
+	var v Labeled
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r LabeledRef) Buf() LabeledBuf {
+	return LabeledBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r LabeledRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r LabeledRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// LabeledBuf owns the encoded bytes of a [Labeled], which its setters change.
+type LabeledBuf struct {
+	b []byte
+}
+
+// NewLabeledBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewLabeledBuf(b []byte) (LabeledBuf, error) {
+	r, err := NewLabeledRef(b)
+	if err != nil {
+		return LabeledBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// LabeledBufOf encodes the struct into a buf.
+func LabeledBufOf(v *Labeled) (LabeledBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return LabeledBuf{}, err
+	}
+	return LabeledBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *LabeledBuf) Ref() LabeledRef {
+	return LabeledRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *LabeledBuf) Decode() Labeled {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *LabeledBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *LabeledBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetLabel sets the field `label`.
+func (b *LabeledBuf) SetLabel(v nested.Label) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 0, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNumber sets the field `number`.
+func (b *LabeledBuf) SetNumber(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// LabeledMut is a view of the encoded bytes of a [Labeled], which sets its fixed-size fields in place.
+type LabeledMut []byte
+
+// NewLabeledMut checks the bytes of a struct, & views them to set fields.
+func NewLabeledMut(b []byte) (LabeledMut, error) {
+	if err := LabeledRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return LabeledMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m LabeledMut) Ref() LabeledRef {
+	return LabeledRef(m)
+}
+
+// SetNumber sets the field `number`.
+func (m LabeledMut) SetNumber(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
 }
 
 // A struct with maps of the keys whose order isn't the order of their bytes.
@@ -1276,4 +1618,1183 @@ func (v *KeyOrder) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[8], "pairs")
 	r.Require(seen[9], "labeled")
 	r.Exit()
+}
+
+// KeyOrderRef is a view of the encoded bytes of a [KeyOrder], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type KeyOrderRef []byte
+
+// NewKeyOrderRef checks the bytes of a struct like its decoding, & views them.
+func NewKeyOrderRef(b []byte) (KeyOrderRef, error) {
+	if err := KeyOrderRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return KeyOrderRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r KeyOrderRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 0, 9); err != nil {
+		return err
+	}
+	if s0 := protopacket.Element(r[0:], 10, 0); len(s0) > 0 {
+		keys0, values0, err := protopacket.MapKeys(s0)
+		if err != nil {
+			return err
+		}
+		var key0 []int32
+		if s1 := keys0; len(s1) > 0 {
+			count1, err := protopacket.PackedCount(s1, 4)
+			if err != nil {
+				return err
+			}
+			key0 = make([]int32, count1)
+			for i1 := range key0 {
+				key0[i1] = protopacket.DecodeInt32(protopacket.Slot(s1, 4, i1))
+			}
+		}
+		count0 := len(key0)
+		if err := protopacket.CheckLen(values0, count0*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key0, protopacket.Compare[int32]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s2 := protopacket.Element(r[0:], 10, 1); len(s2) > 0 {
+		keys2, values2, err := protopacket.MapKeys(s2)
+		if err != nil {
+			return err
+		}
+		var key2 []rune
+		if s3 := keys2; len(s3) > 0 {
+			count3, err := protopacket.PackedCount(s3, 4)
+			if err != nil {
+				return err
+			}
+			key2 = make([]rune, count3)
+			for i3 := range key2 {
+				if err := protopacket.DecodeChar(protopacket.Slot(s3, 4, i3), &key2[i3]); err != nil {
+					return err
+				}
+			}
+		}
+		count2 := len(key2)
+		if err := protopacket.CheckLen(values2, count2*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key2, protopacket.Compare[rune]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s4 := protopacket.Element(r[0:], 10, 2); len(s4) > 0 {
+		keys4, values4, err := protopacket.MapKeys(s4)
+		if err != nil {
+			return err
+		}
+		var key4 []float32
+		if s5 := keys4; len(s5) > 0 {
+			count5, err := protopacket.PackedCount(s5, 4)
+			if err != nil {
+				return err
+			}
+			key4 = make([]float32, count5)
+			for i5 := range key4 {
+				if err := protopacket.DecodeFloat32(protopacket.Slot(s5, 4, i5), &key4[i5]); err != nil {
+					return err
+				}
+			}
+		}
+		count4 := len(key4)
+		if err := protopacket.CheckLen(values4, count4*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key4, protopacket.CompareFloat[float32]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s6 := protopacket.Element(r[0:], 10, 3); len(s6) > 0 {
+		keys6, values6, err := protopacket.MapKeys(s6)
+		if err != nil {
+			return err
+		}
+		var key6 []protopacket.Date
+		if s7 := keys6; len(s7) > 0 {
+			count7, err := protopacket.PackedCount(s7, 4)
+			if err != nil {
+				return err
+			}
+			key6 = make([]protopacket.Date, count7)
+			for i7 := range key6 {
+				key6[i7] = protopacket.Date(protopacket.DecodeInt32(protopacket.Slot(s7, 4, i7)))
+			}
+		}
+		count6 := len(key6)
+		if err := protopacket.CheckLen(values6, count6*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key6, protopacket.Compare[protopacket.Date]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s8 := protopacket.Element(r[0:], 10, 4); len(s8) > 0 {
+		keys8, values8, err := protopacket.MapKeys(s8)
+		if err != nil {
+			return err
+		}
+		var key8 []protopacket.UUID
+		if s9 := keys8; len(s9) > 0 {
+			count9, err := protopacket.PackedCount(s9, 16)
+			if err != nil {
+				return err
+			}
+			key8 = make([]protopacket.UUID, count9)
+			for i9 := range key8 {
+				key8[i9] = protopacket.DecodeUUID(protopacket.Slot(s9, 16, i9))
+			}
+		}
+		count8 := len(key8)
+		if err := protopacket.CheckLen(values8, count8*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key8, protopacket.CompareUUID) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s10 := protopacket.Element(r[0:], 10, 5); len(s10) > 0 {
+		keys10, values10, err := protopacket.MapKeys(s10)
+		if err != nil {
+			return err
+		}
+		var key10 [][]byte
+		if s11 := keys10; len(s11) > 0 {
+			count11, err := protopacket.ListCount(s11)
+			if err != nil {
+				return err
+			}
+			key10 = make([][]byte, count11)
+			for i11 := range key10 {
+				key10[i11] = protopacket.DecodeBytes(protopacket.Element(s11[4:], count11, i11))
+			}
+		}
+		count10 := len(key10)
+		if err := protopacket.CheckLen(values10, count10*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key10, protopacket.CompareBytes) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s13 := protopacket.Element(r[0:], 10, 6); len(s13) > 0 {
+		keys13, values13, err := protopacket.MapKeys(s13)
+		if err != nil {
+			return err
+		}
+		var key13 [][2]uint16
+		if s14 := keys13; len(s14) > 0 {
+			count14, err := protopacket.PackedCount(s14, 4)
+			if err != nil {
+				return err
+			}
+			key13 = make([][2]uint16, count14)
+			for i14 := range key13 {
+				for i15 := range key13[i14] {
+					key13[i14][i15] = protopacket.DecodeUint16(protopacket.Slot(protopacket.Slot(s14, 4, i14), 2, i15))
+				}
+			}
+		}
+		count13 := len(key13)
+		if err := protopacket.CheckLen(values13, count13*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key13, func(a0, b0 [2]uint16) int {
+			return protopacket.CompareSlices(a0[:], b0[:], protopacket.Compare[uint16])
+		}) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s16 := protopacket.Element(r[0:], 10, 7); len(s16) > 0 {
+		keys16, values16, err := protopacket.MapKeys(s16)
+		if err != nil {
+			return err
+		}
+		var key16 []map[uint8]uint8
+		if s17 := keys16; len(s17) > 0 {
+			count17, err := protopacket.ListCount(s17)
+			if err != nil {
+				return err
+			}
+			key16 = make([]map[uint8]uint8, count17)
+			for i17 := range key16 {
+				if s18 := protopacket.Element(s17[4:], count17, i17); len(s18) > 0 {
+					keys18, values18, err := protopacket.MapKeys(s18)
+					if err != nil {
+						return err
+					}
+					count18, err := protopacket.PackedCount(keys18, 1)
+					if err != nil {
+						return err
+					}
+					if err := protopacket.CheckLen(values18, count18*1); err != nil {
+						return err
+					}
+					ents18 := make([]protopacket.Entry[uint8, uint8], count18)
+					for i18 := range ents18 {
+						ents18[i18].Key = protopacket.Slot(keys18, 1, i18)[0]
+						ents18[i18].Value = protopacket.Slot(values18, 1, i18)[0]
+					}
+					if !protopacket.StrictlyIncreasingKeys(ents18, protopacket.Compare[uint8]) {
+						return protopacket.ErrInvalidMap
+					}
+					key16[i17] = make(map[uint8]uint8, count18)
+					for i18 := range ents18 {
+						key16[i17][ents18[i18].Key] = ents18[i18].Value
+					}
+				}
+			}
+		}
+		count16 := len(key16)
+		if err := protopacket.CheckLen(values16, count16*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key16, func(a0, b0 map[uint8]uint8) int {
+			return protopacket.CompareMaps(a0, b0, protopacket.Compare[uint8], protopacket.Compare[uint8])
+		}) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s19 := protopacket.Element(r[0:], 10, 8); len(s19) > 0 {
+		keys19, values19, err := protopacket.MapKeys(s19)
+		if err != nil {
+			return err
+		}
+		var key19 []Pair
+		if s20 := keys19; len(s20) > 0 {
+			count20, err := protopacket.PackedCount(s20, 4)
+			if err != nil {
+				return err
+			}
+			key19 = make([]Pair, count20)
+			for i20 := range key19 {
+				if err := key19[i20].DecodePacket(protopacket.Slot(s20, 4, i20), levels-1); err != nil {
+					return err
+				}
+			}
+		}
+		count19 := len(key19)
+		if err := protopacket.CheckLen(values19, count19*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key19, func(a0, b0 Pair) int {
+			return a0.Compare(&b0)
+		}) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s21 := protopacket.Element(r[0:], 10, 9); len(s21) > 0 {
+		keys21, values21, err := protopacket.MapKeys(s21)
+		if err != nil {
+			return err
+		}
+		var key21 []Labeled
+		if s22 := keys21; len(s22) > 0 {
+			count22, err := protopacket.ListCount(s22)
+			if err != nil {
+				return err
+			}
+			key21 = make([]Labeled, count22)
+			for i22 := range key21 {
+				if err := key21[i22].DecodePacket(protopacket.Element(s22[4:], count22, i22), levels-1); err != nil {
+					return err
+				}
+			}
+		}
+		count21 := len(key21)
+		if err := protopacket.CheckLen(values21, count21*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key21, func(a0, b0 Labeled) int {
+			return a0.Compare(&b0)
+		}) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	return nil
+}
+
+// Signed gets the field `signed`.
+func (r KeyOrderRef) Signed() protopacket.MapRef[int32, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 0), 4, 1, protopacket.DecodeInt32, protopacket.ReadUint8, protopacket.Compare[int32])
+}
+
+// Chars gets the field `chars`.
+func (r KeyOrderRef) Chars() protopacket.MapRef[rune, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 1), 4, 1, protopacket.ReadChar, protopacket.ReadUint8, protopacket.Compare[rune])
+}
+
+// Floats gets the field `floats`.
+func (r KeyOrderRef) Floats() protopacket.MapRef[float32, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 2), 4, 1, protopacket.ReadFloat32, protopacket.ReadUint8, protopacket.CompareFloat[float32])
+}
+
+// Dates gets the field `dates`.
+func (r KeyOrderRef) Dates() protopacket.MapRef[protopacket.Date, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 3), 4, 1, protopacket.ReadDate, protopacket.ReadUint8, protopacket.Compare[protopacket.Date])
+}
+
+// Ids gets the field `ids`.
+func (r KeyOrderRef) Ids() protopacket.MapRef[protopacket.UUID, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 4), 16, 1, protopacket.DecodeUUID, protopacket.ReadUint8, protopacket.CompareUUID)
+}
+
+// Lists gets the field `lists`.
+func (r KeyOrderRef) Lists() protopacket.MapRef[[]byte, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 5), protopacket.SizeVariable, 1, protopacket.DecodeBytes, protopacket.ReadUint8, protopacket.CompareBytes)
+}
+
+// Arrays gets the field `arrays`.
+func (r KeyOrderRef) Arrays() protopacket.MapRef[[2]uint16, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 6), 4, 1, protopacket.Checked(func(b1 []byte) ([2]uint16, error) {
+		var v1 [2]uint16
+		if err := protopacket.CheckLen(b1, 4); err != nil {
+			return v1, err
+		}
+		for i0 := range v1 {
+			v1[i0] = protopacket.DecodeUint16(protopacket.Slot(b1, 2, i0))
+		}
+		return v1, nil
+	}), protopacket.ReadUint8, func(a1, b1 [2]uint16) int {
+		return protopacket.CompareSlices(a1[:], b1[:], protopacket.Compare[uint16])
+	})
+}
+
+// Maps gets the field `maps`.
+func (r KeyOrderRef) Maps() protopacket.MapRef[map[uint8]uint8, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 7), protopacket.SizeVariable, 1, protopacket.Checked(func(b1 []byte) (map[uint8]uint8, error) {
+		var v1 map[uint8]uint8
+		if s0 := b1; len(s0) > 0 {
+			keys0, values0, err := protopacket.MapKeys(s0)
+			if err != nil {
+				return v1, err
+			}
+			count0, err := protopacket.PackedCount(keys0, 1)
+			if err != nil {
+				return v1, err
+			}
+			if err := protopacket.CheckLen(values0, count0*1); err != nil {
+				return v1, err
+			}
+			ents0 := make([]protopacket.Entry[uint8, uint8], count0)
+			for i0 := range ents0 {
+				ents0[i0].Key = protopacket.Slot(keys0, 1, i0)[0]
+				ents0[i0].Value = protopacket.Slot(values0, 1, i0)[0]
+			}
+			if !protopacket.StrictlyIncreasingKeys(ents0, protopacket.Compare[uint8]) {
+				return v1, protopacket.ErrInvalidMap
+			}
+			v1 = make(map[uint8]uint8, count0)
+			for i0 := range ents0 {
+				v1[ents0[i0].Key] = ents0[i0].Value
+			}
+		}
+		return v1, nil
+	}), protopacket.ReadUint8, func(a1, b1 map[uint8]uint8) int {
+		return protopacket.CompareMaps(a1, b1, protopacket.Compare[uint8], protopacket.Compare[uint8])
+	})
+}
+
+// Pairs gets the field `pairs`.
+func (r KeyOrderRef) Pairs() protopacket.MapRef[Pair, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 8), 4, 1, func(b1 []byte) Pair {
+		return PairRef(b1).Decode()
+	}, protopacket.ReadUint8, func(a1, b1 Pair) int {
+		return a1.Compare(&b1)
+	})
+}
+
+// Labeled gets the field `labeled`.
+func (r KeyOrderRef) Labeled() protopacket.MapRef[Labeled, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[0:], 10, 9), protopacket.SizeVariable, 1, func(b1 []byte) Labeled {
+		return LabeledRef(b1).Decode()
+	}, protopacket.ReadUint8, func(a1, b1 Labeled) int {
+		return a1.Compare(&b1)
+	})
+}
+
+// Decode decodes the struct.
+func (r KeyOrderRef) Decode() KeyOrder {
+	var v KeyOrder
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r KeyOrderRef) Buf() KeyOrderBuf {
+	return KeyOrderBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r KeyOrderRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r KeyOrderRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// KeyOrderBuf owns the encoded bytes of a [KeyOrder], which its setters change.
+type KeyOrderBuf struct {
+	b []byte
+}
+
+// NewKeyOrderBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewKeyOrderBuf(b []byte) (KeyOrderBuf, error) {
+	r, err := NewKeyOrderRef(b)
+	if err != nil {
+		return KeyOrderBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// KeyOrderBufOf encodes the struct into a buf.
+func KeyOrderBufOf(v *KeyOrder) (KeyOrderBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return KeyOrderBuf{}, err
+	}
+	return KeyOrderBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *KeyOrderBuf) Ref() KeyOrderRef {
+	return KeyOrderRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *KeyOrderBuf) Decode() KeyOrder {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *KeyOrderBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *KeyOrderBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetSigned sets the field `signed`.
+func (b *KeyOrderBuf) SetSigned(v map[int32]uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[int32])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Int32(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetChars sets the field `chars`.
+func (b *KeyOrderBuf) SetChars(v map[rune]uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[rune])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Char(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFloats sets the field `floats`.
+func (b *KeyOrderBuf) SetFloats(v map[float32]uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.CompareFloat[float32])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Float32(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 2, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetDates sets the field `dates`.
+func (b *KeyOrderBuf) SetDates(v map[protopacket.Date]uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[protopacket.Date])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Int32(int32(ents0[i1].Key))
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 3, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetIds sets the field `ids`.
+func (b *KeyOrderBuf) SetIds(v map[protopacket.UUID]uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.CompareUUID)
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.UUID(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 4, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetLists sets the field `lists`.
+func (b *KeyOrderBuf) SetLists(v []protopacket.Entry[[]byte, uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortEntries(v, protopacket.CompareBytes)
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		if count1 := count0; count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				e.Bytes(ents0[i1].Key)
+			}
+			e.Limit(start1)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 5, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetArrays sets the field `arrays`.
+func (b *KeyOrderBuf) SetArrays(v map[[2]uint16]uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, func(a0, b0 [2]uint16) int {
+		return protopacket.CompareSlices(a0[:], b0[:], protopacket.Compare[uint16])
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			for i2 := range ents0[i1].Key {
+				e.Uint16(ents0[i1].Key[i2])
+			}
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 6, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetMaps sets the field `maps`.
+func (b *KeyOrderBuf) SetMaps(v []protopacket.Entry[map[uint8]uint8, uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortEntries(v, func(a0, b0 map[uint8]uint8) int {
+		return protopacket.CompareMaps(a0, b0, protopacket.Compare[uint8], protopacket.Compare[uint8])
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		if count1 := count0; count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				ents2, ok2 := protopacket.SortedEntries(ents0[i1].Key, protopacket.Compare[uint8])
+				if !ok2 {
+					e.Fail(protopacket.ErrInvalidMap)
+				}
+				if count2 := len(ents2); count2 > 0 {
+					start2 := e.Reserve(4)
+					for i3 := range count2 {
+						e.Uint8(ents2[i3].Key)
+					}
+					e.End(start2, 0)
+					for i2 := range ents2 {
+						e.Uint8(ents2[i2].Value)
+					}
+					e.Limit(start2)
+				}
+			}
+			e.Limit(start1)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 7, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetPairs sets the field `pairs`.
+func (b *KeyOrderBuf) SetPairs(v map[Pair]uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, func(a0, b0 Pair) int {
+		return a0.Compare(&b0)
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			ents0[i1].Key.EncodePacket(e)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 8, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetLabeled sets the field `labeled`.
+func (b *KeyOrderBuf) SetLabeled(v []protopacket.Entry[Labeled, uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortEntries(v, func(a0, b0 Labeled) int {
+		return a0.Compare(&b0)
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		if count1 := count0; count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				ents0[i1].Key.EncodePacket(e)
+			}
+			e.Limit(start1)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 9, 9, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// KeyOrderMut is a view of the encoded bytes of a [KeyOrder], which sets its fixed-size fields in place.
+type KeyOrderMut []byte
+
+// NewKeyOrderMut checks the bytes of a struct, & views them to set fields.
+func NewKeyOrderMut(b []byte) (KeyOrderMut, error) {
+	if err := KeyOrderRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return KeyOrderMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m KeyOrderMut) Ref() KeyOrderRef {
+	return KeyOrderRef(m)
+}
+
+// KeyOrderBuilder has the fields of a [KeyOrder], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type KeyOrderBuilder struct {
+	// Signed integers, by number.
+	Signed protopacket.Entries[int32, uint8]
+
+	// Chars, by number.
+	Chars protopacket.Entries[rune, uint8]
+
+	// Floats, by number with the NaN last.
+	Floats protopacket.Entries[float32, uint8]
+
+	// Dates, by number.
+	Dates protopacket.Entries[protopacket.Date, uint8]
+
+	// UUIDs, by bytes.
+	Ids protopacket.Entries[protopacket.UUID, uint8]
+
+	// Lists, by the elements, with a list after the lists it extends.
+	Lists protopacket.Entries[[]byte, uint8]
+
+	// Arrays, by the elements.
+	Arrays protopacket.Entries[[2]uint16, uint8]
+
+	// Maps, by the entries, with a map after the maps it extends.
+	Maps protopacket.Entries[map[uint8]uint8, uint8]
+
+	// Structs with an optional field.
+	Pairs protopacket.Entries[Pair, uint8]
+
+	// Structs with a message field.
+	Labeled protopacket.Entries[Labeled, uint8]
+}
+
+// MarshalBinary encodes the struct.
+func (v *KeyOrderBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *KeyOrderBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *KeyOrderBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	ends := e.Reserve(36)
+	count0 := protopacket.Len(v.Signed)
+	compare0 := protopacket.Compare[int32]
+	order0, ok0 := protopacket.Order(count0, func(i, j int) int {
+		return compare0(v.Signed.Key(i), v.Signed.Key(j))
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			el1 := v.Signed.Key(protopacket.At(order0, i1))
+			e.Int32(el1)
+		}
+		e.End(start0, 0)
+		for i0 := range count0 {
+			el0 := v.Signed.Value(protopacket.At(order0, i0))
+			e.Uint8(el0)
+		}
+		e.Limit(start0)
+	}
+	e.End(ends, 0)
+	count2 := protopacket.Len(v.Chars)
+	compare2 := protopacket.Compare[rune]
+	order2, ok2 := protopacket.Order(count2, func(i, j int) int {
+		return compare2(v.Chars.Key(i), v.Chars.Key(j))
+	})
+	if !ok2 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count2 > 0 {
+		start2 := e.Reserve(4)
+		for i3 := range count2 {
+			el3 := v.Chars.Key(protopacket.At(order2, i3))
+			e.Char(el3)
+		}
+		e.End(start2, 0)
+		for i2 := range count2 {
+			el2 := v.Chars.Value(protopacket.At(order2, i2))
+			e.Uint8(el2)
+		}
+		e.Limit(start2)
+	}
+	e.End(ends, 1)
+	count4 := protopacket.Len(v.Floats)
+	compare4 := protopacket.CompareFloat[float32]
+	order4, ok4 := protopacket.Order(count4, func(i, j int) int {
+		return compare4(v.Floats.Key(i), v.Floats.Key(j))
+	})
+	if !ok4 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count4 > 0 {
+		start4 := e.Reserve(4)
+		for i5 := range count4 {
+			el5 := v.Floats.Key(protopacket.At(order4, i5))
+			e.Float32(el5)
+		}
+		e.End(start4, 0)
+		for i4 := range count4 {
+			el4 := v.Floats.Value(protopacket.At(order4, i4))
+			e.Uint8(el4)
+		}
+		e.Limit(start4)
+	}
+	e.End(ends, 2)
+	count6 := protopacket.Len(v.Dates)
+	compare6 := protopacket.Compare[protopacket.Date]
+	order6, ok6 := protopacket.Order(count6, func(i, j int) int {
+		return compare6(v.Dates.Key(i), v.Dates.Key(j))
+	})
+	if !ok6 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count6 > 0 {
+		start6 := e.Reserve(4)
+		for i7 := range count6 {
+			el7 := v.Dates.Key(protopacket.At(order6, i7))
+			e.Int32(int32(el7))
+		}
+		e.End(start6, 0)
+		for i6 := range count6 {
+			el6 := v.Dates.Value(protopacket.At(order6, i6))
+			e.Uint8(el6)
+		}
+		e.Limit(start6)
+	}
+	e.End(ends, 3)
+	count8 := protopacket.Len(v.Ids)
+	compare8 := protopacket.CompareUUID
+	order8, ok8 := protopacket.Order(count8, func(i, j int) int {
+		return compare8(v.Ids.Key(i), v.Ids.Key(j))
+	})
+	if !ok8 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count8 > 0 {
+		start8 := e.Reserve(4)
+		for i9 := range count8 {
+			el9 := v.Ids.Key(protopacket.At(order8, i9))
+			e.UUID(el9)
+		}
+		e.End(start8, 0)
+		for i8 := range count8 {
+			el8 := v.Ids.Value(protopacket.At(order8, i8))
+			e.Uint8(el8)
+		}
+		e.Limit(start8)
+	}
+	e.End(ends, 4)
+	count10 := protopacket.Len(v.Lists)
+	compare10 := protopacket.CompareBytes
+	order10, ok10 := protopacket.Order(count10, func(i, j int) int {
+		return compare10(v.Lists.Key(i), v.Lists.Key(j))
+	})
+	if !ok10 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count10 > 0 {
+		start10 := e.Reserve(4)
+		if count11 := count10; count11 > 0 {
+			start11 := e.Len()
+			e.Count(count11)
+			ends11 := e.Reserve(4 * (count11 - 1))
+			for i11 := range count11 {
+				if i11 > 0 {
+					e.End(ends11, i11-1)
+				}
+				el11 := v.Lists.Key(protopacket.At(order10, i11))
+				e.Bytes(el11)
+			}
+			e.Limit(start11)
+		}
+		e.End(start10, 0)
+		for i10 := range count10 {
+			el10 := v.Lists.Value(protopacket.At(order10, i10))
+			e.Uint8(el10)
+		}
+		e.Limit(start10)
+	}
+	e.End(ends, 5)
+	count13 := protopacket.Len(v.Arrays)
+	compare13 := func(a0, b0 [2]uint16) int {
+		return protopacket.CompareSlices(a0[:], b0[:], protopacket.Compare[uint16])
+	}
+	order13, ok13 := protopacket.Order(count13, func(i, j int) int {
+		return compare13(v.Arrays.Key(i), v.Arrays.Key(j))
+	})
+	if !ok13 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count13 > 0 {
+		start13 := e.Reserve(4)
+		for i14 := range count13 {
+			el14 := v.Arrays.Key(protopacket.At(order13, i14))
+			for i15 := range el14 {
+				e.Uint16(el14[i15])
+			}
+		}
+		e.End(start13, 0)
+		for i13 := range count13 {
+			el13 := v.Arrays.Value(protopacket.At(order13, i13))
+			e.Uint8(el13)
+		}
+		e.Limit(start13)
+	}
+	e.End(ends, 6)
+	count16 := protopacket.Len(v.Maps)
+	compare16 := func(a0, b0 map[uint8]uint8) int {
+		return protopacket.CompareMaps(a0, b0, protopacket.Compare[uint8], protopacket.Compare[uint8])
+	}
+	order16, ok16 := protopacket.Order(count16, func(i, j int) int {
+		return compare16(v.Maps.Key(i), v.Maps.Key(j))
+	})
+	if !ok16 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count16 > 0 {
+		start16 := e.Reserve(4)
+		if count17 := count16; count17 > 0 {
+			start17 := e.Len()
+			e.Count(count17)
+			ends17 := e.Reserve(4 * (count17 - 1))
+			for i17 := range count17 {
+				if i17 > 0 {
+					e.End(ends17, i17-1)
+				}
+				el17 := v.Maps.Key(protopacket.At(order16, i17))
+				ents18, ok18 := protopacket.SortedEntries(el17, protopacket.Compare[uint8])
+				if !ok18 {
+					e.Fail(protopacket.ErrInvalidMap)
+				}
+				if count18 := len(ents18); count18 > 0 {
+					start18 := e.Reserve(4)
+					for i19 := range count18 {
+						e.Uint8(ents18[i19].Key)
+					}
+					e.End(start18, 0)
+					for i18 := range ents18 {
+						e.Uint8(ents18[i18].Value)
+					}
+					e.Limit(start18)
+				}
+			}
+			e.Limit(start17)
+		}
+		e.End(start16, 0)
+		for i16 := range count16 {
+			el16 := v.Maps.Value(protopacket.At(order16, i16))
+			e.Uint8(el16)
+		}
+		e.Limit(start16)
+	}
+	e.End(ends, 7)
+	count20 := protopacket.Len(v.Pairs)
+	compare20 := func(a0, b0 Pair) int {
+		return a0.Compare(&b0)
+	}
+	order20, ok20 := protopacket.Order(count20, func(i, j int) int {
+		return compare20(v.Pairs.Key(i), v.Pairs.Key(j))
+	})
+	if !ok20 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count20 > 0 {
+		start20 := e.Reserve(4)
+		for i21 := range count20 {
+			el21 := v.Pairs.Key(protopacket.At(order20, i21))
+			el21.EncodePacket(e)
+		}
+		e.End(start20, 0)
+		for i20 := range count20 {
+			el20 := v.Pairs.Value(protopacket.At(order20, i20))
+			e.Uint8(el20)
+		}
+		e.Limit(start20)
+	}
+	e.End(ends, 8)
+	count22 := protopacket.Len(v.Labeled)
+	compare22 := func(a0, b0 Labeled) int {
+		return a0.Compare(&b0)
+	}
+	order22, ok22 := protopacket.Order(count22, func(i, j int) int {
+		return compare22(v.Labeled.Key(i), v.Labeled.Key(j))
+	})
+	if !ok22 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count22 > 0 {
+		start22 := e.Reserve(4)
+		if count23 := count22; count23 > 0 {
+			start23 := e.Len()
+			e.Count(count23)
+			ends23 := e.Reserve(4 * (count23 - 1))
+			for i23 := range count23 {
+				if i23 > 0 {
+					e.End(ends23, i23-1)
+				}
+				el23 := v.Labeled.Key(protopacket.At(order22, i23))
+				el23.EncodePacket(e)
+			}
+			e.Limit(start23)
+		}
+		e.End(start22, 0)
+		for i22 := range count22 {
+			el22 := v.Labeled.Value(protopacket.At(order22, i22))
+			e.Uint8(el22)
+		}
+		e.Limit(start22)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// KeyOrderBuilderOf gets the builder of the struct, which reads its fields.
+func KeyOrderBuilderOf(v *KeyOrder) KeyOrderBuilder {
+	var b KeyOrderBuilder
+	b.Signed = protopacket.EntriesOf(v.Signed)
+	b.Chars = protopacket.EntriesOf(v.Chars)
+	b.Floats = protopacket.EntriesOf(v.Floats)
+	b.Dates = protopacket.EntriesOf(v.Dates)
+	b.Ids = protopacket.EntriesOf(v.Ids)
+	b.Lists = protopacket.EntrySlice[[]byte, uint8](v.Lists)
+	b.Arrays = protopacket.EntriesOf(v.Arrays)
+	b.Maps = protopacket.EntrySlice[map[uint8]uint8, uint8](v.Maps)
+	b.Pairs = protopacket.EntriesOf(v.Pairs)
+	b.Labeled = protopacket.EntrySlice[Labeled, uint8](v.Labeled)
+	return b
 }

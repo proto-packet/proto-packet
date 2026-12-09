@@ -35,14 +35,14 @@ import structs.types.SpecialTypes
  */
 class StructFields(
     /** A fixed-size struct field. */
-    val one: Point,
+    override val one: Point,
     /** An optional fixed-size struct field. */
-    val two: Point? = null,
+    override val two: Point? = null,
     /** A variable-size struct field of an imported type. */
-    val three: SpecialTypes,
+    override val three: SpecialTypes,
     /** An optional variable-size struct field of a type named with its mod path. */
-    val four: SpecialTypes? = null,
-) : Packet, Comparable<StructFields> {
+    override val four: SpecialTypes? = null,
+) : Packet, Comparable<StructFields>, StructFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Point = this.one,
@@ -152,7 +152,15 @@ class StructFields(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<StructFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<StructFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    StructFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

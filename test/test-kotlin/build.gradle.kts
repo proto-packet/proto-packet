@@ -25,6 +25,7 @@ sourceSets.main {
 }
 
 // The code is compiled by the Java that runs Gradle, for Java 21, with every warning as an error.
+// - The names of the parameters are kept, for the tests of the builders.
 java {
     targetCompatibility = JavaVersion.VERSION_21
 }
@@ -33,6 +34,7 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_21
         allWarningsAsErrors = true
+        javaParameters = true
     }
 }
 

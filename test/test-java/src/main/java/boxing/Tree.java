@@ -37,11 +37,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Tree implements Packet, Comparable<Tree> {
+public final class Tree implements Packet, Comparable<Tree>, TreeView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Tree> CODEC = Named.message(Tree::decode, Tree::readJson);
+    public static final Codec<Tree> CODEC =
+            Named.message(Tree::decode, TreeRef::validate, Tree::readJson);
 
     private int value;
     private boolean hasValue;

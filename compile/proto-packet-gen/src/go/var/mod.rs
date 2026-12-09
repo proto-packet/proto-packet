@@ -1,14 +1,18 @@
+pub(crate) use build::Form;
 pub(crate) use decode::Dec;
 pub(crate) use slot::*;
 
 mod slot;
 
+mod build;
 mod compare;
 mod decode;
 mod encode;
 mod json_read;
 mod json_write;
 mod member;
+mod validate;
+mod view;
 
 /// Gets the `expression` without the parentheses around all of it, which `gofmt` drops in places.
 /// (ex: `(*x)` in a range clause)

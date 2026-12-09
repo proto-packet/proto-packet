@@ -27,7 +27,42 @@ export interface Entry {
 }
 
 /** The codec of {@link Entry}, with its binary & JSON functions. */
-export declare const Entry: pp.Message<Entry>;
+export declare const Entry: pp.Message<Entry, EntryRef>;
+
+/** The read-only fields of {@link Entry}, which its native value & its forms have. */
+export interface EntryView {
+  /** The key. */
+  readonly key?: string | undefined;
+
+  /** The value. */
+  readonly value?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Entry}, which finds each field when it is got. */
+export declare class EntryRef extends pp.MessageRef<Entry> implements EntryView {
+  protected get $type(): pp.Message<Entry, EntryRef>;
+
+  /** The key. */
+  get key(): string | undefined;
+
+  /** The value. */
+  get value(): number | undefined;
+}
+
+/** A buf of an encoded {@link Entry}, which owns its bytes & sets each field. */
+export declare class EntryBuf extends EntryRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get key(): string | undefined;
+  set key(value: string | undefined);
+
+  get value(): number | undefined;
+  set value(value: number | undefined);
+}
 
 /**
  * A message with list, array, map & set fields.
@@ -102,4 +137,111 @@ export interface Collections {
 }
 
 /** The codec of {@link Collections}, with its binary & JSON functions. */
-export declare const Collections: pp.Message<Collections>;
+export declare const Collections: pp.Message<Collections, CollectionsRef>;
+
+/** The read-only fields of {@link Collections}, which its native value & its forms have. */
+export interface CollectionsView {
+  /** A list of fixed-size elements. */
+  readonly one?: pp.ListView<number> | undefined;
+
+  /** A list of variable-size elements. */
+  readonly two?: pp.ListView<string> | undefined;
+
+  /** A list of messages. */
+  readonly three?: pp.ListView<EntryView> | undefined;
+
+  /** An array of fixed-size elements. */
+  readonly four?: pp.ListView<number> | undefined;
+
+  /** An array of `bool` elements. */
+  readonly five?: pp.ListView<boolean> | undefined;
+
+  /** An array of variable-size elements. */
+  readonly six?: pp.ListView<string> | undefined;
+
+  /** A map. */
+  readonly seven?: pp.MapView<string, number> | undefined;
+
+  /** A map of message keys & values. */
+  readonly eight?: pp.MapView<Entry, EntryView, EntryView> | undefined;
+
+  /** A boxed array of messages. */
+  readonly nine?: pp.ListView<EntryView> | undefined;
+
+  /** A set of messages. */
+  readonly ten?: pp.SetView<Entry, EntryView> | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Collections}, which finds each field when it is got. */
+export declare class CollectionsRef extends pp.MessageRef<Collections> implements CollectionsView {
+  protected get $type(): pp.Message<Collections, CollectionsRef>;
+
+  /** A list of fixed-size elements. */
+  get one(): pp.ListView<number> | undefined;
+
+  /** A list of variable-size elements. */
+  get two(): pp.ListView<string> | undefined;
+
+  /** A list of messages. */
+  get three(): pp.ListView<EntryRef> | undefined;
+
+  /** An array of fixed-size elements. */
+  get four(): pp.ListView<number> | undefined;
+
+  /** An array of `bool` elements. */
+  get five(): pp.ListView<boolean> | undefined;
+
+  /** An array of variable-size elements. */
+  get six(): pp.ListView<string> | undefined;
+
+  /** A map. */
+  get seven(): pp.MapView<string, number> | undefined;
+
+  /** A map of message keys & values. */
+  get eight(): pp.MapView<Entry, EntryRef, EntryRef> | undefined;
+
+  /** A boxed array of messages. */
+  get nine(): pp.ListView<EntryRef> | undefined;
+
+  /** A set of messages. */
+  get ten(): pp.SetView<Entry, EntryRef> | undefined;
+}
+
+/** A buf of an encoded {@link Collections}, which owns its bytes & sets each field. */
+export declare class CollectionsBuf extends CollectionsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): pp.ListView<number> | undefined;
+  set one(value: pp.Build<number[]> | undefined);
+
+  get two(): pp.ListView<string> | undefined;
+  set two(value: pp.Build<string[]> | undefined);
+
+  get three(): pp.ListView<EntryRef> | undefined;
+  set three(value: pp.Build<Entry[]> | undefined);
+
+  get four(): pp.ListView<number> | undefined;
+  set four(value: pp.Build<number[]> | undefined);
+
+  get five(): pp.ListView<boolean> | undefined;
+  set five(value: pp.Build<boolean[]> | undefined);
+
+  get six(): pp.ListView<string> | undefined;
+  set six(value: pp.Build<string[]> | undefined);
+
+  get seven(): pp.MapView<string, number> | undefined;
+  set seven(value: pp.Build<Map<string, number>> | undefined);
+
+  get eight(): pp.MapView<Entry, EntryRef, EntryRef> | undefined;
+  set eight(value: pp.Build<Map<Entry, Entry>> | undefined);
+
+  get nine(): pp.ListView<EntryRef> | undefined;
+  set nine(value: pp.Build<Entry[]> | undefined);
+
+  get ten(): pp.SetView<Entry, EntryRef> | undefined;
+  set ten(value: pp.Build<Set<Entry>> | undefined);
+}

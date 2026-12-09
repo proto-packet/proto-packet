@@ -36,6 +36,79 @@ inline std::strong_ordering operator<=>(const TimeCases& a, const TimeCases& b) 
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::optional_cases::TimeCases>>(a, b);
 }
 
+inline proto_packet::Result<TimeCasesRef> TimeCasesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::optional_cases::TimeCases>, TimeCasesRef>(bytes);
+}
+
+inline TimeCases TimeCasesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::optional_cases::TimeCases>>(encoded_);
+}
+
+inline TimeCasesBuf TimeCasesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TimeCasesBuf>(encoded_);
+}
+
+inline std::uint16_t TimeCasesRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes TimeCasesRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::optional<proto_packet::Nanotime>> TimeCasesRef::as_one() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::NanotimeCodec>>(encoded_, 1);
+}
+
+inline std::optional<std::optional<proto_packet::Microtime>> TimeCasesRef::as_two() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::MicrotimeCodec>>(encoded_, 2);
+}
+
+inline std::optional<std::optional<proto_packet::Millitime>> TimeCasesRef::as_three() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::MillitimeCodec>>(encoded_, 3);
+}
+
+inline std::optional<std::optional<proto_packet::Date>> TimeCasesRef::as_four() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::DateCodec>>(encoded_, 4);
+}
+
+inline std::optional<std::optional<proto_packet::Duration>> TimeCasesRef::as_five() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::DurationCodec>>(encoded_, 5);
+}
+
+inline proto_packet::Result<TimeCasesBuf> TimeCasesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::optional_cases::TimeCases>, TimeCasesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TimeCasesBuf> TimeCasesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::optional_cases::TimeCases>, TimeCasesBuf>(source);
+}
+
+inline TimeCases TimeCasesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TimeCasesBuf::set_one(std::optional<proto_packet::Nanotime> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::NanotimeCodec>>(encoded_, 1, value);
+}
+
+inline proto_packet::Error TimeCasesBuf::set_two(std::optional<proto_packet::Microtime> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::MicrotimeCodec>>(encoded_, 2, value);
+}
+
+inline proto_packet::Error TimeCasesBuf::set_three(std::optional<proto_packet::Millitime> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::MillitimeCodec>>(encoded_, 3, value);
+}
+
+inline proto_packet::Error TimeCasesBuf::set_four(std::optional<proto_packet::Date> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::DateCodec>>(encoded_, 4, value);
+}
+
+inline proto_packet::Error TimeCasesBuf::set_five(std::optional<proto_packet::Duration> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::DurationCodec>>(encoded_, 5, value);
+}
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {
@@ -233,6 +306,104 @@ inline Error Type<::variants::optional_cases::TimeCases>::read_json(JsonReader& 
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::variants::optional_cases::TimeCases>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<Option<NanotimeCodec>>(rest, levels);
+        }
+        case 2: {
+            return check_value<Option<MicrotimeCodec>>(rest, levels);
+        }
+        case 3: {
+            return check_value<Option<MillitimeCodec>>(rest, levels);
+        }
+        case 4: {
+            return check_value<Option<DateCodec>>(rest, levels);
+        }
+        case 5: {
+            return check_value<Option<DurationCodec>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::variants::optional_cases::TimeCases>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<Option<NanotimeCodec>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<Option<MicrotimeCodec>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 2: {
+            if (const Error error = measure_source<Option<MillitimeCodec>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 3: {
+            if (const Error error = measure_source<Option<DateCodec>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 4: {
+            if (const Error error = measure_source<Option<DurationCodec>>(std::get<4>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::variants::optional_cases::TimeCases>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<Option<NanotimeCodec>>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<Option<MicrotimeCodec>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        case 2: {
+            return write_source<Option<MillitimeCodec>>(std::get<2>(value.value).value, write_tag(out, 3));
+        }
+        case 3: {
+            return write_source<Option<DateCodec>>(std::get<3>(value.value).value, write_tag(out, 4));
+        }
+        default: {
+            return write_source<Option<DurationCodec>>(std::get<4>(value.value).value, write_tag(out, 5));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

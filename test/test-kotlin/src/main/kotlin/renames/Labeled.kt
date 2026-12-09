@@ -35,21 +35,21 @@ import io.github.protopacket.types.UnknownField
 class Labeled
 private constructor(
     /** A field renamed in Rust. */
-    val name: String?,
+    override val name: String?,
     /** A field of a renamed type. */
-    val link: NodeRef?,
+    override val link: NodeLink?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<Labeled> {
+) : Packet, Comparable<Labeled>, LabeledView {
     /** Creates a new [Labeled]. */
     constructor(
         name: String? = null,
-        link: NodeRef? = null,
+        link: NodeLink? = null,
         unknownFields: List<UnknownField> = emptyList(),
     ) : this(
         name,
@@ -62,7 +62,7 @@ private constructor(
     /** Creates a copy of the message, with the given values in place of its own. */
     fun copy(
         name: String? = this.name,
-        link: NodeRef? = this.link,
+        link: NodeLink? = this.link,
         unknownFields: List<UnknownField> = this.unknownFields,
     ): Labeled = Labeled(name, link, unknownFields)
 
@@ -151,7 +151,13 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Labeled> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Labeled> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ -> LabeledRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2)
 
@@ -178,7 +184,7 @@ private constructor(
             Read.checkLevels(levels_)
             val fields: MessageReader = MessageReader(bytes, start, end)
             var name: String? = null
-            var link: NodeRef? = null
+            var link: NodeLink? = null
             var unknownFields: List<UnknownField>? = null
             while (fields.next()) {
                 when (fields.tagNumber()) {
@@ -186,7 +192,7 @@ private constructor(
                         name = Read.string(bytes, fields.start(), fields.end())
                     }
                     2 -> {
-                        link = NodeRef.decode(bytes, fields.start(), fields.end(), levels_ - 1)
+                        link = NodeLink.decode(bytes, fields.start(), fields.end(), levels_ - 1)
                     }
                     else ->
                         unknownFields =
@@ -227,7 +233,7 @@ private constructor(
             reader.enter()
             reader.beginObject()
             var name_: String? = null
-            var link: NodeRef? = null
+            var link: NodeLink? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
@@ -249,7 +255,7 @@ private constructor(
                             if (link != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            link = NodeRef.readJson(reader)
+                            link = NodeLink.readJson(reader)
                         }
                     }
                     "1" -> {
@@ -262,7 +268,7 @@ private constructor(
                         if (link != null) {
                             throw Json.repeatedField(reader, name)
                         }
-                        link = Json.decodeBytes(reader, NodeRef.CODEC)
+                        link = Json.decodeBytes(reader, NodeLink.CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
                 }

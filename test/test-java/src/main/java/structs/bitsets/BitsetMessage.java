@@ -32,12 +32,13 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class BitsetMessage implements Packet, Comparable<BitsetMessage> {
+public final class BitsetMessage implements Packet, Comparable<BitsetMessage>, BitsetMessageView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<BitsetMessage> CODEC =
-            Named.message(BitsetMessage::decode, BitsetMessage::readJson);
+            Named.message(
+                    BitsetMessage::decode, BitsetMessageRef::validate, BitsetMessage::readJson);
 
     private Bitset one;
     private List<UnknownField> unknownFields = List.of();

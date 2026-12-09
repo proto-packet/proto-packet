@@ -42,12 +42,12 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class EnumMessage implements Packet, Comparable<EnumMessage> {
+public final class EnumMessage implements Packet, Comparable<EnumMessage>, EnumMessageView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<EnumMessage> CODEC =
-            Named.message(EnumMessage::decode, EnumMessage::readJson);
+            Named.message(EnumMessage::decode, EnumMessageRef::validate, EnumMessage::readJson);
 
     private static final Codec<List<Color>> TWO_CODEC = Containers.list(Color.CODEC);
     private static final Codec<SortedMap<Color, Level>> THREE_CODEC =

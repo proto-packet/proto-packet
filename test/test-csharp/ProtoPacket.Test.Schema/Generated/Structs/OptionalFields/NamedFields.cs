@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.Structs.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class NamedFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields>
+public sealed partial class NamedFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields>, global::ProtoPacket.Test.Structs.OptionalFields.INamedFieldsView
 {
     /// <summary>
     /// An optional same-file field.
     /// </summary>
     public global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields? One { get; set; }
+
+    global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView? global::ProtoPacket.Test.Structs.OptionalFields.INamedFieldsView.One => One;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class NamedFields : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="NamedFields"/>.
 /// </summary>
-public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields>
+public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -195,6 +197,27 @@ public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
         {
             One = global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields, global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsCodec>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), (bits0 & 0x01) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 1);
+        global::System.ReadOnlySpan<byte> tail = source[1..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[0], 1);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields, global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsRef, global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsCodec>(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), (source[0] & 0x01) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef(source);
     }
 
     /// <summary>
@@ -266,4 +289,267 @@ public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             One = field0.IsSet ? field0.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="NamedFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct NamedFieldsRef : global::ProtoPacket.Test.Structs.OptionalFields.INamedFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal NamedFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An optional same-file field.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsRef? One => (_bytes.Span[0] & 0x01) != 0 ? global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 1, 0)) : null;
+
+    global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView? global::ProtoPacket.Test.Structs.OptionalFields.INamedFieldsView.One => One;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.NamedFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="NamedFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class NamedFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFields.INamedFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private NamedFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView? global::ProtoPacket.Test.Structs.OptionalFields.INamedFieldsView.One => AsRef().One;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static NamedFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsCodec>(bytes);
+        return new NamedFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static NamedFieldsBuf From(global::ProtoPacket.Test.Structs.OptionalFields.NamedFields value)
+    {
+        return new NamedFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static NamedFieldsBuf From(global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef value)
+    {
+        return new NamedFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.NamedFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields, global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsCodec>(ref _bytes, 1, 1, 0, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 1, 1, 0);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="NamedFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct NamedFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal NamedFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.OptionalFields.NamedFields, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="NamedFields"/>, from the values of the program.
+/// </summary>
+public readonly struct NamedFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder>
+{
+    /// <summary>
+    /// An optional same-file field.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsBuilder? One { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder From(global::ProtoPacket.Test.Structs.OptionalFields.NamedFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder
+        {
+            One = value.One is { } x0_0 ? global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsBuilder.From(x0_0) : null,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.OptionalFields.NamedFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int bits0 = 0;
+        bits0 |= value.One is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsBuilder, global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsBuilder>.WriteField(ref writer, value.One, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="NamedFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface INamedFieldsView
+{
+    /// <summary>
+    /// An optional same-file field.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView? One { get; }
 }

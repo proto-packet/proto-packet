@@ -37,12 +37,16 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class GeneralFields implements Packet, Comparable<GeneralFields> {
+public final class GeneralFields implements Packet, Comparable<GeneralFields>, GeneralFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<GeneralFields> CODEC =
-            Named.struct(Codec.VARIABLE, GeneralFields::decode, GeneralFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    GeneralFields::decode,
+                    GeneralFieldsRef::validate,
+                    GeneralFields::readJson);
 
     private boolean one;
     private UUID two;

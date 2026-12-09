@@ -53,6 +53,32 @@ export const Value = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        r.exact(start + 2, end, 4);
+        break;
+      case 3:
+        r.exact(start + 2, end, 0);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'None' };
+      case 2:
+        return { case: 'Number', value: r.u32(start + 2) };
+      case 3:
+        return { case: 'Unknown' };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'None':
@@ -78,6 +104,12 @@ export const Value = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link Value}. */
+export const ValueRef = Value.Ref;
+
+/** The class of the bufs of {@link Value}. */
+export const ValueBuf = Value.Buf;
 
 /**
  * A signal, with only cases without values.
@@ -121,6 +153,27 @@ export const Signal = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        r.exact(start + 2, end, 0);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Start' };
+      case 2:
+        return { case: 'Stop' };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Start':
@@ -142,3 +195,9 @@ export const Signal = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link Signal}. */
+export const SignalRef = Signal.Ref;
+
+/** The class of the bufs of {@link Signal}. */
+export const SignalBuf = Signal.Buf;

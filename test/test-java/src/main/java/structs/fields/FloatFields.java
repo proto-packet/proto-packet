@@ -27,12 +27,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class FloatFields implements Packet, Comparable<FloatFields> {
+public final class FloatFields implements Packet, Comparable<FloatFields>, FloatFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<FloatFields> CODEC =
-            Named.struct(12, FloatFields::decode, FloatFields::readJson);
+            Named.struct(12, FloatFields::decode, FloatFieldsRef::validate, FloatFields::readJson);
 
     private float one;
     private double two;

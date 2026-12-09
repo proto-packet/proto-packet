@@ -26,12 +26,12 @@ import io.github.protopacket.json.JsonWriter;
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public final class OldPoint implements Packet, Comparable<OldPoint> {
+public final class OldPoint implements Packet, Comparable<OldPoint>, OldPointView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<OldPoint> CODEC =
-            Named.struct(1, OldPoint::decode, OldPoint::readJson);
+            Named.struct(1, OldPoint::decode, OldPointRef::validate, OldPoint::readJson);
 
     private byte x;
 

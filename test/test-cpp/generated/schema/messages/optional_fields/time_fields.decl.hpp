@@ -6,6 +6,8 @@
 
 namespace messages::optional_fields {
 
+class TimeFieldsBuf;
+
 /// A message with optional time fields.
 ///
 /// ```pps
@@ -52,14 +54,154 @@ inline bool operator==(const TimeFields& a, const TimeFields& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const TimeFields& a, const TimeFields& b);
 
+/// A view of an encoded `TimeFields`, whose bytes were checked like decoding.
+class TimeFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `TimeFields`.
+    TimeFields decode() const;
+
+    /// Copies the bytes to a buf.
+    TimeFieldsBuf to_buf() const;
+
+    /// An optional `nanotime` field.
+    std::optional<std::optional<proto_packet::Nanotime>> one() const noexcept;
+
+    /// An optional `microtime` field.
+    std::optional<std::optional<proto_packet::Microtime>> two() const noexcept;
+
+    /// An optional `millitime` field.
+    std::optional<std::optional<proto_packet::Millitime>> three() const noexcept;
+
+    /// An optional `date` field.
+    std::optional<std::optional<proto_packet::Date>> four() const noexcept;
+
+    /// An optional `duration` field.
+    std::optional<std::optional<proto_packet::Duration>> five() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<TimeFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TimeFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `TimeFields` that owns its bytes, which were checked like decoding.
+class TimeFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `TimeFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TimeFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TimeFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TimeFields`.
+    TimeFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::optional<proto_packet::Nanotime> value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(std::optional<proto_packet::Microtime> value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::optional<proto_packet::Millitime> value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(std::optional<proto_packet::Date> value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(std::optional<proto_packet::Duration> value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+private:
+    friend class proto_packet::Result<TimeFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TimeFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `TimeFields` to encode, whose values can be borrowed.
+struct TimeFieldsBuilder {
+    /// An optional `nanotime` field.
+    std::optional<std::optional<proto_packet::Nanotime>> one;
+
+    /// An optional `microtime` field.
+    std::optional<std::optional<proto_packet::Microtime>> two;
+
+    /// An optional `millitime` field.
+    std::optional<std::optional<proto_packet::Millitime>> three;
+
+    /// An optional `date` field.
+    std::optional<std::optional<proto_packet::Date>> four;
+
+    /// An optional `duration` field.
+    std::optional<std::optional<proto_packet::Duration>> five;
+};
+
 } // namespace messages::optional_fields
 
 namespace proto_packet::codec {
 
 /// The codec of `TimeFields`.
 template <>
-struct Type<::messages::optional_fields::TimeFields> : Traits {
+struct Type<::messages::optional_fields::TimeFields> : MessageTraits {
     using Value = ::messages::optional_fields::TimeFields;
+    using Ref = ::messages::optional_fields::TimeFieldsRef;
+    using Builder = ::messages::optional_fields::TimeFieldsBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
 
@@ -68,6 +210,9 @@ struct Type<::messages::optional_fields::TimeFields> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

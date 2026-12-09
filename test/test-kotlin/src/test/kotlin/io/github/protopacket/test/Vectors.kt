@@ -12,6 +12,12 @@ import java.util.HexFormat
 /** The hex text of bytes. */
 val HEX: HexFormat = HexFormat.of()
 
+/** The Kotlin names of the types the schema renames, by their schema names. */
+private val RENAMES: Map<String, String> = mapOf("renames.NodeRef" to "renames.NodeLink")
+
+/** Gets the generated class of the type with the schema [name]. */
+fun typeOf(name: String): Class<*> = Class.forName(RENAMES.getOrDefault(name, name))
+
 /** A test vector: a value of the [type], as its [json] text & the [hex] text of its encoding. */
 data class Vector(val type: String, val json: String, val hex: String) {
 
@@ -57,7 +63,7 @@ class Functions(name: String) {
     private val fromJson: MethodHandle
 
     init {
-        val type: Class<*> = Class.forName(name)
+        val type: Class<*> = typeOf(name)
         val lookup: MethodHandles.Lookup = MethodHandles.publicLookup()
         this.decode =
             lookup.findStatic(type, "decode", MethodType.methodType(type, ByteArray::class.java))

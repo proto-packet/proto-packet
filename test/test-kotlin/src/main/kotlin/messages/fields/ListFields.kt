@@ -40,19 +40,19 @@ import java.util.SortedMap
 class ListFields
 private constructor(
     /** An array field. */
-    val one: ByteList?,
+    override val one: ByteList?,
     /** A list field. */
-    val two: ByteList?,
+    override val two: ByteList?,
     /** A map field. */
-    val three: SortedMap<String, Byte>?,
+    override val three: SortedMap<String, Byte>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<ListFields> {
+) : Packet, Comparable<ListFields>, ListFieldsView {
     /** Creates a new [ListFields]. */
     constructor(
         one: List<Byte>? = null,
@@ -184,7 +184,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ListFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ListFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    ListFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val ONE_CODEC: Codec<ByteList> = Lists.u8List(3)

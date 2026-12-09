@@ -32,6 +32,65 @@ inline std::strong_ordering operator<=>(const BoxedVariant& a, const BoxedVarian
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::BoxedVariant>>(a, b);
 }
 
+inline proto_packet::Result<BoxedVariantRef> BoxedVariantRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::BoxedVariant>, BoxedVariantRef>(bytes);
+}
+
+inline BoxedVariant BoxedVariantRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::BoxedVariant>>(encoded_);
+}
+
+inline BoxedVariantBuf BoxedVariantRef::to_buf() const {
+    return proto_packet::codec::copied_buf<BoxedVariantBuf>(encoded_);
+}
+
+inline std::uint16_t BoxedVariantRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes BoxedVariantRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<::boxing::PointRef> BoxedVariantRef::as_one() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 1);
+}
+
+inline std::optional<std::span<const std::uint8_t, 2>> BoxedVariantRef::as_two() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 2>>>(encoded_, 2);
+}
+
+inline std::optional<std::optional<::boxing::PointRef>> BoxedVariantRef::as_three() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>(encoded_, 3);
+}
+
+inline proto_packet::Result<BoxedVariantBuf> BoxedVariantBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::BoxedVariant>, BoxedVariantBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<BoxedVariantBuf> BoxedVariantBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::BoxedVariant>, BoxedVariantBuf>(source);
+}
+
+inline BoxedVariant BoxedVariantBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BoxedVariantBuf::set_one(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 1, value);
+}
+
+inline proto_packet::Error BoxedVariantBuf::set_two(std::span<const std::uint8_t, 2> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 2>>>(encoded_, 2, value);
+}
+
+template <typename S>
+proto_packet::Error BoxedVariantBuf::set_three(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>(encoded_, 3, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -181,6 +240,80 @@ inline Error Type<::boxing::BoxedVariant>::read_json(JsonReader& in, Value& valu
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::boxing::BoxedVariant>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<Boxed<Type<::boxing::Point>>>(rest, levels);
+        }
+        case 2: {
+            return check_value<Boxed<Array<U8, 2>>>(rest, levels);
+        }
+        case 3: {
+            return check_value<Option<Boxed<Type<::boxing::Point>>>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::boxing::BoxedVariant>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<Boxed<Array<U8, 2>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 2: {
+            if (const Error error = measure_source<Option<Boxed<Type<::boxing::Point>>>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::BoxedVariant>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<Boxed<Type<::boxing::Point>>>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<Boxed<Array<U8, 2>>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        default: {
+            return write_source<Option<Boxed<Type<::boxing::Point>>>>(std::get<2>(value.value).value, write_tag(out, 3));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

@@ -51,29 +51,29 @@ import io.github.protopacket.types.UnknownField
 class FunctionNames
 private constructor(
     /** A field named like the function that creates a native message. */
-    val default: Byte?,
+    override val default: Byte?,
     /** A field named like a constructor. */
-    val new: Byte?,
+    override val new: Byte?,
     /** A field named like the function that validates an encoded message. */
-    val validate: Byte?,
+    override val validate: Byte?,
     /** A field named like the function that gets the bytes of an encoded message. */
-    val asBytes: Byte?,
+    override val asBytes: Byte?,
     /** A field named like the function that gets the unknown fields of a native message. */
-    val unknownFields_: Byte?,
+    override val unknownFields_: Byte?,
     /** A field named like the function that encodes a value to new bytes. */
-    val encodeToVec: Byte?,
+    override val encodeToVec: Byte?,
     /** A field named like the function that gets the smaller of two values. */
-    val min: Byte?,
+    override val min: Byte?,
     /** A field named like the function that converts a value. */
-    val into: Byte?,
+    override val into: Byte?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<FunctionNames> {
+) : Packet, Comparable<FunctionNames>, FunctionNamesView {
     /** Creates a new [FunctionNames]. */
     constructor(
         default: Byte? = null,
@@ -334,7 +334,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<FunctionNames> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<FunctionNames> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    FunctionNamesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
 

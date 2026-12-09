@@ -20,6 +20,60 @@ inline std::strong_ordering operator<=>(const Labeled& a, const Labeled& b) {
     return proto_packet::compare(a.number, b.number);
 }
 
+inline proto_packet::Result<LabeledRef> LabeledRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::keys::Labeled>, LabeledRef>(bytes);
+}
+
+inline Labeled LabeledRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::keys::Labeled>>(encoded_);
+}
+
+inline LabeledBuf LabeledRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LabeledBuf>(encoded_);
+}
+
+inline ::messages::nested::LabelRef LabeledRef::label() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::messages::nested::Label>>(proto_packet::codec::entry_at(encoded_.subspan(1), 1, 0));
+}
+
+inline std::uint8_t LabeledRef::number() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline proto_packet::Result<LabeledMut> LabeledMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::keys::Labeled>, LabeledMut>(bytes);
+}
+
+inline Labeled LabeledMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LabeledMut::set_number(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<LabeledBuf> LabeledBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::keys::Labeled>, LabeledBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LabeledBuf> LabeledBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::keys::Labeled>, LabeledBuf>(source);
+}
+
+inline Labeled LabeledBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error LabeledBuf::set_label(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Type<::messages::nested::Label>>(encoded_, 1, 1, 0, value);
+}
+
+inline proto_packet::Error LabeledBuf::set_number(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {
@@ -100,6 +154,49 @@ inline Error Type<::structs::keys::Labeled>::read_json(JsonReader& in, Value& va
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::keys::Labeled>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 1); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(1), 1);
+    if (const Error error = check_entry<Type<::messages::nested::Label>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::keys::Labeled>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<Type<::messages::nested::Label>>(value.label, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<U8>(value.number, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::keys::Labeled>::write(const Builder& value, std::uint8_t* out) {
+    write_source<U8>(value.number, out);
+    EntryWriter entries(out + 1, 1);
+    entries.end(write_source<Type<::messages::nested::Label>>(value.label, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

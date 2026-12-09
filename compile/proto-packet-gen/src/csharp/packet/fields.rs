@@ -1,3 +1,4 @@
+use crate::csharp::packet::forms::FormNames;
 use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator};
 use code_gen::csharp::{
     Access, Function, IfStatement, Modifier, Property, WhileLoop, WithAccess, WithModifiers,
@@ -21,6 +22,59 @@ impl CSharpGenerator {
             .with_access(Access::Public)
             .with_accessor("get")
             .with_accessor("set");
+        if !field.is_optional() {
+            property.add_modifier(Modifier::Required);
+        }
+        self.add_docs(&mut property, field.docs(), Some(fallback.as_str()));
+        property
+    }
+
+    /// Creates the property of the ref of the `field`, with the C# `value`.
+    pub(crate) fn ref_property(
+        &self,
+        context: &CSharpContext,
+        field: &CSharpField,
+        value: String,
+    ) -> Property {
+        let fallback: String = format!("Gets the <c>{}</c> field.", field.name());
+        let mut property: Property = Property::from((field.form_ident(), field.ref_type(context)))
+            .with_access(Access::Public)
+            .with_expression(value);
+        self.add_docs(&mut property, field.docs(), Some(fallback.as_str()));
+        property
+    }
+
+    /// Gets the C# ref of the optional `field`, which is the `read` ref when the `condition` holds.
+    pub(crate) fn present_ref(
+        &self,
+        context: &CSharpContext,
+        field: &CSharpField,
+        condition: String,
+        read: String,
+    ) -> String {
+        if field.is_value_option() {
+            format!(
+                "{condition} ? new global::ProtoPacket.Option<{}>({read}) : default",
+                context.ref_type_of(field.value_tag())
+            )
+        } else {
+            let ref_type: String = context.ref_type_of(field.value_tag());
+            CSharpContext::present_or_null(ref_type.as_str(), condition.as_str(), read.as_str())
+        }
+    }
+
+    /// Creates the property of the builder of the `field`.
+    pub(crate) fn builder_property(
+        &self,
+        context: &CSharpContext,
+        field: &CSharpField,
+    ) -> Property {
+        let fallback: String = format!("Gets or inits the <c>{}</c> field.", field.name());
+        let mut property: Property =
+            Property::from((field.form_ident(), field.builder_type(context)))
+                .with_access(Access::Public)
+                .with_accessor("get")
+                .with_accessor("init");
         if !field.is_optional() {
             property.add_modifier(Modifier::Required);
         }
@@ -230,18 +284,63 @@ impl CSharpGenerator {
         values: Vec<String>,
         extra: Option<&str>,
     ) {
-        if fields.is_empty() && extra.is_none() {
+        let mut members: Vec<String> = fields
+            .iter()
+            .zip(values)
+            .map(|(field, value): (&CSharpField, String)| format!("{} = {value}", field.ident()))
+            .collect();
+        members.extend(extra.map(str::to_string));
+        self.add_initializer(function, type_path, members);
+    }
+
+    /// Adds the statement that returns the new value of the C# `type_path` with the `members` set.
+    ///
+    /// # Note
+    /// - A member is set by its C# assignment. (ex: `X = 1`)
+    fn add_initializer(&self, function: &mut Function, type_path: &str, members: Vec<String>) {
+        if members.is_empty() {
             function.add_semi(format!("return new {type_path}()"));
             return;
         }
         function.add_literal(format!("return new {type_path}"));
         function.add_literal("{");
-        for (field, value) in fields.iter().zip(values) {
-            function.add_literal(format!("    {} = {value},", field.ident()));
-        }
-        if let Some(extra) = extra {
-            function.add_literal(format!("    {extra},"));
+        for member in members {
+            function.add_literal(format!("    {member},"));
         }
         function.add_literal("};");
+    }
+
+    /// Creates the `From` function of the builder with the `names` of a struct or a message with
+    /// the `fields`.
+    ///
+    /// # Note
+    /// - The `extra` is another member to set. (the unknown fields of a message)
+    pub(crate) fn fields_builder_from(
+        &self,
+        context: &CSharpContext,
+        names: &FormNames,
+        fields: &[CSharpField],
+        extra: Option<&str>,
+    ) -> Function {
+        let mut function: Function = self.builder_from(names);
+        let mut members: Vec<String> = fields
+            .iter()
+            .enumerate()
+            .map(|(index, field): (usize, &CSharpField)| {
+                let value: String = format!("value.{}", field.ident());
+                let prefix: String = format!("x{index}_");
+                let builder: String = context.builder_of(
+                    &field.property_tag(),
+                    field.is_boxed(),
+                    value.as_str(),
+                    prefix.as_str(),
+                    0,
+                );
+                format!("{} = {builder}", field.form_ident())
+            })
+            .collect();
+        members.extend(extra.map(str::to_string));
+        self.add_initializer(&mut function, names.builder_path(), members);
+        function
     }
 }

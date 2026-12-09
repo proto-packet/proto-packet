@@ -30,11 +30,11 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class A implements Packet, Comparable<A> {
+public final class A implements Packet, Comparable<A>, AView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<A> CODEC = Named.message(A::decode, A::readJson);
+    public static final Codec<A> CODEC = Named.message(A::decode, ARef::validate, A::readJson);
 
     private byte one;
     private boolean hasOne;

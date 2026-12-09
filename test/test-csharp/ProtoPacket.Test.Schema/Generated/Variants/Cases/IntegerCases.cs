@@ -41,11 +41,13 @@ namespace ProtoPacket.Test.Variants.Cases;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class IntegerCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.Cases.IntegerCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.Cases.IntegerCases>
+public abstract partial class IntegerCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.Cases.IntegerCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.Cases.IntegerCases>, global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView
 {
     private IntegerCases()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TagNumber => this switch { global::ProtoPacket.Test.Variants.Cases.IntegerCases.One => 1, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Two => 2, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Three => 3, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Four => 4, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Five => 5, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Six => 6, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Seven => 7, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Eight => 8, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Nine => 9, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Ten => 10, global::ProtoPacket.Test.Variants.Cases.IntegerCases.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -181,6 +183,116 @@ public abstract partial class IntegerCases : global::System.IEquatable<global::P
     public static bool operator >=(global::ProtoPacket.Test.Variants.Cases.IntegerCases? left, global::ProtoPacket.Test.Variants.Cases.IntegerCases? right)
     {
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.One item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Two item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Three item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ulong value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Four item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.UInt128 value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Five item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetSix([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out sbyte value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Six item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetSeven([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out short value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Seven item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetEight([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out int value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Eight item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetNine([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Nine item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetTen([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Int128 value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.IntegerCases.Ten item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
     }
 
     /// <summary>
@@ -402,7 +514,7 @@ public abstract partial class IntegerCases : global::System.IEquatable<global::P
 /// <summary>
 /// The codec of <see cref="IntegerCases"/>.
 /// </summary>
-public readonly struct IntegerCasesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.Cases.IntegerCases>
+public readonly struct IntegerCasesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.Cases.IntegerCases, global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -503,6 +615,57 @@ public readonly struct IntegerCasesCodec : global::ProtoPacket.Codecs.ICodec<glo
             default:
                 return new global::ProtoPacket.Test.Variants.Cases.IntegerCases.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                break;
+            case 4:
+                global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>.Validate(field, levels);
+                break;
+            case 5:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>.Validate(field, levels);
+                break;
+            case 6:
+                global::ProtoPacket.Codecs.DecodedRefCodec<sbyte, global::ProtoPacket.Codecs.I8Codec>.Validate(field, levels);
+                break;
+            case 7:
+                global::ProtoPacket.Codecs.DecodedRefCodec<short, global::ProtoPacket.Codecs.I16Codec>.Validate(field, levels);
+                break;
+            case 8:
+                global::ProtoPacket.Codecs.DecodedRefCodec<int, global::ProtoPacket.Codecs.I32Codec>.Validate(field, levels);
+                break;
+            case 9:
+                global::ProtoPacket.Codecs.DecodedRefCodec<long, global::ProtoPacket.Codecs.I64Codec>.Validate(field, levels);
+                break;
+            case 10:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef(source);
     }
 
     /// <summary>
@@ -761,4 +924,856 @@ public readonly struct IntegerCasesCodec : global::ProtoPacket.Codecs.ICodec<glo
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="IntegerCases"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct IntegerCasesRef : global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal IntegerCasesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.Cases.IntegerCases, global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef, global::ProtoPacket.Test.Variants.Cases.IntegerCasesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.IntegerCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Cases.IntegerCases, global::ProtoPacket.Test.Variants.Cases.IntegerCasesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (TagNumber != 3)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ulong value)
+    {
+        if (TagNumber != 4)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Five</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.UInt128 value)
+    {
+        if (TagNumber != 5)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Six</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetSix([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out sbyte value)
+    {
+        if (TagNumber != 6)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<sbyte, global::ProtoPacket.Codecs.I8Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Seven</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetSeven([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out short value)
+    {
+        if (TagNumber != 7)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<short, global::ProtoPacket.Codecs.I16Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Eight</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetEight([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out int value)
+    {
+        if (TagNumber != 8)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<int, global::ProtoPacket.Codecs.I32Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Nine</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetNine([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value)
+    {
+        if (TagNumber != 9)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<long, global::ProtoPacket.Codecs.I64Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Ten</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetTen([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Int128 value)
+    {
+        if (TagNumber != 10)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        return TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value)
+    {
+        return TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return TryGetThree(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ulong value)
+    {
+        return TryGetFour(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.UInt128 value)
+    {
+        return TryGetFive(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetSix([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out sbyte value)
+    {
+        return TryGetSix(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetSeven([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out short value)
+    {
+        return TryGetSeven(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetEight([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out int value)
+    {
+        return TryGetEight(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetNine([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value)
+    {
+        return TryGetNine(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetTen([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Int128 value)
+    {
+        return TryGetTen(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="IntegerCases"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class IntegerCasesBuf : global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private IntegerCasesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static IntegerCasesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.Cases.IntegerCases, global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef, global::ProtoPacket.Test.Variants.Cases.IntegerCasesCodec>(bytes);
+        return new IntegerCasesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static IntegerCasesBuf From(global::ProtoPacket.Test.Variants.Cases.IntegerCases value)
+    {
+        return new IntegerCasesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.IntegerCases, global::ProtoPacket.Test.Variants.Cases.IntegerCasesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static IntegerCasesBuf From(global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef value)
+    {
+        return new IntegerCasesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.IntegerCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Cases.IntegerCases, global::ProtoPacket.Test.Variants.Cases.IntegerCasesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>One</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(byte value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Two</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(ushort value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<ushort, global::ProtoPacket.Codecs.U16Codec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Three</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(uint value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Four</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(ulong value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<ulong, global::ProtoPacket.Codecs.U64Codec>(ref _bytes, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Five</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::System.UInt128 value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>(ref _bytes, 5, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Six</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(sbyte value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<sbyte, global::ProtoPacket.Codecs.I8Codec>(ref _bytes, 6, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Seven</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(short value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<short, global::ProtoPacket.Codecs.I16Codec>(ref _bytes, 7, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Eight</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(int value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<int, global::ProtoPacket.Codecs.I32Codec>(ref _bytes, 8, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Nine</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetNine(long value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<long, global::ProtoPacket.Codecs.I64Codec>(ref _bytes, 9, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Ten</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetTen(global::System.Int128 value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>(ref _bytes, 10, value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        return AsRef().TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value)
+    {
+        return AsRef().TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return AsRef().TryGetThree(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ulong value)
+    {
+        return AsRef().TryGetFour(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.UInt128 value)
+    {
+        return AsRef().TryGetFive(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetSix([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out sbyte value)
+    {
+        return AsRef().TryGetSix(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetSeven([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out short value)
+    {
+        return AsRef().TryGetSeven(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetEight([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out int value)
+    {
+        return AsRef().TryGetEight(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetNine([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value)
+    {
+        return AsRef().TryGetNine(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IIntegerCasesView.TryGetTen([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Int128 value)
+    {
+        return AsRef().TryGetTen(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="IntegerCases"/>, from the values of the program.
+/// </summary>
+public abstract class IntegerCasesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder>
+{
+    private IntegerCasesBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder, global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder, global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder From(global::ProtoPacket.Test.Variants.Cases.IntegerCases value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.One item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.One(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Two item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Two(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Three item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Three(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Four item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Four(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Five item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Five(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Six item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Six(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Seven item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Seven(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Eight item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Eight(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Nine item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Nine(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Ten item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Ten(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCases.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.One item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Two item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<ushort, global::ProtoPacket.Codecs.U16Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Three item:
+                writer.WriteU16(3);
+                global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Four item:
+                writer.WriteU16(4);
+                global::ProtoPacket.Codecs.Encoders.Write<ulong, global::ProtoPacket.Codecs.U64Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Five item:
+                writer.WriteU16(5);
+                global::ProtoPacket.Codecs.Encoders.Write<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Six item:
+                writer.WriteU16(6);
+                global::ProtoPacket.Codecs.Encoders.Write<sbyte, global::ProtoPacket.Codecs.I8Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Seven item:
+                writer.WriteU16(7);
+                global::ProtoPacket.Codecs.Encoders.Write<short, global::ProtoPacket.Codecs.I16Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Eight item:
+                writer.WriteU16(8);
+                global::ProtoPacket.Codecs.Encoders.Write<int, global::ProtoPacket.Codecs.I32Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Nine item:
+                writer.WriteU16(9);
+                global::ProtoPacket.Codecs.Encoders.Write<long, global::ProtoPacket.Codecs.I64Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Ten item:
+                writer.WriteU16(10);
+                global::ProtoPacket.Codecs.Encoders.Write<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A `u8` case.
+    /// </summary>
+    public sealed class One : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public One(byte value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public byte Value { get; }
+    }
+
+    /// <summary>
+    /// A `u16` case.
+    /// </summary>
+    public sealed class Two : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Two(ushort value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public ushort Value { get; }
+    }
+
+    /// <summary>
+    /// A `u32` case.
+    /// </summary>
+    public sealed class Three : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Three(uint value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public uint Value { get; }
+    }
+
+    /// <summary>
+    /// A `u64` case.
+    /// </summary>
+    public sealed class Four : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Four(ulong value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public ulong Value { get; }
+    }
+
+    /// <summary>
+    /// A `u128` case.
+    /// </summary>
+    public sealed class Five : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Five(global::System.UInt128 value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::System.UInt128 Value { get; }
+    }
+
+    /// <summary>
+    /// An `i8` case.
+    /// </summary>
+    public sealed class Six : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Six(sbyte value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public sbyte Value { get; }
+    }
+
+    /// <summary>
+    /// An `i16` case.
+    /// </summary>
+    public sealed class Seven : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Seven(short value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public short Value { get; }
+    }
+
+    /// <summary>
+    /// An `i32` case.
+    /// </summary>
+    public sealed class Eight : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Eight(int value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public int Value { get; }
+    }
+
+    /// <summary>
+    /// An `i64` case.
+    /// </summary>
+    public sealed class Nine : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Nine(long value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public long Value { get; }
+    }
+
+    /// <summary>
+    /// An `i128` case.
+    /// </summary>
+    public sealed class Ten : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Ten(global::System.Int128 value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::System.Int128 Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.Cases.IntegerCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="IntegerCases"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IIntegerCasesView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value);
+
+    /// <summary>
+    /// Gets the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value);
+
+    /// <summary>
+    /// Gets the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value);
+
+    /// <summary>
+    /// Gets the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ulong value);
+
+    /// <summary>
+    /// Gets the value of the <c>Five</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetFive([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.UInt128 value);
+
+    /// <summary>
+    /// Gets the value of the <c>Six</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetSix([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out sbyte value);
+
+    /// <summary>
+    /// Gets the value of the <c>Seven</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetSeven([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out short value);
+
+    /// <summary>
+    /// Gets the value of the <c>Eight</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetEight([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out int value);
+
+    /// <summary>
+    /// Gets the value of the <c>Nine</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetNine([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value);
+
+    /// <summary>
+    /// Gets the value of the <c>Ten</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetTen([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Int128 value);
 }

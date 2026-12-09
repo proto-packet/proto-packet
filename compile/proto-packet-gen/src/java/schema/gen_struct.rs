@@ -1,6 +1,7 @@
 use crate::java::{
     CodecConstants, JavaField, JavaFile, JavaGenerator, Locals, StoredField, ValueKind,
 };
+use crate::jvm::Form;
 use crate::{
     Docs, FieldLayout, FieldPresence, GenError, StructBit, StructLayout, upper_snake_case,
 };
@@ -13,18 +14,18 @@ use code_gen::{Block, WithStatements};
 use proto_packet_tree::{ModPath, Struct, StructField, TypeDec};
 
 /// A field of a struct, with its layout.
-struct LaidField<'a> {
+pub(crate) struct LaidField<'a> {
     /// The field.
-    stored: StoredField<'a>,
+    pub(crate) stored: StoredField<'a>,
 
     /// The kind of its value.
-    kind: ValueKind,
+    pub(crate) kind: ValueKind,
 
     /// The layout of its value.
-    layout: FieldLayout,
+    pub(crate) layout: FieldLayout,
 
     /// The layout of its presence.
-    presence: FieldPresence,
+    pub(crate) presence: FieldPresence,
 }
 
 impl JavaGenerator {
@@ -41,34 +42,24 @@ impl JavaGenerator {
         let locals: Locals = Locals::new(file);
         let constants: CodecConstants = CodecConstants::default();
         let layout: StructLayout = StructLayout::new(file.context().layout(), structure);
-        let java_fields: Vec<JavaField<'_>> =
-            self.struct_fields(file.context(), mod_path, structure)?;
-        let fields: Vec<LaidField<'_>> = java_fields
-            .into_iter()
-            .zip(structure.fields())
-            .enumerate()
-            .map(
-                |(index, (field, schema_field)): (usize, (JavaField<'_>, &StructField))| {
-                    let hint: String = upper_snake_case(field.camel());
-                    LaidField {
-                        kind: self.value_kind(file, &constants, hint.as_str(), field.type_tag),
-                        stored: StoredField {
-                            field,
-                            docs: Docs::of_member(schema_field),
-                        },
-                        layout: layout.fields()[index],
-                        presence: layout.presences()[index],
-                    }
-                },
-            )
-            .collect();
+        let fields: Vec<LaidField<'_>> = self.laid_fields(
+            file,
+            mod_path,
+            structure,
+            &layout,
+            |field: &JavaField<'_>| {
+                let hint: String = upper_snake_case(field.camel());
+                self.value_kind(file, &constants, hint.as_str(), field.type_tag)
+            },
+        )?;
 
         let name: &str = file.type_name();
         let mut class: Class = Class::from(name)
             .with_access(Access::Public)
             .with_modifier(Modifier::Final)
             .with_implements(file.rt("Packet"))
-            .with_implements(format!("Comparable<{name}>"));
+            .with_implements(format!("Comparable<{name}>"))
+            .with_implements(self.form_name(file, type_dec, Form::View));
         let size: String = if layout.is_fixed_size() {
             layout.size().to_string()
         } else {
@@ -77,8 +68,9 @@ impl JavaGenerator {
         class.add_field(self.gen_codec_field(
             file,
             format!(
-                "{}.struct({size}, {name}::decode, {name}::readJson)",
-                file.rt("codec.Named")
+                "{}.struct({size}, {name}::decode, {}::validate, {name}::readJson)",
+                file.rt("codec.Named"),
+                self.form_name(file, type_dec, Form::Ref)
             ),
         ));
         for field in self.gen_codec_constants(&constants) {
@@ -113,6 +105,40 @@ impl JavaGenerator {
         class.add_function(self.gen_to_string(file, &locals, &pairs, &[]));
         self.add_type_docs(file, &mut class, type_dec);
         Ok(class)
+    }
+
+    /// Gets the fields of the `structure` with their `layout`, & the kinds the `kind` function gives.
+    pub(crate) fn laid_fields<'a, F>(
+        &self,
+        file: &JavaFile,
+        mod_path: &ModPath,
+        structure: &'a Struct,
+        layout: &StructLayout,
+        kind: F,
+    ) -> Result<Vec<LaidField<'a>>, GenError>
+    where
+        F: Fn(&JavaField<'a>) -> ValueKind,
+    {
+        let java_fields: Vec<JavaField<'a>> =
+            self.struct_fields(file.context(), mod_path, structure)?;
+        Ok(java_fields
+            .into_iter()
+            .zip(structure.fields())
+            .enumerate()
+            .map(
+                |(index, (field, schema_field)): (usize, (JavaField<'a>, &'a StructField))| {
+                    LaidField {
+                        kind: kind(&field),
+                        stored: StoredField {
+                            field,
+                            docs: Docs::of_member(schema_field),
+                        },
+                        layout: layout.fields()[index],
+                        presence: layout.presences()[index],
+                    }
+                },
+            )
+            .collect())
     }
 
     /// Generates the public constructor of the required `fields`, & the private one to decode.
@@ -156,7 +182,7 @@ impl JavaGenerator {
     }
 
     /// Generates the `encodeTo` function of a struct.
-    fn gen_struct_encode(
+    pub(crate) fn gen_struct_encode(
         &self,
         file: &JavaFile,
         locals: &Locals,
@@ -234,7 +260,7 @@ impl JavaGenerator {
     }
 
     /// Gets the term of the `bit` of the `field`, in its byte of the bits.
-    fn bit_term(&self, field: &StoredField, bit: StructBit) -> String {
+    pub(crate) fn bit_term(&self, field: &StoredField, bit: StructBit) -> String {
         let value: String = if bit.is_presence() {
             field.is_present("this")
         } else {

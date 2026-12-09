@@ -6,6 +6,8 @@
 
 namespace structs::plain {
 
+class LettersBuf;
+
 /// A struct of only `char` fields, which is its bytes in memory.
 ///
 /// ```pps
@@ -31,6 +33,134 @@ inline bool operator==(const Letters& a, const Letters& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Letters& a, const Letters& b);
 
+/// A view of an encoded `Letters`, whose bytes were checked like decoding.
+class LettersRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LettersRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LettersRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Letters`.
+    Letters decode() const;
+
+    /// Copies the bytes to a buf.
+    LettersBuf to_buf() const;
+
+    /// The first letter.
+    char32_t first() const noexcept;
+
+    /// The second letter.
+    char32_t second() const noexcept;
+
+private:
+    friend class proto_packet::Result<LettersRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LettersRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Letters` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class LettersMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LettersMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LettersMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    LettersRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Letters`.
+    Letters decode() const;
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(char32_t value);
+
+    /// Sets the `second` field.
+    proto_packet::Error set_second(char32_t value);
+
+private:
+    friend class proto_packet::Result<LettersMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LettersMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Letters` that owns its bytes, which were checked like decoding.
+class LettersBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LettersBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Letters`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<LettersBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LettersBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    LettersRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    LettersMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Letters`.
+    Letters decode() const;
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(char32_t value);
+
+    /// Sets the `second` field.
+    proto_packet::Error set_second(char32_t value);
+
+private:
+    friend class proto_packet::Result<LettersBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    LettersBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -39,6 +169,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::plain::Letters> : FixedTraits<8> {
     using Value = ::structs::plain::Letters;
+    using Ref = ::structs::plain::LettersRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -46,6 +177,8 @@ struct Type<::structs::plain::Letters> : FixedTraits<8> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

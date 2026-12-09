@@ -2,8 +2,8 @@
 
 import * as pp from 'proto-packet';
 
-const array2TimeOfDay = pp.array(pp.timeOfDay, 2);
 const listTimeOfDay = pp.list(pp.timeOfDay);
+const array2TimeOfDay = pp.array(pp.timeOfDay, 2);
 const listHours = pp.list(() => Hours);
 
 /**
@@ -28,9 +28,10 @@ export interface Hours {
 }
 
 /** The codec of {@link Hours}, with its binary & JSON functions. */
-export const Hours: pp.Struct<Hours> = pp.struct({
+export const Hours: pp.Struct<Hours, HoursRef> = pp.struct({
   size: 16,
   fields: ['opens', 'closes'],
+  ref: () => HoursRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.timeOfDay(value.opens);
@@ -39,6 +40,11 @@ export const Hours: pp.Struct<Hours> = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { opens: r.timeOfDay(start), closes: r.timeOfDay(start + 8) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.timeOfDay(start);
+    r.timeOfDay(start + 8);
   },
   compare(a, b) {
     let c = pp.timeOfDay.compare(a.opens, b.opens);
@@ -55,6 +61,59 @@ export const Hours: pp.Struct<Hours> = pp.struct({
     return { opens: pp.required(pp.timeOfDay, f[0], levels), closes: pp.required(pp.timeOfDay, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link Hours}, which its native value & its forms have. */
+export interface HoursView {
+  /** The time it opens. */
+  readonly opens: number;
+
+  /** The time it closes. */
+  readonly closes: number;
+}
+
+/** A ref of an encoded {@link Hours}, which reads each field when it is got. */
+export class HoursRef extends pp.PacketRef<Hours> implements HoursView {
+  protected override get $type(): pp.Struct<Hours, HoursRef> {
+    return Hours;
+  }
+
+  /** The time it opens. */
+  get opens(): number {
+    return this.$r.timeOfDay(this.$start);
+  }
+
+  /** The time it closes. */
+  get closes(): number {
+    return this.$r.timeOfDay(this.$start + 8);
+  }
+}
+
+/** A ref of an encoded {@link Hours} in the program's bytes, whose fixed-size fields are set in place. */
+export class HoursMut extends HoursRef {
+  override get opens(): number {
+    return super.opens;
+  }
+
+  override set opens(value: number) {
+    this.$setBytes(0, pp.timeOfDay, value);
+  }
+
+  override get closes(): number {
+    return super.closes;
+  }
+
+  override set closes(value: number) {
+    this.$setBytes(8, pp.timeOfDay, value);
+  }
+}
+
+/** A buf of an encoded {@link Hours}, which owns its bytes & sets each field. */
+export class HoursBuf extends HoursMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with `timeofday` fields of each kind.
@@ -96,9 +155,10 @@ export interface TimeOfDayFields {
 }
 
 /** The codec of {@link TimeOfDayFields}, with its binary & JSON functions. */
-export const TimeOfDayFields: pp.Struct<TimeOfDayFields> = pp.struct({
+export const TimeOfDayFields: pp.Struct<TimeOfDayFields, TimeOfDayFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three', 'four', 'five'],
+  ref: () => TimeOfDayFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -128,6 +188,21 @@ export const TimeOfDayFields: pp.Struct<TimeOfDayFields> = pp.struct({
       four: array2TimeOfDay.read(r, start + 16, start + 32, levels - 1),
       five: listHours.read(r, t1, end, levels - 1),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 33, 1);
+    const t1 = r.end(ends, 0);
+    r.unused(start + 32, 1);
+    r.timeOfDay(start);
+    if (r.bit(start + 32, 0)) {
+      r.timeOfDay(start + 8);
+    } else {
+      r.absent(start + 8, 8);
+    }
+    listTimeOfDay.check(r, start + 37, t1, levels - 1);
+    array2TimeOfDay.check(r, start + 16, start + 32, levels - 1);
+    listHours.check(r, t1, end, levels - 1);
   },
   compare(a, b) {
     let c = pp.timeOfDay.compare(a.one, b.one);
@@ -162,6 +237,107 @@ export const TimeOfDayFields: pp.Struct<TimeOfDayFields> = pp.struct({
   },
 });
 
+/** The read-only fields of {@link TimeOfDayFields}, which its native value & its forms have. */
+export interface TimeOfDayFieldsView {
+  /** A `timeofday` field. */
+  readonly one: number;
+
+  /** An optional `timeofday` field. */
+  readonly two?: number | undefined;
+
+  /** A list of times of day. */
+  readonly three: pp.ListView<number>;
+
+  /** An array of times of day. */
+  readonly four: pp.ListView<number>;
+
+  /** A list of plain structs of times of day. */
+  readonly five: pp.ListView<HoursView>;
+}
+
+/** A ref of an encoded {@link TimeOfDayFields}, which reads each field when it is got. */
+export class TimeOfDayFieldsRef extends pp.PacketRef<TimeOfDayFields> implements TimeOfDayFieldsView {
+  protected override get $type(): pp.Struct<TimeOfDayFields, TimeOfDayFieldsRef> {
+    return TimeOfDayFields;
+  }
+
+  /** A `timeofday` field. */
+  get one(): number {
+    return this.$r.timeOfDay(this.$start);
+  }
+
+  /** An optional `timeofday` field. */
+  get two(): number | undefined {
+    return this.$r.bit(this.$start + 32, 0) ? this.$r.timeOfDay(this.$start + 8) : undefined;
+  }
+
+  /** A list of times of day. */
+  get three(): pp.ListView<number> {
+    return listTimeOfDay.view(this.$r, this.$start + 37, this.$r.end(this.$start + 33, 0));
+  }
+
+  /** An array of times of day. */
+  get four(): pp.ListView<number> {
+    return array2TimeOfDay.view(this.$r, this.$start + 16, this.$start + 32);
+  }
+
+  /** A list of plain structs of times of day. */
+  get five(): pp.ListView<HoursRef> {
+    return listHours.view(this.$r, this.$r.end(this.$start + 33, 0), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link TimeOfDayFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class TimeOfDayFieldsMut extends TimeOfDayFieldsRef {
+  override get one(): number {
+    return super.one;
+  }
+
+  override set one(value: number) {
+    this.$setBytes(0, pp.timeOfDay, value);
+  }
+
+  override get two(): number | undefined {
+    return super.two;
+  }
+
+  override set two(value: number | undefined) {
+    this.$setOption(8, pp.timeOfDay, value, 32, 0);
+  }
+
+  override get four(): pp.ListView<number> {
+    return super.four;
+  }
+
+  override set four(value: pp.Build<number[]>) {
+    this.$setBytes(16, array2TimeOfDay, value);
+  }
+}
+
+/** A buf of an encoded {@link TimeOfDayFields}, which owns its bytes & sets each field. */
+export class TimeOfDayFieldsBuf extends TimeOfDayFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get three(): pp.ListView<number> {
+    return super.three;
+  }
+
+  override set three(value: pp.Build<number[]>) {
+    this.$setTail(33, 1, 0, listTimeOfDay, value);
+  }
+
+  override get five(): pp.ListView<HoursRef> {
+    return super.five;
+  }
+
+  override set five(value: pp.Build<Hours[]>) {
+    this.$setTail(33, 1, 1, listHours, value);
+  }
+}
+
 /**
  * A message with a `timeofday` field.
  *
@@ -181,8 +357,9 @@ export interface TimeOfDayMessage {
 }
 
 /** The codec of {@link TimeOfDayMessage}, with its binary & JSON functions. */
-export const TimeOfDayMessage: pp.Message<TimeOfDayMessage> = pp.message({
+export const TimeOfDayMessage: pp.Message<TimeOfDayMessage, TimeOfDayMessageRef> = pp.message({
   fields: ['one:1?'],
+  ref: () => TimeOfDayMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, TimeOfDayMessage.tags);
@@ -209,6 +386,17 @@ export const TimeOfDayMessage: pp.Message<TimeOfDayMessage> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.timeOfDay(m.fixed(8));
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -220,6 +408,43 @@ export const TimeOfDayMessage: pp.Message<TimeOfDayMessage> = pp.message({
     return { one: pp.field(pp.timeOfDay, f[0], levels) };
   },
 });
+
+/** The read-only fields of {@link TimeOfDayMessage}, which its native value & its forms have. */
+export interface TimeOfDayMessageView {
+  /** A `timeofday` field. */
+  readonly one?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link TimeOfDayMessage}, which finds each field when it is got. */
+export class TimeOfDayMessageRef extends pp.MessageRef<TimeOfDayMessage> implements TimeOfDayMessageView {
+  protected override get $type(): pp.Message<TimeOfDayMessage, TimeOfDayMessageRef> {
+    return TimeOfDayMessage;
+  }
+
+  /** A `timeofday` field. */
+  get one(): number | undefined {
+    return this.$get(1, pp.timeOfDay);
+  }
+}
+
+/** A buf of an encoded {@link TimeOfDayMessage}, which owns its bytes & sets each field. */
+export class TimeOfDayMessageBuf extends TimeOfDayMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get one(): number | undefined {
+    return super.one;
+  }
+
+  override set one(value: number | undefined) {
+    this.$set(1, pp.timeOfDay, value);
+  }
+}
 
 /**
  * A variant with a `timeofday` case.
@@ -240,7 +465,7 @@ export type TimeOfDayCase =
   | pp.UnknownCase;
 
 /** The codec of {@link TimeOfDayCase}, with its binary & JSON functions. */
-export const TimeOfDayCase: pp.Variant<TimeOfDayCase> = pp.variant({
+export const TimeOfDayCase: pp.Variant<TimeOfDayCase, TimeOfDayCaseRef, TimeOfDayCaseBuf> = pp.variant({
   cases: ['One:1'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -263,6 +488,22 @@ export const TimeOfDayCase: pp.Variant<TimeOfDayCase> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.timeOfDay(r.exact(start + 2, end, 8));
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: r.timeOfDay(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -278,3 +519,24 @@ export const TimeOfDayCase: pp.Variant<TimeOfDayCase> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link TimeOfDayCase}, which its native value & its forms have. */
+export type TimeOfDayCaseView =
+  | {
+      /** A `timeofday` case. */
+      readonly case: 'One';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link TimeOfDayCase}, with its case & the view of its value. */
+export type TimeOfDayCaseRef = pp.VariantRef<TimeOfDayCase> & TimeOfDayCaseView;
+
+/** A buf of an encoded {@link TimeOfDayCase}, which owns its bytes & is set to a value. */
+export type TimeOfDayCaseBuf = pp.VariantBuf<TimeOfDayCase> & TimeOfDayCaseView;
+
+/** The class of the refs of {@link TimeOfDayCase}. */
+export const TimeOfDayCaseRef: pp.PacketClass<TimeOfDayCase, TimeOfDayCaseRef> = TimeOfDayCase.Ref;
+
+/** The class of the bufs of {@link TimeOfDayCase}. */
+export const TimeOfDayCaseBuf: pp.PacketClass<TimeOfDayCase, TimeOfDayCaseBuf> = TimeOfDayCase.Buf;

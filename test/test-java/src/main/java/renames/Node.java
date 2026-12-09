@@ -23,11 +23,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Node implements Packet, Comparable<Node> {
+public final class Node implements Packet, Comparable<Node>, NodeView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Node> CODEC = Named.struct(1, Node::decode, Node::readJson);
+    public static final Codec<Node> CODEC =
+            Named.struct(1, Node::decode, NodeRef::validate, Node::readJson);
 
     private byte value;
 

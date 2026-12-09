@@ -51,12 +51,13 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class FunctionNames implements Packet, Comparable<FunctionNames> {
+public final class FunctionNames implements Packet, Comparable<FunctionNames>, FunctionNamesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<FunctionNames> CODEC =
-            Named.message(FunctionNames::decode, FunctionNames::readJson);
+            Named.message(
+                    FunctionNames::decode, FunctionNamesRef::validate, FunctionNames::readJson);
 
     private byte default_;
     private boolean hasDefault;

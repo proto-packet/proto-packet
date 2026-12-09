@@ -5,6 +5,7 @@ from __future__ import annotations
 import dataclasses
 import enum
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -465,6 +466,751 @@ class Link(pp.Struct):
     """The rest of the chain."""
 
 
+class PointView(typing.Protocol):
+    """The fields of a `Point`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def x(self) -> int: ...
+
+    @property
+    def y(self) -> int: ...
+
+
+class PointRef(pp.StructRef[Point]):
+    """The encoded bytes of a `Point`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def y(self) -> int:
+        value: int = self._get(1)
+        return value
+
+
+class PointMut(pp.StructMut[Point], PointRef):
+    """The encoded bytes of a `Point` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @x.setter
+    def x(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def y(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @y.setter
+    def y(self, value: int) -> None:
+        self._set(1, value)
+
+
+class PointBuf(pp.StructBuf[Point, PointView], PointMut):
+    """The owned encoded bytes of a `Point`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class BoxedFieldsView(typing.Protocol):
+    """The fields of a `BoxedFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> PointView: ...
+
+    @property
+    def two(self) -> PointView | None: ...
+
+    @property
+    def three(self) -> pp.ListView[int]: ...
+
+    @property
+    def four(self) -> pp.ListView[str] | None: ...
+
+    @property
+    def five(self) -> Color | int: ...
+
+
+class BoxedFieldsRef(pp.StructRef[BoxedFields]):
+    """The encoded bytes of a `BoxedFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> PointRef:
+        value: PointRef = self._get(0)
+        return value
+
+    @property
+    def two(self) -> PointRef | None:
+        value: PointRef | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.ListRef[int]:
+        value: pp.ListRef[int] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.ListRef[str] | None:
+        value: pp.ListRef[str] | None = self._get(3)
+        return value
+
+    @property
+    def five(self) -> Color | int:
+        value: Color | int = self._get(4)
+        return value
+
+
+class BoxedFieldsMut(pp.StructMut[BoxedFields], BoxedFieldsRef):
+    """The encoded bytes of a `BoxedFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> PointRef:
+        value: PointRef = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: PointView) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> PointRef | None:
+        value: PointRef | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: PointView | None) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.ListRef[int]:
+        value: pp.ListRef[int] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.ListView[int]) -> None:
+        self._set(2, value)
+
+    @property
+    def five(self) -> Color | int:
+        value: Color | int = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: Color | int) -> None:
+        self._set(4, value)
+
+
+class BoxedFieldsBuf(pp.StructBuf[BoxedFields, BoxedFieldsView], BoxedFieldsMut):
+    """The owned encoded bytes of a `BoxedFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def four(self) -> pp.ListRef[str] | None:
+        value: pp.ListRef[str] | None = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.ListView[str] | None) -> None:
+        self._set(3, value)
+
+
+class BoxedPointView(typing.Protocol):
+    """The fields of a `BoxedPoint`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def point(self) -> PointView: ...
+
+
+class BoxedPointRef(pp.StructRef[BoxedPoint]):
+    """The encoded bytes of a `BoxedPoint`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def point(self) -> PointRef:
+        value: PointRef = self._get(0)
+        return value
+
+
+class BoxedPointMut(pp.StructMut[BoxedPoint], BoxedPointRef):
+    """The encoded bytes of a `BoxedPoint` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def point(self) -> PointRef:
+        value: PointRef = self._get(0)
+        return value
+
+    @point.setter
+    def point(self, value: PointView) -> None:
+        self._set(0, value)
+
+
+class BoxedPointBuf(pp.StructBuf[BoxedPoint, BoxedPointView], BoxedPointMut):
+    """The owned encoded bytes of a `BoxedPoint`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class BoxedPointsView(typing.Protocol):
+    """The fields of a `BoxedPoints`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def points(self) -> pp.ListView[BoxedPointView]: ...
+
+
+class BoxedPointsRef(pp.StructRef[BoxedPoints]):
+    """The encoded bytes of a `BoxedPoints`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def points(self) -> pp.ListRef[BoxedPointRef]:
+        value: pp.ListRef[BoxedPointRef] = self._get(0)
+        return value
+
+
+class BoxedPointsMut(pp.StructMut[BoxedPoints], BoxedPointsRef):
+    """The encoded bytes of a `BoxedPoints` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class BoxedPointsBuf(pp.StructBuf[BoxedPoints, BoxedPointsView], BoxedPointsMut):
+    """The owned encoded bytes of a `BoxedPoints`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def points(self) -> pp.ListRef[BoxedPointRef]:
+        value: pp.ListRef[BoxedPointRef] = self._get(0)
+        return value
+
+    @points.setter
+    def points(self, value: pp.ListView[BoxedPointView]) -> None:
+        self._set(0, value)
+
+
+class NodeView(typing.Protocol):
+    """The fields of a `Node`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def value(self) -> int: ...
+
+    @property
+    def next(self) -> NodeView | None: ...
+
+
+class NodeRef(pp.StructRef[Node]):
+    """The encoded bytes of a `Node`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def next(self) -> NodeRef | None:
+        value: NodeRef | None = self._get(1)
+        return value
+
+
+class NodeMut(pp.StructMut[Node], NodeRef):
+    """The encoded bytes of a `Node` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @value.setter
+    def value(self, value: int) -> None:
+        self._set(0, value)
+
+
+class NodeBuf(pp.StructBuf[Node, NodeView], NodeMut):
+    """The owned encoded bytes of a `Node`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def next(self) -> NodeRef | None:
+        value: NodeRef | None = self._get(1)
+        return value
+
+    @next.setter
+    def next(self, value: NodeView | None) -> None:
+        self._set(1, value)
+
+
+class ForkView(typing.Protocol):
+    """The fields of a `Fork`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def value(self) -> int: ...
+
+    @property
+    def branches(self) -> pp.ListView[ForkView] | None: ...
+
+
+class ForkRef(pp.StructRef[Fork]):
+    """The encoded bytes of a `Fork`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def branches(self) -> pp.ListRef[ForkRef] | None:
+        value: pp.ListRef[ForkRef] | None = self._get(1)
+        return value
+
+
+class ForkMut(pp.StructMut[Fork], ForkRef):
+    """The encoded bytes of a `Fork` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @value.setter
+    def value(self, value: int) -> None:
+        self._set(0, value)
+
+
+class ForkBuf(pp.StructBuf[Fork, ForkView], ForkMut):
+    """The owned encoded bytes of a `Fork`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def branches(self) -> pp.ListRef[ForkRef] | None:
+        value: pp.ListRef[ForkRef] | None = self._get(1)
+        return value
+
+    @branches.setter
+    def branches(self, value: pp.ListView[ForkView] | None) -> None:
+        self._set(1, value)
+
+
+class BoxedMessageView(typing.Protocol):
+    """The fields of a `BoxedMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> PointView | None: ...
+
+    @property
+    def two(self) -> bytes | memoryview | None: ...
+
+    @property
+    def three(self) -> pp.Some[PointView | None] | None: ...
+
+
+class BoxedMessageRef(pp.MessageRef[BoxedMessage]):
+    """The encoded bytes of a `BoxedMessage`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> PointRef | None:
+        value: PointRef | None = self._get(0)
+        return value
+
+    @property
+    def two(self) -> memoryview | None:
+        value: memoryview | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.Some[PointRef | None] | None:
+        value: pp.Some[PointRef | None] | None = self._get(2)
+        return value
+
+
+class BoxedMessageBuf(pp.MessageBuf[BoxedMessage, BoxedMessageView], BoxedMessageRef):
+    """The owned encoded bytes of a `BoxedMessage`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> PointRef | None:
+        value: PointRef | None = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: PointView | None) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> memoryview | None:
+        value: memoryview | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: bytes | memoryview | None) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.Some[PointRef | None] | None:
+        value: pp.Some[PointRef | None] | None = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.Some[PointView | None] | None) -> None:
+        self._set(2, value)
+
+
+class TreeView(typing.Protocol):
+    """The fields of a `Tree`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def value(self) -> int | None: ...
+
+    @property
+    def left(self) -> TreeView | None: ...
+
+    @property
+    def right(self) -> TreeView | None: ...
+
+
+class TreeRef(pp.MessageRef[Tree]):
+    """The encoded bytes of a `Tree`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @property
+    def left(self) -> TreeRef | None:
+        value: TreeRef | None = self._get(1)
+        return value
+
+    @property
+    def right(self) -> TreeRef | None:
+        value: TreeRef | None = self._get(2)
+        return value
+
+
+class TreeBuf(pp.MessageBuf[Tree, TreeView], TreeRef):
+    """The owned encoded bytes of a `Tree`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @value.setter
+    def value(self, value: int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def left(self) -> TreeRef | None:
+        value: TreeRef | None = self._get(1)
+        return value
+
+    @left.setter
+    def left(self, value: TreeView | None) -> None:
+        self._set(1, value)
+
+    @property
+    def right(self) -> TreeRef | None:
+        value: TreeRef | None = self._get(2)
+        return value
+
+    @right.setter
+    def right(self, value: TreeView | None) -> None:
+        self._set(2, value)
+
+
+type BoxedVariantView = BoxedVariant | BoxedVariantRef
+"""A `BoxedVariant`, or its encoded bytes."""
+
+
+class BoxedVariantRef(pp.VariantRef[BoxedVariant]):
+    """The encoded bytes of a `BoxedVariant`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> PointRef | None:
+        value: PointRef | None = self._case(1)
+        return value
+
+    def as_two(self) -> memoryview | None:
+        value: memoryview | None = self._case(2)
+        return value
+
+    def as_three(self) -> pp.Some[PointRef | None] | None:
+        value: pp.Some[PointRef | None] | None = self._case(3)
+        return value
+
+
+class BoxedVariantBuf(pp.VariantBuf[BoxedVariant, BoxedVariantView], BoxedVariantRef):
+    """The owned encoded bytes of a `BoxedVariant`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: PointView) -> None:
+        self._set_case(1, value)
+
+    def set_two(self, value: bytes | memoryview) -> None:
+        self._set_case(2, value)
+
+    def set_three(self, value: PointView | None) -> None:
+        self._set_case(3, value)
+
+
+type ExpressionView = Expression | ExpressionRef
+"""A `Expression`, or its encoded bytes."""
+
+
+class ExpressionRef(pp.VariantRef[Expression]):
+    """The encoded bytes of a `Expression`, read in place."""
+
+    __slots__ = ()
+
+    def as_number(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_negate(self) -> ExpressionRef | None:
+        value: ExpressionRef | None = self._case(2)
+        return value
+
+    def as_pair(self) -> pp.ListRef[ExpressionRef] | None:
+        value: pp.ListRef[ExpressionRef] | None = self._case(3)
+        return value
+
+    def as_all(self) -> pp.ListRef[ExpressionRef] | None:
+        value: pp.ListRef[ExpressionRef] | None = self._case(4)
+        return value
+
+
+class ExpressionBuf(pp.VariantBuf[Expression, ExpressionView], ExpressionRef):
+    """The owned encoded bytes of a `Expression`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_number(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_negate(self, value: ExpressionView) -> None:
+        self._set_case(2, value)
+
+    def set_pair(self, value: pp.ListView[ExpressionView]) -> None:
+        self._set_case(3, value)
+
+    def set_all(self, value: pp.ListView[ExpressionView]) -> None:
+        self._set_case(4, value)
+
+
+class LargeStructView(typing.Protocol):
+    """The fields of a `LargeStruct`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def large(self) -> bytes | memoryview: ...
+
+
+class LargeStructRef(pp.StructRef[LargeStruct]):
+    """The encoded bytes of a `LargeStruct`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def large(self) -> memoryview:
+        value: memoryview = self._get(0)
+        return value
+
+
+class LargeStructMut(pp.StructMut[LargeStruct], LargeStructRef):
+    """The encoded bytes of a `LargeStruct` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def large(self) -> memoryview:
+        value: memoryview = self._get(0)
+        return value
+
+    @large.setter
+    def large(self, value: bytes | memoryview) -> None:
+        self._set(0, value)
+
+
+class LargeStructBuf(pp.StructBuf[LargeStruct, LargeStructView], LargeStructMut):
+    """The owned encoded bytes of a `LargeStruct`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class LargeMessageView(typing.Protocol):
+    """The fields of a `LargeMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def large(self) -> bytes | memoryview | None: ...
+
+
+class LargeMessageRef(pp.MessageRef[LargeMessage]):
+    """The encoded bytes of a `LargeMessage`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def large(self) -> memoryview | None:
+        value: memoryview | None = self._get(0)
+        return value
+
+
+class LargeMessageBuf(pp.MessageBuf[LargeMessage, LargeMessageView], LargeMessageRef):
+    """The owned encoded bytes of a `LargeMessage`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def large(self) -> memoryview | None:
+        value: memoryview | None = self._get(0)
+        return value
+
+    @large.setter
+    def large(self, value: bytes | memoryview | None) -> None:
+        self._set(0, value)
+
+
+type LargeVariantView = LargeVariant | LargeVariantRef
+"""A `LargeVariant`, or its encoded bytes."""
+
+
+class LargeVariantRef(pp.VariantRef[LargeVariant]):
+    """The encoded bytes of a `LargeVariant`, read in place."""
+
+    __slots__ = ()
+
+    def as_large(self) -> memoryview | None:
+        value: memoryview | None = self._case(1)
+        return value
+
+
+class LargeVariantBuf(pp.VariantBuf[LargeVariant, LargeVariantView], LargeVariantRef):
+    """The owned encoded bytes of a `LargeVariant`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_large(self, value: bytes | memoryview) -> None:
+        self._set_case(1, value)
+
+
+type ChainView = Chain | ChainRef
+"""A `Chain`, or its encoded bytes."""
+
+
+class ChainRef(pp.VariantRef[Chain]):
+    """The encoded bytes of a `Chain`, read in place."""
+
+    __slots__ = ()
+
+    def as_next(self) -> LinkRef | None:
+        value: LinkRef | None = self._case(2)
+        return value
+
+
+class ChainBuf(pp.VariantBuf[Chain, ChainView], ChainRef):
+    """The owned encoded bytes of a `Chain`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_end(self) -> None:
+        self._set_case(1, None)
+
+    def set_next(self, value: LinkView) -> None:
+        self._set_case(2, value)
+
+
+class LinkView(typing.Protocol):
+    """The fields of a `Link`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def value(self) -> int: ...
+
+    @property
+    def rest(self) -> ChainView: ...
+
+
+class LinkRef(pp.StructRef[Link]):
+    """The encoded bytes of a `Link`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def rest(self) -> ChainRef:
+        value: ChainRef = self._get(1)
+        return value
+
+
+class LinkMut(pp.StructMut[Link], LinkRef):
+    """The encoded bytes of a `Link` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @value.setter
+    def value(self, value: int) -> None:
+        self._set(0, value)
+
+
+class LinkBuf(pp.StructBuf[Link, LinkView], LinkMut):
+    """The owned encoded bytes of a `Link`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def rest(self) -> ChainRef:
+        value: ChainRef = self._get(1)
+        return value
+
+    @rest.setter
+    def rest(self, value: ChainView) -> None:
+        self._set(1, value)
+
+
 class _Point__Codec(pps.StructCodec[Point]):
     __slots__ = ()
 
@@ -761,21 +1507,29 @@ class _Link__Codec(pps.StructCodec[Link]):
 
 
 _Color = pps.EnumCodec(Color)
-_Point = _Point__Codec(Point, 8)
-_BoxedFields = _BoxedFields__Codec(BoxedFields, None)
-_BoxedPoint = _BoxedPoint__Codec(BoxedPoint, 8)
-_BoxedPoints = _BoxedPoints__Codec(BoxedPoints, None)
-_Node = _Node__Codec(Node, None)
-_Fork = _Fork__Codec(Fork, None)
-_BoxedMessage = _BoxedMessage__Codec(BoxedMessage)
-_Tree = _Tree__Codec(Tree)
-_BoxedVariant = pps.VariantCodec(BoxedVariant, BoxedVariantUnrecognized)
-_Expression = pps.VariantCodec(Expression, ExpressionUnrecognized)
-_LargeStruct = _LargeStruct__Codec(LargeStruct, 4194304)
-_LargeMessage = _LargeMessage__Codec(LargeMessage)
-_LargeVariant = pps.VariantCodec(LargeVariant, LargeVariantUnrecognized)
-_Chain = pps.VariantCodec(Chain, ChainUnrecognized)
-_Link = _Link__Codec(Link, None)
+_Point = _Point__Codec(Point, PointRef, 8)
+_BoxedFields = _BoxedFields__Codec(BoxedFields, BoxedFieldsRef, None, 25)
+_BoxedPoint = _BoxedPoint__Codec(BoxedPoint, BoxedPointRef, 8)
+_BoxedPoints = _BoxedPoints__Codec(BoxedPoints, BoxedPointsRef, None, 0)
+_Node = _Node__Codec(Node, NodeRef, None, 5)
+_Fork = _Fork__Codec(Fork, ForkRef, None, 5)
+_BoxedMessage = _BoxedMessage__Codec(BoxedMessage, BoxedMessageRef)
+_Tree = _Tree__Codec(Tree, TreeRef)
+_BoxedVariant = pps.VariantCodec(
+    BoxedVariant,
+    BoxedVariantUnrecognized,
+    BoxedVariantRef,
+)
+_Expression = pps.VariantCodec(Expression, ExpressionUnrecognized, ExpressionRef)
+_LargeStruct = _LargeStruct__Codec(LargeStruct, LargeStructRef, 4194304)
+_LargeMessage = _LargeMessage__Codec(LargeMessage, LargeMessageRef)
+_LargeVariant = pps.VariantCodec(
+    LargeVariant,
+    LargeVariantUnrecognized,
+    LargeVariantRef,
+)
+_Chain = pps.VariantCodec(Chain, ChainUnrecognized, ChainRef)
+_Link = _Link__Codec(Link, LinkRef, None, 4)
 
 _Point__S0 = struct.Struct("<ii")
 _BoxedFields__three = pps.ArrayCodec(pps.U16, 3)
@@ -796,29 +1550,29 @@ _Color.define(
     (Color.RED, "Red"),
 )
 _Point.define(
-    pps.Field("x", "x", pps.I32),
-    pps.Field("y", "y", pps.I32),
+    pps.Field("x", "x", pps.I32, at=0),
+    pps.Field("y", "y", pps.I32, at=4),
 )
 _BoxedFields.define(
-    pps.Field("one", "one", _Point),
-    pps.Field("two", "two", _Point, optional=True),
-    pps.Field("three", "three", _BoxedFields__three),
-    pps.Field("four", "four", _BoxedFields__four, optional=True),
-    pps.Field("five", "five", _Color),
+    pps.Field("one", "one", _Point, at=0),
+    pps.Field("two", "two", _Point, optional=True, at=8, flag=192),
+    pps.Field("three", "three", _BoxedFields__three, at=16),
+    pps.Field("four", "four", _BoxedFields__four, optional=True, entry=0, flag=193),
+    pps.Field("five", "five", _Color, at=22),
 )
 _BoxedPoint.define(
-    pps.Field("point", "point", _Point),
+    pps.Field("point", "point", _Point, at=0),
 )
 _BoxedPoints.define(
-    pps.Field("points", "points", _BoxedPoints__points),
+    pps.Field("points", "points", _BoxedPoints__points, entry=0),
 )
 _Node.define(
-    pps.Field("value", "value", pps.U32),
-    pps.Field("next", "next", _Node, optional=True),
+    pps.Field("value", "value", pps.U32, at=0),
+    pps.Field("next", "next", _Node, optional=True, entry=0, flag=32),
 )
 _Fork.define(
-    pps.Field("value", "value", pps.U32),
-    pps.Field("branches", "branches", _Fork__branches, optional=True),
+    pps.Field("value", "value", pps.U32, at=0),
+    pps.Field("branches", "branches", _Fork__branches, optional=True, entry=0, flag=32),
 )
 _BoxedMessage.define(
     pps.Field("one", "one", _Point, tag=1),
@@ -842,7 +1596,7 @@ _Expression.define(
     pps.Case("All", 4, ExpressionAll, pps.ListCodec(_Expression)),
 )
 _LargeStruct.define(
-    pps.Field("large", "large", _LargeStruct__large),
+    pps.Field("large", "large", _LargeStruct__large, at=0),
 )
 _LargeMessage.define(
     pps.Field("large", "large", _LargeMessage__large, tag=1),
@@ -855,6 +1609,6 @@ _Chain.define(
     pps.Case("Next", 2, ChainNext, _Link),
 )
 _Link.define(
-    pps.Field("value", "value", pps.U32),
-    pps.Field("rest", "rest", _Chain),
+    pps.Field("value", "value", pps.U32, at=0),
+    pps.Field("rest", "rest", _Chain, entry=0),
 )

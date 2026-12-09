@@ -26,6 +26,87 @@ inline std::strong_ordering operator<=>(const Keywords& a, const Keywords& b) {
     return proto_packet::compare(a.assert_, b.assert_);
 }
 
+inline proto_packet::Result<KeywordsRef> KeywordsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::app::model::names::Keywords>, KeywordsRef>(bytes);
+}
+
+inline Keywords KeywordsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::app::model::names::Keywords>>(encoded_);
+}
+
+inline KeywordsBuf KeywordsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<KeywordsBuf>(encoded_);
+}
+
+inline std::uint8_t KeywordsRef::class_() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline std::uint8_t KeywordsRef::int_() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(1, 1));
+}
+
+inline std::uint8_t KeywordsRef::std_() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(2, 1));
+}
+
+inline std::uint8_t KeywordsRef::assert_() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(3, 1));
+}
+
+inline proto_packet::Result<KeywordsMut> KeywordsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::app::model::names::Keywords>, KeywordsMut>(bytes);
+}
+
+inline Keywords KeywordsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error KeywordsMut::set_class(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error KeywordsMut::set_int(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline proto_packet::Error KeywordsMut::set_std(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 2, value);
+}
+
+inline proto_packet::Error KeywordsMut::set_assert(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 3, value);
+}
+
+inline proto_packet::Result<KeywordsBuf> KeywordsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::app::model::names::Keywords>, KeywordsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<KeywordsBuf> KeywordsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::app::model::names::Keywords>, KeywordsBuf>(source);
+}
+
+inline Keywords KeywordsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error KeywordsBuf::set_class(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error KeywordsBuf::set_int(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline proto_packet::Error KeywordsBuf::set_std(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 2, value);
+}
+
+inline proto_packet::Error KeywordsBuf::set_assert(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 3, value);
+}
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {
@@ -131,6 +212,29 @@ inline Error Type<::app::model::names::Keywords>::read_json(JsonReader& in, Valu
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::app::model::names::Keywords>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 1, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 2, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 3, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::app::model::names::Keywords>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

@@ -27,6 +27,7 @@ import * as pp from 'proto-packet';
 export const FunctionNames = pp.struct({
   size: 5,
   fields: ['new', 'decode', 'as_bytes', 'min', 'into'],
+  ref: () => FunctionNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.new);
@@ -44,6 +45,9 @@ export const FunctionNames = pp.struct({
       min: r.u8(start + 3),
       into: r.u8(start + 4),
     };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.new, b.new);
@@ -76,6 +80,84 @@ export const FunctionNames = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link FunctionNames}, which reads each field when it is got. */
+export class FunctionNamesRef extends pp.PacketRef {
+  get $type() {
+    return FunctionNames;
+  }
+
+  get new() {
+    return this.$r.u8(this.$start);
+  }
+
+  get decode() {
+    return this.$r.u8(this.$start + 1);
+  }
+
+  get asBytes() {
+    return this.$r.u8(this.$start + 2);
+  }
+
+  get min() {
+    return this.$r.u8(this.$start + 3);
+  }
+
+  get into() {
+    return this.$r.u8(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link FunctionNames} in the program's bytes, whose fixed-size fields are set in place. */
+export class FunctionNamesMut extends FunctionNamesRef {
+  get new() {
+    return super.new;
+  }
+
+  set new(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  get decode() {
+    return super.decode;
+  }
+
+  set decode(value) {
+    this.$setBytes(1, pp.u8, value);
+  }
+
+  get asBytes() {
+    return super.asBytes;
+  }
+
+  set asBytes(value) {
+    this.$setBytes(2, pp.u8, value);
+  }
+
+  get min() {
+    return super.min;
+  }
+
+  set min(value) {
+    this.$setBytes(3, pp.u8, value);
+  }
+
+  get into() {
+    return super.into;
+  }
+
+  set into(value) {
+    this.$setBytes(4, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+export class FunctionNamesBuf extends FunctionNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct with a field named like the keyword of an option.
  *
@@ -89,6 +171,7 @@ export const FunctionNames = pp.struct({
 export const KeywordNames = pp.struct({
   size: 1,
   fields: ['option'],
+  ref: () => KeywordNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.option);
@@ -96,6 +179,9 @@ export const KeywordNames = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { option: r.u8(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return pp.u8.compare(a.option, b.option);
@@ -109,6 +195,36 @@ export const KeywordNames = pp.struct({
     return { option: pp.required(pp.u8, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link KeywordNames}, which reads each field when it is got. */
+export class KeywordNamesRef extends pp.PacketRef {
+  get $type() {
+    return KeywordNames;
+  }
+
+  get option() {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link KeywordNames} in the program's bytes, whose fixed-size fields are set in place. */
+export class KeywordNamesMut extends KeywordNamesRef {
+  get option() {
+    return super.option;
+  }
+
+  set option(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link KeywordNames}, which owns its bytes & sets each field. */
+export class KeywordNamesBuf extends KeywordNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with a field named like the clear function another field doesn't have.
@@ -126,6 +242,7 @@ export const KeywordNames = pp.struct({
 export const ClearNames = pp.struct({
   size: 2,
   fields: ['name', 'clear_name'],
+  ref: () => ClearNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.name);
@@ -134,6 +251,9 @@ export const ClearNames = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { name: r.u8(start), clearName: r.u8(start + 1) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.name, b.name);
@@ -150,3 +270,45 @@ export const ClearNames = pp.struct({
     return { name: pp.required(pp.u8, f[0], levels), clearName: pp.required(pp.u8, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link ClearNames}, which reads each field when it is got. */
+export class ClearNamesRef extends pp.PacketRef {
+  get $type() {
+    return ClearNames;
+  }
+
+  get name() {
+    return this.$r.u8(this.$start);
+  }
+
+  get clearName() {
+    return this.$r.u8(this.$start + 1);
+  }
+}
+
+/** A ref of an encoded {@link ClearNames} in the program's bytes, whose fixed-size fields are set in place. */
+export class ClearNamesMut extends ClearNamesRef {
+  get name() {
+    return super.name;
+  }
+
+  set name(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  get clearName() {
+    return super.clearName;
+  }
+
+  set clearName(value) {
+    this.$setBytes(1, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+export class ClearNamesBuf extends ClearNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}

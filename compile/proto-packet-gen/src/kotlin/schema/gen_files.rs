@@ -92,6 +92,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - Every class has a companion object, which hides a type named `Companion`.
+    /// - A struct, a message or a variant has the files of its forms too.
     /// - A service has the file of its interface & the file of its class that is a runtime service.
     fn gen_type_dec_files(
         &self,
@@ -102,6 +103,10 @@ impl KotlinGenerator {
         let package: String = self.package_name(mod_path.to_ref());
         let mut file: KotlinFile =
             KotlinFile::new(context, package.clone(), self.type_name(type_dec));
+        let mut files: Vec<GeneratedFile> = Vec::default();
+        for (form_file, code) in self.gen_forms(context, mod_path, type_dec)? {
+            files.push(self.gen_file(mod_path, &form_file, code));
+        }
         let code: String = match type_dec {
             TypeDec::Struct(structure) => {
                 file.add_nested(Self::COMPANION);
@@ -146,7 +151,8 @@ impl KotlinGenerator {
                 ]);
             }
         };
-        Ok(vec![self.gen_file(mod_path, &file, code)])
+        files.push(self.gen_file(mod_path, &file, code));
+        Ok(files)
     }
 
     /// Generates the file of the `code` of the type of the `file`, in the schema file's package.

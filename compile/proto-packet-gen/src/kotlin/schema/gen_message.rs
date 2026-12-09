@@ -1,3 +1,4 @@
+use crate::jvm::Form;
 use crate::kotlin::{
     CodecConstants, KotlinField, KotlinFile, KotlinGenerator, Locals, StoredField, UnknownFields,
 };
@@ -52,7 +53,8 @@ impl KotlinGenerator {
         let mut class: Class = self
             .gen_fields_class(file, &constants, &fields, Some(&unknown), "message")
             .with_supertype(file.rt("Packet"))
-            .with_supertype(format!("{}<{name}>", file.kt("Comparable")));
+            .with_supertype(format!("{}<{name}>", file.kt("Comparable")))
+            .with_supertype(self.form_name(file, type_dec, Form::View));
         class.add_function(self.gen_drop_unknown_fields(file, &fields));
         class.add_function(self.gen_message_encode(file, &locals, &fields));
         class.add_function(self.gen_fields_write_json(
@@ -86,7 +88,11 @@ impl KotlinGenerator {
         let mut companion: Object = Object::default().with_property(self.gen_codec_property(
             file,
             file.rt("codec.Codec").as_str(),
-            format!("{}.message(::decode, ::readJson)", file.rt("codec.Named")),
+            format!(
+                "{}.message(::decode, {}, ::readJson)",
+                file.rt("codec.Named"),
+                self.validator(file, type_dec)
+            ),
         ));
         let decode_all: Function = self.gen_decode_all(file, &locals);
         let decode: Function = self.gen_message_decode(file, &locals, &fields);
@@ -151,7 +157,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - The known fields & the unknown fields are written in the order of their tag numbers.
-    fn gen_message_encode(
+    pub(crate) fn gen_message_encode(
         &self,
         file: &KotlinFile,
         locals: &Locals,

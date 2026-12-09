@@ -6,6 +6,8 @@
 
 namespace structs::layout {
 
+class FlagsBuf;
+
 /// A fixed-size struct with bits of its own, & a presence bit.
 ///
 /// ```pps
@@ -31,6 +33,140 @@ inline bool operator==(const Flags& a, const Flags& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Flags& a, const Flags& b);
 
+/// A view of an encoded `Flags`, whose bytes were checked like decoding.
+class FlagsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FlagsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FlagsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Flags`.
+    Flags decode() const;
+
+    /// Copies the bytes to a buf.
+    FlagsBuf to_buf() const;
+
+    /// A `bool` field.
+    bool set() const noexcept;
+
+    /// An optional field, which keeps the struct fixed-size.
+    std::optional<std::uint8_t> count() const noexcept;
+
+private:
+    friend class proto_packet::Result<FlagsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FlagsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Flags` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class FlagsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FlagsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FlagsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    FlagsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Flags`.
+    Flags decode() const;
+
+    /// Sets the `set` field.
+    proto_packet::Error set_set(bool value);
+
+    /// Sets the `count` field.
+    proto_packet::Error set_count(std::uint8_t value);
+
+    /// Clears the `count` field, so it is absent.
+    void clear_count();
+
+private:
+    friend class proto_packet::Result<FlagsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FlagsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Flags` that owns its bytes, which were checked like decoding.
+class FlagsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FlagsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Flags`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<FlagsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FlagsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    FlagsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    FlagsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Flags`.
+    Flags decode() const;
+
+    /// Sets the `set` field.
+    proto_packet::Error set_set(bool value);
+
+    /// Sets the `count` field.
+    proto_packet::Error set_count(std::uint8_t value);
+
+    /// Clears the `count` field, so it is absent.
+    void clear_count();
+
+private:
+    friend class proto_packet::Result<FlagsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    FlagsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -39,6 +175,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::layout::Flags> : FixedTraits<2> {
     using Value = ::structs::layout::Flags;
+    using Ref = ::structs::layout::FlagsRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -46,6 +183,8 @@ struct Type<::structs::layout::Flags> : FixedTraits<2> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

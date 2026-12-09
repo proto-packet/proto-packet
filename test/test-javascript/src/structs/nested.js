@@ -19,6 +19,7 @@ import { SpecialTypes } from './types.js';
 export const Point = pp.struct({
   size: 8,
   fields: ['x', 'y'],
+  ref: () => PointRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u32(value.x);
@@ -27,6 +28,9 @@ export const Point = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { x: r.u32(start), y: r.u32(start + 4) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u32.compare(a.x, b.x);
@@ -43,6 +47,48 @@ export const Point = pp.struct({
     return { x: pp.required(pp.u32, f[0], levels), y: pp.required(pp.u32, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Point}, which reads each field when it is got. */
+export class PointRef extends pp.PacketRef {
+  get $type() {
+    return Point;
+  }
+
+  get x() {
+    return this.$r.u32(this.$start);
+  }
+
+  get y() {
+    return this.$r.u32(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link Point} in the program's bytes, whose fixed-size fields are set in place. */
+export class PointMut extends PointRef {
+  get x() {
+    return super.x;
+  }
+
+  set x(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+
+  get y() {
+    return super.y;
+  }
+
+  set y(value) {
+    this.$setBytes(4, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Point}, which owns its bytes & sets each field. */
+export class PointBuf extends PointMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with struct fields of each kind.
@@ -66,6 +112,7 @@ export const Point = pp.struct({
 export const StructFields = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three', 'four?'],
+  ref: () => StructFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -98,6 +145,24 @@ export const StructFields = pp.struct({
       four: r.bit(start + 16, 1) ? SpecialTypes.read(r, t1, end, levels - 1) : r.empty(t1, end),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 17, 1);
+    const t1 = r.end(ends, 0);
+    r.unused(start + 16, 2);
+    Point.check(r, start, start + 8, levels - 1);
+    if (r.bit(start + 16, 0)) {
+      Point.check(r, start + 8, start + 16, levels - 1);
+    } else {
+      r.absent(start + 8, 8);
+    }
+    SpecialTypes.check(r, start + 21, t1, levels - 1);
+    if (r.bit(start + 16, 1)) {
+      SpecialTypes.check(r, t1, end, levels - 1);
+    } else {
+      r.empty(t1, end);
+    }
+  },
   compare(a, b) {
     let c = Point.compare(a.one, b.one);
     if (c !== 0) return c;
@@ -128,3 +193,71 @@ export const StructFields = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link StructFields}, which reads each field when it is got. */
+export class StructFieldsRef extends pp.PacketRef {
+  get $type() {
+    return StructFields;
+  }
+
+  get one() {
+    return Point.view(this.$r, this.$start, this.$start + 8);
+  }
+
+  get two() {
+    return this.$r.bit(this.$start + 16, 0) ? Point.view(this.$r, this.$start + 8, this.$start + 16) : undefined;
+  }
+
+  get three() {
+    return SpecialTypes.view(this.$r, this.$start + 21, this.$r.end(this.$start + 17, 0));
+  }
+
+  get four() {
+    return this.$r.bit(this.$start + 16, 1)
+      ? SpecialTypes.view(this.$r, this.$r.end(this.$start + 17, 0), this.$end)
+      : undefined;
+  }
+}
+
+/** A ref of an encoded {@link StructFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class StructFieldsMut extends StructFieldsRef {
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setBytes(0, Point, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setOption(8, Point, value, 16, 0);
+  }
+}
+
+/** A buf of an encoded {@link StructFields}, which owns its bytes & sets each field. */
+export class StructFieldsBuf extends StructFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(17, 1, 0, SpecialTypes, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setTail(17, 1, 1, SpecialTypes, value, 16, 1);
+  }
+}

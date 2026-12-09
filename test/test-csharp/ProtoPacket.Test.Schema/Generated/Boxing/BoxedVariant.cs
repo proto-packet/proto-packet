@@ -20,11 +20,13 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class BoxedVariant : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedVariant>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedVariant>
+public abstract partial class BoxedVariant : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedVariant>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedVariant>, global::ProtoPacket.Test.Boxing.IBoxedVariantView
 {
     private BoxedVariant()
     {
     }
+
+    ushort global::ProtoPacket.Test.Boxing.IBoxedVariantView.TagNumber => this switch { global::ProtoPacket.Test.Boxing.BoxedVariant.One => 1, global::ProtoPacket.Test.Boxing.BoxedVariant.Two => 2, global::ProtoPacket.Test.Boxing.BoxedVariant.Three => 3, global::ProtoPacket.Test.Boxing.BoxedVariant.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -162,6 +164,39 @@ public abstract partial class BoxedVariant : global::System.IEquatable<global::P
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IPointView value)
+    {
+        if (this is global::ProtoPacket.Test.Boxing.BoxedVariant.One item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        if (this is global::ProtoPacket.Test.Boxing.BoxedVariant.Two item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IPointView? value)
+    {
+        if (this is global::ProtoPacket.Test.Boxing.BoxedVariant.Three item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A boxed struct case.
     /// </summary>
@@ -248,7 +283,7 @@ public abstract partial class BoxedVariant : global::System.IEquatable<global::P
 /// <summary>
 /// The codec of <see cref="BoxedVariant"/>.
 /// </summary>
-public readonly struct BoxedVariantCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.BoxedVariant>
+public readonly struct BoxedVariantCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.BoxedVariant, global::ProtoPacket.Test.Boxing.BoxedVariantRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -307,6 +342,36 @@ public readonly struct BoxedVariantCodec : global::ProtoPacket.Codecs.ICodec<glo
             default:
                 return new global::ProtoPacket.Test.Boxing.BoxedVariant.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Test.Boxing.PointCodec.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit2>.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.NullableRefCodec<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointRef, global::ProtoPacket.Test.Boxing.PointCodec>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedVariantRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedVariantRef(source);
     }
 
     /// <summary>
@@ -446,4 +511,446 @@ public readonly struct BoxedVariantCodec : global::ProtoPacket.Codecs.ICodec<glo
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="BoxedVariant"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct BoxedVariantRef : global::ProtoPacket.Test.Boxing.IBoxedVariantView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BoxedVariantRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Boxing.IBoxedVariantView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedVariantRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.BoxedVariant, global::ProtoPacket.Test.Boxing.BoxedVariantRef, global::ProtoPacket.Test.Boxing.BoxedVariantCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedVariant Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.BoxedVariant, global::ProtoPacket.Test.Boxing.BoxedVariantCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.PointRef value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Test.Boxing.PointCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.PointRef? value)
+    {
+        if (TagNumber != 3)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.NullableRefCodec<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointRef, global::ProtoPacket.Test.Boxing.PointCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IPointView value)
+    {
+        if (TryGetOne(out global::ProtoPacket.Test.Boxing.PointRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        return TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IPointView? value)
+    {
+        if (TryGetThree(out global::ProtoPacket.Test.Boxing.PointRef? item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="BoxedVariant"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class BoxedVariantBuf : global::ProtoPacket.Test.Boxing.IBoxedVariantView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private BoxedVariantBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Boxing.IBoxedVariantView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static BoxedVariantBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.BoxedVariant, global::ProtoPacket.Test.Boxing.BoxedVariantRef, global::ProtoPacket.Test.Boxing.BoxedVariantCodec>(bytes);
+        return new BoxedVariantBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static BoxedVariantBuf From(global::ProtoPacket.Test.Boxing.BoxedVariant value)
+    {
+        return new BoxedVariantBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedVariant, global::ProtoPacket.Test.Boxing.BoxedVariantCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static BoxedVariantBuf From(global::ProtoPacket.Test.Boxing.BoxedVariantRef value)
+    {
+        return new BoxedVariantBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedVariantRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedVariantRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedVariant Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.BoxedVariant, global::ProtoPacket.Test.Boxing.BoxedVariantCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>One</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Boxing.Point value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Two</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(byte[] value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit2>>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Three</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Test.Boxing.Point? value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Test.Boxing.Point?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>>(ref _bytes, 3, value);
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IPointView value)
+    {
+        if (AsRef().TryGetOne(out global::ProtoPacket.Test.Boxing.PointRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        return AsRef().TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IBoxedVariantView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IPointView? value)
+    {
+        if (AsRef().TryGetThree(out global::ProtoPacket.Test.Boxing.PointRef? item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="BoxedVariant"/>, from the values of the program.
+/// </summary>
+public abstract class BoxedVariantBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedVariantBuilder>
+{
+    private BoxedVariantBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedVariantBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedVariantBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedVariantBuilder, global::ProtoPacket.Test.Boxing.BoxedVariantBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedVariantBuilder, global::ProtoPacket.Test.Boxing.BoxedVariantBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedVariantBuilder From(global::ProtoPacket.Test.Boxing.BoxedVariant value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Boxing.BoxedVariant.One item:
+                return new global::ProtoPacket.Test.Boxing.BoxedVariantBuilder.One(global::ProtoPacket.Test.Boxing.PointBuilder.From(item.Value));
+            case global::ProtoPacket.Test.Boxing.BoxedVariant.Two item:
+                return new global::ProtoPacket.Test.Boxing.BoxedVariantBuilder.Two(item.Value);
+            case global::ProtoPacket.Test.Boxing.BoxedVariant.Three item:
+                return new global::ProtoPacket.Test.Boxing.BoxedVariantBuilder.Three(item.Value is { } x2_0 ? global::ProtoPacket.Test.Boxing.PointBuilder.From(x2_0) : null);
+            case global::ProtoPacket.Test.Boxing.BoxedVariant.Unrecognized item:
+                return new global::ProtoPacket.Test.Boxing.BoxedVariantBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedVariantBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.BoxedVariantBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Boxing.BoxedVariantBuilder.One item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Boxing.PointBuilder, global::ProtoPacket.Test.Boxing.PointBuilder>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Boxing.BoxedVariantBuilder.Two item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digit2>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Boxing.BoxedVariantBuilder.Three item:
+                writer.WriteU16(3);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Boxing.PointBuilder?, global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Boxing.PointBuilder, global::ProtoPacket.Test.Boxing.PointBuilder>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Boxing.BoxedVariantBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A boxed struct case.
+    /// </summary>
+    public sealed class One : global::ProtoPacket.Test.Boxing.BoxedVariantBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public One(global::ProtoPacket.Test.Boxing.PointBuilder value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Test.Boxing.PointBuilder Value { get; }
+    }
+
+    /// <summary>
+    /// A boxed array case.
+    /// </summary>
+    public sealed class Two : global::ProtoPacket.Test.Boxing.BoxedVariantBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Two(global::System.ReadOnlyMemory<byte> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+
+    /// <summary>
+    /// A boxed optional case.
+    /// </summary>
+    public sealed class Three : global::ProtoPacket.Test.Boxing.BoxedVariantBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Three(global::ProtoPacket.Test.Boxing.PointBuilder? value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Test.Boxing.PointBuilder? Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Boxing.BoxedVariantBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="BoxedVariant"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IBoxedVariantView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IPointView value);
+
+    /// <summary>
+    /// Gets the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value);
+
+    /// <summary>
+    /// Gets the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IPointView? value);
 }

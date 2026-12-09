@@ -9,6 +9,8 @@
 
 namespace app::model::class_ {
 
+class HolderBuf;
+
 /// A struct in a mod named like a keyword, which holds the types of another mod.
 ///
 /// ```pps
@@ -34,6 +36,138 @@ inline bool operator==(const Holder& a, const Holder& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Holder& a, const Holder& b);
 
+/// A view of an encoded `Holder`, whose bytes were checked like decoding.
+class HolderRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<HolderRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    HolderRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Holder`.
+    Holder decode() const;
+
+    /// Copies the bytes to a buf.
+    HolderBuf to_buf() const;
+
+    /// A struct of another mod.
+    ::app::model::names::KeywordsRef keywords() const noexcept;
+
+    /// A renamed struct of another mod.
+    ::app::model::names::MovedRef renamed() const noexcept;
+
+private:
+    friend class proto_packet::Result<HolderRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    HolderRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Holder` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class HolderMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<HolderMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    HolderMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    HolderRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Holder`.
+    Holder decode() const;
+
+    /// Sets the `keywords` field.
+    template <typename S>
+    proto_packet::Error set_keywords(const S& value);
+
+    /// Sets the `renamed` field.
+    template <typename S>
+    proto_packet::Error set_renamed(const S& value);
+
+private:
+    friend class proto_packet::Result<HolderMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    HolderMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Holder` that owns its bytes, which were checked like decoding.
+class HolderBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<HolderBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Holder`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<HolderBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    HolderBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    HolderRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    HolderMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Holder`.
+    Holder decode() const;
+
+    /// Sets the `keywords` field.
+    template <typename S>
+    proto_packet::Error set_keywords(const S& value);
+
+    /// Sets the `renamed` field.
+    template <typename S>
+    proto_packet::Error set_renamed(const S& value);
+
+private:
+    friend class proto_packet::Result<HolderBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    HolderBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace app::model::class_
 
 namespace proto_packet::codec {
@@ -42,6 +176,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::app::model::class_::Holder> : FixedTraits<12> {
     using Value = ::app::model::class_::Holder;
+    using Ref = ::app::model::class_::HolderRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -49,6 +184,8 @@ struct Type<::app::model::class_::Holder> : FixedTraits<12> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

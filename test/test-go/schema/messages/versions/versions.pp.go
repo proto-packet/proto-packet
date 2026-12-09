@@ -180,6 +180,157 @@ func (v *VersionOne) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// VersionOneRef is a view of the encoded bytes of a [VersionOne], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type VersionOneRef []byte
+
+// NewVersionOneRef checks the bytes of a message like its decoding, & views them.
+func NewVersionOneRef(b []byte) (VersionOneRef, error) {
+	if err := VersionOneRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return VersionOneRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r VersionOneRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 2:
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		case 4:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Id gets the field `id`, if it is present.
+func (r VersionOneRef) Id() protopacket.Option[uint32] {
+	return protopacket.ReadField(r, 2, protopacket.DecodeUint32)
+}
+
+// Name gets the field `name`, if it is present.
+func (r VersionOneRef) Name() protopacket.Option[string] {
+	return protopacket.ReadField(r, 4, protopacket.ReadString)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r VersionOneRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 2, 4)
+}
+
+// Decode decodes the message.
+func (r VersionOneRef) Decode() VersionOne {
+	var v VersionOne
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r VersionOneRef) Buf() VersionOneBuf {
+	return VersionOneBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r VersionOneRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r VersionOneRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// VersionOneBuf owns the encoded bytes of a [VersionOne], which its setters change.
+type VersionOneBuf struct {
+	b []byte
+}
+
+// NewVersionOneBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewVersionOneBuf(b []byte) (VersionOneBuf, error) {
+	r, err := NewVersionOneRef(b)
+	if err != nil {
+		return VersionOneBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// VersionOneBufOf encodes the message into a buf.
+func VersionOneBufOf(v *VersionOne) (VersionOneBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return VersionOneBuf{}, err
+	}
+	return VersionOneBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *VersionOneBuf) Ref() VersionOneRef {
+	return VersionOneRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *VersionOneBuf) Decode() VersionOne {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *VersionOneBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *VersionOneBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetId sets the field `id`, or removes it when it is absent.
+func (b *VersionOneBuf) SetId(v protopacket.Option[uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint32(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetName sets the field `name`, or removes it when it is absent.
+func (b *VersionOneBuf) SetName(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A later version of the message, with fields before, between & after the first ones.
 //
 //	message VersionTwo {
@@ -489,4 +640,374 @@ func (v *VersionTwo) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// VersionTwoRef is a view of the encoded bytes of a [VersionTwo], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type VersionTwoRef []byte
+
+// NewVersionTwoRef checks the bytes of a message like its decoding, & views them.
+func NewVersionTwoRef(b []byte) (VersionTwoRef, error) {
+	if err := VersionTwoRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return VersionTwoRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r VersionTwoRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			if err := protopacket.CheckBool(b); err != nil {
+				return err
+			}
+		case 2:
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		case 3:
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			if err := protopacket.CheckFloat32(b); err != nil {
+				return err
+			}
+		case 4:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		case 5:
+			if s0 := b; len(s0) > 0 {
+				count0, err := protopacket.ListCount(s0)
+				if err != nil {
+					return err
+				}
+				for i0 := range count0 {
+					if err := protopacket.CheckString(protopacket.Element(s0[4:], count0, i0)); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+	return m.Err()
+}
+
+// IsNew gets the field `is_new`, if it is present.
+func (r VersionTwoRef) IsNew() protopacket.Option[bool] {
+	return protopacket.ReadField(r, 1, protopacket.ReadBool)
+}
+
+// Id gets the field `id`, if it is present.
+func (r VersionTwoRef) Id() protopacket.Option[uint32] {
+	return protopacket.ReadField(r, 2, protopacket.DecodeUint32)
+}
+
+// Score gets the field `score`, if it is present.
+func (r VersionTwoRef) Score() protopacket.Option[float32] {
+	return protopacket.ReadField(r, 3, protopacket.ReadFloat32)
+}
+
+// Name gets the field `name`, if it is present.
+func (r VersionTwoRef) Name() protopacket.Option[string] {
+	return protopacket.ReadField(r, 4, protopacket.ReadString)
+}
+
+// Notes gets the field `notes`, if it is present.
+func (r VersionTwoRef) Notes() protopacket.Option[protopacket.ListRef[string]] {
+	return protopacket.ReadField(r, 5, func(b0 []byte) protopacket.ListRef[string] {
+		return protopacket.NewListRef(b0, protopacket.SizeVariable, protopacket.ReadString)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r VersionTwoRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4, 5)
+}
+
+// Decode decodes the message.
+func (r VersionTwoRef) Decode() VersionTwo {
+	var v VersionTwo
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r VersionTwoRef) Buf() VersionTwoBuf {
+	return VersionTwoBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r VersionTwoRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r VersionTwoRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// VersionTwoBuf owns the encoded bytes of a [VersionTwo], which its setters change.
+type VersionTwoBuf struct {
+	b []byte
+}
+
+// NewVersionTwoBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewVersionTwoBuf(b []byte) (VersionTwoBuf, error) {
+	r, err := NewVersionTwoRef(b)
+	if err != nil {
+		return VersionTwoBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// VersionTwoBufOf encodes the message into a buf.
+func VersionTwoBufOf(v *VersionTwo) (VersionTwoBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return VersionTwoBuf{}, err
+	}
+	return VersionTwoBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *VersionTwoBuf) Ref() VersionTwoRef {
+	return VersionTwoRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *VersionTwoBuf) Decode() VersionTwo {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *VersionTwoBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *VersionTwoBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetIsNew sets the field `is_new`, or removes it when it is absent.
+func (b *VersionTwoBuf) SetIsNew(v protopacket.Option[bool]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Bool(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetId sets the field `id`, or removes it when it is absent.
+func (b *VersionTwoBuf) SetId(v protopacket.Option[uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint32(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetScore sets the field `score`, or removes it when it is absent.
+func (b *VersionTwoBuf) SetScore(v protopacket.Option[float32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Float32(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetName sets the field `name`, or removes it when it is absent.
+func (b *VersionTwoBuf) SetName(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNotes sets the field `notes`, or removes it when it is absent.
+func (b *VersionTwoBuf) SetNotes(v protopacket.Option[[]string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if count0 := len(v.Value); count0 > 0 {
+			start0 := e.Len()
+			e.Count(count0)
+			ends0 := e.Reserve(4 * (count0 - 1))
+			for i0 := range count0 {
+				if i0 > 0 {
+					e.End(ends0, i0-1)
+				}
+				e.String(v.Value[i0])
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// VersionTwoBuilder has the fields of a [VersionTwo], to encode the message without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type VersionTwoBuilder struct {
+	// If the message is new.
+	IsNew protopacket.Option[bool]
+
+	// The id.
+	Id protopacket.Option[uint32]
+
+	// The score.
+	Score protopacket.Option[float32]
+
+	// The name.
+	Name protopacket.Option[string]
+
+	// The notes.
+	Notes protopacket.Option[protopacket.Elements[string]]
+
+	// The fields of tags the schema doesn't have.
+	UnknownFields protopacket.UnknownFields
+}
+
+// MarshalBinary encodes the message.
+func (v *VersionTwoBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the message to the bytes.
+func (v *VersionTwoBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the message, with its unknown fields.
+func (v *VersionTwoBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	var tags [5]uint16
+	n := 0
+	if v.IsNew.Valid {
+		tags[n] = 1
+		n++
+	}
+	if v.Id.Valid {
+		tags[n] = 2
+		n++
+	}
+	if v.Score.Valid {
+		tags[n] = 3
+		n++
+	}
+	if v.Name.Valid {
+		tags[n] = 4
+		n++
+	}
+	if v.Notes.Valid {
+		tags[n] = 5
+		n++
+	}
+	m := e.Message(tags[:n], v.UnknownFields)
+	if v.IsNew.Valid {
+		m.Field(1)
+		e.Bool(v.IsNew.Value)
+	}
+	if v.Id.Valid {
+		m.Field(2)
+		e.Uint32(v.Id.Value)
+	}
+	if v.Score.Valid {
+		m.Field(3)
+		e.Float32(v.Score.Value)
+	}
+	if v.Name.Valid {
+		m.Field(4)
+		e.String(v.Name.Value)
+	}
+	if v.Notes.Valid {
+		m.Field(5)
+		if count0 := protopacket.Len(v.Notes.Value); count0 > 0 {
+			start0 := e.Len()
+			e.Count(count0)
+			ends0 := e.Reserve(4 * (count0 - 1))
+			for i0 := range count0 {
+				if i0 > 0 {
+					e.End(ends0, i0-1)
+				}
+				el0 := v.Notes.Value.At(i0)
+				e.String(el0)
+			}
+			e.Limit(start0)
+		}
+	}
+	m.End()
+	e.Exit()
+}
+
+// VersionTwoBuilderOf gets the builder of the message, which reads its fields.
+func VersionTwoBuilderOf(v *VersionTwo) VersionTwoBuilder {
+	var b VersionTwoBuilder
+	b.IsNew = v.IsNew
+	b.Id = v.Id
+	b.Score = v.Score
+	b.Name = v.Name
+	b.Notes = protopacket.MapOption(v.Notes, func(e0 []string) protopacket.Elements[string] {
+		return protopacket.Slice[string](e0)
+	})
+	b.UnknownFields = v.UnknownFields
+	return b
 }

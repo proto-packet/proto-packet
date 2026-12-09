@@ -160,6 +160,127 @@ func DecodeAJSON(r *protopacket.JSONReader, dst *A) {
 	r.Exit()
 }
 
+// ARef is a view of the encoded bytes of a [A], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ARef []byte
+
+// NewARef checks the bytes of a variant like its decoding, & views them.
+func NewARef(b []byte) (ARef, error) {
+	if err := ARef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ARef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r ARef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r ARef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r ARef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r ARef) One() (value uint8, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadUint8(r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r ARef) Decode() A {
+	var v A
+	protopacket.Must(DecodeAPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ARef) Buf() ABuf {
+	return ABuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ARef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ARef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ABuf owns the encoded bytes of a [A], which its setters change.
+type ABuf struct {
+	b []byte
+}
+
+// NewABuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewABuf(b []byte) (ABuf, error) {
+	r, err := NewARef(b)
+	if err != nil {
+		return ABuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ABufOf encodes the variant into a buf.
+func ABufOf(v A) (ABuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return ABuf{}, err
+	}
+	return ABuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ABuf) Ref() ARef {
+	return ARef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *ABuf) Decode() A {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ABuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ABuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the case `One`.
+func (b *ABuf) SetOne(v uint8) error {
+	set, err := protopacket.MarshalVariant(&AOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A variant with a case without a value, named like the generic param of a visitor.
 //
 //	variant E {
@@ -361,4 +482,144 @@ func DecodeEJSON(r *protopacket.JSONReader, dst *E) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// ERef is a view of the encoded bytes of a [E], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ERef []byte
+
+// NewERef checks the bytes of a variant like its decoding, & views them.
+func NewERef(b []byte) (ERef, error) {
+	if err := ERef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ERef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r ERef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 0); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r ERef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r ERef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// None checks if it is the case `None`.
+func (r ERef) None() bool {
+	return r.Tag() == 1
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r ERef) One() (value uint8, ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadUint8(r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r ERef) Decode() E {
+	var v E
+	protopacket.Must(DecodeEPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ERef) Buf() EBuf {
+	return EBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ERef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ERef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EBuf owns the encoded bytes of a [E], which its setters change.
+type EBuf struct {
+	b []byte
+}
+
+// NewEBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewEBuf(b []byte) (EBuf, error) {
+	r, err := NewERef(b)
+	if err != nil {
+		return EBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EBufOf encodes the variant into a buf.
+func EBufOf(v E) (EBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return EBuf{}, err
+	}
+	return EBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EBuf) Ref() ERef {
+	return ERef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *EBuf) Decode() E {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetNone sets the case `None`.
+func (b *EBuf) SetNone() error {
+	set, err := protopacket.MarshalVariant(&ENone{})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetOne sets the case `One`.
+func (b *EBuf) SetOne(v uint8) error {
+	set, err := protopacket.MarshalVariant(&EOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

@@ -63,6 +63,37 @@ export const FunctionNames = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 1);
+        break;
+      case 2:
+        r.exact(start + 2, end, 1);
+        break;
+      case 3:
+        r.exact(start + 2, end, 1);
+        break;
+      case 4:
+        r.exact(start + 2, end, 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Bytes', value: r.u8(start + 2) };
+      case 2:
+        return { case: 'Ref', value: r.u8(start + 2) };
+      case 3:
+        return { case: 'Variant', value: r.u8(start + 2) };
+      case 4:
+        return { case: 'View', value: r.u8(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Bytes':
@@ -90,6 +121,12 @@ export const FunctionNames = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link FunctionNames}. */
+export const FunctionNamesRef = FunctionNames.Ref;
+
+/** The class of the bufs of {@link FunctionNames}. */
+export const FunctionNamesBuf = FunctionNames.Buf;
 
 /**
  * A variant with cases without values named like the forms of a type.
@@ -133,6 +170,27 @@ export const EmptyFormNames = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        r.exact(start + 2, end, 0);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Ref' };
+      case 2:
+        return { case: 'View' };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Ref':
@@ -154,3 +212,9 @@ export const EmptyFormNames = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link EmptyFormNames}. */
+export const EmptyFormNamesRef = EmptyFormNames.Ref;
+
+/** The class of the bufs of {@link EmptyFormNames}. */
+export const EmptyFormNamesBuf = EmptyFormNames.Buf;

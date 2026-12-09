@@ -8,7 +8,7 @@ impl PythonGenerator {
     //! Constants
 
     /// The modules of the standard library the generated code can use, in order.
-    const STANDARD_MODULES: [&str; 5] = ["abc", "dataclasses", "enum", "struct", "uuid"];
+    const STANDARD_MODULES: [&str; 6] = ["abc", "dataclasses", "enum", "struct", "typing", "uuid"];
 }
 
 impl PythonGenerator {
@@ -97,7 +97,8 @@ impl PythonGenerator {
     /// - The classes are apart by two blank lines, & the groups of statements by one.
     fn module_body(&self, sections: ModuleSections, lazies: Vec<(String, PyExpr)>) -> PyCode {
         let mut code: PyCode = PyCode::default();
-        for class in sections.classes.into_iter().chain(sections.codec_classes) {
+        let classes = sections.classes.into_iter().chain(sections.forms);
+        for class in classes.chain(sections.codec_classes) {
             if !code.is_empty() {
                 code.blank();
                 code.blank();

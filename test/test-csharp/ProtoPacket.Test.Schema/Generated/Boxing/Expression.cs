@@ -23,11 +23,13 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class Expression : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Expression>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Expression>
+public abstract partial class Expression : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Expression>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Expression>, global::ProtoPacket.Test.Boxing.IExpressionView
 {
     private Expression()
     {
     }
+
+    ushort global::ProtoPacket.Test.Boxing.IExpressionView.TagNumber => this switch { global::ProtoPacket.Test.Boxing.Expression.Number => 1, global::ProtoPacket.Test.Boxing.Expression.Negate => 2, global::ProtoPacket.Test.Boxing.Expression.Pair => 3, global::ProtoPacket.Test.Boxing.Expression.All => 4, global::ProtoPacket.Test.Boxing.Expression.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -165,6 +167,50 @@ public abstract partial class Expression : global::System.IEquatable<global::Pro
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value)
+    {
+        if (this is global::ProtoPacket.Test.Boxing.Expression.Number item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetNegate([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IExpressionView value)
+    {
+        if (this is global::ProtoPacket.Test.Boxing.Expression.Negate item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetPair([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IExpressionView> value)
+    {
+        if (this is global::ProtoPacket.Test.Boxing.Expression.Pair item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetAll([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IExpressionView> value)
+    {
+        if (this is global::ProtoPacket.Test.Boxing.Expression.All item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A number.
     /// </summary>
@@ -270,7 +316,7 @@ public abstract partial class Expression : global::System.IEquatable<global::Pro
 /// <summary>
 /// The codec of <see cref="Expression"/>.
 /// </summary>
-public readonly struct ExpressionCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.Expression>
+public readonly struct ExpressionCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -335,6 +381,39 @@ public readonly struct ExpressionCodec : global::ProtoPacket.Codecs.ICodec<globa
             default:
                 return new global::ProtoPacket.Test.Boxing.Expression.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<long, global::ProtoPacket.Codecs.I64Codec>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Test.Boxing.ExpressionCodec.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec, global::ProtoPacket.Codecs.Digit2>.Validate(field, levels);
+                break;
+            case 4:
+                global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.ExpressionRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.ExpressionRef(source);
     }
 
     /// <summary>
@@ -491,4 +570,520 @@ public readonly struct ExpressionCodec : global::ProtoPacket.Codecs.ICodec<globa
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Expression"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ExpressionRef : global::ProtoPacket.Test.Boxing.IExpressionView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ExpressionRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Boxing.IExpressionView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.ExpressionRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Expression Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<long, global::ProtoPacket.Codecs.I64Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Negate</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetNegate([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.ExpressionRef value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Test.Boxing.ExpressionCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Pair</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetPair([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec> value)
+    {
+        if (TagNumber != 3)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>All</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetAll([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec> value)
+    {
+        if (TagNumber != 4)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value)
+    {
+        return TryGetNumber(out value);
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetNegate([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IExpressionView value)
+    {
+        if (TryGetNegate(out global::ProtoPacket.Test.Boxing.ExpressionRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetPair([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IExpressionView> value)
+    {
+        if (TryGetPair(out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec> item))
+        {
+            value = new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.IExpressionView>(item, static e0 => e0);
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetAll([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IExpressionView> value)
+    {
+        if (TryGetAll(out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec> item))
+        {
+            value = new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.IExpressionView>(item, static e0 => e0);
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Expression"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ExpressionBuf : global::ProtoPacket.Test.Boxing.IExpressionView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ExpressionBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Boxing.IExpressionView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ExpressionBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec>(bytes);
+        return new ExpressionBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ExpressionBuf From(global::ProtoPacket.Test.Boxing.Expression value)
+    {
+        return new ExpressionBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ExpressionBuf From(global::ProtoPacket.Test.Boxing.ExpressionRef value)
+    {
+        return new ExpressionBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ExpressionRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.ExpressionRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Expression Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Number</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetNumber(long value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<long, global::ProtoPacket.Codecs.I64Codec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Negate</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetNegate(global::ProtoPacket.Test.Boxing.Expression value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionCodec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Pair</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetPair(global::ProtoPacket.Test.Boxing.Expression[] value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Test.Boxing.Expression[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionCodec, global::ProtoPacket.Codecs.Digit2>>(ref _bytes, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>All</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetAll(global::System.Collections.Generic.List<global::ProtoPacket.Test.Boxing.Expression> value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::System.Collections.Generic.List<global::ProtoPacket.Test.Boxing.Expression>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionCodec>>(ref _bytes, 4, value);
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value)
+    {
+        return AsRef().TryGetNumber(out value);
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetNegate([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IExpressionView value)
+    {
+        if (AsRef().TryGetNegate(out global::ProtoPacket.Test.Boxing.ExpressionRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetPair([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IExpressionView> value)
+    {
+        if (AsRef().TryGetPair(out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec> item))
+        {
+            value = new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.IExpressionView>(item, static e0 => e0);
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.IExpressionView.TryGetAll([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IExpressionView> value)
+    {
+        if (AsRef().TryGetAll(out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.Expression, global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.ExpressionCodec> item))
+        {
+            value = new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Boxing.ExpressionRef, global::ProtoPacket.Test.Boxing.IExpressionView>(item, static e0 => e0);
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Expression"/>, from the values of the program.
+/// </summary>
+public abstract class ExpressionBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.ExpressionBuilder>
+{
+    private ExpressionBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.ExpressionBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.ExpressionBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.ExpressionBuilder From(global::ProtoPacket.Test.Boxing.Expression value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Boxing.Expression.Number item:
+                return new global::ProtoPacket.Test.Boxing.ExpressionBuilder.Number(item.Value);
+            case global::ProtoPacket.Test.Boxing.Expression.Negate item:
+                return new global::ProtoPacket.Test.Boxing.ExpressionBuilder.Negate(global::ProtoPacket.Test.Boxing.ExpressionBuilder.From(item.Value));
+            case global::ProtoPacket.Test.Boxing.Expression.Pair item:
+                return new global::ProtoPacket.Test.Boxing.ExpressionBuilder.Pair(global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Codecs.Digit2>.Map(item.Value, static x2_0 => global::ProtoPacket.Test.Boxing.ExpressionBuilder.From(x2_0)));
+            case global::ProtoPacket.Test.Boxing.Expression.All item:
+                return new global::ProtoPacket.Test.Boxing.ExpressionBuilder.All(global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder>.Map(item.Value, static x3_0 => global::ProtoPacket.Test.Boxing.ExpressionBuilder.From(x3_0)));
+            case global::ProtoPacket.Test.Boxing.Expression.Unrecognized item:
+                return new global::ProtoPacket.Test.Boxing.ExpressionBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.ExpressionBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.ExpressionBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Boxing.ExpressionBuilder.Number item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<long, global::ProtoPacket.Codecs.I64Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Boxing.ExpressionBuilder.Negate item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Boxing.ExpressionBuilder.Pair item:
+                writer.WriteU16(3);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Codecs.Digit2>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Boxing.ExpressionBuilder.All item:
+                writer.WriteU16(4);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Boxing.ExpressionBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A number.
+    /// </summary>
+    public sealed class Number : global::ProtoPacket.Test.Boxing.ExpressionBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Number(long value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public long Value { get; }
+    }
+
+    /// <summary>
+    /// The negation of an expression.
+    /// </summary>
+    public sealed class Negate : global::ProtoPacket.Test.Boxing.ExpressionBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Negate(global::ProtoPacket.Test.Boxing.ExpressionBuilder value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Test.Boxing.ExpressionBuilder Value { get; }
+    }
+
+    /// <summary>
+    /// A pair of expressions.
+    /// </summary>
+    public sealed class Pair : global::ProtoPacket.Test.Boxing.ExpressionBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Pair(global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Codecs.Digit2> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Codecs.Digit2> Value { get; }
+    }
+
+    /// <summary>
+    /// The expressions of a list, which needs no box.
+    /// </summary>
+    public sealed class All : global::ProtoPacket.Test.Boxing.ExpressionBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public All(global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.ExpressionBuilder, global::ProtoPacket.Test.Boxing.ExpressionBuilder> Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Boxing.ExpressionBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Expression"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IExpressionView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out long value);
+
+    /// <summary>
+    /// Gets the value of the <c>Negate</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetNegate([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Boxing.IExpressionView value);
+
+    /// <summary>
+    /// Gets the value of the <c>Pair</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetPair([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IExpressionView> value);
+
+    /// <summary>
+    /// Gets the value of the <c>All</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetAll([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IExpressionView> value);
 }

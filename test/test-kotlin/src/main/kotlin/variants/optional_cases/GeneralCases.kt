@@ -38,16 +38,33 @@ import java.util.UUID
  * }
  * ```
  */
-sealed interface GeneralCases : Packet, Comparable<GeneralCases> {
+sealed interface GeneralCases : Packet, Comparable<GeneralCases>, GeneralCasesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asOne(): Optional<Boolean>? = (this as? One)?.let { Optional.ofNullable(it.value) }
+
+    override fun asTwo(): Optional<UUID>? = (this as? Two)?.let { Optional.ofNullable(it.value) }
+
+    override fun asThree(): Optional<Int>? = (this as? Three)?.let { Optional.ofNullable(it.value) }
+
+    override fun asFour(): Optional<String>? =
+        (this as? Four)?.let { Optional.ofNullable(it.value) }
 
     override fun compareTo(other: GeneralCases): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<GeneralCases> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<GeneralCases> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    GeneralCasesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

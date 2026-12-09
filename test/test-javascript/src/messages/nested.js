@@ -17,6 +17,7 @@ import { SpecialTypes } from '../structs/types.js';
  */
 export const Label = pp.message({
   fields: ['text:1?'],
+  ref: () => LabelRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Label.tags);
@@ -43,6 +44,17 @@ export const Label = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.text !== undefined) {
@@ -54,6 +66,33 @@ export const Label = pp.message({
     return { text: pp.field(pp.string, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link Label}, which finds each field when it is got. */
+export class LabelRef extends pp.MessageRef {
+  get $type() {
+    return Label;
+  }
+
+  get text() {
+    return this.$get(1, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link Label}, which owns its bytes & sets each field. */
+export class LabelBuf extends LabelRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get text() {
+    return super.text;
+  }
+
+  set text(value) {
+    this.$set(1, pp.string, value);
+  }
+}
 
 /**
  * A message with fields of named types.
@@ -79,6 +118,7 @@ export const Label = pp.message({
  */
 export const NamedFields = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?', 'four:4?', 'five:5?'],
+  ref: () => NamedFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, NamedFields.tags);
@@ -137,6 +177,29 @@ export const NamedFields = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          Point.check(r, m.fixed(8), m.end, levels - 1);
+          break;
+        case 2:
+          SpecialTypes.check(r, m.start, m.end, levels - 1);
+          break;
+        case 3:
+          Label.check(r, m.start, m.end, levels - 1);
+          break;
+        case 4:
+          Empty.check(r, m.fixed(0), m.end, levels - 1);
+          break;
+        case 5:
+          NamedFields.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -167,6 +230,81 @@ export const NamedFields = pp.message({
   },
 });
 
+/** A ref of an encoded {@link NamedFields}, which finds each field when it is got. */
+export class NamedFieldsRef extends pp.MessageRef {
+  get $type() {
+    return NamedFields;
+  }
+
+  get one() {
+    return this.$get(1, Point);
+  }
+
+  get two() {
+    return this.$get(2, SpecialTypes);
+  }
+
+  get three() {
+    return this.$get(3, Label);
+  }
+
+  get four() {
+    return this.$get(4, Empty);
+  }
+
+  get five() {
+    return this.$get(5, NamedFields);
+  }
+}
+
+/** A buf of an encoded {@link NamedFields}, which owns its bytes & sets each field. */
+export class NamedFieldsBuf extends NamedFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, Point, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, SpecialTypes, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, Label, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$set(4, Empty, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$set(5, NamedFields, value);
+  }
+}
+
 /**
  * A struct with message fields.
  *
@@ -186,6 +324,7 @@ export const NamedFields = pp.message({
 export const MessageFields = pp.struct({
   size: -1,
   fields: ['one', 'two?', 'three'],
+  ref: () => MessageFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -209,6 +348,18 @@ export const MessageFields = pp.struct({
       two: r.bit(start + 4, 0) ? Label.read(r, t1, end, levels - 1) : r.empty(t1, end),
       three: r.u32(start),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 5, 1);
+    const t1 = r.end(ends, 0);
+    r.unused(start + 4, 1);
+    Label.check(r, start + 9, t1, levels - 1);
+    if (r.bit(start + 4, 0)) {
+      Label.check(r, t1, end, levels - 1);
+    } else {
+      r.empty(t1, end);
+    }
   },
   compare(a, b) {
     let c = Label.compare(a.one, b.one);
@@ -234,3 +385,59 @@ export const MessageFields = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link MessageFields}, which reads each field when it is got. */
+export class MessageFieldsRef extends pp.PacketRef {
+  get $type() {
+    return MessageFields;
+  }
+
+  get one() {
+    return Label.view(this.$r, this.$start + 9, this.$r.end(this.$start + 5, 0));
+  }
+
+  get two() {
+    return this.$r.bit(this.$start + 4, 0)
+      ? Label.view(this.$r, this.$r.end(this.$start + 5, 0), this.$end)
+      : undefined;
+  }
+
+  get three() {
+    return this.$r.u32(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link MessageFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class MessageFieldsMut extends MessageFieldsRef {
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link MessageFields}, which owns its bytes & sets each field. */
+export class MessageFieldsBuf extends MessageFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(5, 1, 0, Label, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(5, 1, 1, Label, value, 4, 0);
+  }
+}

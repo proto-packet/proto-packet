@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Texts : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.Texts>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.Texts>
+public sealed partial class Texts : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.Texts>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.Texts>, global::ProtoPacket.Test.Structs.Layout.ITextsView
 {
     /// <summary>
     /// The first entry.
@@ -36,6 +36,10 @@ public sealed partial class Texts : global::System.IEquatable<global::ProtoPacke
     /// The third entry.
     /// </summary>
     public required string Three { get; set; }
+
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.One => One;
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.Two => Two;
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.Three => Three;
 
     /// <summary>
     /// Encodes the value.
@@ -177,7 +181,7 @@ public sealed partial class Texts : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Texts"/>.
 /// </summary>
-public readonly struct TextsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Layout.Texts>
+public readonly struct TextsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Layout.Texts, global::ProtoPacket.Test.Structs.Layout.TextsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -214,6 +218,28 @@ public readonly struct TextsCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Two = global::ProtoPacket.Codecs.StringCodec.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 1), levels),
             Three = global::ProtoPacket.Codecs.StringCodec.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 2), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 0);
+        global::System.ReadOnlySpan<byte> tail = source[0..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 3);
+        global::ProtoPacket.Codecs.StringCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 0), levels);
+        global::ProtoPacket.Codecs.StringCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 1), levels);
+        global::ProtoPacket.Codecs.StringCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 2), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.TextsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.TextsRef(source);
     }
 
     /// <summary>
@@ -318,4 +344,313 @@ public readonly struct TextsCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Three = field2.Required("three"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Texts"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TextsRef : global::ProtoPacket.Test.Structs.Layout.ITextsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TextsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The first entry.
+    /// </summary>
+    public string One => global::ProtoPacket.Codecs.StringCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 3, 0));
+
+    /// <summary>
+    /// The second entry.
+    /// </summary>
+    public string Two => global::ProtoPacket.Codecs.StringCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 3, 1));
+
+    /// <summary>
+    /// The third entry.
+    /// </summary>
+    public string Three => global::ProtoPacket.Codecs.StringCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 3, 2));
+
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.One => One;
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.Two => Two;
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.Three => Three;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.TextsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Layout.Texts, global::ProtoPacket.Test.Structs.Layout.TextsRef, global::ProtoPacket.Test.Structs.Layout.TextsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.Texts Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Layout.Texts, global::ProtoPacket.Test.Structs.Layout.TextsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Texts"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TextsBuf : global::ProtoPacket.Test.Structs.Layout.ITextsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TextsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.One => AsRef().One;
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.Two => AsRef().Two;
+    string global::ProtoPacket.Test.Structs.Layout.ITextsView.Three => AsRef().Three;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TextsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Layout.Texts, global::ProtoPacket.Test.Structs.Layout.TextsRef, global::ProtoPacket.Test.Structs.Layout.TextsCodec>(bytes);
+        return new TextsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TextsBuf From(global::ProtoPacket.Test.Structs.Layout.Texts value)
+    {
+        return new TextsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.Texts, global::ProtoPacket.Test.Structs.Layout.TextsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TextsBuf From(global::ProtoPacket.Test.Structs.Layout.TextsRef value)
+    {
+        return new TextsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.TextsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.TextsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.TextsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.TextsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.Texts Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Layout.Texts, global::ProtoPacket.Test.Structs.Layout.TextsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(string value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 0, 3, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(string value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 0, 3, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(string value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 0, 3, 2, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Texts"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct TextsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TextsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.TextsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Layout.Texts, global::ProtoPacket.Test.Structs.Layout.TextsRef, global::ProtoPacket.Test.Structs.Layout.TextsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Layout.TextsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.TextsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.TextsRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Texts"/>, from the values of the program.
+/// </summary>
+public readonly struct TextsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.TextsBuilder>
+{
+    /// <summary>
+    /// The first entry.
+    /// </summary>
+    public required string One { get; init; }
+
+    /// <summary>
+    /// The second entry.
+    /// </summary>
+    public required string Two { get; init; }
+
+    /// <summary>
+    /// The third entry.
+    /// </summary>
+    public required string Three { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.TextsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.TextsBuilder, global::ProtoPacket.Test.Structs.Layout.TextsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.TextsBuilder, global::ProtoPacket.Test.Structs.Layout.TextsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.TextsBuilder From(global::ProtoPacket.Test.Structs.Layout.Texts value)
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.TextsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+            Three = value.Three,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.TextsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Layout.TextsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int ends = writer.Position;
+        writer.WriteZeros(8);
+        global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value.One, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value.Two, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value.Three, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Texts"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITextsView
+{
+    /// <summary>
+    /// The first entry.
+    /// </summary>
+    string One { get; }
+
+    /// <summary>
+    /// The second entry.
+    /// </summary>
+    string Two { get; }
+
+    /// <summary>
+    /// The third entry.
+    /// </summary>
+    string Three { get; }
 }

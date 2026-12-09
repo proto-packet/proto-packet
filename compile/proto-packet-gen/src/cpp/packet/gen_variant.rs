@@ -1,24 +1,30 @@
 use crate::cpp::{
-    Check, CppGenerator, FunctionDef, Indented, ProjectContext, Specialization, TypeCode,
-    VariantStruct,
+    Check, CppGenerator, FormsCode, FunctionDef, Indented, ProjectContext, Specialization,
+    TypeCode, VariantStruct,
 };
 use code_gen::cpp::{Access, Class, Field, SwitchCase, SwitchStatement, WithAccess, WithComments};
 use code_gen::{Block, Statement, WithStatements};
 use proto_packet_tree::{QualifiedNameRef, TypeDec, TypeTag, Variant, VariantCase, WithCaseName};
 
 /// A case of a variant, with what its code needs.
-struct VariantMember<'a> {
+pub(super) struct VariantMember<'a> {
     /// The C++ identifier, which is the name of its struct.
-    ident: String,
+    pub(super) ident: String,
 
     /// The name in the schema, which is its name in JSON.
-    name: &'a str,
+    pub(super) name: &'a str,
 
     /// The tag number.
-    tag: u16,
+    pub(super) tag: u16,
 
     /// The codec of its value, or `None` for a case without a value.
-    codec: Option<String>,
+    pub(super) codec: Option<String>,
+
+    /// The codec of its value in the namespace of the type, or `None` for a case without a value.
+    pub(super) form_codec: Option<String>,
+
+    /// The case.
+    pub(super) case: &'a VariantCase,
 }
 
 impl CppGenerator {
@@ -44,8 +50,13 @@ impl CppGenerator {
                 codec: case
                     .type_tag()
                     .map(|type_tag: &TypeTag| self.member_codec(cx, type_tag, case.is_boxed())),
+                form_codec: case.type_tag().map(|type_tag: &TypeTag| {
+                    self.scoped_member_codec(cx, type_tag, case.is_boxed(), Self::CODEC_SCOPE)
+                }),
+                case,
             })
             .collect();
+        let has_builder: bool = !cx.is_self_built(name);
         let mut native: Vec<Box<dyn Statement>> = vec![Box::new(
             self.variant_struct(cx, name, type_dec, variant, &members),
         )];
@@ -58,26 +69,43 @@ impl CppGenerator {
         let codec: Specialization = Specialization::new(format!("Type<{cpp_type}>"))
             .with_comment(format!(" The codec of `{cpp_name}`."))
             .with_base("VariantTraits")
-            .with_body(self.tagged_codec_body(cpp_type.as_str(), &tags));
+            .with_body(self.codec_body(cx, name, Some(&tags), false, has_builder));
         let operators: Vec<Box<dyn Statement>> = vec![
             Box::new(self.equal_operator(cpp_name, self.variant_equal(&members))),
             Box::new(self.compare_operator(cpp_name, self.compare_by_bytes(cpp_type.as_str()))),
         ];
-        let functions: Vec<Box<dyn Statement>> = vec![
+        let mut functions: Vec<FunctionDef> = vec![
             self.codec_function(&cpp_type, "measure", self.variant_measure(&members)),
             self.codec_function(&cpp_type, "write", self.variant_write(&members)),
             self.codec_function(&cpp_type, "read", self.variant_read(&members)),
             self.codec_function(&cpp_type, "write_json", self.variant_write_json(&members)),
             self.codec_function(&cpp_type, "read_json", self.variant_read_json(&members)),
-        ]
-        .into_iter()
-        .map(|function: FunctionDef| Box::new(function) as Box<dyn Statement>)
-        .collect();
+            self.validate_function(&cpp_type, "validate", self.variant_validate(&members)),
+        ];
+        if has_builder {
+            functions.push(self.builder_function(
+                &cpp_type,
+                "measure",
+                self.variant_builder_measure(&members),
+            ));
+            functions.push(self.builder_function(
+                &cpp_type,
+                "write",
+                self.variant_builder_write(&members),
+            ));
+        }
+        let functions: Vec<Box<dyn Statement>> = functions
+            .into_iter()
+            .map(|function: FunctionDef| Box::new(function) as Box<dyn Statement>)
+            .collect();
+        let forms: FormsCode = self.variant_forms(cx, name, variant, &members, has_builder);
         TypeCode {
             native: self.spaced(native),
             codec,
             operators: self.spaced(operators),
             functions: self.spaced(functions),
+            forms: self.spaced(forms.classes),
+            form_functions: self.spaced(forms.definitions),
         }
     }
 
@@ -303,6 +331,104 @@ impl CppGenerator {
             .with_statement(Check::new("read_tag(bytes, tag)"))
             .with_semi("const Bytes rest = bytes.subspan(2)")
             .with_statement(switch)
+    }
+
+    /// Gets the body of the `validate` function of a variant.
+    ///
+    /// # Note
+    /// - A case with a tag the variant doesn't know can have any bytes, but its tag can't be 0.
+    fn variant_validate(&self, members: &[VariantMember<'_>]) -> Block {
+        let cases: Vec<(String, String)> = members
+            .iter()
+            .map(|member: &VariantMember<'_>| {
+                let statement: String = match &member.codec {
+                    Some(codec) => format!("return check_value<{codec}>(rest, levels)"),
+                    None => "return read_empty_case(rest)".to_string(),
+                };
+                (member.tag.to_string(), statement)
+            })
+            .collect();
+        let mut block: Block = Block::default()
+            .with_statement(Check::new("enter_level(levels)"))
+            .with_semi("std::uint16_t tag = 0")
+            .with_statement(Check::new("read_tag(bytes, tag)"));
+        if !members.is_empty() {
+            block.add_semi("const Bytes rest = bytes.subspan(2)");
+        }
+        block.with_statement(self.merged_switch("tag", cases, "return check_unknown_case(tag)"))
+    }
+
+    /// Gets the body of the `measure` function of the builder of a variant.
+    ///
+    /// # Note
+    /// - A builder has a case the variant has, so a case without a value is only its tag.
+    fn variant_builder_measure(&self, members: &[VariantMember<'_>]) -> Block {
+        let block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+        if !members
+            .iter()
+            .any(|member: &VariantMember<'_>| member.codec.is_some())
+        {
+            return block.with_semi("len += 2").with_semi("return Error::None");
+        }
+        let mut switch: SwitchStatement = SwitchStatement::from("value.value.index()");
+        for (index, member) in members.iter().enumerate() {
+            if let Some(codec) = &member.codec {
+                let value: String = format!("std::get<{index}>(value.value).value");
+                switch
+                    .add_switch_case(SwitchCase::from(index.to_string()).with_statement(
+                        Check::new(self.measure_call(codec, &value, "size", true)),
+                    ));
+            }
+        }
+        switch.add_switch_case(SwitchCase::default());
+        block
+            .with_semi("std::size_t size = 2")
+            .with_statement(switch)
+            .with_statement(Check::new("check_size(size)"))
+            .with_semi("len += size")
+            .with_semi("return Error::None")
+    }
+
+    /// Gets the body of the `write` function of the builder of a variant.
+    ///
+    /// # Note
+    /// - The last case is the default case of the switch, so each case returns.
+    fn variant_builder_write(&self, members: &[VariantMember<'_>]) -> Block {
+        let write = |index: usize, member: &VariantMember<'_>| -> String {
+            let tag: String = format!("write_tag(out, {})", member.tag);
+            match &member.codec {
+                Some(codec) => format!(
+                    "return {}",
+                    self.write_call(
+                        codec,
+                        &format!("std::get<{index}>(value.value).value"),
+                        &tag,
+                        true
+                    )
+                ),
+                None => format!("return {tag}"),
+            }
+        };
+        let Some((last, rest)) = members.split_last() else {
+            return Block::default().with_semi("return out");
+        };
+        if rest.is_empty() {
+            return Block::default().with_semi(write(0, last));
+        }
+        let mut switch: SwitchStatement = SwitchStatement::from("value.value.index()");
+        for (index, member) in rest.iter().enumerate() {
+            switch.add_switch_case(
+                SwitchCase::from(index.to_string())
+                    .with_semi(write(index, member))
+                    .with_break(false),
+            );
+        }
+        switch.add_switch_case(
+            SwitchCase::default()
+                .with_semi(write(rest.len(), last))
+                .with_break(false),
+        );
+        Block::default().with_statement(switch)
     }
 }
 

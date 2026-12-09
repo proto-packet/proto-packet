@@ -96,6 +96,16 @@ public final class Lists {
             }
 
             @Override
+            public void validate(byte[] bytes, int start, int end, int levels)
+                    throws DecodeException {
+                if (this.length < 0) {
+                    Bits.checkList(bytes, start, end);
+                } else {
+                    Bits.checkArray(bytes, start, end, this.length);
+                }
+            }
+
+            @Override
             void encodeAll(BooleanList value, Writer writer) {
                 throw new UnsupportedOperationException();
             }
@@ -274,6 +284,15 @@ public final class Lists {
             }
 
             @Override
+            void checkAll(byte[] bytes, int start, int count) throws DecodeException {
+                if (isChar) {
+                    for (int index = 0; index < count; index++) {
+                        Read.character(bytes, start + 4 * index);
+                    }
+                }
+            }
+
+            @Override
             IntList copyOf(List<Integer> values) {
                 return IntList.copyOf(values);
             }
@@ -357,6 +376,13 @@ public final class Lists {
             }
 
             @Override
+            void checkAll(byte[] bytes, int start, int count) throws DecodeException {
+                for (int index = 0; index < count; index++) {
+                    Read.f32(bytes, start + 4 * index);
+                }
+            }
+
+            @Override
             FloatList copyOf(List<Float> values) {
                 return FloatList.copyOf(values);
             }
@@ -385,6 +411,13 @@ public final class Lists {
                     values[index] = Read.f64(bytes, start + 8 * index);
                 }
                 return DoubleList.wrap(values);
+            }
+
+            @Override
+            void checkAll(byte[] bytes, int start, int count) throws DecodeException {
+                for (int index = 0; index < count; index++) {
+                    Read.f64(bytes, start + 8 * index);
+                }
             }
 
             @Override
@@ -475,6 +508,18 @@ public final class Lists {
          */
         abstract L copyOf(List<E> values);
 
+        /**
+         * Checks the elements, which are there, without decoding them.
+         *
+         * <p>An integer needs no check, since all of its bits are a value.
+         *
+         * @param bytes the bytes
+         * @param start the start of the first element
+         * @param count the number of elements
+         * @throws DecodeException if an element is not valid
+         */
+        void checkAll(byte[] bytes, int start, int count) throws DecodeException {}
+
         @Override
         public int size() {
             return this.length < 0 ? VARIABLE : this.length * this.element.size();
@@ -497,6 +542,17 @@ public final class Lists {
                 throw new DecodeException(Reason.INVALID_LIST);
             }
             return decodeAll(bytes, start, (end - start) / size);
+        }
+
+        @Override
+        public void validate(byte[] bytes, int start, int end, int levels) throws DecodeException {
+            int size = this.element.size();
+            if (this.length >= 0) {
+                Read.checkSize(start, end, this.length * size);
+            } else if ((end - start) % size != 0) {
+                throw new DecodeException(Reason.INVALID_LIST);
+            }
+            checkAll(bytes, start, (end - start) / size);
         }
 
         @Override

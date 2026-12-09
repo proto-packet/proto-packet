@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.Structs.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class KeywordNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.KeywordNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.KeywordNames>
+public sealed partial class KeywordNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.KeywordNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.KeywordNames>, global::ProtoPacket.Test.Structs.Names.IKeywordNamesView
 {
     /// <summary>
     /// A field named like the keyword of an option.
     /// </summary>
     public required byte Option { get; set; }
+
+    byte global::ProtoPacket.Test.Structs.Names.IKeywordNamesView.Option => Option;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class KeywordNames : global::System.IEquatable<global::Pro
 /// <summary>
 /// The codec of <see cref="KeywordNames"/>.
 /// </summary>
-public readonly struct KeywordNamesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Names.KeywordNames>
+public readonly struct KeywordNamesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Names.KeywordNames, global::ProtoPacket.Test.Structs.Names.KeywordNamesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -188,6 +190,24 @@ public readonly struct KeywordNamesCodec : global::ProtoPacket.Codecs.ICodec<glo
         {
             Option = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.KeywordNamesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Names.KeywordNamesRef(source);
     }
 
     /// <summary>
@@ -256,4 +276,263 @@ public readonly struct KeywordNamesCodec : global::ProtoPacket.Codecs.ICodec<glo
             Option = field0.Required("option"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="KeywordNames"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct KeywordNamesRef : global::ProtoPacket.Test.Structs.Names.IKeywordNamesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal KeywordNamesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field named like the keyword of an option.
+    /// </summary>
+    public byte Option => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    byte global::ProtoPacket.Test.Structs.Names.IKeywordNamesView.Option => Option;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.KeywordNamesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Names.KeywordNames, global::ProtoPacket.Test.Structs.Names.KeywordNamesRef, global::ProtoPacket.Test.Structs.Names.KeywordNamesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.KeywordNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Names.KeywordNames, global::ProtoPacket.Test.Structs.Names.KeywordNamesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="KeywordNames"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class KeywordNamesBuf : global::ProtoPacket.Test.Structs.Names.IKeywordNamesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private KeywordNamesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.Structs.Names.IKeywordNamesView.Option => AsRef().Option;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static KeywordNamesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Names.KeywordNames, global::ProtoPacket.Test.Structs.Names.KeywordNamesRef, global::ProtoPacket.Test.Structs.Names.KeywordNamesCodec>(bytes);
+        return new KeywordNamesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static KeywordNamesBuf From(global::ProtoPacket.Test.Structs.Names.KeywordNames value)
+    {
+        return new KeywordNamesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.KeywordNames, global::ProtoPacket.Test.Structs.Names.KeywordNamesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static KeywordNamesBuf From(global::ProtoPacket.Test.Structs.Names.KeywordNamesRef value)
+    {
+        return new KeywordNamesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.KeywordNamesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.KeywordNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.KeywordNamesMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.KeywordNamesMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.KeywordNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Names.KeywordNames, global::ProtoPacket.Test.Structs.Names.KeywordNamesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>option</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOption(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="KeywordNames"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct KeywordNamesMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal KeywordNamesMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.KeywordNamesMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Names.KeywordNames, global::ProtoPacket.Test.Structs.Names.KeywordNamesRef, global::ProtoPacket.Test.Structs.Names.KeywordNamesCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Names.KeywordNamesMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.KeywordNamesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.KeywordNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>option</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOption(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="KeywordNames"/>, from the values of the program.
+/// </summary>
+public readonly struct KeywordNamesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder>
+{
+    /// <summary>
+    /// A field named like the keyword of an option.
+    /// </summary>
+    public required byte Option { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder>.Size => 1;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder, global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder, global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder From(global::ProtoPacket.Test.Structs.Names.KeywordNames value)
+    {
+        return new global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder
+        {
+            Option = value.Option,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Names.KeywordNamesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Option, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="KeywordNames"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IKeywordNamesView
+{
+    /// <summary>
+    /// A field named like the keyword of an option.
+    /// </summary>
+    byte Option { get; }
 }

@@ -9,7 +9,7 @@ impl CSharpGenerator {
     /// Generates the type declaration files of the `project`.
     ///
     /// # Note
-    /// - Each type declaration is a file of its two types, in its schema file's folder.
+    /// - Each type declaration is a file of its types, in its schema file's folder.
     ///
     /// # Errors
     /// - The namespaces of the project conflict. (see [Self::namespaces])

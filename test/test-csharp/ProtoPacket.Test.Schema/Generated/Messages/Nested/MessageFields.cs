@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Messages.Nested;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class MessageFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Nested.MessageFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Nested.MessageFields>
+public sealed partial class MessageFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Nested.MessageFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Nested.MessageFields>, global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView
 {
     /// <summary>
     /// A message field.
@@ -36,6 +36,10 @@ public sealed partial class MessageFields : global::System.IEquatable<global::Pr
     /// A fixed-size field, after the message fields.
     /// </summary>
     public required uint Three { get; set; }
+
+    global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.One => One;
+    global::ProtoPacket.Test.Messages.Nested.ILabelView? global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Two => Two;
+    uint global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Three => Three;
 
     /// <summary>
     /// Encodes the value.
@@ -177,7 +181,7 @@ public sealed partial class MessageFields : global::System.IEquatable<global::Pr
 /// <summary>
 /// The codec of <see cref="MessageFields"/>.
 /// </summary>
-public readonly struct MessageFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Nested.MessageFields>
+public readonly struct MessageFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Nested.MessageFields, global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -218,6 +222,29 @@ public readonly struct MessageFieldsCodec : global::ProtoPacket.Codecs.ICodec<gl
             Two = global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Messages.Nested.Label, global::ProtoPacket.Test.Messages.Nested.LabelCodec>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 1), (bits0 & 0x01) != 0, levels),
             Three = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(0, 4), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 5);
+        global::System.ReadOnlySpan<byte> tail = source[5..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 2);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[4], 1);
+        global::ProtoPacket.Test.Messages.Nested.LabelCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 0), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Messages.Nested.Label, global::ProtoPacket.Test.Messages.Nested.LabelRef, global::ProtoPacket.Test.Messages.Nested.LabelCodec>(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 1), (source[4] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(0, 4), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef(source);
     }
 
     /// <summary>
@@ -325,4 +352,332 @@ public readonly struct MessageFieldsCodec : global::ProtoPacket.Codecs.ICodec<gl
             Three = field2.Required("three"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="MessageFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct MessageFieldsRef : global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal MessageFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A message field.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.LabelRef One => global::ProtoPacket.Test.Messages.Nested.LabelCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[5..], 2, 0));
+
+    /// <summary>
+    /// An optional message field.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.LabelRef? Two => (_bytes.Span[4] & 0x01) != 0 ? global::ProtoPacket.Test.Messages.Nested.LabelCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[5..], 2, 1)) : null;
+
+    /// <summary>
+    /// A fixed-size field, after the message fields.
+    /// </summary>
+    public uint Three => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.One => One;
+    global::ProtoPacket.Test.Messages.Nested.ILabelView? global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Two => Two;
+    uint global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Three => Three;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Nested.MessageFields, global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef, global::ProtoPacket.Test.Messages.Nested.MessageFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.MessageFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Nested.MessageFields, global::ProtoPacket.Test.Messages.Nested.MessageFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="MessageFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class MessageFieldsBuf : global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private MessageFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.One => AsRef().One;
+    global::ProtoPacket.Test.Messages.Nested.ILabelView? global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Two => AsRef().Two;
+    uint global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Three => AsRef().Three;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static MessageFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Nested.MessageFields, global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef, global::ProtoPacket.Test.Messages.Nested.MessageFieldsCodec>(bytes);
+        return new MessageFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static MessageFieldsBuf From(global::ProtoPacket.Test.Messages.Nested.MessageFields value)
+    {
+        return new MessageFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Nested.MessageFields, global::ProtoPacket.Test.Messages.Nested.MessageFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static MessageFieldsBuf From(global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef value)
+    {
+        return new MessageFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.MessageFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Messages.Nested.MessageFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.MessageFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Nested.MessageFields, global::ProtoPacket.Test.Messages.Nested.MessageFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Messages.Nested.Label value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Messages.Nested.Label, global::ProtoPacket.Test.Messages.Nested.LabelCodec>(ref _bytes, 5, 2, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Test.Messages.Nested.Label? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Messages.Nested.Label, global::ProtoPacket.Test.Messages.Nested.LabelCodec>(ref _bytes, 5, 2, 1, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 5, 2, 1);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="MessageFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct MessageFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal MessageFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Nested.MessageFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Nested.MessageFields, global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef, global::ProtoPacket.Test.Messages.Nested.MessageFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Messages.Nested.MessageFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="MessageFields"/>, from the values of the program.
+/// </summary>
+public readonly struct MessageFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder>
+{
+    /// <summary>
+    /// A message field.
+    /// </summary>
+    public required global::ProtoPacket.Test.Messages.Nested.LabelBuilder One { get; init; }
+
+    /// <summary>
+    /// An optional message field.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.LabelBuilder? Two { get; init; }
+
+    /// <summary>
+    /// A fixed-size field, after the message fields.
+    /// </summary>
+    public required uint Three { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder, global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder, global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder From(global::ProtoPacket.Test.Messages.Nested.MessageFields value)
+    {
+        return new global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder
+        {
+            One = global::ProtoPacket.Test.Messages.Nested.LabelBuilder.From(value.One),
+            Two = value.Two is { } x1_0 ? global::ProtoPacket.Test.Messages.Nested.LabelBuilder.From(x1_0) : null,
+            Three = value.Three,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Nested.MessageFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.Three, levels);
+        int bits0 = 0;
+        bits0 |= value.Two is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(4);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Messages.Nested.LabelBuilder, global::ProtoPacket.Test.Messages.Nested.LabelBuilder>(ref writer, value.One, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Messages.Nested.LabelBuilder, global::ProtoPacket.Test.Messages.Nested.LabelBuilder>.WriteField(ref writer, value.Two, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="MessageFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IMessageFieldsView
+{
+    /// <summary>
+    /// A message field.
+    /// </summary>
+    global::ProtoPacket.Test.Messages.Nested.ILabelView One { get; }
+
+    /// <summary>
+    /// An optional message field.
+    /// </summary>
+    global::ProtoPacket.Test.Messages.Nested.ILabelView? Two { get; }
+
+    /// <summary>
+    /// A fixed-size field, after the message fields.
+    /// </summary>
+    uint Three { get; }
 }

@@ -20,6 +20,7 @@ impl PythonGenerator {
     /// # Note
     /// - A field would hide a method of the generated types. (ex: `encode`)
     /// - A field would hide a type or a module the annotations after it use. (ex: `int`)
+    /// - A field would hide the decorator of the getters of the forms after it. (`property`)
     const RESERVED_FIELDS: &[&str] = &[
         "bool",
         "bytes",
@@ -31,8 +32,10 @@ impl PythonGenerator {
         "from_json",
         "frozenset",
         "int",
+        "memoryview",
         "pp",
         "pps",
+        "property",
         "str",
         "struct",
         "to_json",
@@ -62,6 +65,12 @@ impl PythonGenerator {
 
     /// The name of the case of a variant with a tag number it doesn't know.
     pub(crate) const UNRECOGNIZED: &str = "Unrecognized";
+
+    /// The forms of a struct, as the ends of the names of their classes. (ex: `PointRef`)
+    pub(crate) const STRUCT_FORMS: &[&str] = &["View", "Ref", "Mut", "Buf"];
+
+    /// The forms of a message & a variant, as the ends of the names of their classes.
+    pub(crate) const FORMS: &[&str] = &["View", "Ref", "Buf"];
 }
 
 impl PythonGenerator {

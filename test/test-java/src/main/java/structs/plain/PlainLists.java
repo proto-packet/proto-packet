@@ -53,12 +53,16 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class PlainLists implements Packet, Comparable<PlainLists> {
+public final class PlainLists implements Packet, Comparable<PlainLists>, PlainListsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<PlainLists> CODEC =
-            Named.struct(Codec.VARIABLE, PlainLists::decode, PlainLists::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    PlainLists::decode,
+                    PlainListsRef::validate,
+                    PlainLists::readJson);
 
     private static final Codec<List<Point>> ONE_CODEC = Containers.list(Point.CODEC);
     private static final Codec<List<Vector>> TWO_CODEC = Containers.list(Vector.CODEC);

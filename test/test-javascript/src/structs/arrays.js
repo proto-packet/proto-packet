@@ -48,6 +48,7 @@ const array2Bytes = pp.array(pp.bytes, 2);
 export const ArrayFields = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four', 'five?', 'six', 'seven', 'eight?'],
+  ref: () => ArrayFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -89,6 +90,29 @@ export const ArrayFields = pp.struct({
       seven: array2String.read(r, t1, t2, levels - 1),
       eight: r.bit(start + 43, 1) ? array2Bytes.read(r, t2, end, levels - 1) : r.empty(t2, end),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 44, 2);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    r.unused(start + 43, 2);
+    array3F32.check(r, start, start + 12, levels - 1);
+    array2Bool.check(r, start + 12, start + 13, levels - 1);
+    array2Point.check(r, start + 13, start + 29, levels - 1);
+    array2Array3U8.check(r, start + 29, start + 35, levels - 1);
+    if (r.bit(start + 43, 0)) {
+      array4U16.check(r, start + 35, start + 43, levels - 1);
+    } else {
+      r.absent(start + 35, 8);
+    }
+    listArray2U32.check(r, start + 52, t1, levels - 1);
+    array2String.check(r, t1, t2, levels - 1);
+    if (r.bit(start + 43, 1)) {
+      array2Bytes.check(r, t2, end, levels - 1);
+    } else {
+      r.empty(t2, end);
+    }
   },
   compare(a, b) {
     let c = array3F32.compare(a.one, b.one);
@@ -136,3 +160,119 @@ export const ArrayFields = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link ArrayFields}, which reads each field when it is got. */
+export class ArrayFieldsRef extends pp.PacketRef {
+  get $type() {
+    return ArrayFields;
+  }
+
+  get one() {
+    return array3F32.view(this.$r, this.$start, this.$start + 12);
+  }
+
+  get two() {
+    return array2Bool.view(this.$r, this.$start + 12, this.$start + 13);
+  }
+
+  get three() {
+    return array2Point.view(this.$r, this.$start + 13, this.$start + 29);
+  }
+
+  get four() {
+    return array2Array3U8.view(this.$r, this.$start + 29, this.$start + 35);
+  }
+
+  get five() {
+    return this.$r.bit(this.$start + 43, 0) ? array4U16.view(this.$r, this.$start + 35, this.$start + 43) : undefined;
+  }
+
+  get six() {
+    return listArray2U32.view(this.$r, this.$start + 52, this.$r.end(this.$start + 44, 0));
+  }
+
+  get seven() {
+    return array2String.view(this.$r, this.$r.end(this.$start + 44, 0), this.$r.end(this.$start + 44, 1));
+  }
+
+  get eight() {
+    return this.$r.bit(this.$start + 43, 1)
+      ? array2Bytes.view(this.$r, this.$r.end(this.$start + 44, 1), this.$end)
+      : undefined;
+  }
+}
+
+/** A ref of an encoded {@link ArrayFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class ArrayFieldsMut extends ArrayFieldsRef {
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setBytes(0, array3F32, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setBytes(12, array2Bool, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setBytes(13, array2Point, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setBytes(29, array2Array3U8, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setOption(35, array4U16, value, 43, 0);
+  }
+}
+
+/** A buf of an encoded {@link ArrayFields}, which owns its bytes & sets each field. */
+export class ArrayFieldsBuf extends ArrayFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$setTail(44, 2, 0, listArray2U32, value);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$setTail(44, 2, 1, array2String, value);
+  }
+
+  get eight() {
+    return super.eight;
+  }
+
+  set eight(value) {
+    this.$setTail(44, 2, 2, array2Bytes, value, 43, 1);
+  }
+}

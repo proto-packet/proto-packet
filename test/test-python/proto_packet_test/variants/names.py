@@ -40,7 +40,7 @@ class FunctionNamesBytes(FunctionNames):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class FunctionNamesRef(FunctionNames):
+class FunctionNamesRef_(FunctionNames):
     """A case named like the ref of a type, whose getter is named like the function that borrows an
     owned encoded variant.
     """
@@ -56,7 +56,7 @@ class FunctionNamesVariant(FunctionNames):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class FunctionNamesView(FunctionNames):
+class FunctionNamesView_(FunctionNames):
     """A case named like the view of a type."""
 
     value: int
@@ -91,12 +91,12 @@ class EmptyFormNames(pp.Variant):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class EmptyFormNamesRef(EmptyFormNames):
+class EmptyFormNamesRef_(EmptyFormNames):
     """A case named like the ref of a type."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class EmptyFormNamesView(EmptyFormNames):
+class EmptyFormNamesView_(EmptyFormNames):
     """A case named like the view of a type."""
 
 
@@ -111,16 +111,94 @@ class EmptyFormNamesUnrecognized(EmptyFormNames):
     """The encoded value."""
 
 
-_FunctionNames = pps.VariantCodec(FunctionNames, FunctionNamesUnrecognized)
-_EmptyFormNames = pps.VariantCodec(EmptyFormNames, EmptyFormNamesUnrecognized)
+type FunctionNamesView = FunctionNames | FunctionNamesRef
+"""A `FunctionNames`, or its encoded bytes."""
+
+
+class FunctionNamesRef(pp.VariantRef[FunctionNames]):
+    """The encoded bytes of a `FunctionNames`, read in place."""
+
+    __slots__ = ()
+
+    def as_bytes(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_ref(self) -> int | None:
+        value: int | None = self._case(2)
+        return value
+
+    def as_variant(self) -> int | None:
+        value: int | None = self._case(3)
+        return value
+
+    def as_view(self) -> int | None:
+        value: int | None = self._case(4)
+        return value
+
+
+class FunctionNamesBuf(
+    pp.VariantBuf[FunctionNames, FunctionNamesView], FunctionNamesRef
+):
+    """The owned encoded bytes of a `FunctionNames`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_bytes(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_ref(self, value: int) -> None:
+        self._set_case(2, value)
+
+    def set_variant(self, value: int) -> None:
+        self._set_case(3, value)
+
+    def set_view(self, value: int) -> None:
+        self._set_case(4, value)
+
+
+type EmptyFormNamesView = EmptyFormNames | EmptyFormNamesRef
+"""A `EmptyFormNames`, or its encoded bytes."""
+
+
+class EmptyFormNamesRef(pp.VariantRef[EmptyFormNames]):
+    """The encoded bytes of a `EmptyFormNames`, read in place."""
+
+    __slots__ = ()
+
+
+class EmptyFormNamesBuf(
+    pp.VariantBuf[EmptyFormNames, EmptyFormNamesView], EmptyFormNamesRef
+):
+    """The owned encoded bytes of a `EmptyFormNames`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_ref(self) -> None:
+        self._set_case(1, None)
+
+    def set_view(self) -> None:
+        self._set_case(2, None)
+
+
+_FunctionNames = pps.VariantCodec(
+    FunctionNames,
+    FunctionNamesUnrecognized,
+    FunctionNamesRef,
+)
+_EmptyFormNames = pps.VariantCodec(
+    EmptyFormNames,
+    EmptyFormNamesUnrecognized,
+    EmptyFormNamesRef,
+)
 
 _FunctionNames.define(
     pps.Case("Bytes", 1, FunctionNamesBytes, pps.U8),
-    pps.Case("Ref", 2, FunctionNamesRef, pps.U8),
+    pps.Case("Ref", 2, FunctionNamesRef_, pps.U8),
     pps.Case("Variant", 3, FunctionNamesVariant, pps.U8),
-    pps.Case("View", 4, FunctionNamesView, pps.U8),
+    pps.Case("View", 4, FunctionNamesView_, pps.U8),
 )
 _EmptyFormNames.define(
-    pps.Case("Ref", 1, EmptyFormNamesRef),
-    pps.Case("View", 2, EmptyFormNamesView),
+    pps.Case("Ref", 1, EmptyFormNamesRef_),
+    pps.Case("View", 2, EmptyFormNamesView_),
 )

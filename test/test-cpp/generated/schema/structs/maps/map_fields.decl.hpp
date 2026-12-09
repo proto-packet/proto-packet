@@ -7,22 +7,28 @@
 namespace structs::empty {
 
 struct Empty;
+class EmptyRef;
 
 } // namespace structs::empty
 
 namespace structs::nested {
 
 struct Point;
+class PointRef;
 
 } // namespace structs::nested
 
 namespace structs::types {
 
 struct SpecialTypes;
+class SpecialTypesRef;
+struct SpecialTypesBuilder;
 
 } // namespace structs::types
 
 namespace structs::maps {
+
+class MapFieldsBuf;
 
 /// A struct with map fields of each kind of key & value.
 ///
@@ -79,6 +85,192 @@ inline bool operator==(const MapFields& a, const MapFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const MapFields& a, const MapFields& b);
 
+/// A view of an encoded `MapFields`, whose bytes were checked like decoding.
+class MapFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<MapFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    MapFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `MapFields`.
+    MapFields decode() const;
+
+    /// Copies the bytes to a buf.
+    MapFieldsBuf to_buf() const;
+
+    /// A map of fixed-size keys & values.
+    proto_packet::MapRef<proto_packet::codec::U32, proto_packet::codec::U64> one() const noexcept;
+
+    /// A map of variable-size keys & values.
+    proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::String> two() const noexcept;
+
+    /// A map of struct keys & values.
+    proto_packet::MapRef<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>> three() const noexcept;
+
+    /// A map of lists.
+    proto_packet::MapRef<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>> four() const noexcept;
+
+    /// A map of maps.
+    proto_packet::MapRef<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>> five() const noexcept;
+
+    /// An optional map.
+    std::optional<proto_packet::MapRef<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>> six() const noexcept;
+
+    /// A map of values of no size.
+    proto_packet::MapRef<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>> seven() const noexcept;
+
+private:
+    friend class proto_packet::Result<MapFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    MapFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `MapFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class MapFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<MapFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    MapFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    MapFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `MapFields`.
+    MapFields decode() const;
+
+private:
+    friend class proto_packet::Result<MapFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    MapFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `MapFields` that owns its bytes, which were checked like decoding.
+class MapFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<MapFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `MapFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<MapFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    MapFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    MapFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    MapFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `MapFields`.
+    MapFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Sets the `five` field.
+    template <typename S>
+    proto_packet::Error set_five(const S& value);
+
+    /// Sets the `six` field.
+    template <typename S>
+    proto_packet::Error set_six(const S& value);
+
+    /// Clears the `six` field, so it is absent.
+    void clear_six();
+
+    /// Sets the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven(const S& value);
+
+private:
+    friend class proto_packet::Result<MapFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    MapFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `MapFields` to encode, whose values can be borrowed.
+struct MapFieldsBuilder {
+    /// A map of fixed-size keys & values.
+    proto_packet::build::Map<std::uint32_t, std::uint64_t> one;
+
+    /// A map of variable-size keys & values.
+    proto_packet::build::Map<std::string_view, std::string_view> two;
+
+    /// A map of struct keys & values.
+    proto_packet::build::Map<::structs::nested::Point, ::structs::types::SpecialTypesBuilder> three;
+
+    /// A map of lists.
+    proto_packet::build::Map<proto_packet::Bytes, proto_packet::build::List<std::string_view>> four;
+
+    /// A map of maps.
+    proto_packet::build::Map<std::uint8_t, proto_packet::build::Map<std::uint8_t, bool>> five;
+
+    /// An optional map.
+    std::optional<proto_packet::build::Map<proto_packet::Uuid, proto_packet::build::List<float>>> six;
+
+    /// A map of values of no size.
+    proto_packet::build::Map<std::uint32_t, ::structs::empty::Empty> seven;
+};
+
 } // namespace structs::maps
 
 namespace proto_packet::codec {
@@ -87,12 +279,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::maps::MapFields> : Traits {
     using Value = ::structs::maps::MapFields;
+    using Ref = ::structs::maps::MapFieldsRef;
+    using Builder = ::structs::maps::MapFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

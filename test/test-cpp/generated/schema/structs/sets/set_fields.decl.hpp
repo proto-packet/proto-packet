@@ -7,16 +7,20 @@
 namespace structs::empty {
 
 struct Empty;
+class EmptyRef;
 
 } // namespace structs::empty
 
 namespace structs::nested {
 
 struct Point;
+class PointRef;
 
 } // namespace structs::nested
 
 namespace structs::sets {
+
+class SetFieldsBuf;
 
 /// A struct with set fields of each kind of element.
 ///
@@ -79,6 +83,202 @@ inline bool operator==(const SetFields& a, const SetFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const SetFields& a, const SetFields& b);
 
+/// A view of an encoded `SetFields`, whose bytes were checked like decoding.
+class SetFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<SetFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    SetFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `SetFields`.
+    SetFields decode() const;
+
+    /// Copies the bytes to a buf.
+    SetFieldsBuf to_buf() const;
+
+    /// A set of fixed-size elements.
+    proto_packet::SetRef<proto_packet::codec::U32> one() const noexcept;
+
+    /// A set of variable-size elements.
+    proto_packet::SetRef<proto_packet::codec::String> two() const noexcept;
+
+    /// A set of structs.
+    proto_packet::SetRef<proto_packet::codec::Type<::structs::nested::Point>> three() const noexcept;
+
+    /// A set of lists.
+    proto_packet::SetRef<proto_packet::codec::List<proto_packet::codec::U8>> four() const noexcept;
+
+    /// A set of sets.
+    proto_packet::SetRef<proto_packet::codec::SetCodec<proto_packet::codec::U8>> five() const noexcept;
+
+    /// An optional set.
+    std::optional<proto_packet::SetRef<proto_packet::codec::UuidCodec>> six() const noexcept;
+
+    /// A set of elements of no size.
+    proto_packet::SetRef<proto_packet::codec::Type<::structs::empty::Empty>> seven() const noexcept;
+
+    /// A set of `bool` elements.
+    proto_packet::SetRef<proto_packet::codec::Bool> eight() const noexcept;
+
+private:
+    friend class proto_packet::Result<SetFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    SetFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `SetFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class SetFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<SetFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    SetFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    SetFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `SetFields`.
+    SetFields decode() const;
+
+private:
+    friend class proto_packet::Result<SetFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    SetFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `SetFields` that owns its bytes, which were checked like decoding.
+class SetFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<SetFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `SetFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<SetFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    SetFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    SetFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    SetFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `SetFields`.
+    SetFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Sets the `five` field.
+    template <typename S>
+    proto_packet::Error set_five(const S& value);
+
+    /// Sets the `six` field.
+    template <typename S>
+    proto_packet::Error set_six(const S& value);
+
+    /// Clears the `six` field, so it is absent.
+    void clear_six();
+
+    /// Sets the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven(const S& value);
+
+    /// Sets the `eight` field.
+    template <typename S>
+    proto_packet::Error set_eight(const S& value);
+
+private:
+    friend class proto_packet::Result<SetFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    SetFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `SetFields` to encode, whose values can be borrowed.
+struct SetFieldsBuilder {
+    /// A set of fixed-size elements.
+    proto_packet::build::Set<std::uint32_t> one;
+
+    /// A set of variable-size elements.
+    proto_packet::build::Set<std::string_view> two;
+
+    /// A set of structs.
+    proto_packet::build::Set<::structs::nested::Point> three;
+
+    /// A set of lists.
+    proto_packet::build::Set<proto_packet::Bytes> four;
+
+    /// A set of sets.
+    proto_packet::build::Set<proto_packet::build::Set<std::uint8_t>> five;
+
+    /// An optional set.
+    std::optional<proto_packet::build::Set<proto_packet::Uuid>> six;
+
+    /// A set of elements of no size.
+    proto_packet::build::Set<::structs::empty::Empty> seven;
+
+    /// A set of `bool` elements.
+    proto_packet::build::Set<bool> eight;
+};
+
 } // namespace structs::sets
 
 namespace proto_packet::codec {
@@ -87,12 +287,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::sets::SetFields> : Traits {
     using Value = ::structs::sets::SetFields;
+    using Ref = ::structs::sets::SetFieldsRef;
+    using Builder = ::structs::sets::SetFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -18,6 +18,60 @@ inline std::strong_ordering operator<=>(const Tree& a, const Tree& b) {
     return proto_packet::compare(a.children, b.children);
 }
 
+inline proto_packet::Result<TreeRef> TreeRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::lists::Tree>, TreeRef>(bytes);
+}
+
+inline Tree TreeRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::lists::Tree>>(encoded_);
+}
+
+inline TreeBuf TreeRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TreeBuf>(encoded_);
+}
+
+inline std::uint32_t TreeRef::value() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(0, 4));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::lists::Tree>> TreeRef::children() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::lists::Tree>>>(proto_packet::codec::entry_at(encoded_.subspan(4), 1, 0));
+}
+
+inline proto_packet::Result<TreeMut> TreeMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::lists::Tree>, TreeMut>(bytes);
+}
+
+inline Tree TreeMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TreeMut::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<TreeBuf> TreeBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::lists::Tree>, TreeBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TreeBuf> TreeBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::lists::Tree>, TreeBuf>(source);
+}
+
+inline Tree TreeBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TreeBuf::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error TreeBuf::set_children(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::lists::Tree>>>(encoded_, 4, 1, 0, value);
+}
+
 } // namespace structs::lists
 
 namespace proto_packet::codec {
@@ -98,6 +152,49 @@ inline Error Type<::structs::lists::Tree>::read_json(JsonReader& in, Value& valu
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::lists::Tree>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 4); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(4), 1);
+    if (const Error error = check_entry<List<Type<::structs::lists::Tree>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::lists::Tree>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<U32>(value.value, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::structs::lists::Tree>>>(value.children, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::lists::Tree>::write(const Builder& value, std::uint8_t* out) {
+    write_source<U32>(value.value, out);
+    EntryWriter entries(out + 4, 1);
+    entries.end(write_source<List<Type<::structs::lists::Tree>>>(value.children, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

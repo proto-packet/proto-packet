@@ -28,16 +28,26 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface Signal : Packet, Comparable<Signal> {
+sealed interface Signal : Packet, Comparable<Signal>, SignalView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun isStart(): Boolean = this is Start
+
+    override fun isStop(): Boolean = this is Stop
 
     override fun compareTo(other: Signal): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Signal> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Signal> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> SignalRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

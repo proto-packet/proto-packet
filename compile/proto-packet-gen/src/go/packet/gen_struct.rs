@@ -1,15 +1,15 @@
 use crate::go::packet::gen_members::{GoMember, doc_lines};
-use crate::go::{Dec, GoCode, GoFile, GoNames, Slot};
+use crate::go::{Dec, Form, GoCode, GoFile, GoNames, Slot};
 use crate::{FieldLayout, FieldPresence, StructBit, StructLayout};
 use proto_packet_tree::{Struct, StructField, TypeTag, WithFieldName, WithTypeTag};
 
-/// A field of a struct, with its Go name & its layout.
+/// A field of a struct, with its layout.
 #[derive(Copy, Clone, Debug)]
-struct GoStructField<'a> {
-    field: &'a StructField,
-    layout: FieldLayout,
-    presence: FieldPresence,
-    pointer: bool,
+pub(super) struct GoStructField<'a> {
+    pub(super) field: &'a StructField,
+    pub(super) layout: FieldLayout,
+    pub(super) presence: FieldPresence,
+    pub(super) pointer: bool,
 }
 
 impl GoFile<'_> {
@@ -47,10 +47,12 @@ impl GoFile<'_> {
         code.close();
         self.gen_marshal_methods(code, type_name.as_str(), "struct");
         self.gen_struct_compare(code, type_name.as_str(), &fields, &names);
-        self.gen_struct_encode(code, type_name.as_str(), &layout, &fields, &names);
+        let encoded: (&StructLayout, &[GoStructField<'_>], &[String]) = (&layout, &fields, &names);
+        self.gen_struct_encode(code, type_name.as_str(), encoded, Form::Native);
         self.gen_struct_decode(code, type_name.as_str(), &layout, &fields, &names);
         self.gen_struct_encode_json(code, type_name.as_str(), &fields, &names);
         self.gen_struct_decode_json(code, type_name.as_str(), &fields, &names);
+        self.gen_struct_forms(code, structure, type_name.as_str(), encoded);
     }
 
     /// Gets the Go names of the fields of the `structure`.
@@ -95,9 +97,14 @@ impl GoFile<'_> {
         code.close();
     }
 
-    /// Gets the place of the value of the field with the `name`, which is there when present.
-    fn struct_value(&self, field: &GoStructField<'_>, name: &str) -> (Option<Slot>, String) {
-        let place: String = format!("v.{name}");
+    /// Gets the slot of the field at the `place`, if it is optional, & the place of its value,
+    /// which is there when it is present.
+    pub(super) fn struct_value(
+        &self,
+        field: &GoStructField<'_>,
+        place: &str,
+    ) -> (Option<Slot>, String) {
+        let place: String = place.to_string();
         match (field.field.type_tag(), field.pointer) {
             (TypeTag::Option { .. }, true) => {
                 let slot: Slot = Slot::Pointer(place);
@@ -114,18 +121,17 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the `EncodePacket` method.
+    /// Writes the `EncodePacket` method of the struct or its builder, in the `form`.
     ///
     /// # Note
     /// - The header has the fixed-size fields in their order, then the bits & the end list.
     /// - The tail has the variable-size fields in their order.
-    fn gen_struct_encode(
+    pub(super) fn gen_struct_encode(
         &self,
         code: &mut GoCode,
         type_name: &str,
-        layout: &StructLayout,
-        fields: &[GoStructField<'_>],
-        names: &[String],
+        (layout, fields, names): (&StructLayout, &[GoStructField<'_>], &[String]),
+        form: Form,
     ) {
         code.start_fn();
         code.blank();
@@ -139,7 +145,7 @@ impl GoFile<'_> {
         }
         for (field, name) in fields.iter().zip(names) {
             if let FieldLayout::Bytes { .. } = field.layout {
-                self.encode_struct_field(code, field, name);
+                self.encode_struct_field(code, field, format!("v.{name}").as_str(), form);
             }
         }
         self.encode_struct_bits(code, layout, fields, names);
@@ -158,7 +164,7 @@ impl GoFile<'_> {
             if index > 0 {
                 code.line(format!("e.End(ends, {})", index - 1).as_str());
             }
-            self.encode_struct_field(code, field, name);
+            self.encode_struct_field(code, field, format!("v.{name}").as_str(), form);
         }
         if !layout.is_fixed_size() {
             code.line("e.Limit(start)");
@@ -167,16 +173,24 @@ impl GoFile<'_> {
         code.close();
     }
 
-    /// Writes the encoding of a field in the header or the tail.
-    fn encode_struct_field(&self, code: &mut GoCode, field: &GoStructField<'_>, name: &str) {
-        let (slot, value): (Option<Slot>, String) = self.struct_value(field, name);
+    /// Writes the encoding of a field at the `place` in the header or the tail, in the `form`.
+    pub(super) fn encode_struct_field(
+        &self,
+        code: &mut GoCode,
+        field: &GoStructField<'_>,
+        place: &str,
+        form: Form,
+    ) {
+        let (slot, value): (Option<Slot>, String) = self.struct_value(field, place);
         let type_tag: &TypeTag = field.field.type_tag();
         match (field.presence, slot) {
-            (FieldPresence::Required, _) | (_, None) => self.encode(code, type_tag, value.as_str()),
+            (FieldPresence::Required, _) | (_, None) => {
+                self.encode_form(form, code, type_tag, value.as_str());
+            }
             (FieldPresence::Bit { .. }, Some(slot)) => {
                 let base: &TypeTag = field.field.base_type_tag();
                 code.open(format!("if {} {{", slot.present()).as_str());
-                self.encode(code, base, value.as_str());
+                self.encode_form(form, code, base, value.as_str());
                 if let FieldLayout::Bytes { size, .. } = field.layout
                     && size > 0
                 {
@@ -186,7 +200,7 @@ impl GoFile<'_> {
                 code.close();
             }
             (FieldPresence::Zero | FieldPresence::Empty, Some(slot)) => {
-                self.encode_option(code, field.field.base_type_tag(), &slot);
+                self.encode_option_form(form, code, field.field.base_type_tag(), &slot);
             }
         }
     }
@@ -213,7 +227,8 @@ impl GoFile<'_> {
     /// Gets the term of the `bit` of the `field` with the `name`, in its byte of the bits.
     fn struct_bit_term(&self, field: &GoStructField<'_>, name: &str, bit: StructBit) -> String {
         let value: String = if bit.is_presence() {
-            let (slot, _): (Option<Slot>, String) = self.struct_value(field, name);
+            let place: String = format!("v.{name}");
+            let (slot, _): (Option<Slot>, String) = self.struct_value(field, place.as_str());
             slot.map(|slot: Slot| slot.present()).unwrap_or_default()
         } else if field.presence == FieldPresence::Required {
             format!("v.{name}")
@@ -381,7 +396,8 @@ impl GoFile<'_> {
         code.line("w.ObjectStart()");
         for (field, name) in fields.iter().zip(names) {
             let key: String = format!("w.Key(\"{}\")", field.field.field_name().value());
-            let (slot, value): (Option<Slot>, String) = self.struct_value(field, name);
+            let place: String = format!("v.{name}");
+            let (slot, value): (Option<Slot>, String) = self.struct_value(field, place.as_str());
             match slot {
                 None => {
                     code.line(key.as_str());

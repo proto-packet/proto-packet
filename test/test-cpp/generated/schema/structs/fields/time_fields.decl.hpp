@@ -6,6 +6,8 @@
 
 namespace structs::fields {
 
+class TimeFieldsBuf;
+
 /// A struct with time fields.
 ///
 /// ```pps
@@ -49,6 +51,161 @@ inline bool operator==(const TimeFields& a, const TimeFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const TimeFields& a, const TimeFields& b);
 
+/// A view of an encoded `TimeFields`, whose bytes were checked like decoding.
+class TimeFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `TimeFields`.
+    TimeFields decode() const;
+
+    /// Copies the bytes to a buf.
+    TimeFieldsBuf to_buf() const;
+
+    /// A `nanotime` field.
+    proto_packet::Nanotime one() const noexcept;
+
+    /// A `microtime` field.
+    proto_packet::Microtime two() const noexcept;
+
+    /// A `millitime` field.
+    proto_packet::Millitime three() const noexcept;
+
+    /// A `date` field.
+    proto_packet::Date four() const noexcept;
+
+    /// A `duration` field.
+    proto_packet::Duration five() const noexcept;
+
+private:
+    friend class proto_packet::Result<TimeFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TimeFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `TimeFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class TimeFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    TimeFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TimeFields`.
+    TimeFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::Nanotime value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Microtime value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(proto_packet::Millitime value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(proto_packet::Date value);
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(proto_packet::Duration value);
+
+private:
+    friend class proto_packet::Result<TimeFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TimeFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `TimeFields` that owns its bytes, which were checked like decoding.
+class TimeFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `TimeFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TimeFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TimeFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    TimeFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TimeFields`.
+    TimeFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::Nanotime value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Microtime value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(proto_packet::Millitime value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(proto_packet::Date value);
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(proto_packet::Duration value);
+
+private:
+    friend class proto_packet::Result<TimeFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TimeFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {
@@ -57,6 +214,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::fields::TimeFields> : FixedTraits<36> {
     using Value = ::structs::fields::TimeFields;
+    using Ref = ::structs::fields::TimeFieldsRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -64,6 +222,8 @@ struct Type<::structs::fields::TimeFields> : FixedTraits<36> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

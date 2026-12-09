@@ -37,12 +37,16 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class ListFields implements Packet, Comparable<ListFields> {
+public final class ListFields implements Packet, Comparable<ListFields>, ListFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<ListFields> CODEC =
-            Named.struct(Codec.VARIABLE, ListFields::decode, ListFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    ListFields::decode,
+                    ListFieldsRef::validate,
+                    ListFields::readJson);
 
     private static final Codec<ByteList> ONE_CODEC = Lists.u8List(3);
     private static final Codec<SortedMap<String, Byte>> THREE_CODEC =

@@ -27,7 +27,42 @@ export interface VersionOne {
 }
 
 /** The codec of {@link VersionOne}, with its binary & JSON functions. */
-export declare const VersionOne: pp.Message<VersionOne>;
+export declare const VersionOne: pp.Message<VersionOne, VersionOneRef>;
+
+/** The read-only fields of {@link VersionOne}, which its native value & its forms have. */
+export interface VersionOneView {
+  /** The id. */
+  readonly id?: number | undefined;
+
+  /** The name. */
+  readonly name?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link VersionOne}, which finds each field when it is got. */
+export declare class VersionOneRef extends pp.MessageRef<VersionOne> implements VersionOneView {
+  protected get $type(): pp.Message<VersionOne, VersionOneRef>;
+
+  /** The id. */
+  get id(): number | undefined;
+
+  /** The name. */
+  get name(): string | undefined;
+}
+
+/** A buf of an encoded {@link VersionOne}, which owns its bytes & sets each field. */
+export declare class VersionOneBuf extends VersionOneRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get id(): number | undefined;
+  set id(value: number | undefined);
+
+  get name(): string | undefined;
+  set name(value: string | undefined);
+}
 
 /**
  * A later version of the message, with fields before, between & after the first ones.
@@ -72,4 +107,66 @@ export interface VersionTwo {
 }
 
 /** The codec of {@link VersionTwo}, with its binary & JSON functions. */
-export declare const VersionTwo: pp.Message<VersionTwo>;
+export declare const VersionTwo: pp.Message<VersionTwo, VersionTwoRef>;
+
+/** The read-only fields of {@link VersionTwo}, which its native value & its forms have. */
+export interface VersionTwoView {
+  /** If the message is new. */
+  readonly isNew?: boolean | undefined;
+
+  /** The id. */
+  readonly id?: number | undefined;
+
+  /** The score. */
+  readonly score?: number | undefined;
+
+  /** The name. */
+  readonly name?: string | undefined;
+
+  /** The notes. */
+  readonly notes?: pp.ListView<string> | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link VersionTwo}, which finds each field when it is got. */
+export declare class VersionTwoRef extends pp.MessageRef<VersionTwo> implements VersionTwoView {
+  protected get $type(): pp.Message<VersionTwo, VersionTwoRef>;
+
+  /** If the message is new. */
+  get isNew(): boolean | undefined;
+
+  /** The id. */
+  get id(): number | undefined;
+
+  /** The score. */
+  get score(): number | undefined;
+
+  /** The name. */
+  get name(): string | undefined;
+
+  /** The notes. */
+  get notes(): pp.ListView<string> | undefined;
+}
+
+/** A buf of an encoded {@link VersionTwo}, which owns its bytes & sets each field. */
+export declare class VersionTwoBuf extends VersionTwoRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get isNew(): boolean | undefined;
+  set isNew(value: boolean | undefined);
+
+  get id(): number | undefined;
+  set id(value: number | undefined);
+
+  get score(): number | undefined;
+  set score(value: number | undefined);
+
+  get name(): string | undefined;
+  set name(value: string | undefined);
+
+  get notes(): pp.ListView<string> | undefined;
+  set notes(value: pp.Build<string[]> | undefined);
+}

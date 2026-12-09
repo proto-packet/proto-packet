@@ -102,6 +102,37 @@ public final class Read {
         return (int) end;
     }
 
+    /**
+     * Packs the start and the end of a part of the bytes into one number.
+     *
+     * @param start the start
+     * @param end the end
+     * @return the range
+     */
+    public static long range(int start, int end) {
+        return (long) start << 32 | end;
+    }
+
+    /**
+     * Gets the start of a range.
+     *
+     * @param range the range
+     * @return the start
+     */
+    public static int rangeStart(long range) {
+        return (int) (range >>> 32);
+    }
+
+    /**
+     * Gets the end of a range.
+     *
+     * @param range the range
+     * @return the end
+     */
+    public static int rangeEnd(long range) {
+        return (int) range;
+    }
+
     //
     // Integers
     //
@@ -375,6 +406,19 @@ public final class Read {
      * @throws DecodeException if the bytes are not valid UTF-8
      */
     public static String string(byte[] bytes, int start, int end) throws DecodeException {
+        checkString(bytes, start, end);
+        return new String(bytes, start, end - start, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Checks the bytes are a {@code string}, without decoding it.
+     *
+     * @param bytes the bytes
+     * @param start the start
+     * @param end the end
+     * @throws DecodeException if the bytes are not valid UTF-8
+     */
+    public static void checkString(byte[] bytes, int start, int end) throws DecodeException {
         int index = start;
         while (index < end && bytes[index] >= 0) {
             index++;
@@ -382,7 +426,6 @@ public final class Read {
         if (index < end) {
             checkUtf8(bytes, index, end);
         }
-        return new String(bytes, start, end - start, StandardCharsets.UTF_8);
     }
 
     /**

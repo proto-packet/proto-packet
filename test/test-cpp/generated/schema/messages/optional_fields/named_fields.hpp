@@ -17,6 +17,48 @@ inline std::strong_ordering operator<=>(const NamedFields& a, const NamedFields&
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::optional_fields::NamedFields>>(a, b);
 }
 
+inline proto_packet::Result<NamedFieldsRef> NamedFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::optional_fields::NamedFields>, NamedFieldsRef>(bytes);
+}
+
+inline NamedFields NamedFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::optional_fields::NamedFields>>(encoded_);
+}
+
+inline NamedFieldsBuf NamedFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<NamedFieldsBuf>(encoded_);
+}
+
+inline std::optional<std::optional<::messages::optional_fields::GeneralFieldsRef>> NamedFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Option<proto_packet::codec::Type<::messages::optional_fields::GeneralFields>>>(encoded_, 1);
+}
+
+inline proto_packet::UnknownFieldsRef NamedFieldsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::optional_fields::NamedFields>::tags};
+}
+
+inline proto_packet::Result<NamedFieldsBuf> NamedFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::optional_fields::NamedFields>, NamedFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<NamedFieldsBuf> NamedFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::optional_fields::NamedFields>, NamedFieldsBuf>(source);
+}
+
+inline NamedFields NamedFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error NamedFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Option<proto_packet::codec::Type<::messages::optional_fields::GeneralFields>>>(encoded_, 1, value);
+}
+
+inline void NamedFieldsBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
 } // namespace messages::optional_fields
 
 namespace proto_packet::codec {
@@ -95,6 +137,45 @@ inline Error Type<::messages::optional_fields::NamedFields>::read_json(JsonReade
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::optional_fields::NamedFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<Option<Type<::messages::optional_fields::GeneralFields>>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::optional_fields::NamedFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<Option<Type<::messages::optional_fields::GeneralFields>>>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::optional_fields::NamedFields>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<Option<Type<::messages::optional_fields::GeneralFields>>>(*value.one, writer.begin(1)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

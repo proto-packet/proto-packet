@@ -15,6 +15,47 @@ inline std::strong_ordering operator<=>(const GreetRequest& a, const GreetReques
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::services::GreetRequest>>(a, b);
 }
 
+inline proto_packet::Result<GreetRequestRef> GreetRequestRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::services::GreetRequest>, GreetRequestRef>(bytes);
+}
+
+inline GreetRequest GreetRequestRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::services::GreetRequest>>(encoded_);
+}
+
+inline GreetRequestBuf GreetRequestRef::to_buf() const {
+    return proto_packet::codec::copied_buf<GreetRequestBuf>(encoded_);
+}
+
+inline std::optional<std::string_view> GreetRequestRef::name() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 1);
+}
+
+inline proto_packet::UnknownFieldsRef GreetRequestRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::services::GreetRequest>::tags};
+}
+
+inline proto_packet::Result<GreetRequestBuf> GreetRequestBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::services::GreetRequest>, GreetRequestBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<GreetRequestBuf> GreetRequestBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::services::GreetRequest>, GreetRequestBuf>(source);
+}
+
+inline GreetRequest GreetRequestBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error GreetRequestBuf::set_name(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 1, value);
+}
+
+inline void GreetRequestBuf::clear_name() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
 } // namespace services
 
 namespace proto_packet::codec {
@@ -93,6 +134,45 @@ inline Error Type<::services::GreetRequest>::read_json(JsonReader& in, Value& va
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::services::GreetRequest>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<String>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::services::GreetRequest>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.name) {
+        if (const Error error = measure_source<String>(*value.name, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::services::GreetRequest>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.name.has_value());
+    writer.start();
+    if (value.name) {
+        writer.end(write_source<String>(*value.name, writer.begin(1)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

@@ -4,9 +4,11 @@
 
 #include <proto_packet/proto_packet.hpp>
 
-#include "node_ref.decl.hpp"
+#include "node_link.decl.hpp"
 
 namespace renames {
+
+class LabeledBuf;
 
 /// A message with a renamed field & a field of a renamed type.
 ///
@@ -26,7 +28,7 @@ struct Labeled {
     std::optional<std::string> name;
 
     /// A field of a renamed type.
-    std::optional<::renames::NodeRef> link;
+    std::optional<::renames::NodeLink> link;
 
     /// The fields the type doesn't know, by their tag numbers.
     proto_packet::UnknownFields unknown_fields;
@@ -38,14 +40,119 @@ inline bool operator==(const Labeled& a, const Labeled& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Labeled& a, const Labeled& b);
 
+/// A view of an encoded `Labeled`, whose bytes were checked like decoding.
+class LabeledRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LabeledRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LabeledRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Labeled`.
+    Labeled decode() const;
+
+    /// Copies the bytes to a buf.
+    LabeledBuf to_buf() const;
+
+    /// A field renamed in Rust.
+    std::optional<std::string_view> name() const noexcept;
+
+    /// A field of a renamed type.
+    std::optional<::renames::NodeLinkRef> link() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<LabeledRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LabeledRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Labeled` that owns its bytes, which were checked like decoding.
+class LabeledBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LabeledBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Labeled`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<LabeledBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LabeledBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    LabeledRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Labeled`.
+    Labeled decode() const;
+
+    /// Sets the `name` field.
+    proto_packet::Error set_name(std::string_view value);
+
+    /// Clears the `name` field, so it is absent.
+    void clear_name();
+
+    /// Sets the `link` field.
+    template <typename S>
+    proto_packet::Error set_link(const S& value);
+
+    /// Clears the `link` field, so it is absent.
+    void clear_link();
+
+private:
+    friend class proto_packet::Result<LabeledBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    LabeledBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Labeled` to encode, whose values can be borrowed.
+struct LabeledBuilder {
+    /// A field renamed in Rust.
+    std::optional<std::string_view> name;
+
+    /// A field of a renamed type.
+    std::optional<::renames::NodeLink> link;
+};
+
 } // namespace renames
 
 namespace proto_packet::codec {
 
 /// The codec of `Labeled`.
 template <>
-struct Type<::renames::Labeled> : Traits {
+struct Type<::renames::Labeled> : MessageTraits {
     using Value = ::renames::Labeled;
+    using Ref = ::renames::LabeledRef;
+    using Builder = ::renames::LabeledBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
 
@@ -54,6 +161,9 @@ struct Type<::renames::Labeled> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

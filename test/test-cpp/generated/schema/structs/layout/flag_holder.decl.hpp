@@ -8,6 +8,8 @@
 
 namespace structs::layout {
 
+class FlagHolderBuf;
+
 /// A struct that holds a fixed-size struct with bits in its header.
 ///
 /// ```pps
@@ -39,6 +41,145 @@ inline bool operator==(const FlagHolder& a, const FlagHolder& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const FlagHolder& a, const FlagHolder& b);
 
+/// A view of an encoded `FlagHolder`, whose bytes were checked like decoding.
+class FlagHolderRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FlagHolderRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FlagHolderRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `FlagHolder`.
+    FlagHolder decode() const;
+
+    /// Copies the bytes to a buf.
+    FlagHolderBuf to_buf() const;
+
+    /// A field before the struct.
+    std::uint8_t first() const noexcept;
+
+    /// The struct, with its own bits inside it.
+    ::structs::layout::FlagsRef flags() const noexcept;
+
+    /// A `bool` field, in the bits of this struct.
+    bool last() const noexcept;
+
+private:
+    friend class proto_packet::Result<FlagHolderRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FlagHolderRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `FlagHolder` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class FlagHolderMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FlagHolderMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FlagHolderMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    FlagHolderRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `FlagHolder`.
+    FlagHolder decode() const;
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(std::uint8_t value);
+
+    /// Sets the `flags` field.
+    template <typename S>
+    proto_packet::Error set_flags(const S& value);
+
+    /// Sets the `last` field.
+    proto_packet::Error set_last(bool value);
+
+private:
+    friend class proto_packet::Result<FlagHolderMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FlagHolderMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `FlagHolder` that owns its bytes, which were checked like decoding.
+class FlagHolderBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FlagHolderBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `FlagHolder`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<FlagHolderBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FlagHolderBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    FlagHolderRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    FlagHolderMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `FlagHolder`.
+    FlagHolder decode() const;
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(std::uint8_t value);
+
+    /// Sets the `flags` field.
+    template <typename S>
+    proto_packet::Error set_flags(const S& value);
+
+    /// Sets the `last` field.
+    proto_packet::Error set_last(bool value);
+
+private:
+    friend class proto_packet::Result<FlagHolderBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    FlagHolderBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -47,6 +188,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::layout::FlagHolder> : FixedTraits<4> {
     using Value = ::structs::layout::FlagHolder;
+    using Ref = ::structs::layout::FlagHolderRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -54,6 +196,8 @@ struct Type<::structs::layout::FlagHolder> : FixedTraits<4> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

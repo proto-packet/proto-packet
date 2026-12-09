@@ -45,16 +45,36 @@ import java.util.Optional
  * }
  * ```
  */
-sealed interface TimeCases : Packet, Comparable<TimeCases> {
+sealed interface TimeCases : Packet, Comparable<TimeCases>, TimeCasesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asOne(): Optional<Nanotime>? =
+        (this as? One)?.let { Optional.ofNullable(it.value) }
+
+    override fun asTwo(): Optional<Microtime>? =
+        (this as? Two)?.let { Optional.ofNullable(it.value) }
+
+    override fun asThree(): Optional<Millitime>? =
+        (this as? Three)?.let { Optional.ofNullable(it.value) }
+
+    override fun asFour(): Optional<Date>? = (this as? Four)?.let { Optional.ofNullable(it.value) }
+
+    override fun asFive(): Optional<Duration>? =
+        (this as? Five)?.let { Optional.ofNullable(it.value) }
 
     override fun compareTo(other: TimeCases): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<TimeCases> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<TimeCases> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> TimeCasesRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

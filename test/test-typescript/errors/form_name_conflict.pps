@@ -1,0 +1,7 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct whose ref is named like the other struct.
+struct Point {}
+
+// A struct named like the ref of the struct.
+struct PointRef {}

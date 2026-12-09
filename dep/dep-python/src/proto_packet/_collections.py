@@ -5,7 +5,7 @@ from __future__ import annotations
 import itertools
 import operator
 import struct
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
 from proto_packet._codec import (
@@ -22,6 +22,7 @@ from proto_packet._errors import Reason
 from proto_packet._json import JsonObject, describe, expect_list, fail, json_string
 from proto_packet._text import base64_from_text, base64_text
 from proto_packet._values import FrozenMap, Some
+from proto_packet._views import BitsRef, ListRef, MapRef, SetRef, array_view, bits_count
 
 _U32: Final = struct.Struct("<I")
 
@@ -164,6 +165,9 @@ class BytesCodec(Codec[bytes]):
     def encode(self, v: bytes, out: bytearray, levels: int) -> None:
         out += v
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return m[s:e].toreadonly()
+
     def write_json(self, v: bytes, out: list[str]) -> None:
         out.append(f'"{base64_text(v)}"')
 
@@ -199,6 +203,9 @@ class FixedBytesCodec(Codec[bytes]):
     def encode(self, v: bytes, out: bytearray, levels: int) -> None:
         out += self.raw(v)
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return m[s:e].toreadonly()
+
     def of(self, raw: Any) -> bytes:
         data: bytes = raw
         return data
@@ -208,7 +215,7 @@ class FixedBytesCodec(Codec[bytes]):
             encode_error(
                 Reason.INVALID_LENGTH, f"expected {self._len} bytes, got {len(v)}"
             )
-        return v
+        return v if type(v) is bytes else bytes(v)
 
     def write_json(self, v: bytes, out: list[str]) -> None:
         out.append(f'"{base64_text(self.raw(v))}"')
@@ -239,6 +246,10 @@ class BitsetCodec(Codec[tuple[bool, ...]]):
     def encode(self, v: tuple[bool, ...], out: bytearray, levels: int) -> None:
         if v:
             out += bits_bytes((*v, True, *_FALSE_BITS[: -(len(v) + 1) % 8]))
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        bits: memoryview = m[s:e]
+        return BitsRef(bits, bits_count(bits))
 
     def write_json(self, v: tuple[bool, ...], out: list[str]) -> None:
         out.append("[" + ",".join("true" if bit else "false" for bit in v) + "]")
@@ -309,6 +320,17 @@ class ListCodec[T](Codec[tuple[T, ...]]):
             encode_entries(elem, v, out, levels)
             check_len(out, start)
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        elem: Codec[T] = self._elem
+        if elem.is_bit:
+            return BITSET.read(m, s, e)
+        if self._packed:
+            size: int = elem.size or 1
+            return ListRef(elem, m[s:e], (e - s) // size, size, 0)
+        if s == e:
+            return ListRef(elem, m[s:e], 0, None, 0)
+        return ListRef(elem, m[s:e], _U32.unpack_from(m, s)[0], None, 4)
+
     def key(self, v: tuple[T, ...]) -> Any:
         return v if self.natural else tuple(map(self._elem.key, v))
 
@@ -344,6 +366,9 @@ class ArrayCodec[T](Codec[tuple[T, ...]]):
 
     def encode(self, v: tuple[T, ...], out: bytearray, levels: int) -> None:
         encode_elements(self._elem, self._check(v), out, levels)
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return array_view(self._elem, m[s:e], self._len)
 
     def _check(self, v: tuple[T, ...]) -> tuple[T, ...]:
         if len(v) != self._len:
@@ -388,6 +413,10 @@ class SetCodec[T](Codec[frozenset[T]]):
     def encode(self, v: frozenset[T], out: bytearray, levels: int) -> None:
         self._list.encode(self.sorted(v, encode_error), out, levels)
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        items: ListRef[T] | BitsRef = self._list.read(m, s, e)
+        return SetRef(self._elem, items)
+
     def sorted(self, v: frozenset[T], error: Any) -> tuple[T, ...]:
         """Gets the elements in order, which fails with the `error` fn on two in the same place."""
         elem: Codec[T] = self._elem
@@ -420,8 +449,8 @@ class SetCodec[T](Codec[frozenset[T]]):
         return frozenset(elements)
 
 
-def _first(pair: tuple[Any, Any]) -> Any:
-    return pair[0]
+def _first(entry: tuple[Any, ...]) -> Any:
+    return entry[0]
 
 
 class MapCodec[K, V](Codec[FrozenMap[K, V]]):
@@ -470,28 +499,34 @@ class MapCodec[K, V](Codec[FrozenMap[K, V]]):
         _U32.pack_into(out, start, keys_end)
         encode_elements(self._value, values, out, levels)
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        if s == e:
+            empty: BitsRef = BitsRef(m[s:e], 0)
+            return MapRef(self._key, empty, empty)
+        keys_end: int = s + _U32.unpack_from(m, s)[0]
+        keys: ListRef[K] | BitsRef = self._keys.read(m, s + 4, keys_end)
+        values: ListRef[V] | BitsRef = array_view(self._value, m[keys_end:e], len(keys))
+        return MapRef(self._key, keys, values)
+
     def sorted(
-        self, v: FrozenMap[K, V], error: Any
+        self, v: Mapping[K, V], error: Any
     ) -> tuple[tuple[K, ...], tuple[V, ...]]:
         """Gets the keys & the values in the order of the keys.
 
         - Fails with the `error` fn on two keys in the same place.
         """
         key: Codec[K] = self._key
+        entries: list[tuple[Any, K, V]]
         if key.natural:
-            keys: list[Any] = sorted(v)
-            order: list[Any] = keys
+            entries = [(k, k, x) for k, x in v.items()]
         else:
-            pairs: list[tuple[Any, K]] = sorted(
-                ((key.key(k), k) for k in v), key=_first
-            )
-            order = [x for x, _ in pairs]
-            keys = [k for _, k in pairs]
-        if not check_increasing(order):
+            entries = [(key.key(k), k, x) for k, x in v.items()]
+        entries.sort(key=_first)
+        if not check_increasing([order for order, _, _ in entries]):
             if error is fail:
                 fail("a repeated map key")
             error(Reason.INVALID_MAP, "two keys in the same place")
-        return tuple(keys), tuple(v[k] for k in keys)
+        return tuple(k for _, k, _ in entries), tuple(x for _, _, x in entries)
 
     def key(self, v: FrozenMap[K, V]) -> Any:
         keys, values = self.sorted(v, encode_error)
@@ -588,6 +623,17 @@ class OptionCodec[T](Codec[Any]):
         if self._byte:
             out.append(1)
         base.encode(v.value if base.is_optional else v, out, levels)
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        base: Codec[T] = self._base
+        if not self._byte:
+            if base.size is None:
+                return None if s == e else base.read(m, s, e)
+            return None if m[s] == 0 and m[s + 1] == 0 else base.read(m, s, e)
+        if m[s] == 0:
+            return None
+        value: Any = base.read(m, s + 1, e)
+        return Some(value) if base.is_optional else value
 
     def key(self, v: Any) -> Any:
         base: Codec[T] = self._base

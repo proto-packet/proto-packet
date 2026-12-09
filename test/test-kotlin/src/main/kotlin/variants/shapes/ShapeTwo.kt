@@ -41,16 +41,32 @@ import structs.nested.Point
  * }
  * ```
  */
-sealed interface ShapeTwo : Packet, Comparable<ShapeTwo> {
+sealed interface ShapeTwo : Packet, Comparable<ShapeTwo>, ShapeTwoView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asCircle(): Int? = (this as? Circle)?.value
+
+    override fun asSquare(): Point? = (this as? Square)?.value
+
+    override fun asText(): String? = (this as? Text)?.value
+
+    override fun asFlag(): Boolean? = (this as? Flag)?.value
+
+    override fun asPolygon(): IntList? = (this as? Polygon)?.value
 
     override fun compareTo(other: ShapeTwo): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ShapeTwo> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ShapeTwo> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> ShapeTwoRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

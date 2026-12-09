@@ -37,6 +37,34 @@ An unknown enum tag is its number, & an unknown variant case is `{ case: null, t
 An absent field is `undefined`, & a field of an `option<T>` is `null` when it is present & empty.
 The unknown fields of a message are in its `$unknown` property, in the order of their tags.
 
+## Forms
+
+A struct, a message & a variant have forms of their encoded bytes, besides the native value:
+
+- A `PointRef` reads each field from the bytes when it is got, & is made only of bytes that decode.
+- A `PointMut` is a ref of a struct whose fixed-size fields are set in place, in the program's bytes.
+- A `PointBuf` owns a copy of its bytes, & sets each field, in place when its size is fixed.
+- A `PointView` is the read-only interface that the native value & each of its forms have.
+
+A ref reads a nested value as a ref, a list as a `pp.ListView`, & a set or a map as a `pp.SetView` or a `pp.MapView`.
+A set or a map of a ref finds a key by its value, where a native `Set` or `Map` finds the same object.
+A ref of the program's bytes reads them as they are, so they must not change while it is used.
+
+```ts
+const ref: GreetRequestRef = new GreetRequestRef(bytes);
+const buf: GreetRequestBuf = GreetRequestBuf.from(ref);
+buf.name = 'Ada';
+```
+
+There is no builder type: a native value is a builder, since it holds its strings, bytes & nested values as they are.
+Where it holds a list, a set or a map, it can hold `pp.mapList`, `pp.mapSet` or `pp.mapMap` of the program's elements.
+The elements of a mapped set & the keys of a mapped map must be in order, since they aren't sorted.
+`pp.Build<T>` is the type of such a value, which `encode`, `from` & the setters of a buf take.
+
+```ts
+const bytes: Uint8Array = Order.encode({ items: pp.mapList(rows, (row: Row): Item => ({ id: row.id })) });
+```
+
 ## Services
 
 A service is an interface with an async method for each call, & a class that dispatches the calls to an implementation.

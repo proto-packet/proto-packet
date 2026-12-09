@@ -22,6 +22,75 @@ inline std::strong_ordering operator<=>(const Glyph& a, const Glyph& b) {
     return proto_packet::compare(a.id, b.id);
 }
 
+inline proto_packet::Result<GlyphRef> GlyphRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Glyph>, GlyphRef>(bytes);
+}
+
+inline Glyph GlyphRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::plain::Glyph>>(encoded_);
+}
+
+inline GlyphBuf GlyphRef::to_buf() const {
+    return proto_packet::codec::copied_buf<GlyphBuf>(encoded_);
+}
+
+inline char32_t GlyphRef::character() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Char>(encoded_.subspan(0, 4));
+}
+
+inline double GlyphRef::width() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::F64>(encoded_.subspan(4, 8));
+}
+
+inline proto_packet::Uuid GlyphRef::id() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::UuidCodec>(encoded_.subspan(12, 16));
+}
+
+inline proto_packet::Result<GlyphMut> GlyphMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Glyph>, GlyphMut>(bytes);
+}
+
+inline Glyph GlyphMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error GlyphMut::set_character(char32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 0, value);
+}
+
+inline proto_packet::Error GlyphMut::set_width(double value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 4, value);
+}
+
+inline proto_packet::Error GlyphMut::set_id(proto_packet::Uuid value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::UuidCodec>(encoded_, 12, value);
+}
+
+inline proto_packet::Result<GlyphBuf> GlyphBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::plain::Glyph>, GlyphBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<GlyphBuf> GlyphBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::plain::Glyph>, GlyphBuf>(source);
+}
+
+inline Glyph GlyphBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error GlyphBuf::set_character(char32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 0, value);
+}
+
+inline proto_packet::Error GlyphBuf::set_width(double value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 4, value);
+}
+
+inline proto_packet::Error GlyphBuf::set_id(proto_packet::Uuid value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::UuidCodec>(encoded_, 12, value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -112,6 +181,26 @@ inline Error Type<::structs::plain::Glyph>::read_json(JsonReader& in, Value& val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::plain::Glyph>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Char>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<F64>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<UuidCodec>(p + 12, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::plain::Glyph>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

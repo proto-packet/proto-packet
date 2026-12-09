@@ -66,4 +66,13 @@ impl CSharpContext {
     pub(crate) fn codec_path(&self, name: QualifiedNameRef<'_>) -> String {
         format!("{}Codec", self.type_path(name))
     }
+
+    /// Gets the C# path of the view interface of the type with the linked `name`.
+    pub(crate) fn view_path(&self, name: QualifiedNameRef<'_>) -> String {
+        let ident: &str = self
+            .type_idents
+            .get(name.value())
+            .map_or_else(|| name.type_name().value(), String::as_str);
+        self.path_beside(name, format!("I{ident}View").as_str())
+    }
 }

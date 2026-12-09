@@ -90,9 +90,13 @@ impl CppGenerator {
             }
         };
         let deps: BTreeMap<QualifiedName, bool> = self.type_deps(cx, name, type_dec);
+        let public: Block = Block::default()
+            .with_statement(code.operators)
+            .with_statement(EmptyLine::default())
+            .with_statement(code.form_functions);
         vec![
-            self.gen_decl_file(cx, name, &deps, code.native, code.codec),
-            self.gen_public_file(cx, name, &deps, code.operators, code.functions),
+            self.gen_decl_file(cx, name, &deps, code.native, code.forms, code.codec),
+            self.gen_public_file(cx, name, &deps, public, code.functions),
         ]
     }
 
@@ -150,12 +154,15 @@ impl CppGenerator {
     /// # Note
     /// - It includes the declaration headers of the types its type holds by value.
     /// - It declares the other types it holds, as a collection or a box can hold a declared type.
+    /// - It declares the ref & the builder of each declared type, which its forms can hold.
+    /// - It declares the buf of its type, which its ref makes.
     fn gen_decl_file(
         &self,
         cx: &ProjectContext,
         name: QualifiedNameRef<'_>,
         deps: &BTreeMap<QualifiedName, bool>,
         native: Block,
+        forms: Block,
         codec: crate::cpp::Specialization,
     ) -> GeneratedFile {
         let namespace: String = self.type_namespace(name);
@@ -167,25 +174,31 @@ impl CppGenerator {
             } else if *is_complete {
                 includes.push(self.include(cx, name, dep.to_ref(), Self::DECL_EXTENSION));
             } else {
-                declared
+                let dep_name: &str = cx.type_cpp_name(dep.to_ref());
+                let declarations: &mut Vec<String> = declared
                     .entry(self.type_namespace(dep.to_ref()))
-                    .or_default()
-                    .push(format!("struct {};", cx.type_cpp_name(dep.to_ref())));
+                    .or_default();
+                declarations.push(format!("struct {dep_name};"));
+                declarations.push(format!("class {dep_name}Ref;"));
+                if !cx.is_self_built(dep.to_ref()) {
+                    declarations.push(format!("struct {dep_name}Builder;"));
+                }
             }
         }
         let mut header: Header = Header::default()
             .with_includes(vec![Self::RUNTIME_HEADER.to_string()], false)
             .with_includes(includes, true);
-        let own: Vec<String> = declared.remove(&namespace).unwrap_or_default();
+        let mut own: Vec<String> = declared.remove(&namespace).unwrap_or_default();
+        own.push(format!("class {}Buf;", cx.type_cpp_name(name)));
         for (other, structs) in declared {
             header = header.with_namespace(other.as_str(), self.declarations(structs));
         }
-        let mut code: Block = Block::default();
-        if !own.is_empty() {
-            code.add_statement(self.declarations(own));
-            code.add_statement(EmptyLine::default());
-        }
-        code.add_statement(native);
+        let code: Block = Block::default()
+            .with_statement(self.declarations(own))
+            .with_statement(EmptyLine::default())
+            .with_statement(native)
+            .with_statement(EmptyLine::default())
+            .with_statement(forms);
         header
             .with_namespace(namespace.as_str(), code)
             .with_namespace(

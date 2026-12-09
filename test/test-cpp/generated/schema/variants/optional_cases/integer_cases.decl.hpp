@@ -6,6 +6,8 @@
 
 namespace variants::optional_cases {
 
+class IntegerCasesBuf;
+
 /// A variant with optional integer cases.
 ///
 /// ```pps
@@ -102,6 +104,200 @@ inline bool operator==(const IntegerCases& a, const IntegerCases& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const IntegerCases& a, const IntegerCases& b);
 
+/// A view of an encoded `IntegerCases`, whose bytes were checked like decoding.
+class IntegerCasesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<IntegerCasesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    IntegerCasesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `IntegerCases`.
+    IntegerCases decode() const;
+
+    /// Copies the bytes to a buf.
+    IntegerCasesBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<std::optional<std::uint8_t>> as_one() const noexcept;
+
+    /// Gets the value of the `Two` case, if the variant is it.
+    std::optional<std::optional<std::uint16_t>> as_two() const noexcept;
+
+    /// Gets the value of the `Three` case, if the variant is it.
+    std::optional<std::optional<std::uint32_t>> as_three() const noexcept;
+
+    /// Gets the value of the `Four` case, if the variant is it.
+    std::optional<std::optional<std::uint64_t>> as_four() const noexcept;
+
+    /// Gets the value of the `Five` case, if the variant is it.
+    std::optional<std::optional<proto_packet::u128>> as_five() const noexcept;
+
+    /// Gets the value of the `Six` case, if the variant is it.
+    std::optional<std::optional<std::int8_t>> as_six() const noexcept;
+
+    /// Gets the value of the `Seven` case, if the variant is it.
+    std::optional<std::optional<std::int16_t>> as_seven() const noexcept;
+
+    /// Gets the value of the `Eight` case, if the variant is it.
+    std::optional<std::optional<std::int32_t>> as_eight() const noexcept;
+
+    /// Gets the value of the `Nine` case, if the variant is it.
+    std::optional<std::optional<std::int64_t>> as_nine() const noexcept;
+
+    /// Gets the value of the `Ten` case, if the variant is it.
+    std::optional<std::optional<proto_packet::i128>> as_ten() const noexcept;
+
+private:
+    friend class proto_packet::Result<IntegerCasesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    IntegerCasesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `IntegerCases` that owns its bytes, which were checked like decoding.
+class IntegerCasesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<IntegerCasesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `IntegerCases`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<IntegerCasesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    IntegerCasesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    IntegerCasesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `IntegerCases`.
+    IntegerCases decode() const;
+
+    /// Sets the variant to the `One` case.
+    proto_packet::Error set_one(std::optional<std::uint8_t> value);
+
+    /// Sets the variant to the `Two` case.
+    proto_packet::Error set_two(std::optional<std::uint16_t> value);
+
+    /// Sets the variant to the `Three` case.
+    proto_packet::Error set_three(std::optional<std::uint32_t> value);
+
+    /// Sets the variant to the `Four` case.
+    proto_packet::Error set_four(std::optional<std::uint64_t> value);
+
+    /// Sets the variant to the `Five` case.
+    proto_packet::Error set_five(std::optional<proto_packet::u128> value);
+
+    /// Sets the variant to the `Six` case.
+    proto_packet::Error set_six(std::optional<std::int8_t> value);
+
+    /// Sets the variant to the `Seven` case.
+    proto_packet::Error set_seven(std::optional<std::int16_t> value);
+
+    /// Sets the variant to the `Eight` case.
+    proto_packet::Error set_eight(std::optional<std::int32_t> value);
+
+    /// Sets the variant to the `Nine` case.
+    proto_packet::Error set_nine(std::optional<std::int64_t> value);
+
+    /// Sets the variant to the `Ten` case.
+    proto_packet::Error set_ten(std::optional<proto_packet::i128> value);
+
+private:
+    friend class proto_packet::Result<IntegerCasesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    IntegerCasesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `IntegerCases` to encode, whose values can be borrowed.
+struct IntegerCasesBuilder {
+    /// An optional `u8` case.
+    struct One {
+        std::optional<std::uint8_t> value;
+    };
+
+    /// An optional `u16` case.
+    struct Two {
+        std::optional<std::uint16_t> value;
+    };
+
+    /// An optional `u32` case.
+    struct Three {
+        std::optional<std::uint32_t> value;
+    };
+
+    /// An optional `u64` case.
+    struct Four {
+        std::optional<std::uint64_t> value;
+    };
+
+    /// An optional `u128` case.
+    struct Five {
+        std::optional<proto_packet::u128> value;
+    };
+
+    /// An optional `i8` case.
+    struct Six {
+        std::optional<std::int8_t> value;
+    };
+
+    /// An optional `i16` case.
+    struct Seven {
+        std::optional<std::int16_t> value;
+    };
+
+    /// An optional `i32` case.
+    struct Eight {
+        std::optional<std::int32_t> value;
+    };
+
+    /// An optional `i64` case.
+    struct Nine {
+        std::optional<std::int64_t> value;
+    };
+
+    /// An optional `i128` case.
+    struct Ten {
+        std::optional<proto_packet::i128> value;
+    };
+
+    /// The case.
+    std::variant<One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten> value;
+};
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {
@@ -110,6 +306,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::optional_cases::IntegerCases> : VariantTraits {
     using Value = ::variants::optional_cases::IntegerCases;
+    using Ref = ::variants::optional_cases::IntegerCasesRef;
+    using Builder = ::variants::optional_cases::IntegerCasesBuilder;
 
     static constexpr std::array<std::uint16_t, 10> tags = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 
@@ -118,6 +316,9 @@ struct Type<::variants::optional_cases::IntegerCases> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -29,6 +29,103 @@ inline std::strong_ordering operator<=>(const StructFields& a, const StructField
     return proto_packet::compare(a.four, b.four);
 }
 
+inline proto_packet::Result<StructFieldsRef> StructFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::nested::StructFields>, StructFieldsRef>(bytes);
+}
+
+inline StructFields StructFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::nested::StructFields>>(encoded_);
+}
+
+inline StructFieldsBuf StructFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<StructFieldsBuf>(encoded_);
+}
+
+inline ::structs::nested::PointRef StructFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::structs::nested::Point>>(encoded_.subspan(0, 8));
+}
+
+inline std::optional<::structs::nested::PointRef> StructFieldsRef::two() const noexcept {
+    if ((encoded_[16] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::structs::nested::Point>>(encoded_.subspan(8, 8));
+}
+
+inline ::structs::types::SpecialTypesRef StructFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::structs::types::SpecialTypes>>(proto_packet::codec::entry_at(encoded_.subspan(17), 2, 0));
+}
+
+inline std::optional<::structs::types::SpecialTypesRef> StructFieldsRef::four() const noexcept {
+    if ((encoded_[16] & 2U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::structs::types::SpecialTypes>>(proto_packet::codec::entry_at(encoded_.subspan(17), 2, 1));
+}
+
+inline proto_packet::Result<StructFieldsMut> StructFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::nested::StructFields>, StructFieldsMut>(bytes);
+}
+
+inline StructFields StructFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error StructFieldsMut::set_one(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::nested::Point>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error StructFieldsMut::set_two(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::nested::Point>>(encoded_, 8, value, 16, 1U);
+}
+
+inline void StructFieldsMut::clear_two() {
+    proto_packet::codec::clear_fixed(encoded_, 8, 8, 16, 1U);
+}
+
+inline proto_packet::Result<StructFieldsBuf> StructFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::nested::StructFields>, StructFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<StructFieldsBuf> StructFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::nested::StructFields>, StructFieldsBuf>(source);
+}
+
+inline StructFields StructFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error StructFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::nested::Point>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error StructFieldsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::nested::Point>>(encoded_, 8, value, 16, 1U);
+}
+
+inline void StructFieldsBuf::clear_two() {
+    proto_packet::codec::clear_fixed(encoded_, 8, 8, 16, 1U);
+}
+
+template <typename S>
+proto_packet::Error StructFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Type<::structs::types::SpecialTypes>>(encoded_, 17, 2, 0, value);
+}
+
+template <typename S>
+proto_packet::Error StructFieldsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Type<::structs::types::SpecialTypes>>(encoded_, 17, 2, 1, value, 16, 2U);
+}
+
+inline void StructFieldsBuf::clear_four() {
+    proto_packet::codec::clear_entry(encoded_, 17, 2, 1, 16, 2U);
+}
+
 } // namespace structs::nested
 
 namespace proto_packet::codec {
@@ -149,6 +246,67 @@ inline Error Type<::structs::nested::StructFields>::read_json(JsonReader& in, Va
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::nested::StructFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 21); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<Type<::structs::nested::Point>>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<Type<::structs::nested::Point>>(p + 8, (p[16] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[16], 2); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(17), 2);
+    if (const Error error = check_entry<Type<::structs::types::SpecialTypes>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<Type<::structs::types::SpecialTypes>>(entries, (p[16] & 2) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::nested::StructFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 5;
+    if (const Error error = measure_source<Type<::structs::nested::Point>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Type<::structs::nested::Point>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Type<::structs::types::SpecialTypes>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Type<::structs::types::SpecialTypes>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::nested::StructFields>::write(const Builder& value, std::uint8_t* out) {
+    write_source<Type<::structs::nested::Point>>(value.one, out);
+    write_slot_source<Type<::structs::nested::Point>>(value.two, out + 8);
+    out[16] = static_cast<std::uint8_t>((value.two ? 1U : 0U) | (value.four ? 2U : 0U));
+    EntryWriter entries(out + 17, 2);
+    entries.end(write_source<Type<::structs::types::SpecialTypes>>(value.three, entries.out()));
+    entries.end(write_slot_source<Type<::structs::types::SpecialTypes>>(value.four, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

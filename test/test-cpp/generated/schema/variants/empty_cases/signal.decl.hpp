@@ -6,6 +6,8 @@
 
 namespace variants::empty_cases {
 
+class SignalBuf;
+
 /// A signal, with only cases without values.
 ///
 /// ```pps
@@ -34,6 +36,108 @@ inline bool operator==(const Signal& a, const Signal& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Signal& a, const Signal& b);
 
+/// A view of an encoded `Signal`, whose bytes were checked like decoding.
+class SignalRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<SignalRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    SignalRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Signal`.
+    Signal decode() const;
+
+    /// Copies the bytes to a buf.
+    SignalBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Checks if the variant is the `Start` case.
+    bool is_start() const noexcept;
+
+    /// Checks if the variant is the `Stop` case.
+    bool is_stop() const noexcept;
+
+private:
+    friend class proto_packet::Result<SignalRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    SignalRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Signal` that owns its bytes, which were checked like decoding.
+class SignalBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<SignalBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Signal`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<SignalBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    SignalBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    SignalRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Signal`.
+    Signal decode() const;
+
+    /// Sets the variant to the `Start` case.
+    void set_start();
+
+    /// Sets the variant to the `Stop` case.
+    void set_stop();
+
+private:
+    friend class proto_packet::Result<SignalBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    SignalBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `Signal` to encode, whose values can be borrowed.
+struct SignalBuilder {
+    /// A start.
+    struct Start {};
+
+    /// A stop.
+    struct Stop {};
+
+    /// The case.
+    std::variant<Start, Stop> value;
+};
+
 } // namespace variants::empty_cases
 
 namespace proto_packet::codec {
@@ -42,6 +146,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::empty_cases::Signal> : VariantTraits {
     using Value = ::variants::empty_cases::Signal;
+    using Ref = ::variants::empty_cases::SignalRef;
+    using Builder = ::variants::empty_cases::SignalBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
 
@@ -50,6 +156,9 @@ struct Type<::variants::empty_cases::Signal> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

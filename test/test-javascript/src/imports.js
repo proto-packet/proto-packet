@@ -27,6 +27,7 @@ import { Point } from './structs/nested.js';
  */
 export const Aliases = pp.message({
   fields: ['empty_struct:1?', 'empty_message:2?', 'point:3?', 'boxing_point:4?'],
+  ref: () => AliasesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Aliases.tags);
@@ -77,6 +78,26 @@ export const Aliases = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          Empty.check(r, m.fixed(0), m.end, levels - 1);
+          break;
+        case 2:
+          MessagesEmptyEmpty.check(r, m.start, m.end, levels - 1);
+          break;
+        case 3:
+          Point.check(r, m.fixed(8), m.end, levels - 1);
+          break;
+        case 4:
+          BoxingPoint.check(r, m.fixed(8), m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.emptyStruct !== undefined) {
@@ -102,3 +123,66 @@ export const Aliases = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link Aliases}, which finds each field when it is got. */
+export class AliasesRef extends pp.MessageRef {
+  get $type() {
+    return Aliases;
+  }
+
+  get emptyStruct() {
+    return this.$get(1, Empty);
+  }
+
+  get emptyMessage() {
+    return this.$get(2, MessagesEmptyEmpty);
+  }
+
+  get point() {
+    return this.$get(3, Point);
+  }
+
+  get boxingPoint() {
+    return this.$get(4, BoxingPoint);
+  }
+}
+
+/** A buf of an encoded {@link Aliases}, which owns its bytes & sets each field. */
+export class AliasesBuf extends AliasesRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get emptyStruct() {
+    return super.emptyStruct;
+  }
+
+  set emptyStruct(value) {
+    this.$set(1, Empty, value);
+  }
+
+  get emptyMessage() {
+    return super.emptyMessage;
+  }
+
+  set emptyMessage(value) {
+    this.$set(2, MessagesEmptyEmpty, value);
+  }
+
+  get point() {
+    return super.point;
+  }
+
+  set point(value) {
+    this.$set(3, Point, value);
+  }
+
+  get boxingPoint() {
+    return super.boxingPoint;
+  }
+
+  set boxingPoint(value) {
+    this.$set(4, BoxingPoint, value);
+  }
+}

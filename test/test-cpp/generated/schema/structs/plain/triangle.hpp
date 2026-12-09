@@ -20,6 +20,67 @@ inline std::strong_ordering operator<=>(const Triangle& a, const Triangle& b) {
     return proto_packet::compare(a.normal, b.normal);
 }
 
+inline proto_packet::Result<TriangleRef> TriangleRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Triangle>, TriangleRef>(bytes);
+}
+
+inline Triangle TriangleRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::plain::Triangle>>(encoded_);
+}
+
+inline TriangleBuf TriangleRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TriangleBuf>(encoded_);
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Vector>> TriangleRef::corners() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(encoded_.subspan(0, 36));
+}
+
+inline ::structs::plain::VectorRef TriangleRef::normal() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::structs::plain::Vector>>(encoded_.subspan(36, 12));
+}
+
+inline proto_packet::Result<TriangleMut> TriangleMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Triangle>, TriangleMut>(bytes);
+}
+
+inline Triangle TriangleMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error TriangleMut::set_corners(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error TriangleMut::set_normal(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::plain::Vector>>(encoded_, 36, value);
+}
+
+inline proto_packet::Result<TriangleBuf> TriangleBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::plain::Triangle>, TriangleBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TriangleBuf> TriangleBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::plain::Triangle>, TriangleBuf>(source);
+}
+
+inline Triangle TriangleBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error TriangleBuf::set_corners(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error TriangleBuf::set_normal(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::plain::Vector>>(encoded_, 36, value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -95,6 +156,23 @@ inline Error Type<::structs::plain::Triangle>::read_json(JsonReader& in, Value& 
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::plain::Triangle>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Array<Type<::structs::plain::Vector>, 3>>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Type<::structs::plain::Vector>>(p + 36, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::plain::Triangle>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

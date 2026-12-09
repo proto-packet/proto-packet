@@ -30,11 +30,14 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface EmptyFormNames extends Packet, Comparable<EmptyFormNames> {
+public sealed interface EmptyFormNames
+        extends Packet, Comparable<EmptyFormNames>, EmptyFormNamesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<EmptyFormNames> CODEC = Named.variant(EmptyFormNames::decode, EmptyFormNames::readJson);
+    Codec<EmptyFormNames> CODEC =
+            Named.variant(
+                    EmptyFormNames::decode, EmptyFormNamesRef::validate, EmptyFormNames::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -42,6 +45,16 @@ public sealed interface EmptyFormNames extends Packet, Comparable<EmptyFormNames
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default boolean isRef() {
+        return this instanceof Ref;
+    }
+
+    @Override
+    default boolean isView() {
+        return this instanceof View;
+    }
 
     @Override
     default int compareTo(EmptyFormNames other) {

@@ -6,6 +6,7 @@ import abc
 import dataclasses
 import enum
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -329,6 +330,333 @@ class Keyword(pp.Struct):
     """The field."""
 
 
+class OldPointView(typing.Protocol):
+    """The fields of a `OldPoint`, which any value that encodes as one has. (ex: its `Ref`)
+
+    Deprecated.
+    """
+
+    @property
+    def x(self) -> int: ...
+
+
+class OldPointRef(pp.StructRef[OldPoint]):
+    """The encoded bytes of a `OldPoint`, read in place.
+
+    Deprecated.
+    """
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class OldPointMut(pp.StructMut[OldPoint], OldPointRef):
+    """The encoded bytes of a `OldPoint` that can change, whose fixed-size fields are set.
+
+    Deprecated.
+    """
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @x.setter
+    def x(self, value: int) -> None:
+        self._set(0, value)
+
+
+class OldPointBuf(pp.StructBuf[OldPoint, OldPointView], OldPointMut):
+    """The owned encoded bytes of a `OldPoint`, whose fields are set.
+
+    Deprecated.
+    """
+
+    __slots__ = ()
+
+
+class HolderView(typing.Protocol):
+    """The fields of a `Holder`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def point(self) -> OldPointView: ...
+
+
+class HolderRef(pp.StructRef[Holder]):
+    """The encoded bytes of a `Holder`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def point(self) -> OldPointRef:
+        value: OldPointRef = self._get(0)
+        return value
+
+
+class HolderMut(pp.StructMut[Holder], HolderRef):
+    """The encoded bytes of a `Holder` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def point(self) -> OldPointRef:
+        value: OldPointRef = self._get(0)
+        return value
+
+    @point.setter
+    def point(self, value: OldPointView) -> None:
+        self._set(0, value)
+
+
+class HolderBuf(pp.StructBuf[Holder, HolderView], HolderMut):
+    """The owned encoded bytes of a `Holder`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class SizesView(typing.Protocol):
+    """The fields of a `Sizes`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def width(self) -> int: ...
+
+    @property
+    def old_width(self) -> int: ...
+
+    @property
+    def old_names(self) -> pp.ListView[str]: ...
+
+
+class SizesRef(pp.StructRef[Sizes]):
+    """The encoded bytes of a `Sizes`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def width(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def old_width(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @property
+    def old_names(self) -> pp.ListRef[str]:
+        value: pp.ListRef[str] = self._get(2)
+        return value
+
+
+class SizesMut(pp.StructMut[Sizes], SizesRef):
+    """The encoded bytes of a `Sizes` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def width(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @width.setter
+    def width(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def old_width(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @old_width.setter
+    def old_width(self, value: int) -> None:
+        self._set(1, value)
+
+
+class SizesBuf(pp.StructBuf[Sizes, SizesView], SizesMut):
+    """The owned encoded bytes of a `Sizes`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def old_names(self) -> pp.ListRef[str]:
+        value: pp.ListRef[str] = self._get(2)
+        return value
+
+    @old_names.setter
+    def old_names(self, value: pp.ListView[str]) -> None:
+        self._set(2, value)
+
+
+class OldLabelView(typing.Protocol):
+    """The fields of a `OldLabel`, which any value that encodes as one has. (ex: its `Ref`)
+
+    Deprecated.
+    """
+
+    @property
+    def text(self) -> str | None: ...
+
+
+class OldLabelRef(pp.MessageRef[OldLabel]):
+    """The encoded bytes of a `OldLabel`, read in place.
+
+    Deprecated.
+    """
+
+    __slots__ = ()
+
+    @property
+    def text(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+
+class OldLabelBuf(pp.MessageBuf[OldLabel, OldLabelView], OldLabelRef):
+    """The owned encoded bytes of a `OldLabel`, whose fields are set.
+
+    Deprecated.
+    """
+
+    __slots__ = ()
+
+    @property
+    def text(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @text.setter
+    def text(self, value: str | None) -> None:
+        self._set(0, value)
+
+
+class LabelView(typing.Protocol):
+    """The fields of a `Label`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def text(self) -> str | None: ...
+
+    @property
+    def old_text(self) -> str | None: ...
+
+
+class LabelRef(pp.MessageRef[Label]):
+    """The encoded bytes of a `Label`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def text(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @property
+    def old_text(self) -> str | None:
+        value: str | None = self._get(1)
+        return value
+
+
+class LabelBuf(pp.MessageBuf[Label, LabelView], LabelRef):
+    """The owned encoded bytes of a `Label`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def text(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @text.setter
+    def text(self, value: str | None) -> None:
+        self._set(0, value)
+
+    @property
+    def old_text(self) -> str | None:
+        value: str | None = self._get(1)
+        return value
+
+    @old_text.setter
+    def old_text(self, value: str | None) -> None:
+        self._set(1, value)
+
+
+type AmountView = Amount | AmountRef
+"""A `Amount`, or its encoded bytes."""
+
+
+class AmountRef(pp.VariantRef[Amount]):
+    """The encoded bytes of a `Amount`, read in place."""
+
+    __slots__ = ()
+
+    def as_number(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_old_number(self) -> int | None:
+        value: int | None = self._case(2)
+        return value
+
+
+class AmountBuf(pp.VariantBuf[Amount, AmountView], AmountRef):
+    """The owned encoded bytes of a `Amount`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_number(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_old_number(self, value: int) -> None:
+        self._set_case(2, value)
+
+    def set_nothing(self) -> None:
+        self._set_case(3, None)
+
+
+class KeywordView(typing.Protocol):
+    """The fields of a `Keyword`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def deprecated(self) -> bool: ...
+
+
+class KeywordRef(pp.StructRef[Keyword]):
+    """The encoded bytes of a `Keyword`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def deprecated(self) -> bool:
+        value: bool = self._get(0)
+        return value
+
+
+class KeywordMut(pp.StructMut[Keyword], KeywordRef):
+    """The encoded bytes of a `Keyword` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def deprecated(self) -> bool:
+        value: bool = self._get(0)
+        return value
+
+    @deprecated.setter
+    def deprecated(self, value: bool) -> None:
+        self._set(0, value)
+
+
+class KeywordBuf(pp.StructBuf[Keyword, KeywordView], KeywordMut):
+    """The owned encoded bytes of a `Keyword`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _OldPoint__Codec(pps.StructCodec[OldPoint]):
     __slots__ = ()
 
@@ -463,14 +791,14 @@ class _Keyword__Codec(pps.StructCodec[Keyword]):
         out += _Keyword__S0.pack(bits)
 
 
-_OldPoint = _OldPoint__Codec(OldPoint, 1)
-_Holder = _Holder__Codec(Holder, 1)
-_Sizes = _Sizes__Codec(Sizes, None)
-_OldLabel = _OldLabel__Codec(OldLabel)
-_Label = _Label__Codec(Label)
+_OldPoint = _OldPoint__Codec(OldPoint, OldPointRef, 1)
+_Holder = _Holder__Codec(Holder, HolderRef, 1)
+_Sizes = _Sizes__Codec(Sizes, SizesRef, None, 2)
+_OldLabel = _OldLabel__Codec(OldLabel, OldLabelRef)
+_Label = _Label__Codec(Label, LabelRef)
 _Level = pps.EnumCodec(Level)
-_Amount = pps.VariantCodec(Amount, AmountUnrecognized)
-_Keyword = _Keyword__Codec(Keyword, 1)
+_Amount = pps.VariantCodec(Amount, AmountUnrecognized, AmountRef)
+_Keyword = _Keyword__Codec(Keyword, KeywordRef, 1)
 
 _OldPoint__S0 = struct.Struct("<B")
 _Sizes__old_names = pps.ListCodec(pps.STRING)
@@ -478,15 +806,15 @@ _Sizes__S0 = struct.Struct("<BB")
 _Keyword__S0 = struct.Struct("<B")
 
 _OldPoint.define(
-    pps.Field("x", "x", pps.U8),
+    pps.Field("x", "x", pps.U8, at=0),
 )
 _Holder.define(
-    pps.Field("point", "point", _OldPoint),
+    pps.Field("point", "point", _OldPoint, at=0),
 )
 _Sizes.define(
-    pps.Field("width", "width", pps.U8),
-    pps.Field("old_width", "old_width", pps.U8),
-    pps.Field("old_names", "old_names", _Sizes__old_names),
+    pps.Field("width", "width", pps.U8, at=0),
+    pps.Field("old_width", "old_width", pps.U8, at=1),
+    pps.Field("old_names", "old_names", _Sizes__old_names, entry=0),
 )
 _OldLabel.define(
     pps.Field("text", "text", pps.STRING, tag=1),
@@ -505,5 +833,5 @@ _Amount.define(
     pps.Case("Nothing", 3, AmountNothing),
 )
 _Keyword.define(
-    pps.Field("deprecated", "deprecated", pps.BOOL),
+    pps.Field("deprecated", "deprecated", pps.BOOL, bit=0),
 )

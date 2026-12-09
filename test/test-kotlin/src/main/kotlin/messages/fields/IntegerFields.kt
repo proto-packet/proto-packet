@@ -58,33 +58,33 @@ import io.github.protopacket.types.UnknownField
 class IntegerFields
 private constructor(
     /** A `u8` field. */
-    val one: Byte?,
+    override val one: Byte?,
     /** A `u16` field. */
-    val two: Short?,
+    override val two: Short?,
     /** A `u32` field. */
-    val three: Int?,
+    override val three: Int?,
     /** A `u64` field. */
-    val four: Long?,
+    override val four: Long?,
     /** A `u128` field. */
-    val five: Int128?,
+    override val five: Int128?,
     /** An `i8` field. */
-    val six: Byte?,
+    override val six: Byte?,
     /** An `i16` field. */
-    val seven: Short?,
+    override val seven: Short?,
     /** An `i32` field. */
-    val eight: Int?,
+    override val eight: Int?,
     /** An `i64` field. */
-    val nine: Long?,
+    override val nine: Long?,
     /** An `i128` field. */
-    val ten: Int128?,
+    override val ten: Int128?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<IntegerFields> {
+) : Packet, Comparable<IntegerFields>, IntegerFieldsView {
     /** Creates a new [IntegerFields]. */
     constructor(
         one: Byte? = null,
@@ -381,7 +381,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<IntegerFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<IntegerFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    IntegerFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
 

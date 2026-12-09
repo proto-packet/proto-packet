@@ -70,6 +70,7 @@ impl PythonGenerator {
         sections
             .classes
             .push(self.message_class(context, &class, &fields, type_dec));
+        self.gen_message_forms(context, sections, message, type_dec);
         let descriptors: Vec<PyExpr> = fields
             .iter()
             .map(|field: &MessageFieldPlan<'_>| self.message_field(field))
@@ -82,7 +83,10 @@ impl PythonGenerator {
             format!("_{class}"),
             PyExpr::call(
                 format!("_{class}__Codec"),
-                vec![PyExpr::atom(class.as_str())],
+                vec![
+                    PyExpr::atom(class.as_str()),
+                    PyExpr::atom(format!("{class}Ref")),
+                ],
             ),
         ));
         sections.defines.push(PyExpr::exploded_call(

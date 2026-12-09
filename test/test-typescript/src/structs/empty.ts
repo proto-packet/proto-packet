@@ -12,15 +12,19 @@ import * as pp from 'proto-packet';
 export interface Empty {}
 
 /** The codec of {@link Empty}, with its binary & JSON functions. */
-export const Empty: pp.Struct<Empty> = pp.struct({
+export const Empty: pp.Struct<Empty, EmptyRef> = pp.struct({
   size: 0,
   fields: [],
+  ref: () => EmptyRef,
   write(_w, value, levels) {
     pp.checkValue(value, levels);
   },
   read(_r, _start, _end, levels) {
     pp.checkLevels(levels);
     return {};
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare() {
     return 0;
@@ -32,3 +36,24 @@ export const Empty: pp.Struct<Empty> = pp.struct({
     return {};
   },
 });
+
+/** The read-only fields of {@link Empty}, which its native value & its forms have. */
+export interface EmptyView {}
+
+/** A ref of an encoded {@link Empty}, which reads each field when it is got. */
+export class EmptyRef extends pp.PacketRef<Empty> implements EmptyView {
+  protected override get $type(): pp.Struct<Empty, EmptyRef> {
+    return Empty;
+  }
+}
+
+/** A ref of an encoded {@link Empty} in the program's bytes, whose fixed-size fields are set in place. */
+export class EmptyMut extends EmptyRef {}
+
+/** A buf of an encoded {@link Empty}, which owns its bytes & sets each field. */
+export class EmptyBuf extends EmptyMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}

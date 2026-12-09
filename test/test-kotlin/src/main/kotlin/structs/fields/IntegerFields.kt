@@ -54,26 +54,26 @@ import io.github.protopacket.types.Int128
  */
 class IntegerFields(
     /** A `u8` field. */
-    val one: Byte,
+    override val one: Byte,
     /** A `u16` field. */
-    val two: Short,
+    override val two: Short,
     /** A `u32` field. */
-    val three: Int,
+    override val three: Int,
     /** A `u64` field. */
-    val four: Long,
+    override val four: Long,
     /** A `u128` field. */
-    val five: Int128,
+    override val five: Int128,
     /** An `i8` field. */
-    val six: Byte,
+    override val six: Byte,
     /** An `i16` field. */
-    val seven: Short,
+    override val seven: Short,
     /** An `i32` field. */
-    val eight: Int,
+    override val eight: Int,
     /** An `i64` field. */
-    val nine: Long,
+    override val nine: Long,
     /** An `i128` field. */
-    val ten: Int128,
-) : Packet, Comparable<IntegerFields> {
+    override val ten: Int128,
+) : Packet, Comparable<IntegerFields>, IntegerFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Byte = this.one,
@@ -227,7 +227,16 @@ class IntegerFields(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<IntegerFields> = Named.struct(62, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<IntegerFields> =
+            Named.struct(
+                62,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    IntegerFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

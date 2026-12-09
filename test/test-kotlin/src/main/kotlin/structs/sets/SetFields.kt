@@ -55,23 +55,23 @@ import structs.nested.Point
 class SetFields
 private constructor(
     /** A set of fixed-size elements. */
-    val one: SortedSet<Int>,
+    override val one: SortedSet<Int>,
     /** A set of variable-size elements. */
-    val two: SortedSet<String>,
+    override val two: SortedSet<String>,
     /** A set of structs. */
-    val three: SortedSet<Point>,
+    override val three: SortedSet<Point>,
     /** A set of lists. */
-    val four: SortedSet<ByteList>,
+    override val four: SortedSet<ByteList>,
     /** A set of sets. */
-    val five: SortedSet<SortedSet<Byte>>,
+    override val five: SortedSet<SortedSet<Byte>>,
     /** An optional set. */
-    val six: SortedSet<UUID>?,
+    override val six: SortedSet<UUID>?,
     /** A set of elements of no size. */
-    val seven: SortedSet<Empty>,
+    override val seven: SortedSet<Empty>,
     /** A set of `bool` elements. */
-    val eight: SortedSet<Boolean>,
+    override val eight: SortedSet<Boolean>,
     unit: Unit,
-) : Packet, Comparable<SetFields> {
+) : Packet, Comparable<SetFields>, SetFieldsView {
     /** Creates a new [SetFields]. */
     constructor(
         one: Set<Int>,
@@ -244,7 +244,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<SetFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<SetFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> SetFieldsRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val ONE_CODEC: Codec<SortedSet<Int>> = Containers.set(Scalars.U32)
         private val TWO_CODEC: Codec<SortedSet<String>> = Containers.set(Scalars.STRING)

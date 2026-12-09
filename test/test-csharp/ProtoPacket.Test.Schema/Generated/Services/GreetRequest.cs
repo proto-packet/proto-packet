@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Services;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class GreetRequest : global::System.IEquatable<global::ProtoPacket.Test.Services.GreetRequest>, global::System.IComparable<global::ProtoPacket.Test.Services.GreetRequest>
+public sealed partial class GreetRequest : global::System.IEquatable<global::ProtoPacket.Test.Services.GreetRequest>, global::System.IComparable<global::ProtoPacket.Test.Services.GreetRequest>, global::ProtoPacket.Test.Services.IGreetRequestView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -27,6 +27,8 @@ public sealed partial class GreetRequest : global::System.IEquatable<global::Pro
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    string? global::ProtoPacket.Test.Services.IGreetRequestView.Name => Name;
 
     /// <summary>
     /// Encodes the value.
@@ -168,7 +170,7 @@ public sealed partial class GreetRequest : global::System.IEquatable<global::Pro
 /// <summary>
 /// The codec of <see cref="GreetRequest"/>.
 /// </summary>
-public readonly struct GreetRequestCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Services.GreetRequest>
+public readonly struct GreetRequestCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -213,6 +215,32 @@ public readonly struct GreetRequestCodec : global::ProtoPacket.Codecs.ICodec<glo
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Services.GreetRequestRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Services.GreetRequestRef(source);
     }
 
     /// <summary>
@@ -301,4 +329,240 @@ public readonly struct GreetRequestCodec : global::ProtoPacket.Codecs.ICodec<glo
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="GreetRequest"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct GreetRequestRef : global::ProtoPacket.Test.Services.IGreetRequestView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal GreetRequestRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The name to greet.
+    /// </summary>
+    public string? Name => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.StringCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    string? global::ProtoPacket.Test.Services.IGreetRequestView.Name => Name;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Services.GreetRequestRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestRef, global::ProtoPacket.Test.Services.GreetRequestCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Services.GreetRequest Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="GreetRequest"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class GreetRequestBuf : global::ProtoPacket.Test.Services.IGreetRequestView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private GreetRequestBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    string? global::ProtoPacket.Test.Services.IGreetRequestView.Name => AsRef().Name;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static GreetRequestBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestRef, global::ProtoPacket.Test.Services.GreetRequestCodec>(bytes);
+        return new GreetRequestBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static GreetRequestBuf From(global::ProtoPacket.Test.Services.GreetRequest value)
+    {
+        return new GreetRequestBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static GreetRequestBuf From(global::ProtoPacket.Test.Services.GreetRequestRef value)
+    {
+        return new GreetRequestBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Services.GreetRequestRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Services.GreetRequestRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Services.GreetRequest Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetName(string? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="GreetRequest"/>, from the values of the program.
+/// </summary>
+public readonly struct GreetRequestBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Services.GreetRequestBuilder>
+{
+    /// <summary>
+    /// The name to greet.
+    /// </summary>
+    public string? Name { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Services.GreetRequestBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Services.GreetRequestBuilder, global::ProtoPacket.Test.Services.GreetRequestBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Services.GreetRequestBuilder, global::ProtoPacket.Test.Services.GreetRequestBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Services.GreetRequestBuilder From(global::ProtoPacket.Test.Services.GreetRequest value)
+    {
+        return new global::ProtoPacket.Test.Services.GreetRequestBuilder
+        {
+            Name = value.Name,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Services.GreetRequestBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Services.GreetRequestBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Name is not null ? 1UL << 0 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Name is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value0, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="GreetRequest"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IGreetRequestView
+{
+    /// <summary>
+    /// The name to greet.
+    /// </summary>
+    string? Name { get; }
 }

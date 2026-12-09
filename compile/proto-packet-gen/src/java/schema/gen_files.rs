@@ -93,6 +93,7 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - A service has the file of its interface & the file of its class that is a runtime service.
+    /// - A struct, a message or a variant has a file of each of its forms.
     fn gen_type_dec_files(
         &self,
         context: &JvmContext,
@@ -101,6 +102,10 @@ impl JavaGenerator {
     ) -> Result<Vec<GeneratedFile>, GenError> {
         let package: String = self.package_name(mod_path.to_ref());
         let mut file: JavaFile = JavaFile::new(context, package.clone(), self.type_name(type_dec));
+        let mut files: Vec<GeneratedFile> = Vec::default();
+        for (form_file, code) in self.gen_forms(context, mod_path, type_dec)? {
+            files.push(self.gen_file(mod_path, &form_file, code));
+        }
         let code: String = match type_dec {
             TypeDec::Struct(structure) => self
                 .gen_struct(&file, mod_path, type_dec, structure)?
@@ -137,7 +142,8 @@ impl JavaGenerator {
                 ]);
             }
         };
-        Ok(vec![self.gen_file(mod_path, &file, code)])
+        files.insert(0, self.gen_file(mod_path, &file, code));
+        Ok(files)
     }
 
     /// Generates the file of the `code` of the type of the `file`, in the schema file's package.

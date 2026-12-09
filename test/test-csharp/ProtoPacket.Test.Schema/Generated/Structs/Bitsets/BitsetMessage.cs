@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Structs.Bitsets;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BitsetMessage : global::System.IEquatable<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage>, global::System.IComparable<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage>
+public sealed partial class BitsetMessage : global::System.IEquatable<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage>, global::System.IComparable<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage>, global::ProtoPacket.Test.Structs.Bitsets.IBitsetMessageView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -27,6 +27,8 @@ public sealed partial class BitsetMessage : global::System.IEquatable<global::Pr
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetMessageView.One => One;
 
     /// <summary>
     /// Encodes the value.
@@ -168,7 +170,7 @@ public sealed partial class BitsetMessage : global::System.IEquatable<global::Pr
 /// <summary>
 /// The codec of <see cref="BitsetMessage"/>.
 /// </summary>
-public readonly struct BitsetMessageCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage>
+public readonly struct BitsetMessageCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -213,6 +215,32 @@ public readonly struct BitsetMessageCodec : global::ProtoPacket.Codecs.ICodec<gl
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef(source);
     }
 
     /// <summary>
@@ -301,4 +329,240 @@ public readonly struct BitsetMessageCodec : global::ProtoPacket.Codecs.ICodec<gl
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="BitsetMessage"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct BitsetMessageRef : global::ProtoPacket.Test.Structs.Bitsets.IBitsetMessageView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BitsetMessageRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A bitset field.
+    /// </summary>
+    public global::ProtoPacket.Bitset? One => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetMessageView.One => One;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="BitsetMessage"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class BitsetMessageBuf : global::ProtoPacket.Test.Structs.Bitsets.IBitsetMessageView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private BitsetMessageBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetMessageView.One => AsRef().One;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static BitsetMessageBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageCodec>(bytes);
+        return new BitsetMessageBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static BitsetMessageBuf From(global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage value)
+    {
+        return new BitsetMessageBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static BitsetMessageBuf From(global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef value)
+    {
+        return new BitsetMessageBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Bitset? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="BitsetMessage"/>, from the values of the program.
+/// </summary>
+public readonly struct BitsetMessageBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder>
+{
+    /// <summary>
+    /// A bitset field.
+    /// </summary>
+    public global::ProtoPacket.Bitset? One { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder From(global::ProtoPacket.Test.Structs.Bitsets.BitsetMessage value)
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder
+        {
+            One = value.One,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Bitsets.BitsetMessageBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.One is not null ? 1UL << 0 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.One is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(ref writer, value0, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="BitsetMessage"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IBitsetMessageView
+{
+    /// <summary>
+    /// A bitset field.
+    /// </summary>
+    global::ProtoPacket.Bitset? One { get; }
 }

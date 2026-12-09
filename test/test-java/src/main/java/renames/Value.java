@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonWriter;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with renamed cases.
@@ -35,11 +36,11 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface Value extends Packet, Comparable<Value> {
+public sealed interface Value extends Packet, Comparable<Value>, ValueView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<Value> CODEC = Named.variant(Value::decode, Value::readJson);
+    Codec<Value> CODEC = Named.variant(Value::decode, ValueRef::validate, Value::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -47,6 +48,16 @@ public sealed interface Value extends Packet, Comparable<Value> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Integer> asNumber() {
+        return this instanceof Number that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Byte> asUnrecognized() {
+        return this instanceof Unrecognized_ that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(Value other) {

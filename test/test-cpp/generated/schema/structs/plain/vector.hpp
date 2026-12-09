@@ -22,6 +22,75 @@ inline std::strong_ordering operator<=>(const Vector& a, const Vector& b) {
     return proto_packet::compare(a.z, b.z);
 }
 
+inline proto_packet::Result<VectorRef> VectorRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Vector>, VectorRef>(bytes);
+}
+
+inline Vector VectorRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::plain::Vector>>(encoded_);
+}
+
+inline VectorBuf VectorRef::to_buf() const {
+    return proto_packet::codec::copied_buf<VectorBuf>(encoded_);
+}
+
+inline float VectorRef::x() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::F32>(encoded_.subspan(0, 4));
+}
+
+inline float VectorRef::y() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::F32>(encoded_.subspan(4, 4));
+}
+
+inline float VectorRef::z() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::F32>(encoded_.subspan(8, 4));
+}
+
+inline proto_packet::Result<VectorMut> VectorMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Vector>, VectorMut>(bytes);
+}
+
+inline Vector VectorMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error VectorMut::set_x(float value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 0, value);
+}
+
+inline proto_packet::Error VectorMut::set_y(float value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 4, value);
+}
+
+inline proto_packet::Error VectorMut::set_z(float value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 8, value);
+}
+
+inline proto_packet::Result<VectorBuf> VectorBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::plain::Vector>, VectorBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<VectorBuf> VectorBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::plain::Vector>, VectorBuf>(source);
+}
+
+inline Vector VectorBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error VectorBuf::set_x(float value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 0, value);
+}
+
+inline proto_packet::Error VectorBuf::set_y(float value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 4, value);
+}
+
+inline proto_packet::Error VectorBuf::set_z(float value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 8, value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -112,6 +181,26 @@ inline Error Type<::structs::plain::Vector>::read_json(JsonReader& in, Value& va
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::plain::Vector>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<F32>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<F32>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<F32>(p + 8, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::plain::Vector>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

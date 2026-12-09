@@ -6,6 +6,8 @@
 
 namespace renames {
 
+class NodeBuf;
+
 /// A struct held by a renamed struct.
 ///
 /// ```pps
@@ -25,6 +27,125 @@ inline bool operator==(const Node& a, const Node& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Node& a, const Node& b);
 
+/// A view of an encoded `Node`, whose bytes were checked like decoding.
+class NodeRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NodeRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NodeRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Node`.
+    Node decode() const;
+
+    /// Copies the bytes to a buf.
+    NodeBuf to_buf() const;
+
+    /// The value.
+    std::uint8_t value() const noexcept;
+
+private:
+    friend class proto_packet::Result<NodeRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    NodeRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Node` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class NodeMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NodeMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NodeMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    NodeRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Node`.
+    Node decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<NodeMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    NodeMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Node` that owns its bytes, which were checked like decoding.
+class NodeBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NodeBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Node`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<NodeBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NodeBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    NodeRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    NodeMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Node`.
+    Node decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<NodeBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    NodeBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace renames
 
 namespace proto_packet::codec {
@@ -33,6 +154,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::renames::Node> : FixedTraits<1> {
     using Value = ::renames::Node;
+    using Ref = ::renames::NodeRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -40,6 +162,8 @@ struct Type<::renames::Node> : FixedTraits<1> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

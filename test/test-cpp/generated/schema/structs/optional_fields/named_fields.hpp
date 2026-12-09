@@ -16,6 +16,55 @@ inline std::strong_ordering operator<=>(const NamedFields& a, const NamedFields&
     return proto_packet::compare(a.one, b.one);
 }
 
+inline proto_packet::Result<NamedFieldsRef> NamedFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::optional_fields::NamedFields>, NamedFieldsRef>(bytes);
+}
+
+inline NamedFields NamedFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::optional_fields::NamedFields>>(encoded_);
+}
+
+inline NamedFieldsBuf NamedFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<NamedFieldsBuf>(encoded_);
+}
+
+inline std::optional<::structs::optional_fields::GeneralFieldsRef> NamedFieldsRef::one() const noexcept {
+    if ((encoded_[0] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::structs::optional_fields::GeneralFields>>(proto_packet::codec::entry_at(encoded_.subspan(1), 1, 0));
+}
+
+inline proto_packet::Result<NamedFieldsMut> NamedFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::optional_fields::NamedFields>, NamedFieldsMut>(bytes);
+}
+
+inline NamedFields NamedFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<NamedFieldsBuf> NamedFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::optional_fields::NamedFields>, NamedFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<NamedFieldsBuf> NamedFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::optional_fields::NamedFields>, NamedFieldsBuf>(source);
+}
+
+inline NamedFields NamedFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error NamedFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Type<::structs::optional_fields::GeneralFields>>(encoded_, 1, 1, 0, value, 0, 1U);
+}
+
+inline void NamedFieldsBuf::clear_one() {
+    proto_packet::codec::clear_entry(encoded_, 1, 1, 0, 0, 1U);
+}
+
 } // namespace structs::optional_fields
 
 namespace proto_packet::codec {
@@ -85,6 +134,46 @@ inline Error Type<::structs::optional_fields::NamedFields>::read_json(JsonReader
         }
         return in.skip();
     });
+}
+
+inline Error Type<::structs::optional_fields::NamedFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 1); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_padding(p[0], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(1), 1);
+    if (const Error error = check_entry_slot<Type<::structs::optional_fields::GeneralFields>>(entries, (p[0] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::optional_fields::NamedFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 1;
+    if (const Error error = measure_slot_source<Type<::structs::optional_fields::GeneralFields>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::optional_fields::NamedFields>::write(const Builder& value, std::uint8_t* out) {
+    out[0] = static_cast<std::uint8_t>((value.one ? 1U : 0U));
+    EntryWriter entries(out + 1, 1);
+    entries.end(write_slot_source<Type<::structs::optional_fields::GeneralFields>>(value.one, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

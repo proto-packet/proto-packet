@@ -235,8 +235,8 @@ func (e *Encoder) Limit(start int) {
 	}
 }
 
-// Variant writes a variant, or fails when it has no case.
-func (e *Encoder) Variant(v Variant) {
+// Variant writes a variant, or a builder of one, & fails when it has no case.
+func (e *Encoder) Variant(v Encodable) {
 	if v == nil {
 		e.Fail(ErrInvalidVariant)
 		return

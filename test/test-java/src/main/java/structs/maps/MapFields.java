@@ -56,12 +56,13 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class MapFields implements Packet, Comparable<MapFields> {
+public final class MapFields implements Packet, Comparable<MapFields>, MapFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<MapFields> CODEC =
-            Named.struct(Codec.VARIABLE, MapFields::decode, MapFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE, MapFields::decode, MapFieldsRef::validate, MapFields::readJson);
 
     private static final Codec<SortedMap<Integer, Long>> ONE_CODEC =
             Containers.map(Scalars.U32, Scalars.U64);

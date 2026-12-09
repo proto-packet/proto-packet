@@ -10,6 +10,7 @@ from typing import Any, Final, NamedTuple, NoReturn, Self
 
 from proto_packet._codec import (
     MAX_LEN,
+    MAX_NESTED_LEVELS,
     Codec,
     check_encode_level,
     check_len,
@@ -31,9 +32,6 @@ from proto_packet._json import (
 )
 from proto_packet._text import base64_from_text, base64_text, tag_from_text
 from proto_packet._values import Some
-
-MAX_NESTED_LEVELS: Final = 64
-"""The most levels a value nests: a struct, a message & a variant is each a level."""
 
 _U16: Final = struct.Struct("<H")
 _MESSAGE_HEAD: Final = struct.Struct("<HQ")
@@ -245,6 +243,9 @@ class Lazy[T](Codec[T]):
     def raw(self, v: T) -> Any:
         return self._codec().raw(v)
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return self._codec().read(m, s, e)
+
     def decode_packed(self, b: bytes, s: int, e: int, levels: int) -> tuple[T, ...]:
         return self._codec().decode_packed(b, s, e, levels)
 
@@ -278,6 +279,7 @@ _FORWARDED: Final = (
     "read_key_text",
     "of",
     "raw",
+    "read",
     "decode_packed",
     "encode_packed",
     "write_absent",
@@ -313,6 +315,10 @@ class EnumCodec[E: enum.IntEnum](Codec[E | int]):
 
     def encode(self, v: E | int, out: bytearray, levels: int) -> None:
         out += _U16.pack(self.raw(v))
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        tag: int = _U16.unpack_from(m, s)[0]
+        return self._by_tag.get(tag, tag)
 
     def of(self, raw: Any) -> E | int:
         if raw == 0:
@@ -362,7 +368,19 @@ class EnumCodec[E: enum.IntEnum](Codec[E | int]):
 class Field:
     """A field of a struct or a message, for its JSON & its order."""
 
-    __slots__ = ("attr", "codec", "is_optional", "is_some", "name", "prefix", "tag")
+    __slots__ = (
+        "at",
+        "attr",
+        "bit",
+        "codec",
+        "entry",
+        "flag",
+        "is_optional",
+        "is_some",
+        "name",
+        "prefix",
+        "tag",
+    )
 
     name: str
     """The name in the schema."""
@@ -385,6 +403,21 @@ class Field:
     prefix: str
     """The start of the JSON entry of the field, after the entry before it."""
 
+    at: int | None
+    """The offset of a field of a struct in whole bytes."""
+
+    bit: int | None
+    """The bit of a field of a struct stored as a bit, from the start of the struct."""
+
+    entry: int | None
+    """The index of the entry of the tail of a field of a struct stored there."""
+
+    flag: int | None
+    """The presence bit of an optional field of a struct, from the start of the struct.
+
+    - An optional field without one is absent as zeros, or as an empty entry of the tail.
+    """
+
     def __init__(
         self,
         name: str,
@@ -394,6 +427,10 @@ class Field:
         tag: int = 0,
         optional: bool = False,
         some: bool = False,
+        at: int | None = None,
+        bit: int | None = None,
+        entry: int | None = None,
+        flag: int | None = None,
     ) -> None:
         self.name = name
         self.attr = attr
@@ -402,6 +439,10 @@ class Field:
         self.is_optional = optional or tag != 0
         self.is_some = some
         self.prefix = f",{json_string(name)}:"
+        self.at = at
+        self.bit = bit
+        self.entry = entry
+        self.flag = flag
 
     def read_element(self, j: Any, levels: int) -> Any:
         """Reads the field from its element of the JSON array of a struct."""
@@ -445,25 +486,52 @@ def _key_of(fields: tuple[Field, ...], v: object) -> tuple[Any, ...]:
     return tuple(keys)
 
 
-class StructCodec[T](Codec[T]):
+class PacketCodec[T](Codec[T]):
+    """A struct, a message or a variant, whose bytes its `Ref` class reads in place."""
+
+    __slots__ = ("_cls", "_ref")
+
+    def __init__(
+        self,
+        cls: type[T],
+        ref: type[Any],
+        size: int | None,
+        *,
+        is_variant: bool = False,
+    ) -> None:
+        super().__init__(size, is_never_zero=is_variant)
+        self._cls: type[T] = cls
+        self._ref: type[Any] = ref
+        ref._codec = self
+        register(self, cls)
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return self._ref._at(m[s:e])
+
+
+class StructCodec[T](PacketCodec[T]):
     """A struct: its fields in whole bytes, its bits, its end list & its variable-size fields.
 
     - Its JSON is an object of its fields, & a reader also takes an array of them.
+    - A variable-size struct has its end list at `ends`.
     """
 
-    __slots__ = ("_by_name", "_cls", "_fields")
+    __slots__ = ("_by_name", "_ends", "_entries", "_fields")
 
-    def __init__(self, cls: type[T], size: int | None) -> None:
-        super().__init__(size)
-        self._cls: type[T] = cls
+    def __init__(
+        self, cls: type[T], ref: type[Any], size: int | None, ends: int = 0
+    ) -> None:
+        super().__init__(cls, ref, size)
         self._fields: tuple[Field, ...] = ()
         self._by_name: dict[str, int] = {}
-        register(self, cls)
+        self._ends: int = ends
+        self._entries: int = 0
 
     def define(self, *fields: Field) -> None:
         """Defines the fields, in the order they are declared."""
         self._fields = fields
         self._by_name = {field.name: index for index, field in enumerate(fields)}
+        self._entries = sum(field.entry is not None for field in fields)
 
     def key(self, v: T) -> Any:
         return _key_of(self._fields, v)
@@ -504,32 +572,33 @@ class StructCodec[T](Codec[T]):
         return self._cls(*values)
 
 
-class MessageCodec[M: Message](Codec[M]):
+class MessageCodec[M: Message](PacketCodec[M]):
     """A message: its tags, its end list & its fields, or no bytes when it has no fields.
 
     - Its JSON is an object of its known fields, & then of its unknown fields by tag.
     - An unknown field is the text of its tag & the base-64 of its value.
+    - A value to encode without unknown fields needn't have them. (ex: a builder)
     """
 
-    __slots__ = ("_by_name", "_by_tag", "_cls", "_fields")
+    __slots__ = ("_by_name", "_by_tag", "_fields", "_tags")
 
-    def __init__(self, cls: type[M]) -> None:
-        super().__init__(None)
-        self._cls: type[M] = cls
+    def __init__(self, cls: type[M], ref: type[Any]) -> None:
+        super().__init__(cls, ref, None)
         self._fields: tuple[Field, ...] = ()
         self._by_name: dict[str, int] = {}
         self._by_tag: dict[str, int] = {}
-        register(self, cls)
+        self._tags: frozenset[int] = frozenset()
 
     def define(self, *fields: Field) -> None:
         """Defines the fields, in the order they are declared."""
         self._fields = fields
         self._by_name = {field.name: index for index, field in enumerate(fields)}
         self._by_tag = {str(field.tag): index for index, field in enumerate(fields)}
+        self._tags = frozenset(field.tag for field in fields)
 
     def encode(self, v: M, out: bytearray, levels: int) -> None:
         check_encode_level(levels)
-        if not v.unknown_fields:
+        if not getattr(v, "unknown_fields", ()):
             self.encode_fields(v, out, levels)
             return
         unknown: list[UnknownField] = self._unknown_fields(v)
@@ -552,7 +621,7 @@ class MessageCodec[M: Message](Codec[M]):
 
     def _unknown_fields(self, v: M) -> list[UnknownField]:
         """Gets the unknown fields by tag, which are not tags the message knows."""
-        unknown: list[UnknownField] = sorted(v.unknown_fields, key=_tag)
+        unknown: list[UnknownField] = sorted(getattr(v, "unknown_fields", ()), key=_tag)
         last: int = 0
         for tag, _ in unknown:
             if tag <= last or tag > 0xFFFF or str(tag) in self._by_tag:
@@ -635,7 +704,7 @@ class Case:
         self.tag_bytes = _U16.pack(tag)
 
 
-class VariantCodec[V](Codec[V]):
+class VariantCodec[V](PacketCodec[V]):
     """A variant: the `u16` of the tag number of its case, & the value of the case.
 
     - A case it doesn't know is kept as its tag number & its encoded value.
@@ -643,16 +712,19 @@ class VariantCodec[V](Codec[V]):
     - An unknown case is the text of its tag & the base-64 of its value.
     """
 
-    __slots__ = ("_by_class", "_by_name", "_by_tag", "_cls", "_unrecognized")
+    __slots__ = ("_by_class", "_by_name", "_by_tag", "_unrecognized")
 
-    def __init__(self, cls: type[V], unrecognized: Callable[[int, bytes], V]) -> None:
-        super().__init__(None, is_never_zero=True)
-        self._cls: type[V] = cls
+    def __init__(
+        self,
+        cls: type[V],
+        unrecognized: Callable[[int, bytes], V],
+        ref: type[Any],
+    ) -> None:
+        super().__init__(cls, ref, None, is_variant=True)
         self._unrecognized: Callable[[int, bytes], V] = unrecognized
         self._by_tag: dict[int, Case] = {}
         self._by_name: dict[str, Case] = {}
         self._by_class: dict[object, Case] = {}
-        register(self, cls)
         if isinstance(unrecognized, type):
             register(self, unrecognized)
 
@@ -688,6 +760,12 @@ class VariantCodec[V](Codec[V]):
         check_encode_level(levels)
         case: Case | None = self._by_class.get(type(v))
         start: int = len(out)
+        if case is None and isinstance(v, self._ref):
+            ref: Any = v
+            case = self._by_tag.get(ref.tag)
+            if case is None:
+                out += ref._m
+                return
         if case is None:
             tag, value = self._unrecognized_parts(v)
             out += _U16.pack(tag)
@@ -776,7 +854,7 @@ def _tag(field: tuple[int, bytes]) -> int:
     return field[0]
 
 
-def message_fields(b: bytes, s: int, e: int) -> list[tuple[int, int, int]]:
+def message_fields(b: Buffer, s: int, e: int) -> list[tuple[int, int, int]]:
     """Gets the tag, the start & the end of each field of the message from `s` to `e`."""
     if s == e:
         return []

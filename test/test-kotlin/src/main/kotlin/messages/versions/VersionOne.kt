@@ -33,17 +33,17 @@ import io.github.protopacket.types.UnknownField
 class VersionOne
 private constructor(
     /** The id. */
-    val id: Int?,
+    override val id: Int?,
     /** The name. */
-    val name: String?,
+    override val name: String?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<VersionOne> {
+) : Packet, Comparable<VersionOne>, VersionOneView {
     /** Creates a new [VersionOne]. */
     constructor(
         id: Int? = null,
@@ -151,7 +151,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<VersionOne> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<VersionOne> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    VersionOneRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(2, 4)
 

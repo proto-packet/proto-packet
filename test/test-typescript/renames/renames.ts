@@ -28,9 +28,10 @@ export interface Vec3 {
 }
 
 /** The codec of {@link Vec3}, with its binary & JSON functions. */
-export const Vec3: pp.Struct<Vec3> = pp.struct({
+export const Vec3: pp.Struct<Vec3, Vec3Ref> = pp.struct({
   size: 8,
   fields: ['x', 'set_y'],
+  ref: () => Vec3Ref,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u32(value.first);
@@ -39,6 +40,9 @@ export const Vec3: pp.Struct<Vec3> = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { first: r.u32(start), setY: r.u32(start + 4) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u32.compare(a.first, b.first);
@@ -55,6 +59,59 @@ export const Vec3: pp.Struct<Vec3> = pp.struct({
     return { first: pp.required(pp.u32, f[0], levels), setY: pp.required(pp.u32, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link Vec3}, which its native value & its forms have. */
+export interface Vec3View {
+  /** A field renamed in TypeScript. */
+  readonly first: number;
+
+  /** A field in snake case. */
+  readonly setY: number;
+}
+
+/** A ref of an encoded {@link Vec3}, which reads each field when it is got. */
+export class Vec3Ref extends pp.PacketRef<Vec3> implements Vec3View {
+  protected override get $type(): pp.Struct<Vec3, Vec3Ref> {
+    return Vec3;
+  }
+
+  /** A field renamed in TypeScript. */
+  get first(): number {
+    return this.$r.u32(this.$start);
+  }
+
+  /** A field in snake case. */
+  get setY(): number {
+    return this.$r.u32(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link Vec3} in the program's bytes, whose fixed-size fields are set in place. */
+export class Vec3Mut extends Vec3Ref {
+  override get first(): number {
+    return super.first;
+  }
+
+  override set first(value: number) {
+    this.$setBytes(0, pp.u32, value);
+  }
+
+  override get setY(): number {
+    return super.setY;
+  }
+
+  override set setY(value: number) {
+    this.$setBytes(4, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Vec3}, which owns its bytes & sets each field. */
+export class Vec3Buf extends Vec3Mut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct that has the name of a type the generated code uses.
@@ -78,9 +135,10 @@ export interface Map_ {
 }
 
 /** The codec of {@link Map_}, with its binary & JSON functions. */
-export const Map_: pp.Struct<Map_> = pp.struct({
+export const Map_: pp.Struct<Map_, MapRef> = pp.struct({
   size: 2,
   fields: ['to_string', 'constructor'],
+  ref: () => MapRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.toString_);
@@ -89,6 +147,9 @@ export const Map_: pp.Struct<Map_> = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { toString_: r.u8(start), constructor_: r.u8(start + 1) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.toString_, b.toString_);
@@ -105,6 +166,59 @@ export const Map_: pp.Struct<Map_> = pp.struct({
     return { toString_: pp.required(pp.u8, f[0], levels), constructor_: pp.required(pp.u8, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link Map_}, which its native value & its forms have. */
+export interface MapView {
+  /** A field named like a member of every object. */
+  readonly toString_: number;
+
+  /** A field named like the constructor of every object. */
+  readonly constructor_: number;
+}
+
+/** A ref of an encoded {@link Map_}, which reads each field when it is got. */
+export class MapRef extends pp.PacketRef<Map_> implements MapView {
+  protected override get $type(): pp.Struct<Map_, MapRef> {
+    return Map_;
+  }
+
+  /** A field named like a member of every object. */
+  get toString_(): number {
+    return this.$r.u8(this.$start);
+  }
+
+  /** A field named like the constructor of every object. */
+  get constructor_(): number {
+    return this.$r.u8(this.$start + 1);
+  }
+}
+
+/** A ref of an encoded {@link Map_} in the program's bytes, whose fixed-size fields are set in place. */
+export class MapMut extends MapRef {
+  override get toString_(): number {
+    return super.toString_;
+  }
+
+  override set toString_(value: number) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  override get constructor_(): number {
+    return super.constructor_;
+  }
+
+  override set constructor_(value: number) {
+    this.$setBytes(1, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link Map_}, which owns its bytes & sets each field. */
+export class MapBuf extends MapMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A message with a renamed field & a field of a renamed type.
@@ -139,8 +253,9 @@ export interface Labeled {
 }
 
 /** The codec of {@link Labeled}, with its binary & JSON functions. */
-export const Labeled: pp.Message<Labeled> = pp.message({
+export const Labeled: pp.Message<Labeled, LabeledRef> = pp.message({
   fields: ['name:1?', 'coords:2?', 'map:3?'],
+  ref: () => LabeledRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Labeled.tags);
@@ -183,6 +298,23 @@ export const Labeled: pp.Message<Labeled> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+        case 2:
+          Vec3.check(r, m.fixed(8), m.end, levels - 1);
+          break;
+        case 3:
+          Map_.check(r, m.fixed(2), m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.pageTitle !== undefined) {
@@ -204,6 +336,75 @@ export const Labeled: pp.Message<Labeled> = pp.message({
     };
   },
 });
+
+/** The read-only fields of {@link Labeled}, which its native value & its forms have. */
+export interface LabeledView {
+  /** A field renamed in TypeScript, with a rename in snake case like a name in the schema. */
+  readonly pageTitle?: string | undefined;
+
+  /** A field of a renamed type. */
+  readonly coords?: Vec3View | undefined;
+
+  /** A field of a type with an escaped name. */
+  readonly map?: MapView | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Labeled}, which finds each field when it is got. */
+export class LabeledRef extends pp.MessageRef<Labeled> implements LabeledView {
+  protected override get $type(): pp.Message<Labeled, LabeledRef> {
+    return Labeled;
+  }
+
+  /** A field renamed in TypeScript, with a rename in snake case like a name in the schema. */
+  get pageTitle(): string | undefined {
+    return this.$get(1, pp.string);
+  }
+
+  /** A field of a renamed type. */
+  get coords(): Vec3Ref | undefined {
+    return this.$get(2, Vec3);
+  }
+
+  /** A field of a type with an escaped name. */
+  get map(): MapRef | undefined {
+    return this.$get(3, Map_);
+  }
+}
+
+/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+export class LabeledBuf extends LabeledRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get pageTitle(): string | undefined {
+    return super.pageTitle;
+  }
+
+  override set pageTitle(value: string | undefined) {
+    this.$set(1, pp.string, value);
+  }
+
+  override get coords(): Vec3Ref | undefined {
+    return super.coords;
+  }
+
+  override set coords(value: pp.Build<Vec3> | undefined) {
+    this.$set(2, Vec3, value);
+  }
+
+  override get map(): MapRef | undefined {
+    return super.map;
+  }
+
+  override set map(value: pp.Build<Map_> | undefined) {
+    this.$set(3, Map_, value);
+  }
+}
 
 /**
  * An enum renamed in TypeScript, with a renamed case.
@@ -261,7 +462,7 @@ export type Value =
   | pp.UnknownCase;
 
 /** The codec of {@link Value}, with its binary & JSON functions. */
-export const Value: pp.Variant<Value> = pp.variant({
+export const Value: pp.Variant<Value, ValueRef, ValueBuf> = pp.variant({
   cases: ['Number:1', 'Shade:2'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -290,6 +491,27 @@ export const Value: pp.Variant<Value> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        Tone.check(r, r.exact(start + 2, end, 2), end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Int', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'Shade', value: Tone.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Int':
@@ -309,6 +531,32 @@ export const Value: pp.Variant<Value> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link Value}, which its native value & its forms have. */
+export type ValueView =
+  | {
+      /** A case renamed in TypeScript. */
+      readonly case: 'Int';
+      readonly value: number;
+    }
+  | {
+      /** A case of a renamed enum. */
+      readonly case: 'Shade';
+      readonly value: Tone;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Value}, with its case & the view of its value. */
+export type ValueRef = pp.VariantRef<Value> & ValueView;
+
+/** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */
+export type ValueBuf = pp.VariantBuf<Value> & ValueView;
+
+/** The class of the refs of {@link Value}. */
+export const ValueRef: pp.PacketClass<Value, ValueRef> = Value.Ref;
+
+/** The class of the bufs of {@link Value}. */
+export const ValueBuf: pp.PacketClass<Value, ValueBuf> = Value.Buf;
 
 /**
  * A service renamed in TypeScript, with a renamed call & calls named like members of every object.

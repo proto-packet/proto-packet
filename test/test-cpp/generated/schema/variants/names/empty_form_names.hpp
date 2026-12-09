@@ -24,6 +24,55 @@ inline std::strong_ordering operator<=>(const EmptyFormNames& a, const EmptyForm
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::names::EmptyFormNames>>(a, b);
 }
 
+inline proto_packet::Result<EmptyFormNamesRef> EmptyFormNamesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::names::EmptyFormNames>, EmptyFormNamesRef>(bytes);
+}
+
+inline EmptyFormNames EmptyFormNamesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::names::EmptyFormNames>>(encoded_);
+}
+
+inline EmptyFormNamesBuf EmptyFormNamesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<EmptyFormNamesBuf>(encoded_);
+}
+
+inline std::uint16_t EmptyFormNamesRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes EmptyFormNamesRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline bool EmptyFormNamesRef::is_ref() const noexcept {
+    return tag() == 1;
+}
+
+inline bool EmptyFormNamesRef::is_view() const noexcept {
+    return tag() == 2;
+}
+
+inline proto_packet::Result<EmptyFormNamesBuf> EmptyFormNamesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::names::EmptyFormNames>, EmptyFormNamesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<EmptyFormNamesBuf> EmptyFormNamesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::names::EmptyFormNames>, EmptyFormNamesBuf>(source);
+}
+
+inline EmptyFormNames EmptyFormNamesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline void EmptyFormNamesBuf::set_ref() {
+    proto_packet::codec::set_empty_case(encoded_, 1);
+}
+
+inline void EmptyFormNamesBuf::set_view() {
+    proto_packet::codec::set_empty_case(encoded_, 2);
+}
+
 } // namespace variants::names
 
 namespace proto_packet::codec {
@@ -146,6 +195,45 @@ inline Error Type<::variants::names::EmptyFormNames>::read_json(JsonReader& in, 
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::variants::names::EmptyFormNames>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1:
+        case 2: {
+            return read_empty_case(rest);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::variants::names::EmptyFormNames>::measure(const Builder&, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    len += 2;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::variants::names::EmptyFormNames>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_tag(out, 1);
+        }
+        default: {
+            return write_tag(out, 2);
+        }
+    }
 }
 
 } // namespace proto_packet::codec

@@ -8,6 +8,8 @@
 
 namespace variants::fields {
 
+class VariantMessageBuf;
+
 /// A message with variant fields.
 ///
 /// ```pps
@@ -42,14 +44,133 @@ inline bool operator==(const VariantMessage& a, const VariantMessage& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const VariantMessage& a, const VariantMessage& b);
 
+/// A view of an encoded `VariantMessage`, whose bytes were checked like decoding.
+class VariantMessageRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VariantMessageRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VariantMessageRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `VariantMessage`.
+    VariantMessage decode() const;
+
+    /// Copies the bytes to a buf.
+    VariantMessageBuf to_buf() const;
+
+    /// A variant field.
+    std::optional<::variants::shapes::ShapeRef> one() const noexcept;
+
+    /// A list of variants.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Type<::variants::shapes::Shape>>> two() const noexcept;
+
+    /// A map of variant keys & values.
+    std::optional<proto_packet::MapRef<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<VariantMessageRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    VariantMessageRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `VariantMessage` that owns its bytes, which were checked like decoding.
+class VariantMessageBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VariantMessageBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `VariantMessage`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<VariantMessageBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VariantMessageBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    VariantMessageRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `VariantMessage`.
+    VariantMessage decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+private:
+    friend class proto_packet::Result<VariantMessageBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    VariantMessageBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `VariantMessage` to encode, whose values can be borrowed.
+struct VariantMessageBuilder {
+    /// A variant field.
+    std::optional<::variants::shapes::ShapeBuilder> one;
+
+    /// A list of variants.
+    std::optional<proto_packet::build::List<::variants::shapes::ShapeBuilder>> two;
+
+    /// A map of variant keys & values.
+    std::optional<proto_packet::build::Map<::variants::shapes::ShapeBuilder, ::variants::shapes::ShapeBuilder>> three;
+};
+
 } // namespace variants::fields
 
 namespace proto_packet::codec {
 
 /// The codec of `VariantMessage`.
 template <>
-struct Type<::variants::fields::VariantMessage> : Traits {
+struct Type<::variants::fields::VariantMessage> : MessageTraits {
     using Value = ::variants::fields::VariantMessage;
+    using Ref = ::variants::fields::VariantMessageRef;
+    using Builder = ::variants::fields::VariantMessageBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
 
@@ -58,6 +179,9 @@ struct Type<::variants::fields::VariantMessage> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

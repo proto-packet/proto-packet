@@ -6,6 +6,8 @@
 
 namespace variants::names {
 
+class FunctionNamesBuf;
+
 /// A variant with cases named like the forms of a type, or with getters named like their functions.
 ///
 /// ```pps
@@ -56,6 +58,135 @@ inline bool operator==(const FunctionNames& a, const FunctionNames& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const FunctionNames& a, const FunctionNames& b);
 
+/// A view of an encoded `FunctionNames`, whose bytes were checked like decoding.
+class FunctionNamesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FunctionNamesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FunctionNamesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// Copies the bytes to a buf.
+    FunctionNamesBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `Bytes` case, if the variant is it.
+    std::optional<std::uint8_t> as_bytes() const noexcept;
+
+    /// Gets the value of the `Ref` case, if the variant is it.
+    std::optional<std::uint8_t> as_ref() const noexcept;
+
+    /// Gets the value of the `Variant` case, if the variant is it.
+    std::optional<std::uint8_t> as_variant() const noexcept;
+
+    /// Gets the value of the `View` case, if the variant is it.
+    std::optional<std::uint8_t> as_view() const noexcept;
+
+private:
+    friend class proto_packet::Result<FunctionNamesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FunctionNamesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `FunctionNames` that owns its bytes, which were checked like decoding.
+class FunctionNamesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FunctionNamesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `FunctionNames`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<FunctionNamesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FunctionNamesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    FunctionNamesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// Sets the variant to the `Bytes` case.
+    proto_packet::Error set_bytes(std::uint8_t value);
+
+    /// Sets the variant to the `Ref` case.
+    proto_packet::Error set_ref(std::uint8_t value);
+
+    /// Sets the variant to the `Variant` case.
+    proto_packet::Error set_variant(std::uint8_t value);
+
+    /// Sets the variant to the `View` case.
+    proto_packet::Error set_view(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<FunctionNamesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    FunctionNamesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `FunctionNames` to encode, whose values can be borrowed.
+struct FunctionNamesBuilder {
+    /// A case whose getter is named like the function that gets the bytes of an encoded variant.
+    struct Bytes {
+        std::uint8_t value = {};
+    };
+
+    /// A case named like the ref of a type, whose getter is named like the function that borrows an
+    /// owned encoded variant.
+    struct Ref {
+        std::uint8_t value = {};
+    };
+
+    /// A case whose getter is named like the function that gets the variant of a ref.
+    struct Variant {
+        std::uint8_t value = {};
+    };
+
+    /// A case named like the view of a type.
+    struct View {
+        std::uint8_t value = {};
+    };
+
+    /// The case.
+    std::variant<Bytes, Ref, Variant, View> value = Bytes{};
+};
+
 } // namespace variants::names
 
 namespace proto_packet::codec {
@@ -64,6 +195,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::names::FunctionNames> : VariantTraits {
     using Value = ::variants::names::FunctionNames;
+    using Ref = ::variants::names::FunctionNamesRef;
+    using Builder = ::variants::names::FunctionNamesBuilder;
 
     static constexpr std::array<std::uint16_t, 4> tags = {1, 2, 3, 4};
 
@@ -72,6 +205,9 @@ struct Type<::variants::names::FunctionNames> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

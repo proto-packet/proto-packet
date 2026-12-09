@@ -38,12 +38,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class EnumFields implements Packet, Comparable<EnumFields> {
+public final class EnumFields implements Packet, Comparable<EnumFields>, EnumFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<EnumFields> CODEC =
-            Named.struct(7, EnumFields::decode, EnumFields::readJson);
+            Named.struct(7, EnumFields::decode, EnumFieldsRef::validate, EnumFields::readJson);
 
     private Color one;
     private Color two;

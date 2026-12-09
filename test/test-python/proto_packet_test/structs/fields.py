@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 import uuid
 
 import proto_packet as pp
@@ -220,6 +221,567 @@ class NamedFields(pp.Struct):
     """A same-file field."""
 
 
+class GeneralFieldsView(typing.Protocol):
+    """The fields of a `GeneralFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> bool: ...
+
+    @property
+    def two(self) -> uuid.UUID: ...
+
+    @property
+    def three(self) -> str: ...
+
+    @property
+    def four(self) -> str: ...
+
+
+class GeneralFieldsRef(pp.StructRef[GeneralFields]):
+    """The encoded bytes of a `GeneralFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> bool:
+        value: bool = self._get(0)
+        return value
+
+    @property
+    def two(self) -> uuid.UUID:
+        value: uuid.UUID = self._get(1)
+        return value
+
+    @property
+    def three(self) -> str:
+        value: str = self._get(2)
+        return value
+
+    @property
+    def four(self) -> str:
+        value: str = self._get(3)
+        return value
+
+
+class GeneralFieldsMut(pp.StructMut[GeneralFields], GeneralFieldsRef):
+    """The encoded bytes of a `GeneralFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> bool:
+        value: bool = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: bool) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> uuid.UUID:
+        value: uuid.UUID = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: uuid.UUID) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> str:
+        value: str = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: str) -> None:
+        self._set(2, value)
+
+
+class GeneralFieldsBuf(
+    pp.StructBuf[GeneralFields, GeneralFieldsView], GeneralFieldsMut
+):
+    """The owned encoded bytes of a `GeneralFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def four(self) -> str:
+        value: str = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: str) -> None:
+        self._set(3, value)
+
+
+class IntegerFieldsView(typing.Protocol):
+    """The fields of a `IntegerFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> int: ...
+
+    @property
+    def two(self) -> int: ...
+
+    @property
+    def three(self) -> int: ...
+
+    @property
+    def four(self) -> int: ...
+
+    @property
+    def five(self) -> int: ...
+
+    @property
+    def six(self) -> int: ...
+
+    @property
+    def seven(self) -> int: ...
+
+    @property
+    def eight(self) -> int: ...
+
+    @property
+    def nine(self) -> int: ...
+
+    @property
+    def ten(self) -> int: ...
+
+
+class IntegerFieldsRef(pp.StructRef[IntegerFields]):
+    """The encoded bytes of a `IntegerFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def two(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @property
+    def three(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @property
+    def four(self) -> int:
+        value: int = self._get(3)
+        return value
+
+    @property
+    def five(self) -> int:
+        value: int = self._get(4)
+        return value
+
+    @property
+    def six(self) -> int:
+        value: int = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> int:
+        value: int = self._get(6)
+        return value
+
+    @property
+    def eight(self) -> int:
+        value: int = self._get(7)
+        return value
+
+    @property
+    def nine(self) -> int:
+        value: int = self._get(8)
+        return value
+
+    @property
+    def ten(self) -> int:
+        value: int = self._get(9)
+        return value
+
+
+class IntegerFieldsMut(pp.StructMut[IntegerFields], IntegerFieldsRef):
+    """The encoded bytes of a `IntegerFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: int) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: int) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> int:
+        value: int = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: int) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> int:
+        value: int = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: int) -> None:
+        self._set(4, value)
+
+    @property
+    def six(self) -> int:
+        value: int = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: int) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> int:
+        value: int = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: int) -> None:
+        self._set(6, value)
+
+    @property
+    def eight(self) -> int:
+        value: int = self._get(7)
+        return value
+
+    @eight.setter
+    def eight(self, value: int) -> None:
+        self._set(7, value)
+
+    @property
+    def nine(self) -> int:
+        value: int = self._get(8)
+        return value
+
+    @nine.setter
+    def nine(self, value: int) -> None:
+        self._set(8, value)
+
+    @property
+    def ten(self) -> int:
+        value: int = self._get(9)
+        return value
+
+    @ten.setter
+    def ten(self, value: int) -> None:
+        self._set(9, value)
+
+
+class IntegerFieldsBuf(
+    pp.StructBuf[IntegerFields, IntegerFieldsView], IntegerFieldsMut
+):
+    """The owned encoded bytes of a `IntegerFields`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class FloatFieldsView(typing.Protocol):
+    """The fields of a `FloatFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> float: ...
+
+    @property
+    def two(self) -> float: ...
+
+
+class FloatFieldsRef(pp.StructRef[FloatFields]):
+    """The encoded bytes of a `FloatFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> float:
+        value: float = self._get(0)
+        return value
+
+    @property
+    def two(self) -> float:
+        value: float = self._get(1)
+        return value
+
+
+class FloatFieldsMut(pp.StructMut[FloatFields], FloatFieldsRef):
+    """The encoded bytes of a `FloatFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> float:
+        value: float = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: float) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> float:
+        value: float = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: float) -> None:
+        self._set(1, value)
+
+
+class FloatFieldsBuf(pp.StructBuf[FloatFields, FloatFieldsView], FloatFieldsMut):
+    """The owned encoded bytes of a `FloatFields`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class TimeFieldsView(typing.Protocol):
+    """The fields of a `TimeFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.Nanotime: ...
+
+    @property
+    def two(self) -> pp.Microtime: ...
+
+    @property
+    def three(self) -> pp.Millitime: ...
+
+    @property
+    def four(self) -> pp.Date: ...
+
+    @property
+    def five(self) -> pp.Duration: ...
+
+
+class TimeFieldsRef(pp.StructRef[TimeFields]):
+    """The encoded bytes of a `TimeFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.Nanotime:
+        value: pp.Nanotime = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.Microtime:
+        value: pp.Microtime = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.Millitime:
+        value: pp.Millitime = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.Date:
+        value: pp.Date = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.Duration:
+        value: pp.Duration = self._get(4)
+        return value
+
+
+class TimeFieldsMut(pp.StructMut[TimeFields], TimeFieldsRef):
+    """The encoded bytes of a `TimeFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.Nanotime:
+        value: pp.Nanotime = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.Nanotime) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.Microtime:
+        value: pp.Microtime = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.Microtime) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.Millitime:
+        value: pp.Millitime = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.Millitime) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> pp.Date:
+        value: pp.Date = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.Date) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> pp.Duration:
+        value: pp.Duration = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.Duration) -> None:
+        self._set(4, value)
+
+
+class TimeFieldsBuf(pp.StructBuf[TimeFields, TimeFieldsView], TimeFieldsMut):
+    """The owned encoded bytes of a `TimeFields`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class ListFieldsView(typing.Protocol):
+    """The fields of a `ListFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> bytes | memoryview: ...
+
+    @property
+    def two(self) -> bytes | memoryview: ...
+
+    @property
+    def three(self) -> pp.MapView[str, int]: ...
+
+
+class ListFieldsRef(pp.StructRef[ListFields]):
+    """The encoded bytes of a `ListFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> memoryview:
+        value: memoryview = self._get(0)
+        return value
+
+    @property
+    def two(self) -> memoryview:
+        value: memoryview = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.MapRef[str, int]:
+        value: pp.MapRef[str, int] = self._get(2)
+        return value
+
+
+class ListFieldsMut(pp.StructMut[ListFields], ListFieldsRef):
+    """The encoded bytes of a `ListFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> memoryview:
+        value: memoryview = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: bytes | memoryview) -> None:
+        self._set(0, value)
+
+
+class ListFieldsBuf(pp.StructBuf[ListFields, ListFieldsView], ListFieldsMut):
+    """The owned encoded bytes of a `ListFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def two(self) -> memoryview:
+        value: memoryview = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: bytes | memoryview) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.MapRef[str, int]:
+        value: pp.MapRef[str, int] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.MapView[str, int]) -> None:
+        self._set(2, value)
+
+
+class NamedFieldsView(typing.Protocol):
+    """The fields of a `NamedFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> GeneralFieldsView: ...
+
+
+class NamedFieldsRef(pp.StructRef[NamedFields]):
+    """The encoded bytes of a `NamedFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> GeneralFieldsRef:
+        value: GeneralFieldsRef = self._get(0)
+        return value
+
+
+class NamedFieldsMut(pp.StructMut[NamedFields], NamedFieldsRef):
+    """The encoded bytes of a `NamedFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class NamedFieldsBuf(pp.StructBuf[NamedFields, NamedFieldsView], NamedFieldsMut):
+    """The owned encoded bytes of a `NamedFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> GeneralFieldsRef:
+        value: GeneralFieldsRef = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: GeneralFieldsView) -> None:
+        self._set(0, value)
+
+
 class _GeneralFields__Codec(pps.StructCodec[GeneralFields]):
     __slots__ = ()
 
@@ -373,12 +935,12 @@ class _NamedFields__Codec(pps.StructCodec[NamedFields]):
         pps.check_len(out, start)
 
 
-_GeneralFields = _GeneralFields__Codec(GeneralFields, None)
-_IntegerFields = _IntegerFields__Codec(IntegerFields, 62)
-_FloatFields = _FloatFields__Codec(FloatFields, 12)
-_TimeFields = _TimeFields__Codec(TimeFields, 36)
-_ListFields = _ListFields__Codec(ListFields, None)
-_NamedFields = _NamedFields__Codec(NamedFields, None)
+_GeneralFields = _GeneralFields__Codec(GeneralFields, GeneralFieldsRef, None, 21)
+_IntegerFields = _IntegerFields__Codec(IntegerFields, IntegerFieldsRef, 62)
+_FloatFields = _FloatFields__Codec(FloatFields, FloatFieldsRef, 12)
+_TimeFields = _TimeFields__Codec(TimeFields, TimeFieldsRef, 36)
+_ListFields = _ListFields__Codec(ListFields, ListFieldsRef, None, 3)
+_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, None, 0)
 
 _GeneralFields__S0 = struct.Struct("<16sIB")
 _IntegerFields__S0 = struct.Struct("<BHIQ16sbhiq16s")
@@ -390,39 +952,39 @@ _ListFields__S0 = struct.Struct("<3sI")
 _ListFields__E = struct.Struct("<1I")
 
 _GeneralFields.define(
-    pps.Field("one", "one", pps.BOOL),
-    pps.Field("two", "two", pps.UUID),
-    pps.Field("three", "three", pps.CHAR),
-    pps.Field("four", "four", pps.STRING),
+    pps.Field("one", "one", pps.BOOL, bit=160),
+    pps.Field("two", "two", pps.UUID, at=0),
+    pps.Field("three", "three", pps.CHAR, at=16),
+    pps.Field("four", "four", pps.STRING, entry=0),
 )
 _IntegerFields.define(
-    pps.Field("one", "one", pps.U8),
-    pps.Field("two", "two", pps.U16),
-    pps.Field("three", "three", pps.U32),
-    pps.Field("four", "four", pps.U64),
-    pps.Field("five", "five", pps.U128),
-    pps.Field("six", "six", pps.I8),
-    pps.Field("seven", "seven", pps.I16),
-    pps.Field("eight", "eight", pps.I32),
-    pps.Field("nine", "nine", pps.I64),
-    pps.Field("ten", "ten", pps.I128),
+    pps.Field("one", "one", pps.U8, at=0),
+    pps.Field("two", "two", pps.U16, at=1),
+    pps.Field("three", "three", pps.U32, at=3),
+    pps.Field("four", "four", pps.U64, at=7),
+    pps.Field("five", "five", pps.U128, at=15),
+    pps.Field("six", "six", pps.I8, at=31),
+    pps.Field("seven", "seven", pps.I16, at=32),
+    pps.Field("eight", "eight", pps.I32, at=34),
+    pps.Field("nine", "nine", pps.I64, at=38),
+    pps.Field("ten", "ten", pps.I128, at=46),
 )
 _FloatFields.define(
-    pps.Field("one", "one", pps.F32),
-    pps.Field("two", "two", pps.F64),
+    pps.Field("one", "one", pps.F32, at=0),
+    pps.Field("two", "two", pps.F64, at=4),
 )
 _TimeFields.define(
-    pps.Field("one", "one", pps.NANOTIME),
-    pps.Field("two", "two", pps.MICROTIME),
-    pps.Field("three", "three", pps.MILLITIME),
-    pps.Field("four", "four", pps.DATE),
-    pps.Field("five", "five", pps.DURATION),
+    pps.Field("one", "one", pps.NANOTIME, at=0),
+    pps.Field("two", "two", pps.MICROTIME, at=8),
+    pps.Field("three", "three", pps.MILLITIME, at=16),
+    pps.Field("four", "four", pps.DATE, at=24),
+    pps.Field("five", "five", pps.DURATION, at=28),
 )
 _ListFields.define(
-    pps.Field("one", "one", _ListFields__one),
-    pps.Field("two", "two", pps.BYTES),
-    pps.Field("three", "three", _ListFields__three),
+    pps.Field("one", "one", _ListFields__one, at=0),
+    pps.Field("two", "two", pps.BYTES, entry=0),
+    pps.Field("three", "three", _ListFields__three, entry=1),
 )
 _NamedFields.define(
-    pps.Field("one", "one", _GeneralFields),
+    pps.Field("one", "one", _GeneralFields, entry=0),
 )

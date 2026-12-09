@@ -16,6 +16,7 @@ import io.github.protopacket.json.JsonWriter;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with named cases.
@@ -27,11 +28,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface NamedCases extends Packet, Comparable<NamedCases> {
+public sealed interface NamedCases extends Packet, Comparable<NamedCases>, NamedCasesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<NamedCases> CODEC = Named.variant(NamedCases::decode, NamedCases::readJson);
+    Codec<NamedCases> CODEC =
+            Named.variant(NamedCases::decode, NamedCasesRef::validate, NamedCases::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -39,6 +41,11 @@ public sealed interface NamedCases extends Packet, Comparable<NamedCases> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<GeneralCases> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(NamedCases other) {

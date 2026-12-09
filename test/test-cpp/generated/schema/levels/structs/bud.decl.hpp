@@ -8,6 +8,8 @@
 
 namespace levels::structs {
 
+class BudBuf;
+
 /// A struct whose values have one or two levels.
 ///
 /// ```pps
@@ -27,6 +29,133 @@ inline bool operator==(const Bud& a, const Bud& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Bud& a, const Bud& b);
 
+/// A view of an encoded `Bud`, whose bytes were checked like decoding.
+class BudRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BudRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BudRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Bud`.
+    Bud decode() const;
+
+    /// Copies the bytes to a buf.
+    BudBuf to_buf() const;
+
+    /// The leaf.
+    std::optional<::levels::structs::LeafRef> leaf() const noexcept;
+
+private:
+    friend class proto_packet::Result<BudRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    BudRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Bud` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class BudMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BudMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BudMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    BudRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Bud`.
+    Bud decode() const;
+
+    /// Sets the `leaf` field.
+    template <typename S>
+    proto_packet::Error set_leaf(const S& value);
+
+    /// Clears the `leaf` field, so it is absent.
+    void clear_leaf();
+
+private:
+    friend class proto_packet::Result<BudMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    BudMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Bud` that owns its bytes, which were checked like decoding.
+class BudBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BudBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Bud`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<BudBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BudBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    BudRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    BudMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Bud`.
+    Bud decode() const;
+
+    /// Sets the `leaf` field.
+    template <typename S>
+    proto_packet::Error set_leaf(const S& value);
+
+    /// Clears the `leaf` field, so it is absent.
+    void clear_leaf();
+
+private:
+    friend class proto_packet::Result<BudBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    BudBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {
@@ -35,6 +164,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::levels::structs::Bud> : FixedTraits<5> {
     using Value = ::levels::structs::Bud;
+    using Ref = ::levels::structs::BudRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -42,6 +172,8 @@ struct Type<::levels::structs::Bud> : FixedTraits<5> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

@@ -6,6 +6,8 @@
 
 namespace variants::optional_cases {
 
+class FloatCasesBuf;
+
 /// A variant with optional float cases.
 ///
 /// ```pps
@@ -38,6 +40,112 @@ inline bool operator==(const FloatCases& a, const FloatCases& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const FloatCases& a, const FloatCases& b);
 
+/// A view of an encoded `FloatCases`, whose bytes were checked like decoding.
+class FloatCasesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FloatCasesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FloatCasesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `FloatCases`.
+    FloatCases decode() const;
+
+    /// Copies the bytes to a buf.
+    FloatCasesBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<std::optional<float>> as_one() const noexcept;
+
+    /// Gets the value of the `Two` case, if the variant is it.
+    std::optional<std::optional<double>> as_two() const noexcept;
+
+private:
+    friend class proto_packet::Result<FloatCasesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FloatCasesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `FloatCases` that owns its bytes, which were checked like decoding.
+class FloatCasesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FloatCasesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `FloatCases`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<FloatCasesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FloatCasesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    FloatCasesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `FloatCases`.
+    FloatCases decode() const;
+
+    /// Sets the variant to the `One` case.
+    proto_packet::Error set_one(std::optional<float> value);
+
+    /// Sets the variant to the `Two` case.
+    proto_packet::Error set_two(std::optional<double> value);
+
+private:
+    friend class proto_packet::Result<FloatCasesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    FloatCasesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `FloatCases` to encode, whose values can be borrowed.
+struct FloatCasesBuilder {
+    /// An optional `f32` case.
+    struct One {
+        std::optional<float> value;
+    };
+
+    /// An optional `f64` case.
+    struct Two {
+        std::optional<double> value;
+    };
+
+    /// The case.
+    std::variant<One, Two> value;
+};
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {
@@ -46,6 +154,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::optional_cases::FloatCases> : VariantTraits {
     using Value = ::variants::optional_cases::FloatCases;
+    using Ref = ::variants::optional_cases::FloatCasesRef;
+    using Builder = ::variants::optional_cases::FloatCasesBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
 
@@ -54,6 +164,9 @@ struct Type<::variants::optional_cases::FloatCases> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -25,8 +25,8 @@ import io.github.protopacket.json.JsonWriter
  */
 class NamedFields(
     /** An optional same-file field. */
-    val one: GeneralFields? = null
-) : Packet, Comparable<NamedFields> {
+    override val one: GeneralFields? = null
+) : Packet, Comparable<NamedFields>, NamedFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(one: GeneralFields? = this.one): NamedFields = NamedFields(one)
 
@@ -80,7 +80,16 @@ class NamedFields(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<NamedFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<NamedFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    NamedFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

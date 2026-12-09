@@ -50,6 +50,170 @@ inline std::strong_ordering operator<=>(const ManyBits& a, const ManyBits& b) {
     return proto_packet::compare(a.ten, b.ten);
 }
 
+inline proto_packet::Result<ManyBitsRef> ManyBitsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::layout::ManyBits>, ManyBitsRef>(bytes);
+}
+
+inline ManyBits ManyBitsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::layout::ManyBits>>(encoded_);
+}
+
+inline ManyBitsBuf ManyBitsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ManyBitsBuf>(encoded_);
+}
+
+inline bool ManyBitsRef::one() const noexcept {
+    return (encoded_[0] & 1U) != 0;
+}
+
+inline bool ManyBitsRef::two() const noexcept {
+    return (encoded_[0] & 2U) != 0;
+}
+
+inline bool ManyBitsRef::three() const noexcept {
+    return (encoded_[0] & 4U) != 0;
+}
+
+inline bool ManyBitsRef::four() const noexcept {
+    return (encoded_[0] & 8U) != 0;
+}
+
+inline bool ManyBitsRef::five() const noexcept {
+    return (encoded_[0] & 16U) != 0;
+}
+
+inline bool ManyBitsRef::six() const noexcept {
+    return (encoded_[0] & 32U) != 0;
+}
+
+inline bool ManyBitsRef::seven() const noexcept {
+    return (encoded_[0] & 64U) != 0;
+}
+
+inline bool ManyBitsRef::eight() const noexcept {
+    return (encoded_[0] & 128U) != 0;
+}
+
+inline bool ManyBitsRef::nine() const noexcept {
+    return (encoded_[1] & 1U) != 0;
+}
+
+inline std::optional<bool> ManyBitsRef::ten() const noexcept {
+    if ((encoded_[1] & 2U) == 0) {
+        return std::nullopt;
+    }
+    return (encoded_[1] & 4U) != 0;
+}
+
+inline proto_packet::Result<ManyBitsMut> ManyBitsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::layout::ManyBits>, ManyBitsMut>(bytes);
+}
+
+inline ManyBits ManyBitsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ManyBitsMut::set_one(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 1U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_two(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 2U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_three(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 4U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_four(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 8U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_five(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 16U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_six(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 32U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_seven(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 64U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_eight(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 128U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_nine(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 1, 1U, value);
+}
+
+inline proto_packet::Error ManyBitsMut::set_ten(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 1, 4U, value, 1, 2U);
+}
+
+inline void ManyBitsMut::clear_ten() {
+    proto_packet::codec::clear_bit(encoded_, 1, 4U, 1, 2U);
+}
+
+inline proto_packet::Result<ManyBitsBuf> ManyBitsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::layout::ManyBits>, ManyBitsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ManyBitsBuf> ManyBitsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::layout::ManyBits>, ManyBitsBuf>(source);
+}
+
+inline ManyBits ManyBitsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ManyBitsBuf::set_one(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 1U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_two(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 2U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_three(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 4U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_four(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 8U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_five(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 16U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_six(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 32U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_seven(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 64U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_eight(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 0, 128U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_nine(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 1, 1U, value);
+}
+
+inline proto_packet::Error ManyBitsBuf::set_ten(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 1, 4U, value, 1, 2U);
+}
+
+inline void ManyBitsBuf::clear_ten() {
+    proto_packet::codec::clear_bit(encoded_, 1, 4U, 1, 2U);
+}
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -194,6 +358,23 @@ inline Error Type<::structs::layout::ManyBits>::read_json(JsonReader& in, Value&
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::layout::ManyBits>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_bit_slot((p[1] & 2) != 0, (p[1] & 4) != 0); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[1], 3); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::layout::ManyBits>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

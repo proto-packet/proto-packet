@@ -31,10 +31,10 @@ import java.util.UUID
  */
 class SpecialTypes(
     /** A `uuid` field. */
-    val one: UUID,
+    override val one: UUID,
     /** A `string` field. */
-    val two: String,
-) : Packet, Comparable<SpecialTypes> {
+    override val two: String,
+) : Packet, Comparable<SpecialTypes>, SpecialTypesView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(one: UUID = this.one, two: String = this.two): SpecialTypes = SpecialTypes(one, two)
 
@@ -88,7 +88,15 @@ class SpecialTypes(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<SpecialTypes> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<SpecialTypes> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    SpecialTypesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

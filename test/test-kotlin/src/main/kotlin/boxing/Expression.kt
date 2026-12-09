@@ -36,16 +36,32 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface Expression : Packet, Comparable<Expression> {
+sealed interface Expression : Packet, Comparable<Expression>, ExpressionView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asNumber(): Long? = (this as? Number)?.value
+
+    override fun asNegate(): Expression? = (this as? Negate)?.value
+
+    override fun asPair(): List<Expression>? = (this as? Pair)?.value
+
+    override fun asAll(): List<Expression>? = (this as? All)?.value
 
     override fun compareTo(other: Expression): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Expression> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Expression> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    ExpressionRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

@@ -30,11 +30,11 @@ import io.github.protopacket.json.JsonWriter
 class Wide
 private constructor(
     /** The `x` coordinate. */
-    val x: Double,
+    override val x: Double,
     /** The `y` coordinate. */
-    val y: Double,
+    override val y: Double,
     unit: Unit,
-) : Packet, Comparable<Wide> {
+) : Packet, Comparable<Wide>, WideView {
     /** Creates a new [Wide]. */
     constructor(x: Double, y: Double) : this(Floats.normalize(x), Floats.normalize(y), Unit)
 
@@ -92,7 +92,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Wide> = Named.struct(16, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Wide> =
+            Named.struct(
+                16,
+                ::decode,
+                { bytes, start, end, levels_ -> WideRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

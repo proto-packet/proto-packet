@@ -117,7 +117,7 @@ var codecs = map[string]codec{
 	"renames.Camel":                          packet[renames.Camel](),
 	"renames.Coords":                         packet[renames.Coords](),
 	"renames.Labeled":                        packet[renames.Labeled](),
-	"renames.NodeRef":                        packet[renames.NodeRef](),
+	"renames.NodeRef":                        packet[renames.NodeLink](),
 	"renames.Value": variant(
 		renames.UnmarshalValue,
 		renames.UnmarshalValueJSON,

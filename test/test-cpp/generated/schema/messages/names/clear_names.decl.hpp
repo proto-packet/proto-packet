@@ -6,6 +6,8 @@
 
 namespace messages::names {
 
+class ClearNamesBuf;
+
 /// A message with a field named like the clear function another field doesn't have.
 ///
 /// ```pps
@@ -34,14 +36,118 @@ inline bool operator==(const ClearNames& a, const ClearNames& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const ClearNames& a, const ClearNames& b);
 
+/// A view of an encoded `ClearNames`, whose bytes were checked like decoding.
+class ClearNamesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ClearNamesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ClearNamesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `ClearNames`.
+    ClearNames decode() const;
+
+    /// Copies the bytes to a buf.
+    ClearNamesBuf to_buf() const;
+
+    /// A field without a clear function, since a buf sets it from its value.
+    std::optional<std::uint8_t> name() const noexcept;
+
+    /// A field named like the clear function of `name`.
+    std::optional<std::uint8_t> clear_name() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<ClearNamesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ClearNamesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `ClearNames` that owns its bytes, which were checked like decoding.
+class ClearNamesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ClearNamesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `ClearNames`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ClearNamesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ClearNamesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ClearNamesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `ClearNames`.
+    ClearNames decode() const;
+
+    /// Sets the `name` field.
+    proto_packet::Error set_name(std::uint8_t value);
+
+    /// Clears the `name` field, so it is absent.
+    void clear_name();
+
+    /// Sets the `clear_name` field.
+    proto_packet::Error set_clear_name(std::uint8_t value);
+
+    /// Clears the `clear_name` field, so it is absent.
+    void clear_clear_name();
+
+private:
+    friend class proto_packet::Result<ClearNamesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ClearNamesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `ClearNames` to encode, whose values can be borrowed.
+struct ClearNamesBuilder {
+    /// A field without a clear function, since a buf sets it from its value.
+    std::optional<std::uint8_t> name;
+
+    /// A field named like the clear function of `name`.
+    std::optional<std::uint8_t> clear_name;
+};
+
 } // namespace messages::names
 
 namespace proto_packet::codec {
 
 /// The codec of `ClearNames`.
 template <>
-struct Type<::messages::names::ClearNames> : Traits {
+struct Type<::messages::names::ClearNames> : MessageTraits {
     using Value = ::messages::names::ClearNames;
+    using Ref = ::messages::names::ClearNamesRef;
+    using Builder = ::messages::names::ClearNamesBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
 
@@ -50,6 +156,9 @@ struct Type<::messages::names::ClearNames> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

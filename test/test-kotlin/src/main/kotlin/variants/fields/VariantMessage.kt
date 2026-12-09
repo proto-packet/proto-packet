@@ -38,19 +38,19 @@ import variants.shapes.Shape
 class VariantMessage
 private constructor(
     /** A variant field. */
-    val one: Shape?,
+    override val one: Shape?,
     /** A list of variants. */
-    val two: List<Shape>?,
+    override val two: List<Shape>?,
     /** A map of variant keys & values. */
-    val three: SortedMap<Shape, Shape>?,
+    override val three: SortedMap<Shape, Shape>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<VariantMessage> {
+) : Packet, Comparable<VariantMessage>, VariantMessageView {
     /** Creates a new [VariantMessage]. */
     constructor(
         one: Shape? = null,
@@ -181,7 +181,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<VariantMessage> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<VariantMessage> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    VariantMessageRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val TWO_CODEC: Codec<List<Shape>> = Containers.list(Shape.CODEC)

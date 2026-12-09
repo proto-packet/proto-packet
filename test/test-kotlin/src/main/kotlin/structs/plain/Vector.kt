@@ -33,13 +33,13 @@ import io.github.protopacket.json.JsonWriter
 class Vector
 private constructor(
     /** The `x` coordinate. */
-    val x: Float,
+    override val x: Float,
     /** The `y` coordinate. */
-    val y: Float,
+    override val y: Float,
     /** The `z` coordinate. */
-    val z: Float,
+    override val z: Float,
     unit: Unit,
-) : Packet, Comparable<Vector> {
+) : Packet, Comparable<Vector>, VectorView {
     /** Creates a new [Vector]. */
     constructor(
         x: Float,
@@ -112,7 +112,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Vector> = Named.struct(12, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Vector> =
+            Named.struct(
+                12,
+                ::decode,
+                { bytes, start, end, levels_ -> VectorRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

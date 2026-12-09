@@ -6,6 +6,8 @@
 
 namespace structs::bitsets {
 
+class BitsetMessageBuf;
+
 /// A message with a bitset field.
 ///
 /// ```pps
@@ -28,14 +30,107 @@ inline bool operator==(const BitsetMessage& a, const BitsetMessage& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const BitsetMessage& a, const BitsetMessage& b);
 
+/// A view of an encoded `BitsetMessage`, whose bytes were checked like decoding.
+class BitsetMessageRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BitsetMessageRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BitsetMessageRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `BitsetMessage`.
+    BitsetMessage decode() const;
+
+    /// Copies the bytes to a buf.
+    BitsetMessageBuf to_buf() const;
+
+    /// A bitset field.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Bool>> one() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<BitsetMessageRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    BitsetMessageRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `BitsetMessage` that owns its bytes, which were checked like decoding.
+class BitsetMessageBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BitsetMessageBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `BitsetMessage`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<BitsetMessageBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BitsetMessageBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    BitsetMessageRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `BitsetMessage`.
+    BitsetMessage decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+private:
+    friend class proto_packet::Result<BitsetMessageBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    BitsetMessageBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `BitsetMessage` to encode, whose values can be borrowed.
+struct BitsetMessageBuilder {
+    /// A bitset field.
+    std::optional<proto_packet::build::List<bool>> one;
+};
+
 } // namespace structs::bitsets
 
 namespace proto_packet::codec {
 
 /// The codec of `BitsetMessage`.
 template <>
-struct Type<::structs::bitsets::BitsetMessage> : Traits {
+struct Type<::structs::bitsets::BitsetMessage> : MessageTraits {
     using Value = ::structs::bitsets::BitsetMessage;
+    using Ref = ::structs::bitsets::BitsetMessageRef;
+    using Builder = ::structs::bitsets::BitsetMessageBuilder;
 
     static constexpr std::array<std::uint16_t, 1> tags = {1};
 
@@ -44,6 +139,9 @@ struct Type<::structs::bitsets::BitsetMessage> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -30,6 +30,7 @@ impl ScriptGenerator {
     ///
     /// # Note
     /// - A service makes the name of its interface & the name of the class that dispatches it.
+    /// - A struct, a message or a variant makes the names of its forms too. (ex: `PointRef`)
     fn check_type_names(
         &self,
         errors: NameErrors<'_>,

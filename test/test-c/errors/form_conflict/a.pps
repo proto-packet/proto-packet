@@ -1,0 +1,9 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct with a ref.
+struct Point {}
+
+// A struct renamed in C to the name of the ref of another struct.
+struct Link {
+    config c.name = "PointRef";
+}

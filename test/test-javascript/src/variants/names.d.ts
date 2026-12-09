@@ -49,7 +49,46 @@ export type FunctionNames =
   | pp.UnknownCase;
 
 /** The codec of {@link FunctionNames}, with its binary & JSON functions. */
-export declare const FunctionNames: pp.Variant<FunctionNames>;
+export declare const FunctionNames: pp.Variant<FunctionNames, FunctionNamesRef, FunctionNamesBuf>;
+
+/** The read-only cases of {@link FunctionNames}, which its native value & its forms have. */
+export type FunctionNamesView =
+  | {
+      /** A case whose getter is named like the function that gets the bytes of an encoded variant. */
+      readonly case: 'Bytes';
+      readonly value: number;
+    }
+  | {
+      /**
+       * A case named like the ref of a type, whose getter is named like the function that borrows an
+       * owned encoded variant.
+       */
+      readonly case: 'Ref';
+      readonly value: number;
+    }
+  | {
+      /** A case whose getter is named like the function that gets the variant of a ref. */
+      readonly case: 'Variant';
+      readonly value: number;
+    }
+  | {
+      /** A case named like the view of a type. */
+      readonly case: 'View';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link FunctionNames}, with its case & the view of its value. */
+export type FunctionNamesRef = pp.VariantRef<FunctionNames> & FunctionNamesView;
+
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes & is set to a value. */
+export type FunctionNamesBuf = pp.VariantBuf<FunctionNames> & FunctionNamesView;
+
+/** The class of the refs of {@link FunctionNames}. */
+export declare const FunctionNamesRef: pp.PacketClass<FunctionNames, FunctionNamesRef>;
+
+/** The class of the bufs of {@link FunctionNames}. */
+export declare const FunctionNamesBuf: pp.PacketClass<FunctionNames, FunctionNamesBuf>;
 
 /**
  * A variant with cases without values named like the forms of a type.
@@ -76,4 +115,28 @@ export type EmptyFormNames =
   | pp.UnknownCase;
 
 /** The codec of {@link EmptyFormNames}, with its binary & JSON functions. */
-export declare const EmptyFormNames: pp.Variant<EmptyFormNames>;
+export declare const EmptyFormNames: pp.Variant<EmptyFormNames, EmptyFormNamesRef, EmptyFormNamesBuf>;
+
+/** The read-only cases of {@link EmptyFormNames}, which its native value & its forms have. */
+export type EmptyFormNamesView =
+  | {
+      /** A case named like the ref of a type. */
+      readonly case: 'Ref';
+    }
+  | {
+      /** A case named like the view of a type. */
+      readonly case: 'View';
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link EmptyFormNames}, with its case & the view of its value. */
+export type EmptyFormNamesRef = pp.VariantRef<EmptyFormNames> & EmptyFormNamesView;
+
+/** A buf of an encoded {@link EmptyFormNames}, which owns its bytes & is set to a value. */
+export type EmptyFormNamesBuf = pp.VariantBuf<EmptyFormNames> & EmptyFormNamesView;
+
+/** The class of the refs of {@link EmptyFormNames}. */
+export declare const EmptyFormNamesRef: pp.PacketClass<EmptyFormNames, EmptyFormNamesRef>;
+
+/** The class of the bufs of {@link EmptyFormNames}. */
+export declare const EmptyFormNamesBuf: pp.PacketClass<EmptyFormNames, EmptyFormNamesBuf>;

@@ -5,9 +5,18 @@ struct Node {
     value: u8;
 }
 
-// A struct that has the name of the `Ref` form of `Node`, renamed in Rust.
+// A struct that has the name of the `Ref` form of `Node`, renamed in every language.
 struct NodeRef {
     config rust.name = "NodeLink";
+    config c.name = "NodeLink";
+    config cpp.name = "NodeLink";
+    config csharp.name = "NodeLink";
+    config go.name = "NodeLink";
+    config java.name = "NodeLink";
+    config javascript.name = "NodeLink";
+    config kotlin.name = "NodeLink";
+    config python.name = "NodeLink";
+    config typescript.name = "NodeLink";
 
     // The node.
     node: Node;

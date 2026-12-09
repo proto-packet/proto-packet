@@ -18,6 +18,63 @@ inline std::strong_ordering operator<=>(const Point& a, const Point& b) {
     return proto_packet::compare(a.y, b.y);
 }
 
+inline proto_packet::Result<PointRef> PointRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::nested::Point>, PointRef>(bytes);
+}
+
+inline Point PointRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::nested::Point>>(encoded_);
+}
+
+inline PointBuf PointRef::to_buf() const {
+    return proto_packet::codec::copied_buf<PointBuf>(encoded_);
+}
+
+inline std::uint32_t PointRef::x() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(0, 4));
+}
+
+inline std::uint32_t PointRef::y() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(4, 4));
+}
+
+inline proto_packet::Result<PointMut> PointMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::nested::Point>, PointMut>(bytes);
+}
+
+inline Point PointMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error PointMut::set_x(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Error PointMut::set_y(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 4, value);
+}
+
+inline proto_packet::Result<PointBuf> PointBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::nested::Point>, PointBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<PointBuf> PointBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::nested::Point>, PointBuf>(source);
+}
+
+inline Point PointBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error PointBuf::set_x(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Error PointBuf::set_y(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 4, value);
+}
+
 } // namespace structs::nested
 
 namespace proto_packet::codec {
@@ -93,6 +150,23 @@ inline Error Type<::structs::nested::Point>::read_json(JsonReader& in, Value& va
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::nested::Point>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U32>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::nested::Point>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

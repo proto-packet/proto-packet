@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.TimeOfDay;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class TimeOfDayFields : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>
+public sealed partial class TimeOfDayFields : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>, global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView
 {
     /// <summary>
     /// A `timeofday` field.
@@ -52,6 +52,12 @@ public sealed partial class TimeOfDayFields : global::System.IEquatable<global::
     /// A list of plain structs of times of day.
     /// </summary>
     public required global::System.Collections.Generic.List<global::ProtoPacket.Test.TimeOfDay.Hours> Five { get; set; }
+
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.One => One;
+    global::ProtoPacket.TimeOfDay? global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Four => Four;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.TimeOfDay.IHoursView> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Five => Five;
 
     /// <summary>
     /// Encodes the value.
@@ -193,7 +199,7 @@ public sealed partial class TimeOfDayFields : global::System.IEquatable<global::
 /// <summary>
 /// The codec of <see cref="TimeOfDayFields"/>.
 /// </summary>
-public readonly struct TimeOfDayFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>
+public readonly struct TimeOfDayFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -238,6 +244,31 @@ public readonly struct TimeOfDayFieldsCodec : global::ProtoPacket.Codecs.ICodec<
             Four = global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2>.Read(source.Slice(16, 16), levels),
             Five = global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 33);
+        global::System.ReadOnlySpan<byte> tail = source[33..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 2);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[32], 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.Validate(source.Slice(0, 8), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.TimeOfDay, global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>>(source.Slice(8, 8), (source[32] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 0), levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>, global::ProtoPacket.Codecs.Digit2>.Validate(source.Slice(16, 16), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursRef, global::ProtoPacket.Test.TimeOfDay.HoursCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef(source);
     }
 
     /// <summary>
@@ -381,4 +412,411 @@ public readonly struct TimeOfDayFieldsCodec : global::ProtoPacket.Codecs.ICodec<
             Five = field4.Required("five"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="TimeOfDayFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TimeOfDayFieldsRef : global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TimeOfDayFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A `timeofday` field.
+    /// </summary>
+    public global::ProtoPacket.TimeOfDay One => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.ReadRef(_bytes.Slice(0, 8));
+
+    /// <summary>
+    /// An optional `timeofday` field.
+    /// </summary>
+    public global::ProtoPacket.TimeOfDay? Two => (_bytes.Span[32] & 0x01) != 0 ? global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.ReadRef(_bytes.Slice(8, 8)) : null;
+
+    /// <summary>
+    /// A list of times of day.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.TimeOfDay, global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>> Three => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[33..], 2, 0));
+
+    /// <summary>
+    /// An array of times of day.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.TimeOfDay, global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>> Four => global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes.Slice(16, 16));
+
+    /// <summary>
+    /// A list of plain structs of times of day.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursRef, global::ProtoPacket.Test.TimeOfDay.HoursCodec> Five => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursRef, global::ProtoPacket.Test.TimeOfDay.HoursCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[33..], 2, 1));
+
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.One => One;
+    global::ProtoPacket.TimeOfDay? global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Four => Four;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.TimeOfDay.IHoursView> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Five => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.TimeOfDay.HoursRef, global::ProtoPacket.Test.TimeOfDay.IHoursView>(Five, static e0 => e0);
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="TimeOfDayFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TimeOfDayFieldsBuf : global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TimeOfDayFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.One => AsRef().One;
+    global::ProtoPacket.TimeOfDay? global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Three => AsRef().Three;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Four => AsRef().Four;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.TimeOfDay.IHoursView> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Five => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.TimeOfDay.HoursRef, global::ProtoPacket.Test.TimeOfDay.IHoursView>(AsRef().Five, static e0 => e0);
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TimeOfDayFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsCodec>(bytes);
+        return new TimeOfDayFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TimeOfDayFieldsBuf From(global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields value)
+    {
+        return new TimeOfDayFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TimeOfDayFieldsBuf From(global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef value)
+    {
+        return new TimeOfDayFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(new global::System.Span<byte>(_bytes, 0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.TimeOfDay? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(new global::System.Span<byte>(_bytes, 8, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 32, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 8, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 32, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.List<global::ProtoPacket.TimeOfDay> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.TimeOfDay>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>>(ref _bytes, 33, 2, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.TimeOfDay[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 16, 16), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::System.Collections.Generic.List<global::ProtoPacket.Test.TimeOfDay.Hours> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.TimeOfDay.Hours>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursCodec>>(ref _bytes, 33, 2, 1, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="TimeOfDayFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct TimeOfDayFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TimeOfDayFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(_bytes.Span.Slice(0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.TimeOfDay? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(_bytes.Span.Slice(8, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 32, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(8, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 32, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.TimeOfDay[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(16, 16), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="TimeOfDayFields"/>, from the values of the program.
+/// </summary>
+public readonly struct TimeOfDayFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder>
+{
+    /// <summary>
+    /// A `timeofday` field.
+    /// </summary>
+    public required global::ProtoPacket.TimeOfDay One { get; init; }
+
+    /// <summary>
+    /// An optional `timeofday` field.
+    /// </summary>
+    public global::ProtoPacket.TimeOfDay? Two { get; init; }
+
+    /// <summary>
+    /// A list of times of day.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec> Three { get; init; }
+
+    /// <summary>
+    /// An array of times of day.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2> Four { get; init; }
+
+    /// <summary>
+    /// A list of plain structs of times of day.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.TimeOfDay.HoursBuilder, global::ProtoPacket.Test.TimeOfDay.HoursBuilder> Five { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder From(global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields value)
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+            Three = global::ProtoPacket.BuildList<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.Of(value.Three),
+            Four = global::ProtoPacket.BuildArray<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2>.Of(value.Four),
+            Five = global::ProtoPacket.BuildList<global::ProtoPacket.Test.TimeOfDay.HoursBuilder, global::ProtoPacket.Test.TimeOfDay.HoursBuilder>.Map(value.Five, static x4_0 => global::ProtoPacket.Test.TimeOfDay.HoursBuilder.From(x4_0)),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.TimeOfDay.TimeOfDayFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(ref writer, value.One, levels);
+        global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.WriteField(ref writer, value.Two, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2>>(ref writer, value.Four, levels);
+        int bits0 = 0;
+        bits0 |= value.Two is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(4);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>, global::ProtoPacket.BuildList<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>>(ref writer, value.Three, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.TimeOfDay.HoursBuilder, global::ProtoPacket.Test.TimeOfDay.HoursBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.TimeOfDay.HoursBuilder, global::ProtoPacket.Test.TimeOfDay.HoursBuilder>>(ref writer, value.Five, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="TimeOfDayFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITimeOfDayFieldsView
+{
+    /// <summary>
+    /// A `timeofday` field.
+    /// </summary>
+    global::ProtoPacket.TimeOfDay One { get; }
+
+    /// <summary>
+    /// An optional `timeofday` field.
+    /// </summary>
+    global::ProtoPacket.TimeOfDay? Two { get; }
+
+    /// <summary>
+    /// A list of times of day.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> Three { get; }
+
+    /// <summary>
+    /// An array of times of day.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> Four { get; }
+
+    /// <summary>
+    /// A list of plain structs of times of day.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.TimeOfDay.IHoursView> Five { get; }
 }

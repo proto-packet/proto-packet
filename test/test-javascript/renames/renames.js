@@ -22,6 +22,7 @@ import * as pp from 'proto-packet';
 export const Vec3 = pp.struct({
   size: 8,
   fields: ['x', 'set_y'],
+  ref: () => Vec3Ref,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u32(value.first);
@@ -30,6 +31,9 @@ export const Vec3 = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { first: r.u32(start), setY: r.u32(start + 4) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u32.compare(a.first, b.first);
@@ -47,6 +51,48 @@ export const Vec3 = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Vec3}, which reads each field when it is got. */
+export class Vec3Ref extends pp.PacketRef {
+  get $type() {
+    return Vec3;
+  }
+
+  get first() {
+    return this.$r.u32(this.$start);
+  }
+
+  get setY() {
+    return this.$r.u32(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link Vec3} in the program's bytes, whose fixed-size fields are set in place. */
+export class Vec3Mut extends Vec3Ref {
+  get first() {
+    return super.first;
+  }
+
+  set first(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+
+  get setY() {
+    return super.setY;
+  }
+
+  set setY(value) {
+    this.$setBytes(4, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Vec3}, which owns its bytes & sets each field. */
+export class Vec3Buf extends Vec3Mut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct that has the name of a type the generated code uses.
  *
@@ -63,6 +109,7 @@ export const Vec3 = pp.struct({
 export const Map_ = pp.struct({
   size: 2,
   fields: ['to_string', 'constructor'],
+  ref: () => MapRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.toString_);
@@ -71,6 +118,9 @@ export const Map_ = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { toString_: r.u8(start), constructor_: r.u8(start + 1) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.toString_, b.toString_);
@@ -87,6 +137,48 @@ export const Map_ = pp.struct({
     return { toString_: pp.required(pp.u8, f[0], levels), constructor_: pp.required(pp.u8, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Map_}, which reads each field when it is got. */
+export class MapRef extends pp.PacketRef {
+  get $type() {
+    return Map_;
+  }
+
+  get toString_() {
+    return this.$r.u8(this.$start);
+  }
+
+  get constructor_() {
+    return this.$r.u8(this.$start + 1);
+  }
+}
+
+/** A ref of an encoded {@link Map_} in the program's bytes, whose fixed-size fields are set in place. */
+export class MapMut extends MapRef {
+  get toString_() {
+    return super.toString_;
+  }
+
+  set toString_(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  get constructor_() {
+    return super.constructor_;
+  }
+
+  set constructor_(value) {
+    this.$setBytes(1, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link Map_}, which owns its bytes & sets each field. */
+export class MapBuf extends MapMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A message with a renamed field & a field of a renamed type.
@@ -108,6 +200,7 @@ export const Map_ = pp.struct({
  */
 export const Labeled = pp.message({
   fields: ['name:1?', 'coords:2?', 'map:3?'],
+  ref: () => LabeledRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Labeled.tags);
@@ -150,6 +243,23 @@ export const Labeled = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+        case 2:
+          Vec3.check(r, m.fixed(8), m.end, levels - 1);
+          break;
+        case 3:
+          Map_.check(r, m.fixed(2), m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.pageTitle !== undefined) {
@@ -171,6 +281,57 @@ export const Labeled = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link Labeled}, which finds each field when it is got. */
+export class LabeledRef extends pp.MessageRef {
+  get $type() {
+    return Labeled;
+  }
+
+  get pageTitle() {
+    return this.$get(1, pp.string);
+  }
+
+  get coords() {
+    return this.$get(2, Vec3);
+  }
+
+  get map() {
+    return this.$get(3, Map_);
+  }
+}
+
+/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+export class LabeledBuf extends LabeledRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get pageTitle() {
+    return super.pageTitle;
+  }
+
+  set pageTitle(value) {
+    this.$set(1, pp.string, value);
+  }
+
+  get coords() {
+    return super.coords;
+  }
+
+  set coords(value) {
+    this.$set(2, Vec3, value);
+  }
+
+  get map() {
+    return super.map;
+  }
+
+  set map(value) {
+    this.$set(3, Map_, value);
+  }
+}
 
 /**
  * An enum renamed in JavaScript, with a renamed case.
@@ -235,6 +396,27 @@ export const Value = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        Tone.check(r, r.exact(start + 2, end, 2), end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Int', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'Shade', value: Tone.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Int':
@@ -254,6 +436,12 @@ export const Value = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link Value}. */
+export const ValueRef = Value.Ref;
+
+/** The class of the bufs of {@link Value}. */
+export const ValueBuf = Value.Buf;
 
 /** An implementation of {@link Finder} as a runtime service. */
 export class FinderService {

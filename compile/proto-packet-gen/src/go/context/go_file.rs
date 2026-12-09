@@ -1,8 +1,8 @@
 use crate::go::{GoContext, GoKind, GoNames};
 use crate::{ProjectLayout, TypeLayout, import_aliases, imported_mod_paths};
 use proto_packet_tree::{
-    FloatType, GeneralType, IntegerType, ModNameRef, ModPath, ModPathRef, QualifiedNameRef,
-    SchemaFile, TimeType, TypeTag,
+    FloatType, GeneralType, IntegerType, ModNameRef, ModPath, ModPathRef, QualifiedName,
+    QualifiedNameRef, SchemaFile, TimeType, TypeNameRef, TypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -84,6 +84,12 @@ impl GoFile<'_> {
     /// Gets the layout of the `type_tag`.
     pub(crate) fn type_layout(&self, type_tag: &TypeTag) -> TypeLayout {
         TypeLayout::new(self.layout(), type_tag)
+    }
+
+    /// Checks if the type of the file with the `type_name` has a builder that isn't its Go type.
+    pub(crate) fn has_builder(&self, type_name: TypeNameRef<'_>) -> bool {
+        let name: QualifiedName = QualifiedName::from_parts(self.mod_path.to_ref(), type_name);
+        self.context.is_built(&TypeTag::Named(name))
     }
 }
 

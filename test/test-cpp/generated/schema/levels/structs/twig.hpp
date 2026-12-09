@@ -16,6 +16,53 @@ inline std::strong_ordering operator<=>(const Twig& a, const Twig& b) {
     return proto_packet::compare(a.leaf, b.leaf);
 }
 
+inline proto_packet::Result<TwigRef> TwigRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Twig>, TwigRef>(bytes);
+}
+
+inline Twig TwigRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::levels::structs::Twig>>(encoded_);
+}
+
+inline TwigBuf TwigRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TwigBuf>(encoded_);
+}
+
+inline ::levels::structs::LeafRef TwigRef::leaf() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_.subspan(0, 4));
+}
+
+inline proto_packet::Result<TwigMut> TwigMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Twig>, TwigMut>(bytes);
+}
+
+inline Twig TwigMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error TwigMut::set_leaf(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<TwigBuf> TwigBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::levels::structs::Twig>, TwigBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TwigBuf> TwigBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::levels::structs::Twig>, TwigBuf>(source);
+}
+
+inline Twig TwigBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error TwigBuf::set_leaf(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 0, value);
+}
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {
@@ -76,6 +123,20 @@ inline Error Type<::levels::structs::Twig>::read_json(JsonReader& in, Value& val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::levels::structs::Twig>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Type<::levels::structs::Leaf>>(p, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::levels::structs::Twig>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

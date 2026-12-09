@@ -190,6 +190,7 @@ const pp_type names_Camel_type = {
 static const pp_option_info Option_names_Vec2_info = {
     &names_Vec2_type,
     offsetof(Option_names_Vec2, value),
+    offsetof(Option_names_Vec2Ref, value),
 };
 
 const pp_type Option_names_Vec2_type = {
@@ -201,7 +202,11 @@ const pp_type Option_names_Vec2_type = {
     &Option_names_Vec2_info,
 };
 
-static const pp_option_info Option_string_info = {&pp_string_type, offsetof(Option_string, value)};
+static const pp_option_info Option_string_info = {
+    &pp_string_type,
+    offsetof(Option_string, value),
+    offsetof(Option_string, value),
+};
 
 const pp_type Option_string_type = {
     PP_KIND_OPTION,
@@ -212,7 +217,11 @@ const pp_type Option_string_type = {
     &Option_string_info,
 };
 
-static const pp_option_info Option_u8_info = {&pp_u8_type, offsetof(Option_u8, value)};
+static const pp_option_info Option_u8_info = {
+    &pp_u8_type,
+    offsetof(Option_u8, value),
+    offsetof(Option_u8, value),
+};
 
 const pp_type Option_u8_type = {
     PP_KIND_OPTION,

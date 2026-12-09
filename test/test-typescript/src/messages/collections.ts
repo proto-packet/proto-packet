@@ -41,8 +41,9 @@ export interface Entry {
 }
 
 /** The codec of {@link Entry}, with its binary & JSON functions. */
-export const Entry: pp.Message<Entry> = pp.message({
+export const Entry: pp.Message<Entry, EntryRef> = pp.message({
   fields: ['key:1?', 'value:2?'],
+  ref: () => EntryRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Entry.tags);
@@ -77,6 +78,20 @@ export const Entry: pp.Message<Entry> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+        case 2:
+          m.fixed(4);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.key !== undefined) {
@@ -91,6 +106,59 @@ export const Entry: pp.Message<Entry> = pp.message({
     return { key: pp.field(pp.string, f[0], levels), value: pp.field(pp.u32, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link Entry}, which its native value & its forms have. */
+export interface EntryView {
+  /** The key. */
+  readonly key?: string | undefined;
+
+  /** The value. */
+  readonly value?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Entry}, which finds each field when it is got. */
+export class EntryRef extends pp.MessageRef<Entry> implements EntryView {
+  protected override get $type(): pp.Message<Entry, EntryRef> {
+    return Entry;
+  }
+
+  /** The key. */
+  get key(): string | undefined {
+    return this.$get(1, pp.string);
+  }
+
+  /** The value. */
+  get value(): number | undefined {
+    return this.$get(2, pp.u32);
+  }
+}
+
+/** A buf of an encoded {@link Entry}, which owns its bytes & sets each field. */
+export class EntryBuf extends EntryRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get key(): string | undefined {
+    return super.key;
+  }
+
+  override set key(value: string | undefined) {
+    this.$set(1, pp.string, value);
+  }
+
+  override get value(): number | undefined {
+    return super.value;
+  }
+
+  override set value(value: number | undefined) {
+    this.$set(2, pp.u32, value);
+  }
+}
 
 /**
  * A message with list, array, map & set fields.
@@ -165,7 +233,7 @@ export interface Collections {
 }
 
 /** The codec of {@link Collections}, with its binary & JSON functions. */
-export const Collections: pp.Message<Collections> = pp.message({
+export const Collections: pp.Message<Collections, CollectionsRef> = pp.message({
   fields: [
     'one:1?',
     'two:2?',
@@ -178,6 +246,7 @@ export const Collections: pp.Message<Collections> = pp.message({
     'nine:9?',
     'ten:10?',
   ],
+  ref: () => CollectionsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Collections.tags);
@@ -276,6 +345,44 @@ export const Collections: pp.Message<Collections> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          listU32.check(r, m.start, m.end, levels - 1);
+          break;
+        case 2:
+          listString.check(r, m.start, m.end, levels - 1);
+          break;
+        case 3:
+          listEntry.check(r, m.start, m.end, levels - 1);
+          break;
+        case 4:
+          array3U16.check(r, m.fixed(6), m.end, levels - 1);
+          break;
+        case 5:
+          array10Bool.check(r, m.fixed(2), m.end, levels - 1);
+          break;
+        case 6:
+          array2String.check(r, m.start, m.end, levels - 1);
+          break;
+        case 7:
+          mapStringU32.check(r, m.start, m.end, levels - 1);
+          break;
+        case 8:
+          mapEntryEntry.check(r, m.start, m.end, levels - 1);
+          break;
+        case 9:
+          array2Entry.check(r, m.start, m.end, levels - 1);
+          break;
+        case 10:
+          setEntry.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -325,3 +432,184 @@ export const Collections: pp.Message<Collections> = pp.message({
     };
   },
 });
+
+/** The read-only fields of {@link Collections}, which its native value & its forms have. */
+export interface CollectionsView {
+  /** A list of fixed-size elements. */
+  readonly one?: pp.ListView<number> | undefined;
+
+  /** A list of variable-size elements. */
+  readonly two?: pp.ListView<string> | undefined;
+
+  /** A list of messages. */
+  readonly three?: pp.ListView<EntryView> | undefined;
+
+  /** An array of fixed-size elements. */
+  readonly four?: pp.ListView<number> | undefined;
+
+  /** An array of `bool` elements. */
+  readonly five?: pp.ListView<boolean> | undefined;
+
+  /** An array of variable-size elements. */
+  readonly six?: pp.ListView<string> | undefined;
+
+  /** A map. */
+  readonly seven?: pp.MapView<string, number> | undefined;
+
+  /** A map of message keys & values. */
+  readonly eight?: pp.MapView<Entry, EntryView, EntryView> | undefined;
+
+  /** A boxed array of messages. */
+  readonly nine?: pp.ListView<EntryView> | undefined;
+
+  /** A set of messages. */
+  readonly ten?: pp.SetView<Entry, EntryView> | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Collections}, which finds each field when it is got. */
+export class CollectionsRef extends pp.MessageRef<Collections> implements CollectionsView {
+  protected override get $type(): pp.Message<Collections, CollectionsRef> {
+    return Collections;
+  }
+
+  /** A list of fixed-size elements. */
+  get one(): pp.ListView<number> | undefined {
+    return this.$get(1, listU32);
+  }
+
+  /** A list of variable-size elements. */
+  get two(): pp.ListView<string> | undefined {
+    return this.$get(2, listString);
+  }
+
+  /** A list of messages. */
+  get three(): pp.ListView<EntryRef> | undefined {
+    return this.$get(3, listEntry);
+  }
+
+  /** An array of fixed-size elements. */
+  get four(): pp.ListView<number> | undefined {
+    return this.$get(4, array3U16);
+  }
+
+  /** An array of `bool` elements. */
+  get five(): pp.ListView<boolean> | undefined {
+    return this.$get(5, array10Bool);
+  }
+
+  /** An array of variable-size elements. */
+  get six(): pp.ListView<string> | undefined {
+    return this.$get(6, array2String);
+  }
+
+  /** A map. */
+  get seven(): pp.MapView<string, number> | undefined {
+    return this.$get(7, mapStringU32);
+  }
+
+  /** A map of message keys & values. */
+  get eight(): pp.MapView<Entry, EntryRef, EntryRef> | undefined {
+    return this.$get(8, mapEntryEntry);
+  }
+
+  /** A boxed array of messages. */
+  get nine(): pp.ListView<EntryRef> | undefined {
+    return this.$get(9, array2Entry);
+  }
+
+  /** A set of messages. */
+  get ten(): pp.SetView<Entry, EntryRef> | undefined {
+    return this.$get(10, setEntry);
+  }
+}
+
+/** A buf of an encoded {@link Collections}, which owns its bytes & sets each field. */
+export class CollectionsBuf extends CollectionsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get one(): pp.ListView<number> | undefined {
+    return super.one;
+  }
+
+  override set one(value: pp.Build<number[]> | undefined) {
+    this.$set(1, listU32, value);
+  }
+
+  override get two(): pp.ListView<string> | undefined {
+    return super.two;
+  }
+
+  override set two(value: pp.Build<string[]> | undefined) {
+    this.$set(2, listString, value);
+  }
+
+  override get three(): pp.ListView<EntryRef> | undefined {
+    return super.three;
+  }
+
+  override set three(value: pp.Build<Entry[]> | undefined) {
+    this.$set(3, listEntry, value);
+  }
+
+  override get four(): pp.ListView<number> | undefined {
+    return super.four;
+  }
+
+  override set four(value: pp.Build<number[]> | undefined) {
+    this.$set(4, array3U16, value);
+  }
+
+  override get five(): pp.ListView<boolean> | undefined {
+    return super.five;
+  }
+
+  override set five(value: pp.Build<boolean[]> | undefined) {
+    this.$set(5, array10Bool, value);
+  }
+
+  override get six(): pp.ListView<string> | undefined {
+    return super.six;
+  }
+
+  override set six(value: pp.Build<string[]> | undefined) {
+    this.$set(6, array2String, value);
+  }
+
+  override get seven(): pp.MapView<string, number> | undefined {
+    return super.seven;
+  }
+
+  override set seven(value: pp.Build<Map<string, number>> | undefined) {
+    this.$set(7, mapStringU32, value);
+  }
+
+  override get eight(): pp.MapView<Entry, EntryRef, EntryRef> | undefined {
+    return super.eight;
+  }
+
+  override set eight(value: pp.Build<Map<Entry, Entry>> | undefined) {
+    this.$set(8, mapEntryEntry, value);
+  }
+
+  override get nine(): pp.ListView<EntryRef> | undefined {
+    return super.nine;
+  }
+
+  override set nine(value: pp.Build<Entry[]> | undefined) {
+    this.$set(9, array2Entry, value);
+  }
+
+  override get ten(): pp.SetView<Entry, EntryRef> | undefined {
+    return super.ten;
+  }
+
+  override set ten(value: pp.Build<Set<Entry>> | undefined) {
+    this.$set(10, setEntry, value);
+  }
+}

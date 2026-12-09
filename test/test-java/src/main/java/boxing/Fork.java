@@ -30,12 +30,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Fork implements Packet, Comparable<Fork> {
+public final class Fork implements Packet, Comparable<Fork>, ForkView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Fork> CODEC =
-            Named.struct(Codec.VARIABLE, Fork::decode, Fork::readJson);
+            Named.struct(Codec.VARIABLE, Fork::decode, ForkRef::validate, Fork::readJson);
 
     private static final Codec<List<Fork>> BRANCHES_CODEC = Containers.array(Fork.CODEC, 2);
     private int value;

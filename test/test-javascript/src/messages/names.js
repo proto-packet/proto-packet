@@ -44,6 +44,7 @@ export const FunctionNames = pp.message({
     'min:7?',
     'into:8?',
   ],
+  ref: () => FunctionNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, FunctionNames.tags);
@@ -126,6 +127,38 @@ export const FunctionNames = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(1);
+          break;
+        case 2:
+          m.fixed(1);
+          break;
+        case 3:
+          m.fixed(1);
+          break;
+        case 4:
+          m.fixed(1);
+          break;
+        case 5:
+          m.fixed(1);
+          break;
+        case 6:
+          m.fixed(1);
+          break;
+        case 7:
+          m.fixed(1);
+          break;
+        case 8:
+          m.fixed(1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.default !== undefined) {
@@ -168,6 +201,117 @@ export const FunctionNames = pp.message({
   },
 });
 
+/** A ref of an encoded {@link FunctionNames}, which finds each field when it is got. */
+export class FunctionNamesRef extends pp.MessageRef {
+  get $type() {
+    return FunctionNames;
+  }
+
+  get default() {
+    return this.$get(1, pp.u8);
+  }
+
+  get new() {
+    return this.$get(2, pp.u8);
+  }
+
+  get validate() {
+    return this.$get(3, pp.u8);
+  }
+
+  get asBytes() {
+    return this.$get(4, pp.u8);
+  }
+
+  get unknownFields() {
+    return this.$get(5, pp.u8);
+  }
+
+  get encodeToVec() {
+    return this.$get(6, pp.u8);
+  }
+
+  get min() {
+    return this.$get(7, pp.u8);
+  }
+
+  get into() {
+    return this.$get(8, pp.u8);
+  }
+}
+
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+export class FunctionNamesBuf extends FunctionNamesRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get default() {
+    return super.default;
+  }
+
+  set default(value) {
+    this.$set(1, pp.u8, value);
+  }
+
+  get new() {
+    return super.new;
+  }
+
+  set new(value) {
+    this.$set(2, pp.u8, value);
+  }
+
+  get validate() {
+    return super.validate;
+  }
+
+  set validate(value) {
+    this.$set(3, pp.u8, value);
+  }
+
+  get asBytes() {
+    return super.asBytes;
+  }
+
+  set asBytes(value) {
+    this.$set(4, pp.u8, value);
+  }
+
+  get unknownFields() {
+    return super.unknownFields;
+  }
+
+  set unknownFields(value) {
+    this.$set(5, pp.u8, value);
+  }
+
+  get encodeToVec() {
+    return super.encodeToVec;
+  }
+
+  set encodeToVec(value) {
+    this.$set(6, pp.u8, value);
+  }
+
+  get min() {
+    return super.min;
+  }
+
+  set min(value) {
+    this.$set(7, pp.u8, value);
+  }
+
+  get into() {
+    return super.into;
+  }
+
+  set into(value) {
+    this.$set(8, pp.u8, value);
+  }
+}
+
 /**
  * A message with a field named like the clear function another field doesn't have.
  *
@@ -183,6 +327,7 @@ export const FunctionNames = pp.message({
  */
 export const ClearNames = pp.message({
   fields: ['name:1?', 'clear_name:2?'],
+  ref: () => ClearNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, ClearNames.tags);
@@ -217,6 +362,20 @@ export const ClearNames = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(1);
+          break;
+        case 2:
+          m.fixed(1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.name !== undefined) {
@@ -231,3 +390,42 @@ export const ClearNames = pp.message({
     return { name: pp.field(pp.u8, f[0], levels), clearName: pp.field(pp.u8, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link ClearNames}, which finds each field when it is got. */
+export class ClearNamesRef extends pp.MessageRef {
+  get $type() {
+    return ClearNames;
+  }
+
+  get name() {
+    return this.$get(1, pp.u8);
+  }
+
+  get clearName() {
+    return this.$get(2, pp.u8);
+  }
+}
+
+/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+export class ClearNamesBuf extends ClearNamesRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get name() {
+    return super.name;
+  }
+
+  set name(value) {
+    this.$set(1, pp.u8, value);
+  }
+
+  get clearName() {
+    return super.clearName;
+  }
+
+  set clearName(value) {
+    this.$set(2, pp.u8, value);
+  }
+}

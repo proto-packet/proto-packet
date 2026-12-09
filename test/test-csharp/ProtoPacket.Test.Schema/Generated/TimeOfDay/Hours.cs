@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.TimeOfDay;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Hours : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.Hours>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.Hours>
+public sealed partial class Hours : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.Hours>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.Hours>, global::ProtoPacket.Test.TimeOfDay.IHoursView
 {
     /// <summary>
     /// The time it opens.
@@ -28,6 +28,9 @@ public sealed partial class Hours : global::System.IEquatable<global::ProtoPacke
     /// The time it closes.
     /// </summary>
     public required global::ProtoPacket.TimeOfDay Closes { get; set; }
+
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Opens => Opens;
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Closes => Closes;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Hours : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Hours"/>.
 /// </summary>
-public readonly struct HoursCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.TimeOfDay.Hours>
+public readonly struct HoursCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -198,6 +201,25 @@ public readonly struct HoursCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Opens = global::ProtoPacket.Codecs.TimeOfDayCodec.Read(source.Slice(0, 8), levels),
             Closes = global::ProtoPacket.Codecs.TimeOfDayCodec.Read(source.Slice(8, 8), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 16);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.Validate(source.Slice(0, 8), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.Validate(source.Slice(8, 8), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.HoursRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.HoursRef(source);
     }
 
     /// <summary>
@@ -284,4 +306,298 @@ public readonly struct HoursCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Closes = field1.Required("closes"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Hours"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct HoursRef : global::ProtoPacket.Test.TimeOfDay.IHoursView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal HoursRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The time it opens.
+    /// </summary>
+    public global::ProtoPacket.TimeOfDay Opens => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.ReadRef(_bytes.Slice(0, 8));
+
+    /// <summary>
+    /// The time it closes.
+    /// </summary>
+    public global::ProtoPacket.TimeOfDay Closes => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.ReadRef(_bytes.Slice(8, 8));
+
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Opens => Opens;
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Closes => Closes;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.HoursRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursRef, global::ProtoPacket.Test.TimeOfDay.HoursCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.Hours Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Hours"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class HoursBuf : global::ProtoPacket.Test.TimeOfDay.IHoursView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private HoursBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Opens => AsRef().Opens;
+    global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Closes => AsRef().Closes;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static HoursBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursRef, global::ProtoPacket.Test.TimeOfDay.HoursCodec>(bytes);
+        return new HoursBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static HoursBuf From(global::ProtoPacket.Test.TimeOfDay.Hours value)
+    {
+        return new HoursBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static HoursBuf From(global::ProtoPacket.Test.TimeOfDay.HoursRef value)
+    {
+        return new HoursBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.HoursRef AsRef()
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.HoursRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.HoursMut AsMut()
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.HoursMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.Hours Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>opens</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOpens(global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(new global::System.Span<byte>(_bytes, 0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>closes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCloses(global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(new global::System.Span<byte>(_bytes, 8, 8), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Hours"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct HoursMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal HoursMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.HoursMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursRef, global::ProtoPacket.Test.TimeOfDay.HoursCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.TimeOfDay.HoursMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.HoursRef AsRef()
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.HoursRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>opens</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOpens(global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(_bytes.Span.Slice(0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>closes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCloses(global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(_bytes.Span.Slice(8, 8), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Hours"/>, from the values of the program.
+/// </summary>
+public readonly struct HoursBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.HoursBuilder>
+{
+    /// <summary>
+    /// The time it opens.
+    /// </summary>
+    public required global::ProtoPacket.TimeOfDay Opens { get; init; }
+
+    /// <summary>
+    /// The time it closes.
+    /// </summary>
+    public required global::ProtoPacket.TimeOfDay Closes { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.HoursBuilder>.Size => 16;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.HoursBuilder, global::ProtoPacket.Test.TimeOfDay.HoursBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.HoursBuilder, global::ProtoPacket.Test.TimeOfDay.HoursBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.HoursBuilder From(global::ProtoPacket.Test.TimeOfDay.Hours value)
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.HoursBuilder
+        {
+            Opens = value.Opens,
+            Closes = value.Closes,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.HoursBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.TimeOfDay.HoursBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(ref writer, value.Opens, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(ref writer, value.Closes, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Hours"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IHoursView
+{
+    /// <summary>
+    /// The time it opens.
+    /// </summary>
+    global::ProtoPacket.TimeOfDay Opens { get; }
+
+    /// <summary>
+    /// The time it closes.
+    /// </summary>
+    global::ProtoPacket.TimeOfDay Closes { get; }
 }

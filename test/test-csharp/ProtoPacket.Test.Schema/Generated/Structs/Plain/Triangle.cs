@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Triangle : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Triangle>
+public sealed partial class Triangle : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::ProtoPacket.Test.Structs.Plain.ITriangleView
 {
     /// <summary>
     /// The corners.
@@ -28,6 +28,9 @@ public sealed partial class Triangle : global::System.IEquatable<global::ProtoPa
     /// The normal.
     /// </summary>
     public required global::ProtoPacket.Test.Structs.Plain.Vector Normal { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> global::ProtoPacket.Test.Structs.Plain.ITriangleView.Corners => Corners;
+    global::ProtoPacket.Test.Structs.Plain.IVectorView global::ProtoPacket.Test.Structs.Plain.ITriangleView.Normal => Normal;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Triangle : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="Triangle"/>.
 /// </summary>
-public readonly struct TriangleCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Plain.Triangle>
+public readonly struct TriangleCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -198,6 +201,25 @@ public readonly struct TriangleCodec : global::ProtoPacket.Codecs.ICodec<global:
             Corners = global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec, global::ProtoPacket.Codecs.Digit3>.Read(source.Slice(0, 36), levels),
             Normal = global::ProtoPacket.Test.Structs.Plain.VectorCodec.Read(source.Slice(36, 12), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 48);
+        global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec, global::ProtoPacket.Codecs.Digit3>.Validate(source.Slice(0, 36), levels);
+        global::ProtoPacket.Test.Structs.Plain.VectorCodec.Validate(source.Slice(36, 12), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.TriangleRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.TriangleRef(source);
     }
 
     /// <summary>
@@ -284,4 +306,298 @@ public readonly struct TriangleCodec : global::ProtoPacket.Codecs.ICodec<global:
             Normal = field1.Required("normal"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Triangle"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TriangleRef : global::ProtoPacket.Test.Structs.Plain.ITriangleView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TriangleRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The corners.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec> Corners => global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec, global::ProtoPacket.Codecs.Digit3>.ReadRef(_bytes.Slice(0, 36));
+
+    /// <summary>
+    /// The normal.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.VectorRef Normal => global::ProtoPacket.Test.Structs.Plain.VectorCodec.ReadRef(_bytes.Slice(36, 12));
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> global::ProtoPacket.Test.Structs.Plain.ITriangleView.Corners => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.IVectorView>(Corners, static e0 => e0);
+    global::ProtoPacket.Test.Structs.Plain.IVectorView global::ProtoPacket.Test.Structs.Plain.ITriangleView.Normal => Normal;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.TriangleRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleRef, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Triangle Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Triangle"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TriangleBuf : global::ProtoPacket.Test.Structs.Plain.ITriangleView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TriangleBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> global::ProtoPacket.Test.Structs.Plain.ITriangleView.Corners => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.IVectorView>(AsRef().Corners, static e0 => e0);
+    global::ProtoPacket.Test.Structs.Plain.IVectorView global::ProtoPacket.Test.Structs.Plain.ITriangleView.Normal => AsRef().Normal;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TriangleBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleRef, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>(bytes);
+        return new TriangleBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TriangleBuf From(global::ProtoPacket.Test.Structs.Plain.Triangle value)
+    {
+        return new TriangleBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TriangleBuf From(global::ProtoPacket.Test.Structs.Plain.TriangleRef value)
+    {
+        return new TriangleBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.TriangleRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.TriangleRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.TriangleMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.TriangleMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Triangle Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>corners</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCorners(global::ProtoPacket.Test.Structs.Plain.Vector[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Plain.Vector[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec, global::ProtoPacket.Codecs.Digit3>>(new global::System.Span<byte>(_bytes, 0, 36), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>normal</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNormal(global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(new global::System.Span<byte>(_bytes, 36, 12), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Triangle"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct TriangleMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TriangleMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.TriangleMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleRef, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Plain.TriangleMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.TriangleRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.TriangleRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>corners</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCorners(global::ProtoPacket.Test.Structs.Plain.Vector[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Plain.Vector[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec, global::ProtoPacket.Codecs.Digit3>>(_bytes.Span.Slice(0, 36), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>normal</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNormal(global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(_bytes.Span.Slice(36, 12), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Triangle"/>, from the values of the program.
+/// </summary>
+public readonly struct TriangleBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder>
+{
+    /// <summary>
+    /// The corners.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Codecs.Digit3> Corners { get; init; }
+
+    /// <summary>
+    /// The normal.
+    /// </summary>
+    public required global::ProtoPacket.Test.Structs.Plain.VectorBuilder Normal { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder>.Size => 48;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder, global::ProtoPacket.Test.Structs.Plain.TriangleBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder, global::ProtoPacket.Test.Structs.Plain.TriangleBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.TriangleBuilder From(global::ProtoPacket.Test.Structs.Plain.Triangle value)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.TriangleBuilder
+        {
+            Corners = global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Codecs.Digit3>.Map(value.Corners, static x0_0 => global::ProtoPacket.Test.Structs.Plain.VectorBuilder.From(x0_0)),
+            Normal = global::ProtoPacket.Test.Structs.Plain.VectorBuilder.From(value.Normal),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Plain.TriangleBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Codecs.Digit3>>(ref writer, value.Corners, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder>(ref writer, value.Normal, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Triangle"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITriangleView
+{
+    /// <summary>
+    /// The corners.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> Corners { get; }
+
+    /// <summary>
+    /// The normal.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.IVectorView Normal { get; }
 }

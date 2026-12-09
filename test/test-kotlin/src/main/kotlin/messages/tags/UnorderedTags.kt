@@ -40,19 +40,19 @@ import io.github.protopacket.types.UnknownField
 class UnorderedTags
 private constructor(
     /** The field with the largest tag number. */
-    val three: String?,
+    override val three: String?,
     /** The field with the smallest tag number. */
-    val one: String?,
+    override val one: String?,
     /** The field with the tag number in between. */
-    val two: String?,
+    override val two: String?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<UnorderedTags> {
+) : Packet, Comparable<UnorderedTags>, UnorderedTagsView {
     /** Creates a new [UnorderedTags]. */
     constructor(
         three: String? = null,
@@ -181,7 +181,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<UnorderedTags> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<UnorderedTags> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    UnorderedTagsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
 

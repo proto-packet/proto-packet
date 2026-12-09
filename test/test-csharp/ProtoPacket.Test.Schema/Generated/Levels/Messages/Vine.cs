@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Levels.Messages;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Vine : global::System.IEquatable<global::ProtoPacket.Test.Levels.Messages.Vine>, global::System.IComparable<global::ProtoPacket.Test.Levels.Messages.Vine>
+public sealed partial class Vine : global::System.IEquatable<global::ProtoPacket.Test.Levels.Messages.Vine>, global::System.IComparable<global::ProtoPacket.Test.Levels.Messages.Vine>, global::ProtoPacket.Test.Levels.Messages.IVineView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -59,6 +59,12 @@ public sealed partial class Vine : global::System.IEquatable<global::ProtoPacket
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    uint? global::ProtoPacket.Test.Levels.Messages.IVineView.Length => Length;
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Messages.IVineView.Leaf => Leaf;
+    global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Messages.IVineView.Bud => Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Messages.IVineView.Buds => Buds;
+    global::ProtoPacket.Test.Levels.Messages.IVineView? global::ProtoPacket.Test.Levels.Messages.IVineView.Next => Next;
 
     /// <summary>
     /// Encodes the value.
@@ -200,7 +206,7 @@ public sealed partial class Vine : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Vine"/>.
 /// </summary>
-public readonly struct VineCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Levels.Messages.Vine>
+public readonly struct VineCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Levels.Messages.Vine, global::ProtoPacket.Test.Levels.Messages.VineRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -281,6 +287,44 @@ public readonly struct VineCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Test.Levels.Structs.LeafCodec.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Test.Levels.Structs.BudCodec.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.Validate(field, levels);
+                    break;
+                case 5:
+                    global::ProtoPacket.Test.Levels.Messages.VineCodec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Messages.VineRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Levels.Messages.VineRef(source);
     }
 
     /// <summary>
@@ -445,4 +489,396 @@ public readonly struct VineCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Vine"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct VineRef : global::ProtoPacket.Test.Levels.Messages.IVineView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal VineRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A number, which has no levels.
+    /// </summary>
+    public uint? Length => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A struct of one level.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.LeafRef? Leaf => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Levels.Structs.LeafCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// A struct of one or two levels.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BudRef? Bud => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Levels.Structs.BudCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>? Buds => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// The next vine.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Messages.VineRef? Next => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Levels.Messages.VineCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    uint? global::ProtoPacket.Test.Levels.Messages.IVineView.Length => Length;
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Messages.IVineView.Leaf => Leaf;
+    global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Messages.IVineView.Bud => Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Messages.IVineView.Buds => Buds is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(v0, static e1 => e1) : null;
+    global::ProtoPacket.Test.Levels.Messages.IVineView? global::ProtoPacket.Test.Levels.Messages.IVineView.Next => Next;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Messages.VineRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Levels.Messages.Vine, global::ProtoPacket.Test.Levels.Messages.VineRef, global::ProtoPacket.Test.Levels.Messages.VineCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Messages.Vine Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Messages.Vine, global::ProtoPacket.Test.Levels.Messages.VineCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Vine"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class VineBuf : global::ProtoPacket.Test.Levels.Messages.IVineView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private VineBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint? global::ProtoPacket.Test.Levels.Messages.IVineView.Length => AsRef().Length;
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Messages.IVineView.Leaf => AsRef().Leaf;
+    global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Messages.IVineView.Bud => AsRef().Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Messages.IVineView.Buds => AsRef().Buds is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(v0, static e1 => e1) : null;
+    global::ProtoPacket.Test.Levels.Messages.IVineView? global::ProtoPacket.Test.Levels.Messages.IVineView.Next => AsRef().Next;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static VineBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Messages.Vine, global::ProtoPacket.Test.Levels.Messages.VineRef, global::ProtoPacket.Test.Levels.Messages.VineCodec>(bytes);
+        return new VineBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static VineBuf From(global::ProtoPacket.Test.Levels.Messages.Vine value)
+    {
+        return new VineBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Messages.Vine, global::ProtoPacket.Test.Levels.Messages.VineCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static VineBuf From(global::ProtoPacket.Test.Levels.Messages.VineRef value)
+    {
+        return new VineBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Messages.VineRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Messages.VineRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Messages.Vine Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Messages.Vine, global::ProtoPacket.Test.Levels.Messages.VineCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>length</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLength(uint? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>bud</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>buds</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBuds(global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>next</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNext(global::ProtoPacket.Test.Levels.Messages.Vine? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Levels.Messages.Vine, global::ProtoPacket.Test.Levels.Messages.VineCodec>(ref _bytes, 5, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Vine"/>, from the values of the program.
+/// </summary>
+public readonly struct VineBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Messages.VineBuilder>
+{
+    /// <summary>
+    /// A number, which has no levels.
+    /// </summary>
+    public uint? Length { get; init; }
+
+    /// <summary>
+    /// A struct of one level.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.LeafBuilder? Leaf { get; init; }
+
+    /// <summary>
+    /// A struct of one or two levels.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BudBuilder? Bud { get; init; }
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    public global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>? Buds { get; init; }
+
+    /// <summary>
+    /// The next vine.
+    /// </summary>
+    public global::ProtoPacket.Boxed<global::ProtoPacket.Test.Levels.Messages.VineBuilder>? Next { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Messages.VineBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Messages.VineBuilder, global::ProtoPacket.Test.Levels.Messages.VineBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Messages.VineBuilder, global::ProtoPacket.Test.Levels.Messages.VineBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Messages.VineBuilder From(global::ProtoPacket.Test.Levels.Messages.Vine value)
+    {
+        return new global::ProtoPacket.Test.Levels.Messages.VineBuilder
+        {
+            Length = value.Length,
+            Leaf = value.Leaf is { } x1_0 ? global::ProtoPacket.Test.Levels.Structs.LeafBuilder.From(x1_0) : null,
+            Bud = value.Bud is { } x2_0 ? global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(x2_0) : null,
+            Buds = value.Buds is { } x3_0 ? global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>.Map(x3_0, static x3_1 => global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(x3_1)) : null,
+            Next = value.Next is { } x4_0 ? new global::ProtoPacket.Boxed<global::ProtoPacket.Test.Levels.Messages.VineBuilder>(global::ProtoPacket.Test.Levels.Messages.VineBuilder.From(x4_0)) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Messages.VineBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Levels.Messages.VineBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Length is not null ? 1UL << 0 : 0;
+        bits |= value.Leaf is not null ? 1UL << 1 : 0;
+        bits |= value.Bud is not null ? 1UL << 2 : 0;
+        bits |= value.Buds is not null ? 1UL << 3 : 0;
+        bits |= value.Next is not null ? 1UL << 4 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Length is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value0, levels);
+        }
+        if (value.Leaf is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Levels.Structs.LeafBuilder, global::ProtoPacket.Test.Levels.Structs.LeafBuilder>(ref writer, value1, levels);
+        }
+        if (value.Bud is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>(ref writer, value2, levels);
+        }
+        if (value.Buds is { } value3)
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>>(ref writer, value3, levels);
+        }
+        if (value.Next is { } value4)
+        {
+            message.Field(ref writer, 5);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Boxed<global::ProtoPacket.Test.Levels.Messages.VineBuilder>, global::ProtoPacket.Codecs.BoxedEncoder<global::ProtoPacket.Test.Levels.Messages.VineBuilder, global::ProtoPacket.Test.Levels.Messages.VineBuilder>>(ref writer, value4, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Vine"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IVineView
+{
+    /// <summary>
+    /// A number, which has no levels.
+    /// </summary>
+    uint? Length { get; }
+
+    /// <summary>
+    /// A struct of one level.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? Leaf { get; }
+
+    /// <summary>
+    /// A struct of one or two levels.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.IBudView? Bud { get; }
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? Buds { get; }
+
+    /// <summary>
+    /// The next vine.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Messages.IVineView? Next { get; }
 }

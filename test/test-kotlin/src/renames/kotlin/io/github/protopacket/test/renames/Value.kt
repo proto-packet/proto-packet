@@ -37,16 +37,30 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface Value : Packet, Comparable<Value> {
+sealed interface Value : Packet, Comparable<Value>, ValueView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): kotlin.Int
+    override fun tagNumber(): kotlin.Int
+
+    override fun asCount(): kotlin.Int? = (this as? Count)?.value
+
+    override fun asString(): kotlin.String? = (this as? String)?.value
+
+    override fun asCompanion(): Byte? = (this as? Companion_)?.value
+
+    override fun isUnrecognized(): Boolean = this is Unrecognized_
 
     override fun compareTo(other: Value): kotlin.Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Value> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Value> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels -> ValueRef.validate(bytes, start, end, levels) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

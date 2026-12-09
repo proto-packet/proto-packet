@@ -37,7 +37,60 @@ export interface EnumFields {
 }
 
 /** The codec of {@link EnumFields}, with its binary & JSON functions. */
-export declare const EnumFields: pp.Struct<EnumFields>;
+export declare const EnumFields: pp.Struct<EnumFields, EnumFieldsRef>;
+
+/** The read-only fields of {@link EnumFields}, which its native value & its forms have. */
+export interface EnumFieldsView {
+  /** An enum field. */
+  readonly one: Color;
+
+  /** An optional enum field. */
+  readonly two?: Color | undefined;
+
+  /** A field after the enum fields. */
+  readonly three: number;
+
+  /** A boxed enum field of a type named with its mod path. */
+  readonly four: Level;
+}
+
+/** A ref of an encoded {@link EnumFields}, which reads each field when it is got. */
+export declare class EnumFieldsRef extends pp.PacketRef<EnumFields> implements EnumFieldsView {
+  protected get $type(): pp.Struct<EnumFields, EnumFieldsRef>;
+
+  /** An enum field. */
+  get one(): Color;
+
+  /** An optional enum field. */
+  get two(): Color | undefined;
+
+  /** A field after the enum fields. */
+  get three(): number;
+
+  /** A boxed enum field of a type named with its mod path. */
+  get four(): Level;
+}
+
+/** A ref of an encoded {@link EnumFields} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class EnumFieldsMut extends EnumFieldsRef {
+  get one(): Color;
+  set one(value: Color);
+
+  get two(): Color | undefined;
+  set two(value: Color | undefined);
+
+  get three(): number;
+  set three(value: number);
+
+  get four(): Level;
+  set four(value: Level);
+}
+
+/** A buf of an encoded {@link EnumFields}, which owns its bytes & sets each field. */
+export declare class EnumFieldsBuf extends EnumFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct with collections of enums.
@@ -73,7 +126,60 @@ export interface EnumCollections {
 }
 
 /** The codec of {@link EnumCollections}, with its binary & JSON functions. */
-export declare const EnumCollections: pp.Struct<EnumCollections>;
+export declare const EnumCollections: pp.Struct<EnumCollections, EnumCollectionsRef>;
+
+/** The read-only fields of {@link EnumCollections}, which its native value & its forms have. */
+export interface EnumCollectionsView {
+  /** A list of enums. */
+  readonly one: pp.ListView<Color>;
+
+  /** An array of enums. */
+  readonly two: pp.ListView<Color>;
+
+  /** A map of enum keys & values. */
+  readonly three: pp.MapView<Level, Color>;
+
+  /** An optional array of enums. */
+  readonly four?: pp.ListView<Level> | undefined;
+}
+
+/** A ref of an encoded {@link EnumCollections}, which reads each field when it is got. */
+export declare class EnumCollectionsRef extends pp.PacketRef<EnumCollections> implements EnumCollectionsView {
+  protected get $type(): pp.Struct<EnumCollections, EnumCollectionsRef>;
+
+  /** A list of enums. */
+  get one(): pp.ListView<Color>;
+
+  /** An array of enums. */
+  get two(): pp.ListView<Color>;
+
+  /** A map of enum keys & values. */
+  get three(): pp.MapView<Level, Color>;
+
+  /** An optional array of enums. */
+  get four(): pp.ListView<Level> | undefined;
+}
+
+/** A ref of an encoded {@link EnumCollections} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class EnumCollectionsMut extends EnumCollectionsRef {
+  get two(): pp.ListView<Color>;
+  set two(value: pp.Build<Color[]>);
+
+  get four(): pp.ListView<Level> | undefined;
+  set four(value: pp.Build<Level[]> | undefined);
+}
+
+/** A buf of an encoded {@link EnumCollections}, which owns its bytes & sets each field. */
+export declare class EnumCollectionsBuf extends EnumCollectionsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): pp.ListView<Color>;
+  set one(value: pp.Build<Color[]>);
+
+  get three(): pp.MapView<Level, Color>;
+  set three(value: pp.Build<Map<Level, Color>>);
+}
 
 /**
  * A message with enum fields.
@@ -106,4 +212,48 @@ export interface EnumMessage {
 }
 
 /** The codec of {@link EnumMessage}, with its binary & JSON functions. */
-export declare const EnumMessage: pp.Message<EnumMessage>;
+export declare const EnumMessage: pp.Message<EnumMessage, EnumMessageRef>;
+
+/** The read-only fields of {@link EnumMessage}, which its native value & its forms have. */
+export interface EnumMessageView {
+  /** An enum field. */
+  readonly one?: Color | undefined;
+
+  /** A list of enums. */
+  readonly two?: pp.ListView<Color> | undefined;
+
+  /** A map of enum keys & values. */
+  readonly three?: pp.MapView<Color, Level> | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link EnumMessage}, which finds each field when it is got. */
+export declare class EnumMessageRef extends pp.MessageRef<EnumMessage> implements EnumMessageView {
+  protected get $type(): pp.Message<EnumMessage, EnumMessageRef>;
+
+  /** An enum field. */
+  get one(): Color | undefined;
+
+  /** A list of enums. */
+  get two(): pp.ListView<Color> | undefined;
+
+  /** A map of enum keys & values. */
+  get three(): pp.MapView<Color, Level> | undefined;
+}
+
+/** A buf of an encoded {@link EnumMessage}, which owns its bytes & sets each field. */
+export declare class EnumMessageBuf extends EnumMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): Color | undefined;
+  set one(value: Color | undefined);
+
+  get two(): pp.ListView<Color> | undefined;
+  set two(value: pp.Build<Color[]> | undefined);
+
+  get three(): pp.MapView<Color, Level> | undefined;
+  set three(value: pp.Build<Map<Color, Level>> | undefined);
+}

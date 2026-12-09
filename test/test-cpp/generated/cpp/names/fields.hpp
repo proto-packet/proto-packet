@@ -16,6 +16,59 @@ inline std::strong_ordering operator<=>(const Fields& a, const Fields& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::names::Fields>>(a, b);
 }
 
+inline proto_packet::Result<FieldsRef> FieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::app::model::names::Fields>, FieldsRef>(bytes);
+}
+
+inline Fields FieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::app::model::names::Fields>>(encoded_);
+}
+
+inline FieldsBuf FieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FieldsBuf>(encoded_);
+}
+
+inline std::optional<std::uint8_t> FieldsRef::unknown_fields_() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 1);
+}
+
+inline std::optional<std::string_view> FieldsRef::delete_() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 2);
+}
+
+inline proto_packet::UnknownFieldsRef FieldsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::app::model::names::Fields>::tags};
+}
+
+inline proto_packet::Result<FieldsBuf> FieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::app::model::names::Fields>, FieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FieldsBuf> FieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::app::model::names::Fields>, FieldsBuf>(source);
+}
+
+inline Fields FieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FieldsBuf::set_unknown_fields(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline void FieldsBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error FieldsBuf::set_delete(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 2, value);
+}
+
+inline void FieldsBuf::clear_delete() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {
@@ -121,6 +174,57 @@ inline Error Type<::app::model::names::Fields>::read_json(JsonReader& in, Value&
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::app::model::names::Fields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<U8>(field, levels);
+            }
+            case 2: {
+                return check_value<String>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::app::model::names::Fields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.unknown_fields_) {
+        if (const Error error = measure_source<U8>(*value.unknown_fields_, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.delete_) {
+        if (const Error error = measure_source<String>(*value.delete_, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::app::model::names::Fields>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.unknown_fields_.has_value());
+    writer.add(2, value.delete_.has_value());
+    writer.start();
+    if (value.unknown_fields_) {
+        writer.end(write_source<U8>(*value.unknown_fields_, writer.begin(1)));
+    }
+    if (value.delete_) {
+        writer.end(write_source<String>(*value.delete_, writer.begin(2)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

@@ -63,7 +63,96 @@ export interface FunctionNames {
 }
 
 /** The codec of {@link FunctionNames}, with its binary & JSON functions. */
-export declare const FunctionNames: pp.Message<FunctionNames>;
+export declare const FunctionNames: pp.Message<FunctionNames, FunctionNamesRef>;
+
+/** The read-only fields of {@link FunctionNames}, which its native value & its forms have. */
+export interface FunctionNamesView {
+  /** A field named like the function that creates a native message. */
+  readonly default?: number | undefined;
+
+  /** A field named like a constructor. */
+  readonly new?: number | undefined;
+
+  /** A field named like the function that validates an encoded message. */
+  readonly validate?: number | undefined;
+
+  /** A field named like the function that gets the bytes of an encoded message. */
+  readonly asBytes?: number | undefined;
+
+  /** A field named like the function that gets the unknown fields of a native message. */
+  readonly unknownFields?: number | undefined;
+
+  /** A field named like the function that encodes a value to new bytes. */
+  readonly encodeToVec?: number | undefined;
+
+  /** A field named like the function that gets the smaller of two values. */
+  readonly min?: number | undefined;
+
+  /** A field named like the function that converts a value. */
+  readonly into?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link FunctionNames}, which finds each field when it is got. */
+export declare class FunctionNamesRef extends pp.MessageRef<FunctionNames> implements FunctionNamesView {
+  protected get $type(): pp.Message<FunctionNames, FunctionNamesRef>;
+
+  /** A field named like the function that creates a native message. */
+  get default(): number | undefined;
+
+  /** A field named like a constructor. */
+  get new(): number | undefined;
+
+  /** A field named like the function that validates an encoded message. */
+  get validate(): number | undefined;
+
+  /** A field named like the function that gets the bytes of an encoded message. */
+  get asBytes(): number | undefined;
+
+  /** A field named like the function that gets the unknown fields of a native message. */
+  get unknownFields(): number | undefined;
+
+  /** A field named like the function that encodes a value to new bytes. */
+  get encodeToVec(): number | undefined;
+
+  /** A field named like the function that gets the smaller of two values. */
+  get min(): number | undefined;
+
+  /** A field named like the function that converts a value. */
+  get into(): number | undefined;
+}
+
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+export declare class FunctionNamesBuf extends FunctionNamesRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get default(): number | undefined;
+  set default(value: number | undefined);
+
+  get new(): number | undefined;
+  set new(value: number | undefined);
+
+  get validate(): number | undefined;
+  set validate(value: number | undefined);
+
+  get asBytes(): number | undefined;
+  set asBytes(value: number | undefined);
+
+  get unknownFields(): number | undefined;
+  set unknownFields(value: number | undefined);
+
+  get encodeToVec(): number | undefined;
+  set encodeToVec(value: number | undefined);
+
+  get min(): number | undefined;
+  set min(value: number | undefined);
+
+  get into(): number | undefined;
+  set into(value: number | undefined);
+}
 
 /**
  * A message with a field named like the clear function another field doesn't have.
@@ -90,4 +179,39 @@ export interface ClearNames {
 }
 
 /** The codec of {@link ClearNames}, with its binary & JSON functions. */
-export declare const ClearNames: pp.Message<ClearNames>;
+export declare const ClearNames: pp.Message<ClearNames, ClearNamesRef>;
+
+/** The read-only fields of {@link ClearNames}, which its native value & its forms have. */
+export interface ClearNamesView {
+  /** A field without a clear function, since a buf sets it from its value. */
+  readonly name?: number | undefined;
+
+  /** A field named like the clear function of `name`. */
+  readonly clearName?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link ClearNames}, which finds each field when it is got. */
+export declare class ClearNamesRef extends pp.MessageRef<ClearNames> implements ClearNamesView {
+  protected get $type(): pp.Message<ClearNames, ClearNamesRef>;
+
+  /** A field without a clear function, since a buf sets it from its value. */
+  get name(): number | undefined;
+
+  /** A field named like the clear function of `name`. */
+  get clearName(): number | undefined;
+}
+
+/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+export declare class ClearNamesBuf extends ClearNamesRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get name(): number | undefined;
+  set name(value: number | undefined);
+
+  get clearName(): number | undefined;
+  set clearName(value: number | undefined);
+}

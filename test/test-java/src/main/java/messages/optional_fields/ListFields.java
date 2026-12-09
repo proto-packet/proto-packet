@@ -41,12 +41,12 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class ListFields implements Packet, Comparable<ListFields> {
+public final class ListFields implements Packet, Comparable<ListFields>, ListFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<ListFields> CODEC =
-            Named.message(ListFields::decode, ListFields::readJson);
+            Named.message(ListFields::decode, ListFieldsRef::validate, ListFields::readJson);
 
     private static final Codec<Optional<ByteList>> ONE_CODEC = Containers.option(Lists.u8List(3));
     private static final Codec<Optional<ByteList>> TWO_CODEC = Containers.option(Lists.U8_LIST);

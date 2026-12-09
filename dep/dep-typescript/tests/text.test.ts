@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  checkUtf8,
   compareStrings,
   dateText,
   decodeBase64,
+  decodeUtf8,
   encodeBase64,
   parseDate,
   parseTimeOfDay,
@@ -84,4 +86,35 @@ test('strings are ordered by their UTF-8 bytes', (): void => {
   assert.ok(compareStrings('￿', '\u{10000}') < 0);
   assert.ok('￿' > '\u{10000}');
   assert.equal(compareStrings('€', '€'), 0);
+});
+
+test('UTF-8 is checked like it is decoded', (): void => {
+  const texts: number[][] = [
+    [],
+    [0x61, 0x62],
+    [0xc3, 0xa9],
+    [0x61, 0xe2, 0x82, 0xac],
+    [0xf0, 0x9f, 0x98, 0x80],
+    [0x80],
+    [0x61, 0xc3],
+    [0xe2, 0x82],
+    [0xc0, 0x80],
+    [0xed, 0xa0, 0x80],
+    [0xf4, 0x90, 0x80, 0x80],
+    [0x61, 0xff],
+  ];
+  for (const text of texts) {
+    const bytes: Uint8Array = Uint8Array.from(text);
+    let isValid: boolean = true;
+    try {
+      decodeUtf8(bytes, 0, bytes.length);
+    } catch {
+      isValid = false;
+    }
+    if (isValid) {
+      checkUtf8(bytes, 0, bytes.length);
+    } else {
+      assert.throws(() => checkUtf8(bytes, 0, bytes.length), String(text));
+    }
+  }
 });

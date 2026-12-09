@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -107,6 +108,259 @@ class EnumMessage(pp.Message):
     """A map of enum keys & values."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class EnumFieldsView(typing.Protocol):
+    """The fields of a `EnumFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> _colors.Color | int: ...
+
+    @property
+    def two(self) -> _colors.Color | int | None: ...
+
+    @property
+    def three(self) -> int: ...
+
+    @property
+    def four(self) -> _colors.Level | int: ...
+
+
+class EnumFieldsRef(pp.StructRef[EnumFields]):
+    """The encoded bytes of a `EnumFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _colors.Color | int:
+        value: _colors.Color | int = self._get(0)
+        return value
+
+    @property
+    def two(self) -> _colors.Color | int | None:
+        value: _colors.Color | int | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @property
+    def four(self) -> _colors.Level | int:
+        value: _colors.Level | int = self._get(3)
+        return value
+
+
+class EnumFieldsMut(pp.StructMut[EnumFields], EnumFieldsRef):
+    """The encoded bytes of a `EnumFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _colors.Color | int:
+        value: _colors.Color | int = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: _colors.Color | int) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> _colors.Color | int | None:
+        value: _colors.Color | int | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: _colors.Color | int | None) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: int) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> _colors.Level | int:
+        value: _colors.Level | int = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: _colors.Level | int) -> None:
+        self._set(3, value)
+
+
+class EnumFieldsBuf(pp.StructBuf[EnumFields, EnumFieldsView], EnumFieldsMut):
+    """The owned encoded bytes of a `EnumFields`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class EnumCollectionsView(typing.Protocol):
+    """The fields of a `EnumCollections`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.ListView[_colors.Color | int]: ...
+
+    @property
+    def two(self) -> pp.ListView[_colors.Color | int]: ...
+
+    @property
+    def three(self) -> pp.MapView[_colors.Level | int, _colors.Color | int]: ...
+
+    @property
+    def four(self) -> pp.ListView[_colors.Level | int] | None: ...
+
+
+class EnumCollectionsRef(pp.StructRef[EnumCollections]):
+    """The encoded bytes of a `EnumCollections`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[_colors.Color | int]:
+        value: pp.ListRef[_colors.Color | int] = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.ListRef[_colors.Color | int]:
+        value: pp.ListRef[_colors.Color | int] = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.MapRef[_colors.Level | int, _colors.Color | int]:
+        value: pp.MapRef[_colors.Level | int, _colors.Color | int] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.ListRef[_colors.Level | int] | None:
+        value: pp.ListRef[_colors.Level | int] | None = self._get(3)
+        return value
+
+
+class EnumCollectionsMut(pp.StructMut[EnumCollections], EnumCollectionsRef):
+    """The encoded bytes of a `EnumCollections` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def two(self) -> pp.ListRef[_colors.Color | int]:
+        value: pp.ListRef[_colors.Color | int] = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[_colors.Color | int]) -> None:
+        self._set(1, value)
+
+    @property
+    def four(self) -> pp.ListRef[_colors.Level | int] | None:
+        value: pp.ListRef[_colors.Level | int] | None = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.ListView[_colors.Level | int] | None) -> None:
+        self._set(3, value)
+
+
+class EnumCollectionsBuf(
+    pp.StructBuf[EnumCollections, EnumCollectionsView], EnumCollectionsMut
+):
+    """The owned encoded bytes of a `EnumCollections`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[_colors.Color | int]:
+        value: pp.ListRef[_colors.Color | int] = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.ListView[_colors.Color | int]) -> None:
+        self._set(0, value)
+
+    @property
+    def three(self) -> pp.MapRef[_colors.Level | int, _colors.Color | int]:
+        value: pp.MapRef[_colors.Level | int, _colors.Color | int] = self._get(2)
+        return value
+
+    @three.setter
+    def three(
+        self, value: pp.MapView[_colors.Level | int, _colors.Color | int]
+    ) -> None:
+        self._set(2, value)
+
+
+class EnumMessageView(typing.Protocol):
+    """The fields of a `EnumMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> _colors.Color | int | None: ...
+
+    @property
+    def two(self) -> pp.ListView[_colors.Color | int] | None: ...
+
+    @property
+    def three(self) -> pp.MapView[_colors.Color | int, _colors.Level | int] | None: ...
+
+
+class EnumMessageRef(pp.MessageRef[EnumMessage]):
+    """The encoded bytes of a `EnumMessage`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _colors.Color | int | None:
+        value: _colors.Color | int | None = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.ListRef[_colors.Color | int] | None:
+        value: pp.ListRef[_colors.Color | int] | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.MapRef[_colors.Color | int, _colors.Level | int] | None:
+        value: pp.MapRef[_colors.Color | int, _colors.Level | int] | None = self._get(2)
+        return value
+
+
+class EnumMessageBuf(pp.MessageBuf[EnumMessage, EnumMessageView], EnumMessageRef):
+    """The owned encoded bytes of a `EnumMessage`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _colors.Color | int | None:
+        value: _colors.Color | int | None = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: _colors.Color | int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.ListRef[_colors.Color | int] | None:
+        value: pp.ListRef[_colors.Color | int] | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[_colors.Color | int] | None) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.MapRef[_colors.Color | int, _colors.Level | int] | None:
+        value: pp.MapRef[_colors.Color | int, _colors.Level | int] | None = self._get(2)
+        return value
+
+    @three.setter
+    def three(
+        self, value: pp.MapView[_colors.Color | int, _colors.Level | int] | None
+    ) -> None:
+        self._set(2, value)
 
 
 class _EnumFields__Codec(pps.StructCodec[EnumFields]):
@@ -223,9 +477,14 @@ class _EnumMessage__Codec(pps.MessageCodec[EnumMessage]):
         w.finish()
 
 
-_EnumFields = _EnumFields__Codec(EnumFields, 7)
-_EnumCollections = _EnumCollections__Codec(EnumCollections, None)
-_EnumMessage = _EnumMessage__Codec(EnumMessage)
+_EnumFields = _EnumFields__Codec(EnumFields, EnumFieldsRef, 7)
+_EnumCollections = _EnumCollections__Codec(
+    EnumCollections,
+    EnumCollectionsRef,
+    None,
+    11,
+)
+_EnumMessage = _EnumMessage__Codec(EnumMessage, EnumMessageRef)
 
 _colors__Color = pps.LazyEnum(lambda: _colors.Color)
 _colors__Level = pps.LazyEnum(lambda: _colors.Level)
@@ -241,16 +500,16 @@ _EnumMessage__two = pps.ListCodec(_colors__Color)
 _EnumMessage__three = pps.MapCodec(_colors__Color, _colors__Level)
 
 _EnumFields.define(
-    pps.Field("one", "one", _colors__Color),
-    pps.Field("two", "two", _colors__Color, optional=True),
-    pps.Field("three", "three", pps.U8),
-    pps.Field("four", "four", _colors__Level),
+    pps.Field("one", "one", _colors__Color, at=0),
+    pps.Field("two", "two", _colors__Color, optional=True, at=2),
+    pps.Field("three", "three", pps.U8, at=4),
+    pps.Field("four", "four", _colors__Level, at=5),
 )
 _EnumCollections.define(
-    pps.Field("one", "one", _EnumCollections__one),
-    pps.Field("two", "two", _EnumCollections__two),
-    pps.Field("three", "three", _EnumCollections__three),
-    pps.Field("four", "four", _EnumCollections__four, optional=True),
+    pps.Field("one", "one", _EnumCollections__one, entry=0),
+    pps.Field("two", "two", _EnumCollections__two, at=0),
+    pps.Field("three", "three", _EnumCollections__three, entry=1),
+    pps.Field("four", "four", _EnumCollections__four, optional=True, at=6, flag=80),
 )
 _EnumMessage.define(
     pps.Field("one", "one", _colors__Color, tag=1),

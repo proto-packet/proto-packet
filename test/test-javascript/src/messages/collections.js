@@ -31,6 +31,7 @@ const setEntry = pp.set(() => Entry);
  */
 export const Entry = pp.message({
   fields: ['key:1?', 'value:2?'],
+  ref: () => EntryRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Entry.tags);
@@ -65,6 +66,20 @@ export const Entry = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+        case 2:
+          m.fixed(4);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.key !== undefined) {
@@ -79,6 +94,45 @@ export const Entry = pp.message({
     return { key: pp.field(pp.string, f[0], levels), value: pp.field(pp.u32, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Entry}, which finds each field when it is got. */
+export class EntryRef extends pp.MessageRef {
+  get $type() {
+    return Entry;
+  }
+
+  get key() {
+    return this.$get(1, pp.string);
+  }
+
+  get value() {
+    return this.$get(2, pp.u32);
+  }
+}
+
+/** A buf of an encoded {@link Entry}, which owns its bytes & sets each field. */
+export class EntryBuf extends EntryRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get key() {
+    return super.key;
+  }
+
+  set key(value) {
+    this.$set(1, pp.string, value);
+  }
+
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$set(2, pp.u32, value);
+  }
+}
 
 /**
  * A message with list, array, map & set fields.
@@ -130,6 +184,7 @@ export const Collections = pp.message({
     'nine:9?',
     'ten:10?',
   ],
+  ref: () => CollectionsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Collections.tags);
@@ -228,6 +283,44 @@ export const Collections = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          listU32.check(r, m.start, m.end, levels - 1);
+          break;
+        case 2:
+          listString.check(r, m.start, m.end, levels - 1);
+          break;
+        case 3:
+          listEntry.check(r, m.start, m.end, levels - 1);
+          break;
+        case 4:
+          array3U16.check(r, m.fixed(6), m.end, levels - 1);
+          break;
+        case 5:
+          array10Bool.check(r, m.fixed(2), m.end, levels - 1);
+          break;
+        case 6:
+          array2String.check(r, m.start, m.end, levels - 1);
+          break;
+        case 7:
+          mapStringU32.check(r, m.start, m.end, levels - 1);
+          break;
+        case 8:
+          mapEntryEntry.check(r, m.start, m.end, levels - 1);
+          break;
+        case 9:
+          array2Entry.check(r, m.start, m.end, levels - 1);
+          break;
+        case 10:
+          setEntry.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -277,3 +370,138 @@ export const Collections = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link Collections}, which finds each field when it is got. */
+export class CollectionsRef extends pp.MessageRef {
+  get $type() {
+    return Collections;
+  }
+
+  get one() {
+    return this.$get(1, listU32);
+  }
+
+  get two() {
+    return this.$get(2, listString);
+  }
+
+  get three() {
+    return this.$get(3, listEntry);
+  }
+
+  get four() {
+    return this.$get(4, array3U16);
+  }
+
+  get five() {
+    return this.$get(5, array10Bool);
+  }
+
+  get six() {
+    return this.$get(6, array2String);
+  }
+
+  get seven() {
+    return this.$get(7, mapStringU32);
+  }
+
+  get eight() {
+    return this.$get(8, mapEntryEntry);
+  }
+
+  get nine() {
+    return this.$get(9, array2Entry);
+  }
+
+  get ten() {
+    return this.$get(10, setEntry);
+  }
+}
+
+/** A buf of an encoded {@link Collections}, which owns its bytes & sets each field. */
+export class CollectionsBuf extends CollectionsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, listU32, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, listString, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, listEntry, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$set(4, array3U16, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$set(5, array10Bool, value);
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$set(6, array2String, value);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$set(7, mapStringU32, value);
+  }
+
+  get eight() {
+    return super.eight;
+  }
+
+  set eight(value) {
+    this.$set(8, mapEntryEntry, value);
+  }
+
+  get nine() {
+    return super.nine;
+  }
+
+  set nine(value) {
+    this.$set(9, array2Entry, value);
+  }
+
+  get ten() {
+    return super.ten;
+  }
+
+  set ten(value) {
+    this.$set(10, setEntry, value);
+  }
+}

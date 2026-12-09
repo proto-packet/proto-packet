@@ -33,6 +33,73 @@ inline std::strong_ordering operator<=>(const ListCases& a, const ListCases& b) 
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::cases::ListCases>>(a, b);
 }
 
+inline proto_packet::Result<ListCasesRef> ListCasesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::cases::ListCases>, ListCasesRef>(bytes);
+}
+
+inline ListCases ListCasesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::cases::ListCases>>(encoded_);
+}
+
+inline ListCasesBuf ListCasesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ListCasesBuf>(encoded_);
+}
+
+inline std::uint16_t ListCasesRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes ListCasesRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::span<const std::uint8_t, 3>> ListCasesRef::as_one() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 1);
+}
+
+inline std::optional<proto_packet::Bytes> ListCasesRef::as_two() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::List<proto_packet::codec::U8>>(encoded_, 2);
+}
+
+inline std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U8>> ListCasesRef::as_three() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(encoded_, 3);
+}
+
+inline std::optional<proto_packet::SetRef<proto_packet::codec::String>> ListCasesRef::as_four() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::SetCodec<proto_packet::codec::String>>(encoded_, 4);
+}
+
+inline proto_packet::Result<ListCasesBuf> ListCasesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::cases::ListCases>, ListCasesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ListCasesBuf> ListCasesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::cases::ListCases>, ListCasesBuf>(source);
+}
+
+inline ListCases ListCasesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ListCasesBuf::set_one(std::span<const std::uint8_t, 3> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 1, value);
+}
+
+inline proto_packet::Error ListCasesBuf::set_two(proto_packet::Bytes value) {
+    return proto_packet::codec::set_case<proto_packet::codec::List<proto_packet::codec::U8>>(encoded_, 2, value);
+}
+
+template <typename S>
+proto_packet::Error ListCasesBuf::set_three(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(encoded_, 3, value);
+}
+
+template <typename S>
+proto_packet::Error ListCasesBuf::set_four(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::SetCodec<proto_packet::codec::String>>(encoded_, 4, value);
+}
+
 } // namespace variants::cases
 
 namespace proto_packet::codec {
@@ -206,6 +273,92 @@ inline Error Type<::variants::cases::ListCases>::read_json(JsonReader& in, Value
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::variants::cases::ListCases>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<Array<U8, 3>>(rest, levels);
+        }
+        case 2: {
+            return check_value<List<U8>>(rest, levels);
+        }
+        case 3: {
+            return check_value<MapCodec<String, U8>>(rest, levels);
+        }
+        case 4: {
+            return check_value<SetCodec<String>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::variants::cases::ListCases>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<Array<U8, 3>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<List<U8>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 2: {
+            if (const Error error = measure_source<MapCodec<String, U8>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 3: {
+            if (const Error error = measure_source<SetCodec<String>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::variants::cases::ListCases>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<Array<U8, 3>>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<List<U8>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        case 2: {
+            return write_source<MapCodec<String, U8>>(std::get<2>(value.value).value, write_tag(out, 3));
+        }
+        default: {
+            return write_source<SetCodec<String>>(std::get<3>(value.value).value, write_tag(out, 4));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

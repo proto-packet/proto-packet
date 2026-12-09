@@ -82,6 +82,16 @@ public final class Writer {
         return Arrays.copyOf(this.bytes, this.length);
     }
 
+    /**
+     * Copies the bytes written into the {@code target}, from the {@code offset}.
+     *
+     * @param target the bytes to copy them into
+     * @param offset the offset of the first byte
+     */
+    public void copyTo(byte[] target, int offset) {
+        System.arraycopy(this.bytes, 0, target, offset, this.length);
+    }
+
     /** Clears the bytes written, so the writer can be used again. */
     public void clear() {
         this.length = 0;

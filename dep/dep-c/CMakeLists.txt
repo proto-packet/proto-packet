@@ -6,6 +6,7 @@ project(proto_packet VERSION 0.2.0 LANGUAGES C)
 add_library(
     proto_packet
     src/arena.c
+    src/buf.c
     src/compare.c
     src/decode.c
     src/encode.c
@@ -14,6 +15,7 @@ add_library(
     src/json_read.c
     src/json_text.c
     src/json_write.c
+    src/ref.c
     src/service.c
     src/types.c
 )

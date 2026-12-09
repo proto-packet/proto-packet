@@ -18,9 +18,10 @@ export interface A {
 }
 
 /** The codec of {@link A}, with its binary & JSON functions. */
-export const A: pp.Struct<A> = pp.struct({
+export const A: pp.Struct<A, ARef> = pp.struct({
   size: 1,
   fields: ['one'],
+  ref: () => ARef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.one);
@@ -28,6 +29,9 @@ export const A: pp.Struct<A> = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { one: r.u8(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return pp.u8.compare(a.one, b.one);
@@ -41,3 +45,40 @@ export const A: pp.Struct<A> = pp.struct({
     return { one: pp.required(pp.u8, f[0], levels) };
   },
 });
+
+/** The read-only fields of {@link A}, which its native value & its forms have. */
+export interface AView {
+  /** A field. */
+  readonly one: number;
+}
+
+/** A ref of an encoded {@link A}, which reads each field when it is got. */
+export class ARef extends pp.PacketRef<A> implements AView {
+  protected override get $type(): pp.Struct<A, ARef> {
+    return A;
+  }
+
+  /** A field. */
+  get one(): number {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link A} in the program's bytes, whose fixed-size fields are set in place. */
+export class AMut extends ARef {
+  override get one(): number {
+    return super.one;
+  }
+
+  override set one(value: number) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+export class ABuf extends AMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}

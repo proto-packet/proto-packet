@@ -94,8 +94,59 @@ class SignalUnrecognized(Signal):
     """The encoded value."""
 
 
-_Value = pps.VariantCodec(Value, ValueUnrecognized)
-_Signal = pps.VariantCodec(Signal, SignalUnrecognized)
+type ValueView = Value | ValueRef
+"""A `Value`, or its encoded bytes."""
+
+
+class ValueRef(pp.VariantRef[Value]):
+    """The encoded bytes of a `Value`, read in place."""
+
+    __slots__ = ()
+
+    def as_number(self) -> int | None:
+        value: int | None = self._case(2)
+        return value
+
+
+class ValueBuf(pp.VariantBuf[Value, ValueView], ValueRef):
+    """The owned encoded bytes of a `Value`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_none(self) -> None:
+        self._set_case(1, None)
+
+    def set_number(self, value: int) -> None:
+        self._set_case(2, value)
+
+    def set_unknown(self) -> None:
+        self._set_case(3, None)
+
+
+type SignalView = Signal | SignalRef
+"""A `Signal`, or its encoded bytes."""
+
+
+class SignalRef(pp.VariantRef[Signal]):
+    """The encoded bytes of a `Signal`, read in place."""
+
+    __slots__ = ()
+
+
+class SignalBuf(pp.VariantBuf[Signal, SignalView], SignalRef):
+    """The owned encoded bytes of a `Signal`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_start(self) -> None:
+        self._set_case(1, None)
+
+    def set_stop(self) -> None:
+        self._set_case(2, None)
+
+
+_Value = pps.VariantCodec(Value, ValueUnrecognized, ValueRef)
+_Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef)
 
 _Value.define(
     pps.Case("None", 1, ValueNone),

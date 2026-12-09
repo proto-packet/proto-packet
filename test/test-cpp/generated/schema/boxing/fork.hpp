@@ -18,6 +18,67 @@ inline std::strong_ordering operator<=>(const Fork& a, const Fork& b) {
     return proto_packet::compare(a.branches, b.branches);
 }
 
+inline proto_packet::Result<ForkRef> ForkRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::Fork>, ForkRef>(bytes);
+}
+
+inline Fork ForkRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::Fork>>(encoded_);
+}
+
+inline ForkBuf ForkRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ForkBuf>(encoded_);
+}
+
+inline std::uint32_t ForkRef::value() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(0, 4));
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::boxing::Fork>>> ForkRef::branches() const noexcept {
+    if ((encoded_[4] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Fork>, 2>>>(proto_packet::codec::entry_at(encoded_.subspan(5), 1, 0));
+}
+
+inline proto_packet::Result<ForkMut> ForkMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::Fork>, ForkMut>(bytes);
+}
+
+inline Fork ForkMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ForkMut::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<ForkBuf> ForkBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::Fork>, ForkBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ForkBuf> ForkBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::Fork>, ForkBuf>(source);
+}
+
+inline Fork ForkBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ForkBuf::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error ForkBuf::set_branches(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Fork>, 2>>>(encoded_, 5, 1, 0, value, 4, 1U);
+}
+
+inline void ForkBuf::clear_branches() {
+    proto_packet::codec::clear_entry(encoded_, 5, 1, 0, 4, 1U);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -105,6 +166,53 @@ inline Error Type<::boxing::Fork>::read_json(JsonReader& in, Value& value, int l
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::boxing::Fork>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 5); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[4], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(5), 1);
+    if (const Error error = check_entry_slot<Boxed<Array<Type<::boxing::Fork>, 2>>>(entries, (p[4] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::boxing::Fork>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 1;
+    if (const Error error = measure_source<U32>(value.value, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Boxed<Array<Type<::boxing::Fork>, 2>>>(value.branches, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::Fork>::write(const Builder& value, std::uint8_t* out) {
+    write_source<U32>(value.value, out);
+    out[4] = static_cast<std::uint8_t>((value.branches ? 1U : 0U));
+    EntryWriter entries(out + 5, 1);
+    entries.end(write_slot_source<Boxed<Array<Type<::boxing::Fork>, 2>>>(value.branches, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

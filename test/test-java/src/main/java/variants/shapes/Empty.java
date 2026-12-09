@@ -24,11 +24,11 @@ import java.util.Objects;
  * variant Empty {}
  * }</pre>
  */
-public sealed interface Empty extends Packet, Comparable<Empty> {
+public sealed interface Empty extends Packet, Comparable<Empty>, EmptyView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<Empty> CODEC = Named.variant(Empty::decode, Empty::readJson);
+    Codec<Empty> CODEC = Named.variant(Empty::decode, EmptyRef::validate, Empty::readJson);
 
     /**
      * Gets the tag number of the case.

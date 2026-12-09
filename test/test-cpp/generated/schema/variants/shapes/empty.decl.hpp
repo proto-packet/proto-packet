@@ -6,6 +6,8 @@
 
 namespace variants::shapes {
 
+class EmptyBuf;
+
 /// A variant without cases.
 ///
 /// ```pps
@@ -22,6 +24,84 @@ inline bool operator==(const Empty& a, const Empty& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Empty& a, const Empty& b);
 
+/// A view of an encoded `Empty`, whose bytes were checked like decoding.
+class EmptyRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EmptyRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EmptyRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Empty`.
+    Empty decode() const;
+
+    /// Copies the bytes to a buf.
+    EmptyBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+private:
+    friend class proto_packet::Result<EmptyRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EmptyRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Empty` that owns its bytes, which were checked like decoding.
+class EmptyBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EmptyBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Empty`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<EmptyBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EmptyBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    EmptyRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Empty`.
+    Empty decode() const;
+
+private:
+    friend class proto_packet::Result<EmptyBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    EmptyBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace variants::shapes
 
 namespace proto_packet::codec {
@@ -30,6 +110,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::shapes::Empty> : VariantTraits {
     using Value = ::variants::shapes::Empty;
+    using Ref = ::variants::shapes::EmptyRef;
 
     static constexpr std::array<std::uint16_t, 0> tags = {};
 
@@ -38,6 +119,7 @@ struct Type<::variants::shapes::Empty> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

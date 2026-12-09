@@ -258,6 +258,165 @@ func DecodeValueJSON(r *protopacket.JSONReader, dst *Value) {
 	r.Exit()
 }
 
+// ValueRef is a view of the encoded bytes of a [Value], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ValueRef []byte
+
+// NewValueRef checks the bytes of a variant like its decoding, & views them.
+func NewValueRef(b []byte) (ValueRef, error) {
+	if err := ValueRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ValueRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r ValueRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 0); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 4); err != nil {
+			return err
+		}
+	case 3:
+		if err := protopacket.CheckLen(b, 0); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r ValueRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r ValueRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// None checks if it is the case `None`.
+func (r ValueRef) None() bool {
+	return r.Tag() == 1
+}
+
+// Number gets the value of the case `Number`, if it is the case.
+func (r ValueRef) Number() (value uint32, ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.DecodeUint32(r[2:]), true
+}
+
+// Unknown checks if it is the case `Unknown`.
+func (r ValueRef) Unknown() bool {
+	return r.Tag() == 3
+}
+
+// Decode decodes the variant.
+func (r ValueRef) Decode() Value {
+	var v Value
+	protopacket.Must(DecodeValuePacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ValueRef) Buf() ValueBuf {
+	return ValueBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ValueRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ValueRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ValueBuf owns the encoded bytes of a [Value], which its setters change.
+type ValueBuf struct {
+	b []byte
+}
+
+// NewValueBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewValueBuf(b []byte) (ValueBuf, error) {
+	r, err := NewValueRef(b)
+	if err != nil {
+		return ValueBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ValueBufOf encodes the variant into a buf.
+func ValueBufOf(v Value) (ValueBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return ValueBuf{}, err
+	}
+	return ValueBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ValueBuf) Ref() ValueRef {
+	return ValueRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *ValueBuf) Decode() Value {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ValueBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ValueBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetNone sets the case `None`.
+func (b *ValueBuf) SetNone() error {
+	set, err := protopacket.MarshalVariant(&ValueNone{})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNumber sets the case `Number`.
+func (b *ValueBuf) SetNumber(v uint32) error {
+	set, err := protopacket.MarshalVariant(&ValueNumber{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetUnknown sets the case `Unknown`.
+func (b *ValueBuf) SetUnknown() error {
+	set, err := protopacket.MarshalVariant(&ValueUnknown{})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A signal, with only cases without values.
 //
 //	variant Signal {
@@ -448,4 +607,141 @@ func DecodeSignalJSON(r *protopacket.JSONReader, dst *Signal) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// SignalRef is a view of the encoded bytes of a [Signal], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type SignalRef []byte
+
+// NewSignalRef checks the bytes of a variant like its decoding, & views them.
+func NewSignalRef(b []byte) (SignalRef, error) {
+	if err := SignalRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return SignalRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r SignalRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 0); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 0); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r SignalRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r SignalRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Start checks if it is the case `Start`.
+func (r SignalRef) Start() bool {
+	return r.Tag() == 1
+}
+
+// Stop checks if it is the case `Stop`.
+func (r SignalRef) Stop() bool {
+	return r.Tag() == 2
+}
+
+// Decode decodes the variant.
+func (r SignalRef) Decode() Signal {
+	var v Signal
+	protopacket.Must(DecodeSignalPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r SignalRef) Buf() SignalBuf {
+	return SignalBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r SignalRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r SignalRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// SignalBuf owns the encoded bytes of a [Signal], which its setters change.
+type SignalBuf struct {
+	b []byte
+}
+
+// NewSignalBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewSignalBuf(b []byte) (SignalBuf, error) {
+	r, err := NewSignalRef(b)
+	if err != nil {
+		return SignalBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// SignalBufOf encodes the variant into a buf.
+func SignalBufOf(v Signal) (SignalBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return SignalBuf{}, err
+	}
+	return SignalBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *SignalBuf) Ref() SignalRef {
+	return SignalRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *SignalBuf) Decode() Signal {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *SignalBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *SignalBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetStart sets the case `Start`.
+func (b *SignalBuf) SetStart() error {
+	set, err := protopacket.MarshalVariant(&SignalStart{})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetStop sets the case `Stop`.
+func (b *SignalBuf) SetStop() error {
+	set, err := protopacket.MarshalVariant(&SignalStop{})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

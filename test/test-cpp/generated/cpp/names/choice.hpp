@@ -29,6 +29,55 @@ inline std::strong_ordering operator<=>(const Choice& a, const Choice& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::names::Choice>>(a, b);
 }
 
+inline proto_packet::Result<ChoiceRef> ChoiceRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::app::model::names::Choice>, ChoiceRef>(bytes);
+}
+
+inline Choice ChoiceRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::app::model::names::Choice>>(encoded_);
+}
+
+inline ChoiceBuf ChoiceRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ChoiceBuf>(encoded_);
+}
+
+inline std::uint16_t ChoiceRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes ChoiceRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::uint32_t> ChoiceRef::as_int() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U32>(encoded_, 1);
+}
+
+inline std::optional<::app::model::names::Tone> ChoiceRef::as_shade() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Enum<::app::model::names::Tone>>(encoded_, 2);
+}
+
+inline proto_packet::Result<ChoiceBuf> ChoiceBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::app::model::names::Choice>, ChoiceBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ChoiceBuf> ChoiceBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::app::model::names::Choice>, ChoiceBuf>(source);
+}
+
+inline Choice ChoiceBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ChoiceBuf::set_int(std::uint32_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+inline proto_packet::Error ChoiceBuf::set_shade(::app::model::names::Tone value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Enum<::app::model::names::Tone>>(encoded_, 2, value);
+}
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {
@@ -154,6 +203,68 @@ inline Error Type<::app::model::names::Choice>::read_json(JsonReader& in, Value&
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::app::model::names::Choice>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<U32>(rest, levels);
+        }
+        case 2: {
+            return check_value<Enum<::app::model::names::Tone>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::app::model::names::Choice>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<Enum<::app::model::names::Tone>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::app::model::names::Choice>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<U32>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        default: {
+            return write_source<Enum<::app::model::names::Tone>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

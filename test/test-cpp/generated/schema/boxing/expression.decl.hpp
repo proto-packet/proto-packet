@@ -6,6 +6,8 @@
 
 namespace boxing {
 
+class ExpressionBuf;
+
 /// A variant that holds itself.
 ///
 /// ```pps
@@ -54,6 +56,137 @@ inline bool operator==(const Expression& a, const Expression& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Expression& a, const Expression& b);
 
+/// A view of an encoded `Expression`, whose bytes were checked like decoding.
+class ExpressionRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ExpressionRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ExpressionRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Expression`.
+    Expression decode() const;
+
+    /// Copies the bytes to a buf.
+    ExpressionBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::int64_t> as_number() const noexcept;
+
+    /// Gets the value of the `Negate` case, if the variant is it.
+    std::optional<::boxing::ExpressionRef> as_negate() const noexcept;
+
+    /// Gets the value of the `Pair` case, if the variant is it.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Type<::boxing::Expression>>> as_pair() const noexcept;
+
+    /// Gets the value of the `All` case, if the variant is it.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Type<::boxing::Expression>>> as_all() const noexcept;
+
+private:
+    friend class proto_packet::Result<ExpressionRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ExpressionRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Expression` that owns its bytes, which were checked like decoding.
+class ExpressionBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ExpressionBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Expression`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ExpressionBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ExpressionBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ExpressionRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Expression`.
+    Expression decode() const;
+
+    /// Sets the variant to the `Number` case.
+    proto_packet::Error set_number(std::int64_t value);
+
+    /// Sets the variant to the `Negate` case.
+    template <typename S>
+    proto_packet::Error set_negate(const S& value);
+
+    /// Sets the variant to the `Pair` case.
+    template <typename S>
+    proto_packet::Error set_pair(const S& value);
+
+    /// Sets the variant to the `All` case.
+    template <typename S>
+    proto_packet::Error set_all(const S& value);
+
+private:
+    friend class proto_packet::Result<ExpressionBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ExpressionBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `Expression` to encode, whose values can be borrowed.
+struct ExpressionBuilder {
+    /// A number.
+    struct Number {
+        std::int64_t value = {};
+    };
+
+    /// The negation of an expression.
+    struct Negate {
+        std::reference_wrapper<const ::boxing::ExpressionBuilder> value;
+    };
+
+    /// A pair of expressions.
+    struct Pair {
+        proto_packet::build::List<::boxing::ExpressionBuilder> value;
+    };
+
+    /// The expressions of a list, which needs no box.
+    struct All {
+        proto_packet::build::List<::boxing::ExpressionBuilder> value;
+    };
+
+    /// The case.
+    std::variant<Number, Negate, Pair, All> value = Number{};
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -62,6 +195,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::boxing::Expression> : VariantTraits {
     using Value = ::boxing::Expression;
+    using Ref = ::boxing::ExpressionRef;
+    using Builder = ::boxing::ExpressionBuilder;
 
     static constexpr std::array<std::uint16_t, 4> tags = {1, 2, 3, 4};
 
@@ -70,6 +205,9 @@ struct Type<::boxing::Expression> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

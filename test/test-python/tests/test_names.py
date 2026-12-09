@@ -76,6 +76,22 @@ class TestNames(unittest.TestCase):
             rust_renames.ValueUnrecognized_(1).to_json(), '{"Unrecognized":1}'
         )
 
+    def test_form_names(self) -> None:
+        """A case named like a form of its variant gets a trailing `_`, & a struct named like a
+        form of another is renamed in Python, & its setters are properties, so `set_y` is a field."""
+        self.assertEqual(variant_names.FunctionNamesRef_(2).to_json(), '{"Ref":2}')
+        self.assertEqual(variant_names.EmptyFormNamesView_().to_json(), '"View"')
+        buf = variant_names.FunctionNamesBuf(variant_names.FunctionNamesRef_(2))
+        self.assertEqual(buf.as_ref(), 2)
+        buf.set_view(4)
+        self.assertEqual(buf.decode(), variant_names.FunctionNamesView_(4))
+        link = rust_renames.NodeLink(rust_renames.Node(1))
+        self.assertEqual(rust_renames.NodeLinkRef(link.encode()).node.value, 1)
+        coords = rust_renames.CoordsBuf(rust_renames.Coords(1, 2, 3))
+        coords.set_y = 4
+        coords.y = 5
+        self.assertEqual(coords.decode(), rust_renames.Coords(1, 5, 4))
+
     def test_generic_names(self) -> None:
         """Types & fields named like the generated code's names work as any other."""
         value = names.FunctionNames(1, 2, 3, 4, 5)

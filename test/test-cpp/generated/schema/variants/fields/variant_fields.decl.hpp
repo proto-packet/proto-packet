@@ -8,6 +8,8 @@
 
 namespace variants::fields {
 
+class VariantFieldsBuf;
+
 /// A struct with variant fields.
 ///
 /// ```pps
@@ -39,6 +41,154 @@ inline bool operator==(const VariantFields& a, const VariantFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const VariantFields& a, const VariantFields& b);
 
+/// A view of an encoded `VariantFields`, whose bytes were checked like decoding.
+class VariantFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VariantFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VariantFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `VariantFields`.
+    VariantFields decode() const;
+
+    /// Copies the bytes to a buf.
+    VariantFieldsBuf to_buf() const;
+
+    /// A variant field.
+    ::variants::shapes::ShapeRef one() const noexcept;
+
+    /// An optional variant field.
+    std::optional<::variants::shapes::ShapeRef> two() const noexcept;
+
+    /// A field after the variant fields.
+    std::uint8_t three() const noexcept;
+
+private:
+    friend class proto_packet::Result<VariantFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    VariantFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `VariantFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class VariantFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VariantFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VariantFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    VariantFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `VariantFields`.
+    VariantFields decode() const;
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<VariantFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    VariantFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `VariantFields` that owns its bytes, which were checked like decoding.
+class VariantFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VariantFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `VariantFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<VariantFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VariantFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    VariantFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    VariantFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `VariantFields`.
+    VariantFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<VariantFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    VariantFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `VariantFields` to encode, whose values can be borrowed.
+struct VariantFieldsBuilder {
+    /// A variant field.
+    ::variants::shapes::ShapeBuilder one;
+
+    /// An optional variant field.
+    std::optional<::variants::shapes::ShapeBuilder> two;
+
+    /// A field after the variant fields.
+    std::uint8_t three = {};
+};
+
 } // namespace variants::fields
 
 namespace proto_packet::codec {
@@ -47,12 +197,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::fields::VariantFields> : Traits {
     using Value = ::variants::fields::VariantFields;
+    using Ref = ::variants::fields::VariantFieldsRef;
+    using Builder = ::variants::fields::VariantFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

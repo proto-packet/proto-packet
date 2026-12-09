@@ -50,6 +50,9 @@ struct Traits {
 
     /// Checks if a value is a JSON key as text, so a map of it is a JSON object.
     static constexpr bool is_text_key = false;
+
+    /// Checks if the values are ordered by their encoded bytes. (ex: a message)
+    static constexpr bool is_ordered_by_bytes = false;
 };
 
 /// The traits of a fixed-size type of `N` bytes.
@@ -59,9 +62,15 @@ struct FixedTraits : Traits {
     static constexpr std::size_t size = N;
 };
 
-/// The traits of a variant, which is never no bytes.
+/// The traits of a message, which is ordered by its encoded bytes.
+struct MessageTraits : Traits {
+    static constexpr bool is_ordered_by_bytes = true;
+};
+
+/// The traits of a variant, which is never no bytes, & is ordered by its encoded bytes.
 struct VariantTraits : Traits {
     static constexpr bool is_never_zero = true;
+    static constexpr bool is_ordered_by_bytes = true;
 };
 
 /// Reads the value of the fixed-size codec `C` from exactly the `bytes`.

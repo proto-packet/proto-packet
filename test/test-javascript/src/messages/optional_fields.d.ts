@@ -39,7 +39,60 @@ export interface GeneralFields {
 }
 
 /** The codec of {@link GeneralFields}, with its binary & JSON functions. */
-export declare const GeneralFields: pp.Message<GeneralFields>;
+export declare const GeneralFields: pp.Message<GeneralFields, GeneralFieldsRef>;
+
+/** The read-only fields of {@link GeneralFields}, which its native value & its forms have. */
+export interface GeneralFieldsView {
+  /** An optional `bool` field. */
+  readonly one?: boolean | null | undefined;
+
+  /** An optional `uuid` field. */
+  readonly two?: string | null | undefined;
+
+  /** An optional `char` field. */
+  readonly three?: string | null | undefined;
+
+  /** An optional `string` field. */
+  readonly four?: string | null | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link GeneralFields}, which finds each field when it is got. */
+export declare class GeneralFieldsRef extends pp.MessageRef<GeneralFields> implements GeneralFieldsView {
+  protected get $type(): pp.Message<GeneralFields, GeneralFieldsRef>;
+
+  /** An optional `bool` field. */
+  get one(): boolean | null | undefined;
+
+  /** An optional `uuid` field. */
+  get two(): string | null | undefined;
+
+  /** An optional `char` field. */
+  get three(): string | null | undefined;
+
+  /** An optional `string` field. */
+  get four(): string | null | undefined;
+}
+
+/** A buf of an encoded {@link GeneralFields}, which owns its bytes & sets each field. */
+export declare class GeneralFieldsBuf extends GeneralFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): boolean | null | undefined;
+  set one(value: boolean | null | undefined);
+
+  get two(): string | null | undefined;
+  set two(value: string | null | undefined);
+
+  get three(): string | null | undefined;
+  set three(value: string | null | undefined);
+
+  get four(): string | null | undefined;
+  set four(value: string | null | undefined);
+}
 
 /**
  * A message with optional integer fields.
@@ -114,7 +167,114 @@ export interface IntegerFields {
 }
 
 /** The codec of {@link IntegerFields}, with its binary & JSON functions. */
-export declare const IntegerFields: pp.Message<IntegerFields>;
+export declare const IntegerFields: pp.Message<IntegerFields, IntegerFieldsRef>;
+
+/** The read-only fields of {@link IntegerFields}, which its native value & its forms have. */
+export interface IntegerFieldsView {
+  /** An optional `u8` field. */
+  readonly one?: number | null | undefined;
+
+  /** An optional `u16` field. */
+  readonly two?: number | null | undefined;
+
+  /** An optional `u32` field. */
+  readonly three?: number | null | undefined;
+
+  /** An optional `u64` field. */
+  readonly four?: bigint | null | undefined;
+
+  /** An optional `u128` field. */
+  readonly five?: bigint | null | undefined;
+
+  /** An optional `i8` field. */
+  readonly six?: number | null | undefined;
+
+  /** An optional `i16` field. */
+  readonly seven?: number | null | undefined;
+
+  /** An optional `i32` field. */
+  readonly eight?: number | null | undefined;
+
+  /** An optional `i64` field. */
+  readonly nine?: bigint | null | undefined;
+
+  /** An optional `i128` field. */
+  readonly ten?: bigint | null | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link IntegerFields}, which finds each field when it is got. */
+export declare class IntegerFieldsRef extends pp.MessageRef<IntegerFields> implements IntegerFieldsView {
+  protected get $type(): pp.Message<IntegerFields, IntegerFieldsRef>;
+
+  /** An optional `u8` field. */
+  get one(): number | null | undefined;
+
+  /** An optional `u16` field. */
+  get two(): number | null | undefined;
+
+  /** An optional `u32` field. */
+  get three(): number | null | undefined;
+
+  /** An optional `u64` field. */
+  get four(): bigint | null | undefined;
+
+  /** An optional `u128` field. */
+  get five(): bigint | null | undefined;
+
+  /** An optional `i8` field. */
+  get six(): number | null | undefined;
+
+  /** An optional `i16` field. */
+  get seven(): number | null | undefined;
+
+  /** An optional `i32` field. */
+  get eight(): number | null | undefined;
+
+  /** An optional `i64` field. */
+  get nine(): bigint | null | undefined;
+
+  /** An optional `i128` field. */
+  get ten(): bigint | null | undefined;
+}
+
+/** A buf of an encoded {@link IntegerFields}, which owns its bytes & sets each field. */
+export declare class IntegerFieldsBuf extends IntegerFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): number | null | undefined;
+  set one(value: number | null | undefined);
+
+  get two(): number | null | undefined;
+  set two(value: number | null | undefined);
+
+  get three(): number | null | undefined;
+  set three(value: number | null | undefined);
+
+  get four(): bigint | null | undefined;
+  set four(value: bigint | null | undefined);
+
+  get five(): bigint | null | undefined;
+  set five(value: bigint | null | undefined);
+
+  get six(): number | null | undefined;
+  set six(value: number | null | undefined);
+
+  get seven(): number | null | undefined;
+  set seven(value: number | null | undefined);
+
+  get eight(): number | null | undefined;
+  set eight(value: number | null | undefined);
+
+  get nine(): bigint | null | undefined;
+  set nine(value: bigint | null | undefined);
+
+  get ten(): bigint | null | undefined;
+  set ten(value: bigint | null | undefined);
+}
 
 /**
  * A message with optional float fields.
@@ -141,7 +301,42 @@ export interface FloatFields {
 }
 
 /** The codec of {@link FloatFields}, with its binary & JSON functions. */
-export declare const FloatFields: pp.Message<FloatFields>;
+export declare const FloatFields: pp.Message<FloatFields, FloatFieldsRef>;
+
+/** The read-only fields of {@link FloatFields}, which its native value & its forms have. */
+export interface FloatFieldsView {
+  /** An optional `f32` field. */
+  readonly one?: number | null | undefined;
+
+  /** An optional `f64` field. */
+  readonly two?: number | null | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link FloatFields}, which finds each field when it is got. */
+export declare class FloatFieldsRef extends pp.MessageRef<FloatFields> implements FloatFieldsView {
+  protected get $type(): pp.Message<FloatFields, FloatFieldsRef>;
+
+  /** An optional `f32` field. */
+  get one(): number | null | undefined;
+
+  /** An optional `f64` field. */
+  get two(): number | null | undefined;
+}
+
+/** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
+export declare class FloatFieldsBuf extends FloatFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): number | null | undefined;
+  set one(value: number | null | undefined);
+
+  get two(): number | null | undefined;
+  set two(value: number | null | undefined);
+}
 
 /**
  * A message with optional time fields.
@@ -186,7 +381,69 @@ export interface TimeFields {
 }
 
 /** The codec of {@link TimeFields}, with its binary & JSON functions. */
-export declare const TimeFields: pp.Message<TimeFields>;
+export declare const TimeFields: pp.Message<TimeFields, TimeFieldsRef>;
+
+/** The read-only fields of {@link TimeFields}, which its native value & its forms have. */
+export interface TimeFieldsView {
+  /** An optional `nanotime` field. */
+  readonly one?: bigint | null | undefined;
+
+  /** An optional `microtime` field. */
+  readonly two?: bigint | null | undefined;
+
+  /** An optional `millitime` field. */
+  readonly three?: bigint | null | undefined;
+
+  /** An optional `date` field. */
+  readonly four?: number | null | undefined;
+
+  /** An optional `duration` field. */
+  readonly five?: bigint | null | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link TimeFields}, which finds each field when it is got. */
+export declare class TimeFieldsRef extends pp.MessageRef<TimeFields> implements TimeFieldsView {
+  protected get $type(): pp.Message<TimeFields, TimeFieldsRef>;
+
+  /** An optional `nanotime` field. */
+  get one(): bigint | null | undefined;
+
+  /** An optional `microtime` field. */
+  get two(): bigint | null | undefined;
+
+  /** An optional `millitime` field. */
+  get three(): bigint | null | undefined;
+
+  /** An optional `date` field. */
+  get four(): number | null | undefined;
+
+  /** An optional `duration` field. */
+  get five(): bigint | null | undefined;
+}
+
+/** A buf of an encoded {@link TimeFields}, which owns its bytes & sets each field. */
+export declare class TimeFieldsBuf extends TimeFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): bigint | null | undefined;
+  set one(value: bigint | null | undefined);
+
+  get two(): bigint | null | undefined;
+  set two(value: bigint | null | undefined);
+
+  get three(): bigint | null | undefined;
+  set three(value: bigint | null | undefined);
+
+  get four(): number | null | undefined;
+  set four(value: number | null | undefined);
+
+  get five(): bigint | null | undefined;
+  set five(value: bigint | null | undefined);
+}
 
 /**
  * A message with optional list fields.
@@ -219,7 +476,51 @@ export interface ListFields {
 }
 
 /** The codec of {@link ListFields}, with its binary & JSON functions. */
-export declare const ListFields: pp.Message<ListFields>;
+export declare const ListFields: pp.Message<ListFields, ListFieldsRef>;
+
+/** The read-only fields of {@link ListFields}, which its native value & its forms have. */
+export interface ListFieldsView {
+  /** An optional array field. */
+  readonly one?: Uint8Array | null | undefined;
+
+  /** An optional list field. */
+  readonly two?: Uint8Array | null | undefined;
+
+  /** An optional map field. */
+  readonly three?: pp.MapView<string, number> | null | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link ListFields}, which finds each field when it is got. */
+export declare class ListFieldsRef extends pp.MessageRef<ListFields> implements ListFieldsView {
+  protected get $type(): pp.Message<ListFields, ListFieldsRef>;
+
+  /** An optional array field. */
+  get one(): Uint8Array | null | undefined;
+
+  /** An optional list field. */
+  get two(): Uint8Array | null | undefined;
+
+  /** An optional map field. */
+  get three(): pp.MapView<string, number> | null | undefined;
+}
+
+/** A buf of an encoded {@link ListFields}, which owns its bytes & sets each field. */
+export declare class ListFieldsBuf extends ListFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): Uint8Array | null | undefined;
+  set one(value: Uint8Array | null | undefined);
+
+  get two(): Uint8Array | null | undefined;
+  set two(value: Uint8Array | null | undefined);
+
+  get three(): pp.MapView<string, number> | null | undefined;
+  set three(value: pp.Build<Map<string, number> | null> | undefined);
+}
 
 /**
  * A message with optional named fields.
@@ -240,4 +541,30 @@ export interface NamedFields {
 }
 
 /** The codec of {@link NamedFields}, with its binary & JSON functions. */
-export declare const NamedFields: pp.Message<NamedFields>;
+export declare const NamedFields: pp.Message<NamedFields, NamedFieldsRef>;
+
+/** The read-only fields of {@link NamedFields}, which its native value & its forms have. */
+export interface NamedFieldsView {
+  /** An optional same-file field. */
+  readonly one?: GeneralFieldsView | null | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link NamedFields}, which finds each field when it is got. */
+export declare class NamedFieldsRef extends pp.MessageRef<NamedFields> implements NamedFieldsView {
+  protected get $type(): pp.Message<NamedFields, NamedFieldsRef>;
+
+  /** An optional same-file field. */
+  get one(): GeneralFieldsRef | null | undefined;
+}
+
+/** A buf of an encoded {@link NamedFields}, which owns its bytes & sets each field. */
+export declare class NamedFieldsBuf extends NamedFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): GeneralFieldsRef | null | undefined;
+  set one(value: pp.Build<GeneralFields | null> | undefined);
+}

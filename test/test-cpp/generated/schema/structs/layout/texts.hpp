@@ -22,6 +22,63 @@ inline std::strong_ordering operator<=>(const Texts& a, const Texts& b) {
     return proto_packet::compare(a.three, b.three);
 }
 
+inline proto_packet::Result<TextsRef> TextsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::layout::Texts>, TextsRef>(bytes);
+}
+
+inline Texts TextsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::layout::Texts>>(encoded_);
+}
+
+inline TextsBuf TextsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TextsBuf>(encoded_);
+}
+
+inline std::string_view TextsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::String>(proto_packet::codec::entry_at(encoded_.subspan(0), 3, 0));
+}
+
+inline std::string_view TextsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::String>(proto_packet::codec::entry_at(encoded_.subspan(0), 3, 1));
+}
+
+inline std::string_view TextsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::String>(proto_packet::codec::entry_at(encoded_.subspan(0), 3, 2));
+}
+
+inline proto_packet::Result<TextsMut> TextsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::layout::Texts>, TextsMut>(bytes);
+}
+
+inline Texts TextsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<TextsBuf> TextsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::layout::Texts>, TextsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TextsBuf> TextsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::layout::Texts>, TextsBuf>(source);
+}
+
+inline Texts TextsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TextsBuf::set_one(std::string_view value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 0, 3, 0, value);
+}
+
+inline proto_packet::Error TextsBuf::set_two(std::string_view value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 0, 3, 1, value);
+}
+
+inline proto_packet::Error TextsBuf::set_three(std::string_view value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 0, 3, 2, value);
+}
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -116,6 +173,55 @@ inline Error Type<::structs::layout::Texts>::read_json(JsonReader& in, Value& va
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::layout::Texts>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 8); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(0), 3);
+    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::layout::Texts>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 8;
+    if (const Error error = measure_source<String>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<String>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<String>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::layout::Texts>::write(const Builder& value, std::uint8_t* out) {
+    EntryWriter entries(out, 3);
+    entries.end(write_source<String>(value.one, entries.out()));
+    entries.end(write_source<String>(value.two, entries.out()));
+    entries.end(write_source<String>(value.three, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

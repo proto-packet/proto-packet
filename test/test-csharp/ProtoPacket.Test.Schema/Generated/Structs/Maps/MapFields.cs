@@ -32,7 +32,7 @@ namespace ProtoPacket.Test.Structs.Maps;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class MapFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Maps.MapFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Maps.MapFields>
+public sealed partial class MapFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Maps.MapFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Maps.MapFields>, global::ProtoPacket.Test.Structs.Maps.IMapFieldsView
 {
     /// <summary>
     /// A map of fixed-size keys &amp; values.
@@ -68,6 +68,14 @@ public sealed partial class MapFields : global::System.IEquatable<global::ProtoP
     /// A map of values of no size.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<uint, global::ProtoPacket.Test.Structs.Empty_.Empty> Seven { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, ulong>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => One;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>>(Three, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte[], global::System.Collections.Generic.List<string>>, global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>>(Four, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.SortedDictionary<byte, bool>>, global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>>(Five, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => Six is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, float[]>, global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(e1.Key, e1.Value)) : null;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.Empty>, global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>>(Seven, static e0 => new global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(e0.Key, e0.Value));
 
     /// <summary>
     /// Encodes the value.
@@ -209,7 +217,7 @@ public sealed partial class MapFields : global::System.IEquatable<global::ProtoP
 /// <summary>
 /// The codec of <see cref="MapFields"/>.
 /// </summary>
-public readonly struct MapFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Maps.MapFields>
+public readonly struct MapFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Maps.MapFields, global::ProtoPacket.Test.Structs.Maps.MapFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -263,6 +271,33 @@ public readonly struct MapFieldsCodec : global::ProtoPacket.Codecs.ICodec<global
             Six = global::ProtoPacket.Codecs.NullableCodec<global::System.Collections.Generic.SortedDictionary<global::System.Guid, float[]>, global::ProtoPacket.Codecs.MapCodec<global::System.Guid, float[], global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.Codecs.ArrayCodec<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>>>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 5), (bits0 & 0x01) != 0, levels),
             Seven = global::ProtoPacket.Codecs.MapCodec<uint, global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 6), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 1);
+        global::System.ReadOnlySpan<byte> tail = source[1..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 7);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[0], 1);
+        global::ProtoPacket.Codecs.MapRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, ulong, ulong, global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 0), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, string, string, global::ProtoPacket.Codecs.StringCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 1), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 2), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec, global::System.Collections.Generic.List<string>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 3), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, global::System.Collections.Generic.SortedDictionary<byte, bool>, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 4), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::System.Collections.Generic.SortedDictionary<global::System.Guid, float[]>, global::ProtoPacket.MapRef<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>, float[], global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, global::ProtoPacket.Codecs.Digit2>>, global::ProtoPacket.Codecs.MapRefCodec<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>, float[], global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, global::ProtoPacket.Codecs.Digit2>>>(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 5), (source[0] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.MapRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 7, 6), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Maps.MapFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Maps.MapFieldsRef(source);
     }
 
     /// <summary>
@@ -442,4 +477,437 @@ public readonly struct MapFieldsCodec : global::ProtoPacket.Codecs.ICodec<global
             Seven = field6.Required("seven"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="MapFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct MapFieldsRef : global::ProtoPacket.Test.Structs.Maps.IMapFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal MapFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A map of fixed-size keys &amp; values.
+    /// </summary>
+    public global::ProtoPacket.MapRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, ulong, ulong, global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>> One => global::ProtoPacket.Codecs.MapRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, ulong, ulong, global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 0));
+
+    /// <summary>
+    /// A map of variable-size keys &amp; values.
+    /// </summary>
+    public global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, string, string, global::ProtoPacket.Codecs.StringCodec> Two => global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, string, string, global::ProtoPacket.Codecs.StringCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 1));
+
+    /// <summary>
+    /// A map of struct keys &amp; values.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec> Three => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 2));
+
+    /// <summary>
+    /// A map of lists.
+    /// </summary>
+    public global::ProtoPacket.MapRef<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec, global::System.Collections.Generic.List<string>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>> Four => global::ProtoPacket.Codecs.MapRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec, global::System.Collections.Generic.List<string>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 3));
+
+    /// <summary>
+    /// A map of maps.
+    /// </summary>
+    public global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, global::System.Collections.Generic.SortedDictionary<byte, bool>, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>> Five => global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, global::System.Collections.Generic.SortedDictionary<byte, bool>, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 4));
+
+    /// <summary>
+    /// An optional map.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>, float[], global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, global::ProtoPacket.Codecs.Digit2>>? Six => (_bytes.Span[0] & 0x01) != 0 ? global::ProtoPacket.Codecs.MapRefCodec<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>, float[], global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, global::ProtoPacket.Codecs.Digit2>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 5)) : null;
+
+    /// <summary>
+    /// A map of values of no size.
+    /// </summary>
+    public global::ProtoPacket.MapRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec> Seven => global::ProtoPacket.Codecs.MapRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 6));
+
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, ulong>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => One;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>>(Three, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>>, global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>>(Four, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>>, global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>>(Five, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => Six is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>>, global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(e1.Key, e1.Value)) : null;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.EmptyRef>, global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>>(Seven, static e0 => new global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(e0.Key, e0.Value));
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Maps.MapFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Maps.MapFields, global::ProtoPacket.Test.Structs.Maps.MapFieldsRef, global::ProtoPacket.Test.Structs.Maps.MapFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Maps.MapFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Maps.MapFields, global::ProtoPacket.Test.Structs.Maps.MapFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="MapFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class MapFieldsBuf : global::ProtoPacket.Test.Structs.Maps.IMapFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private MapFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, ulong>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => AsRef().One;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>>(AsRef().Three, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>>, global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>>(AsRef().Four, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>>, global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>>(AsRef().Five, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => AsRef().Six is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>>, global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(e1.Key, e1.Value)) : null;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.EmptyRef>, global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>>(AsRef().Seven, static e0 => new global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(e0.Key, e0.Value));
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static MapFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Maps.MapFields, global::ProtoPacket.Test.Structs.Maps.MapFieldsRef, global::ProtoPacket.Test.Structs.Maps.MapFieldsCodec>(bytes);
+        return new MapFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static MapFieldsBuf From(global::ProtoPacket.Test.Structs.Maps.MapFields value)
+    {
+        return new MapFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Maps.MapFields, global::ProtoPacket.Test.Structs.Maps.MapFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static MapFieldsBuf From(global::ProtoPacket.Test.Structs.Maps.MapFieldsRef value)
+    {
+        return new MapFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Maps.MapFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Maps.MapFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Maps.MapFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Maps.MapFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Maps.MapFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Maps.MapFields, global::ProtoPacket.Test.Structs.Maps.MapFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::System.Collections.Generic.SortedDictionary<uint, ulong> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<uint, ulong>, global::ProtoPacket.Codecs.MapCodec<uint, ulong, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.U64Codec>>(ref _bytes, 1, 7, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::System.Collections.Generic.SortedDictionary<string, string> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<string, string>, global::ProtoPacket.Codecs.MapCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.StringCodec>>(ref _bytes, 1, 7, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>>(ref _bytes, 1, 7, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::System.Collections.Generic.SortedDictionary<byte[], global::System.Collections.Generic.List<string>> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<byte[], global::System.Collections.Generic.List<string>>, global::ProtoPacket.Codecs.MapCodec<byte[], global::System.Collections.Generic.List<string>, global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.ListCodec<string, global::ProtoPacket.Codecs.StringCodec>>>(ref _bytes, 1, 7, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::System.Collections.Generic.SortedDictionary<byte, global::System.Collections.Generic.SortedDictionary<byte, bool>> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<byte, global::System.Collections.Generic.SortedDictionary<byte, bool>>, global::ProtoPacket.Codecs.MapCodec<byte, global::System.Collections.Generic.SortedDictionary<byte, bool>, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.MapCodec<byte, bool, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.BoolCodec>>>(ref _bytes, 1, 7, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(global::System.Collections.Generic.SortedDictionary<global::System.Guid, float[]>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::System.Guid, float[]>, global::ProtoPacket.Codecs.MapCodec<global::System.Guid, float[], global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.Codecs.ArrayCodec<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>>>(ref _bytes, 1, 7, 5, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 1, 7, 5);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(global::System.Collections.Generic.SortedDictionary<uint, global::ProtoPacket.Test.Structs.Empty_.Empty> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<uint, global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Codecs.MapCodec<uint, global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>>(ref _bytes, 1, 7, 6, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="MapFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct MapFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal MapFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Maps.MapFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Maps.MapFields, global::ProtoPacket.Test.Structs.Maps.MapFieldsRef, global::ProtoPacket.Test.Structs.Maps.MapFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Maps.MapFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Maps.MapFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Maps.MapFieldsRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="MapFields"/>, from the values of the program.
+/// </summary>
+public readonly struct MapFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder>
+{
+    /// <summary>
+    /// A map of fixed-size keys &amp; values.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, ulong, global::ProtoPacket.Codecs.U64Codec> One { get; init; }
+
+    /// <summary>
+    /// A map of variable-size keys &amp; values.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, string, global::ProtoPacket.Codecs.StringCodec> Two { get; init; }
+
+    /// <summary>
+    /// A map of struct keys &amp; values.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder> Three { get; init; }
+
+    /// <summary>
+    /// A map of lists.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<byte[], global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>> Four { get; init; }
+
+    /// <summary>
+    /// A map of maps.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>> Five { get; init; }
+
+    /// <summary>
+    /// An optional map.
+    /// </summary>
+    public global::ProtoPacket.BuildMap<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>>? Six { get; init; }
+
+    /// <summary>
+    /// A map of values of no size.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder> Seven { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder, global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder, global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder From(global::ProtoPacket.Test.Structs.Maps.MapFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder
+        {
+            One = global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, ulong, global::ProtoPacket.Codecs.U64Codec>.Of(value.One),
+            Two = global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, string, global::ProtoPacket.Codecs.StringCodec>.Of(value.Two),
+            Three = global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>.Map(value.Three, static x2_0 => x2_0.Key, static x2_0 => global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder.From(x2_0.Value)),
+            Four = global::ProtoPacket.BuildMap<byte[], global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>>.Map(value.Four, static x3_0 => x3_0.Key, static x3_0 => global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>.Of(x3_0.Value)),
+            Five = global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>>.Map(value.Five, static x4_0 => x4_0.Key, static x4_0 => global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>.Of(x4_0.Value)),
+            Six = value.Six is { } x5_0 ? global::ProtoPacket.BuildMap<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>>.Map(x5_0, static x5_1 => x5_1.Key, static x5_1 => global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>.Of(x5_1.Value)) : null,
+            Seven = global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>.Map(value.Seven, static x6_0 => x6_0.Key, static x6_0 => global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder.From(x6_0.Value)),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Maps.MapFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int bits0 = 0;
+        bits0 |= value.Six is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(24);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, ulong, global::ProtoPacket.Codecs.U64Codec>, global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, ulong, global::ProtoPacket.Codecs.U64Codec>>(ref writer, value.One, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, string, global::ProtoPacket.Codecs.StringCodec>>(ref writer, value.Two, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>, global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>>(ref writer, value.Three, levels);
+        writer.SetEnd(ends, 2);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<byte[], global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>>, global::ProtoPacket.BuildMap<byte[], global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>>>(ref writer, value.Four, levels);
+        writer.SetEnd(ends, 3);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, bool, global::ProtoPacket.Codecs.BoolCodec>>>(ref writer, value.Five, levels);
+        writer.SetEnd(ends, 4);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.BuildMap<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>>, global::ProtoPacket.BuildMap<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit2>>>.WriteField(ref writer, value.Six, levels);
+        writer.SetEnd(ends, 5);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>, global::ProtoPacket.BuildMap<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>>(ref writer, value.Seven, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="MapFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IMapFieldsView
+{
+    /// <summary>
+    /// A map of fixed-size keys &amp; values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, ulong>> One { get; }
+
+    /// <summary>
+    /// A map of variable-size keys &amp; values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>> Two { get; }
+
+    /// <summary>
+    /// A map of struct keys &amp; values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>> Three { get; }
+
+    /// <summary>
+    /// A map of lists.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>> Four { get; }
+
+    /// <summary>
+    /// A map of maps.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>> Five { get; }
+
+    /// <summary>
+    /// An optional map.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>? Six { get; }
+
+    /// <summary>
+    /// A map of values of no size.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>> Seven { get; }
 }

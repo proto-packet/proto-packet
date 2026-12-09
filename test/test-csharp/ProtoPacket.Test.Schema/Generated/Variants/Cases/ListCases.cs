@@ -23,11 +23,13 @@ namespace ProtoPacket.Test.Variants.Cases;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class ListCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.Cases.ListCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.Cases.ListCases>
+public abstract partial class ListCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.Cases.ListCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.Cases.ListCases>, global::ProtoPacket.Test.Variants.Cases.IListCasesView
 {
     private ListCases()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IListCasesView.TagNumber => this switch { global::ProtoPacket.Test.Variants.Cases.ListCases.One => 1, global::ProtoPacket.Test.Variants.Cases.ListCases.Two => 2, global::ProtoPacket.Test.Variants.Cases.ListCases.Three => 3, global::ProtoPacket.Test.Variants.Cases.ListCases.Four => 4, global::ProtoPacket.Test.Variants.Cases.ListCases.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -165,6 +167,50 @@ public abstract partial class ListCases : global::System.IEquatable<global::Prot
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.ListCases.One item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.ListCases.Two item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.ListCases.Three item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<string> value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.ListCases.Four item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// An array case.
     /// </summary>
@@ -270,7 +316,7 @@ public abstract partial class ListCases : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="ListCases"/>.
 /// </summary>
-public readonly struct ListCasesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.Cases.ListCases>
+public readonly struct ListCasesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.Cases.ListCases, global::ProtoPacket.Test.Variants.Cases.ListCasesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -335,6 +381,39 @@ public readonly struct ListCasesCodec : global::ProtoPacket.Codecs.ICodec<global
             default:
                 return new global::ProtoPacket.Test.Variants.Cases.ListCases.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.BytesCodec.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(field, levels);
+                break;
+            case 4:
+                global::ProtoPacket.Codecs.SetRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.ListCasesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.Cases.ListCasesRef(source);
     }
 
     /// <summary>
@@ -491,4 +570,508 @@ public readonly struct ListCasesCodec : global::ProtoPacket.Codecs.ICodec<global
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="ListCases"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ListCasesRef : global::ProtoPacket.Test.Variants.Cases.IListCasesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ListCasesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IListCasesView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.ListCasesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.Cases.ListCases, global::ProtoPacket.Test.Variants.Cases.ListCasesRef, global::ProtoPacket.Test.Variants.Cases.ListCasesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.ListCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Cases.ListCases, global::ProtoPacket.Test.Variants.Cases.ListCasesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.BytesCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> value)
+    {
+        if (TagNumber != 3)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.SetRef<string, string, global::ProtoPacket.Codecs.StringCodec> value)
+    {
+        if (TagNumber != 4)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.SetRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        return TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        return TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> value)
+    {
+        if (TryGetThree(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<string> value)
+    {
+        if (TryGetFour(out global::ProtoPacket.SetRef<string, string, global::ProtoPacket.Codecs.StringCodec> item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="ListCases"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ListCasesBuf : global::ProtoPacket.Test.Variants.Cases.IListCasesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ListCasesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IListCasesView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ListCasesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.Cases.ListCases, global::ProtoPacket.Test.Variants.Cases.ListCasesRef, global::ProtoPacket.Test.Variants.Cases.ListCasesCodec>(bytes);
+        return new ListCasesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ListCasesBuf From(global::ProtoPacket.Test.Variants.Cases.ListCases value)
+    {
+        return new ListCasesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.ListCases, global::ProtoPacket.Test.Variants.Cases.ListCasesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ListCasesBuf From(global::ProtoPacket.Test.Variants.Cases.ListCasesRef value)
+    {
+        return new ListCasesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.ListCasesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.Cases.ListCasesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.ListCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Cases.ListCases, global::ProtoPacket.Test.Variants.Cases.ListCasesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>One</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(byte[] value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Two</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(byte[] value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<byte[], global::ProtoPacket.Codecs.BytesCodec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Three</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.SortedDictionary<string, byte> value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::System.Collections.Generic.SortedDictionary<string, byte>, global::ProtoPacket.Codecs.MapCodec<string, byte, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Four</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::System.Collections.Generic.SortedSet<string> value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::System.Collections.Generic.SortedSet<string>, global::ProtoPacket.Codecs.SetCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref _bytes, 4, value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        return AsRef().TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        return AsRef().TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> value)
+    {
+        if (AsRef().TryGetThree(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IListCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<string> value)
+    {
+        if (AsRef().TryGetFour(out global::ProtoPacket.SetRef<string, string, global::ProtoPacket.Codecs.StringCodec> item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="ListCases"/>, from the values of the program.
+/// </summary>
+public abstract class ListCasesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder>
+{
+    private ListCasesBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder, global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder, global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder From(global::ProtoPacket.Test.Variants.Cases.ListCases value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Cases.ListCases.One item:
+                return new global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.One(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.ListCases.Two item:
+                return new global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.Two(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.ListCases.Three item:
+                return new global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.Three(global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(item.Value));
+            case global::ProtoPacket.Test.Variants.Cases.ListCases.Four item:
+                return new global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.Four(global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec>.Of(item.Value));
+            case global::ProtoPacket.Test.Variants.Cases.ListCases.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.One item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digit3>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.Two item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesEncoder>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.Three item:
+                writer.WriteU16(3);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.Four item:
+                writer.WriteU16(4);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// An array case.
+    /// </summary>
+    public sealed class One : global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public One(global::System.ReadOnlyMemory<byte> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+
+    /// <summary>
+    /// A list case.
+    /// </summary>
+    public sealed class Two : global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Two(global::System.ReadOnlyMemory<byte> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+
+    /// <summary>
+    /// A map case.
+    /// </summary>
+    public sealed class Three : global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Three(global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec> Value { get; }
+    }
+
+    /// <summary>
+    /// A set case.
+    /// </summary>
+    public sealed class Four : global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Four(global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec> Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.Cases.ListCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="ListCases"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IListCasesView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value);
+
+    /// <summary>
+    /// Gets the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value);
+
+    /// <summary>
+    /// Gets the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>> value);
+
+    /// <summary>
+    /// Gets the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyCollection<string> value);
 }

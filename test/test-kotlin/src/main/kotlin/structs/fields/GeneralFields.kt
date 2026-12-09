@@ -37,14 +37,14 @@ import java.util.UUID
  */
 class GeneralFields(
     /** A `bool` field. */
-    val one: Boolean,
+    override val one: Boolean,
     /** A `uuid` field. */
-    val two: UUID,
+    override val two: UUID,
     /** A `char` field. */
-    val three: Int,
+    override val three: Int,
     /** A `string` field. */
-    val four: String,
-) : Packet, Comparable<GeneralFields> {
+    override val four: String,
+) : Packet, Comparable<GeneralFields>, GeneralFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Boolean = this.one,
@@ -127,7 +127,15 @@ class GeneralFields(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<GeneralFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<GeneralFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    GeneralFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

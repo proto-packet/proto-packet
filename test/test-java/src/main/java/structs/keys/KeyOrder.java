@@ -60,12 +60,13 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class KeyOrder implements Packet, Comparable<KeyOrder> {
+public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<KeyOrder> CODEC =
-            Named.struct(Codec.VARIABLE, KeyOrder::decode, KeyOrder::readJson);
+            Named.struct(
+                    Codec.VARIABLE, KeyOrder::decode, KeyOrderRef::validate, KeyOrder::readJson);
 
     private static final Codec<SortedMap<Integer, Byte>> SIGNED_CODEC =
             Containers.map(Scalars.I32, Scalars.U8);

@@ -18,6 +18,74 @@ inline std::strong_ordering operator<=>(const Pair& a, const Pair& b) {
     return proto_packet::compare(a.second, b.second);
 }
 
+inline proto_packet::Result<PairRef> PairRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::keys::Pair>, PairRef>(bytes);
+}
+
+inline Pair PairRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::keys::Pair>>(encoded_);
+}
+
+inline PairBuf PairRef::to_buf() const {
+    return proto_packet::codec::copied_buf<PairBuf>(encoded_);
+}
+
+inline std::optional<std::uint8_t> PairRef::first() const noexcept {
+    if ((encoded_[3] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline std::uint16_t PairRef::second() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U16>(encoded_.subspan(1, 2));
+}
+
+inline proto_packet::Result<PairMut> PairMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::keys::Pair>, PairMut>(bytes);
+}
+
+inline Pair PairMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error PairMut::set_first(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value, 3, 1U);
+}
+
+inline void PairMut::clear_first() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 1, 3, 1U);
+}
+
+inline proto_packet::Error PairMut::set_second(std::uint16_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U16>(encoded_, 1, value);
+}
+
+inline proto_packet::Result<PairBuf> PairBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::keys::Pair>, PairBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<PairBuf> PairBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::keys::Pair>, PairBuf>(source);
+}
+
+inline Pair PairBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error PairBuf::set_first(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value, 3, 1U);
+}
+
+inline void PairBuf::clear_first() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 1, 3, 1U);
+}
+
+inline proto_packet::Error PairBuf::set_second(std::uint16_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U16>(encoded_, 1, value);
+}
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {
@@ -102,6 +170,26 @@ inline Error Type<::structs::keys::Pair>::read_json(JsonReader& in, Value& value
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::keys::Pair>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<U8>(p, (p[3] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U16>(p + 1, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[3], 1); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::keys::Pair>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

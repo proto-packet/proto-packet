@@ -6,6 +6,8 @@
 
 namespace variants::optional_cases {
 
+class TimeCasesBuf;
+
 /// A variant with optional time cases.
 ///
 /// ```pps
@@ -62,6 +64,145 @@ inline bool operator==(const TimeCases& a, const TimeCases& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const TimeCases& a, const TimeCases& b);
 
+/// A view of an encoded `TimeCases`, whose bytes were checked like decoding.
+class TimeCasesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeCasesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeCasesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `TimeCases`.
+    TimeCases decode() const;
+
+    /// Copies the bytes to a buf.
+    TimeCasesBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<std::optional<proto_packet::Nanotime>> as_one() const noexcept;
+
+    /// Gets the value of the `Two` case, if the variant is it.
+    std::optional<std::optional<proto_packet::Microtime>> as_two() const noexcept;
+
+    /// Gets the value of the `Three` case, if the variant is it.
+    std::optional<std::optional<proto_packet::Millitime>> as_three() const noexcept;
+
+    /// Gets the value of the `Four` case, if the variant is it.
+    std::optional<std::optional<proto_packet::Date>> as_four() const noexcept;
+
+    /// Gets the value of the `Five` case, if the variant is it.
+    std::optional<std::optional<proto_packet::Duration>> as_five() const noexcept;
+
+private:
+    friend class proto_packet::Result<TimeCasesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TimeCasesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `TimeCases` that owns its bytes, which were checked like decoding.
+class TimeCasesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeCasesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `TimeCases`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TimeCasesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeCasesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TimeCasesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TimeCases`.
+    TimeCases decode() const;
+
+    /// Sets the variant to the `One` case.
+    proto_packet::Error set_one(std::optional<proto_packet::Nanotime> value);
+
+    /// Sets the variant to the `Two` case.
+    proto_packet::Error set_two(std::optional<proto_packet::Microtime> value);
+
+    /// Sets the variant to the `Three` case.
+    proto_packet::Error set_three(std::optional<proto_packet::Millitime> value);
+
+    /// Sets the variant to the `Four` case.
+    proto_packet::Error set_four(std::optional<proto_packet::Date> value);
+
+    /// Sets the variant to the `Five` case.
+    proto_packet::Error set_five(std::optional<proto_packet::Duration> value);
+
+private:
+    friend class proto_packet::Result<TimeCasesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TimeCasesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `TimeCases` to encode, whose values can be borrowed.
+struct TimeCasesBuilder {
+    /// An optional `nanotime` case.
+    struct One {
+        std::optional<proto_packet::Nanotime> value;
+    };
+
+    /// An optional `microtime` case.
+    struct Two {
+        std::optional<proto_packet::Microtime> value;
+    };
+
+    /// An optional `millitime` case.
+    struct Three {
+        std::optional<proto_packet::Millitime> value;
+    };
+
+    /// An optional `date` case.
+    struct Four {
+        std::optional<proto_packet::Date> value;
+    };
+
+    /// An optional `duration` case.
+    struct Five {
+        std::optional<proto_packet::Duration> value;
+    };
+
+    /// The case.
+    std::variant<One, Two, Three, Four, Five> value;
+};
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {
@@ -70,6 +211,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::optional_cases::TimeCases> : VariantTraits {
     using Value = ::variants::optional_cases::TimeCases;
+    using Ref = ::variants::optional_cases::TimeCasesRef;
+    using Builder = ::variants::optional_cases::TimeCasesBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
 
@@ -78,6 +221,9 @@ struct Type<::variants::optional_cases::TimeCases> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

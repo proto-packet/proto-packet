@@ -2,8 +2,8 @@ use crate::Docs;
 use crate::kotlin::{CodecConstants, KotlinField, KotlinFile, KotlinGenerator, Locals, ValueKind};
 use crate::upper_snake_case;
 use code_gen::kotlin::{
-    Access, Class, Constructor, Function, IfStatement, Property, Signature, Var, WithComments,
-    WithExpression, WithFunctions, WithResult, WithVarParams,
+    Access, Class, Constructor, Function, IfStatement, Modifier, Property, Signature, Var,
+    WithComments, WithExpression, WithFunctions, WithModifiers, WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 use proto_packet_tree::TypeTag;
@@ -124,6 +124,7 @@ impl KotlinGenerator {
     /// - A class whose values are all stored as they are given has a plain primary constructor.
     /// - Otherwise the primary constructor is private & takes the stored values, then a marker.
     /// - Then the public constructor converts the values, & decoding doesn't convert them again.
+    /// - The properties override the getters of the view interface.
     pub(crate) fn gen_fields_class(
         &self,
         file: &KotlinFile,
@@ -137,7 +138,8 @@ impl KotlinGenerator {
         let mut class: Class = Class::from(name);
         for field in fields {
             let mut property: Property =
-                Property::from(Var::from((field.name(), self.property_type(file, field))));
+                Property::from(Var::from((field.name(), self.property_type(file, field))))
+                    .with_modifier(Modifier::Override);
             let fallback: String = format!("The `{}` field.", field.field.schema_name);
             self.add_member_docs(file, &mut property, &field.docs, fallback.as_str());
             if field.is_optional() && !has_marker {
@@ -151,6 +153,7 @@ impl KotlinGenerator {
                     Self::UNKNOWN_FIELDS,
                     self.unknown_fields_type(file),
                 )))
+                .with_modifier(Modifier::Override)
                 .with_comment(" The fields the message doesn't know, which it writes back.")
                 .with_comment("")
                 .with_comment(" They are in the order of their tag numbers."),

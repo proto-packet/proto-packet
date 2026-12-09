@@ -6,6 +6,8 @@
 
 namespace structs::plain {
 
+class VectorBuf;
+
 /// A struct of only `f32` fields, which is its bytes in memory.
 ///
 /// ```pps
@@ -37,6 +39,143 @@ inline bool operator==(const Vector& a, const Vector& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Vector& a, const Vector& b);
 
+/// A view of an encoded `Vector`, whose bytes were checked like decoding.
+class VectorRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VectorRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VectorRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Vector`.
+    Vector decode() const;
+
+    /// Copies the bytes to a buf.
+    VectorBuf to_buf() const;
+
+    /// The `x` coordinate.
+    float x() const noexcept;
+
+    /// The `y` coordinate.
+    float y() const noexcept;
+
+    /// The `z` coordinate.
+    float z() const noexcept;
+
+private:
+    friend class proto_packet::Result<VectorRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    VectorRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Vector` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class VectorMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VectorMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VectorMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    VectorRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Vector`.
+    Vector decode() const;
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(float value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(float value);
+
+    /// Sets the `z` field.
+    proto_packet::Error set_z(float value);
+
+private:
+    friend class proto_packet::Result<VectorMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    VectorMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Vector` that owns its bytes, which were checked like decoding.
+class VectorBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VectorBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Vector`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<VectorBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VectorBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    VectorRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    VectorMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Vector`.
+    Vector decode() const;
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(float value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(float value);
+
+    /// Sets the `z` field.
+    proto_packet::Error set_z(float value);
+
+private:
+    friend class proto_packet::Result<VectorBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    VectorBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -45,6 +184,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::plain::Vector> : FixedTraits<12> {
     using Value = ::structs::plain::Vector;
+    using Ref = ::structs::plain::VectorRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -52,6 +192,8 @@ struct Type<::structs::plain::Vector> : FixedTraits<12> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

@@ -35,7 +35,7 @@ export type Value =
   | pp.UnknownCase;
 
 /** The codec of {@link Value}, with its binary & JSON functions. */
-export const Value: pp.Variant<Value> = pp.variant({
+export const Value: pp.Variant<Value, ValueRef, ValueBuf> = pp.variant({
   cases: ['None:1', 'Number:2', 'Unknown:3'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -70,6 +70,32 @@ export const Value: pp.Variant<Value> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        r.exact(start + 2, end, 4);
+        break;
+      case 3:
+        r.exact(start + 2, end, 0);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'None' };
+      case 2:
+        return { case: 'Number', value: r.u32(start + 2) };
+      case 3:
+        return { case: 'Unknown' };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'None':
@@ -96,6 +122,35 @@ export const Value: pp.Variant<Value> = pp.variant({
   },
 });
 
+/** The read-only cases of {@link Value}, which its native value & its forms have. */
+export type ValueView =
+  | {
+      /** No value. */
+      readonly case: 'None';
+    }
+  | {
+      /** A number. */
+      readonly case: 'Number';
+      readonly value: number;
+    }
+  | {
+      /** A value that isn't known. */
+      readonly case: 'Unknown';
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Value}, with its case & the view of its value. */
+export type ValueRef = pp.VariantRef<Value> & ValueView;
+
+/** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */
+export type ValueBuf = pp.VariantBuf<Value> & ValueView;
+
+/** The class of the refs of {@link Value}. */
+export const ValueRef: pp.PacketClass<Value, ValueRef> = Value.Ref;
+
+/** The class of the bufs of {@link Value}. */
+export const ValueBuf: pp.PacketClass<Value, ValueBuf> = Value.Buf;
+
 /**
  * A signal, with only cases without values.
  *
@@ -121,7 +176,7 @@ export type Signal =
   | pp.UnknownCase;
 
 /** The codec of {@link Signal}, with its binary & JSON functions. */
-export const Signal: pp.Variant<Signal> = pp.variant({
+export const Signal: pp.Variant<Signal, SignalRef, SignalBuf> = pp.variant({
   cases: ['Start:1', 'Stop:2'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -150,6 +205,27 @@ export const Signal: pp.Variant<Signal> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        r.exact(start + 2, end, 0);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Start' };
+      case 2:
+        return { case: 'Stop' };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Start':
@@ -171,3 +247,27 @@ export const Signal: pp.Variant<Signal> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link Signal}, which its native value & its forms have. */
+export type SignalView =
+  | {
+      /** A start. */
+      readonly case: 'Start';
+    }
+  | {
+      /** A stop. */
+      readonly case: 'Stop';
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Signal}, with its case & the view of its value. */
+export type SignalRef = pp.VariantRef<Signal> & SignalView;
+
+/** A buf of an encoded {@link Signal}, which owns its bytes & is set to a value. */
+export type SignalBuf = pp.VariantBuf<Signal> & SignalView;
+
+/** The class of the refs of {@link Signal}. */
+export const SignalRef: pp.PacketClass<Signal, SignalRef> = Signal.Ref;
+
+/** The class of the bufs of {@link Signal}. */
+export const SignalBuf: pp.PacketClass<Signal, SignalBuf> = Signal.Buf;

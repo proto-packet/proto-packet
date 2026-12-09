@@ -8,6 +8,8 @@
 
 namespace levels::structs {
 
+class PotBuf;
+
 /// A struct that doesn't hold itself, with structs of one or two levels.
 ///
 /// ```pps
@@ -33,6 +35,143 @@ inline bool operator==(const Pot& a, const Pot& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Pot& a, const Pot& b);
 
+/// A view of an encoded `Pot`, whose bytes were checked like decoding.
+class PotRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PotRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PotRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Pot`.
+    Pot decode() const;
+
+    /// Copies the bytes to a buf.
+    PotBuf to_buf() const;
+
+    /// A struct of one or two levels.
+    ::levels::structs::BudRef bud() const noexcept;
+
+    /// A list of structs of one or two levels.
+    proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>> buds() const noexcept;
+
+private:
+    friend class proto_packet::Result<PotRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PotRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Pot` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class PotMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PotMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PotMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    PotRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Pot`.
+    Pot decode() const;
+
+    /// Sets the `bud` field.
+    template <typename S>
+    proto_packet::Error set_bud(const S& value);
+
+private:
+    friend class proto_packet::Result<PotMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PotMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Pot` that owns its bytes, which were checked like decoding.
+class PotBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PotBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Pot`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<PotBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PotBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    PotRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    PotMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Pot`.
+    Pot decode() const;
+
+    /// Sets the `bud` field.
+    template <typename S>
+    proto_packet::Error set_bud(const S& value);
+
+    /// Sets the `buds` field.
+    template <typename S>
+    proto_packet::Error set_buds(const S& value);
+
+private:
+    friend class proto_packet::Result<PotBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    PotBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Pot` to encode, whose values can be borrowed.
+struct PotBuilder {
+    /// A struct of one or two levels.
+    ::levels::structs::Bud bud;
+
+    /// A list of structs of one or two levels.
+    proto_packet::build::List<::levels::structs::Bud> buds;
+};
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {
@@ -41,12 +180,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::levels::structs::Pot> : Traits {
     using Value = ::levels::structs::Pot;
+    using Ref = ::levels::structs::PotRef;
+    using Builder = ::levels::structs::PotBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

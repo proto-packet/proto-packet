@@ -16,6 +16,53 @@ inline std::strong_ordering operator<=>(const BoxedPoint& a, const BoxedPoint& b
     return proto_packet::compare(a.point, b.point);
 }
 
+inline proto_packet::Result<BoxedPointRef> BoxedPointRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::BoxedPoint>, BoxedPointRef>(bytes);
+}
+
+inline BoxedPoint BoxedPointRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::BoxedPoint>>(encoded_);
+}
+
+inline BoxedPointBuf BoxedPointRef::to_buf() const {
+    return proto_packet::codec::copied_buf<BoxedPointBuf>(encoded_);
+}
+
+inline ::boxing::PointRef BoxedPointRef::point() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_.subspan(0, 8));
+}
+
+inline proto_packet::Result<BoxedPointMut> BoxedPointMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::BoxedPoint>, BoxedPointMut>(bytes);
+}
+
+inline BoxedPoint BoxedPointMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BoxedPointMut::set_point(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<BoxedPointBuf> BoxedPointBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::BoxedPoint>, BoxedPointBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<BoxedPointBuf> BoxedPointBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::BoxedPoint>, BoxedPointBuf>(source);
+}
+
+inline BoxedPoint BoxedPointBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BoxedPointBuf::set_point(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 0, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -76,6 +123,37 @@ inline Error Type<::boxing::BoxedPoint>::read_json(JsonReader& in, Value& value,
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::boxing::BoxedPoint>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Boxed<Type<::boxing::Point>>>(p, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::boxing::BoxedPoint>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
+}
+
+inline Error Type<::boxing::BoxedPoint>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(value.point, size, levels); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::BoxedPoint>::write(const Builder& value, std::uint8_t* out) {
+    write_source<Boxed<Type<::boxing::Point>>>(value.point, out);
+    return out + 8;
 }
 
 } // namespace proto_packet::codec

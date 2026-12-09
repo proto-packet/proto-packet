@@ -1,0 +1,11 @@
+// error: G_CASE_NAME_CONFLICT
+
+// A variant with two cases whose setters have the same name in snake case.
+variant Kind {
+
+    // The first.
+    HTTPServer = 1;
+
+    // The second.
+    HttpServer = 2;
+}

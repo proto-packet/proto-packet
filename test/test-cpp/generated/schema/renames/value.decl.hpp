@@ -6,6 +6,8 @@
 
 namespace renames {
 
+class ValueBuf;
+
 /// A variant with renamed cases.
 ///
 /// ```pps
@@ -42,6 +44,112 @@ inline bool operator==(const Value& a, const Value& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Value& a, const Value& b);
 
+/// A view of an encoded `Value`, whose bytes were checked like decoding.
+class ValueRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ValueRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ValueRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Value`.
+    Value decode() const;
+
+    /// Copies the bytes to a buf.
+    ValueBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::uint32_t> as_number() const noexcept;
+
+    /// Gets the value of the `Unrecognized` case, if the variant is it.
+    std::optional<std::uint8_t> as_unrecognized() const noexcept;
+
+private:
+    friend class proto_packet::Result<ValueRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ValueRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Value` that owns its bytes, which were checked like decoding.
+class ValueBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ValueBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Value`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ValueBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ValueBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ValueRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Value`.
+    Value decode() const;
+
+    /// Sets the variant to the `Number` case.
+    proto_packet::Error set_number(std::uint32_t value);
+
+    /// Sets the variant to the `Unrecognized` case.
+    proto_packet::Error set_unrecognized(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<ValueBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ValueBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `Value` to encode, whose values can be borrowed.
+struct ValueBuilder {
+    /// A case renamed in Rust.
+    struct Number {
+        std::uint32_t value = {};
+    };
+
+    /// A case named like the case of unrecognized tag numbers, renamed in Rust.
+    struct Unrecognized {
+        std::uint8_t value = {};
+    };
+
+    /// The case.
+    std::variant<Number, Unrecognized> value = Number{};
+};
+
 } // namespace renames
 
 namespace proto_packet::codec {
@@ -50,6 +158,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::renames::Value> : VariantTraits {
     using Value = ::renames::Value;
+    using Ref = ::renames::ValueRef;
+    using Builder = ::renames::ValueBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
 
@@ -58,6 +168,9 @@ struct Type<::renames::Value> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

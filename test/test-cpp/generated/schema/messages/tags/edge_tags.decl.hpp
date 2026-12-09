@@ -6,6 +6,8 @@
 
 namespace messages::tags {
 
+class EdgeTagsBuf;
+
 /// A message with the smallest & the largest tag numbers.
 ///
 /// ```pps
@@ -34,14 +36,118 @@ inline bool operator==(const EdgeTags& a, const EdgeTags& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const EdgeTags& a, const EdgeTags& b);
 
+/// A view of an encoded `EdgeTags`, whose bytes were checked like decoding.
+class EdgeTagsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EdgeTagsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EdgeTagsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `EdgeTags`.
+    EdgeTags decode() const;
+
+    /// Copies the bytes to a buf.
+    EdgeTagsBuf to_buf() const;
+
+    /// The field with the smallest tag number.
+    std::optional<std::uint32_t> min() const noexcept;
+
+    /// The field with the largest tag number.
+    std::optional<std::uint32_t> max() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<EdgeTagsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EdgeTagsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `EdgeTags` that owns its bytes, which were checked like decoding.
+class EdgeTagsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EdgeTagsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `EdgeTags`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<EdgeTagsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EdgeTagsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    EdgeTagsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `EdgeTags`.
+    EdgeTags decode() const;
+
+    /// Sets the `min` field.
+    proto_packet::Error set_min(std::uint32_t value);
+
+    /// Clears the `min` field, so it is absent.
+    void clear_min();
+
+    /// Sets the `max` field.
+    proto_packet::Error set_max(std::uint32_t value);
+
+    /// Clears the `max` field, so it is absent.
+    void clear_max();
+
+private:
+    friend class proto_packet::Result<EdgeTagsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    EdgeTagsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `EdgeTags` to encode, whose values can be borrowed.
+struct EdgeTagsBuilder {
+    /// The field with the smallest tag number.
+    std::optional<std::uint32_t> min;
+
+    /// The field with the largest tag number.
+    std::optional<std::uint32_t> max;
+};
+
 } // namespace messages::tags
 
 namespace proto_packet::codec {
 
 /// The codec of `EdgeTags`.
 template <>
-struct Type<::messages::tags::EdgeTags> : Traits {
+struct Type<::messages::tags::EdgeTags> : MessageTraits {
     using Value = ::messages::tags::EdgeTags;
+    using Ref = ::messages::tags::EdgeTagsRef;
+    using Builder = ::messages::tags::EdgeTagsBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 65535};
 
@@ -50,6 +156,9 @@ struct Type<::messages::tags::EdgeTags> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -30,6 +30,9 @@ from proto_packet._values import (
 MAX_LEN: Final = 0xFFFF_FFFF
 """The most bytes of a variable-size struct, a message, a variant, a list, an array & map keys."""
 
+MAX_NESTED_LEVELS: Final = 64
+"""The most levels a value nests: a struct, a message & a variant is each a level."""
+
 
 def decode_error(reason: Reason, detail: str | None = None) -> NoReturn:
     """Fails to decode with the `reason`."""
@@ -169,6 +172,13 @@ class Codec[T]:
         """Gets what `struct` packs as the bytes of the value in the header of a struct."""
         raise NotImplementedError
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        """Reads the value from the valid bytes of `m` from `s` to `e`, in place where it can.
+
+        - A value that has no view is decoded. (ex: an `int`)
+        """
+        return self.decode(m[s:e].tobytes(), 0, e - s, MAX_NESTED_LEVELS)
+
     def decode_packed(self, b: bytes, s: int, e: int, levels: int) -> tuple[T, ...]:
         """Decodes the values of a fixed size other than 0, back to back."""
         size: int = self.size or 1
@@ -218,6 +228,9 @@ class IntCodec(Codec[int]):
 
     def encode(self, v: int, out: bytearray, levels: int) -> None:
         out += self._struct.pack(v)
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return self._struct.unpack_from(m, s)[0]
 
     def decode_packed(self, b: bytes, s: int, e: int, levels: int) -> tuple[int, ...]:
         count: int = (e - s) // self._struct.size
@@ -278,6 +291,9 @@ class Int128Codec(IntCodec):
 
     def encode(self, v: int, out: bytearray, levels: int) -> None:
         out += v.to_bytes(16, "little", signed=self._signed)
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return int.from_bytes(m[s:e], "little", signed=self._signed)
 
     def of(self, raw: Any) -> int:
         return int.from_bytes(raw, "little", signed=self._signed)
@@ -355,6 +371,9 @@ class FloatCodec(Codec[float]):
     def encode(self, v: float, out: bytearray, levels: int) -> None:
         out += self._struct.pack(v + 0.0 if v == v else NAN)
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return self._struct.unpack_from(m, s)[0]
+
     def decode_packed(self, b: bytes, s: int, e: int, levels: int) -> tuple[float, ...]:
         size: int = self._struct.size
         values: tuple[float, ...] = struct.unpack_from(
@@ -422,6 +441,9 @@ class BoolCodec(Codec[bool]):
     def encode(self, v: bool, out: bytearray, levels: int) -> None:
         out.append(1 if v else 0)
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return m[s] == 1
+
     def write_json(self, v: bool, out: list[str]) -> None:
         out.append("true" if v else "false")
 
@@ -463,6 +485,9 @@ class CharCodec(Codec[str]):
 
     def encode(self, v: str, out: bytearray, levels: int) -> None:
         out += self._U32.pack(char_code(v))
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return chr(self._U32.unpack_from(m, s)[0])
 
     def of(self, raw: Any) -> str:
         return to_char(raw)
@@ -510,6 +535,9 @@ class UuidCodec(Codec[uuid.UUID]):
 
     def encode(self, v: uuid.UUID, out: bytearray, levels: int) -> None:
         out += v.bytes
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return uuid.UUID(bytes=m[s:e].tobytes())
 
     def of(self, raw: Any) -> uuid.UUID:
         return uuid.UUID(bytes=raw)
@@ -568,6 +596,9 @@ class StringCodec(Codec[str]):
     def encode(self, v: str, out: bytearray, levels: int) -> None:
         out += str_bytes(v)
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return str(m[s:e], "utf-8")
+
     def write_json(self, v: str, out: list[str]) -> None:
         str_bytes(v)
         out.append(json_string(v))
@@ -599,6 +630,9 @@ class DateCodec(Codec[Date]):
 
     def encode(self, v: Date, out: bytearray, levels: int) -> None:
         out += self._I32.pack(v)
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return int.__new__(Date, self._I32.unpack_from(m, s)[0])
 
     def of(self, raw: Any) -> Date:
         return int.__new__(Date, raw)
@@ -662,6 +696,9 @@ class TimeOfDayCodec(Codec[TimeOfDay]):
     def encode(self, v: TimeOfDay, out: bytearray, levels: int) -> None:
         out += self._U64.pack(time_of_day_nanos(v))
 
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return int.__new__(TimeOfDay, self._U64.unpack_from(m, s)[0])
+
     def of(self, raw: Any) -> TimeOfDay:
         return to_time_of_day(raw)
 
@@ -706,6 +743,9 @@ class InstantCodec[I: (Nanotime, Microtime, Millitime, Duration)](Codec[I]):
 
     def encode(self, v: I, out: bytearray, levels: int) -> None:
         self._I64.encode(v, out, levels)
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return int.__new__(self._type, self._I64.read(m, s, e))
 
     def of(self, raw: Any) -> I:
         return int.__new__(self._type, raw)

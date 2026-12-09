@@ -28,11 +28,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Pair implements Packet, Comparable<Pair> {
+public final class Pair implements Packet, Comparable<Pair>, PairView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Pair> CODEC = Named.struct(4, Pair::decode, Pair::readJson);
+    public static final Codec<Pair> CODEC =
+            Named.struct(4, Pair::decode, PairRef::validate, Pair::readJson);
 
     private byte first;
     private boolean hasFirst;

@@ -32,7 +32,7 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Branch : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Branch>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Branch>
+public sealed partial class Branch : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Branch>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Branch>, global::ProtoPacket.Test.Levels.Structs.IBranchView
 {
     /// <summary>
     /// A struct of one level, in the header.
@@ -68,6 +68,14 @@ public sealed partial class Branch : global::System.IEquatable<global::ProtoPack
     /// The next branch.
     /// </summary>
     public global::ProtoPacket.Test.Levels.Structs.Branch? Next { get; set; }
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Leaf => Leaf;
+    global::ProtoPacket.Test.Levels.Structs.ITwigView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Twig => Twig;
+    global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Bud => Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Structs.IBranchView.Pair => Pair;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Buds => Buds;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.Bud>, global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>>(Labels, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(e0.Key, e0.Value));
+    global::ProtoPacket.Test.Levels.Structs.IBranchView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Next => Next;
 
     /// <summary>
     /// Encodes the value.
@@ -209,7 +217,7 @@ public sealed partial class Branch : global::System.IEquatable<global::ProtoPack
 /// <summary>
 /// The codec of <see cref="Branch"/>.
 /// </summary>
-public readonly struct BranchCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Levels.Structs.Branch>
+public readonly struct BranchCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -263,6 +271,33 @@ public readonly struct BranchCodec : global::ProtoPacket.Codecs.ICodec<global::P
             Labels = global::ProtoPacket.Codecs.MapCodec<byte, global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.BudCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 1), levels),
             Next = global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchCodec>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 2), (bits0 & 0x10) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 24);
+        global::System.ReadOnlySpan<byte> tail = source[24..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 3);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[23], 5);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafRef, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(source.Slice(0, 4), (source[23] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigRef, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(source.Slice(4, 4), (source[23] & 0x02) != 0, levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>(source.Slice(8, 5), (source[23] & 0x04) != 0, levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Levels.Structs.Bud[], global::ProtoPacket.ListRef<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>, global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec, global::ProtoPacket.Codecs.Digit2>>(source.Slice(13, 10), (source[23] & 0x08) != 0, levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 0), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 1), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchRef, global::ProtoPacket.Test.Levels.Structs.BranchCodec>(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 2), (source[23] & 0x10) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.BranchRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BranchRef(source);
     }
 
     /// <summary>
@@ -454,4 +489,541 @@ public readonly struct BranchCodec : global::ProtoPacket.Codecs.ICodec<global::P
             Next = field6.IsSet ? field6.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Branch"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct BranchRef : global::ProtoPacket.Test.Levels.Structs.IBranchView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BranchRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A struct of one level, in the header.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.LeafRef? Leaf => (_bytes.Span[23] & 0x01) != 0 ? global::ProtoPacket.Test.Levels.Structs.LeafCodec.ReadRef(_bytes.Slice(0, 4)) : null;
+
+    /// <summary>
+    /// A struct of two levels, in the header.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.TwigRef? Twig => (_bytes.Span[23] & 0x02) != 0 ? global::ProtoPacket.Test.Levels.Structs.TwigCodec.ReadRef(_bytes.Slice(4, 4)) : null;
+
+    /// <summary>
+    /// A struct of one or two levels, in the header.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BudRef? Bud => (_bytes.Span[23] & 0x04) != 0 ? global::ProtoPacket.Test.Levels.Structs.BudCodec.ReadRef(_bytes.Slice(8, 5)) : null;
+
+    /// <summary>
+    /// An array of structs of one or two levels, in the header.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>? Pair => (_bytes.Span[23] & 0x08) != 0 ? global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes.Slice(13, 10)) : null;
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec> Buds => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[24..], 3, 0));
+
+    /// <summary>
+    /// A map of structs of one or two levels.
+    /// </summary>
+    public global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec> Labels => global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[24..], 3, 1));
+
+    /// <summary>
+    /// The next branch.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BranchRef? Next => (_bytes.Span[23] & 0x10) != 0 ? global::ProtoPacket.Test.Levels.Structs.BranchCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[24..], 3, 2)) : null;
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Leaf => Leaf;
+    global::ProtoPacket.Test.Levels.Structs.ITwigView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Twig => Twig;
+    global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Bud => Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Structs.IBranchView.Pair => Pair is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(v0, static e1 => e1) : null;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Buds => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(Buds, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.BudRef>, global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>>(Labels, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(e0.Key, e0.Value));
+    global::ProtoPacket.Test.Levels.Structs.IBranchView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Next => Next;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.BranchRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchRef, global::ProtoPacket.Test.Levels.Structs.BranchCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.Branch Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Branch"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class BranchBuf : global::ProtoPacket.Test.Levels.Structs.IBranchView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private BranchBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Leaf => AsRef().Leaf;
+    global::ProtoPacket.Test.Levels.Structs.ITwigView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Twig => AsRef().Twig;
+    global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Bud => AsRef().Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Structs.IBranchView.Pair => AsRef().Pair is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(v0, static e1 => e1) : null;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Buds => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(AsRef().Buds, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.BudRef>, global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>>(AsRef().Labels, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(e0.Key, e0.Value));
+    global::ProtoPacket.Test.Levels.Structs.IBranchView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Next => AsRef().Next;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static BranchBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchRef, global::ProtoPacket.Test.Levels.Structs.BranchCodec>(bytes);
+        return new BranchBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static BranchBuf From(global::ProtoPacket.Test.Levels.Structs.Branch value)
+    {
+        return new BranchBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static BranchBuf From(global::ProtoPacket.Test.Levels.Structs.BranchRef value)
+    {
+        return new BranchBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BranchRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BranchRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BranchMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BranchMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.Branch Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(new global::System.Span<byte>(_bytes, 0, 4), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 0, 4).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>twig</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwig(global::ProtoPacket.Test.Levels.Structs.Twig? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(new global::System.Span<byte>(_bytes, 4, 4), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 1, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 4, 4).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 1, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>bud</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(new global::System.Span<byte>(_bytes, 8, 5), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 2, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 8, 5).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 2, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>pair</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPair(global::ProtoPacket.Test.Levels.Structs.Bud[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Bud[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 13, 10), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 3, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 13, 10).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 3, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>buds</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBuds(global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref _bytes, 24, 3, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>labels</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLabels(global::System.Collections.Generic.SortedDictionary<byte, global::ProtoPacket.Test.Levels.Structs.Bud> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<byte, global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.MapCodec<byte, global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref _bytes, 24, 3, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>next</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNext(global::ProtoPacket.Test.Levels.Structs.Branch? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchCodec>(ref _bytes, 24, 3, 2, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 4, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 24, 3, 2);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 4, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Branch"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct BranchMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BranchMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.BranchMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Structs.Branch, global::ProtoPacket.Test.Levels.Structs.BranchRef, global::ProtoPacket.Test.Levels.Structs.BranchCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Levels.Structs.BranchMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BranchRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BranchRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(_bytes.Span.Slice(0, 4), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(0, 4).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>twig</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwig(global::ProtoPacket.Test.Levels.Structs.Twig? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Twig, global::ProtoPacket.Test.Levels.Structs.TwigCodec>(_bytes.Span.Slice(4, 4), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 1, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(4, 4).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 1, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>bud</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(_bytes.Span.Slice(8, 5), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 2, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(8, 5).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 2, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>pair</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPair(global::ProtoPacket.Test.Levels.Structs.Bud[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Bud[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(13, 10), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 3, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(13, 10).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 3, false);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Branch"/>, from the values of the program.
+/// </summary>
+public readonly struct BranchBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.BranchBuilder>
+{
+    /// <summary>
+    /// A struct of one level, in the header.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.LeafBuilder? Leaf { get; init; }
+
+    /// <summary>
+    /// A struct of two levels, in the header.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.TwigBuilder? Twig { get; init; }
+
+    /// <summary>
+    /// A struct of one or two levels, in the header.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BudBuilder? Bud { get; init; }
+
+    /// <summary>
+    /// An array of structs of one or two levels, in the header.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Codecs.Digit2>? Pair { get; init; }
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder> Buds { get; init; }
+
+    /// <summary>
+    /// A map of structs of one or two levels.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder> Labels { get; init; }
+
+    /// <summary>
+    /// The next branch.
+    /// </summary>
+    public global::ProtoPacket.Boxed<global::ProtoPacket.Test.Levels.Structs.BranchBuilder>? Next { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.BranchBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.BranchBuilder, global::ProtoPacket.Test.Levels.Structs.BranchBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.BranchBuilder, global::ProtoPacket.Test.Levels.Structs.BranchBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.BranchBuilder From(global::ProtoPacket.Test.Levels.Structs.Branch value)
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BranchBuilder
+        {
+            Leaf = value.Leaf is { } x0_0 ? global::ProtoPacket.Test.Levels.Structs.LeafBuilder.From(x0_0) : null,
+            Twig = value.Twig is { } x1_0 ? global::ProtoPacket.Test.Levels.Structs.TwigBuilder.From(x1_0) : null,
+            Bud = value.Bud is { } x2_0 ? global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(x2_0) : null,
+            Pair = value.Pair is { } x3_0 ? global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Codecs.Digit2>.Map(x3_0, static x3_1 => global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(x3_1)) : null,
+            Buds = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>.Map(value.Buds, static x4_0 => global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(x4_0)),
+            Labels = global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>.Map(value.Labels, static x5_0 => x5_0.Key, static x5_0 => global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(x5_0.Value)),
+            Next = value.Next is { } x6_0 ? new global::ProtoPacket.Boxed<global::ProtoPacket.Test.Levels.Structs.BranchBuilder>(global::ProtoPacket.Test.Levels.Structs.BranchBuilder.From(x6_0)) : null,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.BranchBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Levels.Structs.BranchBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Levels.Structs.LeafBuilder, global::ProtoPacket.Test.Levels.Structs.LeafBuilder>.WriteField(ref writer, value.Leaf, levels);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Levels.Structs.TwigBuilder, global::ProtoPacket.Test.Levels.Structs.TwigBuilder>.WriteField(ref writer, value.Twig, levels);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>.WriteField(ref writer, value.Bud, levels);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Codecs.Digit2>>.WriteField(ref writer, value.Pair, levels);
+        int bits0 = 0;
+        bits0 |= value.Leaf is not null ? 0x01 : 0;
+        bits0 |= value.Twig is not null ? 0x02 : 0;
+        bits0 |= value.Bud is not null ? 0x04 : 0;
+        bits0 |= value.Pair is not null ? 0x08 : 0;
+        bits0 |= value.Next is not null ? 0x10 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(8);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>>(ref writer, value.Buds, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>, global::ProtoPacket.BuildMap<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>>(ref writer, value.Labels, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.NullableEncoder<global::ProtoPacket.Boxed<global::ProtoPacket.Test.Levels.Structs.BranchBuilder>, global::ProtoPacket.Codecs.BoxedEncoder<global::ProtoPacket.Test.Levels.Structs.BranchBuilder, global::ProtoPacket.Test.Levels.Structs.BranchBuilder>>.WriteField(ref writer, value.Next, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Branch"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IBranchView
+{
+    /// <summary>
+    /// A struct of one level, in the header.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? Leaf { get; }
+
+    /// <summary>
+    /// A struct of two levels, in the header.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.ITwigView? Twig { get; }
+
+    /// <summary>
+    /// A struct of one or two levels, in the header.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.IBudView? Bud { get; }
+
+    /// <summary>
+    /// An array of structs of one or two levels, in the header.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? Pair { get; }
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> Buds { get; }
+
+    /// <summary>
+    /// A map of structs of one or two levels.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> Labels { get; }
+
+    /// <summary>
+    /// The next branch.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.IBranchView? Next { get; }
 }

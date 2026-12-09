@@ -16,6 +16,9 @@ dotnet_diagnostic.CA1000.severity = none
 # The types are named for the types of the schema. (ex: `date` & `option`)
 dotnet_diagnostic.CA1716.severity = none
 
+# A collection of refs is named for the form of the collection. (ex: `SetRef` & `MapRef`)
+dotnet_diagnostic.CA1710.severity = none
+
 [*.{csproj,props,targets}]
 indent_style = space
 indent_size = 2

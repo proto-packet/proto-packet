@@ -167,6 +167,216 @@ func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// GeneralFieldsRef is a view of the encoded bytes of a [GeneralFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type GeneralFieldsRef []byte
+
+// NewGeneralFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewGeneralFieldsRef(b []byte) (GeneralFieldsRef, error) {
+	if err := GeneralFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return GeneralFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r GeneralFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 21, 0); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[20], 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckChar(r[16:20]); err != nil {
+		return err
+	}
+	if err := protopacket.CheckString(r[21:]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r GeneralFieldsRef) One() bool {
+	return protopacket.GetBit(r[20], 0)
+}
+
+// Two gets the field `two`.
+func (r GeneralFieldsRef) Two() protopacket.UUID {
+	return protopacket.DecodeUUID(r[0:16])
+}
+
+// Three gets the field `three`.
+func (r GeneralFieldsRef) Three() rune {
+	return protopacket.ReadChar(r[16:20])
+}
+
+// Four gets the field `four`.
+func (r GeneralFieldsRef) Four() string {
+	return protopacket.ReadString(r[21:])
+}
+
+// Decode decodes the struct.
+func (r GeneralFieldsRef) Decode() GeneralFields {
+	var v GeneralFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r GeneralFieldsRef) Buf() GeneralFieldsBuf {
+	return GeneralFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r GeneralFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r GeneralFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// GeneralFieldsBuf owns the encoded bytes of a [GeneralFields], which its setters change.
+type GeneralFieldsBuf struct {
+	b []byte
+}
+
+// NewGeneralFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewGeneralFieldsBuf(b []byte) (GeneralFieldsBuf, error) {
+	r, err := NewGeneralFieldsRef(b)
+	if err != nil {
+		return GeneralFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// GeneralFieldsBufOf encodes the struct into a buf.
+func GeneralFieldsBufOf(v *GeneralFields) (GeneralFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return GeneralFieldsBuf{}, err
+	}
+	return GeneralFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *GeneralFieldsBuf) Ref() GeneralFieldsRef {
+	return GeneralFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *GeneralFieldsBuf) Decode() GeneralFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *GeneralFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *GeneralFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *GeneralFieldsBuf) SetOne(v bool) error {
+	protopacket.SetBit(b.b, 20, 0, v)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *GeneralFieldsBuf) SetTwo(v protopacket.UUID) error {
+	e := protopacket.FieldEncoder(nil)
+	e.UUID(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:16], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *GeneralFieldsBuf) SetThree(v rune) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Char(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[16:20], value)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *GeneralFieldsBuf) SetFour(v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 21, 0, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// GeneralFieldsMut is a view of the encoded bytes of a [GeneralFields], which sets its fixed-size fields in place.
+type GeneralFieldsMut []byte
+
+// NewGeneralFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewGeneralFieldsMut(b []byte) (GeneralFieldsMut, error) {
+	if err := GeneralFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return GeneralFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m GeneralFieldsMut) Ref() GeneralFieldsRef {
+	return GeneralFieldsRef(m)
+}
+
+// SetOne sets the field `one`.
+func (m GeneralFieldsMut) SetOne(v bool) error {
+	protopacket.SetBit(m, 20, 0, v)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (m GeneralFieldsMut) SetTwo(v protopacket.UUID) error {
+	e := protopacket.FieldEncoder(nil)
+	e.UUID(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:16], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (m GeneralFieldsMut) SetThree(v rune) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Char(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[16:20], value)
+	return nil
+}
+
 // A struct with integer fields.
 //
 //	struct IntegerFields {
@@ -427,6 +637,401 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// IntegerFieldsRef is a view of the encoded bytes of a [IntegerFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type IntegerFieldsRef []byte
+
+// NewIntegerFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewIntegerFieldsRef(b []byte) (IntegerFieldsRef, error) {
+	if err := IntegerFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return IntegerFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r IntegerFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 62); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r IntegerFieldsRef) One() uint8 {
+	return protopacket.ReadUint8(r[0:1])
+}
+
+// Two gets the field `two`.
+func (r IntegerFieldsRef) Two() uint16 {
+	return protopacket.DecodeUint16(r[1:3])
+}
+
+// Three gets the field `three`.
+func (r IntegerFieldsRef) Three() uint32 {
+	return protopacket.DecodeUint32(r[3:7])
+}
+
+// Four gets the field `four`.
+func (r IntegerFieldsRef) Four() uint64 {
+	return protopacket.DecodeUint64(r[7:15])
+}
+
+// Five gets the field `five`.
+func (r IntegerFieldsRef) Five() protopacket.Uint128 {
+	return protopacket.DecodeUint128(r[15:31])
+}
+
+// Six gets the field `six`.
+func (r IntegerFieldsRef) Six() int8 {
+	return protopacket.ReadInt8(r[31:32])
+}
+
+// Seven gets the field `seven`.
+func (r IntegerFieldsRef) Seven() int16 {
+	return protopacket.DecodeInt16(r[32:34])
+}
+
+// Eight gets the field `eight`.
+func (r IntegerFieldsRef) Eight() int32 {
+	return protopacket.DecodeInt32(r[34:38])
+}
+
+// Nine gets the field `nine`.
+func (r IntegerFieldsRef) Nine() int64 {
+	return protopacket.DecodeInt64(r[38:46])
+}
+
+// Ten gets the field `ten`.
+func (r IntegerFieldsRef) Ten() protopacket.Int128 {
+	return protopacket.DecodeInt128(r[46:62])
+}
+
+// Decode decodes the struct.
+func (r IntegerFieldsRef) Decode() IntegerFields {
+	var v IntegerFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r IntegerFieldsRef) Buf() IntegerFieldsBuf {
+	return IntegerFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r IntegerFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r IntegerFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// IntegerFieldsBuf owns the encoded bytes of a [IntegerFields], which its setters change.
+type IntegerFieldsBuf struct {
+	b []byte
+}
+
+// NewIntegerFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewIntegerFieldsBuf(b []byte) (IntegerFieldsBuf, error) {
+	r, err := NewIntegerFieldsRef(b)
+	if err != nil {
+		return IntegerFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// IntegerFieldsBufOf encodes the struct into a buf.
+func IntegerFieldsBufOf(v *IntegerFields) (IntegerFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return IntegerFieldsBuf{}, err
+	}
+	return IntegerFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *IntegerFieldsBuf) Ref() IntegerFieldsRef {
+	return IntegerFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *IntegerFieldsBuf) Decode() IntegerFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *IntegerFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *IntegerFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *IntegerFieldsBuf) SetOne(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *IntegerFieldsBuf) SetTwo(v uint16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[1:3], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *IntegerFieldsBuf) SetThree(v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[3:7], value)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *IntegerFieldsBuf) SetFour(v uint64) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint64(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[7:15], value)
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (b *IntegerFieldsBuf) SetFive(v protopacket.Uint128) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint128(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[15:31], value)
+	return nil
+}
+
+// SetSix sets the field `six`.
+func (b *IntegerFieldsBuf) SetSix(v int8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[31:32], value)
+	return nil
+}
+
+// SetSeven sets the field `seven`.
+func (b *IntegerFieldsBuf) SetSeven(v int16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[32:34], value)
+	return nil
+}
+
+// SetEight sets the field `eight`.
+func (b *IntegerFieldsBuf) SetEight(v int32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[34:38], value)
+	return nil
+}
+
+// SetNine sets the field `nine`.
+func (b *IntegerFieldsBuf) SetNine(v int64) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[38:46], value)
+	return nil
+}
+
+// SetTen sets the field `ten`.
+func (b *IntegerFieldsBuf) SetTen(v protopacket.Int128) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int128(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[46:62], value)
+	return nil
+}
+
+// IntegerFieldsMut is a view of the encoded bytes of a [IntegerFields], which sets its fixed-size fields in place.
+type IntegerFieldsMut []byte
+
+// NewIntegerFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewIntegerFieldsMut(b []byte) (IntegerFieldsMut, error) {
+	if err := IntegerFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return IntegerFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m IntegerFieldsMut) Ref() IntegerFieldsRef {
+	return IntegerFieldsRef(m)
+}
+
+// SetOne sets the field `one`.
+func (m IntegerFieldsMut) SetOne(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (m IntegerFieldsMut) SetTwo(v uint16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[1:3], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (m IntegerFieldsMut) SetThree(v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[3:7], value)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (m IntegerFieldsMut) SetFour(v uint64) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint64(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[7:15], value)
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (m IntegerFieldsMut) SetFive(v protopacket.Uint128) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint128(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[15:31], value)
+	return nil
+}
+
+// SetSix sets the field `six`.
+func (m IntegerFieldsMut) SetSix(v int8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[31:32], value)
+	return nil
+}
+
+// SetSeven sets the field `seven`.
+func (m IntegerFieldsMut) SetSeven(v int16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[32:34], value)
+	return nil
+}
+
+// SetEight sets the field `eight`.
+func (m IntegerFieldsMut) SetEight(v int32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[34:38], value)
+	return nil
+}
+
+// SetNine sets the field `nine`.
+func (m IntegerFieldsMut) SetNine(v int64) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[38:46], value)
+	return nil
+}
+
+// SetTen sets the field `ten`.
+func (m IntegerFieldsMut) SetTen(v protopacket.Int128) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int128(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[46:62], value)
+	return nil
+}
+
 // A struct with float fields.
 //
 //	struct FloatFields {
@@ -545,6 +1150,175 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[0], "one")
 	r.Require(seen[1], "two")
 	r.Exit()
+}
+
+// FloatFieldsRef is a view of the encoded bytes of a [FloatFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type FloatFieldsRef []byte
+
+// NewFloatFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewFloatFieldsRef(b []byte) (FloatFieldsRef, error) {
+	if err := FloatFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FloatFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r FloatFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 12); err != nil {
+		return err
+	}
+	if err := protopacket.CheckFloat32(r[0:4]); err != nil {
+		return err
+	}
+	if err := protopacket.CheckFloat64(r[4:12]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r FloatFieldsRef) One() float32 {
+	return protopacket.ReadFloat32(r[0:4])
+}
+
+// Two gets the field `two`.
+func (r FloatFieldsRef) Two() float64 {
+	return protopacket.ReadFloat64(r[4:12])
+}
+
+// Decode decodes the struct.
+func (r FloatFieldsRef) Decode() FloatFields {
+	var v FloatFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r FloatFieldsRef) Buf() FloatFieldsBuf {
+	return FloatFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r FloatFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r FloatFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// FloatFieldsBuf owns the encoded bytes of a [FloatFields], which its setters change.
+type FloatFieldsBuf struct {
+	b []byte
+}
+
+// NewFloatFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewFloatFieldsBuf(b []byte) (FloatFieldsBuf, error) {
+	r, err := NewFloatFieldsRef(b)
+	if err != nil {
+		return FloatFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// FloatFieldsBufOf encodes the struct into a buf.
+func FloatFieldsBufOf(v *FloatFields) (FloatFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return FloatFieldsBuf{}, err
+	}
+	return FloatFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *FloatFieldsBuf) Ref() FloatFieldsRef {
+	return FloatFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *FloatFieldsBuf) Decode() FloatFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *FloatFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *FloatFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *FloatFieldsBuf) SetOne(v float32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:4], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *FloatFieldsBuf) SetTwo(v float64) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float64(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[4:12], value)
+	return nil
+}
+
+// FloatFieldsMut is a view of the encoded bytes of a [FloatFields], which sets its fixed-size fields in place.
+type FloatFieldsMut []byte
+
+// NewFloatFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewFloatFieldsMut(b []byte) (FloatFieldsMut, error) {
+	if err := FloatFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FloatFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m FloatFieldsMut) Ref() FloatFieldsRef {
+	return FloatFieldsRef(m)
+}
+
+// SetOne sets the field `one`.
+func (m FloatFieldsMut) SetOne(v float32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:4], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (m FloatFieldsMut) SetTwo(v float64) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float64(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[4:12], value)
+	return nil
 }
 
 // A struct with time fields.
@@ -715,6 +1489,256 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[3], "four")
 	r.Require(seen[4], "five")
 	r.Exit()
+}
+
+// TimeFieldsRef is a view of the encoded bytes of a [TimeFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type TimeFieldsRef []byte
+
+// NewTimeFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewTimeFieldsRef(b []byte) (TimeFieldsRef, error) {
+	if err := TimeFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TimeFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r TimeFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 36); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r TimeFieldsRef) One() protopacket.Nanotime {
+	return protopacket.ReadNanotime(r[0:8])
+}
+
+// Two gets the field `two`.
+func (r TimeFieldsRef) Two() protopacket.Microtime {
+	return protopacket.ReadMicrotime(r[8:16])
+}
+
+// Three gets the field `three`.
+func (r TimeFieldsRef) Three() protopacket.Millitime {
+	return protopacket.ReadMillitime(r[16:24])
+}
+
+// Four gets the field `four`.
+func (r TimeFieldsRef) Four() protopacket.Date {
+	return protopacket.ReadDate(r[24:28])
+}
+
+// Five gets the field `five`.
+func (r TimeFieldsRef) Five() protopacket.Duration {
+	return protopacket.ReadDuration(r[28:36])
+}
+
+// Decode decodes the struct.
+func (r TimeFieldsRef) Decode() TimeFields {
+	var v TimeFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r TimeFieldsRef) Buf() TimeFieldsBuf {
+	return TimeFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r TimeFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r TimeFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// TimeFieldsBuf owns the encoded bytes of a [TimeFields], which its setters change.
+type TimeFieldsBuf struct {
+	b []byte
+}
+
+// NewTimeFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewTimeFieldsBuf(b []byte) (TimeFieldsBuf, error) {
+	r, err := NewTimeFieldsRef(b)
+	if err != nil {
+		return TimeFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// TimeFieldsBufOf encodes the struct into a buf.
+func TimeFieldsBufOf(v *TimeFields) (TimeFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return TimeFieldsBuf{}, err
+	}
+	return TimeFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *TimeFieldsBuf) Ref() TimeFieldsRef {
+	return TimeFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *TimeFieldsBuf) Decode() TimeFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *TimeFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *TimeFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *TimeFieldsBuf) SetOne(v protopacket.Nanotime) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(int64(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:8], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *TimeFieldsBuf) SetTwo(v protopacket.Microtime) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(int64(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[8:16], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *TimeFieldsBuf) SetThree(v protopacket.Millitime) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(int64(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[16:24], value)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *TimeFieldsBuf) SetFour(v protopacket.Date) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int32(int32(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[24:28], value)
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (b *TimeFieldsBuf) SetFive(v protopacket.Duration) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(int64(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[28:36], value)
+	return nil
+}
+
+// TimeFieldsMut is a view of the encoded bytes of a [TimeFields], which sets its fixed-size fields in place.
+type TimeFieldsMut []byte
+
+// NewTimeFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewTimeFieldsMut(b []byte) (TimeFieldsMut, error) {
+	if err := TimeFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TimeFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m TimeFieldsMut) Ref() TimeFieldsRef {
+	return TimeFieldsRef(m)
+}
+
+// SetOne sets the field `one`.
+func (m TimeFieldsMut) SetOne(v protopacket.Nanotime) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(int64(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:8], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (m TimeFieldsMut) SetTwo(v protopacket.Microtime) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(int64(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[8:16], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (m TimeFieldsMut) SetThree(v protopacket.Millitime) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(int64(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[16:24], value)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (m TimeFieldsMut) SetFour(v protopacket.Date) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int32(int32(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[24:28], value)
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (m TimeFieldsMut) SetFive(v protopacket.Duration) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(int64(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[28:36], value)
+	return nil
 }
 
 // A struct with list fields.
@@ -924,6 +1948,308 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// ListFieldsRef is a view of the encoded bytes of a [ListFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ListFieldsRef []byte
+
+// NewListFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewListFieldsRef(b []byte) (ListFieldsRef, error) {
+	if err := ListFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ListFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r ListFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 3, 1); err != nil {
+		return err
+	}
+	if s2 := protopacket.Element(r[3:], 2, 1); len(s2) > 0 {
+		keys2, values2, err := protopacket.MapKeys(s2)
+		if err != nil {
+			return err
+		}
+		var key2 []string
+		if s3 := keys2; len(s3) > 0 {
+			count3, err := protopacket.ListCount(s3)
+			if err != nil {
+				return err
+			}
+			key2 = make([]string, count3)
+			for i3 := range key2 {
+				if err := protopacket.DecodeString(protopacket.Element(s3[4:], count3, i3), &key2[i3]); err != nil {
+					return err
+				}
+			}
+		}
+		count2 := len(key2)
+		if err := protopacket.CheckLen(values2, count2*1); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key2, protopacket.Compare[string]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r ListFieldsRef) One() []byte {
+	return protopacket.ReadBytes(r[0:3])
+}
+
+// Two gets the field `two`.
+func (r ListFieldsRef) Two() []byte {
+	return protopacket.ReadBytes(protopacket.Element(r[3:], 2, 0))
+}
+
+// Three gets the field `three`.
+func (r ListFieldsRef) Three() protopacket.MapRef[string, uint8] {
+	return protopacket.NewMapRef(protopacket.Element(r[3:], 2, 1), protopacket.SizeVariable, 1, protopacket.ReadString, protopacket.ReadUint8, protopacket.Compare[string])
+}
+
+// Decode decodes the struct.
+func (r ListFieldsRef) Decode() ListFields {
+	var v ListFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ListFieldsRef) Buf() ListFieldsBuf {
+	return ListFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ListFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ListFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ListFieldsBuf owns the encoded bytes of a [ListFields], which its setters change.
+type ListFieldsBuf struct {
+	b []byte
+}
+
+// NewListFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewListFieldsBuf(b []byte) (ListFieldsBuf, error) {
+	r, err := NewListFieldsRef(b)
+	if err != nil {
+		return ListFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ListFieldsBufOf encodes the struct into a buf.
+func ListFieldsBufOf(v *ListFields) (ListFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return ListFieldsBuf{}, err
+	}
+	return ListFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ListFieldsBuf) Ref() ListFieldsRef {
+	return ListFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *ListFieldsBuf) Decode() ListFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ListFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ListFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *ListFieldsBuf) SetOne(v [3]byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v[:])
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:3], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *ListFieldsBuf) SetTwo(v []byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 3, 1, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *ListFieldsBuf) SetThree(v map[string]uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[string])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		if count1 := count0; count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				e.String(ents0[i1].Key)
+			}
+			e.Limit(start1)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint8(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 3, 1, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// ListFieldsMut is a view of the encoded bytes of a [ListFields], which sets its fixed-size fields in place.
+type ListFieldsMut []byte
+
+// NewListFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewListFieldsMut(b []byte) (ListFieldsMut, error) {
+	if err := ListFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ListFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m ListFieldsMut) Ref() ListFieldsRef {
+	return ListFieldsRef(m)
+}
+
+// SetOne sets the field `one`.
+func (m ListFieldsMut) SetOne(v [3]byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v[:])
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:3], value)
+	return nil
+}
+
+// ListFieldsBuilder has the fields of a [ListFields], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type ListFieldsBuilder struct {
+	// An array field.
+	One [3]byte
+
+	// A list field.
+	Two []byte
+
+	// A map field.
+	Three protopacket.Entries[string, uint8]
+}
+
+// MarshalBinary encodes the struct.
+func (v *ListFieldsBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *ListFieldsBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *ListFieldsBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	e.Bytes(v.One[:])
+	ends := e.Reserve(4)
+	e.Bytes(v.Two)
+	e.End(ends, 0)
+	count2 := protopacket.Len(v.Three)
+	compare2 := protopacket.Compare[string]
+	order2, ok2 := protopacket.Order(count2, func(i, j int) int {
+		return compare2(v.Three.Key(i), v.Three.Key(j))
+	})
+	if !ok2 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count2 > 0 {
+		start2 := e.Reserve(4)
+		if count3 := count2; count3 > 0 {
+			start3 := e.Len()
+			e.Count(count3)
+			ends3 := e.Reserve(4 * (count3 - 1))
+			for i3 := range count3 {
+				if i3 > 0 {
+					e.End(ends3, i3-1)
+				}
+				el3 := v.Three.Key(protopacket.At(order2, i3))
+				e.String(el3)
+			}
+			e.Limit(start3)
+		}
+		e.End(start2, 0)
+		for i2 := range count2 {
+			el2 := v.Three.Value(protopacket.At(order2, i2))
+			e.Uint8(el2)
+		}
+		e.Limit(start2)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// ListFieldsBuilderOf gets the builder of the struct, which reads its fields.
+func ListFieldsBuilderOf(v *ListFields) ListFieldsBuilder {
+	var b ListFieldsBuilder
+	b.One = v.One
+	b.Two = v.Two
+	b.Three = protopacket.EntriesOf(v.Three)
+	return b
+}
+
 // A struct with named fields.
 //
 //	struct NamedFields {
@@ -1024,4 +2350,133 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Require(seen[0], "one")
 	r.Exit()
+}
+
+// NamedFieldsRef is a view of the encoded bytes of a [NamedFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type NamedFieldsRef []byte
+
+// NewNamedFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewNamedFieldsRef(b []byte) (NamedFieldsRef, error) {
+	if err := NamedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return NamedFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r NamedFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 0, 0); err != nil {
+		return err
+	}
+	if err := GeneralFieldsRef(r[0:]).Validate(levels - 1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r NamedFieldsRef) One() GeneralFieldsRef {
+	return protopacket.ReadRef[GeneralFieldsRef](r[0:])
+}
+
+// Decode decodes the struct.
+func (r NamedFieldsRef) Decode() NamedFields {
+	var v NamedFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r NamedFieldsRef) Buf() NamedFieldsBuf {
+	return NamedFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r NamedFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r NamedFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// NamedFieldsBuf owns the encoded bytes of a [NamedFields], which its setters change.
+type NamedFieldsBuf struct {
+	b []byte
+}
+
+// NewNamedFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewNamedFieldsBuf(b []byte) (NamedFieldsBuf, error) {
+	r, err := NewNamedFieldsRef(b)
+	if err != nil {
+		return NamedFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// NamedFieldsBufOf encodes the struct into a buf.
+func NamedFieldsBufOf(v *NamedFields) (NamedFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return NamedFieldsBuf{}, err
+	}
+	return NamedFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *NamedFieldsBuf) Ref() NamedFieldsRef {
+	return NamedFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *NamedFieldsBuf) Decode() NamedFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *NamedFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *NamedFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *NamedFieldsBuf) SetOne(v GeneralFields) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 0, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// NamedFieldsMut is a view of the encoded bytes of a [NamedFields], which sets its fixed-size fields in place.
+type NamedFieldsMut []byte
+
+// NewNamedFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewNamedFieldsMut(b []byte) (NamedFieldsMut, error) {
+	if err := NamedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return NamedFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m NamedFieldsMut) Ref() NamedFieldsRef {
+	return NamedFieldsRef(m)
 }

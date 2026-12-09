@@ -29,9 +29,9 @@ private constructor(
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<Empty> {
+) : Packet, Comparable<Empty>, EmptyView {
     /** Creates a new [Empty]. */
     constructor(
         unknownFields: List<UnknownField> = emptyList()
@@ -89,7 +89,13 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Empty> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Empty> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ -> EmptyRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf()
 

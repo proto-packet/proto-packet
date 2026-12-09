@@ -8,6 +8,8 @@
 
 namespace structs::fields {
 
+class NamedFieldsBuf;
+
 /// A struct with named fields.
 ///
 /// ```pps
@@ -27,6 +29,129 @@ inline bool operator==(const NamedFields& a, const NamedFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const NamedFields& a, const NamedFields& b);
 
+/// A view of an encoded `NamedFields`, whose bytes were checked like decoding.
+class NamedFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NamedFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NamedFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `NamedFields`.
+    NamedFields decode() const;
+
+    /// Copies the bytes to a buf.
+    NamedFieldsBuf to_buf() const;
+
+    /// A same-file field.
+    ::structs::fields::GeneralFieldsRef one() const noexcept;
+
+private:
+    friend class proto_packet::Result<NamedFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    NamedFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `NamedFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class NamedFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NamedFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NamedFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    NamedFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `NamedFields`.
+    NamedFields decode() const;
+
+private:
+    friend class proto_packet::Result<NamedFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    NamedFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `NamedFields` that owns its bytes, which were checked like decoding.
+class NamedFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NamedFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `NamedFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<NamedFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NamedFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    NamedFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    NamedFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `NamedFields`.
+    NamedFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+private:
+    friend class proto_packet::Result<NamedFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    NamedFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `NamedFields` to encode, whose values can be borrowed.
+struct NamedFieldsBuilder {
+    /// A same-file field.
+    ::structs::fields::GeneralFieldsBuilder one;
+};
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {
@@ -35,12 +160,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::fields::NamedFields> : Traits {
     using Value = ::structs::fields::NamedFields;
+    using Ref = ::structs::fields::NamedFieldsRef;
+    using Builder = ::structs::fields::NamedFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

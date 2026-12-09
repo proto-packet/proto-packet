@@ -16,7 +16,9 @@ add_executable(
     test_c
     gen/names/packet.c
     gen/test/test.c
+    tests/builders.c
     tests/enums.c
+    tests/forms.c
     tests/json.c
     tests/levels.c
     tests/main.c

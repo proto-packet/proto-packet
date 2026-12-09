@@ -28,7 +28,7 @@ namespace ProtoPacket.Renamed.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.Vec3>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.Vec3>
+public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.Vec3>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.Vec3>, global::ProtoPacket.Renamed.Renames.IVec3View
 {
     /// <summary>
     /// A field renamed in C#.
@@ -44,6 +44,10 @@ public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket
     /// A field with a mixed-case name, renamed to snake case in C#.
     /// </summary>
     public required byte FooBar { get; set; }
+
+    uint global::ProtoPacket.Renamed.Renames.IVec3View.First => First;
+    uint global::ProtoPacket.Renamed.Renames.IVec3View.ToJson_ => ToJson_;
+    byte global::ProtoPacket.Renamed.Renames.IVec3View.FooBar => FooBar;
 
     /// <summary>
     /// Encodes the value.
@@ -185,7 +189,7 @@ public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Vec3"/>.
 /// </summary>
-public readonly struct Vec3Codec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Renamed.Renames.Vec3>
+public readonly struct Vec3Codec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Renamed.Renames.Vec3, global::ProtoPacket.Renamed.Renames.Vec3Ref>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -216,6 +220,26 @@ public readonly struct Vec3Codec : global::ProtoPacket.Codecs.ICodec<global::Pro
             ToJson_ = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(4, 4), levels),
             FooBar = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(8, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 9);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(4, 4), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(8, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.Vec3Ref ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Renamed.Renames.Vec3Ref(source);
     }
 
     /// <summary>
@@ -320,4 +344,333 @@ public readonly struct Vec3Codec : global::ProtoPacket.Codecs.ICodec<global::Pro
             FooBar = field2.Required("fooBar"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Vec3"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct Vec3Ref : global::ProtoPacket.Renamed.Renames.IVec3View
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal Vec3Ref(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field renamed in C#.
+    /// </summary>
+    public uint First => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// A field renamed to the name of a member of every class, so it gets a trailing `_`.
+    /// </summary>
+    public uint ToJson_ => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(4, 4));
+
+    /// <summary>
+    /// A field with a mixed-case name, renamed to snake case in C#.
+    /// </summary>
+    public byte FooBar => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(8, 1));
+
+    uint global::ProtoPacket.Renamed.Renames.IVec3View.First => First;
+    uint global::ProtoPacket.Renamed.Renames.IVec3View.ToJson_ => ToJson_;
+    byte global::ProtoPacket.Renamed.Renames.IVec3View.FooBar => FooBar;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.Vec3Ref Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Renamed.Renames.Vec3, global::ProtoPacket.Renamed.Renames.Vec3Ref, global::ProtoPacket.Renamed.Renames.Vec3Codec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Vec3 Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Renamed.Renames.Vec3, global::ProtoPacket.Renamed.Renames.Vec3Codec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Vec3"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class Vec3Buf : global::ProtoPacket.Renamed.Renames.IVec3View
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private Vec3Buf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint global::ProtoPacket.Renamed.Renames.IVec3View.First => AsRef().First;
+    uint global::ProtoPacket.Renamed.Renames.IVec3View.ToJson_ => AsRef().ToJson_;
+    byte global::ProtoPacket.Renamed.Renames.IVec3View.FooBar => AsRef().FooBar;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static Vec3Buf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Renamed.Renames.Vec3, global::ProtoPacket.Renamed.Renames.Vec3Ref, global::ProtoPacket.Renamed.Renames.Vec3Codec>(bytes);
+        return new Vec3Buf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static Vec3Buf From(global::ProtoPacket.Renamed.Renames.Vec3 value)
+    {
+        return new Vec3Buf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.Vec3, global::ProtoPacket.Renamed.Renames.Vec3Codec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static Vec3Buf From(global::ProtoPacket.Renamed.Renames.Vec3Ref value)
+    {
+        return new Vec3Buf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Vec3Ref AsRef()
+    {
+        return new global::ProtoPacket.Renamed.Renames.Vec3Ref(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Vec3Mut AsMut()
+    {
+        return new global::ProtoPacket.Renamed.Renames.Vec3Mut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Vec3 Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Renamed.Renames.Vec3, global::ProtoPacket.Renamed.Renames.Vec3Codec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFirst(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetToJson_(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 4, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>fooBar</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFooBar(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 8, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Vec3"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct Vec3Mut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal Vec3Mut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.Vec3Mut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Renamed.Renames.Vec3, global::ProtoPacket.Renamed.Renames.Vec3Ref, global::ProtoPacket.Renamed.Renames.Vec3Codec>(bytes.Span);
+        return new global::ProtoPacket.Renamed.Renames.Vec3Mut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Vec3Ref AsRef()
+    {
+        return new global::ProtoPacket.Renamed.Renames.Vec3Ref(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFirst(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetToJson_(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(4, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>fooBar</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFooBar(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(8, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Vec3"/>, from the values of the program.
+/// </summary>
+public readonly struct Vec3Builder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.Vec3Builder>
+{
+    /// <summary>
+    /// A field renamed in C#.
+    /// </summary>
+    public required uint First { get; init; }
+
+    /// <summary>
+    /// A field renamed to the name of a member of every class, so it gets a trailing `_`.
+    /// </summary>
+    public required uint ToJson_ { get; init; }
+
+    /// <summary>
+    /// A field with a mixed-case name, renamed to snake case in C#.
+    /// </summary>
+    public required byte FooBar { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.Vec3Builder>.Size => 9;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.Vec3Builder, global::ProtoPacket.Renamed.Renames.Vec3Builder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.Vec3Builder, global::ProtoPacket.Renamed.Renames.Vec3Builder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.Vec3Builder From(global::ProtoPacket.Renamed.Renames.Vec3 value)
+    {
+        return new global::ProtoPacket.Renamed.Renames.Vec3Builder
+        {
+            First = value.First,
+            ToJson_ = value.ToJson_,
+            FooBar = value.FooBar,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.Vec3Builder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Renamed.Renames.Vec3Builder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.First, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.ToJson_, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.FooBar, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Vec3"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IVec3View
+{
+    /// <summary>
+    /// A field renamed in C#.
+    /// </summary>
+    uint First { get; }
+
+    /// <summary>
+    /// A field renamed to the name of a member of every class, so it gets a trailing `_`.
+    /// </summary>
+    uint ToJson_ { get; }
+
+    /// <summary>
+    /// A field with a mixed-case name, renamed to snake case in C#.
+    /// </summary>
+    byte FooBar { get; }
 }

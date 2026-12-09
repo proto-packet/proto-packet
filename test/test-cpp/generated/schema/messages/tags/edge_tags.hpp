@@ -16,6 +16,59 @@ inline std::strong_ordering operator<=>(const EdgeTags& a, const EdgeTags& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::tags::EdgeTags>>(a, b);
 }
 
+inline proto_packet::Result<EdgeTagsRef> EdgeTagsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::tags::EdgeTags>, EdgeTagsRef>(bytes);
+}
+
+inline EdgeTags EdgeTagsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::tags::EdgeTags>>(encoded_);
+}
+
+inline EdgeTagsBuf EdgeTagsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<EdgeTagsBuf>(encoded_);
+}
+
+inline std::optional<std::uint32_t> EdgeTagsRef::min() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U32>(encoded_, 1);
+}
+
+inline std::optional<std::uint32_t> EdgeTagsRef::max() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U32>(encoded_, 65535);
+}
+
+inline proto_packet::UnknownFieldsRef EdgeTagsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::tags::EdgeTags>::tags};
+}
+
+inline proto_packet::Result<EdgeTagsBuf> EdgeTagsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::tags::EdgeTags>, EdgeTagsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<EdgeTagsBuf> EdgeTagsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::tags::EdgeTags>, EdgeTagsBuf>(source);
+}
+
+inline EdgeTags EdgeTagsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error EdgeTagsBuf::set_min(std::uint32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+inline void EdgeTagsBuf::clear_min() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error EdgeTagsBuf::set_max(std::uint32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U32>(encoded_, 65535, value);
+}
+
+inline void EdgeTagsBuf::clear_max() {
+    proto_packet::codec::clear_field(encoded_, 65535);
+}
+
 } // namespace messages::tags
 
 namespace proto_packet::codec {
@@ -121,6 +174,55 @@ inline Error Type<::messages::tags::EdgeTags>::read_json(JsonReader& in, Value& 
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::tags::EdgeTags>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1:
+            case 65535: {
+                return check_value<U32>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::tags::EdgeTags>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.min) {
+        if (const Error error = measure_source<U32>(*value.min, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.max) {
+        if (const Error error = measure_source<U32>(*value.max, size.add(65535), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::tags::EdgeTags>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.min.has_value());
+    writer.add(65535, value.max.has_value());
+    writer.start();
+    if (value.min) {
+        writer.end(write_source<U32>(*value.min, writer.begin(1)));
+    }
+    if (value.max) {
+        writer.end(write_source<U32>(*value.max, writer.begin(65535)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

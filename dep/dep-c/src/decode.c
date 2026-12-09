@@ -1,6 +1,11 @@
 #include "pp_internal.h"
 
-/** A reader of encoded values. */
+/**
+ * A reader of encoded values.
+ *
+ * - A reader with no arena only validates, & has no values to write: each `out` is `NULL`.
+ * - So it checks the bytes the same way, & a ref accepts exactly what decoding does.
+ */
 typedef struct pp_reader {
     pp_arena *arena;
 } pp_reader;
@@ -15,6 +20,18 @@ static pp_error pp_decode_any(
 );
 
 /* Memory */
+
+/** Gets the `offset` of the `out`, or `NULL` when there is no `out` to write. */
+static void *pp_at(void *out, size_t offset) {
+    return out == NULL ? NULL : (uint8_t *)out + offset;
+}
+
+/** Copies the `size` bytes of the `value` to the `out`, unless there is no `out` to write. */
+static void pp_store(void *out, const void *value, size_t size) {
+    if (out != NULL) {
+        memcpy(out, value, size);
+    }
+}
 
 /** Gets zeroed memory for `count` values of the `type`. */
 static void *pp_alloc_values(pp_reader *r, const pp_type *type, size_t count) {
@@ -62,6 +79,9 @@ static pp_error pp_decode_string(const uint8_t *p, size_t n, pp_reader *r, void 
     if (!pp_is_utf8(p, n)) {
         return PP_ERROR_INVALID_UTF8;
     }
+    if (r->arena == NULL) {
+        return PP_OK;
+    }
     const uint8_t *copy = pp_copy_bytes(r, p, n);
     if (copy == NULL) {
         return PP_ERROR_OUT_OF_MEMORY;
@@ -71,8 +91,7 @@ static pp_error pp_decode_string(const uint8_t *p, size_t n, pp_reader *r, void 
     return PP_OK;
 }
 
-/** Gets the number of bits of the bitset of the `n` bytes. */
-static pp_error pp_bitset_len(const uint8_t *p, size_t n, size_t *len) {
+pp_error pp_bitset_len(const uint8_t *p, size_t n, size_t *len) {
     *len = 0;
     if (n == 0) {
         return PP_OK;
@@ -92,7 +111,7 @@ static pp_error pp_bitset_len(const uint8_t *p, size_t n, size_t *len) {
 static pp_error pp_decode_bitset(const uint8_t *p, size_t n, pp_reader *r, void *out) {
     size_t len;
     pp_error error = pp_bitset_len(p, n, &len);
-    if (error != PP_OK || len == 0) {
+    if (error != PP_OK || len == 0 || r->arena == NULL) {
         return error;
     }
     size_t size = (len + 7) / 8;
@@ -122,12 +141,12 @@ static pp_error pp_decode_scalar(
                 return PP_ERROR_INVALID_BOOL;
             }
             bool b = p[0] == 1;
-            memcpy(out, &b, sizeof b);
+            pp_store(out, &b, sizeof b);
             return PP_OK;
         }
         case PP_KIND_U8:
         case PP_KIND_I8:
-            memcpy(out, p, 1);
+            pp_store(out, p, 1);
             return PP_OK;
         case PP_KIND_U16:
         case PP_KIND_I16:
@@ -136,7 +155,7 @@ static pp_error pp_decode_scalar(
             if (type->kind == PP_KIND_ENUM && v == 0) {
                 return PP_ERROR_INVALID_ENUM;
             }
-            memcpy(out, &v, sizeof v);
+            pp_store(out, &v, sizeof v);
             return PP_OK;
         }
         case PP_KIND_U32:
@@ -147,7 +166,7 @@ static pp_error pp_decode_scalar(
             if (type->kind == PP_KIND_CHAR && !pp_is_char(v)) {
                 return PP_ERROR_INVALID_CHAR;
             }
-            memcpy(out, &v, sizeof v);
+            pp_store(out, &v, sizeof v);
             return PP_OK;
         }
         case PP_KIND_U64:
@@ -161,29 +180,23 @@ static pp_error pp_decode_scalar(
             if (type->kind == PP_KIND_TIMEOFDAY && v >= PP_DAY_NANOS) {
                 return PP_ERROR_INVALID_TIME_OF_DAY;
             }
-            memcpy(out, &v, sizeof v);
+            pp_store(out, &v, sizeof v);
             return PP_OK;
         }
-        case PP_KIND_U128: {
-            pp_u128 v = {pp_read_u64(p), pp_read_u64(p + 8)};
-            memcpy(out, &v, sizeof v);
+        case PP_KIND_U128:
+        case PP_KIND_I128:
+        case PP_KIND_UUID:
+            if (out != NULL) {
+                pp_read_scalar(type, (pp_bytes){p, n}, out);
+            }
             return PP_OK;
-        }
-        case PP_KIND_I128: {
-            uint64_t high = pp_read_u64(p + 8);
-            int64_t signed_high;
-            memcpy(&signed_high, &high, sizeof signed_high);
-            pp_i128 v = {pp_read_u64(p), signed_high};
-            memcpy(out, &v, sizeof v);
-            return PP_OK;
-        }
         case PP_KIND_F32: {
             uint32_t bits = pp_read_u32(p);
             float v = pp_f32_from_bits(bits);
             if (pp_f32_canonical(v) != bits) {
                 return PP_ERROR_INVALID_FLOAT;
             }
-            memcpy(out, &v, sizeof v);
+            pp_store(out, &v, sizeof v);
             return PP_OK;
         }
         case PP_KIND_F64: {
@@ -192,12 +205,9 @@ static pp_error pp_decode_scalar(
             if (pp_f64_canonical(v) != bits) {
                 return PP_ERROR_INVALID_FLOAT;
             }
-            memcpy(out, &v, sizeof v);
+            pp_store(out, &v, sizeof v);
             return PP_OK;
         }
-        case PP_KIND_UUID:
-            memcpy(out, p, 16);
-            return PP_OK;
         case PP_KIND_STRING:
             return pp_decode_string(p, n, r, out);
         case PP_KIND_BITSET:
@@ -227,26 +237,7 @@ static pp_error pp_check_ends(const uint8_t *p, size_t n, size_t count, size_t f
     return PP_OK;
 }
 
-/** Gets the start & the end of the value `index` of `count`, after a checked end list at `p`. */
-static void pp_entry_of(
-    const uint8_t *p,
-    size_t n,
-    size_t count,
-    size_t first,
-    size_t index,
-    size_t *start,
-    size_t *end
-) {
-    *start = index == 0 ? first : pp_read_u32(p + PP_END_SIZE * (index - 1));
-    *end = index + 1 == count ? n : pp_read_u32(p + PP_END_SIZE * index);
-}
-
 /* Structs */
-
-/** Gets the bit of the byte at the `offset` of the `p`. */
-static bool pp_bit(const uint8_t *p, size_t offset, uint8_t bit) {
-    return ((p[offset] >> bit) & 1) != 0;
-}
 
 static pp_error pp_decode_struct(
     const pp_type *type,
@@ -281,7 +272,7 @@ static pp_error pp_decode_struct(
     for (size_t i = 0; i < info->count; i++) {
         const pp_struct_field *field = &info->fields[i];
         const pp_type *field_type = field->type;
-        void *target = (uint8_t *)out + field->offset;
+        void *target = pp_at(out, field->offset);
         const uint8_t *slice;
         size_t len;
         if (field->layout == PP_FIELD_TAIL) {
@@ -319,16 +310,18 @@ static pp_error pp_decode_struct(
                 }
                 continue;
             }
-            target = pp_option_present(field_type, target, r->arena);
-            if (target == NULL) {
-                return PP_ERROR_OUT_OF_MEMORY;
+            if (target != NULL) {
+                target = pp_option_present(field_type, target, r->arena);
+                if (target == NULL) {
+                    return PP_ERROR_OUT_OF_MEMORY;
+                }
             }
             field_type = base;
         }
         pp_error error;
         if (field->layout == PP_FIELD_BIT) {
             bool b = pp_bit(p, field->place, field->bit);
-            memcpy(target, &b, sizeof b);
+            pp_store(target, &b, sizeof b);
             error = PP_OK;
         } else {
             error = pp_decode_any(field_type, slice, len, r, levels - 1, target);
@@ -341,20 +334,6 @@ static pp_error pp_decode_struct(
 }
 
 /* Messages */
-
-/** Counts the 1 bits of the `bits`. */
-static size_t pp_count_bits(uint64_t bits) {
-#if defined(__GNUC__) || defined(__clang__)
-    return (size_t)__builtin_popcountll(bits);
-#else
-    size_t count = 0;
-    while (bits != 0) {
-        bits &= bits - 1;
-        count++;
-    }
-    return count;
-#endif
-}
 
 /** Takes the next tag of a message from its tag `bits`, & then from its `high` tags. */
 static uint16_t pp_next_tag(uint64_t *bits, const uint8_t **high) {
@@ -428,7 +407,7 @@ static pp_error pp_decode_message(
         }
     }
     pp_unknown_fields unknown = {NULL, 0};
-    if (unknown_count > 0) {
+    if (unknown_count > 0 && r->arena != NULL) {
         unknown.data = pp_arena_zeros(
             r->arena,
             sizeof(pp_unknown_field) * unknown_count,
@@ -450,18 +429,24 @@ static pp_error pp_decode_message(
             if (unknown.len == unknown_count) {
                 return PP_ERROR_INVALID_MESSAGE;
             }
-            pp_unknown_field *unknown_field = &unknown.data[unknown.len++];
-            unknown_field->tag = tag;
-            unknown_field->value.len = end - start;
-            unknown_field->value.data = pp_copy_bytes(r, ends + start, end - start);
-            if (unknown_field->value.data == NULL) {
-                return PP_ERROR_OUT_OF_MEMORY;
+            if (unknown.data != NULL) {
+                pp_unknown_field *unknown_field = &unknown.data[unknown.len];
+                unknown_field->tag = tag;
+                unknown_field->value.len = end - start;
+                unknown_field->value.data = pp_copy_bytes(r, ends + start, end - start);
+                if (unknown_field->value.data == NULL) {
+                    return PP_ERROR_OUT_OF_MEMORY;
+                }
             }
+            unknown.len++;
             continue;
         }
-        void *target = pp_option_present(field->type, (uint8_t *)out + field->offset, r->arena);
-        if (target == NULL) {
-            return PP_ERROR_OUT_OF_MEMORY;
+        void *target = pp_at(out, field->offset);
+        if (target != NULL) {
+            target = pp_option_present(field->type, target, r->arena);
+            if (target == NULL) {
+                return PP_ERROR_OUT_OF_MEMORY;
+            }
         }
         const pp_type *base = PP_INFO(pp_option_info, field->type)->base;
         error = pp_decode_any(base, ends + start, end - start, r, levels - 1, target);
@@ -469,7 +454,7 @@ static pp_error pp_decode_message(
             return error;
         }
     }
-    memcpy((uint8_t *)out + info->unknown_offset, &unknown, sizeof unknown);
+    pp_store(pp_at(out, info->unknown_offset), &unknown, sizeof unknown);
     return PP_OK;
 }
 
@@ -493,11 +478,14 @@ static pp_error pp_decode_variant(
     if (tag == 0) {
         return PP_ERROR_INVALID_VARIANT;
     }
-    memcpy(out, &tag, sizeof tag);
+    pp_store(out, &tag, sizeof tag);
     const pp_variant_info *info = PP_INFO(pp_variant_info, type);
-    void *target = (uint8_t *)out + info->value_offset;
+    void *target = pp_at(out, info->value_offset);
     const pp_variant_case *variant_case = pp_variant_case_of(info, tag);
     if (variant_case == NULL) {
+        if (target == NULL) {
+            return PP_OK;
+        }
         pp_bytes bytes = {pp_copy_bytes(r, p + 2, n - 2), n - 2};
         if (bytes.data == NULL) {
             return PP_ERROR_OUT_OF_MEMORY;
@@ -513,8 +501,7 @@ static pp_error pp_decode_variant(
 
 /* Arrays, Lists & Maps */
 
-/** Gets the number of elements of the list of the `n` bytes. */
-static pp_error pp_list_count(const pp_type *element, const uint8_t *p, size_t n, size_t *count) {
+pp_error pp_list_count(const pp_type *element, const uint8_t *p, size_t n, size_t *count) {
     *count = 0;
     if (n == 0) {
         return PP_OK;
@@ -575,7 +562,7 @@ static pp_error pp_decode_elements(
         }
         for (size_t i = 0; i < count; i++) {
             bool b = ((p[i / 8] >> (i % 8)) & 1) != 0;
-            memcpy(data + i * stride, &b, sizeof b);
+            pp_store(pp_at(data, i * stride), &b, sizeof b);
         }
         return PP_OK;
     }
@@ -591,7 +578,7 @@ static pp_error pp_decode_elements(
                 fixed_size,
                 r,
                 levels,
-                data + i * stride
+                pp_at(data, i * stride)
             );
             if (error != PP_OK) {
                 return error;
@@ -615,7 +602,7 @@ static pp_error pp_decode_elements(
         size_t start;
         size_t end;
         pp_entry_of(p, n, count, first, i, &start, &end);
-        error = pp_decode_any(element, p + start, end - start, r, levels, data + i * stride);
+        error = pp_decode_any(element, p + start, end - start, r, levels, pp_at(data, i * stride));
         if (error != PP_OK) {
             return error;
         }
@@ -637,13 +624,18 @@ static pp_error pp_decode_list(
     if (error != PP_OK || list.len == 0) {
         return error;
     }
-    list.data = pp_alloc_values(r, element, list.len);
-    if (list.data == NULL) {
-        return PP_ERROR_OUT_OF_MEMORY;
+    if (r->arena != NULL) {
+        list.data = pp_alloc_values(r, element, list.len);
+        if (list.data == NULL) {
+            return PP_ERROR_OUT_OF_MEMORY;
+        }
+        memcpy(out, &list, sizeof list);
     }
-    memcpy(out, &list, sizeof list);
     error = pp_decode_elements(element, p, n, list.data, element->size, list.len, true, r, levels);
-    if (error == PP_OK && type->kind == PP_KIND_SET) {
+    if (error == PP_OK && type->kind == PP_KIND_SET && r->arena == NULL) {
+        pp_bytes elements = {p, n};
+        error = pp_check_encoded_increasing(element, elements, list.len, PP_ERROR_INVALID_SET);
+    } else if (error == PP_OK && type->kind == PP_KIND_SET) {
         error = pp_check_increasing(
             element,
             list.data,
@@ -680,15 +672,18 @@ static pp_error pp_decode_map(
     if (error != PP_OK) {
         return error;
     }
-    if (map.len > SIZE_MAX / info->entry_size) {
-        return PP_ERROR_OUT_OF_MEMORY;
+    uint8_t *entries = NULL;
+    if (r->arena != NULL) {
+        if (map.len > SIZE_MAX / info->entry_size) {
+            return PP_ERROR_OUT_OF_MEMORY;
+        }
+        entries = pp_arena_zeros(r->arena, info->entry_size * map.len, info->entry_align);
+        if (entries == NULL) {
+            return PP_ERROR_OUT_OF_MEMORY;
+        }
+        map.data = entries;
+        memcpy(out, &map, sizeof map);
     }
-    uint8_t *entries = pp_arena_zeros(r->arena, info->entry_size * map.len, info->entry_align);
-    if (entries == NULL) {
-        return PP_ERROR_OUT_OF_MEMORY;
-    }
-    map.data = entries;
-    memcpy(out, &map, sizeof map);
     error = pp_decode_elements(
         info->key,
         p + 4,
@@ -707,7 +702,7 @@ static pp_error pp_decode_map(
         info->value,
         p + keys_end,
         n - keys_end,
-        entries + info->value_offset,
+        pp_at(entries, info->value_offset),
         info->entry_size,
         map.len,
         false,
@@ -716,6 +711,10 @@ static pp_error pp_decode_map(
     );
     if (error != PP_OK) {
         return error;
+    }
+    if (r->arena == NULL) {
+        pp_bytes keys = {p + 4, keys_end - 4};
+        return pp_check_encoded_increasing(info->key, keys, map.len, PP_ERROR_INVALID_MAP);
     }
     return pp_check_increasing(
         info->key,
@@ -758,9 +757,12 @@ static pp_error pp_decode_option(
                 : PP_ERROR_INVALID_OPTIONAL;
         }
     }
-    void *target = pp_option_present(type, out, r->arena);
-    if (target == NULL) {
-        return PP_ERROR_OUT_OF_MEMORY;
+    void *target = NULL;
+    if (out != NULL) {
+        target = pp_option_present(type, out, r->arena);
+        if (target == NULL) {
+            return PP_ERROR_OUT_OF_MEMORY;
+        }
     }
     return pp_decode_any(base, p, n, r, levels, target);
 }
@@ -774,11 +776,14 @@ static pp_error pp_decode_box(
     void *out
 ) {
     const pp_type *base = PP_INFO(pp_option_info, type)->base;
-    void *target = pp_alloc_values(r, base, 1);
-    if (target == NULL) {
-        return PP_ERROR_OUT_OF_MEMORY;
+    void *target = NULL;
+    if (out != NULL) {
+        target = pp_alloc_values(r, base, 1);
+        if (target == NULL) {
+            return PP_ERROR_OUT_OF_MEMORY;
+        }
+        memcpy(out, (const void *)&target, sizeof target);
     }
-    memcpy(out, (const void *)&target, sizeof target);
     return pp_decode_any(base, p, n, r, levels, target);
 }
 
@@ -846,6 +851,24 @@ pp_error pp_decode_value(
 
 /* Public */
 
+/** The bytes read in place of `NULL` bytes, which have no length. */
+static const uint8_t pp_no_bytes[16] = {0};
+
+pp_error pp_validate(const pp_type *type, const uint8_t *bytes, size_t len) {
+    if (type == NULL || (bytes == NULL && len > 0)) {
+        return PP_ERROR_NULL;
+    }
+    pp_reader r = {NULL};
+    return pp_decode_any(
+        type,
+        bytes == NULL ? pp_no_bytes : bytes,
+        len,
+        &r,
+        PP_MAX_NESTED_LEVELS,
+        NULL
+    );
+}
+
 pp_error pp_decode(
     const pp_type *type,
     const uint8_t *bytes,
@@ -856,11 +879,10 @@ pp_error pp_decode(
     if (type == NULL || value == NULL || arena == NULL || (bytes == NULL && len > 0)) {
         return PP_ERROR_NULL;
     }
-    static const uint8_t empty[16] = {0};
     memset(value, 0, type->size);
     pp_error error = pp_decode_value(
         type,
-        bytes == NULL ? empty : bytes,
+        bytes == NULL ? pp_no_bytes : bytes,
         len,
         arena,
         PP_MAX_NESTED_LEVELS,

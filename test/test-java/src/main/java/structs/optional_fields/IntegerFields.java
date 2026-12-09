@@ -55,12 +55,13 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class IntegerFields implements Packet, Comparable<IntegerFields> {
+public final class IntegerFields implements Packet, Comparable<IntegerFields>, IntegerFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<IntegerFields> CODEC =
-            Named.struct(64, IntegerFields::decode, IntegerFields::readJson);
+            Named.struct(
+                    64, IntegerFields::decode, IntegerFieldsRef::validate, IntegerFields::readJson);
 
     private byte one;
     private boolean hasOne;

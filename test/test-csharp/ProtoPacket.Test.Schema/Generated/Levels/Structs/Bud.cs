@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Bud : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Bud>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Bud>
+public sealed partial class Bud : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Bud>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Test.Levels.Structs.IBudView
 {
     /// <summary>
     /// The leaf.
     /// </summary>
     public global::ProtoPacket.Test.Levels.Structs.Leaf? Leaf { get; set; }
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Structs.IBudView.Leaf => Leaf;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class Bud : global::System.IEquatable<global::ProtoPacket.
 /// <summary>
 /// The codec of <see cref="Bud"/>.
 /// </summary>
-public readonly struct BudCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Levels.Structs.Bud>
+public readonly struct BudCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -193,6 +195,25 @@ public readonly struct BudCodec : global::ProtoPacket.Codecs.ICodec<global::Prot
         {
             Leaf = global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>.ReadField(source.Slice(0, 4), (bits0 & 0x01) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 5);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[4], 1);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafRef, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(source.Slice(0, 4), (source[4] & 0x01) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.BudRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BudRef(source);
     }
 
     /// <summary>
@@ -264,4 +285,284 @@ public readonly struct BudCodec : global::ProtoPacket.Codecs.ICodec<global::Prot
             Leaf = field0.IsSet ? field0.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Bud"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct BudRef : global::ProtoPacket.Test.Levels.Structs.IBudView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BudRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The leaf.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.LeafRef? Leaf => (_bytes.Span[4] & 0x01) != 0 ? global::ProtoPacket.Test.Levels.Structs.LeafCodec.ReadRef(_bytes.Slice(0, 4)) : null;
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Structs.IBudView.Leaf => Leaf;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.BudRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.Bud Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Bud"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class BudBuf : global::ProtoPacket.Test.Levels.Structs.IBudView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private BudBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Structs.IBudView.Leaf => AsRef().Leaf;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static BudBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>(bytes);
+        return new BudBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static BudBuf From(global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        return new BudBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static BudBuf From(global::ProtoPacket.Test.Levels.Structs.BudRef value)
+    {
+        return new BudBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BudRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BudRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BudMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BudMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.Bud Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(new global::System.Span<byte>(_bytes, 0, 4), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 0, 4).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Bud"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct BudMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BudMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.BudMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Levels.Structs.BudMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BudRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BudRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(_bytes.Span.Slice(0, 4), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 4, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(0, 4).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 4, 0, false);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Bud"/>, from the values of the program.
+/// </summary>
+public readonly struct BudBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.BudBuilder>
+{
+    /// <summary>
+    /// The leaf.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.LeafBuilder? Leaf { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.BudBuilder>.Size => 5;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.BudBuilder From(global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.BudBuilder
+        {
+            Leaf = value.Leaf is { } x0_0 ? global::ProtoPacket.Test.Levels.Structs.LeafBuilder.From(x0_0) : null,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.BudBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Levels.Structs.BudBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Levels.Structs.LeafBuilder, global::ProtoPacket.Test.Levels.Structs.LeafBuilder>.WriteField(ref writer, value.Leaf, levels);
+        int bits0 = 0;
+        bits0 |= value.Leaf is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Bud"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IBudView
+{
+    /// <summary>
+    /// The leaf.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.ILeafView? Leaf { get; }
 }

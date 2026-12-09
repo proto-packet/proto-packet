@@ -31,12 +31,16 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class TimeOfDayMessage implements Packet, Comparable<TimeOfDayMessage> {
+public final class TimeOfDayMessage
+        implements Packet, Comparable<TimeOfDayMessage>, TimeOfDayMessageView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<TimeOfDayMessage> CODEC =
-            Named.message(TimeOfDayMessage::decode, TimeOfDayMessage::readJson);
+            Named.message(
+                    TimeOfDayMessage::decode,
+                    TimeOfDayMessageRef::validate,
+                    TimeOfDayMessage::readJson);
 
     private long one;
     private boolean hasOne;

@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Vector : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Vector>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Vector>
+public sealed partial class Vector : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Vector>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Vector>, global::ProtoPacket.Test.Structs.Plain.IVectorView
 {
     /// <summary>
     /// The `x` coordinate.
@@ -36,6 +36,10 @@ public sealed partial class Vector : global::System.IEquatable<global::ProtoPack
     /// The `z` coordinate.
     /// </summary>
     public required float Z { get; set; }
+
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.X => X;
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.Y => Y;
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.Z => Z;
 
     /// <summary>
     /// Encodes the value.
@@ -177,7 +181,7 @@ public sealed partial class Vector : global::System.IEquatable<global::ProtoPack
 /// <summary>
 /// The codec of <see cref="Vector"/>.
 /// </summary>
-public readonly struct VectorCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Plain.Vector>
+public readonly struct VectorCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -208,6 +212,26 @@ public readonly struct VectorCodec : global::ProtoPacket.Codecs.ICodec<global::P
             Y = global::ProtoPacket.Codecs.F32Codec.Read(source.Slice(4, 4), levels),
             Z = global::ProtoPacket.Codecs.F32Codec.Read(source.Slice(8, 4), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 12);
+        global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.Validate(source.Slice(4, 4), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.Validate(source.Slice(8, 4), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.VectorRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.VectorRef(source);
     }
 
     /// <summary>
@@ -312,4 +336,333 @@ public readonly struct VectorCodec : global::ProtoPacket.Codecs.ICodec<global::P
             Z = field2.Required("z"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Vector"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct VectorRef : global::ProtoPacket.Test.Structs.Plain.IVectorView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal VectorRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    public float X => global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    public float Y => global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.ReadRef(_bytes.Slice(4, 4));
+
+    /// <summary>
+    /// The `z` coordinate.
+    /// </summary>
+    public float Z => global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.ReadRef(_bytes.Slice(8, 4));
+
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.X => X;
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.Y => Y;
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.Z => Z;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.VectorRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Vector Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Vector"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class VectorBuf : global::ProtoPacket.Test.Structs.Plain.IVectorView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private VectorBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.X => AsRef().X;
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.Y => AsRef().Y;
+    float global::ProtoPacket.Test.Structs.Plain.IVectorView.Z => AsRef().Z;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static VectorBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(bytes);
+        return new VectorBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static VectorBuf From(global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        return new VectorBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static VectorBuf From(global::ProtoPacket.Test.Structs.Plain.VectorRef value)
+    {
+        return new VectorBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.VectorRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.VectorRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.VectorMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.VectorMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Vector Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetX(float value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetY(float value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(new global::System.Span<byte>(_bytes, 4, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>z</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetZ(float value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(new global::System.Span<byte>(_bytes, 8, 4), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Vector"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct VectorMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal VectorMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.VectorMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Plain.VectorMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.VectorRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.VectorRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetX(float value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetY(float value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(_bytes.Span.Slice(4, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>z</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetZ(float value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(_bytes.Span.Slice(8, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Vector"/>, from the values of the program.
+/// </summary>
+public readonly struct VectorBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.VectorBuilder>
+{
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    public required float X { get; init; }
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    public required float Y { get; init; }
+
+    /// <summary>
+    /// The `z` coordinate.
+    /// </summary>
+    public required float Z { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.VectorBuilder>.Size => 12;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.VectorBuilder From(global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.VectorBuilder
+        {
+            X = value.X,
+            Y = value.Y,
+            Z = value.Z,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.VectorBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Plain.VectorBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<float, global::ProtoPacket.Codecs.F32Codec>(ref writer, value.X, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<float, global::ProtoPacket.Codecs.F32Codec>(ref writer, value.Y, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<float, global::ProtoPacket.Codecs.F32Codec>(ref writer, value.Z, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Vector"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IVectorView
+{
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    float X { get; }
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    float Y { get; }
+
+    /// <summary>
+    /// The `z` coordinate.
+    /// </summary>
+    float Z { get; }
 }

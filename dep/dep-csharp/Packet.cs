@@ -24,7 +24,7 @@ public static class Packet
     /// </summary>
     /// <exception cref="PacketException">The value can't be encoded.</exception>
     public static byte[] Encode<T, TCodec>(T value)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         PacketWriter writer = new PacketWriter(PacketWriter.DefaultCapacity);
         try
@@ -43,7 +43,7 @@ public static class Packet
     /// </summary>
     /// <exception cref="PacketException">The value can't be encoded.</exception>
     public static void Encode<T, TCodec>(T value, IBufferWriter<byte> target)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         ArgumentNullException.ThrowIfNull(target);
         PacketWriter writer = new PacketWriter(PacketWriter.DefaultCapacity);
@@ -66,6 +66,36 @@ public static class Packet
         where TCodec : ICodec<T>
     {
         return TCodec.Read(source, Codec.MaxLevels);
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, which is valid when a value can be decoded from it.
+    /// </summary>
+    /// <exception cref="PacketException">The bytes aren't the one encoding of a value.</exception>
+    public static void Validate<T, TRef, TCodec>(ReadOnlySpan<byte> source)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        TCodec.Validate(source, Codec.MaxLevels);
+    }
+
+    /// <summary>
+    /// Gets the ref of all of the <paramref name="source"/>, which is validated like it is decoded.
+    /// </summary>
+    /// <exception cref="PacketException">The bytes aren't the one encoding of a value.</exception>
+    public static TRef Ref<T, TRef, TCodec>(ReadOnlyMemory<byte> source)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        TCodec.Validate(source.Span, Codec.MaxLevels);
+        return TCodec.ReadRef(source);
+    }
+
+    /// <summary>
+    /// Copies the encoded <paramref name="source"/> to the <paramref name="target"/>.
+    /// </summary>
+    public static void Copy(ReadOnlySpan<byte> source, IBufferWriter<byte> target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        target.Write(source);
     }
 
     /// <summary>

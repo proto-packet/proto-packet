@@ -24,6 +24,77 @@ inline std::strong_ordering operator<=>(const FlagHolder& a, const FlagHolder& b
     return proto_packet::compare(a.last, b.last);
 }
 
+inline proto_packet::Result<FlagHolderRef> FlagHolderRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::layout::FlagHolder>, FlagHolderRef>(bytes);
+}
+
+inline FlagHolder FlagHolderRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::layout::FlagHolder>>(encoded_);
+}
+
+inline FlagHolderBuf FlagHolderRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FlagHolderBuf>(encoded_);
+}
+
+inline std::uint8_t FlagHolderRef::first() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline ::structs::layout::FlagsRef FlagHolderRef::flags() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::structs::layout::Flags>>(encoded_.subspan(1, 2));
+}
+
+inline bool FlagHolderRef::last() const noexcept {
+    return (encoded_[3] & 1U) != 0;
+}
+
+inline proto_packet::Result<FlagHolderMut> FlagHolderMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::layout::FlagHolder>, FlagHolderMut>(bytes);
+}
+
+inline FlagHolder FlagHolderMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FlagHolderMut::set_first(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error FlagHolderMut::set_flags(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::layout::Flags>>(encoded_, 1, value);
+}
+
+inline proto_packet::Error FlagHolderMut::set_last(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 3, 1U, value);
+}
+
+inline proto_packet::Result<FlagHolderBuf> FlagHolderBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::layout::FlagHolder>, FlagHolderBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FlagHolderBuf> FlagHolderBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::layout::FlagHolder>, FlagHolderBuf>(source);
+}
+
+inline FlagHolder FlagHolderBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FlagHolderBuf::set_first(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error FlagHolderBuf::set_flags(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::layout::Flags>>(encoded_, 1, value);
+}
+
+inline proto_packet::Error FlagHolderBuf::set_last(bool value) {
+    return proto_packet::codec::set_bit(encoded_, 3, 1U, value);
+}
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -112,6 +183,26 @@ inline Error Type<::structs::layout::FlagHolder>::read_json(JsonReader& in, Valu
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::layout::FlagHolder>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Type<::structs::layout::Flags>>(p + 1, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[3], 1); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::layout::FlagHolder>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

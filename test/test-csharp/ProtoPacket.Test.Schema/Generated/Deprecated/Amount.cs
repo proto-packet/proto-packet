@@ -20,11 +20,14 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class Amount : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Amount>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Amount>
+public abstract partial class Amount : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Amount>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Amount>, global::ProtoPacket.Test.Deprecated.IAmountView
 {
     private Amount()
     {
     }
+
+    ushort global::ProtoPacket.Test.Deprecated.IAmountView.TagNumber => this switch { global::ProtoPacket.Test.Deprecated.Amount.Number => 1, global::ProtoPacket.Test.Deprecated.Amount.OldNumber => 2, global::ProtoPacket.Test.Deprecated.Amount.Nothing => 3, global::ProtoPacket.Test.Deprecated.Amount.Unrecognized item => item.TagNumber, _ => 0 };
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.IsNothing => this is global::ProtoPacket.Test.Deprecated.Amount.Nothing;
 
     /// <summary>
     /// Encodes the value.
@@ -162,6 +165,28 @@ public abstract partial class Amount : global::System.IEquatable<global::ProtoPa
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (this is global::ProtoPacket.Test.Deprecated.Amount.Number item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.TryGetOldNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value)
+    {
+        if (this is global::ProtoPacket.Test.Deprecated.Amount.OldNumber item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A number.
     /// </summary>
@@ -238,7 +263,7 @@ public abstract partial class Amount : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="Amount"/>.
 /// </summary>
-public readonly struct AmountCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Deprecated.Amount>
+public readonly struct AmountCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Deprecated.Amount, global::ProtoPacket.Test.Deprecated.AmountRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -297,6 +322,36 @@ public readonly struct AmountCodec : global::ProtoPacket.Codecs.ICodec<global::P
             default:
                 return new global::ProtoPacket.Test.Deprecated.Amount.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.Check.Exact(field, 0);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.AmountRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Deprecated.AmountRef(source);
     }
 
     /// <summary>
@@ -440,4 +495,394 @@ public readonly struct AmountCodec : global::ProtoPacket.Codecs.ICodec<global::P
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Amount"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct AmountRef : global::ProtoPacket.Test.Deprecated.IAmountView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal AmountRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    /// <summary>
+    /// Checks if it is the <c>Nothing</c> case.
+    /// </summary>
+    public bool IsNothing => TagNumber == 3;
+
+    ushort global::ProtoPacket.Test.Deprecated.IAmountView.TagNumber => TagNumber;
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.IsNothing => IsNothing;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.AmountRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Deprecated.Amount, global::ProtoPacket.Test.Deprecated.AmountRef, global::ProtoPacket.Test.Deprecated.AmountCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.Amount Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.Amount, global::ProtoPacket.Test.Deprecated.AmountCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>OldNumber</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetOldNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return TryGetNumber(out value);
+    }
+
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.TryGetOldNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value)
+    {
+        return TryGetOldNumber(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Amount"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class AmountBuf : global::ProtoPacket.Test.Deprecated.IAmountView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private AmountBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Deprecated.IAmountView.TagNumber => AsRef().TagNumber;
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.IsNothing => AsRef().IsNothing;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static AmountBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Deprecated.Amount, global::ProtoPacket.Test.Deprecated.AmountRef, global::ProtoPacket.Test.Deprecated.AmountCodec>(bytes);
+        return new AmountBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static AmountBuf From(global::ProtoPacket.Test.Deprecated.Amount value)
+    {
+        return new AmountBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.Amount, global::ProtoPacket.Test.Deprecated.AmountCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static AmountBuf From(global::ProtoPacket.Test.Deprecated.AmountRef value)
+    {
+        return new AmountBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.AmountRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Deprecated.AmountRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.Amount Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.Amount, global::ProtoPacket.Test.Deprecated.AmountCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Number</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetNumber(uint value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>OldNumber</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetOldNumber(ushort value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<ushort, global::ProtoPacket.Codecs.U16Codec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Nothing</c> case.
+    /// </summary>
+    public void SetNothing()
+    {
+        global::ProtoPacket.Codecs.Variants.SetEmptyCase(ref _bytes, 3);
+    }
+
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return AsRef().TryGetNumber(out value);
+    }
+
+    bool global::ProtoPacket.Test.Deprecated.IAmountView.TryGetOldNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value)
+    {
+        return AsRef().TryGetOldNumber(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Amount"/>, from the values of the program.
+/// </summary>
+public abstract class AmountBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.AmountBuilder>
+{
+    private AmountBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.AmountBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.AmountBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.AmountBuilder, global::ProtoPacket.Test.Deprecated.AmountBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.AmountBuilder, global::ProtoPacket.Test.Deprecated.AmountBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.AmountBuilder From(global::ProtoPacket.Test.Deprecated.Amount value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Deprecated.Amount.Number item:
+                return new global::ProtoPacket.Test.Deprecated.AmountBuilder.Number(item.Value);
+            case global::ProtoPacket.Test.Deprecated.Amount.OldNumber item:
+                return new global::ProtoPacket.Test.Deprecated.AmountBuilder.OldNumber(item.Value);
+            case global::ProtoPacket.Test.Deprecated.Amount.Nothing:
+                return new global::ProtoPacket.Test.Deprecated.AmountBuilder.Nothing();
+            case global::ProtoPacket.Test.Deprecated.Amount.Unrecognized item:
+                return new global::ProtoPacket.Test.Deprecated.AmountBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.AmountBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Deprecated.AmountBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Deprecated.AmountBuilder.Number item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Deprecated.AmountBuilder.OldNumber item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<ushort, global::ProtoPacket.Codecs.U16Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Deprecated.AmountBuilder.Nothing:
+                writer.WriteU16(3);
+                break;
+            case global::ProtoPacket.Test.Deprecated.AmountBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A number.
+    /// </summary>
+    public sealed class Number : global::ProtoPacket.Test.Deprecated.AmountBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Number(uint value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public uint Value { get; }
+    }
+
+    /// <summary>
+    /// An old number. Use a number instead.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public sealed class OldNumber : global::ProtoPacket.Test.Deprecated.AmountBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public OldNumber(ushort value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public ushort Value { get; }
+    }
+
+    /// <summary>
+    /// No amount. Use a number of 0 instead.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public sealed class Nothing : global::ProtoPacket.Test.Deprecated.AmountBuilder
+    {
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Deprecated.AmountBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Amount"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IAmountView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Checks if it is the <c>Nothing</c> case.
+    /// </summary>
+    bool IsNothing { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value);
+
+    /// <summary>
+    /// Gets the value of the <c>OldNumber</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetOldNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out ushort value);
 }

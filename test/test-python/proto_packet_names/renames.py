@@ -6,6 +6,7 @@ import abc
 import dataclasses
 import enum
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -182,6 +183,142 @@ class FinderService(pp.Service):
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
+class PointView(typing.Protocol):
+    """The fields of a `Point`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def first(self) -> int: ...
+
+    @property
+    def y(self) -> int: ...
+
+
+class PointRef(pp.StructRef[Point]):
+    """The encoded bytes of a `Point`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def first(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def y(self) -> int:
+        value: int = self._get(1)
+        return value
+
+
+class PointMut(pp.StructMut[Point], PointRef):
+    """The encoded bytes of a `Point` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def first(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @first.setter
+    def first(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def y(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @y.setter
+    def y(self, value: int) -> None:
+        self._set(1, value)
+
+
+class PointBuf(pp.StructBuf[Point, PointView], PointMut):
+    """The owned encoded bytes of a `Point`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class LabeledView(typing.Protocol):
+    """The fields of a `Labeled`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def title(self) -> str | None: ...
+
+    @property
+    def point(self) -> PointView | None: ...
+
+
+class LabeledRef(pp.MessageRef[Labeled]):
+    """The encoded bytes of a `Labeled`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def title(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @property
+    def point(self) -> PointRef | None:
+        value: PointRef | None = self._get(1)
+        return value
+
+
+class LabeledBuf(pp.MessageBuf[Labeled, LabeledView], LabeledRef):
+    """The owned encoded bytes of a `Labeled`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def title(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @title.setter
+    def title(self, value: str | None) -> None:
+        self._set(0, value)
+
+    @property
+    def point(self) -> PointRef | None:
+        value: PointRef | None = self._get(1)
+        return value
+
+    @point.setter
+    def point(self, value: PointView | None) -> None:
+        self._set(1, value)
+
+
+type AmountView = Amount | AmountRef
+"""A `Amount`, or its encoded bytes."""
+
+
+class AmountRef(pp.VariantRef[Amount]):
+    """The encoded bytes of a `Amount`, read in place."""
+
+    __slots__ = ()
+
+    def as_int(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_shade(self) -> Tone | int | None:
+        value: Tone | int | None = self._case(2)
+        return value
+
+
+class AmountBuf(pp.VariantBuf[Amount, AmountView], AmountRef):
+    """The owned encoded bytes of a `Amount`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_int(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_shade(self, value: Tone | int) -> None:
+        self._set_case(2, value)
+
+
 class _Point__Codec(pps.StructCodec[Point]):
     __slots__ = ()
 
@@ -234,16 +371,16 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
         w.finish()
 
 
-_Point = _Point__Codec(Point, 8)
-_Labeled = _Labeled__Codec(Labeled)
+_Point = _Point__Codec(Point, PointRef, 8)
+_Labeled = _Labeled__Codec(Labeled, LabeledRef)
 _Tone = pps.EnumCodec(Tone)
-_Amount = pps.VariantCodec(Amount, AmountUnrecognized)
+_Amount = pps.VariantCodec(Amount, AmountUnrecognized, AmountRef)
 
 _Point__S0 = struct.Struct("<II")
 
 _Point.define(
-    pps.Field("x", "first", pps.U32),
-    pps.Field("y", "y", pps.U32),
+    pps.Field("x", "first", pps.U32, at=0),
+    pps.Field("y", "y", pps.U32, at=4),
 )
 _Labeled.define(
     pps.Field("name", "title", pps.STRING, tag=1),

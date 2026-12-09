@@ -50,6 +50,34 @@ Point read = Point.FromJson(json);
 
 A decode error is a `ProtoPacket.PacketException`, with its reason as a `ProtoPacket.PacketError`.
 
+## Forms
+
+Each generated struct, message & variant `X` has other forms beside its class:
+
+| Form       | What it is                                                               |
+|------------|--------------------------------------------------------------------------|
+| `XRef`     | a struct over encoded bytes, whose values are read when they are used    |
+| `XBuf`     | a class that owns encoded bytes, with a setter of each field or case     |
+| `XMut`     | a struct over the caller's bytes, with a setter of each fixed-size field |
+| `XBuilder` | encodes the values of the program, without the class                     |
+| `IXView`   | the read access that the class, the ref & the buffer share               |
+
+```csharp
+PointRef point = PointRef.Create(bytes);
+uint x = point.X;
+PointBuf buf = PointBuf.From(point);
+buf.SetX(5);
+byte[] built = new PointBuilder { X = 1, Y = 2 }.Encode();
+```
+
+- `Create` validates the bytes like they are decoded.
+- A string is decoded when it is read, & bytes are memory of the encoding.
+- A ref's collection is a `ListRef`, a `SetRef` or a `MapRef`, & a map finds a key by search.
+- A setter writes in place when the size doesn't change, & else rewrites the bytes.
+- A builder's collection is a `BuildList`, a `BuildArray`, a `BuildSet` or a `BuildMap`.
+- A builder's collection holds an array or a collection, or maps one with a function.
+- Each form encodes to the bytes of its native value.
+
 ## Sets & Maps
 
 - A set or a map is written in the order of its codec, whatever the order of its comparer.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -93,6 +94,156 @@ class BitsetVariantUnrecognized(BitsetVariant):
     """The encoded value."""
 
 
+class BitsetFieldsView(typing.Protocol):
+    """The fields of a `BitsetFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.ListView[bool]: ...
+
+    @property
+    def two(self) -> pp.ListView[bool] | None: ...
+
+    @property
+    def three(self) -> pp.ListView[pp.ListView[bool]]: ...
+
+    @property
+    def four(self) -> pp.MapView[tuple[bool, ...], pp.ListView[bool]]: ...
+
+
+class BitsetFieldsRef(pp.StructRef[BitsetFields]):
+    """The encoded bytes of a `BitsetFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.BitsRef:
+        value: pp.BitsRef = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.BitsRef | None:
+        value: pp.BitsRef | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.ListRef[pp.BitsRef]:
+        value: pp.ListRef[pp.BitsRef] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.MapRef[tuple[bool, ...], pp.BitsRef]:
+        value: pp.MapRef[tuple[bool, ...], pp.BitsRef] = self._get(3)
+        return value
+
+
+class BitsetFieldsMut(pp.StructMut[BitsetFields], BitsetFieldsRef):
+    """The encoded bytes of a `BitsetFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class BitsetFieldsBuf(pp.StructBuf[BitsetFields, BitsetFieldsView], BitsetFieldsMut):
+    """The owned encoded bytes of a `BitsetFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.BitsRef:
+        value: pp.BitsRef = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.ListView[bool]) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.BitsRef | None:
+        value: pp.BitsRef | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[bool] | None) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.ListRef[pp.BitsRef]:
+        value: pp.ListRef[pp.BitsRef] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.ListView[pp.ListView[bool]]) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> pp.MapRef[tuple[bool, ...], pp.BitsRef]:
+        value: pp.MapRef[tuple[bool, ...], pp.BitsRef] = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.MapView[tuple[bool, ...], pp.ListView[bool]]) -> None:
+        self._set(3, value)
+
+
+class BitsetMessageView(typing.Protocol):
+    """The fields of a `BitsetMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.ListView[bool] | None: ...
+
+
+class BitsetMessageRef(pp.MessageRef[BitsetMessage]):
+    """The encoded bytes of a `BitsetMessage`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.BitsRef | None:
+        value: pp.BitsRef | None = self._get(0)
+        return value
+
+
+class BitsetMessageBuf(
+    pp.MessageBuf[BitsetMessage, BitsetMessageView], BitsetMessageRef
+):
+    """The owned encoded bytes of a `BitsetMessage`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.BitsRef | None:
+        value: pp.BitsRef | None = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.ListView[bool] | None) -> None:
+        self._set(0, value)
+
+
+type BitsetVariantView = BitsetVariant | BitsetVariantRef
+"""A `BitsetVariant`, or its encoded bytes."""
+
+
+class BitsetVariantRef(pp.VariantRef[BitsetVariant]):
+    """The encoded bytes of a `BitsetVariant`, read in place."""
+
+    __slots__ = ()
+
+    def as_bits(self) -> pp.BitsRef | None:
+        value: pp.BitsRef | None = self._case(1)
+        return value
+
+
+class BitsetVariantBuf(
+    pp.VariantBuf[BitsetVariant, BitsetVariantView], BitsetVariantRef
+):
+    """The owned encoded bytes of a `BitsetVariant`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_bits(self, value: pp.ListView[bool]) -> None:
+        self._set_case(1, value)
+
+
 class _BitsetFields__Codec(pps.StructCodec[BitsetFields]):
     __slots__ = ()
 
@@ -163,9 +314,13 @@ class _BitsetMessage__Codec(pps.MessageCodec[BitsetMessage]):
         w.finish()
 
 
-_BitsetFields = _BitsetFields__Codec(BitsetFields, None)
-_BitsetMessage = _BitsetMessage__Codec(BitsetMessage)
-_BitsetVariant = pps.VariantCodec(BitsetVariant, BitsetVariantUnrecognized)
+_BitsetFields = _BitsetFields__Codec(BitsetFields, BitsetFieldsRef, None, 1)
+_BitsetMessage = _BitsetMessage__Codec(BitsetMessage, BitsetMessageRef)
+_BitsetVariant = pps.VariantCodec(
+    BitsetVariant,
+    BitsetVariantUnrecognized,
+    BitsetVariantRef,
+)
 
 _BitsetFields__three = pps.ListCodec(pps.BITSET)
 _BitsetFields__four = pps.MapCodec(pps.BITSET, pps.BITSET)
@@ -173,10 +328,10 @@ _BitsetFields__S0 = struct.Struct("<BIII")
 _BitsetFields__E = struct.Struct("<3I")
 
 _BitsetFields.define(
-    pps.Field("one", "one", pps.BITSET),
-    pps.Field("two", "two", pps.BITSET, optional=True),
-    pps.Field("three", "three", _BitsetFields__three),
-    pps.Field("four", "four", _BitsetFields__four),
+    pps.Field("one", "one", pps.BITSET, entry=0),
+    pps.Field("two", "two", pps.BITSET, optional=True, entry=1, flag=0),
+    pps.Field("three", "three", _BitsetFields__three, entry=2),
+    pps.Field("four", "four", _BitsetFields__four, entry=3),
 )
 _BitsetMessage.define(
     pps.Field("one", "one", pps.BITSET, tag=1),

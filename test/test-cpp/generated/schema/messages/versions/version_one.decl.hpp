@@ -6,6 +6,8 @@
 
 namespace messages::versions {
 
+class VersionOneBuf;
+
 /// The first version of a message.
 ///
 /// ```pps
@@ -34,14 +36,118 @@ inline bool operator==(const VersionOne& a, const VersionOne& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const VersionOne& a, const VersionOne& b);
 
+/// A view of an encoded `VersionOne`, whose bytes were checked like decoding.
+class VersionOneRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VersionOneRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VersionOneRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `VersionOne`.
+    VersionOne decode() const;
+
+    /// Copies the bytes to a buf.
+    VersionOneBuf to_buf() const;
+
+    /// The id.
+    std::optional<std::uint32_t> id() const noexcept;
+
+    /// The name.
+    std::optional<std::string_view> name() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<VersionOneRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    VersionOneRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `VersionOne` that owns its bytes, which were checked like decoding.
+class VersionOneBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VersionOneBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `VersionOne`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<VersionOneBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VersionOneBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    VersionOneRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `VersionOne`.
+    VersionOne decode() const;
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(std::uint32_t value);
+
+    /// Clears the `id` field, so it is absent.
+    void clear_id();
+
+    /// Sets the `name` field.
+    proto_packet::Error set_name(std::string_view value);
+
+    /// Clears the `name` field, so it is absent.
+    void clear_name();
+
+private:
+    friend class proto_packet::Result<VersionOneBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    VersionOneBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `VersionOne` to encode, whose values can be borrowed.
+struct VersionOneBuilder {
+    /// The id.
+    std::optional<std::uint32_t> id;
+
+    /// The name.
+    std::optional<std::string_view> name;
+};
+
 } // namespace messages::versions
 
 namespace proto_packet::codec {
 
 /// The codec of `VersionOne`.
 template <>
-struct Type<::messages::versions::VersionOne> : Traits {
+struct Type<::messages::versions::VersionOne> : MessageTraits {
     using Value = ::messages::versions::VersionOne;
+    using Ref = ::messages::versions::VersionOneRef;
+    using Builder = ::messages::versions::VersionOneBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {2, 4};
 
@@ -50,6 +156,9 @@ struct Type<::messages::versions::VersionOne> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

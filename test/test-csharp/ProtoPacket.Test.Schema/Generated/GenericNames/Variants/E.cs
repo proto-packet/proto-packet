@@ -17,11 +17,14 @@ namespace ProtoPacket.Test.GenericNames.Variants;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class E : global::System.IEquatable<global::ProtoPacket.Test.GenericNames.Variants.E>, global::System.IComparable<global::ProtoPacket.Test.GenericNames.Variants.E>
+public abstract partial class E : global::System.IEquatable<global::ProtoPacket.Test.GenericNames.Variants.E>, global::System.IComparable<global::ProtoPacket.Test.GenericNames.Variants.E>, global::ProtoPacket.Test.GenericNames.Variants.IEView
 {
     private E()
     {
     }
+
+    ushort global::ProtoPacket.Test.GenericNames.Variants.IEView.TagNumber => this switch { global::ProtoPacket.Test.GenericNames.Variants.E.None => 1, global::ProtoPacket.Test.GenericNames.Variants.E.One => 2, global::ProtoPacket.Test.GenericNames.Variants.E.Unrecognized item => item.TagNumber, _ => 0 };
+    bool global::ProtoPacket.Test.GenericNames.Variants.IEView.IsNone => this is global::ProtoPacket.Test.GenericNames.Variants.E.None;
 
     /// <summary>
     /// Encodes the value.
@@ -159,6 +162,17 @@ public abstract partial class E : global::System.IEquatable<global::ProtoPacket.
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.GenericNames.Variants.IEView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        if (this is global::ProtoPacket.Test.GenericNames.Variants.E.One item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A case without a value.
     /// </summary>
@@ -214,7 +228,7 @@ public abstract partial class E : global::System.IEquatable<global::ProtoPacket.
 /// <summary>
 /// The codec of <see cref="E"/>.
 /// </summary>
-public readonly struct ECodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.GenericNames.Variants.E>
+public readonly struct ECodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.GenericNames.Variants.E, global::ProtoPacket.Test.GenericNames.Variants.ERef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -267,6 +281,33 @@ public readonly struct ECodec : global::ProtoPacket.Codecs.ICodec<global::ProtoP
             default:
                 return new global::ProtoPacket.Test.GenericNames.Variants.E.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.Check.Exact(field, 0);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.GenericNames.Variants.ERef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.GenericNames.Variants.ERef(source);
     }
 
     /// <summary>
@@ -393,4 +434,330 @@ public readonly struct ECodec : global::ProtoPacket.Codecs.ICodec<global::ProtoP
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="E"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ERef : global::ProtoPacket.Test.GenericNames.Variants.IEView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ERef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    /// <summary>
+    /// Checks if it is the <c>None</c> case.
+    /// </summary>
+    public bool IsNone => TagNumber == 1;
+
+    ushort global::ProtoPacket.Test.GenericNames.Variants.IEView.TagNumber => TagNumber;
+    bool global::ProtoPacket.Test.GenericNames.Variants.IEView.IsNone => IsNone;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.GenericNames.Variants.ERef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.GenericNames.Variants.E, global::ProtoPacket.Test.GenericNames.Variants.ERef, global::ProtoPacket.Test.GenericNames.Variants.ECodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Variants.E Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.GenericNames.Variants.E, global::ProtoPacket.Test.GenericNames.Variants.ECodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.GenericNames.Variants.IEView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        return TryGetOne(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="E"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class EBuf : global::ProtoPacket.Test.GenericNames.Variants.IEView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private EBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.GenericNames.Variants.IEView.TagNumber => AsRef().TagNumber;
+    bool global::ProtoPacket.Test.GenericNames.Variants.IEView.IsNone => AsRef().IsNone;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static EBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.GenericNames.Variants.E, global::ProtoPacket.Test.GenericNames.Variants.ERef, global::ProtoPacket.Test.GenericNames.Variants.ECodec>(bytes);
+        return new EBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static EBuf From(global::ProtoPacket.Test.GenericNames.Variants.E value)
+    {
+        return new EBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.GenericNames.Variants.E, global::ProtoPacket.Test.GenericNames.Variants.ECodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static EBuf From(global::ProtoPacket.Test.GenericNames.Variants.ERef value)
+    {
+        return new EBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Variants.ERef AsRef()
+    {
+        return new global::ProtoPacket.Test.GenericNames.Variants.ERef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Variants.E Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.GenericNames.Variants.E, global::ProtoPacket.Test.GenericNames.Variants.ECodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>None</c> case.
+    /// </summary>
+    public void SetNone()
+    {
+        global::ProtoPacket.Codecs.Variants.SetEmptyCase(ref _bytes, 1);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>One</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(byte value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 2, value);
+    }
+
+    bool global::ProtoPacket.Test.GenericNames.Variants.IEView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        return AsRef().TryGetOne(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="E"/>, from the values of the program.
+/// </summary>
+public abstract class EBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.GenericNames.Variants.EBuilder>
+{
+    private EBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.GenericNames.Variants.EBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.GenericNames.Variants.EBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.GenericNames.Variants.EBuilder, global::ProtoPacket.Test.GenericNames.Variants.EBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.GenericNames.Variants.EBuilder, global::ProtoPacket.Test.GenericNames.Variants.EBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.GenericNames.Variants.EBuilder From(global::ProtoPacket.Test.GenericNames.Variants.E value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.GenericNames.Variants.E.None:
+                return new global::ProtoPacket.Test.GenericNames.Variants.EBuilder.None();
+            case global::ProtoPacket.Test.GenericNames.Variants.E.One item:
+                return new global::ProtoPacket.Test.GenericNames.Variants.EBuilder.One(item.Value);
+            case global::ProtoPacket.Test.GenericNames.Variants.E.Unrecognized item:
+                return new global::ProtoPacket.Test.GenericNames.Variants.EBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.GenericNames.Variants.EBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.GenericNames.Variants.EBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.GenericNames.Variants.EBuilder.None:
+                writer.WriteU16(1);
+                break;
+            case global::ProtoPacket.Test.GenericNames.Variants.EBuilder.One item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.GenericNames.Variants.EBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A case without a value.
+    /// </summary>
+    public sealed class None : global::ProtoPacket.Test.GenericNames.Variants.EBuilder
+    {
+    }
+
+    /// <summary>
+    /// A case.
+    /// </summary>
+    public sealed class One : global::ProtoPacket.Test.GenericNames.Variants.EBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public One(byte value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public byte Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.GenericNames.Variants.EBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="E"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IEView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Checks if it is the <c>None</c> case.
+    /// </summary>
+    bool IsNone { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value);
 }

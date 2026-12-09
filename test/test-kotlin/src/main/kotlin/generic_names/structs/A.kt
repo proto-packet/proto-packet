@@ -25,8 +25,8 @@ import io.github.protopacket.json.JsonWriter
  */
 class A(
     /** A field. */
-    val one: Byte
-) : Packet, Comparable<A> {
+    override val one: Byte
+) : Packet, Comparable<A>, AView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(one: Byte = this.one): A = A(one)
 
@@ -68,7 +68,14 @@ class A(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<A> = Named.struct(1, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<A> =
+            Named.struct(
+                1,
+                ::decode,
+                { bytes, start, end, levels_ -> ARef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

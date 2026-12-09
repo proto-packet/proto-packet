@@ -67,12 +67,12 @@ import java.util.SortedSet;
  * }
  * }</pre>
  */
-public final class Collections implements Packet, Comparable<Collections> {
+public final class Collections implements Packet, Comparable<Collections>, CollectionsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Collections> CODEC =
-            Named.message(Collections::decode, Collections::readJson);
+            Named.message(Collections::decode, CollectionsRef::validate, Collections::readJson);
 
     private static final Codec<List<String>> TWO_CODEC = Containers.list(Scalars.STRING);
     private static final Codec<List<Entry>> THREE_CODEC = Containers.list(Entry.CODEC);

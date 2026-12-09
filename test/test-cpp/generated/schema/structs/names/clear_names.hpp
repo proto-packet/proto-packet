@@ -18,6 +18,63 @@ inline std::strong_ordering operator<=>(const ClearNames& a, const ClearNames& b
     return proto_packet::compare(a.clear_name, b.clear_name);
 }
 
+inline proto_packet::Result<ClearNamesRef> ClearNamesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::names::ClearNames>, ClearNamesRef>(bytes);
+}
+
+inline ClearNames ClearNamesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::names::ClearNames>>(encoded_);
+}
+
+inline ClearNamesBuf ClearNamesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ClearNamesBuf>(encoded_);
+}
+
+inline std::uint8_t ClearNamesRef::name() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline std::uint8_t ClearNamesRef::clear_name() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(1, 1));
+}
+
+inline proto_packet::Result<ClearNamesMut> ClearNamesMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::names::ClearNames>, ClearNamesMut>(bytes);
+}
+
+inline ClearNames ClearNamesMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ClearNamesMut::set_name(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error ClearNamesMut::set_clear_name(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline proto_packet::Result<ClearNamesBuf> ClearNamesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::names::ClearNames>, ClearNamesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ClearNamesBuf> ClearNamesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::names::ClearNames>, ClearNamesBuf>(source);
+}
+
+inline ClearNames ClearNamesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ClearNamesBuf::set_name(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error ClearNamesBuf::set_clear_name(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
 } // namespace structs::names
 
 namespace proto_packet::codec {
@@ -93,6 +150,23 @@ inline Error Type<::structs::names::ClearNames>::read_json(JsonReader& in, Value
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::names::ClearNames>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 1, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::names::ClearNames>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

@@ -34,6 +34,24 @@ public final class Named {
     }
 
     /**
+     * The static {@code validate} function of the ref of a generated type.
+     */
+    @FunctionalInterface
+    public interface Validator {
+
+        /**
+         * Checks the bytes are an encoding of a value, without decoding it.
+         *
+         * @param bytes the bytes
+         * @param start the start of the value
+         * @param end the end of the value
+         * @param levels the levels left for the value
+         * @throws DecodeException if the bytes are not an encoding of a value
+         */
+        void validate(byte[] bytes, int start, int end, int levels) throws DecodeException;
+    }
+
+    /**
      * The static {@code readJson} function of a generated type.
      *
      * @param <T> the type
@@ -75,12 +93,14 @@ public final class Named {
      * @param <T> the struct
      * @param size the size of the struct, or {@link Codec#VARIABLE}
      * @param decoder the decode function
+     * @param validator the validate function
      * @param jsonDecoder the JSON read function
      * @return the codec
      */
     public static <T extends Packet & Comparable<T>> Codec<T> struct(
-            int size, Decoder<T> decoder, JsonDecoder<T> jsonDecoder) {
-        return new PacketCodec<>(size, Codec.Absence.PRESENCE_BYTE, decoder, jsonDecoder);
+            int size, Decoder<T> decoder, Validator validator, JsonDecoder<T> jsonDecoder) {
+        return new PacketCodec<>(
+                size, Codec.Absence.PRESENCE_BYTE, decoder, validator, jsonDecoder);
     }
 
     /**
@@ -88,12 +108,14 @@ public final class Named {
      *
      * @param <T> the message
      * @param decoder the decode function
+     * @param validator the validate function
      * @param jsonDecoder the JSON read function
      * @return the codec
      */
     public static <T extends Packet & Comparable<T>> Codec<T> message(
-            Decoder<T> decoder, JsonDecoder<T> jsonDecoder) {
-        return new PacketCodec<>(Codec.VARIABLE, Codec.Absence.PRESENCE_BYTE, decoder, jsonDecoder);
+            Decoder<T> decoder, Validator validator, JsonDecoder<T> jsonDecoder) {
+        return new PacketCodec<>(
+                Codec.VARIABLE, Codec.Absence.PRESENCE_BYTE, decoder, validator, jsonDecoder);
     }
 
     /**
@@ -101,12 +123,14 @@ public final class Named {
      *
      * @param <T> the variant
      * @param decoder the decode function
+     * @param validator the validate function
      * @param jsonDecoder the JSON read function
      * @return the codec
      */
     public static <T extends Packet & Comparable<T>> Codec<T> variant(
-            Decoder<T> decoder, JsonDecoder<T> jsonDecoder) {
-        return new PacketCodec<>(Codec.VARIABLE, Codec.Absence.EMPTY, decoder, jsonDecoder);
+            Decoder<T> decoder, Validator validator, JsonDecoder<T> jsonDecoder) {
+        return new PacketCodec<>(
+                Codec.VARIABLE, Codec.Absence.EMPTY, decoder, validator, jsonDecoder);
     }
 
     /**
@@ -119,12 +143,19 @@ public final class Named {
         private final int size;
         private final Absence absence;
         private final Decoder<T> decoder;
+        private final Validator validator;
         private final JsonDecoder<T> jsonDecoder;
 
-        PacketCodec(int size, Absence absence, Decoder<T> decoder, JsonDecoder<T> jsonDecoder) {
+        PacketCodec(
+                int size,
+                Absence absence,
+                Decoder<T> decoder,
+                Validator validator,
+                JsonDecoder<T> jsonDecoder) {
             this.size = size;
             this.absence = absence;
             this.decoder = decoder;
+            this.validator = validator;
             this.jsonDecoder = jsonDecoder;
         }
 
@@ -146,6 +177,11 @@ public final class Named {
         @Override
         public T decode(byte[] bytes, int start, int end, int levels) throws DecodeException {
             return this.decoder.decode(bytes, start, end, levels);
+        }
+
+        @Override
+        public void validate(byte[] bytes, int start, int end, int levels) throws DecodeException {
+            this.validator.validate(bytes, start, end, levels);
         }
 
         @Override

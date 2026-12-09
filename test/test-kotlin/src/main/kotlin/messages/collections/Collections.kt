@@ -64,33 +64,33 @@ import java.util.SortedSet
 class Collections
 private constructor(
     /** A list of fixed-size elements. */
-    val one: IntList?,
+    override val one: IntList?,
     /** A list of variable-size elements. */
-    val two: List<String>?,
+    override val two: List<String>?,
     /** A list of messages. */
-    val three: List<Entry>?,
+    override val three: List<Entry>?,
     /** An array of fixed-size elements. */
-    val four: ShortList?,
+    override val four: ShortList?,
     /** An array of `bool` elements. */
-    val five: BooleanList?,
+    override val five: BooleanList?,
     /** An array of variable-size elements. */
-    val six: List<String>?,
+    override val six: List<String>?,
     /** A map. */
-    val seven: SortedMap<String, Int>?,
+    override val seven: SortedMap<String, Int>?,
     /** A map of message keys & values. */
-    val eight: SortedMap<Entry, Entry>?,
+    override val eight: SortedMap<Entry, Entry>?,
     /** A boxed array of messages. */
-    val nine: List<Entry>?,
+    override val nine: List<Entry>?,
     /** A set of messages. */
-    val ten: SortedSet<Entry>?,
+    override val ten: SortedSet<Entry>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<Collections> {
+) : Packet, Comparable<Collections>, CollectionsView {
     /** Creates a new [Collections]. */
     constructor(
         one: List<Int>? = null,
@@ -397,7 +397,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Collections> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Collections> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    CollectionsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
         private val TWO_CODEC: Codec<List<String>> = Containers.list(Scalars.STRING)

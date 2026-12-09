@@ -19,7 +19,7 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Labeled : global::System.IEquatable<global::ProtoPacket.Test.Renames.Labeled>, global::System.IComparable<global::ProtoPacket.Test.Renames.Labeled>
+public sealed partial class Labeled : global::System.IEquatable<global::ProtoPacket.Test.Renames.Labeled>, global::System.IComparable<global::ProtoPacket.Test.Renames.Labeled>, global::ProtoPacket.Test.Renames.ILabeledView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -31,12 +31,15 @@ public sealed partial class Labeled : global::System.IEquatable<global::ProtoPac
     /// <summary>
     /// A field of a renamed type.
     /// </summary>
-    public global::ProtoPacket.Test.Renames.NodeRef? Link { get; set; }
+    public global::ProtoPacket.Test.Renames.NodeLink? Link { get; set; }
 
     /// <summary>
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    string? global::ProtoPacket.Test.Renames.ILabeledView.Name => Name;
+    global::ProtoPacket.Test.Renames.INodeLinkView? global::ProtoPacket.Test.Renames.ILabeledView.Link => Link;
 
     /// <summary>
     /// Encodes the value.
@@ -178,7 +181,7 @@ public sealed partial class Labeled : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Labeled"/>.
 /// </summary>
-public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Renames.Labeled>
+public readonly struct LabeledCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Renames.Labeled, global::ProtoPacket.Test.Renames.LabeledRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -203,7 +206,7 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
         if (value.Link is { } value1)
         {
             message.Field(ref writer, 2);
-            global::ProtoPacket.Test.Renames.NodeRefCodec.Write(ref writer, value1, levels);
+            global::ProtoPacket.Test.Renames.NodeLinkCodec.Write(ref writer, value1, levels);
         }
         message.End(ref writer);
     }
@@ -224,7 +227,7 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
                     result.Name = global::ProtoPacket.Codecs.StringCodec.Read(field, levels);
                     break;
                 case 2:
-                    result.Link = global::ProtoPacket.Test.Renames.NodeRefCodec.Read(field, levels);
+                    result.Link = global::ProtoPacket.Test.Renames.NodeLinkCodec.Read(field, levels);
                     break;
                 default:
                     global::ProtoPacket.Codecs.Messages.AddUnknown(ref result._unknownFields, tag, field);
@@ -232,6 +235,35 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Test.Renames.NodeLinkCodec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.LabeledRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Renames.LabeledRef(source);
     }
 
     /// <summary>
@@ -251,7 +283,7 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
         {
             return false;
         }
-        if (!global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Renames.NodeRef, global::ProtoPacket.Test.Renames.NodeRefCodec>.AreEqual(x.Link, y.Link))
+        if (!global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Renames.NodeLink, global::ProtoPacket.Test.Renames.NodeLinkCodec>.AreEqual(x.Link, y.Link))
         {
             return false;
         }
@@ -265,7 +297,7 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
     {
         global::System.HashCode hash = default;
         hash.Add(global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>.Hash(value.Name));
-        hash.Add(global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Renames.NodeRef, global::ProtoPacket.Test.Renames.NodeRefCodec>.Hash(value.Link));
+        hash.Add(global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Renames.NodeLink, global::ProtoPacket.Test.Renames.NodeLinkCodec>.Hash(value.Link));
         hash.Add(global::ProtoPacket.Codecs.Messages.Hash(value._unknownFields));
         return hash.ToHashCode();
     }
@@ -285,7 +317,7 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
         if (value.Link is { } value1)
         {
             writer.Name("link"u8);
-            global::ProtoPacket.Test.Renames.NodeRefCodec.WriteJson(writer, value1, levels);
+            global::ProtoPacket.Test.Renames.NodeLinkCodec.WriteJson(writer, value1, levels);
         }
         global::ProtoPacket.Codecs.Messages.WriteJson(writer, value._unknownFields);
         writer.EndObject();
@@ -299,7 +331,7 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<string> field0 = default;
-        global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Renames.NodeRef> field1 = default;
+        global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Renames.NodeLink> field1 = default;
         global::ProtoPacket.UnknownFields? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
@@ -309,7 +341,7 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
             }
             else if (reader.ValueTextEquals("link"u8))
             {
-                field1.ReadOptional<global::ProtoPacket.Test.Renames.NodeRefCodec>(ref reader, levels, "link");
+                field1.ReadOptional<global::ProtoPacket.Test.Renames.NodeLinkCodec>(ref reader, levels, "link");
             }
             else
             {
@@ -324,7 +356,7 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
                         field0.ReadEncoded<global::ProtoPacket.Codecs.StringCodec>(ref reader, levels, "name");
                         break;
                     case 2:
-                        field1.ReadEncoded<global::ProtoPacket.Test.Renames.NodeRefCodec>(ref reader, levels, "link");
+                        field1.ReadEncoded<global::ProtoPacket.Test.Renames.NodeLinkCodec>(ref reader, levels, "link");
                         break;
                     default:
                         global::ProtoPacket.Codecs.JsonRead.UnknownField(ref reader, tag, ref unknownFields);
@@ -339,4 +371,279 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Labeled"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct LabeledRef : global::ProtoPacket.Test.Renames.ILabeledView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LabeledRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field renamed in Rust.
+    /// </summary>
+    public string? Name => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.StringCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field of a renamed type.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.NodeLinkRef? Link => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Renames.NodeLinkCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    string? global::ProtoPacket.Test.Renames.ILabeledView.Name => Name;
+    global::ProtoPacket.Test.Renames.INodeLinkView? global::ProtoPacket.Test.Renames.ILabeledView.Link => Link;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.LabeledRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Renames.Labeled, global::ProtoPacket.Test.Renames.LabeledRef, global::ProtoPacket.Test.Renames.LabeledCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.Labeled Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Renames.Labeled, global::ProtoPacket.Test.Renames.LabeledCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Labeled"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class LabeledBuf : global::ProtoPacket.Test.Renames.ILabeledView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private LabeledBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    string? global::ProtoPacket.Test.Renames.ILabeledView.Name => AsRef().Name;
+    global::ProtoPacket.Test.Renames.INodeLinkView? global::ProtoPacket.Test.Renames.ILabeledView.Link => AsRef().Link;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static LabeledBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Renames.Labeled, global::ProtoPacket.Test.Renames.LabeledRef, global::ProtoPacket.Test.Renames.LabeledCodec>(bytes);
+        return new LabeledBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static LabeledBuf From(global::ProtoPacket.Test.Renames.Labeled value)
+    {
+        return new LabeledBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.Labeled, global::ProtoPacket.Test.Renames.LabeledCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static LabeledBuf From(global::ProtoPacket.Test.Renames.LabeledRef value)
+    {
+        return new LabeledBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.LabeledRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Renames.LabeledRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.Labeled Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Renames.Labeled, global::ProtoPacket.Test.Renames.LabeledCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetName(string? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>link</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLink(global::ProtoPacket.Test.Renames.NodeLink? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Renames.NodeLink, global::ProtoPacket.Test.Renames.NodeLinkCodec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Labeled"/>, from the values of the program.
+/// </summary>
+public readonly struct LabeledBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.LabeledBuilder>
+{
+    /// <summary>
+    /// A field renamed in Rust.
+    /// </summary>
+    public string? Name { get; init; }
+
+    /// <summary>
+    /// A field of a renamed type.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.NodeLinkBuilder? Link { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.LabeledBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.LabeledBuilder, global::ProtoPacket.Test.Renames.LabeledBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.LabeledBuilder, global::ProtoPacket.Test.Renames.LabeledBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.LabeledBuilder From(global::ProtoPacket.Test.Renames.Labeled value)
+    {
+        return new global::ProtoPacket.Test.Renames.LabeledBuilder
+        {
+            Name = value.Name,
+            Link = value.Link is { } x1_0 ? global::ProtoPacket.Test.Renames.NodeLinkBuilder.From(x1_0) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.LabeledBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Renames.LabeledBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Name is not null ? 1UL << 0 : 0;
+        bits |= value.Link is not null ? 1UL << 1 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Name is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value0, levels);
+        }
+        if (value.Link is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Renames.NodeLinkBuilder, global::ProtoPacket.Test.Renames.NodeLinkBuilder>(ref writer, value1, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Labeled"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ILabeledView
+{
+    /// <summary>
+    /// A field renamed in Rust.
+    /// </summary>
+    string? Name { get; }
+
+    /// <summary>
+    /// A field of a renamed type.
+    /// </summary>
+    global::ProtoPacket.Test.Renames.INodeLinkView? Link { get; }
 }

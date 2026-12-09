@@ -113,6 +113,56 @@ empty, ready to be used again.
 A decoded string has a 0 byte after it, which isn't part of its length, so its `data` can be used
 as a C string when the text has no 0 bytes.
 
+## Refs, Bufs & Muts
+
+A struct, a message & a variant can also be used as its encoded bytes, without decoding them.
+
+```c
+// Read: the ref checks the bytes like decoding does, & its getters read them in place.
+app_users_UserRef ref;
+if (app_users_UserRef_new(buffer, len, &ref) == PP_OK) {
+    app_Option_string name = app_users_UserRef_get_name(ref); // points into the buffer
+    app_Option_Set_stringRef tags = app_users_UserRef_get_tags(ref);
+    pp_string admin = {"admin", 5};
+    size_t index;
+    bool is_admin = tags.present && app_Set_stringRef_find(tags.value, admin, &index);
+}
+
+// Change: the buf owns a copy of the bytes, & its setters change them.
+app_users_UserBuf buf;
+if (app_users_UserBuf_from_ref(ref, &buf) == PP_OK) {
+    error = app_users_UserBuf_set_id(&buf, 8);
+    error = app_users_UserBuf_clear_name(&buf);
+    app_users_UserBuf_free(&buf);
+}
+```
+
+| Form             | C struct                                          | Bytes                       |
+|------------------|---------------------------------------------------|-----------------------------|
+| `UserRef`        | `{ const uint8_t *data; size_t len; }`            | read, not owned             |
+| `UserBuf`        | `{ uint8_t *data; size_t len; size_t capacity; }` | owned, from `malloc`        |
+| `PointMut`       | `{ uint8_t *data; size_t len; }`                  | changed in place, not owned |
+
+Each form has `new` from bytes, which checks them like `decode` does, & `decode` & `encode`.
+
+- A ref has a `get_` for each field. It gets a scalar or an enum as its C value, a string, bytes
+  or a bitset as a pointer into the bytes, a struct, a message or a variant as its ref, & an
+  option as `{ bool present; T value; }` of that.
+- A list, a set, a map & an array are refs too, like `app_Set_stringRef`, with `len` & `get`, or
+  `key` & `value` for a map, & with `find` for a set or a map, which is a binary search.
+- A message's ref has `unknown_fields`, & a variant's ref has `tag`, a `get_` for each case, &
+  `unknown` for the bytes of an unknown case.
+- A buf also has `from_value`, `from_ref`, `ref` & `free`, a `set_` for each field, & a `clear_`
+  for each optional field. A field whose length stays the same is set in place, & else the bytes
+  after it are moved. A message keeps the fields its type doesn't know.
+- A mut is only of a struct, with a `set_` for each field of a fixed size, & a `clear_` for each
+  optional one, so its length never changes. A buf of a struct gets one with `mut`.
+- A setter fails on a value that can't be encoded, & then leaves the bytes as they were.
+
+There is no builder type, since the C value is one: it points to the program's memory, & it is
+encoded in one pass with no memory of its own. A list made from the program's data is mapped to an
+array of the element type first, which an arena can hold.
+
 ## Types
 
 | Schema                      | C                                                               |

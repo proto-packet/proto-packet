@@ -6,6 +6,8 @@
 
 namespace deprecated {
 
+class AmountBuf;
+
 /// A variant with deprecated cases, with a value & without one.
 ///
 /// ```pps
@@ -48,6 +50,125 @@ inline bool operator==(const Amount& a, const Amount& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Amount& a, const Amount& b);
 
+/// A view of an encoded `Amount`, whose bytes were checked like decoding.
+class AmountRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<AmountRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    AmountRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Amount`.
+    Amount decode() const;
+
+    /// Copies the bytes to a buf.
+    AmountBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::uint32_t> as_number() const noexcept;
+
+    /// Gets the value of the `OldNumber` case, if the variant is it.
+    std::optional<std::uint16_t> as_old_number() const noexcept;
+
+    /// Checks if the variant is the `Nothing` case.
+    bool is_nothing() const noexcept;
+
+private:
+    friend class proto_packet::Result<AmountRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    AmountRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Amount` that owns its bytes, which were checked like decoding.
+class AmountBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<AmountBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Amount`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<AmountBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    AmountBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    AmountRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Amount`.
+    Amount decode() const;
+
+    /// Sets the variant to the `Number` case.
+    proto_packet::Error set_number(std::uint32_t value);
+
+    /// Sets the variant to the `OldNumber` case.
+    proto_packet::Error set_old_number(std::uint16_t value);
+
+    /// Sets the variant to the `Nothing` case.
+    void set_nothing();
+
+private:
+    friend class proto_packet::Result<AmountBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    AmountBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `Amount` to encode, whose values can be borrowed.
+struct AmountBuilder {
+    /// A number.
+    struct Number {
+        std::uint32_t value = {};
+    };
+
+    /// An old number. Use a number instead.
+    ///
+    /// @deprecated
+    struct OldNumber {
+        std::uint16_t value = {};
+    };
+
+    /// No amount. Use a number of 0 instead.
+    ///
+    /// @deprecated
+    struct Nothing {};
+
+    /// The case.
+    std::variant<Number, OldNumber, Nothing> value = Number{};
+};
+
 } // namespace deprecated
 
 namespace proto_packet::codec {
@@ -56,6 +177,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::deprecated::Amount> : VariantTraits {
     using Value = ::deprecated::Amount;
+    using Ref = ::deprecated::AmountRef;
+    using Builder = ::deprecated::AmountBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
 
@@ -64,6 +187,9 @@ struct Type<::deprecated::Amount> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

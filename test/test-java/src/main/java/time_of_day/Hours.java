@@ -27,11 +27,12 @@ import io.github.protopacket.types.TimeOfDay;
  * }
  * }</pre>
  */
-public final class Hours implements Packet, Comparable<Hours> {
+public final class Hours implements Packet, Comparable<Hours>, HoursView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Hours> CODEC = Named.struct(16, Hours::decode, Hours::readJson);
+    public static final Codec<Hours> CODEC =
+            Named.struct(16, Hours::decode, HoursRef::validate, Hours::readJson);
 
     private long opens;
     private long closes;

@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Messages.Versions;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class VersionOne : global::System.IEquatable<global::ProtoPacket.Test.Messages.Versions.VersionOne>, global::System.IComparable<global::ProtoPacket.Test.Messages.Versions.VersionOne>
+public sealed partial class VersionOne : global::System.IEquatable<global::ProtoPacket.Test.Messages.Versions.VersionOne>, global::System.IComparable<global::ProtoPacket.Test.Messages.Versions.VersionOne>, global::ProtoPacket.Test.Messages.Versions.IVersionOneView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -35,6 +35,9 @@ public sealed partial class VersionOne : global::System.IEquatable<global::Proto
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    uint? global::ProtoPacket.Test.Messages.Versions.IVersionOneView.Id => Id;
+    string? global::ProtoPacket.Test.Messages.Versions.IVersionOneView.Name => Name;
 
     /// <summary>
     /// Encodes the value.
@@ -176,7 +179,7 @@ public sealed partial class VersionOne : global::System.IEquatable<global::Proto
 /// <summary>
 /// The codec of <see cref="VersionOne"/>.
 /// </summary>
-public readonly struct VersionOneCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Versions.VersionOne>
+public readonly struct VersionOneCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Versions.VersionOne, global::ProtoPacket.Test.Messages.Versions.VersionOneRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -230,6 +233,35 @@ public readonly struct VersionOneCodec : global::ProtoPacket.Codecs.ICodec<globa
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 2:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Versions.VersionOneRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Versions.VersionOneRef(source);
     }
 
     /// <summary>
@@ -337,4 +369,279 @@ public readonly struct VersionOneCodec : global::ProtoPacket.Codecs.ICodec<globa
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="VersionOne"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct VersionOneRef : global::ProtoPacket.Test.Messages.Versions.IVersionOneView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [2, 4];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal VersionOneRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The id.
+    /// </summary>
+    public uint? Id => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// The name.
+    /// </summary>
+    public string? Name => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.StringCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    uint? global::ProtoPacket.Test.Messages.Versions.IVersionOneView.Id => Id;
+    string? global::ProtoPacket.Test.Messages.Versions.IVersionOneView.Name => Name;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Versions.VersionOneRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Versions.VersionOne, global::ProtoPacket.Test.Messages.Versions.VersionOneRef, global::ProtoPacket.Test.Messages.Versions.VersionOneCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Versions.VersionOne Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Versions.VersionOne, global::ProtoPacket.Test.Messages.Versions.VersionOneCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="VersionOne"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class VersionOneBuf : global::ProtoPacket.Test.Messages.Versions.IVersionOneView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private VersionOneBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint? global::ProtoPacket.Test.Messages.Versions.IVersionOneView.Id => AsRef().Id;
+    string? global::ProtoPacket.Test.Messages.Versions.IVersionOneView.Name => AsRef().Name;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static VersionOneBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Versions.VersionOne, global::ProtoPacket.Test.Messages.Versions.VersionOneRef, global::ProtoPacket.Test.Messages.Versions.VersionOneCodec>(bytes);
+        return new VersionOneBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static VersionOneBuf From(global::ProtoPacket.Test.Messages.Versions.VersionOne value)
+    {
+        return new VersionOneBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Versions.VersionOne, global::ProtoPacket.Test.Messages.Versions.VersionOneCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static VersionOneBuf From(global::ProtoPacket.Test.Messages.Versions.VersionOneRef value)
+    {
+        return new VersionOneBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Versions.VersionOneRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Versions.VersionOneRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Versions.VersionOne Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Versions.VersionOne, global::ProtoPacket.Test.Messages.Versions.VersionOneCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetId(uint? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetName(string? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="VersionOne"/>, from the values of the program.
+/// </summary>
+public readonly struct VersionOneBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder>
+{
+    /// <summary>
+    /// The id.
+    /// </summary>
+    public uint? Id { get; init; }
+
+    /// <summary>
+    /// The name.
+    /// </summary>
+    public string? Name { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder, global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder, global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder From(global::ProtoPacket.Test.Messages.Versions.VersionOne value)
+    {
+        return new global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder
+        {
+            Id = value.Id,
+            Name = value.Name,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Versions.VersionOneBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Id is not null ? 1UL << 1 : 0;
+        bits |= value.Name is not null ? 1UL << 3 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Id is { } value0)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value0, levels);
+        }
+        if (value.Name is { } value1)
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value1, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="VersionOne"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IVersionOneView
+{
+    /// <summary>
+    /// The id.
+    /// </summary>
+    uint? Id { get; }
+
+    /// <summary>
+    /// The name.
+    /// </summary>
+    string? Name { get; }
 }

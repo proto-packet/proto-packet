@@ -34,12 +34,16 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class VariantFields implements Packet, Comparable<VariantFields> {
+public final class VariantFields implements Packet, Comparable<VariantFields>, VariantFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<VariantFields> CODEC =
-            Named.struct(Codec.VARIABLE, VariantFields::decode, VariantFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    VariantFields::decode,
+                    VariantFieldsRef::validate,
+                    VariantFields::readJson);
 
     private Shape one;
     private Shape two;

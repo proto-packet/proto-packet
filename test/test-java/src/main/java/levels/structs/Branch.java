@@ -49,12 +49,12 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class Branch implements Packet, Comparable<Branch> {
+public final class Branch implements Packet, Comparable<Branch>, BranchView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Branch> CODEC =
-            Named.struct(Codec.VARIABLE, Branch::decode, Branch::readJson);
+            Named.struct(Codec.VARIABLE, Branch::decode, BranchRef::validate, Branch::readJson);
 
     private static final Codec<List<Bud>> PAIR_CODEC = Containers.array(Bud.CODEC, 2);
     private static final Codec<List<Bud>> BUDS_CODEC = Containers.list(Bud.CODEC);

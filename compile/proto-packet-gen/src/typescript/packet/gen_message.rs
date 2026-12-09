@@ -3,15 +3,15 @@ use crate::typescript::{FileContext, ScriptCode, ScriptExpr};
 use proto_packet_tree::{Message, MessageField, TypeTag, WithFieldName, WithTypeTag};
 
 /// A field of a message, while its code is generated.
-struct Member<'a> {
+pub(super) struct Member<'a> {
     /// The field.
-    field: &'a MessageField,
+    pub(super) field: &'a MessageField,
 
     /// The name in the code.
-    name: String,
+    pub(super) name: String,
 
     /// The tag number.
-    tag: u16,
+    pub(super) tag: u16,
 }
 
 impl Member<'_> {
@@ -70,15 +70,7 @@ impl FileContext<'_> {
         name: &str,
         message: &Message,
     ) -> String {
-        let members: Vec<Member<'_>> = message
-            .fields()
-            .iter()
-            .map(|field: &MessageField| Member {
-                field,
-                name: self.generator().field_name(field),
-                tag: field.tag_number().get(),
-            })
-            .collect();
+        let members: Vec<Member<'_>> = self.message_members(message);
         let mut code: ScriptCode = ScriptCode::default();
         let is_broken: bool = code.open_declaration(prefix, "pp.message({");
         let fields: Vec<String> = members
@@ -92,14 +84,30 @@ impl FileContext<'_> {
             })
             .collect();
         code.array("fields: ", fields.as_slice(), ",");
+        let reference: String = self.generator().form_name(message, "Ref");
+        code.line(format!("ref: () => {reference},"));
         let mut by_tag: Vec<&Member<'_>> = members.iter().collect();
         by_tag.sort_by_key(|member: &&Member| member.tag);
         self.gen_message_write(&mut code, name, by_tag.as_slice());
         self.gen_message_read(&mut code, name, by_tag.as_slice());
+        self.gen_message_check(&mut code, by_tag.as_slice());
         self.gen_message_to_json(&mut code, name, members.as_slice());
         self.gen_message_read_fields(&mut code, members.as_slice());
         code.close_declaration(is_broken, "});");
         code.into()
+    }
+
+    /// Gets the members of the fields of the `message`.
+    pub(super) fn message_members<'a>(&self, message: &'a Message) -> Vec<Member<'a>> {
+        message
+            .fields()
+            .iter()
+            .map(|field: &MessageField| Member {
+                field,
+                name: self.generator().field_name(field),
+                tag: field.tag_number().get(),
+            })
+            .collect()
     }
 
     /// Writes the `write` function of a message with the `name` & the `members` in tag order.
@@ -170,6 +178,48 @@ impl FileContext<'_> {
         }
         code.close("}");
         code.line("return m.finish(value);");
+        code.close("},");
+    }
+
+    /// Writes the `check` function of a message with the `members` in tag order.
+    ///
+    /// # Note
+    /// - The bytes are checked like `read` checks them, without reading the values.
+    /// - A field whose bytes are always valid has no case, like an unknown field.
+    fn gen_message_check(&mut self, code: &mut ScriptCode, members: &[&Member]) {
+        let mut cases: Vec<(u16, ScriptExpr)> = Vec::default();
+        for member in members {
+            let type_tag: &TypeTag = member.field.type_tag();
+            let check: Option<ScriptExpr> = match self.fixed_size(type_tag) {
+                Some(size) => {
+                    let start: String = format!("m.fixed({size})");
+                    let check: Option<ScriptExpr> =
+                        self.check_value(type_tag, start.as_str(), "m.end");
+                    Some(check.unwrap_or_else(|| ScriptExpr::text(start)))
+                }
+                None => self.check_value(type_tag, "m.start", "m.end"),
+            };
+            if let Some(check) = check {
+                cases.push((member.tag, check));
+            }
+        }
+        code.open("check(r, start, end, levels) {");
+        code.line("pp.checkLevels(levels);");
+        code.line("const m = new pp.MessageReader(r, start, end);");
+        if cases.is_empty() {
+            code.line("while (m.next()) {}");
+        } else {
+            code.open("while (m.next()) {");
+            code.open("switch (m.tag) {");
+            for (tag, check) in cases {
+                code.open(format!("case {tag}:"));
+                code.expr("", &check, ";");
+                code.line("break;");
+                code.outdent();
+            }
+            code.close("}");
+            code.close("}");
+        }
         code.close("},");
     }
 

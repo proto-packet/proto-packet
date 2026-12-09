@@ -18,6 +18,7 @@ import io.github.protopacket.types.Bitset;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with a bitset case.
@@ -29,11 +30,13 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface BitsetVariant extends Packet, Comparable<BitsetVariant> {
+public sealed interface BitsetVariant extends Packet, Comparable<BitsetVariant>, BitsetVariantView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<BitsetVariant> CODEC = Named.variant(BitsetVariant::decode, BitsetVariant::readJson);
+    Codec<BitsetVariant> CODEC =
+            Named.variant(
+                    BitsetVariant::decode, BitsetVariantRef::validate, BitsetVariant::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -41,6 +44,11 @@ public sealed interface BitsetVariant extends Packet, Comparable<BitsetVariant> 
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Bitset> asBits() {
+        return this instanceof Bits that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(BitsetVariant other) {

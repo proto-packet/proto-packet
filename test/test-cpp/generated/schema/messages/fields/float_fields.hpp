@@ -16,6 +16,59 @@ inline std::strong_ordering operator<=>(const FloatFields& a, const FloatFields&
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::fields::FloatFields>>(a, b);
 }
 
+inline proto_packet::Result<FloatFieldsRef> FloatFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::fields::FloatFields>, FloatFieldsRef>(bytes);
+}
+
+inline FloatFields FloatFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::fields::FloatFields>>(encoded_);
+}
+
+inline FloatFieldsBuf FloatFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FloatFieldsBuf>(encoded_);
+}
+
+inline std::optional<float> FloatFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::F32>(encoded_, 1);
+}
+
+inline std::optional<double> FloatFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::F64>(encoded_, 2);
+}
+
+inline proto_packet::UnknownFieldsRef FloatFieldsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::fields::FloatFields>::tags};
+}
+
+inline proto_packet::Result<FloatFieldsBuf> FloatFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::fields::FloatFields>, FloatFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FloatFieldsBuf> FloatFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::fields::FloatFields>, FloatFieldsBuf>(source);
+}
+
+inline FloatFields FloatFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FloatFieldsBuf::set_one(float value) {
+    return proto_packet::codec::set_field<proto_packet::codec::F32>(encoded_, 1, value);
+}
+
+inline void FloatFieldsBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error FloatFieldsBuf::set_two(double value) {
+    return proto_packet::codec::set_field<proto_packet::codec::F64>(encoded_, 2, value);
+}
+
+inline void FloatFieldsBuf::clear_two() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
 } // namespace messages::fields
 
 namespace proto_packet::codec {
@@ -121,6 +174,57 @@ inline Error Type<::messages::fields::FloatFields>::read_json(JsonReader& in, Va
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::fields::FloatFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<F32>(field, levels);
+            }
+            case 2: {
+                return check_value<F64>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::fields::FloatFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<F32>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.two) {
+        if (const Error error = measure_source<F64>(*value.two, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::fields::FloatFields>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.add(2, value.two.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<F32>(*value.one, writer.begin(1)));
+    }
+    if (value.two) {
+        writer.end(write_source<F64>(*value.two, writer.begin(2)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

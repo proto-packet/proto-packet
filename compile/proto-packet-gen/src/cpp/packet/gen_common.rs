@@ -1,7 +1,7 @@
 use crate::Docs;
-use crate::cpp::{CppGenerator, FunctionDef};
+use crate::cpp::{CppGenerator, FunctionDef, Indented, ProjectContext};
 use code_gen::{Block, EmptyLine, Literal, Statement, WithStatements};
-use proto_packet_tree::{TypeDec, WithComments, WithDeprecated};
+use proto_packet_tree::{QualifiedNameRef, TypeDec, WithComments, WithDeprecated};
 
 impl CppGenerator {
     //! Docs
@@ -37,6 +37,51 @@ impl CppGenerator {
 impl CppGenerator {
     //! Codec Functions
 
+    /// Gets the body of the declaration of the codec of the type with the linked `name`.
+    ///
+    /// # Note
+    /// - A message or a variant has the `tags` of its fields or cases, from smallest.
+    /// - A fixed-size type reads & checks a value at a pointer too.
+    /// - A type that isn't a plain struct has a builder, which the codec encodes too.
+    pub(crate) fn codec_body(
+        &self,
+        cx: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        tags: Option<&[u16]>,
+        is_fixed: bool,
+        has_builder: bool,
+    ) -> Block {
+        let cpp_type: String = self.qualified_name(cx, name);
+        let mut block: Block = Block::default()
+            .with_semi(format!("using Value = {cpp_type}"))
+            .with_semi(format!("using Ref = {cpp_type}Ref"));
+        if has_builder {
+            block.add_semi(format!("using Builder = {cpp_type}Builder"));
+        }
+        block.add_empty_line();
+        if let Some(tags) = tags {
+            let tags: Vec<String> = tags.iter().map(u16::to_string).collect();
+            block.add_semi(format!(
+                "static constexpr std::array<std::uint16_t, {}> tags = {{{}}}",
+                tags.len(),
+                tags.join(", ")
+            ));
+            block.add_empty_line();
+        }
+        block.add_statement(self.codec_function_decs(is_fixed));
+        if is_fixed {
+            block.add_semi("static Error validate_fixed(const std::uint8_t* p, int levels)");
+        }
+        block.add_semi("static Error validate(Bytes bytes, int levels)");
+        if has_builder {
+            block.add_semi(
+                "static Error measure(const Builder& value, std::size_t& len, int levels)",
+            );
+            block.add_semi("static std::uint8_t* write(const Builder& value, std::uint8_t* out)");
+        }
+        block
+    }
+
     /// Gets the declarations of the functions of a codec, after its `Value` type.
     ///
     /// # Note
@@ -54,6 +99,69 @@ impl CppGenerator {
         block.add_semi("static Error write_json(JsonWriter& out, const Value& value)");
         block.add_semi("static Error read_json(JsonReader& in, Value& value, int levels)");
         block
+    }
+
+    /// Gets the definition of the function with the `name` of the codec of the C++ type
+    /// `cpp_type`, which checks encoded bytes: `validate` or `validate_fixed`.
+    pub(crate) fn validate_function(&self, cpp_type: &str, name: &str, body: Block) -> FunctionDef {
+        let (param_type, param): (&str, &str) = if name == "validate" {
+            ("Bytes", "bytes")
+        } else {
+            ("const std::uint8_t*", "p")
+        };
+        FunctionDef::new(format!("inline Error Type<{cpp_type}>::{name}"))
+            .with_param(param_type, param)
+            .with_param("int", "levels")
+            .with_body(body)
+    }
+
+    /// Gets the definition of the function with the `name` of the codec of the C++ type
+    /// `cpp_type`, which encodes a builder: `measure` or `write`.
+    pub(crate) fn builder_function(&self, cpp_type: &str, name: &str, body: Block) -> FunctionDef {
+        let function: FunctionDef = if name == "measure" {
+            FunctionDef::new(format!("inline Error Type<{cpp_type}>::measure"))
+                .with_param("const Builder&", "value")
+                .with_param("std::size_t&", "len")
+                .with_param("int", "levels")
+        } else {
+            FunctionDef::new(format!("inline std::uint8_t* Type<{cpp_type}>::write"))
+                .with_param("const Builder&", "value")
+                .with_param("std::uint8_t*", "out")
+        };
+        function.with_body(body)
+    }
+
+    /// Gets the call that adds the length of the `value` of the `codec` to the `len`.
+    ///
+    /// # Note
+    /// - A builder's value is any source of a value. (see `proto_packet::codec::measure_source`)
+    pub(crate) fn measure_call(
+        &self,
+        codec: &str,
+        value: &str,
+        len: &str,
+        is_source: bool,
+    ) -> String {
+        if is_source {
+            format!("measure_source<{codec}>({value}, {len}, levels)")
+        } else {
+            format!("{codec}::measure({value}, {len}, levels)")
+        }
+    }
+
+    /// Gets the call that writes the `value` of the `codec` at `out`.
+    pub(crate) fn write_call(
+        &self,
+        codec: &str,
+        value: &str,
+        out: &str,
+        is_source: bool,
+    ) -> String {
+        if is_source {
+            format!("write_source<{codec}>({value}, {out})")
+        } else {
+            format!("{codec}::write({value}, {out})")
+        }
     }
 
     /// Gets the definition of the codec function with the `name` of the C++ type `cpp_type`.
@@ -108,6 +216,45 @@ impl CppGenerator {
             }
         }
         function.with_body(body)
+    }
+
+    /// Gets a `switch` on the `expression` of the `cases`, each a label & the statement it runs.
+    ///
+    /// # Note
+    /// - The cases that run the same statement one after another share it.
+    /// - Any other value runs the `default` statement, which is all there is without cases.
+    pub(crate) fn merged_switch(
+        &self,
+        expression: &str,
+        cases: Vec<(String, String)>,
+        default: &str,
+    ) -> Block {
+        if cases.is_empty() {
+            return Block::default().with_semi(default);
+        }
+        let mut inner: Block = Block::default();
+        let mut start: usize = 0;
+        while start < cases.len() {
+            let statement: &str = cases[start].1.as_str();
+            let mut end: usize = start;
+            while end + 1 < cases.len() && cases[end + 1].1 == statement {
+                end += 1;
+            }
+            for (label, _) in &cases[start..end] {
+                inner.add_literal(format!("case {label}:"));
+            }
+            inner.add_literal(format!("case {}: {{", cases[end].0));
+            inner.add_statement(Indented(Block::default().with_semi(statement)));
+            inner.add_literal("}");
+            start = end + 1;
+        }
+        inner.add_literal("default: {");
+        inner.add_statement(Indented(Block::default().with_semi(default)));
+        inner.add_literal("}");
+        Block::default()
+            .with_literal(format!("switch ({expression}) {{"))
+            .with_statement(Indented(inner))
+            .with_literal("}")
     }
 
     /// Gets the block of the `statements`, with an empty line between each two.

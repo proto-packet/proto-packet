@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Messages.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ListFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>
+public sealed partial class ListFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>, global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -43,6 +43,10 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.One => One.TryGetValue(out byte[]? v0) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(v0 is { } v1 ? (global::System.ReadOnlyMemory<byte>?)v1 : null) : default;
+    global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Two => Two.TryGetValue(out byte[]? v0) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(v0 is { } v1 ? (global::System.ReadOnlyMemory<byte>?)v1 : null) : default;
+    global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => Three.TryGetValue(out global::System.Collections.Generic.SortedDictionary<string, byte>? v0) ? new global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?>(v0) : default;
 
     /// <summary>
     /// Encodes the value.
@@ -184,7 +188,7 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
 /// <summary>
 /// The codec of <see cref="ListFields"/>.
 /// </summary>
-public readonly struct ListFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.OptionalFields.ListFields>
+public readonly struct ListFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.OptionalFields.ListFields, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -247,6 +251,38 @@ public readonly struct ListFieldsCodec : global::ProtoPacket.Codecs.ICodec<globa
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.NullableRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.NullableRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec>.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Codecs.NullableRefCodec<global::System.Collections.Generic.SortedDictionary<string, byte>, global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef(source);
     }
 
     /// <summary>
@@ -373,4 +409,318 @@ public readonly struct ListFieldsCodec : global::ProtoPacket.Codecs.ICodec<globa
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="ListFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ListFieldsRef : global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ListFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An optional array field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> One => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(global::ProtoPacket.Codecs.NullableRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>>.ReadRef(value)) : default;
+
+    /// <summary>
+    /// An optional list field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> Two => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(global::ProtoPacket.Codecs.NullableRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec>.ReadRef(value)) : default;
+
+    /// <summary>
+    /// An optional map field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>?> Three => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? new global::ProtoPacket.Option<global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>?>(global::ProtoPacket.Codecs.NullableRefCodec<global::System.Collections.Generic.SortedDictionary<string, byte>, global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.Codecs.MapRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>>.ReadRef(value)) : default;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.One => One;
+    global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Two => Two;
+    global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => Three.TryGetValue(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>? v0) ? new global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?>(v0) : default;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.OptionalFields.ListFields, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.OptionalFields.ListFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.OptionalFields.ListFields, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="ListFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ListFieldsBuf : global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ListFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.One => AsRef().One;
+    global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Two => AsRef().Two;
+    global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?> global::ProtoPacket.Test.Messages.OptionalFields.IListFieldsView.Three => AsRef().Three.TryGetValue(out global::ProtoPacket.MapRef<string, string, global::ProtoPacket.Codecs.StringCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>? v0) ? new global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?>(v0) : default;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ListFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.OptionalFields.ListFields, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsCodec>(bytes);
+        return new ListFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ListFieldsBuf From(global::ProtoPacket.Test.Messages.OptionalFields.ListFields value)
+    {
+        return new ListFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.OptionalFields.ListFields, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ListFieldsBuf From(global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef value)
+    {
+        return new ListFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.OptionalFields.ListFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.OptionalFields.ListFields, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Option<byte[]?> value)
+    {
+        if (value.TryGetValue(out byte[]? present))
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte[]?, global::ProtoPacket.Codecs.NullableCodec<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>>>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Option<byte[]?> value)
+    {
+        if (value.TryGetValue(out byte[]? present))
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte[]?, global::ProtoPacket.Codecs.NullableCodec<byte[], global::ProtoPacket.Codecs.BytesCodec>>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Option<global::System.Collections.Generic.SortedDictionary<string, byte>?> value)
+    {
+        if (value.TryGetValue(out global::System.Collections.Generic.SortedDictionary<string, byte>? present))
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.SortedDictionary<string, byte>?, global::ProtoPacket.Codecs.NullableCodec<global::System.Collections.Generic.SortedDictionary<string, byte>, global::ProtoPacket.Codecs.MapCodec<string, byte, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.U8Codec>>>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="ListFields"/>, from the values of the program.
+/// </summary>
+public readonly struct ListFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder>
+{
+    /// <summary>
+    /// An optional array field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> One { get; init; }
+
+    /// <summary>
+    /// An optional list field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> Two { get; init; }
+
+    /// <summary>
+    /// An optional map field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>?> Three { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder From(global::ProtoPacket.Test.Messages.OptionalFields.ListFields value)
+    {
+        return new global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder
+        {
+            One = value.One.TryGetValue(out byte[]? x0_0) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(x0_0 is { } x0_1 ? (global::System.ReadOnlyMemory<byte>?)x0_1 : null) : default,
+            Two = value.Two.TryGetValue(out byte[]? x1_0) ? new global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?>(x1_0 is { } x1_1 ? (global::System.ReadOnlyMemory<byte>?)x1_1 : null) : default,
+            Three = value.Three.TryGetValue(out global::System.Collections.Generic.SortedDictionary<string, byte>? x2_0) ? new global::ProtoPacket.Option<global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>?>(x2_0 is { } x2_1 ? global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(x2_1) : null) : default,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.OptionalFields.ListFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.One.HasValue ? 1UL << 0 : 0;
+        bits |= value.Two.HasValue ? 1UL << 1 : 0;
+        bits |= value.Three.HasValue ? 1UL << 2 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.One.TryGetValue(out global::System.ReadOnlyMemory<byte>? value0))
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<global::System.ReadOnlyMemory<byte>?, global::ProtoPacket.Codecs.ValueNullableEncoder<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digit3>>>(ref writer, value0, levels);
+        }
+        if (value.Two.TryGetValue(out global::System.ReadOnlyMemory<byte>? value1))
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::System.ReadOnlyMemory<byte>?, global::ProtoPacket.Codecs.ValueNullableEncoder<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesEncoder>>(ref writer, value1, levels);
+        }
+        if (value.Three.TryGetValue(out global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>? value2))
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>?, global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>>>(ref writer, value2, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="ListFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IListFieldsView
+{
+    /// <summary>
+    /// An optional array field.
+    /// </summary>
+    global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> One { get; }
+
+    /// <summary>
+    /// An optional list field.
+    /// </summary>
+    global::ProtoPacket.Option<global::System.ReadOnlyMemory<byte>?> Two { get; }
+
+    /// <summary>
+    /// An optional map field.
+    /// </summary>
+    global::ProtoPacket.Option<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>?> Three { get; }
 }

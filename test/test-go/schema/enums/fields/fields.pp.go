@@ -172,6 +172,241 @@ func (v *EnumFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// EnumFieldsRef is a view of the encoded bytes of a [EnumFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type EnumFieldsRef []byte
+
+// NewEnumFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewEnumFieldsRef(b []byte) (EnumFieldsRef, error) {
+	if err := EnumFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EnumFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r EnumFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 7); err != nil {
+		return err
+	}
+	if err := protopacket.CheckEnum(r[0:2]); err != nil {
+		return err
+	}
+	if err := protopacket.CheckEnum(r[5:7]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r EnumFieldsRef) One() colors.Color {
+	return protopacket.ReadEnum[colors.Color](r[0:2])
+}
+
+// Two gets the field `two`, if it is present.
+func (r EnumFieldsRef) Two() protopacket.Option[colors.Color] {
+	return protopacket.ReadEnumOption[colors.Color](r[2:4])
+}
+
+// Three gets the field `three`.
+func (r EnumFieldsRef) Three() uint8 {
+	return protopacket.ReadUint8(r[4:5])
+}
+
+// Four gets the field `four`.
+func (r EnumFieldsRef) Four() colors.Level {
+	return protopacket.ReadEnum[colors.Level](r[5:7])
+}
+
+// Decode decodes the struct.
+func (r EnumFieldsRef) Decode() EnumFields {
+	var v EnumFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r EnumFieldsRef) Buf() EnumFieldsBuf {
+	return EnumFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r EnumFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r EnumFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EnumFieldsBuf owns the encoded bytes of a [EnumFields], which its setters change.
+type EnumFieldsBuf struct {
+	b []byte
+}
+
+// NewEnumFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewEnumFieldsBuf(b []byte) (EnumFieldsBuf, error) {
+	r, err := NewEnumFieldsRef(b)
+	if err != nil {
+		return EnumFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EnumFieldsBufOf encodes the struct into a buf.
+func EnumFieldsBufOf(v *EnumFields) (EnumFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return EnumFieldsBuf{}, err
+	}
+	return EnumFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EnumFieldsBuf) Ref() EnumFieldsRef {
+	return EnumFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *EnumFieldsBuf) Decode() EnumFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EnumFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EnumFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *EnumFieldsBuf) SetOne(v colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:2], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *EnumFieldsBuf) SetTwo(v protopacket.Option[colors.Color]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Enum(uint16(v.Value))
+	} else {
+		e.Uint16(0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[2:4], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *EnumFieldsBuf) SetThree(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[4:5], value)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *EnumFieldsBuf) SetFour(v colors.Level) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[5:7], value)
+	return nil
+}
+
+// EnumFieldsMut is a view of the encoded bytes of a [EnumFields], which sets its fixed-size fields in place.
+type EnumFieldsMut []byte
+
+// NewEnumFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewEnumFieldsMut(b []byte) (EnumFieldsMut, error) {
+	if err := EnumFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EnumFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m EnumFieldsMut) Ref() EnumFieldsRef {
+	return EnumFieldsRef(m)
+}
+
+// SetOne sets the field `one`.
+func (m EnumFieldsMut) SetOne(v colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:2], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (m EnumFieldsMut) SetTwo(v protopacket.Option[colors.Color]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Enum(uint16(v.Value))
+	} else {
+		e.Uint16(0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[2:4], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (m EnumFieldsMut) SetThree(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[4:5], value)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (m EnumFieldsMut) SetFour(v colors.Level) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[5:7], value)
+	return nil
+}
+
 // A struct with collections of enums.
 //
 //	struct EnumCollections {
@@ -463,6 +698,392 @@ func (v *EnumCollections) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// EnumCollectionsRef is a view of the encoded bytes of a [EnumCollections], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type EnumCollectionsRef []byte
+
+// NewEnumCollectionsRef checks the bytes of a struct like its decoding, & views them.
+func NewEnumCollectionsRef(b []byte) (EnumCollectionsRef, error) {
+	if err := EnumCollectionsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EnumCollectionsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r EnumCollectionsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 11, 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[10], 1); err != nil {
+		return err
+	}
+	if s0 := protopacket.Element(r[11:], 2, 0); len(s0) > 0 {
+		count0, err := protopacket.PackedCount(s0, 2)
+		if err != nil {
+			return err
+		}
+		for i0 := range count0 {
+			if err := protopacket.CheckEnum(protopacket.Slot(s0, 2, i0)); err != nil {
+				return err
+			}
+		}
+	}
+	for i1 := range 3 {
+		if err := protopacket.CheckEnum(protopacket.Slot(r[0:6], 2, i1)); err != nil {
+			return err
+		}
+	}
+	if s2 := protopacket.Element(r[11:], 2, 1); len(s2) > 0 {
+		keys2, values2, err := protopacket.MapKeys(s2)
+		if err != nil {
+			return err
+		}
+		var key2 []colors.Level
+		if s3 := keys2; len(s3) > 0 {
+			count3, err := protopacket.PackedCount(s3, 2)
+			if err != nil {
+				return err
+			}
+			key2 = make([]colors.Level, count3)
+			for i3 := range key2 {
+				if err := protopacket.DecodeEnum(protopacket.Slot(s3, 2, i3), (*uint16)(&key2[i3])); err != nil {
+					return err
+				}
+			}
+		}
+		count2 := len(key2)
+		if err := protopacket.CheckLen(values2, count2*2); err != nil {
+			return err
+		}
+		for i2 := range count2 {
+			if err := protopacket.CheckEnum(protopacket.Slot(values2, 2, i2)); err != nil {
+				return err
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key2, protopacket.Compare[colors.Level]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if protopacket.GetBit(r[10], 0) {
+		for i4 := range 2 {
+			if err := protopacket.CheckEnum(protopacket.Slot(r[6:10], 2, i4)); err != nil {
+				return err
+			}
+		}
+	} else if err := protopacket.CheckZeros(r[6:10]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r EnumCollectionsRef) One() protopacket.ListRef[colors.Color] {
+	return protopacket.NewListRef(protopacket.Element(r[11:], 2, 0), 2, protopacket.ReadEnum[colors.Color])
+}
+
+// Two gets the field `two`.
+func (r EnumCollectionsRef) Two() protopacket.ListRef[colors.Color] {
+	return protopacket.NewArrayRef(r[0:6], 3, 2, protopacket.ReadEnum[colors.Color])
+}
+
+// Three gets the field `three`.
+func (r EnumCollectionsRef) Three() protopacket.MapRef[colors.Level, colors.Color] {
+	return protopacket.NewMapRef(protopacket.Element(r[11:], 2, 1), 2, 2, protopacket.ReadEnum[colors.Level], protopacket.ReadEnum[colors.Color], protopacket.Compare[colors.Level])
+}
+
+// Four gets the field `four`, if it is present.
+func (r EnumCollectionsRef) Four() protopacket.Option[protopacket.ListRef[colors.Level]] {
+	if !protopacket.GetBit(r[10], 0) {
+		return protopacket.None[protopacket.ListRef[colors.Level]]()
+	}
+	return protopacket.Some(protopacket.NewArrayRef(r[6:10], 2, 2, protopacket.ReadEnum[colors.Level]))
+}
+
+// Decode decodes the struct.
+func (r EnumCollectionsRef) Decode() EnumCollections {
+	var v EnumCollections
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r EnumCollectionsRef) Buf() EnumCollectionsBuf {
+	return EnumCollectionsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r EnumCollectionsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r EnumCollectionsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EnumCollectionsBuf owns the encoded bytes of a [EnumCollections], which its setters change.
+type EnumCollectionsBuf struct {
+	b []byte
+}
+
+// NewEnumCollectionsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewEnumCollectionsBuf(b []byte) (EnumCollectionsBuf, error) {
+	r, err := NewEnumCollectionsRef(b)
+	if err != nil {
+		return EnumCollectionsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EnumCollectionsBufOf encodes the struct into a buf.
+func EnumCollectionsBufOf(v *EnumCollections) (EnumCollectionsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return EnumCollectionsBuf{}, err
+	}
+	return EnumCollectionsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EnumCollectionsBuf) Ref() EnumCollectionsRef {
+	return EnumCollectionsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *EnumCollectionsBuf) Decode() EnumCollections {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EnumCollectionsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EnumCollectionsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *EnumCollectionsBuf) SetOne(v []colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		e.Enum(uint16(v[i0]))
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 11, 1, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *EnumCollectionsBuf) SetTwo(v [3]colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		e.Enum(uint16(v[i0]))
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:6], value)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *EnumCollectionsBuf) SetThree(v map[colors.Level]colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[colors.Level])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Enum(uint16(ents0[i1].Key))
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Enum(uint16(ents0[i0].Value))
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 11, 1, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *EnumCollectionsBuf) SetFour(v protopacket.Option[[2]colors.Level]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		for i0 := range v.Value {
+			e.Enum(uint16(v.Value[i0]))
+		}
+	} else {
+		e.Zeros(4)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[6:10], value)
+	protopacket.SetBit(b.b, 10, 0, v.Valid)
+	return nil
+}
+
+// EnumCollectionsMut is a view of the encoded bytes of a [EnumCollections], which sets its fixed-size fields in place.
+type EnumCollectionsMut []byte
+
+// NewEnumCollectionsMut checks the bytes of a struct, & views them to set fields.
+func NewEnumCollectionsMut(b []byte) (EnumCollectionsMut, error) {
+	if err := EnumCollectionsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EnumCollectionsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m EnumCollectionsMut) Ref() EnumCollectionsRef {
+	return EnumCollectionsRef(m)
+}
+
+// SetTwo sets the field `two`.
+func (m EnumCollectionsMut) SetTwo(v [3]colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		e.Enum(uint16(v[i0]))
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:6], value)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (m EnumCollectionsMut) SetFour(v protopacket.Option[[2]colors.Level]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		for i0 := range v.Value {
+			e.Enum(uint16(v.Value[i0]))
+		}
+	} else {
+		e.Zeros(4)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[6:10], value)
+	protopacket.SetBit(m, 10, 0, v.Valid)
+	return nil
+}
+
+// EnumCollectionsBuilder has the fields of a [EnumCollections], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type EnumCollectionsBuilder struct {
+	// A list of enums.
+	One protopacket.Elements[colors.Color]
+
+	// An array of enums.
+	Two [3]colors.Color
+
+	// A map of enum keys & values.
+	Three protopacket.Entries[colors.Level, colors.Color]
+
+	// An optional array of enums.
+	Four protopacket.Option[[2]colors.Level]
+}
+
+// MarshalBinary encodes the struct.
+func (v *EnumCollectionsBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *EnumCollectionsBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *EnumCollectionsBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	for i0 := range v.Two {
+		e.Enum(uint16(v.Two[i0]))
+	}
+	if v.Four.Valid {
+		for i1 := range v.Four.Value {
+			e.Enum(uint16(v.Four.Value[i1]))
+		}
+	} else {
+		e.Zeros(4)
+	}
+	e.Uint8(protopacket.Bit(v.Four.Valid, 0))
+	ends := e.Reserve(4)
+	for i2 := range protopacket.Len(v.One) {
+		el2 := v.One.At(i2)
+		e.Enum(uint16(el2))
+	}
+	e.End(ends, 0)
+	count3 := protopacket.Len(v.Three)
+	compare3 := protopacket.Compare[colors.Level]
+	order3, ok3 := protopacket.Order(count3, func(i, j int) int {
+		return compare3(v.Three.Key(i), v.Three.Key(j))
+	})
+	if !ok3 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count3 > 0 {
+		start3 := e.Reserve(4)
+		for i4 := range count3 {
+			el4 := v.Three.Key(protopacket.At(order3, i4))
+			e.Enum(uint16(el4))
+		}
+		e.End(start3, 0)
+		for i3 := range count3 {
+			el3 := v.Three.Value(protopacket.At(order3, i3))
+			e.Enum(uint16(el3))
+		}
+		e.Limit(start3)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// EnumCollectionsBuilderOf gets the builder of the struct, which reads its fields.
+func EnumCollectionsBuilderOf(v *EnumCollections) EnumCollectionsBuilder {
+	var b EnumCollectionsBuilder
+	b.One = protopacket.Slice[colors.Color](v.One)
+	b.Two = v.Two
+	b.Three = protopacket.EntriesOf(v.Three)
+	b.Four = v.Four
+	return b
+}
+
 // A message with enum fields.
 //
 //	message EnumMessage {
@@ -751,4 +1372,341 @@ func (v *EnumMessage) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// EnumMessageRef is a view of the encoded bytes of a [EnumMessage], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type EnumMessageRef []byte
+
+// NewEnumMessageRef checks the bytes of a message like its decoding, & views them.
+func NewEnumMessageRef(b []byte) (EnumMessageRef, error) {
+	if err := EnumMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EnumMessageRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r EnumMessageRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if err := protopacket.CheckEnum(b); err != nil {
+				return err
+			}
+		case 2:
+			if s0 := b; len(s0) > 0 {
+				count0, err := protopacket.PackedCount(s0, 2)
+				if err != nil {
+					return err
+				}
+				for i0 := range count0 {
+					if err := protopacket.CheckEnum(protopacket.Slot(s0, 2, i0)); err != nil {
+						return err
+					}
+				}
+			}
+		case 3:
+			if s1 := b; len(s1) > 0 {
+				keys1, values1, err := protopacket.MapKeys(s1)
+				if err != nil {
+					return err
+				}
+				var key1 []colors.Color
+				if s2 := keys1; len(s2) > 0 {
+					count2, err := protopacket.PackedCount(s2, 2)
+					if err != nil {
+						return err
+					}
+					key1 = make([]colors.Color, count2)
+					for i2 := range key1 {
+						if err := protopacket.DecodeEnum(protopacket.Slot(s2, 2, i2), (*uint16)(&key1[i2])); err != nil {
+							return err
+						}
+					}
+				}
+				count1 := len(key1)
+				if err := protopacket.CheckLen(values1, count1*2); err != nil {
+					return err
+				}
+				for i1 := range count1 {
+					if err := protopacket.CheckEnum(protopacket.Slot(values1, 2, i1)); err != nil {
+						return err
+					}
+				}
+				if !protopacket.StrictlyIncreasing(key1, protopacket.Compare[colors.Color]) {
+					return protopacket.ErrInvalidMap
+				}
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r EnumMessageRef) One() protopacket.Option[colors.Color] {
+	return protopacket.ReadField(r, 1, protopacket.ReadEnum[colors.Color])
+}
+
+// Two gets the field `two`, if it is present.
+func (r EnumMessageRef) Two() protopacket.Option[protopacket.ListRef[colors.Color]] {
+	return protopacket.ReadField(r, 2, func(b0 []byte) protopacket.ListRef[colors.Color] {
+		return protopacket.NewListRef(b0, 2, protopacket.ReadEnum[colors.Color])
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r EnumMessageRef) Three() protopacket.Option[protopacket.MapRef[colors.Color, colors.Level]] {
+	return protopacket.ReadField(r, 3, func(b0 []byte) protopacket.MapRef[colors.Color, colors.Level] {
+		return protopacket.NewMapRef(b0, 2, 2, protopacket.ReadEnum[colors.Color], protopacket.ReadEnum[colors.Level], protopacket.Compare[colors.Color])
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r EnumMessageRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3)
+}
+
+// Decode decodes the message.
+func (r EnumMessageRef) Decode() EnumMessage {
+	var v EnumMessage
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r EnumMessageRef) Buf() EnumMessageBuf {
+	return EnumMessageBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r EnumMessageRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r EnumMessageRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EnumMessageBuf owns the encoded bytes of a [EnumMessage], which its setters change.
+type EnumMessageBuf struct {
+	b []byte
+}
+
+// NewEnumMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewEnumMessageBuf(b []byte) (EnumMessageBuf, error) {
+	r, err := NewEnumMessageRef(b)
+	if err != nil {
+		return EnumMessageBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EnumMessageBufOf encodes the message into a buf.
+func EnumMessageBufOf(v *EnumMessage) (EnumMessageBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return EnumMessageBuf{}, err
+	}
+	return EnumMessageBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EnumMessageBuf) Ref() EnumMessageRef {
+	return EnumMessageRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *EnumMessageBuf) Decode() EnumMessage {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EnumMessageBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EnumMessageBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *EnumMessageBuf) SetOne(v protopacket.Option[colors.Color]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Enum(uint16(v.Value))
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *EnumMessageBuf) SetTwo(v protopacket.Option[[]colors.Color]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		for i0 := range v.Value {
+			e.Enum(uint16(v.Value[i0]))
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *EnumMessageBuf) SetThree(v protopacket.Option[map[colors.Color]colors.Level]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		ents0, ok0 := protopacket.SortedEntries(v.Value, protopacket.Compare[colors.Color])
+		if !ok0 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count0 := len(ents0); count0 > 0 {
+			start0 := e.Reserve(4)
+			for i1 := range count0 {
+				e.Enum(uint16(ents0[i1].Key))
+			}
+			e.End(start0, 0)
+			for i0 := range ents0 {
+				e.Enum(uint16(ents0[i0].Value))
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// EnumMessageBuilder has the fields of a [EnumMessage], to encode the message without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type EnumMessageBuilder struct {
+	// An enum field.
+	One protopacket.Option[colors.Color]
+
+	// A list of enums.
+	Two protopacket.Option[protopacket.Elements[colors.Color]]
+
+	// A map of enum keys & values.
+	Three protopacket.Option[protopacket.Entries[colors.Color, colors.Level]]
+
+	// The fields of tags the schema doesn't have.
+	UnknownFields protopacket.UnknownFields
+}
+
+// MarshalBinary encodes the message.
+func (v *EnumMessageBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the message to the bytes.
+func (v *EnumMessageBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the message, with its unknown fields.
+func (v *EnumMessageBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	var tags [3]uint16
+	n := 0
+	if v.One.Valid {
+		tags[n] = 1
+		n++
+	}
+	if v.Two.Valid {
+		tags[n] = 2
+		n++
+	}
+	if v.Three.Valid {
+		tags[n] = 3
+		n++
+	}
+	m := e.Message(tags[:n], v.UnknownFields)
+	if v.One.Valid {
+		m.Field(1)
+		e.Enum(uint16(v.One.Value))
+	}
+	if v.Two.Valid {
+		m.Field(2)
+		for i0 := range protopacket.Len(v.Two.Value) {
+			el0 := v.Two.Value.At(i0)
+			e.Enum(uint16(el0))
+		}
+	}
+	if v.Three.Valid {
+		m.Field(3)
+		count1 := protopacket.Len(v.Three.Value)
+		compare1 := protopacket.Compare[colors.Color]
+		order1, ok1 := protopacket.Order(count1, func(i, j int) int {
+			return compare1(v.Three.Value.Key(i), v.Three.Value.Key(j))
+		})
+		if !ok1 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count1 > 0 {
+			start1 := e.Reserve(4)
+			for i2 := range count1 {
+				el2 := v.Three.Value.Key(protopacket.At(order1, i2))
+				e.Enum(uint16(el2))
+			}
+			e.End(start1, 0)
+			for i1 := range count1 {
+				el1 := v.Three.Value.Value(protopacket.At(order1, i1))
+				e.Enum(uint16(el1))
+			}
+			e.Limit(start1)
+		}
+	}
+	m.End()
+	e.Exit()
+}
+
+// EnumMessageBuilderOf gets the builder of the message, which reads its fields.
+func EnumMessageBuilderOf(v *EnumMessage) EnumMessageBuilder {
+	var b EnumMessageBuilder
+	b.One = v.One
+	b.Two = protopacket.MapOption(v.Two, func(e0 []colors.Color) protopacket.Elements[colors.Color] {
+		return protopacket.Slice[colors.Color](e0)
+	})
+	b.Three = protopacket.MapOption(v.Three, func(e0 map[colors.Color]colors.Level) protopacket.Entries[colors.Color, colors.Level] {
+		return protopacket.EntriesOf(e0)
+	})
+	b.UnknownFields = v.UnknownFields
+	return b
 }

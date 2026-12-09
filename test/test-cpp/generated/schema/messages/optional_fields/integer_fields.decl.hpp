@@ -6,6 +6,8 @@
 
 namespace messages::optional_fields {
 
+class IntegerFieldsBuf;
+
 /// A message with optional integer fields.
 ///
 /// ```pps
@@ -82,14 +84,214 @@ inline bool operator==(const IntegerFields& a, const IntegerFields& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const IntegerFields& a, const IntegerFields& b);
 
+/// A view of an encoded `IntegerFields`, whose bytes were checked like decoding.
+class IntegerFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<IntegerFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    IntegerFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `IntegerFields`.
+    IntegerFields decode() const;
+
+    /// Copies the bytes to a buf.
+    IntegerFieldsBuf to_buf() const;
+
+    /// An optional `u8` field.
+    std::optional<std::optional<std::uint8_t>> one() const noexcept;
+
+    /// An optional `u16` field.
+    std::optional<std::optional<std::uint16_t>> two() const noexcept;
+
+    /// An optional `u32` field.
+    std::optional<std::optional<std::uint32_t>> three() const noexcept;
+
+    /// An optional `u64` field.
+    std::optional<std::optional<std::uint64_t>> four() const noexcept;
+
+    /// An optional `u128` field.
+    std::optional<std::optional<proto_packet::u128>> five() const noexcept;
+
+    /// An optional `i8` field.
+    std::optional<std::optional<std::int8_t>> six() const noexcept;
+
+    /// An optional `i16` field.
+    std::optional<std::optional<std::int16_t>> seven() const noexcept;
+
+    /// An optional `i32` field.
+    std::optional<std::optional<std::int32_t>> eight() const noexcept;
+
+    /// An optional `i64` field.
+    std::optional<std::optional<std::int64_t>> nine() const noexcept;
+
+    /// An optional `i128` field.
+    std::optional<std::optional<proto_packet::i128>> ten() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<IntegerFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    IntegerFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `IntegerFields` that owns its bytes, which were checked like decoding.
+class IntegerFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<IntegerFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `IntegerFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<IntegerFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    IntegerFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    IntegerFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `IntegerFields`.
+    IntegerFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::optional<std::uint8_t> value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(std::optional<std::uint16_t> value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::optional<std::uint32_t> value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(std::optional<std::uint64_t> value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(std::optional<proto_packet::u128> value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+    /// Sets the `six` field.
+    proto_packet::Error set_six(std::optional<std::int8_t> value);
+
+    /// Clears the `six` field, so it is absent.
+    void clear_six();
+
+    /// Sets the `seven` field.
+    proto_packet::Error set_seven(std::optional<std::int16_t> value);
+
+    /// Clears the `seven` field, so it is absent.
+    void clear_seven();
+
+    /// Sets the `eight` field.
+    proto_packet::Error set_eight(std::optional<std::int32_t> value);
+
+    /// Clears the `eight` field, so it is absent.
+    void clear_eight();
+
+    /// Sets the `nine` field.
+    proto_packet::Error set_nine(std::optional<std::int64_t> value);
+
+    /// Clears the `nine` field, so it is absent.
+    void clear_nine();
+
+    /// Sets the `ten` field.
+    proto_packet::Error set_ten(std::optional<proto_packet::i128> value);
+
+    /// Clears the `ten` field, so it is absent.
+    void clear_ten();
+
+private:
+    friend class proto_packet::Result<IntegerFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    IntegerFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `IntegerFields` to encode, whose values can be borrowed.
+struct IntegerFieldsBuilder {
+    /// An optional `u8` field.
+    std::optional<std::optional<std::uint8_t>> one;
+
+    /// An optional `u16` field.
+    std::optional<std::optional<std::uint16_t>> two;
+
+    /// An optional `u32` field.
+    std::optional<std::optional<std::uint32_t>> three;
+
+    /// An optional `u64` field.
+    std::optional<std::optional<std::uint64_t>> four;
+
+    /// An optional `u128` field.
+    std::optional<std::optional<proto_packet::u128>> five;
+
+    /// An optional `i8` field.
+    std::optional<std::optional<std::int8_t>> six;
+
+    /// An optional `i16` field.
+    std::optional<std::optional<std::int16_t>> seven;
+
+    /// An optional `i32` field.
+    std::optional<std::optional<std::int32_t>> eight;
+
+    /// An optional `i64` field.
+    std::optional<std::optional<std::int64_t>> nine;
+
+    /// An optional `i128` field.
+    std::optional<std::optional<proto_packet::i128>> ten;
+};
+
 } // namespace messages::optional_fields
 
 namespace proto_packet::codec {
 
 /// The codec of `IntegerFields`.
 template <>
-struct Type<::messages::optional_fields::IntegerFields> : Traits {
+struct Type<::messages::optional_fields::IntegerFields> : MessageTraits {
     using Value = ::messages::optional_fields::IntegerFields;
+    using Ref = ::messages::optional_fields::IntegerFieldsRef;
+    using Builder = ::messages::optional_fields::IntegerFieldsBuilder;
 
     static constexpr std::array<std::uint16_t, 10> tags = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 
@@ -98,6 +300,9 @@ struct Type<::messages::optional_fields::IntegerFields> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

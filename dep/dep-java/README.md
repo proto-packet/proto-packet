@@ -33,6 +33,33 @@ of this library. It needs Java 21 & has no dependencies.
 
 A decode error is a `DecodeException` with its `Reason`, & a JSON error is a `JsonException`.
 
+## Forms
+
+A struct, a message or a variant `Point` has forms of its encoding next to its class.
+
+| Form           | Holds                                                                         |
+|----------------|-------------------------------------------------------------------------------|
+| `PointView`    | The getters, which `Point`, `PointRef` & `PointBuf` share.                    |
+| `PointRef`     | Checked bytes, which a getter reads when it is called.                        |
+| `PointBuf`     | Its own bytes, which a setter changes in place or writes again around it.     |
+| `PointMut`     | A struct in the caller's array, with setters of its fixed-size fields.        |
+| `PointBuilder` | The fields as the program has them, encoded without making a `Point`.         |
+
+- A ref accepts exactly the bytes decoding accepts, without decoding them.
+- A nested value of a ref is its ref, & a list, a set or a map is a view that reads its elements.
+- A getter of a variant gets a case (ex: `asCircle()`), & its builder has a factory of each case.
+- A builder takes a nested value as any of its forms, a `Source`, & a list or a map of the program
+  mapped by a function. (ex: `Mapped.list(numbers, String::valueOf)`)
+- Each form encodes to the bytes of the value. In Kotlin a getter is a property & a builder takes
+  named arguments.
+
+```java
+PointRef ref = PointRef.of(bytes);
+PointBuf buf = ref.toBuf();
+buf.setX(ref.x() + 1);
+byte[] line = new LineBuilder(buf, new PointBuilder(3, 4)).encode();
+```
+
 ## Services
 
 A `service Greeter` is an interface `Greeter`, with a function for each call, & a class

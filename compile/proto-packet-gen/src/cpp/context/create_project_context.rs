@@ -1,7 +1,7 @@
 use crate::cpp::{CppGenerator, ProjectContext};
 use crate::{ProjectLayout, fixed_point_names};
 use proto_packet_tree::{
-    LinkedProject, QualifiedName, StructField, TypeDec, TypeTag, Variant, VariantCase,
+    GeneralType, LinkedProject, QualifiedName, StructField, TypeDec, TypeTag, Variant, VariantCase,
     WithTypeName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,11 +11,14 @@ impl CppGenerator {
 
     /// Creates the context of the linked `project`.
     pub(crate) fn project_context(&self, project: &LinkedProject) -> ProjectContext {
+        let layout: ProjectLayout = ProjectLayout::new(project);
+        let self_built: BTreeSet<QualifiedName> = self.self_built_types(project, &layout);
         ProjectContext::new(
-            ProjectLayout::new(project),
+            layout,
             self.type_names(project),
             self.default_cases(project),
             self.first_cases(project),
+            self_built,
         )
     }
 
@@ -29,6 +32,56 @@ impl CppGenerator {
             }
         }
         type_names
+    }
+}
+
+impl CppGenerator {
+    //! Self-Built Types
+
+    /// Gets the name of each type of the `project` that is its own builder, with the `layout`.
+    ///
+    /// # Note
+    /// - A plain struct holds only numbers, enums & self-built types, in arrays & options too.
+    /// - A plain struct holds nothing in a box, so it is cheap to copy.
+    /// - A variant without cases can only be a case it doesn't know.
+    fn self_built_types(
+        &self,
+        project: &LinkedProject,
+        layout: &ProjectLayout,
+    ) -> BTreeSet<QualifiedName> {
+        fixed_point_names(
+            project,
+            |built: &BTreeSet<QualifiedName>, type_dec: &TypeDec| match type_dec {
+                TypeDec::Struct(structure) => {
+                    structure.fields().iter().all(|field: &StructField| {
+                        !layout.is_held_boxed(field.is_boxed(), field.type_tag())
+                            && self.is_self_built_value(built, layout, field.type_tag())
+                    })
+                }
+                TypeDec::Variant(variant) => variant.cases().is_empty(),
+                TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Service(_) => false,
+            },
+        )
+    }
+
+    /// Checks if a value of the `type_tag` is its own builder, when the `built` types are.
+    fn is_self_built_value(
+        &self,
+        built: &BTreeSet<QualifiedName>,
+        layout: &ProjectLayout,
+        type_tag: &TypeTag,
+    ) -> bool {
+        match type_tag {
+            TypeTag::General(general) => {
+                !matches!(general, GeneralType::String | GeneralType::Bitset)
+            }
+            TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => true,
+            TypeTag::Named(name) => layout.is_enum(type_tag) || built.contains(name.value()),
+            TypeTag::Array { base, .. } | TypeTag::Option { base } => {
+                self.is_self_built_value(built, layout, base)
+            }
+            TypeTag::List { .. } | TypeTag::Set { .. } | TypeTag::Map { .. } => false,
+        }
     }
 }
 

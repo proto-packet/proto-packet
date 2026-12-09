@@ -57,23 +57,23 @@ import structs.types.SpecialTypes
 class ListFields
 private constructor(
     /** A list of fixed-size elements. */
-    val one: IntList,
+    override val one: IntList,
     /** A list of `bool` elements. */
-    val two: BooleanList,
+    override val two: BooleanList,
     /** A list of variable-size elements. */
-    val three: List<String>,
+    override val three: List<String>,
     /** A list of fixed-size structs. */
-    val four: List<Point>,
+    override val four: List<Point>,
     /** A list of variable-size structs. */
-    val five: List<SpecialTypes>,
+    override val five: List<SpecialTypes>,
     /** A list of lists. */
-    val six: List<ByteList>,
+    override val six: List<ByteList>,
     /** An optional list. */
-    val seven: ShortList?,
+    override val seven: ShortList?,
     /** A list of elements of no size. */
-    val eight: List<Empty>,
+    override val eight: List<Empty>,
     unit: Unit,
-) : Packet, Comparable<ListFields> {
+) : Packet, Comparable<ListFields>, ListFieldsView {
     /** Creates a new [ListFields]. */
     constructor(
         one: List<Int>,
@@ -246,7 +246,16 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ListFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ListFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    ListFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val THREE_CODEC: Codec<List<String>> = Containers.list(Scalars.STRING)
         private val FOUR_CODEC: Codec<List<Point>> = Containers.list(Point.CODEC)

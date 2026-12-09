@@ -57,12 +57,16 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class ArrayFields implements Packet, Comparable<ArrayFields> {
+public final class ArrayFields implements Packet, Comparable<ArrayFields>, ArrayFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<ArrayFields> CODEC =
-            Named.struct(Codec.VARIABLE, ArrayFields::decode, ArrayFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    ArrayFields::decode,
+                    ArrayFieldsRef::validate,
+                    ArrayFields::readJson);
 
     private static final Codec<FloatList> ONE_CODEC = Lists.f32List(3);
     private static final Codec<BooleanList> TWO_CODEC = Lists.boolList(2);

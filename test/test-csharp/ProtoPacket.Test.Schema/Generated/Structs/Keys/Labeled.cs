@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Keys;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Labeled : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.Labeled>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.Labeled>
+public sealed partial class Labeled : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.Labeled>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.Labeled>, global::ProtoPacket.Test.Structs.Keys.ILabeledView
 {
     /// <summary>
     /// The message field, which is in the tail.
@@ -28,6 +28,9 @@ public sealed partial class Labeled : global::System.IEquatable<global::ProtoPac
     /// The field in the header, which comes first in the bytes.
     /// </summary>
     public required byte Number { get; set; }
+
+    global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Structs.Keys.ILabeledView.Label => Label;
+    byte global::ProtoPacket.Test.Structs.Keys.ILabeledView.Number => Number;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Labeled : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Labeled"/>.
 /// </summary>
-public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Keys.Labeled>
+public readonly struct LabeledCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -200,6 +203,27 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
             Label = global::ProtoPacket.Test.Messages.Nested.LabelCodec.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels),
             Number = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 1);
+        global::System.ReadOnlySpan<byte> tail = source[1..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Test.Messages.Nested.LabelCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.LabeledRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.LabeledRef(source);
     }
 
     /// <summary>
@@ -286,4 +310,290 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
             Number = field1.Required("number"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Labeled"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct LabeledRef : global::ProtoPacket.Test.Structs.Keys.ILabeledView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LabeledRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The message field, which is in the tail.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.LabelRef Label => global::ProtoPacket.Test.Messages.Nested.LabelCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 1, 0));
+
+    /// <summary>
+    /// The field in the header, which comes first in the bytes.
+    /// </summary>
+    public byte Number => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Structs.Keys.ILabeledView.Label => Label;
+    byte global::ProtoPacket.Test.Structs.Keys.ILabeledView.Number => Number;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.LabeledRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, global::ProtoPacket.Test.Structs.Keys.LabeledCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.Labeled Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Labeled"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class LabeledBuf : global::ProtoPacket.Test.Structs.Keys.ILabeledView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private LabeledBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Structs.Keys.ILabeledView.Label => AsRef().Label;
+    byte global::ProtoPacket.Test.Structs.Keys.ILabeledView.Number => AsRef().Number;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static LabeledBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, global::ProtoPacket.Test.Structs.Keys.LabeledCodec>(bytes);
+        return new LabeledBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static LabeledBuf From(global::ProtoPacket.Test.Structs.Keys.Labeled value)
+    {
+        return new LabeledBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static LabeledBuf From(global::ProtoPacket.Test.Structs.Keys.LabeledRef value)
+    {
+        return new LabeledBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.LabeledRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.LabeledRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.LabeledMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.LabeledMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.Labeled Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>label</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLabel(global::ProtoPacket.Test.Messages.Nested.Label value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Messages.Nested.Label, global::ProtoPacket.Test.Messages.Nested.LabelCodec>(ref _bytes, 1, 1, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>number</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNumber(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Labeled"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct LabeledMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LabeledMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.LabeledMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, global::ProtoPacket.Test.Structs.Keys.LabeledCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Keys.LabeledMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.LabeledRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.LabeledRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>number</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNumber(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Labeled"/>, from the values of the program.
+/// </summary>
+public readonly struct LabeledBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.LabeledBuilder>
+{
+    /// <summary>
+    /// The message field, which is in the tail.
+    /// </summary>
+    public required global::ProtoPacket.Test.Messages.Nested.LabelBuilder Label { get; init; }
+
+    /// <summary>
+    /// The field in the header, which comes first in the bytes.
+    /// </summary>
+    public required byte Number { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.LabeledBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.LabeledBuilder, global::ProtoPacket.Test.Structs.Keys.LabeledBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.LabeledBuilder, global::ProtoPacket.Test.Structs.Keys.LabeledBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.LabeledBuilder From(global::ProtoPacket.Test.Structs.Keys.Labeled value)
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.LabeledBuilder
+        {
+            Label = global::ProtoPacket.Test.Messages.Nested.LabelBuilder.From(value.Label),
+            Number = value.Number,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.LabeledBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Keys.LabeledBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Number, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Messages.Nested.LabelBuilder, global::ProtoPacket.Test.Messages.Nested.LabelBuilder>(ref writer, value.Label, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Labeled"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ILabeledView
+{
+    /// <summary>
+    /// The message field, which is in the tail.
+    /// </summary>
+    global::ProtoPacket.Test.Messages.Nested.ILabelView Label { get; }
+
+    /// <summary>
+    /// The field in the header, which comes first in the bytes.
+    /// </summary>
+    byte Number { get; }
 }

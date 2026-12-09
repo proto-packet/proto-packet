@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonWriter;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with deprecated cases, with a value &amp; without one.
@@ -34,11 +35,11 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface Amount extends Packet, Comparable<Amount> {
+public sealed interface Amount extends Packet, Comparable<Amount>, AmountView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<Amount> CODEC = Named.variant(Amount::decode, Amount::readJson);
+    Codec<Amount> CODEC = Named.variant(Amount::decode, AmountRef::validate, Amount::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -46,6 +47,29 @@ public sealed interface Amount extends Packet, Comparable<Amount> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Integer> asNumber() {
+        return this instanceof Number that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    /**
+     * @deprecated The schema deprecates it.
+     */
+    @Override
+    @Deprecated
+    default Optional<Short> asOldNumber() {
+        return this instanceof OldNumber that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    /**
+     * @deprecated The schema deprecates it.
+     */
+    @Override
+    @Deprecated
+    default boolean isNothing() {
+        return this instanceof Nothing;
+    }
 
     @Override
     default int compareTo(Amount other) {

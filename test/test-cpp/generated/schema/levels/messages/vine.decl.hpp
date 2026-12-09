@@ -9,6 +9,8 @@
 
 namespace levels::messages {
 
+class VineBuf;
+
 /// A message that holds itself, with a field of each kind that is a level below it.
 ///
 /// ```pps
@@ -55,14 +57,158 @@ inline bool operator==(const Vine& a, const Vine& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Vine& a, const Vine& b);
 
+/// A view of an encoded `Vine`, whose bytes were checked like decoding.
+class VineRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VineRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VineRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Vine`.
+    Vine decode() const;
+
+    /// Copies the bytes to a buf.
+    VineBuf to_buf() const;
+
+    /// A number, which has no levels.
+    std::optional<std::uint32_t> length() const noexcept;
+
+    /// A struct of one level.
+    std::optional<::levels::structs::LeafRef> leaf() const noexcept;
+
+    /// A struct of one or two levels.
+    std::optional<::levels::structs::BudRef> bud() const noexcept;
+
+    /// A list of structs of one or two levels.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>>> buds() const noexcept;
+
+    /// The next vine.
+    std::optional<::levels::messages::VineRef> next() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<VineRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    VineRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Vine` that owns its bytes, which were checked like decoding.
+class VineBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<VineBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Vine`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<VineBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    VineBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    VineRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Vine`.
+    Vine decode() const;
+
+    /// Sets the `length` field.
+    proto_packet::Error set_length(std::uint32_t value);
+
+    /// Clears the `length` field, so it is absent.
+    void clear_length();
+
+    /// Sets the `leaf` field.
+    template <typename S>
+    proto_packet::Error set_leaf(const S& value);
+
+    /// Clears the `leaf` field, so it is absent.
+    void clear_leaf();
+
+    /// Sets the `bud` field.
+    template <typename S>
+    proto_packet::Error set_bud(const S& value);
+
+    /// Clears the `bud` field, so it is absent.
+    void clear_bud();
+
+    /// Sets the `buds` field.
+    template <typename S>
+    proto_packet::Error set_buds(const S& value);
+
+    /// Clears the `buds` field, so it is absent.
+    void clear_buds();
+
+    /// Sets the `next` field.
+    template <typename S>
+    proto_packet::Error set_next(const S& value);
+
+    /// Clears the `next` field, so it is absent.
+    void clear_next();
+
+private:
+    friend class proto_packet::Result<VineBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    VineBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Vine` to encode, whose values can be borrowed.
+struct VineBuilder {
+    /// A number, which has no levels.
+    std::optional<std::uint32_t> length;
+
+    /// A struct of one level.
+    std::optional<::levels::structs::Leaf> leaf;
+
+    /// A struct of one or two levels.
+    std::optional<::levels::structs::Bud> bud;
+
+    /// A list of structs of one or two levels.
+    std::optional<proto_packet::build::List<::levels::structs::Bud>> buds;
+
+    /// The next vine.
+    std::optional<std::reference_wrapper<const ::levels::messages::VineBuilder>> next;
+};
+
 } // namespace levels::messages
 
 namespace proto_packet::codec {
 
 /// The codec of `Vine`.
 template <>
-struct Type<::levels::messages::Vine> : Traits {
+struct Type<::levels::messages::Vine> : MessageTraits {
     using Value = ::levels::messages::Vine;
+    using Ref = ::levels::messages::VineRef;
+    using Builder = ::levels::messages::VineBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
 
@@ -71,6 +217,9 @@ struct Type<::levels::messages::Vine> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

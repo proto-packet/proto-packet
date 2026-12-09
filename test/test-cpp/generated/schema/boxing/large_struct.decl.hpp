@@ -6,6 +6,8 @@
 
 namespace boxing {
 
+class LargeStructBuf;
+
 /// A struct with a boxed array larger than the stack of a test thread.
 ///
 /// ```pps
@@ -25,6 +27,131 @@ inline bool operator==(const LargeStruct& a, const LargeStruct& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const LargeStruct& a, const LargeStruct& b);
 
+/// A view of an encoded `LargeStruct`, whose bytes were checked like decoding.
+class LargeStructRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LargeStructRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LargeStructRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `LargeStruct`.
+    LargeStruct decode() const;
+
+    /// Copies the bytes to a buf.
+    LargeStructBuf to_buf() const;
+
+    /// An array of 4 MiB.
+    std::span<const std::uint8_t, 4194304> large() const noexcept;
+
+private:
+    friend class proto_packet::Result<LargeStructRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LargeStructRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `LargeStruct` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class LargeStructMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LargeStructMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LargeStructMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    LargeStructRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `LargeStruct`.
+    LargeStruct decode() const;
+
+    /// Sets the `large` field.
+    proto_packet::Error set_large(std::span<const std::uint8_t, 4194304> value);
+
+private:
+    friend class proto_packet::Result<LargeStructMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LargeStructMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `LargeStruct` that owns its bytes, which were checked like decoding.
+class LargeStructBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LargeStructBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `LargeStruct`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<LargeStructBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LargeStructBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    LargeStructRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    LargeStructMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `LargeStruct`.
+    LargeStruct decode() const;
+
+    /// Sets the `large` field.
+    proto_packet::Error set_large(std::span<const std::uint8_t, 4194304> value);
+
+private:
+    friend class proto_packet::Result<LargeStructBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    LargeStructBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `LargeStruct` to encode, whose values can be borrowed.
+struct LargeStructBuilder {
+    /// An array of 4 MiB.
+    std::span<const std::uint8_t, 4194304> large;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -33,6 +160,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::boxing::LargeStruct> : FixedTraits<4194304> {
     using Value = ::boxing::LargeStruct;
+    using Ref = ::boxing::LargeStructRef;
+    using Builder = ::boxing::LargeStructBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -40,6 +169,10 @@ struct Type<::boxing::LargeStruct> : FixedTraits<4194304> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

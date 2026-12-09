@@ -29,8 +29,9 @@ export interface VersionOne {
 }
 
 /** The codec of {@link VersionOne}, with its binary & JSON functions. */
-export const VersionOne: pp.Message<VersionOne> = pp.message({
+export const VersionOne: pp.Message<VersionOne, VersionOneRef> = pp.message({
   fields: ['id:2?', 'name:4?'],
+  ref: () => VersionOneRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, VersionOne.tags);
@@ -65,6 +66,20 @@ export const VersionOne: pp.Message<VersionOne> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 2:
+          m.fixed(4);
+          break;
+        case 4:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.id !== undefined) {
@@ -79,6 +94,59 @@ export const VersionOne: pp.Message<VersionOne> = pp.message({
     return { id: pp.field(pp.u32, f[0], levels), name: pp.field(pp.string, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link VersionOne}, which its native value & its forms have. */
+export interface VersionOneView {
+  /** The id. */
+  readonly id?: number | undefined;
+
+  /** The name. */
+  readonly name?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link VersionOne}, which finds each field when it is got. */
+export class VersionOneRef extends pp.MessageRef<VersionOne> implements VersionOneView {
+  protected override get $type(): pp.Message<VersionOne, VersionOneRef> {
+    return VersionOne;
+  }
+
+  /** The id. */
+  get id(): number | undefined {
+    return this.$get(2, pp.u32);
+  }
+
+  /** The name. */
+  get name(): string | undefined {
+    return this.$get(4, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link VersionOne}, which owns its bytes & sets each field. */
+export class VersionOneBuf extends VersionOneRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get id(): number | undefined {
+    return super.id;
+  }
+
+  override set id(value: number | undefined) {
+    this.$set(2, pp.u32, value);
+  }
+
+  override get name(): string | undefined {
+    return super.name;
+  }
+
+  override set name(value: string | undefined) {
+    this.$set(4, pp.string, value);
+  }
+}
 
 /**
  * A later version of the message, with fields before, between & after the first ones.
@@ -123,8 +191,9 @@ export interface VersionTwo {
 }
 
 /** The codec of {@link VersionTwo}, with its binary & JSON functions. */
-export const VersionTwo: pp.Message<VersionTwo> = pp.message({
+export const VersionTwo: pp.Message<VersionTwo, VersionTwoRef> = pp.message({
   fields: ['is_new:1?', 'id:2?', 'score:3?', 'name:4?', 'notes:5?'],
+  ref: () => VersionTwoRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, VersionTwo.tags);
@@ -183,6 +252,29 @@ export const VersionTwo: pp.Message<VersionTwo> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.bool(m.fixed(1));
+          break;
+        case 2:
+          m.fixed(4);
+          break;
+        case 3:
+          r.f32(m.fixed(4));
+          break;
+        case 4:
+          r.utf8(m.start, m.end);
+          break;
+        case 5:
+          listString.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.isNew !== undefined) {
@@ -212,3 +304,104 @@ export const VersionTwo: pp.Message<VersionTwo> = pp.message({
     };
   },
 });
+
+/** The read-only fields of {@link VersionTwo}, which its native value & its forms have. */
+export interface VersionTwoView {
+  /** If the message is new. */
+  readonly isNew?: boolean | undefined;
+
+  /** The id. */
+  readonly id?: number | undefined;
+
+  /** The score. */
+  readonly score?: number | undefined;
+
+  /** The name. */
+  readonly name?: string | undefined;
+
+  /** The notes. */
+  readonly notes?: pp.ListView<string> | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link VersionTwo}, which finds each field when it is got. */
+export class VersionTwoRef extends pp.MessageRef<VersionTwo> implements VersionTwoView {
+  protected override get $type(): pp.Message<VersionTwo, VersionTwoRef> {
+    return VersionTwo;
+  }
+
+  /** If the message is new. */
+  get isNew(): boolean | undefined {
+    return this.$get(1, pp.bool);
+  }
+
+  /** The id. */
+  get id(): number | undefined {
+    return this.$get(2, pp.u32);
+  }
+
+  /** The score. */
+  get score(): number | undefined {
+    return this.$get(3, pp.f32);
+  }
+
+  /** The name. */
+  get name(): string | undefined {
+    return this.$get(4, pp.string);
+  }
+
+  /** The notes. */
+  get notes(): pp.ListView<string> | undefined {
+    return this.$get(5, listString);
+  }
+}
+
+/** A buf of an encoded {@link VersionTwo}, which owns its bytes & sets each field. */
+export class VersionTwoBuf extends VersionTwoRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get isNew(): boolean | undefined {
+    return super.isNew;
+  }
+
+  override set isNew(value: boolean | undefined) {
+    this.$set(1, pp.bool, value);
+  }
+
+  override get id(): number | undefined {
+    return super.id;
+  }
+
+  override set id(value: number | undefined) {
+    this.$set(2, pp.u32, value);
+  }
+
+  override get score(): number | undefined {
+    return super.score;
+  }
+
+  override set score(value: number | undefined) {
+    this.$set(3, pp.f32, value);
+  }
+
+  override get name(): string | undefined {
+    return super.name;
+  }
+
+  override set name(value: string | undefined) {
+    this.$set(4, pp.string, value);
+  }
+
+  override get notes(): pp.ListView<string> | undefined {
+    return super.notes;
+  }
+
+  override set notes(value: pp.Build<string[]> | undefined) {
+    this.$set(5, listString, value);
+  }
+}

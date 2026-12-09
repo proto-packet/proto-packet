@@ -28,7 +28,42 @@ export interface Vec3 {
 }
 
 /** The codec of {@link Vec3}, with its binary & JSON functions. */
-export declare const Vec3: pp.Struct<Vec3>;
+export declare const Vec3: pp.Struct<Vec3, Vec3Ref>;
+
+/** The read-only fields of {@link Vec3}, which its native value & its forms have. */
+export interface Vec3View {
+  /** A field renamed in JavaScript. */
+  readonly first: number;
+
+  /** A field in snake case. */
+  readonly setY: number;
+}
+
+/** A ref of an encoded {@link Vec3}, which reads each field when it is got. */
+export declare class Vec3Ref extends pp.PacketRef<Vec3> implements Vec3View {
+  protected get $type(): pp.Struct<Vec3, Vec3Ref>;
+
+  /** A field renamed in JavaScript. */
+  get first(): number;
+
+  /** A field in snake case. */
+  get setY(): number;
+}
+
+/** A ref of an encoded {@link Vec3} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class Vec3Mut extends Vec3Ref {
+  get first(): number;
+  set first(value: number);
+
+  get setY(): number;
+  set setY(value: number);
+}
+
+/** A buf of an encoded {@link Vec3}, which owns its bytes & sets each field. */
+export declare class Vec3Buf extends Vec3Mut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct that has the name of a type the generated code uses.
@@ -52,7 +87,42 @@ export interface Map_ {
 }
 
 /** The codec of {@link Map_}, with its binary & JSON functions. */
-export declare const Map_: pp.Struct<Map_>;
+export declare const Map_: pp.Struct<Map_, MapRef>;
+
+/** The read-only fields of {@link Map_}, which its native value & its forms have. */
+export interface MapView {
+  /** A field named like a member of every object. */
+  readonly toString_: number;
+
+  /** A field named like the constructor of every object. */
+  readonly constructor_: number;
+}
+
+/** A ref of an encoded {@link Map_}, which reads each field when it is got. */
+export declare class MapRef extends pp.PacketRef<Map_> implements MapView {
+  protected get $type(): pp.Struct<Map_, MapRef>;
+
+  /** A field named like a member of every object. */
+  get toString_(): number;
+
+  /** A field named like the constructor of every object. */
+  get constructor_(): number;
+}
+
+/** A ref of an encoded {@link Map_} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class MapMut extends MapRef {
+  get toString_(): number;
+  set toString_(value: number);
+
+  get constructor_(): number;
+  set constructor_(value: number);
+}
+
+/** A buf of an encoded {@link Map_}, which owns its bytes & sets each field. */
+export declare class MapBuf extends MapMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A message with a renamed field & a field of a renamed type.
@@ -87,7 +157,51 @@ export interface Labeled {
 }
 
 /** The codec of {@link Labeled}, with its binary & JSON functions. */
-export declare const Labeled: pp.Message<Labeled>;
+export declare const Labeled: pp.Message<Labeled, LabeledRef>;
+
+/** The read-only fields of {@link Labeled}, which its native value & its forms have. */
+export interface LabeledView {
+  /** A field renamed in JavaScript, with a rename in snake case like a name in the schema. */
+  readonly pageTitle?: string | undefined;
+
+  /** A field of a renamed type. */
+  readonly coords?: Vec3View | undefined;
+
+  /** A field of a type with an escaped name. */
+  readonly map?: MapView | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Labeled}, which finds each field when it is got. */
+export declare class LabeledRef extends pp.MessageRef<Labeled> implements LabeledView {
+  protected get $type(): pp.Message<Labeled, LabeledRef>;
+
+  /** A field renamed in JavaScript, with a rename in snake case like a name in the schema. */
+  get pageTitle(): string | undefined;
+
+  /** A field of a renamed type. */
+  get coords(): Vec3Ref | undefined;
+
+  /** A field of a type with an escaped name. */
+  get map(): MapRef | undefined;
+}
+
+/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+export declare class LabeledBuf extends LabeledRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get pageTitle(): string | undefined;
+  set pageTitle(value: string | undefined);
+
+  get coords(): Vec3Ref | undefined;
+  set coords(value: pp.Build<Vec3> | undefined);
+
+  get map(): MapRef | undefined;
+  set map(value: pp.Build<Map_> | undefined);
+}
 
 /**
  * An enum renamed in JavaScript, with a renamed case.
@@ -145,7 +259,33 @@ export type Value =
   | pp.UnknownCase;
 
 /** The codec of {@link Value}, with its binary & JSON functions. */
-export declare const Value: pp.Variant<Value>;
+export declare const Value: pp.Variant<Value, ValueRef, ValueBuf>;
+
+/** The read-only cases of {@link Value}, which its native value & its forms have. */
+export type ValueView =
+  | {
+      /** A case renamed in JavaScript. */
+      readonly case: 'Int';
+      readonly value: number;
+    }
+  | {
+      /** A case of a renamed enum. */
+      readonly case: 'Shade';
+      readonly value: Tone;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Value}, with its case & the view of its value. */
+export type ValueRef = pp.VariantRef<Value> & ValueView;
+
+/** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */
+export type ValueBuf = pp.VariantBuf<Value> & ValueView;
+
+/** The class of the refs of {@link Value}. */
+export declare const ValueRef: pp.PacketClass<Value, ValueRef>;
+
+/** The class of the bufs of {@link Value}. */
+export declare const ValueBuf: pp.PacketClass<Value, ValueBuf>;
 
 /**
  * A service renamed in JavaScript, with a renamed call & calls named like members of every object.

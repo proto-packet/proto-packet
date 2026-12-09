@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Messages.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class IntegerFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Fields.IntegerFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Fields.IntegerFields>
+public sealed partial class IntegerFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Fields.IntegerFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Fields.IntegerFields>, global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -99,6 +99,17 @@ public sealed partial class IntegerFields : global::System.IEquatable<global::Pr
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    byte? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.One => One;
+    ushort? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Two => Two;
+    uint? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Three => Three;
+    ulong? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Four => Four;
+    global::System.UInt128? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Five => Five;
+    sbyte? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Six => Six;
+    short? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Seven => Seven;
+    int? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Eight => Eight;
+    long? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Nine => Nine;
+    global::System.Int128? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Ten => Ten;
 
     /// <summary>
     /// Encodes the value.
@@ -240,7 +251,7 @@ public sealed partial class IntegerFields : global::System.IEquatable<global::Pr
 /// <summary>
 /// The codec of <see cref="IntegerFields"/>.
 /// </summary>
-public readonly struct IntegerFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Fields.IntegerFields>
+public readonly struct IntegerFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Fields.IntegerFields, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -366,6 +377,59 @@ public readonly struct IntegerFieldsCodec : global::ProtoPacket.Codecs.ICodec<gl
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>.Validate(field, levels);
+                    break;
+                case 5:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>.Validate(field, levels);
+                    break;
+                case 6:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<sbyte, global::ProtoPacket.Codecs.I8Codec>.Validate(field, levels);
+                    break;
+                case 7:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<short, global::ProtoPacket.Codecs.I16Codec>.Validate(field, levels);
+                    break;
+                case 8:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<int, global::ProtoPacket.Codecs.I32Codec>.Validate(field, levels);
+                    break;
+                case 9:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<long, global::ProtoPacket.Codecs.I64Codec>.Validate(field, levels);
+                    break;
+                case 10:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef(source);
     }
 
     /// <summary>
@@ -625,4 +689,591 @@ public readonly struct IntegerFieldsCodec : global::ProtoPacket.Codecs.ICodec<gl
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="IntegerFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct IntegerFieldsRef : global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal IntegerFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A `u8` field.
+    /// </summary>
+    public byte? One => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A `u16` field.
+    /// </summary>
+    public ushort? Two => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A `u32` field.
+    /// </summary>
+    public uint? Three => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A `u64` field.
+    /// </summary>
+    public ulong? Four => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<ulong, global::ProtoPacket.Codecs.U64Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A `u128` field.
+    /// </summary>
+    public global::System.UInt128? Five => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// An `i8` field.
+    /// </summary>
+    public sbyte? Six => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 6, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<sbyte, global::ProtoPacket.Codecs.I8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// An `i16` field.
+    /// </summary>
+    public short? Seven => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 7, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<short, global::ProtoPacket.Codecs.I16Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// An `i32` field.
+    /// </summary>
+    public int? Eight => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 8, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<int, global::ProtoPacket.Codecs.I32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// An `i64` field.
+    /// </summary>
+    public long? Nine => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 9, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<long, global::ProtoPacket.Codecs.I64Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// An `i128` field.
+    /// </summary>
+    public global::System.Int128? Ten => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 10, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    byte? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.One => One;
+    ushort? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Two => Two;
+    uint? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Three => Three;
+    ulong? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Four => Four;
+    global::System.UInt128? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Five => Five;
+    sbyte? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Six => Six;
+    short? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Seven => Seven;
+    int? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Eight => Eight;
+    long? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Nine => Nine;
+    global::System.Int128? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Ten => Ten;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Fields.IntegerFields, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Fields.IntegerFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Fields.IntegerFields, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="IntegerFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class IntegerFieldsBuf : global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private IntegerFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.One => AsRef().One;
+    ushort? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Two => AsRef().Two;
+    uint? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Three => AsRef().Three;
+    ulong? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Four => AsRef().Four;
+    global::System.UInt128? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Five => AsRef().Five;
+    sbyte? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Six => AsRef().Six;
+    short? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Seven => AsRef().Seven;
+    int? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Eight => AsRef().Eight;
+    long? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Nine => AsRef().Nine;
+    global::System.Int128? global::ProtoPacket.Test.Messages.Fields.IIntegerFieldsView.Ten => AsRef().Ten;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static IntegerFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Fields.IntegerFields, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsCodec>(bytes);
+        return new IntegerFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static IntegerFieldsBuf From(global::ProtoPacket.Test.Messages.Fields.IntegerFields value)
+    {
+        return new IntegerFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Fields.IntegerFields, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static IntegerFieldsBuf From(global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef value)
+    {
+        return new IntegerFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Fields.IntegerFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Fields.IntegerFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Fields.IntegerFields, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(ushort? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<ushort, global::ProtoPacket.Codecs.U16Codec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(uint? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(ulong? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<ulong, global::ProtoPacket.Codecs.U64Codec>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::System.UInt128? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>(ref _bytes, 5, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(sbyte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<sbyte, global::ProtoPacket.Codecs.I8Codec>(ref _bytes, 6, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 6);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(short? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<short, global::ProtoPacket.Codecs.I16Codec>(ref _bytes, 7, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 7);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(int? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<int, global::ProtoPacket.Codecs.I32Codec>(ref _bytes, 8, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 8);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNine(long? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<long, global::ProtoPacket.Codecs.I64Codec>(ref _bytes, 9, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 9);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>ten</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTen(global::System.Int128? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>(ref _bytes, 10, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 10);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="IntegerFields"/>, from the values of the program.
+/// </summary>
+public readonly struct IntegerFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder>
+{
+    /// <summary>
+    /// A `u8` field.
+    /// </summary>
+    public byte? One { get; init; }
+
+    /// <summary>
+    /// A `u16` field.
+    /// </summary>
+    public ushort? Two { get; init; }
+
+    /// <summary>
+    /// A `u32` field.
+    /// </summary>
+    public uint? Three { get; init; }
+
+    /// <summary>
+    /// A `u64` field.
+    /// </summary>
+    public ulong? Four { get; init; }
+
+    /// <summary>
+    /// A `u128` field.
+    /// </summary>
+    public global::System.UInt128? Five { get; init; }
+
+    /// <summary>
+    /// An `i8` field.
+    /// </summary>
+    public sbyte? Six { get; init; }
+
+    /// <summary>
+    /// An `i16` field.
+    /// </summary>
+    public short? Seven { get; init; }
+
+    /// <summary>
+    /// An `i32` field.
+    /// </summary>
+    public int? Eight { get; init; }
+
+    /// <summary>
+    /// An `i64` field.
+    /// </summary>
+    public long? Nine { get; init; }
+
+    /// <summary>
+    /// An `i128` field.
+    /// </summary>
+    public global::System.Int128? Ten { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder From(global::ProtoPacket.Test.Messages.Fields.IntegerFields value)
+    {
+        return new global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+            Three = value.Three,
+            Four = value.Four,
+            Five = value.Five,
+            Six = value.Six,
+            Seven = value.Seven,
+            Eight = value.Eight,
+            Nine = value.Nine,
+            Ten = value.Ten,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Fields.IntegerFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.One is not null ? 1UL << 0 : 0;
+        bits |= value.Two is not null ? 1UL << 1 : 0;
+        bits |= value.Three is not null ? 1UL << 2 : 0;
+        bits |= value.Four is not null ? 1UL << 3 : 0;
+        bits |= value.Five is not null ? 1UL << 4 : 0;
+        bits |= value.Six is not null ? 1UL << 5 : 0;
+        bits |= value.Seven is not null ? 1UL << 6 : 0;
+        bits |= value.Eight is not null ? 1UL << 7 : 0;
+        bits |= value.Nine is not null ? 1UL << 8 : 0;
+        bits |= value.Ten is not null ? 1UL << 9 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.One is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value0, levels);
+        }
+        if (value.Two is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<ushort, global::ProtoPacket.Codecs.U16Codec>(ref writer, value1, levels);
+        }
+        if (value.Three is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value2, levels);
+        }
+        if (value.Four is { } value3)
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<ulong, global::ProtoPacket.Codecs.U64Codec>(ref writer, value3, levels);
+        }
+        if (value.Five is { } value4)
+        {
+            message.Field(ref writer, 5);
+            global::ProtoPacket.Codecs.Encoders.Write<global::System.UInt128, global::ProtoPacket.Codecs.U128Codec>(ref writer, value4, levels);
+        }
+        if (value.Six is { } value5)
+        {
+            message.Field(ref writer, 6);
+            global::ProtoPacket.Codecs.Encoders.Write<sbyte, global::ProtoPacket.Codecs.I8Codec>(ref writer, value5, levels);
+        }
+        if (value.Seven is { } value6)
+        {
+            message.Field(ref writer, 7);
+            global::ProtoPacket.Codecs.Encoders.Write<short, global::ProtoPacket.Codecs.I16Codec>(ref writer, value6, levels);
+        }
+        if (value.Eight is { } value7)
+        {
+            message.Field(ref writer, 8);
+            global::ProtoPacket.Codecs.Encoders.Write<int, global::ProtoPacket.Codecs.I32Codec>(ref writer, value7, levels);
+        }
+        if (value.Nine is { } value8)
+        {
+            message.Field(ref writer, 9);
+            global::ProtoPacket.Codecs.Encoders.Write<long, global::ProtoPacket.Codecs.I64Codec>(ref writer, value8, levels);
+        }
+        if (value.Ten is { } value9)
+        {
+            message.Field(ref writer, 10);
+            global::ProtoPacket.Codecs.Encoders.Write<global::System.Int128, global::ProtoPacket.Codecs.I128Codec>(ref writer, value9, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="IntegerFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IIntegerFieldsView
+{
+    /// <summary>
+    /// A `u8` field.
+    /// </summary>
+    byte? One { get; }
+
+    /// <summary>
+    /// A `u16` field.
+    /// </summary>
+    ushort? Two { get; }
+
+    /// <summary>
+    /// A `u32` field.
+    /// </summary>
+    uint? Three { get; }
+
+    /// <summary>
+    /// A `u64` field.
+    /// </summary>
+    ulong? Four { get; }
+
+    /// <summary>
+    /// A `u128` field.
+    /// </summary>
+    global::System.UInt128? Five { get; }
+
+    /// <summary>
+    /// An `i8` field.
+    /// </summary>
+    sbyte? Six { get; }
+
+    /// <summary>
+    /// An `i16` field.
+    /// </summary>
+    short? Seven { get; }
+
+    /// <summary>
+    /// An `i32` field.
+    /// </summary>
+    int? Eight { get; }
+
+    /// <summary>
+    /// An `i64` field.
+    /// </summary>
+    long? Nine { get; }
+
+    /// <summary>
+    /// An `i128` field.
+    /// </summary>
+    global::System.Int128? Ten { get; }
 }

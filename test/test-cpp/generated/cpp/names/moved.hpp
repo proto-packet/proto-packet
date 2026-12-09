@@ -18,6 +18,63 @@ inline std::strong_ordering operator<=>(const Moved& a, const Moved& b) {
     return proto_packet::compare(a.y, b.y);
 }
 
+inline proto_packet::Result<MovedRef> MovedRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::app::model::names::Moved>, MovedRef>(bytes);
+}
+
+inline Moved MovedRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::app::model::names::Moved>>(encoded_);
+}
+
+inline MovedBuf MovedRef::to_buf() const {
+    return proto_packet::codec::copied_buf<MovedBuf>(encoded_);
+}
+
+inline std::uint32_t MovedRef::first() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(0, 4));
+}
+
+inline std::uint32_t MovedRef::y() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(4, 4));
+}
+
+inline proto_packet::Result<MovedMut> MovedMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::app::model::names::Moved>, MovedMut>(bytes);
+}
+
+inline Moved MovedMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error MovedMut::set_first(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Error MovedMut::set_y(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 4, value);
+}
+
+inline proto_packet::Result<MovedBuf> MovedBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::app::model::names::Moved>, MovedBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<MovedBuf> MovedBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::app::model::names::Moved>, MovedBuf>(source);
+}
+
+inline Moved MovedBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error MovedBuf::set_first(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Error MovedBuf::set_y(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 4, value);
+}
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {
@@ -93,6 +150,23 @@ inline Error Type<::app::model::names::Moved>::read_json(JsonReader& in, Value& 
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::app::model::names::Moved>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U32>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::app::model::names::Moved>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

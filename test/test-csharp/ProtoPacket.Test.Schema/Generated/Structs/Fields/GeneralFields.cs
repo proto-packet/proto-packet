@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Structs.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class GeneralFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.GeneralFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.GeneralFields>
+public sealed partial class GeneralFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.GeneralFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.GeneralFields>, global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView
 {
     /// <summary>
     /// A `bool` field.
@@ -44,6 +44,11 @@ public sealed partial class GeneralFields : global::System.IEquatable<global::Pr
     /// A `string` field.
     /// </summary>
     public required string Four { get; set; }
+
+    bool global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.One => One;
+    global::System.Guid global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Two => Two;
+    global::System.Text.Rune global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Three => Three;
+    string global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Four => Four;
 
     /// <summary>
     /// Encodes the value.
@@ -185,7 +190,7 @@ public sealed partial class GeneralFields : global::System.IEquatable<global::Pr
 /// <summary>
 /// The codec of <see cref="GeneralFields"/>.
 /// </summary>
-public readonly struct GeneralFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Fields.GeneralFields>
+public readonly struct GeneralFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Fields.GeneralFields, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -224,6 +229,29 @@ public readonly struct GeneralFieldsCodec : global::ProtoPacket.Codecs.ICodec<gl
             Three = global::ProtoPacket.Codecs.CharCodec.Read(source.Slice(16, 4), levels),
             Four = global::ProtoPacket.Codecs.StringCodec.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 21);
+        global::System.ReadOnlySpan<byte> tail = source[21..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[20], 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.Validate(source.Slice(0, 16), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>.Validate(source.Slice(16, 4), levels);
+        global::ProtoPacket.Codecs.StringCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef(source);
     }
 
     /// <summary>
@@ -346,4 +374,362 @@ public readonly struct GeneralFieldsCodec : global::ProtoPacket.Codecs.ICodec<gl
             Four = field3.Required("four"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="GeneralFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct GeneralFieldsRef : global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal GeneralFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A `bool` field.
+    /// </summary>
+    public bool One => (_bytes.Span[20] & 0x01) != 0;
+
+    /// <summary>
+    /// A `uuid` field.
+    /// </summary>
+    public global::System.Guid Two => global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.ReadRef(_bytes.Slice(0, 16));
+
+    /// <summary>
+    /// A `char` field.
+    /// </summary>
+    public global::System.Text.Rune Three => global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>.ReadRef(_bytes.Slice(16, 4));
+
+    /// <summary>
+    /// A `string` field.
+    /// </summary>
+    public string Four => global::ProtoPacket.Codecs.StringCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[21..], 1, 0));
+
+    bool global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.One => One;
+    global::System.Guid global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Two => Two;
+    global::System.Text.Rune global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Three => Three;
+    string global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Four => Four;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Fields.GeneralFields, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.GeneralFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Fields.GeneralFields, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="GeneralFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class GeneralFieldsBuf : global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private GeneralFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    bool global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.One => AsRef().One;
+    global::System.Guid global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Two => AsRef().Two;
+    global::System.Text.Rune global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Three => AsRef().Three;
+    string global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView.Four => AsRef().Four;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static GeneralFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Fields.GeneralFields, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsCodec>(bytes);
+        return new GeneralFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static GeneralFieldsBuf From(global::ProtoPacket.Test.Structs.Fields.GeneralFields value)
+    {
+        return new GeneralFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Fields.GeneralFields, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static GeneralFieldsBuf From(global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef value)
+    {
+        return new GeneralFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.GeneralFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.GeneralFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.GeneralFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Fields.GeneralFields, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 20, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::System.Guid value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(new global::System.Span<byte>(_bytes, 0, 16), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Text.Rune value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(new global::System.Span<byte>(_bytes, 16, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(string value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 21, 1, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="GeneralFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct GeneralFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal GeneralFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Fields.GeneralFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Fields.GeneralFields, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Fields.GeneralFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.GeneralFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 20, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::System.Guid value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(_bytes.Span.Slice(0, 16), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Text.Rune value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(_bytes.Span.Slice(16, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="GeneralFields"/>, from the values of the program.
+/// </summary>
+public readonly struct GeneralFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder>
+{
+    /// <summary>
+    /// A `bool` field.
+    /// </summary>
+    public required bool One { get; init; }
+
+    /// <summary>
+    /// A `uuid` field.
+    /// </summary>
+    public required global::System.Guid Two { get; init; }
+
+    /// <summary>
+    /// A `char` field.
+    /// </summary>
+    public required global::System.Text.Rune Three { get; init; }
+
+    /// <summary>
+    /// A `string` field.
+    /// </summary>
+    public required string Four { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder From(global::ProtoPacket.Test.Structs.Fields.GeneralFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+            Three = value.Three,
+            Four = value.Four,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Fields.GeneralFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(ref writer, value.Two, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(ref writer, value.Three, levels);
+        int bits0 = 0;
+        bits0 |= value.One ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value.Four, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="GeneralFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IGeneralFieldsView
+{
+    /// <summary>
+    /// A `bool` field.
+    /// </summary>
+    bool One { get; }
+
+    /// <summary>
+    /// A `uuid` field.
+    /// </summary>
+    global::System.Guid Two { get; }
+
+    /// <summary>
+    /// A `char` field.
+    /// </summary>
+    global::System.Text.Rune Three { get; }
+
+    /// <summary>
+    /// A `string` field.
+    /// </summary>
+    string Four { get; }
 }

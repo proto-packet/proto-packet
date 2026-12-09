@@ -30,6 +30,63 @@ inline std::strong_ordering operator<=>(const Amount& a, const Amount& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::deprecated::Amount>>(a, b);
 }
 
+inline proto_packet::Result<AmountRef> AmountRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::deprecated::Amount>, AmountRef>(bytes);
+}
+
+inline Amount AmountRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::deprecated::Amount>>(encoded_);
+}
+
+inline AmountBuf AmountRef::to_buf() const {
+    return proto_packet::codec::copied_buf<AmountBuf>(encoded_);
+}
+
+inline std::uint16_t AmountRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes AmountRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::uint32_t> AmountRef::as_number() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U32>(encoded_, 1);
+}
+
+inline std::optional<std::uint16_t> AmountRef::as_old_number() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U16>(encoded_, 2);
+}
+
+inline bool AmountRef::is_nothing() const noexcept {
+    return tag() == 3;
+}
+
+inline proto_packet::Result<AmountBuf> AmountBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::deprecated::Amount>, AmountBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<AmountBuf> AmountBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::deprecated::Amount>, AmountBuf>(source);
+}
+
+inline Amount AmountBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error AmountBuf::set_number(std::uint32_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+inline proto_packet::Error AmountBuf::set_old_number(std::uint16_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U16>(encoded_, 2, value);
+}
+
+inline void AmountBuf::set_nothing() {
+    proto_packet::codec::set_empty_case(encoded_, 3);
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {
@@ -179,6 +236,74 @@ inline Error Type<::deprecated::Amount>::read_json(JsonReader& in, Value& value,
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::deprecated::Amount>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<U32>(rest, levels);
+        }
+        case 2: {
+            return check_value<U16>(rest, levels);
+        }
+        case 3: {
+            return read_empty_case(rest);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::deprecated::Amount>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<U16>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::deprecated::Amount>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<U32>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<U16>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        default: {
+            return write_tag(out, 3);
+        }
+    }
 }
 
 } // namespace proto_packet::codec

@@ -2,18 +2,18 @@
 
 import * as pp from 'proto-packet';
 
-const optionU8 = pp.option(pp.u8);
-const optionBool = pp.option(pp.bool);
-const array2OptionBool = pp.array(optionBool, 2);
 const optionU32 = pp.option(pp.u32);
 const listOptionU32 = pp.list(optionU32);
 const optionString = pp.option(pp.string);
 const array3OptionString = pp.array(optionString, 3);
+const optionU8 = pp.option(pp.u8);
 const mapOptionU8OptionString = pp.map(optionU8, optionString);
 const optionColor = pp.option(() => Color);
 const listOptionColor = pp.list(optionColor);
 const optionShape = pp.option(() => Shape);
 const listOptionShape = pp.list(optionShape);
+const optionBool = pp.option(pp.bool);
+const array2OptionBool = pp.array(optionBool, 2);
 
 /**
  * An enum for the optional values.
@@ -65,7 +65,7 @@ export type Shape =
   | pp.UnknownCase;
 
 /** The codec of {@link Shape}, with its binary & JSON functions. */
-export const Shape: pp.Variant<Shape> = pp.variant({
+export const Shape: pp.Variant<Shape, ShapeRef, ShapeBuf> = pp.variant({
   cases: ['Circle:1', 'Name:2'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -94,6 +94,27 @@ export const Shape: pp.Variant<Shape> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        r.utf8(start + 2, end);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Circle', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'Name', value: r.string(start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Circle':
@@ -113,6 +134,32 @@ export const Shape: pp.Variant<Shape> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link Shape}, which its native value & its forms have. */
+export type ShapeView =
+  | {
+      /** A circle of a radius. */
+      readonly case: 'Circle';
+      readonly value: number;
+    }
+  | {
+      /** A named shape. */
+      readonly case: 'Name';
+      readonly value: string;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Shape}, with its case & the view of its value. */
+export type ShapeRef = pp.VariantRef<Shape> & ShapeView;
+
+/** A buf of an encoded {@link Shape}, which owns its bytes & is set to a value. */
+export type ShapeBuf = pp.VariantBuf<Shape> & ShapeView;
+
+/** The class of the refs of {@link Shape}. */
+export const ShapeRef: pp.PacketClass<Shape, ShapeRef> = Shape.Ref;
+
+/** The class of the bufs of {@link Shape}. */
+export const ShapeBuf: pp.PacketClass<Shape, ShapeBuf> = Shape.Buf;
 
 /**
  * A struct with optional values that aren't its own fields.
@@ -172,9 +219,10 @@ export interface OptionalValues {
 }
 
 /** The codec of {@link OptionalValues}, with its binary & JSON functions. */
-export const OptionalValues: pp.Struct<OptionalValues> = pp.struct({
+export const OptionalValues: pp.Struct<OptionalValues, OptionalValuesRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four??', 'five??', 'six', 'seven', 'eight'],
+  ref: () => OptionalValuesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -223,6 +271,32 @@ export const OptionalValues: pp.Struct<OptionalValues> = pp.struct({
       eight: array2OptionBool.read(r, start + 2, start + 6, levels - 1),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 7, 5);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    const t3 = r.end(ends, 2);
+    const t4 = r.end(ends, 3);
+    const t5 = r.end(ends, 4);
+    r.unused(start + 6, 2);
+    listOptionU32.check(r, start + 27, t1, levels - 1);
+    array3OptionString.check(r, t1, t2, levels - 1);
+    mapOptionU8OptionString.check(r, t2, t3, levels - 1);
+    if (r.bit(start + 6, 0)) {
+      optionU8.check(r, start, start + 2, levels - 1);
+    } else {
+      r.absent(start, 2);
+    }
+    if (r.bit(start + 6, 1)) {
+      optionString.check(r, t3, t4, levels - 1);
+    } else {
+      r.empty(t3, t4);
+    }
+    listOptionColor.check(r, t4, t5, levels - 1);
+    listOptionShape.check(r, t5, end, levels - 1);
+    array2OptionBool.check(r, start + 2, start + 6, levels - 1);
+  },
   compare(a, b) {
     let c = listOptionU32.compare(a.one, b.one);
     if (c !== 0) return c;
@@ -269,3 +343,154 @@ export const OptionalValues: pp.Struct<OptionalValues> = pp.struct({
     };
   },
 });
+
+/** The read-only fields of {@link OptionalValues}, which its native value & its forms have. */
+export interface OptionalValuesView {
+  /** A list of optional fixed-size values. */
+  readonly one: pp.ListView<number | null>;
+
+  /** An array of optional variable-size values. */
+  readonly two: pp.ListView<string | null>;
+
+  /** A map of optional keys to optional values. */
+  readonly three: pp.MapView<number | null, string | null>;
+
+  /** An optional field of an optional fixed-size value. */
+  readonly four?: number | null | undefined;
+
+  /** An optional field of an optional variable-size value. */
+  readonly five?: string | null | undefined;
+
+  /** A list of optional enums. */
+  readonly six: pp.ListView<Color | null>;
+
+  /** A list of optional variants. */
+  readonly seven: pp.ListView<ShapeView | null>;
+
+  /** An array of optional `bool` values. */
+  readonly eight: pp.ListView<boolean | null>;
+}
+
+/** A ref of an encoded {@link OptionalValues}, which reads each field when it is got. */
+export class OptionalValuesRef extends pp.PacketRef<OptionalValues> implements OptionalValuesView {
+  protected override get $type(): pp.Struct<OptionalValues, OptionalValuesRef> {
+    return OptionalValues;
+  }
+
+  /** A list of optional fixed-size values. */
+  get one(): pp.ListView<number | null> {
+    return listOptionU32.view(this.$r, this.$start + 27, this.$r.end(this.$start + 7, 0));
+  }
+
+  /** An array of optional variable-size values. */
+  get two(): pp.ListView<string | null> {
+    return array3OptionString.view(this.$r, this.$r.end(this.$start + 7, 0), this.$r.end(this.$start + 7, 1));
+  }
+
+  /** A map of optional keys to optional values. */
+  get three(): pp.MapView<number | null, string | null> {
+    return mapOptionU8OptionString.view(this.$r, this.$r.end(this.$start + 7, 1), this.$r.end(this.$start + 7, 2));
+  }
+
+  /** An optional field of an optional fixed-size value. */
+  get four(): number | null | undefined {
+    return this.$r.bit(this.$start + 6, 0) ? optionU8.view(this.$r, this.$start, this.$start + 2) : undefined;
+  }
+
+  /** An optional field of an optional variable-size value. */
+  get five(): string | null | undefined {
+    return this.$r.bit(this.$start + 6, 1)
+      ? optionString.view(this.$r, this.$r.end(this.$start + 7, 2), this.$r.end(this.$start + 7, 3))
+      : undefined;
+  }
+
+  /** A list of optional enums. */
+  get six(): pp.ListView<Color | null> {
+    return listOptionColor.view(this.$r, this.$r.end(this.$start + 7, 3), this.$r.end(this.$start + 7, 4));
+  }
+
+  /** A list of optional variants. */
+  get seven(): pp.ListView<ShapeRef | null> {
+    return listOptionShape.view(this.$r, this.$r.end(this.$start + 7, 4), this.$end);
+  }
+
+  /** An array of optional `bool` values. */
+  get eight(): pp.ListView<boolean | null> {
+    return array2OptionBool.view(this.$r, this.$start + 2, this.$start + 6);
+  }
+}
+
+/** A ref of an encoded {@link OptionalValues} in the program's bytes, whose fixed-size fields are set in place. */
+export class OptionalValuesMut extends OptionalValuesRef {
+  override get four(): number | null | undefined {
+    return super.four;
+  }
+
+  override set four(value: number | null | undefined) {
+    this.$setOption(0, optionU8, value, 6, 0);
+  }
+
+  override get eight(): pp.ListView<boolean | null> {
+    return super.eight;
+  }
+
+  override set eight(value: pp.Build<(boolean | null)[]>) {
+    this.$setBytes(2, array2OptionBool, value);
+  }
+}
+
+/** A buf of an encoded {@link OptionalValues}, which owns its bytes & sets each field. */
+export class OptionalValuesBuf extends OptionalValuesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get one(): pp.ListView<number | null> {
+    return super.one;
+  }
+
+  override set one(value: pp.Build<(number | null)[]>) {
+    this.$setTail(7, 5, 0, listOptionU32, value);
+  }
+
+  override get two(): pp.ListView<string | null> {
+    return super.two;
+  }
+
+  override set two(value: pp.Build<(string | null)[]>) {
+    this.$setTail(7, 5, 1, array3OptionString, value);
+  }
+
+  override get three(): pp.MapView<number | null, string | null> {
+    return super.three;
+  }
+
+  override set three(value: pp.Build<Map<number | null, string | null>>) {
+    this.$setTail(7, 5, 2, mapOptionU8OptionString, value);
+  }
+
+  override get five(): string | null | undefined {
+    return super.five;
+  }
+
+  override set five(value: string | null | undefined) {
+    this.$setTail(7, 5, 3, optionString, value, 6, 1);
+  }
+
+  override get six(): pp.ListView<Color | null> {
+    return super.six;
+  }
+
+  override set six(value: pp.Build<(Color | null)[]>) {
+    this.$setTail(7, 5, 4, listOptionColor, value);
+  }
+
+  override get seven(): pp.ListView<ShapeRef | null> {
+    return super.seven;
+  }
+
+  override set seven(value: pp.Build<(Shape | null)[]>) {
+    this.$setTail(7, 5, 5, listOptionShape, value);
+  }
+}

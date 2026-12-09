@@ -41,17 +41,17 @@ import io.github.protopacket.types.TimeOfDay
 class TimeOfDayFields
 private constructor(
     /** A `timeofday` field. */
-    val one: TimeOfDay,
+    override val one: TimeOfDay,
     /** An optional `timeofday` field. */
-    val two: TimeOfDay?,
+    override val two: TimeOfDay?,
     /** A list of times of day. */
-    val three: List<TimeOfDay>,
+    override val three: List<TimeOfDay>,
     /** An array of times of day. */
-    val four: List<TimeOfDay>,
+    override val four: List<TimeOfDay>,
     /** A list of plain structs of times of day. */
-    val five: List<Hours>,
+    override val five: List<Hours>,
     unit: Unit,
-) : Packet, Comparable<TimeOfDayFields> {
+) : Packet, Comparable<TimeOfDayFields>, TimeOfDayFieldsView {
     /** Creates a new [TimeOfDayFields]. */
     constructor(
         one: TimeOfDay,
@@ -178,7 +178,15 @@ private constructor(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<TimeOfDayFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<TimeOfDayFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    TimeOfDayFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val THREE_CODEC: Codec<List<TimeOfDay>> = Containers.list(Scalars.TIME_OF_DAY)
         private val FOUR_CODEC: Codec<List<TimeOfDay>> = Containers.array(Scalars.TIME_OF_DAY, 2)

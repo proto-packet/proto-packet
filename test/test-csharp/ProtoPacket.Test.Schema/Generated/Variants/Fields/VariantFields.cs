@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Variants.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class VariantFields : global::System.IEquatable<global::ProtoPacket.Test.Variants.Fields.VariantFields>, global::System.IComparable<global::ProtoPacket.Test.Variants.Fields.VariantFields>
+public sealed partial class VariantFields : global::System.IEquatable<global::ProtoPacket.Test.Variants.Fields.VariantFields>, global::System.IComparable<global::ProtoPacket.Test.Variants.Fields.VariantFields>, global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView
 {
     /// <summary>
     /// A variant field.
@@ -36,6 +36,10 @@ public sealed partial class VariantFields : global::System.IEquatable<global::Pr
     /// A field after the variant fields.
     /// </summary>
     public required byte Three { get; set; }
+
+    global::ProtoPacket.Test.Variants.Shapes.IShapeView global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.One => One;
+    global::ProtoPacket.Test.Variants.Shapes.IShapeView? global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Two => Two;
+    byte global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Three => Three;
 
     /// <summary>
     /// Encodes the value.
@@ -177,7 +181,7 @@ public sealed partial class VariantFields : global::System.IEquatable<global::Pr
 /// <summary>
 /// The codec of <see cref="VariantFields"/>.
 /// </summary>
-public readonly struct VariantFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.Fields.VariantFields>
+public readonly struct VariantFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.Fields.VariantFields, global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -213,6 +217,28 @@ public readonly struct VariantFieldsCodec : global::ProtoPacket.Codecs.ICodec<gl
             Two = global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 1), levels),
             Three = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 1);
+        global::System.ReadOnlySpan<byte> tail = source[1..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 2);
+        global::ProtoPacket.Test.Variants.Shapes.ShapeCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 0), levels);
+        global::ProtoPacket.Codecs.NullableRefCodec<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 1), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef(source);
     }
 
     /// <summary>
@@ -320,4 +346,320 @@ public readonly struct VariantFieldsCodec : global::ProtoPacket.Codecs.ICodec<gl
             Three = field2.Required("three"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="VariantFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct VariantFieldsRef : global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal VariantFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A variant field.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.ShapeRef One => global::ProtoPacket.Test.Variants.Shapes.ShapeCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 2, 0));
+
+    /// <summary>
+    /// An optional variant field.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.ShapeRef? Two => global::ProtoPacket.Codecs.NullableRefCodec<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 2, 1));
+
+    /// <summary>
+    /// A field after the variant fields.
+    /// </summary>
+    public byte Three => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    global::ProtoPacket.Test.Variants.Shapes.IShapeView global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.One => One;
+    global::ProtoPacket.Test.Variants.Shapes.IShapeView? global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Two => Two;
+    byte global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Three => Three;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.Fields.VariantFields, global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef, global::ProtoPacket.Test.Variants.Fields.VariantFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Fields.VariantFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Fields.VariantFields, global::ProtoPacket.Test.Variants.Fields.VariantFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="VariantFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class VariantFieldsBuf : global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private VariantFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Variants.Shapes.IShapeView global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.One => AsRef().One;
+    global::ProtoPacket.Test.Variants.Shapes.IShapeView? global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Two => AsRef().Two;
+    byte global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Three => AsRef().Three;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static VariantFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.Fields.VariantFields, global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef, global::ProtoPacket.Test.Variants.Fields.VariantFieldsCodec>(bytes);
+        return new VariantFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static VariantFieldsBuf From(global::ProtoPacket.Test.Variants.Fields.VariantFields value)
+    {
+        return new VariantFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Fields.VariantFields, global::ProtoPacket.Test.Variants.Fields.VariantFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static VariantFieldsBuf From(global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef value)
+    {
+        return new VariantFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Fields.VariantFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Variants.Fields.VariantFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Fields.VariantFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Fields.VariantFields, global::ProtoPacket.Test.Variants.Fields.VariantFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Variants.Shapes.Shape value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(ref _bytes, 1, 2, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Test.Variants.Shapes.Shape? value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Variants.Shapes.Shape?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>>(ref _bytes, 1, 2, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="VariantFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct VariantFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal VariantFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Fields.VariantFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.Fields.VariantFields, global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef, global::ProtoPacket.Test.Variants.Fields.VariantFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Variants.Fields.VariantFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="VariantFields"/>, from the values of the program.
+/// </summary>
+public readonly struct VariantFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder>
+{
+    /// <summary>
+    /// A variant field.
+    /// </summary>
+    public required global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder One { get; init; }
+
+    /// <summary>
+    /// An optional variant field.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder? Two { get; init; }
+
+    /// <summary>
+    /// A field after the variant fields.
+    /// </summary>
+    public required byte Three { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder, global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder, global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder From(global::ProtoPacket.Test.Variants.Fields.VariantFields value)
+    {
+        return new global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder
+        {
+            One = global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.From(value.One),
+            Two = value.Two is { } x1_0 ? global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.From(x1_0) : null,
+            Three = value.Three,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.Fields.VariantFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Three, levels);
+        int ends = writer.Position;
+        writer.WriteZeros(4);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder, global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>(ref writer, value.One, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder?, global::ProtoPacket.Codecs.NullableEncoder<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder, global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>>(ref writer, value.Two, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="VariantFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IVariantFieldsView
+{
+    /// <summary>
+    /// A variant field.
+    /// </summary>
+    global::ProtoPacket.Test.Variants.Shapes.IShapeView One { get; }
+
+    /// <summary>
+    /// An optional variant field.
+    /// </summary>
+    global::ProtoPacket.Test.Variants.Shapes.IShapeView? Two { get; }
+
+    /// <summary>
+    /// A field after the variant fields.
+    /// </summary>
+    byte Three { get; }
 }

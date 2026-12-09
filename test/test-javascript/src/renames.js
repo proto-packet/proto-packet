@@ -15,6 +15,7 @@ import * as pp from 'proto-packet';
 export const Node = pp.struct({
   size: 1,
   fields: ['value'],
+  ref: () => NodeRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.value);
@@ -22,6 +23,9 @@ export const Node = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { value: r.u8(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return pp.u8.compare(a.value, b.value);
@@ -36,21 +40,61 @@ export const Node = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Node}, which reads each field when it is got. */
+export class NodeRef extends pp.PacketRef {
+  get $type() {
+    return Node;
+  }
+
+  get value() {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link Node} in the program's bytes, whose fixed-size fields are set in place. */
+export class NodeMut extends NodeRef {
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link Node}, which owns its bytes & sets each field. */
+export class NodeBuf extends NodeMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
- * A struct that has the name of the `Ref` form of `Node`, renamed in Rust.
+ * A struct that has the name of the `Ref` form of `Node`, renamed in every language.
  *
  * ```pps
  * struct NodeRef {
  *     config rust.name = "NodeLink";
+ *     config c.name = "NodeLink";
+ *     config cpp.name = "NodeLink";
+ *     config csharp.name = "NodeLink";
+ *     config go.name = "NodeLink";
+ *     config java.name = "NodeLink";
+ *     config javascript.name = "NodeLink";
+ *     config kotlin.name = "NodeLink";
+ *     config python.name = "NodeLink";
+ *     config typescript.name = "NodeLink";
  *
  *     // The node.
  *     node: renames.Node;
  * }
  * ```
  */
-export const NodeRef = pp.struct({
+export const NodeLink = pp.struct({
   size: 1,
   fields: ['node'],
+  ref: () => NodeLinkRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     Node.write(w, value.node, levels - 1);
@@ -58,6 +102,10 @@ export const NodeRef = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { node: Node.read(r, start, start + 1, levels - 1) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    Node.check(r, start, start + 1, levels - 1);
   },
   compare(a, b) {
     return Node.compare(a.node, b.node);
@@ -71,6 +119,36 @@ export const NodeRef = pp.struct({
     return { node: pp.required(Node, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link NodeLink}, which reads each field when it is got. */
+export class NodeLinkRef extends pp.PacketRef {
+  get $type() {
+    return NodeLink;
+  }
+
+  get node() {
+    return Node.view(this.$r, this.$start, this.$start + 1);
+  }
+}
+
+/** A ref of an encoded {@link NodeLink} in the program's bytes, whose fixed-size fields are set in place. */
+export class NodeLinkMut extends NodeLinkRef {
+  get node() {
+    return super.node;
+  }
+
+  set node(value) {
+    this.$setBytes(0, Node, value);
+  }
+}
+
+/** A buf of an encoded {@link NodeLink}, which owns its bytes & sets each field. */
+export class NodeLinkBuf extends NodeLinkMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct renamed in Rust, with renamed fields.
@@ -97,6 +175,7 @@ export const NodeRef = pp.struct({
 export const Coords = pp.struct({
   size: 12,
   fields: ['x', 'y', 'set_y'],
+  ref: () => CoordsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u32(value.x);
@@ -106,6 +185,9 @@ export const Coords = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { x: r.u32(start), y: r.u32(start + 4), setY: r.u32(start + 8) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u32.compare(a.x, b.x);
@@ -130,6 +212,60 @@ export const Coords = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Coords}, which reads each field when it is got. */
+export class CoordsRef extends pp.PacketRef {
+  get $type() {
+    return Coords;
+  }
+
+  get x() {
+    return this.$r.u32(this.$start);
+  }
+
+  get y() {
+    return this.$r.u32(this.$start + 4);
+  }
+
+  get setY() {
+    return this.$r.u32(this.$start + 8);
+  }
+}
+
+/** A ref of an encoded {@link Coords} in the program's bytes, whose fixed-size fields are set in place. */
+export class CoordsMut extends CoordsRef {
+  get x() {
+    return super.x;
+  }
+
+  set x(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+
+  get y() {
+    return super.y;
+  }
+
+  set y(value) {
+    this.$setBytes(4, pp.u32, value);
+  }
+
+  get setY() {
+    return super.setY;
+  }
+
+  set setY(value) {
+    this.$setBytes(8, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Coords}, which owns its bytes & sets each field. */
+export class CoordsBuf extends CoordsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A message with a renamed field & a field of a renamed type.
  *
@@ -147,6 +283,7 @@ export const Coords = pp.struct({
  */
 export const Labeled = pp.message({
   fields: ['name:1?', 'link:2?'],
+  ref: () => LabeledRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Labeled.tags);
@@ -159,7 +296,7 @@ export const Labeled = pp.message({
     }
     if (value.link !== undefined) {
       m.field(2);
-      NodeRef.write(w, value.link, levels - 1);
+      NodeLink.write(w, value.link, levels - 1);
     }
     m.finish();
   },
@@ -173,7 +310,7 @@ export const Labeled = pp.message({
           value.name = r.string(m.start, m.end);
           break;
         case 2:
-          value.link = NodeRef.read(r, m.fixed(1), m.end, levels - 1);
+          value.link = NodeLink.read(r, m.fixed(1), m.end, levels - 1);
           break;
         default:
           m.unknown();
@@ -181,20 +318,73 @@ export const Labeled = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+        case 2:
+          NodeLink.check(r, m.fixed(1), m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.name !== undefined) {
       json += ',"name":' + pp.string.toJson(value.name);
     }
     if (value.link !== undefined) {
-      json += ',"link":' + NodeRef.toJson(value.link);
+      json += ',"link":' + NodeLink.toJson(value.link);
     }
     return pp.messageJson(json, value.$unknown, Labeled.tags);
   },
   readFields(f, levels) {
-    return { name: pp.field(pp.string, f[0], levels), link: pp.field(NodeRef, f[1], levels) };
+    return { name: pp.field(pp.string, f[0], levels), link: pp.field(NodeLink, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Labeled}, which finds each field when it is got. */
+export class LabeledRef extends pp.MessageRef {
+  get $type() {
+    return Labeled;
+  }
+
+  get name() {
+    return this.$get(1, pp.string);
+  }
+
+  get link() {
+    return this.$get(2, NodeLink);
+  }
+}
+
+/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+export class LabeledBuf extends LabeledRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get name() {
+    return super.name;
+  }
+
+  set name(value) {
+    this.$set(1, pp.string, value);
+  }
+
+  get link() {
+    return super.link;
+  }
+
+  set link(value) {
+    this.$set(2, NodeLink, value);
+  }
+}
 
 /**
  * An enum renamed in Rust, with a renamed case & a reserved tag number.
@@ -263,6 +453,27 @@ export const Value = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        r.exact(start + 2, end, 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Number', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'Unrecognized', value: r.u8(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Number':
@@ -282,6 +493,12 @@ export const Value = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link Value}. */
+export const ValueRef = Value.Ref;
+
+/** The class of the bufs of {@link Value}. */
+export const ValueBuf = Value.Buf;
 
 /** An implementation of {@link Lookup} as a runtime service. */
 export class LookupService {
@@ -324,6 +541,7 @@ export class LookupService {
 export const Camel = pp.struct({
   size: 1,
   fields: ['fooBar'],
+  ref: () => CamelRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.fooBar);
@@ -331,6 +549,9 @@ export const Camel = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { fooBar: r.u8(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return pp.u8.compare(a.fooBar, b.fooBar);
@@ -344,3 +565,33 @@ export const Camel = pp.struct({
     return { fooBar: pp.required(pp.u8, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link Camel}, which reads each field when it is got. */
+export class CamelRef extends pp.PacketRef {
+  get $type() {
+    return Camel;
+  }
+
+  get fooBar() {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link Camel} in the program's bytes, whose fixed-size fields are set in place. */
+export class CamelMut extends CamelRef {
+  get fooBar() {
+    return super.fooBar;
+  }
+
+  set fooBar(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link Camel}, which owns its bytes & sets each field. */
+export class CamelBuf extends CamelMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}

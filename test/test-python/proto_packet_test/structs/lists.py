@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -93,6 +94,220 @@ class Tree(pp.Struct):
     """The child trees."""
 
 
+class ListFieldsView(typing.Protocol):
+    """The fields of a `ListFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.ListView[int]: ...
+
+    @property
+    def two(self) -> pp.ListView[bool]: ...
+
+    @property
+    def three(self) -> pp.ListView[str]: ...
+
+    @property
+    def four(self) -> pp.ListView[_nested.PointView]: ...
+
+    @property
+    def five(self) -> pp.ListView[_types.SpecialTypesView]: ...
+
+    @property
+    def six(self) -> pp.ListView[bytes | memoryview]: ...
+
+    @property
+    def seven(self) -> pp.ListView[int] | None: ...
+
+    @property
+    def eight(self) -> pp.ListView[_empty.EmptyView]: ...
+
+
+class ListFieldsRef(pp.StructRef[ListFields]):
+    """The encoded bytes of a `ListFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[int]:
+        value: pp.ListRef[int] = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.BitsRef:
+        value: pp.BitsRef = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.ListRef[str]:
+        value: pp.ListRef[str] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.ListRef[_nested.PointRef]:
+        value: pp.ListRef[_nested.PointRef] = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.ListRef[_types.SpecialTypesRef]:
+        value: pp.ListRef[_types.SpecialTypesRef] = self._get(4)
+        return value
+
+    @property
+    def six(self) -> pp.ListRef[memoryview]:
+        value: pp.ListRef[memoryview] = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._get(6)
+        return value
+
+    @property
+    def eight(self) -> pp.ListRef[_empty.EmptyRef]:
+        value: pp.ListRef[_empty.EmptyRef] = self._get(7)
+        return value
+
+
+class ListFieldsMut(pp.StructMut[ListFields], ListFieldsRef):
+    """The encoded bytes of a `ListFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class ListFieldsBuf(pp.StructBuf[ListFields, ListFieldsView], ListFieldsMut):
+    """The owned encoded bytes of a `ListFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[int]:
+        value: pp.ListRef[int] = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.ListView[int]) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.BitsRef:
+        value: pp.BitsRef = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[bool]) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.ListRef[str]:
+        value: pp.ListRef[str] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.ListView[str]) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> pp.ListRef[_nested.PointRef]:
+        value: pp.ListRef[_nested.PointRef] = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.ListView[_nested.PointView]) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> pp.ListRef[_types.SpecialTypesRef]:
+        value: pp.ListRef[_types.SpecialTypesRef] = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.ListView[_types.SpecialTypesView]) -> None:
+        self._set(4, value)
+
+    @property
+    def six(self) -> pp.ListRef[memoryview]:
+        value: pp.ListRef[memoryview] = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: pp.ListView[bytes | memoryview]) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: pp.ListView[int] | None) -> None:
+        self._set(6, value)
+
+    @property
+    def eight(self) -> pp.ListRef[_empty.EmptyRef]:
+        value: pp.ListRef[_empty.EmptyRef] = self._get(7)
+        return value
+
+    @eight.setter
+    def eight(self, value: pp.ListView[_empty.EmptyView]) -> None:
+        self._set(7, value)
+
+
+class TreeView(typing.Protocol):
+    """The fields of a `Tree`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def value(self) -> int: ...
+
+    @property
+    def children(self) -> pp.ListView[TreeView]: ...
+
+
+class TreeRef(pp.StructRef[Tree]):
+    """The encoded bytes of a `Tree`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def children(self) -> pp.ListRef[TreeRef]:
+        value: pp.ListRef[TreeRef] = self._get(1)
+        return value
+
+
+class TreeMut(pp.StructMut[Tree], TreeRef):
+    """The encoded bytes of a `Tree` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @value.setter
+    def value(self, value: int) -> None:
+        self._set(0, value)
+
+
+class TreeBuf(pp.StructBuf[Tree, TreeView], TreeMut):
+    """The owned encoded bytes of a `Tree`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def children(self) -> pp.ListRef[TreeRef]:
+        value: pp.ListRef[TreeRef] = self._get(1)
+        return value
+
+    @children.setter
+    def children(self, value: pp.ListView[TreeView]) -> None:
+        self._set(1, value)
+
+
 class _ListFields__Codec(pps.StructCodec[ListFields]):
     __slots__ = ()
 
@@ -163,8 +378,8 @@ class _Tree__Codec(pps.StructCodec[Tree]):
         pps.check_len(out, start)
 
 
-_ListFields = _ListFields__Codec(ListFields, None)
-_Tree = _Tree__Codec(Tree, None)
+_ListFields = _ListFields__Codec(ListFields, ListFieldsRef, None, 1)
+_Tree = _Tree__Codec(Tree, TreeRef, None, 4)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
@@ -184,16 +399,16 @@ _Tree__children = pps.ListCodec(_Tree)
 _Tree__S0 = struct.Struct("<I")
 
 _ListFields.define(
-    pps.Field("one", "one", _ListFields__one),
-    pps.Field("two", "two", _ListFields__two),
-    pps.Field("three", "three", _ListFields__three),
-    pps.Field("four", "four", _ListFields__four),
-    pps.Field("five", "five", _ListFields__five),
-    pps.Field("six", "six", _ListFields__six),
-    pps.Field("seven", "seven", _ListFields__seven, optional=True),
-    pps.Field("eight", "eight", _ListFields__eight),
+    pps.Field("one", "one", _ListFields__one, entry=0),
+    pps.Field("two", "two", _ListFields__two, entry=1),
+    pps.Field("three", "three", _ListFields__three, entry=2),
+    pps.Field("four", "four", _ListFields__four, entry=3),
+    pps.Field("five", "five", _ListFields__five, entry=4),
+    pps.Field("six", "six", _ListFields__six, entry=5),
+    pps.Field("seven", "seven", _ListFields__seven, optional=True, entry=6, flag=0),
+    pps.Field("eight", "eight", _ListFields__eight, entry=7),
 )
 _Tree.define(
-    pps.Field("value", "value", pps.U32),
-    pps.Field("children", "children", _Tree__children),
+    pps.Field("value", "value", pps.U32, at=0),
+    pps.Field("children", "children", _Tree__children, entry=0),
 )

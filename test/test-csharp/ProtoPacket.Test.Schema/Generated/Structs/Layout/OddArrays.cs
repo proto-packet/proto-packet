@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class OddArrays : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.OddArrays>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.OddArrays>
+public sealed partial class OddArrays : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.OddArrays>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.OddArrays>, global::ProtoPacket.Test.Structs.Layout.IOddArraysView
 {
     /// <summary>
     /// An array of arrays of `bool`, which is a byte for each inner array.
@@ -36,6 +36,10 @@ public sealed partial class OddArrays : global::System.IEquatable<global::ProtoP
     /// A `bool` field, in the bits of the struct.
     /// </summary>
     public required bool Last { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<bool>> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Flags => Flags;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Empties => Empties;
+    bool global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Last => Last;
 
     /// <summary>
     /// Encodes the value.
@@ -177,7 +181,7 @@ public sealed partial class OddArrays : global::System.IEquatable<global::ProtoP
 /// <summary>
 /// The codec of <see cref="OddArrays"/>.
 /// </summary>
-public readonly struct OddArraysCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Layout.OddArrays>
+public readonly struct OddArraysCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Layout.OddArrays, global::ProtoPacket.Test.Structs.Layout.OddArraysRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -212,6 +216,26 @@ public readonly struct OddArraysCodec : global::ProtoPacket.Codecs.ICodec<global
             Empties = global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec, global::ProtoPacket.Codecs.Digit2>.Read(source.Slice(2, 0), levels),
             Last = (bits0 & 0x01) != 0,
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 3);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[2], 1);
+        global::ProtoPacket.Codecs.ArrayRefCodec<bool[], global::ProtoPacket.ListRef<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.Codecs.ArrayRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>.Validate(source.Slice(0, 2), levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec, global::ProtoPacket.Codecs.Digit2>.Validate(source.Slice(2, 0), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.OddArraysRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.OddArraysRef(source);
     }
 
     /// <summary>
@@ -316,4 +340,335 @@ public readonly struct OddArraysCodec : global::ProtoPacket.Codecs.ICodec<global
             Last = field2.Required("last"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="OddArrays"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct OddArraysRef : global::ProtoPacket.Test.Structs.Layout.IOddArraysView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal OddArraysRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An array of arrays of `bool`, which is a byte for each inner array.
+    /// </summary>
+    public global::ProtoPacket.ListRef<bool[], global::ProtoPacket.ListRef<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.Codecs.ArrayRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit3>> Flags => global::ProtoPacket.Codecs.ArrayRefCodec<bool[], global::ProtoPacket.ListRef<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::ProtoPacket.Codecs.ArrayRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes.Slice(0, 2));
+
+    /// <summary>
+    /// An array of elements of no size, which is no bytes.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec> Empties => global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes.Slice(2, 0));
+
+    /// <summary>
+    /// A `bool` field, in the bits of the struct.
+    /// </summary>
+    public bool Last => (_bytes.Span[2] & 0x01) != 0;
+
+    global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<bool>> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Flags => new global::ProtoPacket.ViewList<global::ProtoPacket.ListRef<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::System.Collections.Generic.IReadOnlyList<bool>>(Flags, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Empties => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(Empties, static e0 => e0);
+    bool global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Last => Last;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.OddArraysRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Layout.OddArrays, global::ProtoPacket.Test.Structs.Layout.OddArraysRef, global::ProtoPacket.Test.Structs.Layout.OddArraysCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.OddArrays Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Layout.OddArrays, global::ProtoPacket.Test.Structs.Layout.OddArraysCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="OddArrays"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class OddArraysBuf : global::ProtoPacket.Test.Structs.Layout.IOddArraysView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private OddArraysBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<bool>> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Flags => new global::ProtoPacket.ViewList<global::ProtoPacket.ListRef<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, global::System.Collections.Generic.IReadOnlyList<bool>>(AsRef().Flags, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Empties => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(AsRef().Empties, static e0 => e0);
+    bool global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Last => AsRef().Last;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static OddArraysBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Layout.OddArrays, global::ProtoPacket.Test.Structs.Layout.OddArraysRef, global::ProtoPacket.Test.Structs.Layout.OddArraysCodec>(bytes);
+        return new OddArraysBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static OddArraysBuf From(global::ProtoPacket.Test.Structs.Layout.OddArrays value)
+    {
+        return new OddArraysBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.OddArrays, global::ProtoPacket.Test.Structs.Layout.OddArraysCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static OddArraysBuf From(global::ProtoPacket.Test.Structs.Layout.OddArraysRef value)
+    {
+        return new OddArraysBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.OddArraysRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.OddArraysRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.OddArraysMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.OddArraysMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.OddArrays Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Layout.OddArrays, global::ProtoPacket.Test.Structs.Layout.OddArraysCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>flags</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFlags(bool[][] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<bool[][], global::ProtoPacket.Codecs.ArrayCodec<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 0, 2), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>empties</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEmpties(global::ProtoPacket.Test.Structs.Empty_.Empty[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Empty_.Empty[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 2, 0), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>last</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLast(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 2, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="OddArrays"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct OddArraysMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal OddArraysMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.OddArraysMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Layout.OddArrays, global::ProtoPacket.Test.Structs.Layout.OddArraysRef, global::ProtoPacket.Test.Structs.Layout.OddArraysCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Layout.OddArraysMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.OddArraysRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.OddArraysRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>flags</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFlags(bool[][] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<bool[][], global::ProtoPacket.Codecs.ArrayCodec<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(0, 2), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>empties</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEmpties(global::ProtoPacket.Test.Structs.Empty_.Empty[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Empty_.Empty[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(2, 0), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>last</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLast(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 2, 0, value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="OddArrays"/>, from the values of the program.
+/// </summary>
+public readonly struct OddArraysBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder>
+{
+    /// <summary>
+    /// An array of arrays of `bool`, which is a byte for each inner array.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2> Flags { get; init; }
+
+    /// <summary>
+    /// An array of elements of no size, which is no bytes.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Codecs.Digit2> Empties { get; init; }
+
+    /// <summary>
+    /// A `bool` field, in the bits of the struct.
+    /// </summary>
+    public required bool Last { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder>.Size => 3;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder, global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder, global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder From(global::ProtoPacket.Test.Structs.Layout.OddArrays value)
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder
+        {
+            Flags = global::ProtoPacket.BuildArray<global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>.Map(value.Flags, static x0_0 => global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>.Of(x0_0)),
+            Empties = global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Codecs.Digit2>.Map(value.Empties, static x1_0 => global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder.From(x1_0)),
+            Last = value.Last,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Layout.OddArraysBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>>(ref writer, value.Flags, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Codecs.Digit2>>(ref writer, value.Empties, levels);
+        int bits0 = 0;
+        bits0 |= value.Last ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="OddArrays"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IOddArraysView
+{
+    /// <summary>
+    /// An array of arrays of `bool`, which is a byte for each inner array.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<bool>> Flags { get; }
+
+    /// <summary>
+    /// An array of elements of no size, which is no bytes.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> Empties { get; }
+
+    /// <summary>
+    /// A `bool` field, in the bits of the struct.
+    /// </summary>
+    bool Last { get; }
 }

@@ -18,6 +18,63 @@ inline std::strong_ordering operator<=>(const Wide& a, const Wide& b) {
     return proto_packet::compare(a.y, b.y);
 }
 
+inline proto_packet::Result<WideRef> WideRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Wide>, WideRef>(bytes);
+}
+
+inline Wide WideRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::plain::Wide>>(encoded_);
+}
+
+inline WideBuf WideRef::to_buf() const {
+    return proto_packet::codec::copied_buf<WideBuf>(encoded_);
+}
+
+inline double WideRef::x() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::F64>(encoded_.subspan(0, 8));
+}
+
+inline double WideRef::y() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::F64>(encoded_.subspan(8, 8));
+}
+
+inline proto_packet::Result<WideMut> WideMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Wide>, WideMut>(bytes);
+}
+
+inline Wide WideMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error WideMut::set_x(double value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 0, value);
+}
+
+inline proto_packet::Error WideMut::set_y(double value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 8, value);
+}
+
+inline proto_packet::Result<WideBuf> WideBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::plain::Wide>, WideBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<WideBuf> WideBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::plain::Wide>, WideBuf>(source);
+}
+
+inline Wide WideBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error WideBuf::set_x(double value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 0, value);
+}
+
+inline proto_packet::Error WideBuf::set_y(double value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 8, value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -93,6 +150,23 @@ inline Error Type<::structs::plain::Wide>::read_json(JsonReader& in, Value& valu
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::plain::Wide>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<F64>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<F64>(p + 8, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::plain::Wide>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

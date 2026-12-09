@@ -66,6 +66,37 @@ export const GeneralCases = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.bool(r.exact(start + 2, end, 1));
+        break;
+      case 2:
+        r.exact(start + 2, end, 16);
+        break;
+      case 3:
+        r.char(r.exact(start + 2, end, 4));
+        break;
+      case 4:
+        r.utf8(start + 2, end);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: r.bool(start + 2) };
+      case 2:
+        return { case: 'Two', value: r.uuid(start + 2) };
+      case 3:
+        return { case: 'Three', value: r.char(start + 2) };
+      case 4:
+        return { case: 'Four', value: r.string(start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -93,6 +124,12 @@ export const GeneralCases = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link GeneralCases}. */
+export const GeneralCasesRef = GeneralCases.Ref;
+
+/** The class of the bufs of {@link GeneralCases}. */
+export const GeneralCasesBuf = GeneralCases.Buf;
 
 /**
  * A variant with integer cases.
@@ -208,6 +245,67 @@ export const IntegerCases = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 1);
+        break;
+      case 2:
+        r.exact(start + 2, end, 2);
+        break;
+      case 3:
+        r.exact(start + 2, end, 4);
+        break;
+      case 4:
+        r.exact(start + 2, end, 8);
+        break;
+      case 5:
+        r.exact(start + 2, end, 16);
+        break;
+      case 6:
+        r.exact(start + 2, end, 1);
+        break;
+      case 7:
+        r.exact(start + 2, end, 2);
+        break;
+      case 8:
+        r.exact(start + 2, end, 4);
+        break;
+      case 9:
+        r.exact(start + 2, end, 8);
+        break;
+      case 10:
+        r.exact(start + 2, end, 16);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: r.u8(start + 2) };
+      case 2:
+        return { case: 'Two', value: r.u16(start + 2) };
+      case 3:
+        return { case: 'Three', value: r.u32(start + 2) };
+      case 4:
+        return { case: 'Four', value: r.u64(start + 2) };
+      case 5:
+        return { case: 'Five', value: r.u128(start + 2) };
+      case 6:
+        return { case: 'Six', value: r.i8(start + 2) };
+      case 7:
+        return { case: 'Seven', value: r.i16(start + 2) };
+      case 8:
+        return { case: 'Eight', value: r.i32(start + 2) };
+      case 9:
+        return { case: 'Nine', value: r.i64(start + 2) };
+      case 10:
+        return { case: 'Ten', value: r.i128(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -260,6 +358,12 @@ export const IntegerCases = pp.variant({
   },
 });
 
+/** The class of the refs of {@link IntegerCases}. */
+export const IntegerCasesRef = IntegerCases.Ref;
+
+/** The class of the bufs of {@link IntegerCases}. */
+export const IntegerCasesBuf = IntegerCases.Buf;
+
 /**
  * A variant with float cases.
  *
@@ -302,6 +406,27 @@ export const FloatCases = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.f32(r.exact(start + 2, end, 4));
+        break;
+      case 2:
+        r.f64(r.exact(start + 2, end, 8));
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: r.f32(start + 2) };
+      case 2:
+        return { case: 'Two', value: r.f64(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -321,6 +446,12 @@ export const FloatCases = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link FloatCases}. */
+export const FloatCasesRef = FloatCases.Ref;
+
+/** The class of the bufs of {@link FloatCases}. */
+export const FloatCasesBuf = FloatCases.Buf;
 
 /**
  * A variant with time cases.
@@ -391,6 +522,42 @@ export const TimeCases = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 8);
+        break;
+      case 2:
+        r.exact(start + 2, end, 8);
+        break;
+      case 3:
+        r.exact(start + 2, end, 8);
+        break;
+      case 4:
+        r.exact(start + 2, end, 4);
+        break;
+      case 5:
+        r.exact(start + 2, end, 8);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: r.i64(start + 2) };
+      case 2:
+        return { case: 'Two', value: r.i64(start + 2) };
+      case 3:
+        return { case: 'Three', value: r.i64(start + 2) };
+      case 4:
+        return { case: 'Four', value: r.date(start + 2) };
+      case 5:
+        return { case: 'Five', value: r.i64(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -422,6 +589,12 @@ export const TimeCases = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link TimeCases}. */
+export const TimeCasesRef = TimeCases.Ref;
+
+/** The class of the bufs of {@link TimeCases}. */
+export const TimeCasesBuf = TimeCases.Buf;
 
 /**
  * A variant with list cases.
@@ -483,6 +656,34 @@ export const ListCases = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 3);
+        break;
+      case 3:
+        mapStringU8.check(r, start + 2, end, levels - 1);
+        break;
+      case 4:
+        setString.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: array3U8.view(r, start + 2, end) };
+      case 2:
+        return { case: 'Two', value: pp.bytes.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Three', value: mapStringU8.view(r, start + 2, end) };
+      case 4:
+        return { case: 'Four', value: setString.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -510,6 +711,12 @@ export const ListCases = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link ListCases}. */
+export const ListCasesRef = ListCases.Ref;
+
+/** The class of the bufs of {@link ListCases}. */
+export const ListCasesBuf = ListCases.Buf;
 
 /**
  * A variant with named cases.
@@ -544,6 +751,22 @@ export const NamedCases = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        GeneralCases.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: GeneralCases.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -559,3 +782,9 @@ export const NamedCases = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link NamedCases}. */
+export const NamedCasesRef = NamedCases.Ref;
+
+/** The class of the bufs of {@link NamedCases}. */
+export const NamedCasesBuf = NamedCases.Buf;

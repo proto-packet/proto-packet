@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Link : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Link>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Link>
+public sealed partial class Link : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Link>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Link>, global::ProtoPacket.Test.Boxing.ILinkView
 {
     /// <summary>
     /// The value.
@@ -28,6 +28,9 @@ public sealed partial class Link : global::System.IEquatable<global::ProtoPacket
     /// The rest of the chain.
     /// </summary>
     public required global::ProtoPacket.Test.Boxing.Chain Rest { get; set; }
+
+    uint global::ProtoPacket.Test.Boxing.ILinkView.Value => Value;
+    global::ProtoPacket.Test.Boxing.IChainView global::ProtoPacket.Test.Boxing.ILinkView.Rest => Rest;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Link : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Link"/>.
 /// </summary>
-public readonly struct LinkCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.Link>
+public readonly struct LinkCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.Link, global::ProtoPacket.Test.Boxing.LinkRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -200,6 +203,27 @@ public readonly struct LinkCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Value = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(0, 4), levels),
             Rest = global::ProtoPacket.Test.Boxing.ChainCodec.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 4);
+        global::System.ReadOnlySpan<byte> tail = source[4..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Test.Boxing.ChainCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LinkRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.LinkRef(source);
     }
 
     /// <summary>
@@ -286,4 +310,290 @@ public readonly struct LinkCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Rest = field1.Required("rest"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Link"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct LinkRef : global::ProtoPacket.Test.Boxing.ILinkView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LinkRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public uint Value => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// The rest of the chain.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.ChainRef Rest => global::ProtoPacket.Test.Boxing.ChainCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[4..], 1, 0));
+
+    uint global::ProtoPacket.Test.Boxing.ILinkView.Value => Value;
+    global::ProtoPacket.Test.Boxing.IChainView global::ProtoPacket.Test.Boxing.ILinkView.Rest => Rest;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LinkRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.Link, global::ProtoPacket.Test.Boxing.LinkRef, global::ProtoPacket.Test.Boxing.LinkCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Link Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Link, global::ProtoPacket.Test.Boxing.LinkCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Link"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class LinkBuf : global::ProtoPacket.Test.Boxing.ILinkView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private LinkBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint global::ProtoPacket.Test.Boxing.ILinkView.Value => AsRef().Value;
+    global::ProtoPacket.Test.Boxing.IChainView global::ProtoPacket.Test.Boxing.ILinkView.Rest => AsRef().Rest;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static LinkBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.Link, global::ProtoPacket.Test.Boxing.LinkRef, global::ProtoPacket.Test.Boxing.LinkCodec>(bytes);
+        return new LinkBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static LinkBuf From(global::ProtoPacket.Test.Boxing.Link value)
+    {
+        return new LinkBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.Link, global::ProtoPacket.Test.Boxing.LinkCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static LinkBuf From(global::ProtoPacket.Test.Boxing.LinkRef value)
+    {
+        return new LinkBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LinkRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.LinkRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LinkMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Boxing.LinkMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Link Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Link, global::ProtoPacket.Test.Boxing.LinkCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>rest</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetRest(global::ProtoPacket.Test.Boxing.Chain value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Boxing.Chain, global::ProtoPacket.Test.Boxing.ChainCodec>(ref _bytes, 4, 1, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Link"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct LinkMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LinkMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LinkMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.Link, global::ProtoPacket.Test.Boxing.LinkRef, global::ProtoPacket.Test.Boxing.LinkCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Boxing.LinkMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LinkRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.LinkRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Link"/>, from the values of the program.
+/// </summary>
+public readonly struct LinkBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LinkBuilder>
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public required uint Value { get; init; }
+
+    /// <summary>
+    /// The rest of the chain.
+    /// </summary>
+    public required global::ProtoPacket.Test.Boxing.ChainBuilder Rest { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LinkBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.LinkBuilder, global::ProtoPacket.Test.Boxing.LinkBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.LinkBuilder, global::ProtoPacket.Test.Boxing.LinkBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LinkBuilder From(global::ProtoPacket.Test.Boxing.Link value)
+    {
+        return new global::ProtoPacket.Test.Boxing.LinkBuilder
+        {
+            Value = value.Value,
+            Rest = global::ProtoPacket.Test.Boxing.ChainBuilder.From(value.Rest),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LinkBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.LinkBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.Value, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Boxing.ChainBuilder, global::ProtoPacket.Test.Boxing.ChainBuilder>(ref writer, value.Rest, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Link"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ILinkView
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    uint Value { get; }
+
+    /// <summary>
+    /// The rest of the chain.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.IChainView Rest { get; }
 }

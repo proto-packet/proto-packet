@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Node : global::System.IEquatable<global::ProtoPacket.Test.Renames.Node>, global::System.IComparable<global::ProtoPacket.Test.Renames.Node>
+public sealed partial class Node : global::System.IEquatable<global::ProtoPacket.Test.Renames.Node>, global::System.IComparable<global::ProtoPacket.Test.Renames.Node>, global::ProtoPacket.Test.Renames.INodeView
 {
     /// <summary>
     /// The value.
     /// </summary>
     public required byte Value { get; set; }
+
+    byte global::ProtoPacket.Test.Renames.INodeView.Value => Value;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class Node : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Node"/>.
 /// </summary>
-public readonly struct NodeCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Renames.Node>
+public readonly struct NodeCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Renames.Node, global::ProtoPacket.Test.Renames.NodeRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -188,6 +190,24 @@ public readonly struct NodeCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
         {
             Value = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.NodeRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Renames.NodeRef(source);
     }
 
     /// <summary>
@@ -256,4 +276,263 @@ public readonly struct NodeCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Value = field0.Required("value"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Node"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct NodeRef : global::ProtoPacket.Test.Renames.INodeView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal NodeRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public byte Value => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    byte global::ProtoPacket.Test.Renames.INodeView.Value => Value;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.NodeRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Renames.Node, global::ProtoPacket.Test.Renames.NodeRef, global::ProtoPacket.Test.Renames.NodeCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.Node Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Renames.Node, global::ProtoPacket.Test.Renames.NodeCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Node"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class NodeBuf : global::ProtoPacket.Test.Renames.INodeView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private NodeBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.Renames.INodeView.Value => AsRef().Value;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static NodeBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Renames.Node, global::ProtoPacket.Test.Renames.NodeRef, global::ProtoPacket.Test.Renames.NodeCodec>(bytes);
+        return new NodeBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static NodeBuf From(global::ProtoPacket.Test.Renames.Node value)
+    {
+        return new NodeBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.Node, global::ProtoPacket.Test.Renames.NodeCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static NodeBuf From(global::ProtoPacket.Test.Renames.NodeRef value)
+    {
+        return new NodeBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.NodeRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Renames.NodeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.NodeMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Renames.NodeMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.Node Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Renames.Node, global::ProtoPacket.Test.Renames.NodeCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Node"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct NodeMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal NodeMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.NodeMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Renames.Node, global::ProtoPacket.Test.Renames.NodeRef, global::ProtoPacket.Test.Renames.NodeCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Renames.NodeMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.NodeRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Renames.NodeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Node"/>, from the values of the program.
+/// </summary>
+public readonly struct NodeBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.NodeBuilder>
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public required byte Value { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.NodeBuilder>.Size => 1;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.NodeBuilder, global::ProtoPacket.Test.Renames.NodeBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.NodeBuilder, global::ProtoPacket.Test.Renames.NodeBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.NodeBuilder From(global::ProtoPacket.Test.Renames.Node value)
+    {
+        return new global::ProtoPacket.Test.Renames.NodeBuilder
+        {
+            Value = value.Value,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.NodeBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Renames.NodeBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Value, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Node"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface INodeView
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    byte Value { get; }
 }

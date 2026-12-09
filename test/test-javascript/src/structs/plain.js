@@ -32,6 +32,7 @@ const listChar = pp.list(pp.char);
 export const Vector = pp.struct({
   size: 12,
   fields: ['x', 'y', 'z'],
+  ref: () => VectorRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.f32(value.x);
@@ -41,6 +42,12 @@ export const Vector = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { x: r.f32(start), y: r.f32(start + 4), z: r.f32(start + 8) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.f32(start);
+    r.f32(start + 4);
+    r.f32(start + 8);
   },
   compare(a, b) {
     let c = pp.f32.compare(a.x, b.x);
@@ -65,6 +72,60 @@ export const Vector = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Vector}, which reads each field when it is got. */
+export class VectorRef extends pp.PacketRef {
+  get $type() {
+    return Vector;
+  }
+
+  get x() {
+    return this.$r.f32(this.$start);
+  }
+
+  get y() {
+    return this.$r.f32(this.$start + 4);
+  }
+
+  get z() {
+    return this.$r.f32(this.$start + 8);
+  }
+}
+
+/** A ref of an encoded {@link Vector} in the program's bytes, whose fixed-size fields are set in place. */
+export class VectorMut extends VectorRef {
+  get x() {
+    return super.x;
+  }
+
+  set x(value) {
+    this.$setBytes(0, pp.f32, value);
+  }
+
+  get y() {
+    return super.y;
+  }
+
+  set y(value) {
+    this.$setBytes(4, pp.f32, value);
+  }
+
+  get z() {
+    return super.z;
+  }
+
+  set z(value) {
+    this.$setBytes(8, pp.f32, value);
+  }
+}
+
+/** A buf of an encoded {@link Vector}, which owns its bytes & sets each field. */
+export class VectorBuf extends VectorMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct of plain structs & an array of them.
  *
@@ -81,6 +142,7 @@ export const Vector = pp.struct({
 export const Triangle = pp.struct({
   size: 48,
   fields: ['corners', 'normal'],
+  ref: () => TriangleRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     array3Vector.write(w, value.corners, levels - 1);
@@ -92,6 +154,11 @@ export const Triangle = pp.struct({
       corners: array3Vector.read(r, start, start + 36, levels - 1),
       normal: Vector.read(r, start + 36, start + 48, levels - 1),
     };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    array3Vector.check(r, start, start + 36, levels - 1);
+    Vector.check(r, start + 36, start + 48, levels - 1);
   },
   compare(a, b) {
     let c = array3Vector.compare(a.corners, b.corners);
@@ -109,6 +176,48 @@ export const Triangle = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Triangle}, which reads each field when it is got. */
+export class TriangleRef extends pp.PacketRef {
+  get $type() {
+    return Triangle;
+  }
+
+  get corners() {
+    return array3Vector.view(this.$r, this.$start, this.$start + 36);
+  }
+
+  get normal() {
+    return Vector.view(this.$r, this.$start + 36, this.$start + 48);
+  }
+}
+
+/** A ref of an encoded {@link Triangle} in the program's bytes, whose fixed-size fields are set in place. */
+export class TriangleMut extends TriangleRef {
+  get corners() {
+    return super.corners;
+  }
+
+  set corners(value) {
+    this.$setBytes(0, array3Vector, value);
+  }
+
+  get normal() {
+    return super.normal;
+  }
+
+  set normal(value) {
+    this.$setBytes(36, Vector, value);
+  }
+}
+
+/** A buf of an encoded {@link Triangle}, which owns its bytes & sets each field. */
+export class TriangleBuf extends TriangleMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct with a number that is checked & one that isn't.
  *
@@ -125,6 +234,7 @@ export const Triangle = pp.struct({
 export const Weighted = pp.struct({
   size: 8,
   fields: ['id', 'weight'],
+  ref: () => WeightedRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u32(value.id);
@@ -133,6 +243,10 @@ export const Weighted = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { id: r.u32(start), weight: r.f32(start + 4) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.f32(start + 4);
   },
   compare(a, b) {
     let c = pp.u32.compare(a.id, b.id);
@@ -149,6 +263,48 @@ export const Weighted = pp.struct({
     return { id: pp.required(pp.u32, f[0], levels), weight: pp.required(pp.f32, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Weighted}, which reads each field when it is got. */
+export class WeightedRef extends pp.PacketRef {
+  get $type() {
+    return Weighted;
+  }
+
+  get id() {
+    return this.$r.u32(this.$start);
+  }
+
+  get weight() {
+    return this.$r.f32(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link Weighted} in the program's bytes, whose fixed-size fields are set in place. */
+export class WeightedMut extends WeightedRef {
+  get id() {
+    return super.id;
+  }
+
+  set id(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+
+  get weight() {
+    return super.weight;
+  }
+
+  set weight(value) {
+    this.$setBytes(4, pp.f32, value);
+  }
+}
+
+/** A buf of an encoded {@link Weighted}, which owns its bytes & sets each field. */
+export class WeightedBuf extends WeightedMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with fields that are checked in different ways.
@@ -169,6 +325,7 @@ export const Weighted = pp.struct({
 export const Glyph = pp.struct({
   size: 28,
   fields: ['character', 'width', 'id'],
+  ref: () => GlyphRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.char(value.character);
@@ -178,6 +335,11 @@ export const Glyph = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { character: r.char(start), width: r.f64(start + 4), id: r.uuid(start + 12) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.char(start);
+    r.f64(start + 4);
   },
   compare(a, b) {
     let c = pp.char.compare(a.character, b.character);
@@ -202,6 +364,60 @@ export const Glyph = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Glyph}, which reads each field when it is got. */
+export class GlyphRef extends pp.PacketRef {
+  get $type() {
+    return Glyph;
+  }
+
+  get character() {
+    return this.$r.char(this.$start);
+  }
+
+  get width() {
+    return this.$r.f64(this.$start + 4);
+  }
+
+  get id() {
+    return this.$r.uuid(this.$start + 12);
+  }
+}
+
+/** A ref of an encoded {@link Glyph} in the program's bytes, whose fixed-size fields are set in place. */
+export class GlyphMut extends GlyphRef {
+  get character() {
+    return super.character;
+  }
+
+  set character(value) {
+    this.$setBytes(0, pp.char, value);
+  }
+
+  get width() {
+    return super.width;
+  }
+
+  set width(value) {
+    this.$setBytes(4, pp.f64, value);
+  }
+
+  get id() {
+    return super.id;
+  }
+
+  set id(value) {
+    this.$setBytes(12, pp.uuid, value);
+  }
+}
+
+/** A buf of an encoded {@link Glyph}, which owns its bytes & sets each field. */
+export class GlyphBuf extends GlyphMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct of only `char` fields, which is its bytes in memory.
  *
@@ -218,6 +434,7 @@ export const Glyph = pp.struct({
 export const Letters = pp.struct({
   size: 8,
   fields: ['first', 'second'],
+  ref: () => LettersRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.char(value.first);
@@ -226,6 +443,11 @@ export const Letters = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { first: r.char(start), second: r.char(start + 4) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.char(start);
+    r.char(start + 4);
   },
   compare(a, b) {
     let c = pp.char.compare(a.first, b.first);
@@ -243,6 +465,48 @@ export const Letters = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Letters}, which reads each field when it is got. */
+export class LettersRef extends pp.PacketRef {
+  get $type() {
+    return Letters;
+  }
+
+  get first() {
+    return this.$r.char(this.$start);
+  }
+
+  get second() {
+    return this.$r.char(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link Letters} in the program's bytes, whose fixed-size fields are set in place. */
+export class LettersMut extends LettersRef {
+  get first() {
+    return super.first;
+  }
+
+  set first(value) {
+    this.$setBytes(0, pp.char, value);
+  }
+
+  get second() {
+    return super.second;
+  }
+
+  set second(value) {
+    this.$setBytes(4, pp.char, value);
+  }
+}
+
+/** A buf of an encoded {@link Letters}, which owns its bytes & sets each field. */
+export class LettersBuf extends LettersMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct of only `f64` fields, which is its bytes in memory.
  *
@@ -259,6 +523,7 @@ export const Letters = pp.struct({
 export const Wide = pp.struct({
   size: 16,
   fields: ['x', 'y'],
+  ref: () => WideRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.f64(value.x);
@@ -267,6 +532,11 @@ export const Wide = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { x: r.f64(start), y: r.f64(start + 8) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.f64(start);
+    r.f64(start + 8);
   },
   compare(a, b) {
     let c = pp.f64.compare(a.x, b.x);
@@ -284,6 +554,48 @@ export const Wide = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Wide}, which reads each field when it is got. */
+export class WideRef extends pp.PacketRef {
+  get $type() {
+    return Wide;
+  }
+
+  get x() {
+    return this.$r.f64(this.$start);
+  }
+
+  get y() {
+    return this.$r.f64(this.$start + 8);
+  }
+}
+
+/** A ref of an encoded {@link Wide} in the program's bytes, whose fixed-size fields are set in place. */
+export class WideMut extends WideRef {
+  get x() {
+    return super.x;
+  }
+
+  set x(value) {
+    this.$setBytes(0, pp.f64, value);
+  }
+
+  get y() {
+    return super.y;
+  }
+
+  set y(value) {
+    this.$setBytes(8, pp.f64, value);
+  }
+}
+
+/** A buf of an encoded {@link Wide}, which owns its bytes & sets each field. */
+export class WideBuf extends WideMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct that isn't its bytes in memory, since a `u32` doesn't start at an odd byte.
  *
@@ -300,6 +612,7 @@ export const Wide = pp.struct({
 export const Padded = pp.struct({
   size: 5,
   fields: ['small', 'large'],
+  ref: () => PaddedRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.small);
@@ -308,6 +621,9 @@ export const Padded = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { small: r.u8(start), large: r.u32(start + 1) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.small, b.small);
@@ -324,6 +640,48 @@ export const Padded = pp.struct({
     return { small: pp.required(pp.u8, f[0], levels), large: pp.required(pp.u32, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Padded}, which reads each field when it is got. */
+export class PaddedRef extends pp.PacketRef {
+  get $type() {
+    return Padded;
+  }
+
+  get small() {
+    return this.$r.u8(this.$start);
+  }
+
+  get large() {
+    return this.$r.u32(this.$start + 1);
+  }
+}
+
+/** A ref of an encoded {@link Padded} in the program's bytes, whose fixed-size fields are set in place. */
+export class PaddedMut extends PaddedRef {
+  get small() {
+    return super.small;
+  }
+
+  set small(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  get large() {
+    return super.large;
+  }
+
+  set large(value) {
+    this.$setBytes(1, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Padded}, which owns its bytes & sets each field. */
+export class PaddedBuf extends PaddedMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with lists of structs that are decoded together.
@@ -359,6 +717,7 @@ export const Padded = pp.struct({
 export const PlainLists = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'],
+  ref: () => PlainListsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -400,6 +759,25 @@ export const PlainLists = pp.struct({
       seven: listF64.read(r, t6, t7, levels - 1),
       eight: listChar.read(r, t7, end, levels - 1),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 0, 7);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    const t3 = r.end(ends, 2);
+    const t4 = r.end(ends, 3);
+    const t5 = r.end(ends, 4);
+    const t6 = r.end(ends, 5);
+    const t7 = r.end(ends, 6);
+    listPoint.check(r, start + 28, t1, levels - 1);
+    listVector.check(r, t1, t2, levels - 1);
+    listTriangle.check(r, t2, t3, levels - 1);
+    listWeighted.check(r, t3, t4, levels - 1);
+    listGlyph.check(r, t4, t5, levels - 1);
+    listPadded.check(r, t5, t6, levels - 1);
+    listF64.check(r, t6, t7, levels - 1);
+    listChar.check(r, t7, end, levels - 1);
   },
   compare(a, b) {
     let c = listPoint.compare(a.one, b.one);
@@ -443,3 +821,117 @@ export const PlainLists = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link PlainLists}, which reads each field when it is got. */
+export class PlainListsRef extends pp.PacketRef {
+  get $type() {
+    return PlainLists;
+  }
+
+  get one() {
+    return listPoint.view(this.$r, this.$start + 28, this.$r.end(this.$start, 0));
+  }
+
+  get two() {
+    return listVector.view(this.$r, this.$r.end(this.$start, 0), this.$r.end(this.$start, 1));
+  }
+
+  get three() {
+    return listTriangle.view(this.$r, this.$r.end(this.$start, 1), this.$r.end(this.$start, 2));
+  }
+
+  get four() {
+    return listWeighted.view(this.$r, this.$r.end(this.$start, 2), this.$r.end(this.$start, 3));
+  }
+
+  get five() {
+    return listGlyph.view(this.$r, this.$r.end(this.$start, 3), this.$r.end(this.$start, 4));
+  }
+
+  get six() {
+    return listPadded.view(this.$r, this.$r.end(this.$start, 4), this.$r.end(this.$start, 5));
+  }
+
+  get seven() {
+    return listF64.view(this.$r, this.$r.end(this.$start, 5), this.$r.end(this.$start, 6));
+  }
+
+  get eight() {
+    return listChar.view(this.$r, this.$r.end(this.$start, 6), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link PlainLists} in the program's bytes, whose fixed-size fields are set in place. */
+export class PlainListsMut extends PlainListsRef {}
+
+/** A buf of an encoded {@link PlainLists}, which owns its bytes & sets each field. */
+export class PlainListsBuf extends PlainListsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(0, 7, 0, listPoint, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(0, 7, 1, listVector, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(0, 7, 2, listTriangle, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setTail(0, 7, 3, listWeighted, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setTail(0, 7, 4, listGlyph, value);
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$setTail(0, 7, 5, listPadded, value);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$setTail(0, 7, 6, listF64, value);
+  }
+
+  get eight() {
+    return super.eight;
+  }
+
+  set eight(value) {
+    this.$setTail(0, 7, 7, listChar, value);
+  }
+}

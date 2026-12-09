@@ -4,14 +4,12 @@ use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
 impl CppGenerator {
     //! Codecs
 
-    /// Gets the codec of the `type_tag`, in the `proto_packet::codec` namespace.
-    pub(crate) fn codec(&self, cx: &ProjectContext, type_tag: &TypeTag) -> String {
-        self.scoped_codec(cx, type_tag, "")
-    }
-
     /// Gets the codec of the `type_tag`, with each codec in it after the `scope`.
     ///
     /// (ex: `proto_packet::codec::List<proto_packet::codec::U32>`)
+    ///
+    /// # Note
+    /// - The scope is empty in the `proto_packet::codec` namespace.
     pub(crate) fn scoped_codec(
         &self,
         cx: &ProjectContext,
@@ -59,12 +57,27 @@ impl CppGenerator {
         type_tag: &TypeTag,
         is_boxed: bool,
     ) -> String {
+        self.scoped_member_codec(cx, type_tag, is_boxed, "")
+    }
+
+    /// Gets the codec of a field or a case, with each codec in it after the `scope`.
+    /// (see [Self::member_codec])
+    pub(crate) fn scoped_member_codec(
+        &self,
+        cx: &ProjectContext,
+        type_tag: &TypeTag,
+        is_boxed: bool,
+        scope: &str,
+    ) -> String {
         if !cx.layout().is_held_boxed(is_boxed, type_tag) {
-            return self.codec(cx, type_tag);
+            return self.scoped_codec(cx, type_tag, scope);
         }
         match type_tag {
-            TypeTag::Option { base } => format!("Option<Boxed<{}>>", self.codec(cx, base)),
-            _ => format!("Boxed<{}>", self.codec(cx, type_tag)),
+            TypeTag::Option { base } => format!(
+                "{scope}Option<{scope}Boxed<{}>>",
+                self.scoped_codec(cx, base, scope)
+            ),
+            _ => format!("{scope}Boxed<{}>", self.scoped_codec(cx, type_tag, scope)),
         }
     }
 

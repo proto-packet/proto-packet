@@ -9,6 +9,8 @@
 
 namespace structs::nested {
 
+class StructFieldsBuf;
+
 /// A struct with struct fields of each kind.
 ///
 /// ```pps
@@ -46,6 +48,176 @@ inline bool operator==(const StructFields& a, const StructFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const StructFields& a, const StructFields& b);
 
+/// A view of an encoded `StructFields`, whose bytes were checked like decoding.
+class StructFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<StructFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    StructFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `StructFields`.
+    StructFields decode() const;
+
+    /// Copies the bytes to a buf.
+    StructFieldsBuf to_buf() const;
+
+    /// A fixed-size struct field.
+    ::structs::nested::PointRef one() const noexcept;
+
+    /// An optional fixed-size struct field.
+    std::optional<::structs::nested::PointRef> two() const noexcept;
+
+    /// A variable-size struct field of an imported type.
+    ::structs::types::SpecialTypesRef three() const noexcept;
+
+    /// An optional variable-size struct field of a type named with its mod path.
+    std::optional<::structs::types::SpecialTypesRef> four() const noexcept;
+
+private:
+    friend class proto_packet::Result<StructFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    StructFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `StructFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class StructFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<StructFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    StructFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    StructFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `StructFields`.
+    StructFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+private:
+    friend class proto_packet::Result<StructFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    StructFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `StructFields` that owns its bytes, which were checked like decoding.
+class StructFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<StructFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `StructFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<StructFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    StructFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    StructFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    StructFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `StructFields`.
+    StructFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+private:
+    friend class proto_packet::Result<StructFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    StructFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `StructFields` to encode, whose values can be borrowed.
+struct StructFieldsBuilder {
+    /// A fixed-size struct field.
+    ::structs::nested::Point one;
+
+    /// An optional fixed-size struct field.
+    std::optional<::structs::nested::Point> two;
+
+    /// A variable-size struct field of an imported type.
+    ::structs::types::SpecialTypesBuilder three;
+
+    /// An optional variable-size struct field of a type named with its mod path.
+    std::optional<::structs::types::SpecialTypesBuilder> four;
+};
+
 } // namespace structs::nested
 
 namespace proto_packet::codec {
@@ -54,12 +226,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::nested::StructFields> : Traits {
     using Value = ::structs::nested::StructFields;
+    using Ref = ::structs::nested::StructFieldsRef;
+    using Builder = ::structs::nested::StructFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

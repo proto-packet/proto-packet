@@ -23,6 +23,87 @@ inline std::strong_ordering operator<=>(const Aliases& a, const Aliases& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::imports::Aliases>>(a, b);
 }
 
+inline proto_packet::Result<AliasesRef> AliasesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::imports::Aliases>, AliasesRef>(bytes);
+}
+
+inline Aliases AliasesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::imports::Aliases>>(encoded_);
+}
+
+inline AliasesBuf AliasesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<AliasesBuf>(encoded_);
+}
+
+inline std::optional<::structs::empty::EmptyRef> AliasesRef::empty_struct() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Type<::structs::empty::Empty>>(encoded_, 1);
+}
+
+inline std::optional<::messages::empty::EmptyRef> AliasesRef::empty_message() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Type<::messages::empty::Empty>>(encoded_, 2);
+}
+
+inline std::optional<::structs::nested::PointRef> AliasesRef::point() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Type<::structs::nested::Point>>(encoded_, 3);
+}
+
+inline std::optional<::boxing::PointRef> AliasesRef::boxing_point() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Type<::boxing::Point>>(encoded_, 4);
+}
+
+inline proto_packet::UnknownFieldsRef AliasesRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::imports::Aliases>::tags};
+}
+
+inline proto_packet::Result<AliasesBuf> AliasesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::imports::Aliases>, AliasesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<AliasesBuf> AliasesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::imports::Aliases>, AliasesBuf>(source);
+}
+
+inline Aliases AliasesBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error AliasesBuf::set_empty_struct(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Type<::structs::empty::Empty>>(encoded_, 1, value);
+}
+
+inline void AliasesBuf::clear_empty_struct() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+template <typename S>
+proto_packet::Error AliasesBuf::set_empty_message(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Type<::messages::empty::Empty>>(encoded_, 2, value);
+}
+
+inline void AliasesBuf::clear_empty_message() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+template <typename S>
+proto_packet::Error AliasesBuf::set_point(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Type<::structs::nested::Point>>(encoded_, 3, value);
+}
+
+inline void AliasesBuf::clear_point() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
+template <typename S>
+proto_packet::Error AliasesBuf::set_boxing_point(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Type<::boxing::Point>>(encoded_, 4, value);
+}
+
+inline void AliasesBuf::clear_boxing_point() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
 } // namespace imports
 
 namespace proto_packet::codec {
@@ -182,6 +263,81 @@ inline Error Type<::imports::Aliases>::read_json(JsonReader& in, Value& value, i
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::imports::Aliases>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<Type<::structs::empty::Empty>>(field, levels);
+            }
+            case 2: {
+                return check_value<Type<::messages::empty::Empty>>(field, levels);
+            }
+            case 3: {
+                return check_value<Type<::structs::nested::Point>>(field, levels);
+            }
+            case 4: {
+                return check_value<Type<::boxing::Point>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::imports::Aliases>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.empty_struct) {
+        if (const Error error = measure_source<Type<::structs::empty::Empty>>(*value.empty_struct, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.empty_message) {
+        if (const Error error = measure_source<Type<::messages::empty::Empty>>(*value.empty_message, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.point) {
+        if (const Error error = measure_source<Type<::structs::nested::Point>>(*value.point, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.boxing_point) {
+        if (const Error error = measure_source<Type<::boxing::Point>>(*value.boxing_point, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::imports::Aliases>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.empty_struct.has_value());
+    writer.add(2, value.empty_message.has_value());
+    writer.add(3, value.point.has_value());
+    writer.add(4, value.boxing_point.has_value());
+    writer.start();
+    if (value.empty_struct) {
+        writer.end(write_source<Type<::structs::empty::Empty>>(*value.empty_struct, writer.begin(1)));
+    }
+    if (value.empty_message) {
+        writer.end(write_source<Type<::messages::empty::Empty>>(*value.empty_message, writer.begin(2)));
+    }
+    if (value.point) {
+        writer.end(write_source<Type<::structs::nested::Point>>(*value.point, writer.begin(3)));
+    }
+    if (value.boxing_point) {
+        writer.end(write_source<Type<::boxing::Point>>(*value.boxing_point, writer.begin(4)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

@@ -14,11 +14,13 @@ namespace ProtoPacket.Test.Structs.Bitsets;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class BitsetVariant : global::System.IEquatable<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant>, global::System.IComparable<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant>
+public abstract partial class BitsetVariant : global::System.IEquatable<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant>, global::System.IComparable<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant>, global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView
 {
     private BitsetVariant()
     {
     }
+
+    ushort global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView.TagNumber => this switch { global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant.Bits => 1, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -156,6 +158,17 @@ public abstract partial class BitsetVariant : global::System.IEquatable<global::
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView.TryGetBits([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Bitset value)
+    {
+        if (this is global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant.Bits item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A bitset case.
     /// </summary>
@@ -204,7 +217,7 @@ public abstract partial class BitsetVariant : global::System.IEquatable<global::
 /// <summary>
 /// The codec of <see cref="BitsetVariant"/>.
 /// </summary>
-public readonly struct BitsetVariantCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant>
+public readonly struct BitsetVariantCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -251,6 +264,30 @@ public readonly struct BitsetVariantCodec : global::ProtoPacket.Codecs.ICodec<gl
             default:
                 return new global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef(source);
     }
 
     /// <summary>
@@ -356,4 +393,298 @@ public readonly struct BitsetVariantCodec : global::ProtoPacket.Codecs.ICodec<gl
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="BitsetVariant"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct BitsetVariantRef : global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BitsetVariantRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Bits</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetBits([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Bitset value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView.TryGetBits([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Bitset value)
+    {
+        return TryGetBits(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="BitsetVariant"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class BitsetVariantBuf : global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private BitsetVariantBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static BitsetVariantBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantCodec>(bytes);
+        return new BitsetVariantBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static BitsetVariantBuf From(global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant value)
+    {
+        return new BitsetVariantBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static BitsetVariantBuf From(global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef value)
+    {
+        return new BitsetVariantBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Bits</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetBits(global::ProtoPacket.Bitset value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(ref _bytes, 1, value);
+    }
+
+    bool global::ProtoPacket.Test.Structs.Bitsets.IBitsetVariantView.TryGetBits([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Bitset value)
+    {
+        return AsRef().TryGetBits(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="BitsetVariant"/>, from the values of the program.
+/// </summary>
+public abstract class BitsetVariantBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder>
+{
+    private BitsetVariantBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder From(global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant.Bits item:
+                return new global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder.Bits(item.Value);
+            case global::ProtoPacket.Test.Structs.Bitsets.BitsetVariant.Unrecognized item:
+                return new global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder.Bits item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A bitset case.
+    /// </summary>
+    public sealed class Bits : global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Bits(global::ProtoPacket.Bitset value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Bitset Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Structs.Bitsets.BitsetVariantBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="BitsetVariant"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IBitsetVariantView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Bits</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetBits([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Bitset value);
 }

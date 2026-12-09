@@ -28,11 +28,14 @@ namespace ProtoPacket.Renamed.Renames;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class Amount : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.Amount>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.Amount>
+public abstract partial class Amount : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.Amount>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.Amount>, global::ProtoPacket.Renamed.Renames.IAmountView
 {
     private Amount()
     {
     }
+
+    ushort global::ProtoPacket.Renamed.Renames.IAmountView.TagNumber => this switch { global::ProtoPacket.Renamed.Renames.Amount.Int => 1, global::ProtoPacket.Renamed.Renames.Amount.Unknown => 2, global::ProtoPacket.Renamed.Renames.Amount.Amount_ => 3, global::ProtoPacket.Renamed.Renames.Amount.Unrecognized item => item.TagNumber, _ => 0 };
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.IsAmount_ => this is global::ProtoPacket.Renamed.Renames.Amount.Amount_;
 
     /// <summary>
     /// Encodes the value.
@@ -170,6 +173,28 @@ public abstract partial class Amount : global::System.IEquatable<global::ProtoPa
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.TryGetInt([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (this is global::ProtoPacket.Renamed.Renames.Amount.Int item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.TryGetUnknown([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        if (this is global::ProtoPacket.Renamed.Renames.Amount.Unknown item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A case renamed in C#.
     /// </summary>
@@ -244,7 +269,7 @@ public abstract partial class Amount : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="Amount"/>.
 /// </summary>
-public readonly struct AmountCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Renamed.Renames.Amount>
+public readonly struct AmountCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Renamed.Renames.Amount, global::ProtoPacket.Renamed.Renames.AmountRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -303,6 +328,36 @@ public readonly struct AmountCodec : global::ProtoPacket.Codecs.ICodec<global::P
             default:
                 return new global::ProtoPacket.Renamed.Renames.Amount.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.Check.Exact(field, 0);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.AmountRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Renamed.Renames.AmountRef(source);
     }
 
     /// <summary>
@@ -446,4 +501,392 @@ public readonly struct AmountCodec : global::ProtoPacket.Codecs.ICodec<global::P
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Amount"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct AmountRef : global::ProtoPacket.Renamed.Renames.IAmountView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal AmountRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    /// <summary>
+    /// Checks if it is the <c>Other</c> case.
+    /// </summary>
+    public bool IsAmount_ => TagNumber == 3;
+
+    ushort global::ProtoPacket.Renamed.Renames.IAmountView.TagNumber => TagNumber;
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.IsAmount_ => IsAmount_;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.AmountRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Renamed.Renames.Amount, global::ProtoPacket.Renamed.Renames.AmountRef, global::ProtoPacket.Renamed.Renames.AmountCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Amount Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Renamed.Renames.Amount, global::ProtoPacket.Renamed.Renames.AmountCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetInt([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Unrecognized</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetUnknown([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.TryGetInt([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return TryGetInt(out value);
+    }
+
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.TryGetUnknown([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        return TryGetUnknown(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Amount"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class AmountBuf : global::ProtoPacket.Renamed.Renames.IAmountView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private AmountBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Renamed.Renames.IAmountView.TagNumber => AsRef().TagNumber;
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.IsAmount_ => AsRef().IsAmount_;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static AmountBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Renamed.Renames.Amount, global::ProtoPacket.Renamed.Renames.AmountRef, global::ProtoPacket.Renamed.Renames.AmountCodec>(bytes);
+        return new AmountBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static AmountBuf From(global::ProtoPacket.Renamed.Renames.Amount value)
+    {
+        return new AmountBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.Amount, global::ProtoPacket.Renamed.Renames.AmountCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static AmountBuf From(global::ProtoPacket.Renamed.Renames.AmountRef value)
+    {
+        return new AmountBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.AmountRef AsRef()
+    {
+        return new global::ProtoPacket.Renamed.Renames.AmountRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Amount Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Renamed.Renames.Amount, global::ProtoPacket.Renamed.Renames.AmountCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Number</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetInt(uint value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Unrecognized</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetUnknown(byte value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Other</c> case.
+    /// </summary>
+    public void SetAmount_()
+    {
+        global::ProtoPacket.Codecs.Variants.SetEmptyCase(ref _bytes, 3);
+    }
+
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.TryGetInt([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return AsRef().TryGetInt(out value);
+    }
+
+    bool global::ProtoPacket.Renamed.Renames.IAmountView.TryGetUnknown([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value)
+    {
+        return AsRef().TryGetUnknown(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Amount"/>, from the values of the program.
+/// </summary>
+public abstract class AmountBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.AmountBuilder>
+{
+    private AmountBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.AmountBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.AmountBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.AmountBuilder, global::ProtoPacket.Renamed.Renames.AmountBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.AmountBuilder, global::ProtoPacket.Renamed.Renames.AmountBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.AmountBuilder From(global::ProtoPacket.Renamed.Renames.Amount value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Renamed.Renames.Amount.Int item:
+                return new global::ProtoPacket.Renamed.Renames.AmountBuilder.Int(item.Value);
+            case global::ProtoPacket.Renamed.Renames.Amount.Unknown item:
+                return new global::ProtoPacket.Renamed.Renames.AmountBuilder.Unknown(item.Value);
+            case global::ProtoPacket.Renamed.Renames.Amount.Amount_:
+                return new global::ProtoPacket.Renamed.Renames.AmountBuilder.Amount_();
+            case global::ProtoPacket.Renamed.Renames.Amount.Unrecognized item:
+                return new global::ProtoPacket.Renamed.Renames.AmountBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.AmountBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Renamed.Renames.AmountBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Renamed.Renames.AmountBuilder.Int item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Renamed.Renames.AmountBuilder.Unknown item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Renamed.Renames.AmountBuilder.Amount_:
+                writer.WriteU16(3);
+                break;
+            case global::ProtoPacket.Renamed.Renames.AmountBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A case renamed in C#.
+    /// </summary>
+    public sealed class Int : global::ProtoPacket.Renamed.Renames.AmountBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Int(uint value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public uint Value { get; }
+    }
+
+    /// <summary>
+    /// A case named like the case of unknown tag numbers, renamed in C#.
+    /// </summary>
+    public sealed class Unknown : global::ProtoPacket.Renamed.Renames.AmountBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Unknown(byte value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public byte Value { get; }
+    }
+
+    /// <summary>
+    /// A case renamed to the name of the variant, so it gets a trailing `_`.
+    /// </summary>
+    public sealed class Amount_ : global::ProtoPacket.Renamed.Renames.AmountBuilder
+    {
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Renamed.Renames.AmountBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Amount"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IAmountView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Checks if it is the <c>Other</c> case.
+    /// </summary>
+    bool IsAmount_ { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetInt([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value);
+
+    /// <summary>
+    /// Gets the value of the <c>Unrecognized</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetUnknown([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out byte value);
 }
