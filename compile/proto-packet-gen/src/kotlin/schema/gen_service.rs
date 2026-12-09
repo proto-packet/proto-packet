@@ -1,10 +1,10 @@
-use crate::kotlin::{CallDec, CodecConstants, KotlinFile, KotlinGenerator, ServiceInterface};
+use crate::kotlin::{CodecConstants, KotlinFile, KotlinGenerator};
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::WithStatements;
 use code_gen::kotlin::{
-    Class, Function, Modifier, Object, Property, Signature, Var, VarInit, WhenCase, WhenStatement,
-    WithAnnotations, WithComments, WithCompanion, WithExpression, WithFunctions, WithModifiers,
-    WithProperties, WithResult, WithSupertypes, WithVarParams,
+    Class, Function, Interface, Modifier, Object, Property, Signature, SignatureDec, Var, VarInit,
+    WhenCase, WhenStatement, WithAnnotations, WithComments, WithCompanion, WithExpression,
+    WithFunctions, WithModifiers, WithProperties, WithResult, WithSupertypes, WithVarParams,
 };
 use proto_packet_tree::{
     ModPath, QualifiedName, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
@@ -24,23 +24,23 @@ impl KotlinGenerator {
         mod_path: &ModPath,
         type_dec: &TypeDec,
         service: &Service,
-    ) -> Result<ServiceInterface, GenError> {
+    ) -> Result<Interface, GenError> {
         let names: Vec<String> = self.call_names(mod_path, service)?;
         let request: String = file.local("request");
-        let mut interface: ServiceInterface = ServiceInterface::from(file.type_name());
+        let mut interface: Interface = Interface::from(file.type_name());
         for (call, name) in service.calls().iter().zip(&names) {
             let request_type: String = self.ref_type(file, call.request());
             let signature: Signature = Signature::from(name.as_str())
                 .with_result(self.ref_type(file, call.response()))
                 .with_param(Var::from((request.as_str(), request_type.as_str())));
-            let mut call_dec: CallDec = CallDec::from(signature);
+            let mut call_dec: SignatureDec = SignatureDec::from(signature);
             let docs: Docs = Docs::of_member(call);
             let fallback: String = format!("The `{}` call.", call.call_name());
             self.add_member_docs(file, &mut call_dec, &docs, fallback.as_str());
             call_dec.add_comment("");
             call_dec.add_comment(" @throws ServiceException if the call fails");
             call_dec.add_annotation(self.throws(file, "service.ServiceException"));
-            interface.add_call(call_dec);
+            interface.add_signature_dec(call_dec);
         }
         self.add_type_docs(file, &mut interface, type_dec, false);
         Ok(interface)
