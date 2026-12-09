@@ -37,6 +37,7 @@ fi
 # Names: the names project is compiled into a module of its own
 # - The module's code uses each name the project should make.
 # - So it only builds when the generated code has them.
+# - Its test checks that a service renamed in Go keeps the names of the schema.
 work="$(mktemp -d)"
 "$PACKET" compile --lang go --package example.com/names/gen "$GO_DIR/names" "$work/gen"
 cat >"$work/go.mod" <<EOF
@@ -52,13 +53,17 @@ cat >"$work/names.go" <<'EOF'
 package names
 
 import (
+	"context"
+
 	ax "example.com/names/gen/a/x"
 	bx "example.com/names/gen/b/x"
+	request "example.com/names/gen/context"
 	"example.com/names/gen/e"
 	"example.com/names/gen/internal_"
 	"example.com/names/gen/main_"
 	"example.com/names/gen/renamed"
 	"example.com/names/gen/type_"
+	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
 
 var _ = main_.Holder{
@@ -73,6 +78,54 @@ var _ = main_.Holder{
 var _ renamed.Figure = &renamed.FigureUnrecognized_{Value: 7}
 
 var _ = renamed.Point{Left: 8, Compare_: 9, EncodeJson: 10}
+
+// finder is an implementation of the renamed service.
+type finder struct{}
+
+func (finder) Find(_ context.Context, r request.Request) (uint32, error) {
+	return uint32(r.Value), nil
+}
+
+func (finder) Name(_ context.Context, v uint32) (uint32, error) {
+	return v, nil
+}
+
+func (finder) Calls(_ context.Context, v uint32) (uint32, error) {
+	return v, nil
+}
+
+var _ protopacket.Service = renamed.NewFinderService(finder{})
+EOF
+cat >"$work/names_test.go" <<'EOF'
+package names
+
+import (
+	"bytes"
+	"context"
+	"slices"
+	"testing"
+
+	"example.com/names/gen/renamed"
+	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
+)
+
+// TestRenamedService checks that a service renamed in Go keeps the names of the schema.
+func TestRenamedService(t *testing.T) {
+	service := renamed.NewFinderService(finder{})
+	if name := service.Name(); name != "renamed.Lookup" {
+		t.Errorf("name: %s", name)
+	}
+	if calls := service.Calls(); !slices.Equal(calls, []string{"get", "name", "calls"}) {
+		t.Errorf("calls: %v", calls)
+	}
+	response, err := service.Handle(context.Background(), "get", protopacket.FormatBinary, []byte{7})
+	if err != nil || !bytes.Equal(response, []byte{7, 0, 0, 0}) {
+		t.Errorf("get: %x, %v", response, err)
+	}
+	if _, err := service.Handle(context.Background(), "find", protopacket.FormatBinary, nil); err == nil {
+		t.Error("find: no error")
+	}
+}
 EOF
 unformatted="$(gofmt -l "$work")"
 if [[ -n "$unformatted" ]]; then
@@ -81,6 +134,7 @@ if [[ -n "$unformatted" ]]; then
     exit 1
 fi
 (cd "$work" && go vet ./...)
+(cd "$work" && go test ./...)
 rm -r "$work"
 
 # Errors: each schema file or project fails with the error code on the first line of its first file

@@ -1,10 +1,10 @@
 use crate::java::{JavaGenerator, Primitive};
-use crate::jvm::JvmContext;
+use crate::jvm::{JvmContext, JvmGenerator};
 use crate::{ESCAPE, GenError, NameErrors, camel_case, escape, pascal_case, upper_snake_case};
 use proto_packet_tree::{
-    CaseNameRef, EnumCase, FieldNameRef, Message, MessageField, ModPath, Struct, StructField,
-    TypeDec, TypeNameRef, TypeTag, VariantCase, WithCaseName, WithConfig, WithFieldName,
-    WithTypeName, WithTypeTag,
+    CallNameRef, CaseNameRef, EnumCase, FieldNameRef, Message, MessageField, ModPath, Service,
+    ServiceCall, Struct, StructField, TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName,
+    WithCaseName, WithConfig, WithFieldName, WithTypeName, WithTypeTag,
 };
 
 /// A field of a struct or a message, with its names in Java.
@@ -138,11 +138,6 @@ impl JavaGenerator {
     {
         let name: &str = Self::LANGUAGE.type_name(type_dec);
         escape(name, self.is_java_lang_type(name) || self.is_keyword(name))
-    }
-
-    /// Gets the name of the file of the `type_dec`. (ex: `Point.java`)
-    pub(crate) fn type_dec_file_name(&self, type_dec: &TypeDec) -> String {
-        format!("{}.java", self.type_name(type_dec))
     }
 }
 
@@ -314,6 +309,37 @@ impl JavaGenerator {
         Ok(names
             .into_iter()
             .map(|(_, name): (CaseNameRef<'_>, String)| name)
+            .collect())
+    }
+}
+
+impl JavaGenerator {
+    //! Call Names
+
+    /// Gets the names of the functions of the calls of the `service`. (ex: `oldPing`)
+    ///
+    /// # Note
+    /// - A function named like a keyword or a function of every object gets a trailing `_`.
+    pub(crate) fn call_names(
+        &self,
+        mod_path: &ModPath,
+        service: &Service,
+    ) -> Result<Vec<String>, GenError> {
+        let names: Vec<(CallNameRef<'_>, String)> = service
+            .calls()
+            .iter()
+            .map(|call: &ServiceCall| {
+                let name: String = camel_case(Self::LANGUAGE.call_name(call));
+                let is_reserved: bool = self.is_keyword(name.as_str())
+                    || Self::OBJECT_FUNCTION_NAMES.contains(&name.as_str());
+                (call.call_name(), escape(name.as_str(), is_reserved))
+            })
+            .collect();
+        NameErrors::new(Self::LANGUAGE, mod_path)
+            .check_calls(service.type_name(), names.iter().cloned())?;
+        Ok(names
+            .into_iter()
+            .map(|(_, name): (CallNameRef<'_>, String)| name)
             .collect())
     }
 }

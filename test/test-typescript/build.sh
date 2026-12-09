@@ -21,6 +21,17 @@ node --test
 "$PACKET" compile --lang typescript "$ROOT_DIR/test/schema" "$TS_DIR/src"
 "$PACKET" compile --lang typescript "$TS_DIR/schema" "$TS_DIR/renames"
 
+# Name Errors: each schema file fails with the error code on its first line
+for file in "$TS_DIR/errors/"*.pps; do
+    code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
+    if output="$("$PACKET" gen --lang typescript "$file" 2>&1)" ||
+        [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
+        echo "expected ${code:-an error code}: $file" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+
 # Test Project: Install, Format (the generated code is already formatted), Lint & Test
 cd "$TS_DIR"
 npm ci --no-audit --no-fund --loglevel=error

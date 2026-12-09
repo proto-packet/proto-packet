@@ -1,8 +1,8 @@
 use crate::go::{GoFile, GoGenerator, GoNames};
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    CaseNameRef, EnumCase, LinkedProject, MessageField, SchemaFile, StructField, TypeDec,
-    TypeNameRef, VariantCase, WithCaseName, WithFieldName, WithTypeName,
+    CaseNameRef, EnumCase, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
+    TypeDec, TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
 };
 
 /// A name a type makes in its package, with the case that makes it if a case does.
@@ -26,7 +26,7 @@ impl GoGenerator {
         Ok(())
     }
 
-    /// Checks that the fields or the cases of the `type_dec` don't make the same name.
+    /// Checks that the fields, the cases or the calls of the `type_dec` don't make the same name.
     fn check_member_names(errors: NameErrors<'_>, type_dec: &TypeDec) -> Result<(), GenError> {
         let type_name: TypeNameRef<'_> = type_dec.type_name();
         match type_dec {
@@ -59,7 +59,13 @@ impl GoGenerator {
                     }),
                 )
             }
-            TypeDec::Service(_) => Ok(()),
+            TypeDec::Service(service) => errors.check_calls(
+                type_name,
+                service
+                    .calls()
+                    .iter()
+                    .map(|call: &ServiceCall| (call.call_name(), GoNames.call_name(call))),
+            ),
         }
     }
 
@@ -122,7 +128,15 @@ impl GoGenerator {
                 }
                 names.push(((type_name, None), name));
             }
-            TypeDec::Service(_) => {}
+            TypeDec::Service(_) => {
+                for made in [
+                    GoNames.service_wrapper_name(name.as_str()),
+                    GoNames.service_constructor_name(name.as_str()),
+                ] {
+                    names.push(((type_name, None), made));
+                }
+                names.push(((type_name, None), name));
+            }
         }
         names
     }

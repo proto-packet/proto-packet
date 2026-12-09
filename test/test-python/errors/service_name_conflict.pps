@@ -1,0 +1,9 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct named like the class of a service renamed in Python.
+struct Point {}
+
+// A service renamed in Python like the struct.
+service Locator {
+    config python.name = "Point";
+}

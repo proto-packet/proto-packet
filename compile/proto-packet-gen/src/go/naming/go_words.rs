@@ -86,8 +86,9 @@ pub(crate) const GO_SPECIAL_FOLDERS: &[&str] = &["internal", "main", "testdata",
 /// # Note
 /// - A temporary variable ends with a digit, so an import that ends with one is escaped too.
 pub(crate) const GO_LOCALS: &[&str] = &[
-    "a", "b", "c", "count", "data", "dst", "e", "err", "i", "j", "key", "known", "levels", "m",
-    "name", "o", "ok", "r", "seen", "start", "tag", "tags", "text", "v", "value", "w",
+    "a", "b", "c", "call", "count", "ctx", "data", "dst", "e", "err", "format", "i", "j", "key",
+    "known", "levels", "m", "name", "o", "ok", "r", "req", "request", "resp", "s", "seen", "start",
+    "tag", "tags", "text", "v", "value", "w",
 ];
 
 /// The methods of a generated struct, which a field can't be named.

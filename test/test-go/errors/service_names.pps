@@ -1,0 +1,7 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct named like the wrapper of a service.
+struct GreeterService {}
+
+// A service whose wrapper makes the name of the struct.
+service Greeter {}

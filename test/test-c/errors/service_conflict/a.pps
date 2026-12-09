@@ -1,0 +1,9 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct.
+struct Point {}
+
+// A service renamed in C to the name of the struct.
+service Mover {
+    config c.name = "Point";
+}

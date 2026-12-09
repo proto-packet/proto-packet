@@ -1,0 +1,13 @@
+// error: G_CALL_NAME_CONFLICT
+
+// A service with a call renamed in C to the name of another call.
+service Mover {
+
+    // A call.
+    step: u8 returns u8;
+
+    // A call renamed in C.
+    jump: u8 returns u8 {
+        config c.name = "step";
+    };
+}

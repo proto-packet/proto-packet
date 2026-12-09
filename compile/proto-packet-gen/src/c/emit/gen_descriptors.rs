@@ -226,7 +226,7 @@ impl CGenerator {
     ///
     /// # Note
     /// - A C array can't be empty, so no entries have no array, & get `NULL`.
-    fn write_entries(
+    pub(crate) fn write_entries(
         &self,
         code: &mut String,
         name: &str,

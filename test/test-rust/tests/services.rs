@@ -93,6 +93,40 @@ fn reason<T>(result: Result<T, ServiceError>) -> Result<T, ServiceErrorReason> {
     result.map_err(|error: ServiceError| error.reason())
 }
 
+/// The calls of the test services, which the test project of each language checks too.
+///
+/// # Note
+/// - A line has the `service`, the `call`, the `format` & the `request`.
+/// - It has the `response`, or the `status` of the error.
+/// - A binary request or response is hex, & a JSON one is its text.
+const VECTORS: &str = include_str!("../../vectors/services.jsonl");
+
+/// Handles the `call` with the `request` in the `format` with the test service named `service`.
+fn handle_vector(
+    service: &str,
+    call: &str,
+    format: Format,
+    request: &[u8],
+) -> Result<Vec<u8>, ServiceError> {
+    match service {
+        "services.Greeter" => run(GreeterService::new(TestGreeter).handle(call, format, request)),
+        "services.Names" => run(NamesService::new(TestNames).handle(call, format, request)),
+        "services.Silent" => run(SilentService::new(TestSilent).handle(call, format, request)),
+        _ => panic!("expected a test service: {service}"),
+    }
+}
+
+/// Gets the bytes of the `text` of a vector in the `format`.
+fn vector_bytes(format: Format, text: &str) -> Vec<u8> {
+    match format {
+        Format::Binary => (0..text.len())
+            .step_by(2)
+            .map(|i: usize| u8::from_str_radix(&text[i..i + 2], 16).unwrap())
+            .collect(),
+        _ => text.as_bytes().to_vec(),
+    }
+}
+
 /// Posts the `request` to the `path` of the `router`. Gets the status & the body.
 async fn post(router: Router, path: &str, request: Vec<u8>) -> (StatusCode, Bytes) {
     let (status, _, body) = post_with_type(router, path, request).await;
@@ -349,6 +383,24 @@ fn calls_named_like_keywords() {
     for (call, response) in [("type", 2u32), ("self", 3), ("handle", 4), ("new", 5)] {
         let bytes: Vec<u8> = handle(&service, call, &1u32.to_le_bytes()).unwrap();
         assert_eq!(bytes, response.to_le_bytes(), "call: {call}");
+    }
+}
+
+#[test]
+fn vectors() {
+    for line in VECTORS.lines() {
+        let vector: serde_json::Value = serde_json::from_str(line).unwrap();
+        let text = |key: &str| -> String { vector[key].as_str().unwrap().to_string() };
+        let format: Format = Format::from_name(&text("format")).unwrap();
+        let expected: Result<Vec<u8>, u16> = match vector.get("response") {
+            Some(_) => Ok(vector_bytes(format, &text("response"))),
+            None => Err(u16::try_from(vector["status"].as_u64().unwrap()).unwrap()),
+        };
+        let request: Vec<u8> = vector_bytes(format, &text("request"));
+        let found: Result<Vec<u8>, u16> =
+            handle_vector(&text("service"), &text("call"), format, &request)
+                .map_err(|error: ServiceError| error.reason().status_code());
+        assert_eq!(found, expected, "vector: {line}");
     }
 }
 

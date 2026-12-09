@@ -4,15 +4,20 @@ impl FileContext<'_> {
     //! Members
 
     /// Writes the `line` of a member at the `index`, after its doc comment of the `doc` lines.
+    pub(crate) fn gen_member(code: &mut ScriptCode, index: usize, doc: &[String], line: &str) {
+        Self::gen_member_doc(code, index, doc);
+        code.line(line);
+    }
+
+    /// Writes the doc comment of the `doc` lines of a member at the `index`.
     ///
     /// # Note
     /// - A member with a doc comment has a blank line before it, unless it is first.
-    pub(crate) fn gen_member(code: &mut ScriptCode, index: usize, doc: &[String], line: &str) {
+    pub(crate) fn gen_member_doc(code: &mut ScriptCode, index: usize, doc: &[String]) {
         if index > 0 && !doc.is_empty() {
             code.blank();
         }
         code.doc(doc);
-        code.line(line);
     }
 
     /// Gets the JSON text of a field with the `field_name`, of the `value` with the `codec`.

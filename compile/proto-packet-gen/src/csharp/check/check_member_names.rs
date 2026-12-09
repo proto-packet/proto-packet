@@ -1,14 +1,14 @@
 use crate::csharp::CSharpGenerator;
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    EnumCase, MessageField, StructField, TypeDec, TypeNameRef, VariantCase, WithCaseName,
-    WithFieldName, WithTypeName,
+    EnumCase, MessageField, ServiceCall, StructField, TypeDec, TypeNameRef, VariantCase,
+    WithCallName, WithCaseName, WithFieldName, WithTypeName,
 };
 
 impl CSharpGenerator {
     //! Check Member Names
 
-    /// Checks that the members of the `type_dec` don't make the same property or case.
+    /// Checks that the members of the `type_dec` don't make the same property, case or method.
     ///
     /// # Note
     /// - An error has the names of the members in the schema.
@@ -50,7 +50,15 @@ impl CSharpGenerator {
                     (case.case_name(), self.case_class_ident(case, type_ident))
                 }),
             ),
-            TypeDec::Service(_) => Ok(()),
+            TypeDec::Service(service) => {
+                let interface_ident: String = self.interface_ident(type_ident);
+                errors.check_calls(
+                    type_name,
+                    service.calls().iter().map(|call: &ServiceCall| {
+                        (call.call_name(), self.call_ident(call, &interface_ident))
+                    }),
+                )
+            }
         }
     }
 }

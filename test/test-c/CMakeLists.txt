@@ -23,6 +23,7 @@ add_executable(
     tests/memory.c
     tests/messages.c
     tests/names.c
+    tests/services.c
     tests/structs.c
     tests/support.c
     tests/variants.c
@@ -31,7 +32,10 @@ add_executable(
 target_include_directories(test_c PRIVATE gen/names gen/test tests)
 target_link_libraries(test_c PRIVATE proto_packet)
 target_compile_definitions(
-    test_c PRIVATE PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
+    test_c
+    PRIVATE
+    PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
+    PACKET_SERVICE_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/services.jsonl"
 )
 set_target_properties(test_c PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 

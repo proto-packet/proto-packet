@@ -7,14 +7,35 @@ struct TypeCode {
     /// The name in the code.
     name: String,
 
-    /// The name of its kind in the runtime. (ex: `Struct`)
-    kind: &'static str,
-
     /// The doc comment & the declaration of its type.
     declaration: String,
 
-    /// The declaration of its codec.
-    codec: String,
+    /// The value beside its type.
+    value: ValueCode,
+}
+
+/// The value beside the type of a type declaration.
+enum ValueCode {
+    /// The codec of a struct, a message, an enum or a variant, which has the name of its type.
+    Codec {
+        /// The name of its kind in the runtime. (ex: `Struct`)
+        kind: &'static str,
+
+        /// The declaration.
+        codec: String,
+    },
+
+    /// The class that dispatches the calls of a service.
+    Dispatcher {
+        /// The name in the code. (ex: `GreeterService`)
+        name: String,
+
+        /// The lines of its doc comment.
+        doc: Vec<String>,
+
+        /// The declaration.
+        class: String,
+    },
 }
 
 impl FileContext<'_> {
@@ -30,7 +51,7 @@ impl FileContext<'_> {
             .schema_file
             .type_decs()
             .iter()
-            .filter_map(|type_dec: &TypeDec| self.gen_type_code(type_dec))
+            .map(|type_dec: &TypeDec| self.gen_type_code(type_dec))
             .collect();
         match self.generator.dialect() {
             Dialect::TypeScript => {
@@ -48,49 +69,71 @@ impl FileContext<'_> {
         }
     }
 
-    /// Generates the code of the `type_dec`, or `None` for a service.
-    fn gen_type_code(&mut self, type_dec: &TypeDec) -> Option<TypeCode> {
-        let kind: &'static str = match type_dec {
-            TypeDec::Struct(_) => "Struct",
-            TypeDec::Message(_) => "Message",
-            TypeDec::Enum(_) => "Enum",
-            TypeDec::Variant(_) => "Variant",
-            TypeDec::Service(_) => return None,
-        };
+    /// Generates the code of the `type_dec`.
+    fn gen_type_code(&mut self, type_dec: &TypeDec) -> TypeCode {
         let name: String = self.generator.type_name(type_dec);
         let mut declaration: ScriptCode = ScriptCode::default();
         declaration.docs(&Docs::of_type(type_dec));
-        let prefix: String = if self.generator.dialect().is_typed() {
-            format!("export const {name}: pp.{kind}<{name}> = ")
-        } else {
-            format!("export const {name} = ")
-        };
-        let prefix: &str = prefix.as_str();
-        let codec: String = match type_dec {
+        let value: ValueCode = match type_dec {
             TypeDec::Struct(structure) => {
                 self.gen_struct_type(&mut declaration, name.as_str(), structure);
-                self.gen_struct_codec(prefix, structure)
+                let prefix: String = self.codec_prefix(name.as_str(), "Struct");
+                let codec: String = self.gen_struct_codec(prefix.as_str(), structure);
+                ValueCode::Codec {
+                    kind: "Struct",
+                    codec,
+                }
             }
             TypeDec::Message(message) => {
                 self.gen_message_type(&mut declaration, name.as_str(), message);
-                self.gen_message_codec(prefix, name.as_str(), message)
+                let prefix: String = self.codec_prefix(name.as_str(), "Message");
+                let codec: String = self.gen_message_codec(prefix.as_str(), name.as_str(), message);
+                ValueCode::Codec {
+                    kind: "Message",
+                    codec,
+                }
             }
             TypeDec::Enum(enumeration) => {
                 self.gen_enum_type(&mut declaration, name.as_str(), enumeration);
-                self.gen_enum_codec(prefix, enumeration)
+                let prefix: String = self.codec_prefix(name.as_str(), "Enum");
+                let codec: String = self.gen_enum_codec(prefix.as_str(), enumeration);
+                ValueCode::Codec {
+                    kind: "Enum",
+                    codec,
+                }
             }
             TypeDec::Variant(variant) => {
                 self.gen_variant_type(&mut declaration, name.as_str(), variant);
-                self.gen_variant_codec(prefix, name.as_str(), variant)
+                let prefix: String = self.codec_prefix(name.as_str(), "Variant");
+                let codec: String = self.gen_variant_codec(prefix.as_str(), name.as_str(), variant);
+                ValueCode::Codec {
+                    kind: "Variant",
+                    codec,
+                }
             }
-            TypeDec::Service(_) => return None,
+            TypeDec::Service(service) => {
+                self.gen_service_type(&mut declaration, name.as_str(), service);
+                ValueCode::Dispatcher {
+                    name: self.generator.service_class_name(service),
+                    doc: Self::service_class_doc(name.as_str(), service),
+                    class: self.gen_service_class(name.as_str(), service),
+                }
+            }
         };
-        Some(TypeCode {
+        TypeCode {
             name,
-            kind,
             declaration: declaration.into(),
-            codec,
-        })
+            value,
+        }
+    }
+
+    /// Gets the start of the declaration of the codec with the `name` of a type of the `kind`.
+    fn codec_prefix(&self, name: &str, kind: &str) -> String {
+        if self.generator.dialect().is_typed() {
+            format!("export const {name}: pp.{kind}<{name}> = ")
+        } else {
+            format!("export const {name} = ")
+        }
     }
 
     /// Generates the code file of the `types`, with their declarations when `is_typed`.
@@ -108,14 +151,26 @@ impl FileContext<'_> {
         }
         for type_code in types {
             code.blank();
-            if is_typed {
-                code.lines(type_code.declaration.as_str());
-                code.blank();
-                Self::codec_doc(&mut code, type_code);
-            } else {
-                code.lines(Self::doc_of(type_code.declaration.as_str()));
+            match &type_code.value {
+                ValueCode::Codec { codec, .. } => {
+                    if is_typed {
+                        code.lines(type_code.declaration.as_str());
+                        code.blank();
+                        Self::codec_doc(&mut code, type_code);
+                    } else {
+                        code.lines(Self::doc_of(type_code.declaration.as_str()));
+                    }
+                    code.lines(codec.as_str());
+                }
+                ValueCode::Dispatcher { doc, class, .. } => {
+                    if is_typed {
+                        code.lines(type_code.declaration.as_str());
+                        code.blank();
+                    }
+                    code.doc(doc.as_slice());
+                    code.lines(class.as_str());
+                }
             }
-            code.lines(type_code.codec.as_str());
         }
         code.into()
     }
@@ -129,11 +184,19 @@ impl FileContext<'_> {
             code.blank();
             code.lines(type_code.declaration.as_str());
             code.blank();
-            Self::codec_doc(&mut code, type_code);
-            code.line(format!(
-                "export declare const {0}: pp.{1}<{0}>;",
-                type_code.name, type_code.kind
-            ));
+            match &type_code.value {
+                ValueCode::Codec { kind, .. } => {
+                    Self::codec_doc(&mut code, type_code);
+                    code.line(format!(
+                        "export declare const {0}: pp.{kind}<{0}>;",
+                        type_code.name
+                    ));
+                }
+                ValueCode::Dispatcher { name, doc, .. } => {
+                    code.doc(doc.as_slice());
+                    Self::gen_declared_service_class(&mut code, type_code.name.as_str(), name);
+                }
+            }
         }
         code.into()
     }

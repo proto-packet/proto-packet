@@ -40,6 +40,23 @@ impl PythonGenerator {
         "uuid",
     ];
 
+    /// The names a call can't have, since the class of its service uses them.
+    ///
+    /// # Note
+    /// - A method would hide a type or a module the annotations & decorators after it use.
+    const RESERVED_CALLS: &[&str] = &[
+        "abc",
+        "bool",
+        "bytes",
+        "float",
+        "frozenset",
+        "int",
+        "pp",
+        "str",
+        "tuple",
+        "uuid",
+    ];
+
     /// The name of the field of a message with its unknown fields.
     pub(crate) const UNKNOWN_FIELDS: &str = "unknown_fields";
 
@@ -65,6 +82,17 @@ impl PythonGenerator {
         let is_reserved: bool = Self::KEYWORDS.contains(&name.as_str())
             || Self::RESERVED_FIELDS.contains(&name.as_str())
             || (is_message && name == Self::UNKNOWN_FIELDS);
+        escape(name.as_str(), is_reserved)
+    }
+
+    /// Gets the Python identifier of the method of the call with the `name` in Python.
+    ///
+    /// # Note
+    /// - The name is in snake case, & gets a trailing `_` if it is a keyword or reserved.
+    pub(crate) fn call_ident(&self, name: &str) -> String {
+        let name: String = snake_case(name);
+        let is_reserved: bool = Self::KEYWORDS.contains(&name.as_str())
+            || Self::RESERVED_CALLS.contains(&name.as_str());
         escape(name.as_str(), is_reserved)
     }
 }

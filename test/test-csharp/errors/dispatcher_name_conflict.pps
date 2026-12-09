@@ -1,0 +1,8 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct named like the dispatcher of a service.
+service Greeter {}
+
+struct GreeterService {
+    value: u8;
+}

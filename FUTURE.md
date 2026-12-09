@@ -9,7 +9,7 @@
 
 ## C
 
-- Add services to the C target.
+- Add an HTTP server adapter for C services.
 - Add zero-copy views of encoded values in C.
 - Add builders that encode C values in place.
 - Generate straight-line encoders & decoders for C, for speed.
@@ -20,7 +20,8 @@
 
 ## C++
 
-- Generate the services of C++.
+- Add an adapter of `proto_packet::handle_http` for a C++ HTTP server.
+- Add asynchronous service calls to C++, like the Rust `Service` trait.
 - Add views & builders that read & write the encoded bytes in place.
 - Mark the deprecated types & members with `[[deprecated]]`, without warnings in the generated code.
 - Validate the `--package` of C++ as a namespace.
@@ -33,7 +34,8 @@
 
 ## C#
 
-- Add services, with an interface per service & a dispatch of the binary calls.
+- Add a package that maps the service router to ASP.NET Core endpoints.
+- Let a server log the exceptions that the service router answers with a 500.
 - Add zero-copy views of encoded values.
 - Add builders that encode a value as it is built.
 - Mark the deprecated types, fields & cases with `[Obsolete]`.
@@ -43,7 +45,7 @@
 
 ## Go
 
-- Add services, with a handler interface & binary dispatch.
+- Add a default body limit to the HTTP handler of a service, like axum's.
 - Add zero-copy views of encoded values, like the Rust `Ref`, `Buf` & `Mut` forms.
 - Add builders that encode a value without its native type.
 - Read a struct from a JSON array of its fields, like the Rust runtime does.
@@ -52,7 +54,8 @@
 
 ## Java
 
-- Add services.
+- Add service adapters for HTTP servers other than the JDK's, like Jetty or Netty.
+- Add asynchronous service calls, with a `CompletableFuture` result.
 - Add zero-copy views & builders, like the `Ref`, `Buf` & `View` forms of the Rust code.
 - Read the JSON array form of a struct.
 - Generate code that google-java-format leaves as it is, so no build step formats it.
@@ -63,11 +66,12 @@
 
 ## JavaScript
 
-- Add services, views, builders & generic access, as for TypeScript.
+- Add views, builders & generic access, as for TypeScript.
 
 ## Kotlin
 
-- Add services.
+- Add `suspend` service calls, for coroutines.
+- Add a Ktor adapter for the services.
 - Add zero-copy views & builders, like the `Ref`, `Buf` & `View` forms of the Rust code.
 - Read the JSON array form of a struct.
 - Check the KDoc of the generated code, like the javadoc check of the Java code.
@@ -75,16 +79,16 @@
 
 ## Python
 
-- Add services.
 - Add zero-copy views of encoded packets. (`Ref`, `Buf` & `Mut` in Rust)
 - Add builders.
 - Mark deprecated types & members with `warnings.deprecated` once Python 3.13 is the minimum.
 - Count levels only for the types that can run out of them.
+- Limit the size of a request body in `asgi_app`, like axum's default limit in Rust.
 - Publish the `proto-packet` package to PyPI.
 
 ## TypeScript
 
-- Add services: a call interface & binary dispatch, like the Rust services.
+- Add an adapter that serves the fetch handler of a service with Node's `http` server.
 - Add zero-copy views of encoded bytes, like the Rust `Ref`, `Buf` & `Mut` forms.
 - Add builders that write a value straight to bytes.
 - Add generic access to the fields of any packet by tag or by name.

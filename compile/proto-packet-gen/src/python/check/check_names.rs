@@ -1,8 +1,8 @@
 use crate::python::PythonGenerator;
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    EnumCase, LinkedProject, MessageField, SchemaFile, StructField, TypeDec, TypeNameRef,
-    VariantCase, WithCaseName, WithFieldName, WithTypeName,
+    EnumCase, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField, TypeDec,
+    TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
 };
 
 impl PythonGenerator {
@@ -59,7 +59,13 @@ impl PythonGenerator {
                     (case.case_name(), self.case_class_name(variant, case))
                 }),
             ),
-            TypeDec::Service(_) => Ok(()),
+            TypeDec::Service(service) => errors.check_calls(
+                type_name,
+                service
+                    .calls()
+                    .iter()
+                    .map(|call: &ServiceCall| (call.call_name(), self.call_method(call))),
+            ),
         }
     }
 
@@ -88,7 +94,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - A variant makes a class for each of its cases, & one for its unrecognized case.
-    /// - A service makes no class, since Python has no services.
+    /// - A service makes its class & the class of its wrapper.
     fn class_names(&self, type_dec: &TypeDec) -> Vec<String> {
         match type_dec {
             TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Enum(_) => {
@@ -104,7 +110,9 @@ impl PythonGenerator {
                 }
                 classes
             }
-            TypeDec::Service(_) => Vec::default(),
+            TypeDec::Service(service) => {
+                vec![self.class_name(service), self.service_wrapper_name(service)]
+            }
         }
     }
 }

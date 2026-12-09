@@ -1,0 +1,6 @@
+// A request in a package named like the package of contexts.
+struct Request {
+
+    // A value.
+    value: u8;
+}

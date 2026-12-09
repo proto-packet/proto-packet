@@ -3,7 +3,10 @@
 package services
 
 import (
+	"context"
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
+	"github.com/proto-packet/proto-packet/test/test-go/schema/enums/colors"
+	"github.com/proto-packet/proto-packet/test/test-go/schema/structs/nested"
 )
 
 // A greeting request.
@@ -282,4 +285,381 @@ func (v *GreetResponse) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// A greeter.
+//
+//	service Greeter {
+//	    reserved farewell;
+//
+//	    // Greets the name. (a message request & response)
+//	    greet: services.GreetRequest returns services.GreetResponse;
+//
+//	    // Moves the point by one in both coordinates. (a struct request & response)
+//	    step: structs.nested.Point returns structs.nested.Point;
+//
+//	    // Gets the color with the tag number. (a number request & an optional enum response)
+//	    color: u16 returns option<enums.colors.Color>;
+//
+//	    // Adds the numbers. (a list request)
+//	    sum: []u32 returns u64;
+//	}
+type Greeter interface {
+	// Greet handles the call `greet`.
+	//
+	// Greets the name. (a message request & response)
+	Greet(ctx context.Context, request GreetRequest) (GreetResponse, error)
+
+	// Step handles the call `step`.
+	//
+	// Moves the point by one in both coordinates. (a struct request & response)
+	Step(ctx context.Context, request nested.Point) (nested.Point, error)
+
+	// Color handles the call `color`.
+	//
+	// Gets the color with the tag number. (a number request & an optional enum response)
+	Color(ctx context.Context, request uint16) (protopacket.Option[colors.Color], error)
+
+	// Sum handles the call `sum`.
+	//
+	// Adds the numbers. (a list request)
+	Sum(ctx context.Context, request []uint32) (uint64, error)
+}
+
+// GreeterService is an implementation of [Greeter] as a [protopacket.Service].
+type GreeterService struct {
+	impl Greeter
+}
+
+// NewGreeterService creates a new [GreeterService].
+func NewGreeterService(impl Greeter) *GreeterService {
+	return &GreeterService{impl: impl}
+}
+
+// Name gets the name of the service.
+func (s *GreeterService) Name() string {
+	return "services.Greeter"
+}
+
+// Calls gets the names of the calls.
+func (s *GreeterService) Calls() []string {
+	return []string{"greet", "step", "color", "sum"}
+}
+
+// Handle handles the call with the request in the format. Gets the response in that format.
+func (s *GreeterService) Handle(
+	ctx context.Context,
+	call string,
+	format protopacket.Format,
+	request []byte,
+) ([]byte, error) {
+	switch call {
+	case "greet":
+		var req GreetRequest
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := req.DecodePacket(b, protopacket.MaxLevels); err != nil {
+				return err
+			}
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req.DecodeJSON(r)
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Greet(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			resp.EncodePacket(e)
+		}, func(w *protopacket.JSONWriter) {
+			resp.EncodeJSON(w)
+		})
+	case "step":
+		var req nested.Point
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := req.DecodePacket(b, protopacket.MaxLevels); err != nil {
+				return err
+			}
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req.DecodeJSON(r)
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Step(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			resp.EncodePacket(e)
+		}, func(w *protopacket.JSONWriter) {
+			resp.EncodeJSON(w)
+		})
+	case "color":
+		var req uint16
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			req = protopacket.DecodeUint16(b)
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint16(r.Uint(16))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Color(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			if resp.Valid {
+				e.Enum(uint16(resp.Value))
+			} else {
+				e.Uint16(0)
+			}
+		}, func(w *protopacket.JSONWriter) {
+			if resp.Valid {
+				resp.Value.EncodeJSON(w)
+			} else {
+				w.Null()
+			}
+		})
+	case "sum":
+		var req []uint32
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if s0 := b; len(s0) > 0 {
+				count0, err := protopacket.PackedCount(s0, 4)
+				if err != nil {
+					return err
+				}
+				req = make([]uint32, count0)
+				for i0 := range req {
+					req[i0] = protopacket.DecodeUint32(protopacket.Slot(s0, 4, i0))
+				}
+			}
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&req)
+					(*x0) = uint32(r.Uint(32))
+				}
+			}
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Sum(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint64(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.UintText(resp)
+		})
+	}
+	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
+}
+
+// A service with calls named like keywords & like the functions of its wrapper.
+//
+//	service Names {
+//	    // A call named like a keyword.
+//	    type: u32 returns u32;
+//
+//	    // A call named like a keyword that can't be raw.
+//	    self: u32 returns u32;
+//
+//	    // A call named like the function of the wrapper that handles a call.
+//	    handle: u32 returns u32;
+//
+//	    // A call named like the constructor of the wrapper.
+//	    new: u32 returns u32;
+//	}
+type Names interface {
+	// Type handles the call `type`.
+	//
+	// A call named like a keyword.
+	Type(ctx context.Context, request uint32) (uint32, error)
+
+	// Self handles the call `self`.
+	//
+	// A call named like a keyword that can't be raw.
+	Self(ctx context.Context, request uint32) (uint32, error)
+
+	// Handle handles the call `handle`.
+	//
+	// A call named like the function of the wrapper that handles a call.
+	Handle(ctx context.Context, request uint32) (uint32, error)
+
+	// New handles the call `new`.
+	//
+	// A call named like the constructor of the wrapper.
+	New(ctx context.Context, request uint32) (uint32, error)
+}
+
+// NamesService is an implementation of [Names] as a [protopacket.Service].
+type NamesService struct {
+	impl Names
+}
+
+// NewNamesService creates a new [NamesService].
+func NewNamesService(impl Names) *NamesService {
+	return &NamesService{impl: impl}
+}
+
+// Name gets the name of the service.
+func (s *NamesService) Name() string {
+	return "services.Names"
+}
+
+// Calls gets the names of the calls.
+func (s *NamesService) Calls() []string {
+	return []string{"type", "self", "handle", "new"}
+}
+
+// Handle handles the call with the request in the format. Gets the response in that format.
+func (s *NamesService) Handle(
+	ctx context.Context,
+	call string,
+	format protopacket.Format,
+	request []byte,
+) ([]byte, error) {
+	switch call {
+	case "type":
+		var req uint32
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			req = protopacket.DecodeUint32(b)
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint32(r.Uint(32))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Type(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint32(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(resp))
+		})
+	case "self":
+		var req uint32
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			req = protopacket.DecodeUint32(b)
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint32(r.Uint(32))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Self(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint32(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(resp))
+		})
+	case "handle":
+		var req uint32
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			req = protopacket.DecodeUint32(b)
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint32(r.Uint(32))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Handle(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint32(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(resp))
+		})
+	case "new":
+		var req uint32
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			req = protopacket.DecodeUint32(b)
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint32(r.Uint(32))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.New(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint32(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(resp))
+		})
+	}
+	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
+}
+
+// A service without calls.
+//
+//	service Silent {}
+type Silent interface {
+}
+
+// SilentService is an implementation of [Silent] as a [protopacket.Service].
+type SilentService struct {
+	impl Silent
+}
+
+// NewSilentService creates a new [SilentService].
+func NewSilentService(impl Silent) *SilentService {
+	return &SilentService{impl: impl}
+}
+
+// Name gets the name of the service.
+func (s *SilentService) Name() string {
+	return "services.Silent"
+}
+
+// Calls gets the names of the calls.
+func (s *SilentService) Calls() []string {
+	return nil
+}
+
+// Handle handles the call with the request in the format. Gets the response in that format.
+func (s *SilentService) Handle(
+	ctx context.Context,
+	call string,
+	format protopacket.Format,
+	request []byte,
+) ([]byte, error) {
+	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }

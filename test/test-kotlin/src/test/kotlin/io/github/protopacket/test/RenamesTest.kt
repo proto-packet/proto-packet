@@ -1,11 +1,18 @@
 package io.github.protopacket.test
 
+import io.github.protopacket.service.Format
+import io.github.protopacket.service.ServiceErrorReason
+import io.github.protopacket.service.ServiceException
+import io.github.protopacket.test.renames.Finder
+import io.github.protopacket.test.renames.FinderService
 import io.github.protopacket.test.renames.Int as Number
 import io.github.protopacket.test.renames.Tone
 import io.github.protopacket.test.renames.Value
 import io.github.protopacket.test.renames.Vec3
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
 
 /** Tests the renames & the escapes of the Kotlin code. */
@@ -39,5 +46,40 @@ class RenamesTest {
             Value.Unrecognized(5, io.github.protopacket.types.ByteList.of()),
             Value.decode(byteArrayOf(5, 0)),
         )
+    }
+
+    @Test
+    fun renamedService() {
+        val finder: Finder =
+            object : Finder {
+                override fun locate(request: Vec3): Vec3 = request.copy(first = request.first + 1)
+
+                override fun fun_(request: Number): Number = Number(request.fun_ + 1)
+
+                override fun wait_(request: Long): Long = request + 2
+            }
+
+        // the service & its calls keep their schema names
+        val service = FinderService(finder)
+        assertEquals("renames.Locator", service.name())
+        assertEquals(listOf("find", "fun", "wait"), service.calls())
+        val request: ByteArray = """{"x":1,"when":2,"copy":3,"count":{"fun":4}}""".toByteArray()
+        assertEquals(
+            """{"x":2,"when":2,"copy":3,"count":{"fun":4}}""",
+            String(service.handle("find", Format.JSON, request)),
+        )
+        assertEquals(
+            """{"fun":6}""",
+            String(service.handle("fun", Format.JSON, """{"fun":5}""".toByteArray())),
+        )
+        assertArrayEquals(
+            byteArrayOf(3, 0, 0, 0, 0, 0, 0, 0),
+            service.handle("wait", Format.BINARY, byteArrayOf(1, 0, 0, 0, 0, 0, 0, 0)),
+        )
+        val error: ServiceException =
+            assertThrows(ServiceException::class.java) {
+                service.handle("locate", Format.JSON, request)
+            }
+        assertEquals(ServiceErrorReason.NOT_FOUND, error.reason())
     }
 }

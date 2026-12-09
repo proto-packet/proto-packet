@@ -204,6 +204,82 @@ export type Amount =
 export declare const Amount: pp.Variant<Amount>;
 
 /**
+ * A deprecated service. Use a greeter instead.
+ *
+ * ```pps
+ * deprecated service OldGreeter {
+ *     // Greets.
+ *     greet: u8 returns u8;
+ * }
+ * ```
+ *
+ * @deprecated
+ */
+export interface OldGreeter {
+  /** Greets. */
+  greet(request: number): Promise<number>;
+}
+
+/**
+ * An implementation of {@link OldGreeter} as a runtime service.
+ *
+ * @deprecated
+ */
+export declare class OldGreeterService implements pp.Service {
+  readonly name: string;
+
+  readonly calls: readonly string[];
+
+  /** The implementation of the service. */
+  readonly service: OldGreeter;
+
+  /** Creates a new {@link OldGreeterService}. */
+  constructor(service: OldGreeter);
+
+  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+}
+
+/**
+ * A service with a deprecated call.
+ *
+ * ```pps
+ * service Pinger {
+ *     // Pings.
+ *     ping: u8 returns u8;
+ *
+ *     // An old ping. Use a ping instead.
+ *     deprecated old_ping: u8 returns u8;
+ * }
+ * ```
+ */
+export interface Pinger {
+  /** Pings. */
+  ping(request: number): Promise<number>;
+
+  /**
+   * An old ping. Use a ping instead.
+   *
+   * @deprecated
+   */
+  oldPing(request: number): Promise<number>;
+}
+
+/** An implementation of {@link Pinger} as a runtime service. */
+export declare class PingerService implements pp.Service {
+  readonly name: string;
+
+  readonly calls: readonly string[];
+
+  /** The implementation of the service. */
+  readonly service: Pinger;
+
+  /** Creates a new {@link PingerService}. */
+  constructor(service: Pinger);
+
+  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+}
+
+/**
  * A struct with a field named like the keyword, which isn't deprecated.
  *
  * ```pps

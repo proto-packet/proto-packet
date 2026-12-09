@@ -1,7 +1,5 @@
 use crate::typescript::{Dialect, FileContext};
-use crate::{
-    ConfigChecker, GenError, GeneratedFileQueue, Language, ProjectLayout, value_type_decs,
-};
+use crate::{ConfigChecker, GenError, GeneratedFileQueue, Language, ProjectLayout};
 use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile};
 use std::path::PathBuf;
 
@@ -10,6 +8,7 @@ use std::path::PathBuf;
 /// # Note
 /// - Each schema file is a module, with a type & a codec of the same name for each type.
 /// - The codec has the code of the type, & the runtime package `proto-packet` has the rest.
+/// - A service is an interface, & a class that dispatches its calls to an implementation.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct ScriptGenerator {
@@ -51,7 +50,7 @@ impl ScriptGenerator {
     /// Generates the files of the `project` into the `queue`.
     ///
     /// # Note
-    /// - A schema file with no types but services has no files.
+    /// - A schema file with no types has no files.
     pub(crate) fn generate(
         &self,
         project: &LinkedProject,
@@ -84,8 +83,8 @@ impl ScriptGenerator {
         }
     }
 
-    /// Checks if the `schema_file` has a type with code, which is any type but a service.
+    /// Checks if the `schema_file` has a type, which each has code.
     fn has_types(schema_file: &SchemaFile) -> bool {
-        value_type_decs(schema_file).next().is_some()
+        !schema_file.type_decs().is_empty()
     }
 }

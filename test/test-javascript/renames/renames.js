@@ -254,3 +254,37 @@ export const Value = pp.variant({
     }
   },
 });
+
+/** An implementation of {@link Finder} as a runtime service. */
+export class FinderService {
+  name = 'renames.Lookup';
+
+  calls = ['get', 'to_string', 'constructor'];
+
+  /** The implementation of the service. */
+  service;
+
+  /** Creates a new {@link FinderService}. */
+  constructor(service) {
+    this.service = service;
+  }
+
+  async handle(call, format, request) {
+    switch (call) {
+      case 'get': {
+        const response = await this.service.find(pp.decodeRequest(pp.u32, format, request));
+        return pp.encodeResponse(pp.u32, format, response);
+      }
+      case 'to_string': {
+        const response = await this.service.toString_(pp.decodeRequest(pp.u32, format, request));
+        return pp.encodeResponse(pp.u32, format, response);
+      }
+      case 'constructor': {
+        const response = await this.service.constructor_(pp.decodeRequest(pp.u32, format, request));
+        return pp.encodeResponse(pp.u32, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}

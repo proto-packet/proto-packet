@@ -1,0 +1,552 @@
+"""The services: their calls in each format, their errors, the shared vectors & the HTTP app."""
+
+from __future__ import annotations
+
+import asyncio
+import inspect
+import json
+import unittest
+from collections.abc import Callable, Coroutine
+from pathlib import Path
+from typing import Any, NamedTuple
+
+import proto_packet as pp
+from proto_packet import support as pps
+
+from proto_packet_names import keywords, renames
+from proto_packet_test import deprecated
+from proto_packet_test.enums.colors import Color
+from proto_packet_test.services import (
+    Greeter,
+    GreeterService,
+    GreetRequest,
+    GreetResponse,
+    Names,
+    NamesService,
+    Silent,
+    SilentService,
+)
+from proto_packet_test.structs.nested import Point
+from tests.support import check_codec, le32
+
+VECTORS: Path = Path(__file__).parents[2] / "vectors" / "services.jsonl"
+"""The calls of the test services, which the test project of each language checks too."""
+
+REASONS: list[tuple[pp.ServiceErrorReason, int, str]] = [
+    (pp.ServiceErrorReason.BAD_REQUEST, 400, "Bad Request"),
+    (pp.ServiceErrorReason.UNAUTHORIZED, 401, "Unauthorized"),
+    (pp.ServiceErrorReason.FORBIDDEN, 403, "Forbidden"),
+    (pp.ServiceErrorReason.NOT_FOUND, 404, "Not Found"),
+    (pp.ServiceErrorReason.METHOD_NOT_ALLOWED, 405, "Method Not Allowed"),
+    (pp.ServiceErrorReason.REQUEST_TIMEOUT, 408, "Request Timeout"),
+    (pp.ServiceErrorReason.CONFLICT, 409, "Conflict"),
+    (pp.ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE, 415, "Unsupported Media Type"),
+    (pp.ServiceErrorReason.TOO_MANY_REQUESTS, 429, "Too Many Requests"),
+    (pp.ServiceErrorReason.INTERNAL_SERVER_ERROR, 500, "Internal Server Error"),
+    (pp.ServiceErrorReason.NOT_IMPLEMENTED, 501, "Not Implemented"),
+    (pp.ServiceErrorReason.BAD_GATEWAY, 502, "Bad Gateway"),
+    (pp.ServiceErrorReason.SERVICE_UNAVAILABLE, 503, "Service Unavailable"),
+    (pp.ServiceErrorReason.GATEWAY_TIMEOUT, 504, "Gateway Timeout"),
+]
+"""Each reason of an error, with its HTTP status code & its reason phrase."""
+
+
+class TestGreeter(Greeter):
+    """The greeter of the tests."""
+
+    async def greet(self, request: GreetRequest) -> GreetResponse:
+        if request.name is None:
+            raise pp.ServiceError(pp.ServiceErrorReason.BAD_REQUEST)
+        return GreetResponse(greeting=f"Hello, {request.name}!")
+
+    async def step(self, request: Point) -> Point:
+        return Point(request.x + 1, request.y + 1)
+
+    async def color(self, request: int) -> Color | int | None:
+        if request == 0:
+            return None
+        return Color(request) if request in Color else request
+
+    async def sum(self, request: tuple[int, ...]) -> int:
+        return sum(request)
+
+
+class TestNames(Names):
+    """The service with calls named like keywords & like functions of the tests."""
+
+    async def type(self, request: int) -> int:
+        return request + 1
+
+    async def self(self, request: int) -> int:
+        return request + 2
+
+    async def handle(self, request: int) -> int:
+        return request + 3
+
+    async def new(self, request: int) -> int:
+        return request + 4
+
+
+class TestSilent(Silent):
+    """The service without calls of the tests."""
+
+
+class FailingNames(TestNames):
+    """A service whose `type` call raises the `error`, or answers a `u32` that is out of range."""
+
+    def __init__(self, error: Exception | None) -> None:
+        self.error: Exception | None = error
+
+    async def type(self, request: int) -> int:
+        if self.error is None:
+            return -request
+        raise self.error
+
+
+class TestCommands(keywords.Commands):
+    """The service with calls named like Python keywords & like names its class uses."""
+
+    async def ping(self, request: int) -> int:
+        return request
+
+    async def import_(self, request: int) -> int | None:
+        return None if request == 0 else request
+
+    async def abc_(self, request: int) -> int:
+        return request + 1
+
+    async def int_(self, request: int) -> int:
+        return -request
+
+    async def get_value(self, request: int) -> int:
+        return request * 2
+
+
+class TestFinder(renames.Finder):
+    """The renamed service of the tests, which swaps the coordinates."""
+
+    async def find(self, request: renames.Point) -> renames.Point:
+        return renames.Point(request.y, request.first)
+
+
+def handle(
+    service: pp.Service,
+    call: str,
+    request: bytes,
+    format: pp.Format = pp.Format.BINARY,
+) -> bytes:
+    """Handles the `call` with the `request` in the `format` with the `service`."""
+    return asyncio.run(service.handle(call, format, request))
+
+
+def handle_json(service: pp.Service, call: str, request: str) -> str:
+    """Handles the `call` with the JSON `request` with the `service`. Gets the JSON response."""
+    return handle(service, call, request.encode(), pp.Format.JSON).decode()
+
+
+def vector_bytes(format: pp.Format, text: str) -> bytes:
+    """Gets the bytes of the `text` of a vector in the `format`: hex when binary, else the text."""
+    return bytes.fromhex(text) if format is pp.Format.BINARY else text.encode()
+
+
+type App = Callable[..., Coroutine[Any, Any, None]]
+"""An ASGI application."""
+
+
+class Response(NamedTuple):
+    """The response of an ASGI application."""
+
+    status: int
+    """The HTTP status code."""
+
+    headers: dict[bytes, bytes]
+    """The headers by name."""
+
+    body: bytes
+    """The body."""
+
+    error: Exception | None
+    """The exception the application raised after it responded."""
+
+
+def post(
+    app: App,
+    target: str,
+    body: bytes,
+    *,
+    method: str = "POST",
+    content_type: bytes | None = None,
+) -> Response:
+    """Sends the `body` to the `target` of the `app`, which is a path & an optional query.
+
+    - The body is sent in two parts, the first byte & the rest.
+    """
+    path, _, query = target.partition("?")
+    scope: dict[str, Any] = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": method,
+        "scheme": "http",
+        "path": path,
+        "raw_path": path.encode(),
+        "query_string": query.encode(),
+        "root_path": "",
+        "headers": [] if content_type is None else [(b"content-type", content_type)],
+    }
+    parts: list[dict[str, Any]] = [
+        {"type": "http.request", "body": body[:1], "more_body": True},
+        {"type": "http.request", "body": body[1:], "more_body": False},
+    ]
+    sent: list[dict[str, Any]] = []
+
+    async def receive() -> dict[str, Any]:
+        return parts.pop(0)
+
+    async def send(message: dict[str, Any]) -> None:
+        sent.append(message)
+
+    error: Exception | None = None
+    try:
+        asyncio.run(app(scope, receive, send))
+    except Exception as raised:
+        error = raised
+    start, end = sent
+    headers: dict[bytes, bytes] = dict(start["headers"])
+    return Response(start["status"], headers, end["body"], error)
+
+
+class TestServices(unittest.TestCase):
+    """The services."""
+
+    def check_error(
+        self,
+        service: pp.Service,
+        call: str,
+        request: bytes,
+        reason: pp.ServiceErrorReason,
+        format: pp.Format = pp.Format.BINARY,
+    ) -> pp.ServiceError:
+        """Checks the `call` with the `request` fails with the `reason`. Gets the error."""
+        with self.assertRaises(pp.ServiceError) as context:
+            handle(service, call, request, format)
+        self.assertEqual(context.exception.reason, reason)
+        return context.exception
+
+    def test_names(self) -> None:
+        """The name of a service & its calls are their names in the schema, in order."""
+        self.assertEqual(GreeterService.NAME, "services.Greeter")
+        self.assertEqual(GreeterService.CALLS, ("greet", "step", "color", "sum"))
+        self.assertEqual(NamesService.NAME, "services.Names")
+        self.assertEqual(NamesService.CALLS, ("type", "self", "handle", "new"))
+        self.assertEqual(SilentService.NAME, "services.Silent")
+        self.assertEqual(SilentService.CALLS, ())
+
+    def test_calls(self) -> None:
+        """A call decodes its request, & encodes its response, which are of any type."""
+        service = GreeterService(TestGreeter())
+        request: bytes = GreetRequest(name="Ada").encode()
+        response: bytes = handle(service, "greet", request)
+        self.assertEqual(GreetResponse.decode(response).greeting, "Hello, Ada!")
+        response = handle(service, "step", bytes([1, 0, 0, 0, 2, 0, 0, 0]))
+        self.assertEqual(Point.decode(response), Point(2, 3))
+
+        # an optional enum is its tag number, or zero
+        self.assertEqual(handle(service, "color", b"\x02\x00"), b"\x02\x00")
+        self.assertEqual(handle(service, "color", b"\x00\x00"), b"\x00\x00")
+
+        # a list is its elements
+        request = le32(1) + le32(2) + le32(3)
+        self.assertEqual(handle(service, "sum", request), (6).to_bytes(8, "little"))
+
+    def test_messages(self) -> None:
+        """The request & the response of a call are like any other message."""
+        check_codec(self, GreetRequest(), b"", "{}")
+        data: bytes = bytes.fromhex("00000100000000000000416461")
+        check_codec(self, GreetRequest(name="Ada"), data, '{"name":"Ada"}')
+        check_codec(self, GreetResponse(), b"", "{}")
+        data = bytes.fromhex("0000010000000000000048656c6c6f2c2041646121")
+        text: str = '{"greeting":"Hello, Ada!"}'
+        check_codec(self, GreetResponse(greeting="Hello, Ada!"), data, text)
+
+    def test_error_reasons(self) -> None:
+        """Each reason is an HTTP status, which it is shown as & answered with."""
+        self.assertEqual(
+            [reason for reason, _, _ in REASONS], list(pp.ServiceErrorReason)
+        )
+        for reason, code, phrase in REASONS:
+            with self.subTest(reason=reason):
+                self.assertEqual(reason.status_code, code)
+                self.assertEqual(reason.reason_phrase, phrase)
+                self.assertEqual(str(reason), f"{code} {phrase}")
+
+                # a message says more than the reason
+                error = pp.ServiceError(reason)
+                self.assertIsNone(error.message)
+                self.assertEqual(str(error), f"{code} {phrase}")
+                error = pp.ServiceError(reason, "why")
+                self.assertEqual(error.message, "why")
+                self.assertEqual(str(error), f"{code} {phrase}: why")
+                app: App = pp.asgi_app(NamesService(FailingNames(error)))
+                response: Response = post(app, "/services.Names/type", le32(1))
+                self.assertEqual(response.status, code)
+                self.assertEqual(response.body, f"{phrase}: why".encode())
+                self.assertIsNone(response.error)
+
+    def test_errors(self) -> None:
+        """A call that isn't one, a request that isn't valid & a call that fails are errors."""
+        service = GreeterService(TestGreeter())
+        not_found = pp.ServiceErrorReason.NOT_FOUND
+        bad_request = pp.ServiceErrorReason.BAD_REQUEST
+
+        # a call the service doesn't have, or that is reserved or in another case
+        for call in ["missing", "farewell", "Greet"]:
+            self.check_error(service, call, b"", not_found)
+
+        # a request that isn't valid for the call, with the reason it isn't as the message
+        error = self.check_error(service, "step", b"\x01\x02\x03", bad_request)
+        self.assertEqual(error.message, "too short: expected 8 bytes, got 3")
+        request: bytes = bytes([0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0xFF])
+        self.check_error(service, "greet", request, bad_request)
+
+        # an error of the call itself
+        error = self.check_error(service, "greet", GreetRequest().encode(), bad_request)
+        self.assertIsNone(error.message)
+
+        # a response that can't be encoded
+        names = NamesService(FailingNames(None))
+        internal = pp.ServiceErrorReason.INTERNAL_SERVER_ERROR
+        error = self.check_error(names, "type", le32(1), internal)
+        self.assertTrue((error.message or "").startswith("out of range: "))
+
+        # any other exception of the call is raised as it is
+        with self.assertRaises(KeyError):
+            handle(NamesService(FailingNames(KeyError("x"))), "type", le32(1))
+
+        self.check_error(SilentService(TestSilent()), "anything", b"", not_found)
+
+    def test_json_calls(self) -> None:
+        """A JSON request & response are the JSON of their types."""
+        service = GreeterService(TestGreeter())
+        test_cases: list[tuple[str, str, str]] = [
+            ("greet", '{"name":"Ada"}', '{"greeting":"Hello, Ada!"}'),
+            ("step", '{"x":1,"y":2}', '{"x":2,"y":3}'),
+            ("color", "2", '"Green"'),
+            ("color", "0", "null"),
+            # a `u64` is text
+            ("sum", "[1,2,3]", '"6"'),
+        ]
+        for call, request, response in test_cases:
+            with self.subTest(call=call, request=request):
+                self.assertEqual(handle_json(service, call, request), response)
+
+        # a request that isn't a value of the type
+        json_format = pp.Format.JSON
+        bad_request = pp.ServiceErrorReason.BAD_REQUEST
+        self.check_error(service, "step", b'{"x":1}', bad_request, json_format)
+        self.check_error(service, "sum", b"{", bad_request, json_format)
+
+    def test_json_floats(self) -> None:
+        """A float is read as the nearest one, so it reads back from the JSON it is written as."""
+        value: float = 6.55e78
+        text: bytes = pps.encode_response(pps.F64, pp.Format.JSON, value)
+        self.assertEqual(pps.decode_request(pps.F64, pp.Format.JSON, text), value)
+
+    def test_formats(self) -> None:
+        """A format is found by its name, or by its media type without its parameters or case."""
+        for format in pp.Format:
+            self.assertEqual(pp.Format.from_name(format.value), format)
+            self.assertEqual(pp.Format.from_media_type(format.media_type), format)
+        self.assertEqual(pp.Format.BINARY.media_type, "application/octet-stream")
+        self.assertEqual(pp.Format.JSON.media_type, "application/json")
+        self.assertIsNone(pp.Format.from_name("yml"))
+        self.assertIsNone(pp.Format.from_name("JSON"))
+        self.assertEqual(
+            pp.Format.from_media_type("Application/JSON; charset=utf-8"),
+            pp.Format.JSON,
+        )
+        self.assertIsNone(pp.Format.from_media_type("text/plain"))
+
+    def test_calls_named_like_keywords(self) -> None:
+        """A call named like a keyword or like a member of the wrapper is any other call."""
+        service = NamesService(TestNames())
+        for call, response in [("type", 2), ("self", 3), ("handle", 4), ("new", 5)]:
+            with self.subTest(call=call):
+                self.assertEqual(handle(service, call, le32(1)), le32(response))
+
+    def test_python_names(self) -> None:
+        """A call named like a keyword or a name its class uses gets a trailing `_`.
+
+        - A renamed service & call keep their names in the schema.
+        """
+        service = keywords.CommandsService(TestCommands())
+        self.assertEqual(service.NAME, "keywords.Commands")
+        self.assertEqual(service.CALLS, ("ping", "import", "abc", "int", "getValue"))
+        test_cases: list[tuple[str, bytes, bytes]] = [
+            ("ping", b"\x07", b"\x07"),
+            # an optional `u8` has a presence byte
+            ("import", b"\x07", b"\x01\x07"),
+            ("import", b"\x00", b"\x00\x00"),
+            ("abc", b"\x07", b"\x08"),
+            ("int", le32(7), (-7).to_bytes(4, "little", signed=True)),
+            ("getValue", b"\x07", b"\x0e"),
+        ]
+        for call, request, response in test_cases:
+            with self.subTest(call=call, request=request):
+                self.assertEqual(handle(service, call, request), response)
+        self.assertEqual(handle_json(service, "import", "0"), "null")
+
+        finder = renames.FinderService(TestFinder())
+        self.assertEqual(finder.NAME, "renames.Locator")
+        self.assertEqual(finder.CALLS, ("locate",))
+        point: bytes = renames.Point(1, 2).encode()
+        found: bytes = handle(finder, "locate", point)
+        self.assertEqual(renames.Point.decode(found), renames.Point(2, 1))
+        self.check_error(finder, "find", point, pp.ServiceErrorReason.NOT_FOUND)
+
+    def test_docs(self) -> None:
+        """A call has its comment as its docstring, & a deprecated service or call says so."""
+        doc: str = inspect.getdoc(deprecated.Pinger.old_ping) or ""
+        self.assertEqual(doc, "An old ping. Use a ping instead.\n\nDeprecated.")
+        doc = inspect.getdoc(deprecated.OldGreeterService) or ""
+        self.assertEqual(
+            doc,
+            "An implementation of `OldGreeter` as a runtime service.\n\nDeprecated.",
+        )
+
+    def test_vectors(self) -> None:
+        """Each shared call gives exactly the response or the status of the Rust code."""
+        services: dict[str, pp.Service] = {
+            "services.Greeter": GreeterService(TestGreeter()),
+            "services.Names": NamesService(TestNames()),
+            "services.Silent": SilentService(TestSilent()),
+        }
+        with VECTORS.open(encoding="utf-8") as file:
+            vectors: list[dict[str, Any]] = [json.loads(line) for line in file]
+        self.assertTrue(vectors)
+        for vector in vectors:
+            with self.subTest(vector=vector):
+                format = pp.Format(vector["format"])
+                service: pp.Service = services[vector["service"]]
+                request: bytes = vector_bytes(format, vector["request"])
+                if "response" in vector:
+                    expected: bytes = vector_bytes(format, vector["response"])
+                    response = handle(service, vector["call"], request, format)
+                    self.assertEqual(response, expected)
+                else:
+                    with self.assertRaises(pp.ServiceError) as context:
+                        handle(service, vector["call"], request, format)
+                    status: int = context.exception.reason.status_code
+                    self.assertEqual(status, vector["status"])
+
+    def test_routes(self) -> None:
+        """A call is a `POST` to its path, & any other request is an error."""
+        app: App = pp.asgi_app(GreeterService(TestGreeter()))
+        response: Response = post(app, "/services.Greeter/step", Point(5, 6).encode())
+        self.assertEqual(response.status, 200)
+        self.assertEqual(Point.decode(response.body), Point(6, 7))
+        self.assertEqual(response.headers[b"content-length"], b"8")
+
+        # an error is its status, with its reason phrase & its message as the body
+        response = post(app, "/services.Greeter/step", b"\x01")
+        self.assertEqual(response.status, 400)
+        self.assertEqual(
+            response.body, b"Bad Request: too short: expected 8 bytes, got 1"
+        )
+        self.assertEqual(
+            response.headers[b"content-type"], b"text/plain; charset=utf-8"
+        )
+
+        # a path that isn't a call
+        for path in ["/services.Greeter/missing", "/services.Greeter/farewell", "/"]:
+            with self.subTest(path=path):
+                response = post(app, path, b"")
+                self.assertEqual(response.status, 404)
+                self.assertEqual(response.body, b"Not Found")
+
+        # another method on the path of a call
+        response = post(app, "/services.Greeter/step", b"", method="GET")
+        self.assertEqual(response.status, 405)
+        self.assertEqual(response.headers[b"allow"], b"POST")
+
+        # an exception that isn't a service error, which is raised again after the response
+        app = pp.asgi_app(NamesService(FailingNames(KeyError("secret"))))
+        response = post(app, "/services.Names/type", le32(1))
+        self.assertEqual(response.status, 500)
+        self.assertEqual(response.body, b"Internal Server Error")
+        self.assertIsInstance(response.error, KeyError)
+
+    def test_route_formats(self) -> None:
+        """The format is the `fmt` query parameter, else the content type, else binary."""
+        app: App = pp.asgi_app(GreeterService(TestGreeter()))
+        point: bytes = Point(5, 6).encode()
+        stepped: bytes = Point(6, 7).encode()
+        text: bytes = b'{"x":5,"y":6}'
+
+        # the `fmt` query parameter is the format, which is binary without it
+        test_cases: list[tuple[str, bytes, bytes, bytes]] = [
+            ("", point, b"application/octet-stream", stepped),
+            ("?fmt=binary", point, b"application/octet-stream", stepped),
+            ("?fmt=json", text, b"application/json", b'{"x":6,"y":7}'),
+            ("?a=b&fmt=json", text, b"application/json", b'{"x":6,"y":7}'),
+        ]
+        for query, request, content_type, body in test_cases:
+            with self.subTest(query=query):
+                response: Response = post(
+                    app, f"/services.Greeter/step{query}", request
+                )
+                self.assertEqual(response.status, 200)
+                self.assertEqual(response.headers[b"content-type"], content_type)
+                self.assertEqual(response.body, body)
+
+        # a format that isn't supported
+        for query in ["?fmt=yml", "?fmt="]:
+            with self.subTest(query=query):
+                response = post(app, f"/services.Greeter/step{query}", text)
+                self.assertEqual(response.status, 415)
+                self.assertEqual(response.body, b"Unsupported Media Type")
+
+        # the content type is the format without the `fmt` parameter, which is used first
+        # its parameters are ignored, even with a byte that isn't ASCII
+        type_cases: list[tuple[str, bytes, bytes, int]] = [
+            ("", b"application/json", text, 200),
+            ("", b"application/octet-stream", point, 200),
+            ("?fmt=binary", b"application/json", point, 200),
+            ("", b"text/plain", text, 415),
+            ("", b"Application/JSON ; charset=utf-8", text, 200),
+            ("", b"application/json; title=\xff", text, 200),
+            ("", b"application/json\xff", text, 415),
+        ]
+        for query, content_type, request, status in type_cases:
+            with self.subTest(query=query, content_type=content_type):
+                target: str = f"/services.Greeter/step{query}"
+                response = post(app, target, request, content_type=content_type)
+                self.assertEqual(response.status, status)
+
+        # a JSON request that isn't valid
+        response = post(app, "/services.Greeter/step?fmt=json", point)
+        self.assertEqual(response.status, 400)
+
+    def test_lifespan(self) -> None:
+        """The startup & the shutdown of a server are completed."""
+        app: App = pp.asgi_app(SilentService(TestSilent()))
+        events: list[dict[str, Any]] = [
+            {"type": "lifespan.startup"},
+            {"type": "lifespan.shutdown"},
+        ]
+        sent: list[dict[str, Any]] = []
+
+        async def receive() -> dict[str, Any]:
+            return events.pop(0)
+
+        async def send(message: dict[str, Any]) -> None:
+            sent.append(message)
+
+        asyncio.run(app({"type": "lifespan"}, receive, send))
+        self.assertEqual(
+            sent,
+            [
+                {"type": "lifespan.startup.complete"},
+                {"type": "lifespan.shutdown.complete"},
+            ],
+        )

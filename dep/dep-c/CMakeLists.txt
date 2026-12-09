@@ -10,9 +10,11 @@ add_library(
     src/decode.c
     src/encode.c
     src/error.c
+    src/http.c
     src/json_read.c
     src/json_text.c
     src/json_write.c
+    src/service.c
     src/types.c
 )
 target_include_directories(proto_packet PUBLIC include)

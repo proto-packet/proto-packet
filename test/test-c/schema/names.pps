@@ -68,3 +68,19 @@ struct Camel {
         config c.name = "foo_bar";
     };
 }
+
+// A service renamed in C, with calls named like its context & a C keyword, & a renamed call.
+service Finder {
+    config c.name = "Lookup";
+
+    // A call named like the context of an implementation.
+    context: u8 returns u8;
+
+    // A call named like a C keyword.
+    int: u8 returns u8;
+
+    // A call renamed in C.
+    get: f64 returns f64 {
+        config c.name = "find";
+    };
+}

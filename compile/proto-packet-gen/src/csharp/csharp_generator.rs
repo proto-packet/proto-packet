@@ -1,4 +1,4 @@
-use crate::{ConfigChecker, GenError, GeneratedFileQueue, Generator, Language, value_type_decs};
+use crate::{ConfigChecker, GenError, GeneratedFileQueue, Generator, Language};
 use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile, TypeDec};
 use std::path::PathBuf;
 
@@ -52,7 +52,9 @@ impl Generator for CSharpGenerator {
 
     fn type_paths(&self, mod_path: ModPathRef<'_>, schema_file: &SchemaFile) -> Vec<PathBuf> {
         let folder: PathBuf = self.mod_folder(mod_path);
-        value_type_decs(schema_file)
+        schema_file
+            .type_decs()
+            .iter()
             .map(|type_dec: &TypeDec| folder.join(self.type_dec_file_name(type_dec)))
             .collect()
     }

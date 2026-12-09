@@ -27,6 +27,7 @@ Each type is a struct of public fields, in the namespace of its mod path, under 
 | `message`     | A struct of `std::optional` fields, & the `unknown_fields` it keeps.      |
 | `variant`     | A struct of a struct for each case, & a `std::variant` of them.           |
 | `enum`        | An `enum class` of `std::uint16_t`, which keeps the tags it doesn't know. |
+| `service`     | An abstract class of its calls, & a dispatcher of them. (see below)       |
 | `option<T>`   | `std::optional<T>`                                                        |
 | `box T`       | `proto_packet::Box<T>`, which copies its value.                           |
 | `[]T`, `[N]T` | `std::vector<T>`, `std::array<T, N>`                                      |
@@ -46,6 +47,47 @@ const proto_packet::Result<std::string> json = proto_packet::to_json(point);
 ```
 
 A function fails with a `proto_packet::Error`, & doesn't throw, but for an allocation that fails.
+
+## Services
+
+A `service` is an abstract class with a pure virtual function for each call, in the header of the service.
+Its dispatcher `{Name}Service` holds a reference to an implementation, as a `proto_packet::Service`.
+
+```cpp
+#include <greeting/greeter.hpp>
+
+using app::model::greeting::GreetRequest;
+using app::model::greeting::GreetResponse;
+
+class Greeter final : public app::model::greeting::Greeter {
+public:
+    proto_packet::ServiceResult<GreetResponse> greet(GreetRequest request) override {
+        if (!request.name) {
+            return proto_packet::ServiceError(proto_packet::ServiceErrorReason::BadRequest, "no name");
+        }
+        GreetResponse response;
+        response.greeting = "Hello, " + *request.name + "!";
+        return response;
+    }
+};
+
+Greeter greeter;
+const app::model::greeting::GreeterService service(greeter);
+const proto_packet::ServiceResult<std::vector<std::uint8_t>> response =
+    service.handle("greet", proto_packet::Format::Binary, request);
+```
+
+A call fails with a `proto_packet::ServiceError`: one of the reasons of HTTP, with a message.
+
+- A call the service doesn't have is `NotFound`, & a request it can't decode is `BadRequest`.
+- An exception of a call goes through `handle`.
+
+`proto_packet::handle_http` handles a call as HTTP, without a server:
+
+- Each call is a `POST` to `/{name}/{call}`, with the name of the schema. (ex: `/greeting.Greeter/greet`)
+- The format is the `fmt` query parameter, or else the `Content-Type`, or else binary. (ex: `?fmt=json`)
+- An error is its status, with its reason phrase & its message as the body.
+- An exception of a call is `500 Internal Server Error`, without its message.
 
 ## Compilers
 

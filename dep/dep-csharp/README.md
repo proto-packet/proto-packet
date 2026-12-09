@@ -57,6 +57,40 @@ A decode error is a `ProtoPacket.PacketException`, with its reason as a `ProtoPa
 - `SetCodec<T, TCodec>.Create()` & `MapCodec<...>.Create()` create one with that order.
 - A set of a type that isn't `IComparable<T>`, like `byte[]`, needs that order.
 
+## Services
+
+Each generated service `X` has an interface `IX`, with an async method for each call, & a
+dispatcher `XService` that serves an implementation as an `IService` of the runtime.
+A call fails with a `ServiceException`, with a `ServiceErrorReason` that is an HTTP status.
+The types of services are in the `ProtoPacket.Services` namespace.
+
+A `ServiceRouter` routes the HTTP requests of the calls to replies, with no transport, so any
+server can serve them. In ASP.NET Core:
+
+```csharp
+ServiceRouter router = new ServiceRouter(new GreeterService(new MyGreeter()));
+app.Run(async context =>
+{
+    using MemoryStream body = new MemoryStream();
+    await context.Request.Body.CopyToAsync(body);
+    HttpReply reply = await router.RouteAsync(
+        context.Request.Method,
+        context.Request.Path,
+        context.Request.QueryString.Value,
+        context.Request.ContentType,
+        body.ToArray(),
+        context.RequestAborted);
+    context.Response.StatusCode = reply.StatusCode;
+    context.Response.ContentType = reply.ContentType;
+    await context.Response.Body.WriteAsync(reply.Body);
+});
+```
+
+- A call is a `POST` to `/{name}/{call}`, & the request & the response are the bodies.
+- The format is the `fmt` query parameter, else the `Content-Type`, else binary.
+- An error is its status, with its reason phrase & its detail as the body.
+- Any other exception is a `500 Internal Server Error`, without its message.
+
 The guide to the runtime is at [protopacket.com](https://protopacket.com/csharp/runtime).
 
 [license-badge]: https://img.shields.io/badge/License-MIT-blue.svg

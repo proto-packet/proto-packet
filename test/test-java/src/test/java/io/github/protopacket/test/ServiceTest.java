@@ -1,0 +1,553 @@
+package io.github.protopacket.test;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import com.sun.net.httpserver.HttpServer;
+
+import enums.colors.Color;
+
+import io.github.protopacket.json.JsonReader;
+import io.github.protopacket.service.Format;
+import io.github.protopacket.service.HttpRouter;
+import io.github.protopacket.service.Service;
+import io.github.protopacket.service.ServiceErrorReason;
+import io.github.protopacket.service.ServiceException;
+import io.github.protopacket.service.ServiceHttpHandler;
+import io.github.protopacket.types.IntList;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
+
+import services.GreetRequest;
+import services.GreetResponse;
+import services.Greeter;
+import services.GreeterService;
+import services.Names;
+import services.NamesService;
+import services.Silent;
+import services.SilentService;
+
+import structs.nested.Point;
+
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+
+/** Tests the generated services, the shared service vectors & the HTTP routes. */
+class ServiceTest {
+
+    /** The greeter of the tests. */
+    static class TestGreeter implements Greeter {
+
+        @Override
+        public GreetResponse greet(GreetRequest request) throws ServiceException {
+            String name =
+                    request.name()
+                            .orElseThrow(
+                                    () -> new ServiceException(ServiceErrorReason.BAD_REQUEST));
+            return new GreetResponse().withGreeting("Hello, " + name + "!");
+        }
+
+        @Override
+        public Point step(Point request) {
+            return new Point(request.x() + 1, request.y() + 1);
+        }
+
+        @Override
+        public Optional<Color> color(short request) {
+            int tagNumber = Short.toUnsignedInt(request);
+            return tagNumber == 0 ? Optional.empty() : Optional.of(Color.fromTagNumber(tagNumber));
+        }
+
+        @Override
+        public long sum(IntList request) {
+            long sum = 0;
+            for (int index = 0; index < request.size(); index++) {
+                sum += Integer.toUnsignedLong(request.getInt(index));
+            }
+            return sum;
+        }
+    }
+
+    /** The service with calls named like keywords & like functions of the tests. */
+    static final class TestNames implements Names {
+
+        @Override
+        public int type(int request) {
+            return request + 1;
+        }
+
+        @Override
+        public int self(int request) {
+            return request + 2;
+        }
+
+        @Override
+        public int handle(int request) {
+            return request + 3;
+        }
+
+        @Override
+        public int new_(int request) {
+            return request + 4;
+        }
+    }
+
+    /** The service without calls of the tests. */
+    static final class TestSilent implements Silent {}
+
+    /** The greeter of the tests whose {@code step} fails with an exception of its own. */
+    static final class FailingGreeter extends TestGreeter {
+
+        @Override
+        public Point step(Point request) {
+            throw new IllegalStateException("a secret");
+        }
+    }
+
+    /** The router of the greeter of the tests. */
+    private static final HttpRouter ROUTER = new HttpRouter(new GreeterService(new TestGreeter()));
+
+    /**
+     * Handles the binary {@code request} of the {@code call} with the {@code service}.
+     *
+     * @return the binary response
+     */
+    private static byte[] handle(Service service, String call, byte... request)
+            throws ServiceException {
+        return service.handle(call, Format.BINARY, request);
+    }
+
+    /**
+     * Handles the JSON {@code request} of the {@code call} with the {@code service}.
+     *
+     * @return the JSON response
+     */
+    private static String handleJson(Service service, String call, String request)
+            throws ServiceException {
+        return new String(service.handle(call, Format.JSON, request.getBytes(UTF_8)), UTF_8);
+    }
+
+    /**
+     * Gets the reason of the service exception the {@code executable} throws.
+     *
+     * @return the reason
+     */
+    private static ServiceErrorReason reason(Executable executable) {
+        return assertThrows(ServiceException.class, executable).reason();
+    }
+
+    /**
+     * Posts the {@code body} to the {@code path} of the greeter's router, with no content type.
+     *
+     * @return the response
+     */
+    private static HttpRouter.Response post(String path, byte[] body) {
+        return post(path, null, body);
+    }
+
+    /**
+     * Posts the {@code body} to the {@code path} of the greeter's router.
+     *
+     * @return the response
+     */
+    private static HttpRouter.Response post(String path, String contentType, byte[] body) {
+        int start = path.indexOf('?');
+        String query = start < 0 ? null : path.substring(start + 1);
+        return ROUTER.route(
+                "POST", start < 0 ? path : path.substring(0, start), query, contentType, body);
+    }
+
+    /**
+     * Gets the text of the body of the {@code response}.
+     *
+     * @return the text
+     */
+    private static String text(HttpRouter.Response response) {
+        return new String(response.body(), UTF_8);
+    }
+
+    @Test
+    void names() {
+        assertEquals("services.Greeter", GreeterService.NAME);
+        assertEquals(List.of("greet", "step", "color", "sum"), GreeterService.CALLS);
+        assertEquals(List.of("type", "self", "handle", "new"), NamesService.CALLS);
+        assertTrue(SilentService.CALLS.isEmpty());
+
+        GreeterService service = new GreeterService(new TestGreeter());
+        assertEquals(GreeterService.NAME, service.name());
+        assertEquals(GreeterService.CALLS, service.calls());
+    }
+
+    @Test
+    void calls() throws Exception {
+        GreeterService service = new GreeterService(new TestGreeter());
+
+        GreetRequest request = new GreetRequest().withName("Ada");
+        byte[] response = handle(service, "greet", request.encode());
+        assertEquals(Optional.of("Hello, Ada!"), GreetResponse.decode(response).greeting());
+
+        response = handle(service, "step", new byte[] {1, 0, 0, 0, 2, 0, 0, 0});
+        assertEquals(new Point(2, 3), Point.decode(response));
+
+        // a response is any type, like a request: an optional enum is its tag number, or zero
+        assertArrayEquals(new byte[] {2, 0}, handle(service, "color", (byte) 2, (byte) 0));
+        assertArrayEquals(new byte[] {0, 0}, handle(service, "color", (byte) 0, (byte) 0));
+
+        // a list is its elements
+        byte[] numbers = {1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0};
+        assertArrayEquals(new byte[] {6, 0, 0, 0, 0, 0, 0, 0}, handle(service, "sum", numbers));
+    }
+
+    @Test
+    void errorReasons() {
+        // each reason is an HTTP status, which it is shown as & answered with
+        Object[][] statuses = {
+            {ServiceErrorReason.BAD_REQUEST, 400, "Bad Request"},
+            {ServiceErrorReason.UNAUTHORIZED, 401, "Unauthorized"},
+            {ServiceErrorReason.FORBIDDEN, 403, "Forbidden"},
+            {ServiceErrorReason.NOT_FOUND, 404, "Not Found"},
+            {ServiceErrorReason.METHOD_NOT_ALLOWED, 405, "Method Not Allowed"},
+            {ServiceErrorReason.REQUEST_TIMEOUT, 408, "Request Timeout"},
+            {ServiceErrorReason.CONFLICT, 409, "Conflict"},
+            {ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE, 415, "Unsupported Media Type"},
+            {ServiceErrorReason.TOO_MANY_REQUESTS, 429, "Too Many Requests"},
+            {ServiceErrorReason.INTERNAL_SERVER_ERROR, 500, "Internal Server Error"},
+            {ServiceErrorReason.NOT_IMPLEMENTED, 501, "Not Implemented"},
+            {ServiceErrorReason.BAD_GATEWAY, 502, "Bad Gateway"},
+            {ServiceErrorReason.SERVICE_UNAVAILABLE, 503, "Service Unavailable"},
+            {ServiceErrorReason.GATEWAY_TIMEOUT, 504, "Gateway Timeout"},
+        };
+        assertEquals(ServiceErrorReason.values().length, statuses.length);
+        for (Object[] status : statuses) {
+            ServiceErrorReason reason = (ServiceErrorReason) status[0];
+            int code = (Integer) status[1];
+            String phrase = (String) status[2];
+            assertEquals(code, reason.statusCode(), reason.name());
+            assertEquals(phrase, reason.reasonPhrase(), reason.name());
+            assertEquals(code + " " + phrase, reason.toString(), reason.name());
+
+            // a message says more than the reason
+            ServiceException error = new ServiceException(reason);
+            assertNull(error.getMessage(), reason.name());
+            assertEquals(code + " " + phrase, error.toString(), reason.name());
+            error = new ServiceException(reason, "why");
+            assertEquals("why", error.getMessage(), reason.name());
+            assertEquals(code + " " + phrase + ": why", error.toString(), reason.name());
+        }
+
+        // the body of an error is its reason phrase & its message
+        HttpRouter router = new HttpRouter(new NamesService(new TestNames()));
+        HttpRouter.Response response =
+                router.route("POST", "/services.Names/type", null, null, new byte[] {1});
+        assertEquals(400, response.status());
+        assertEquals("text/plain; charset=utf-8", response.contentType());
+        assertEquals("Bad Request: not enough bytes", text(response));
+    }
+
+    @Test
+    void errors() throws Exception {
+        GreeterService service = new GreeterService(new TestGreeter());
+
+        // a call the service doesn't have
+        assertEquals(ServiceErrorReason.NOT_FOUND, reason(() -> handle(service, "missing")));
+
+        // a request that isn't valid for the call, with the reason it isn't as the message
+        ServiceException error =
+                assertThrows(
+                        ServiceException.class,
+                        () -> handle(service, "step", new byte[] {1, 2, 3}));
+        assertEquals(ServiceErrorReason.BAD_REQUEST, error.reason());
+        assertEquals("not enough bytes", error.getMessage());
+        byte[] invalid = {0, 0, 1, 0, 0, 0, 0, 0, 0, 0, (byte) 0xFF};
+        assertEquals(
+                ServiceErrorReason.BAD_REQUEST, reason(() -> handle(service, "greet", invalid)));
+
+        // an error of the call itself
+        error =
+                assertThrows(
+                        ServiceException.class,
+                        () -> handle(service, "greet", new GreetRequest().encode()));
+        assertEquals(ServiceErrorReason.BAD_REQUEST, error.reason());
+        assertNull(error.getMessage());
+
+        SilentService silent = new SilentService(new TestSilent());
+        assertEquals(ServiceErrorReason.NOT_FOUND, reason(() -> handle(silent, "anything")));
+    }
+
+    @Test
+    void jsonCalls() throws Exception {
+        GreeterService service = new GreeterService(new TestGreeter());
+
+        // the request & the response are their JSON
+        String[][] testCases = {
+            {"greet", "{\"name\":\"Ada\"}", "{\"greeting\":\"Hello, Ada!\"}"},
+            {"step", "{\"x\":1,\"y\":2}", "{\"x\":2,\"y\":3}"},
+            {"color", "2", "\"Green\""},
+            {"color", "0", "null"},
+            // a `u64` is text
+            {"sum", "[1,2,3]", "\"6\""},
+        };
+        for (String[] testCase : testCases) {
+            assertEquals(
+                    testCase[2],
+                    handleJson(service, testCase[0], testCase[1]),
+                    "call: " + testCase[0] + ", request: " + testCase[1]);
+        }
+
+        // a request that isn't a value of the type
+        ServiceErrorReason badRequest = ServiceErrorReason.BAD_REQUEST;
+        assertEquals(badRequest, reason(() -> handleJson(service, "step", "{\"x\":1}")));
+        assertEquals(badRequest, reason(() -> handleJson(service, "sum", "{")));
+        assertEquals(badRequest, reason(() -> handleJson(service, "sum", "[1] 2")));
+        byte[] notUtf8 = {'"', (byte) 0xFF, '"'};
+        assertEquals(badRequest, reason(() -> service.handle("greet", Format.JSON, notUtf8)));
+    }
+
+    @Test
+    void formats() {
+        for (Format format : Format.values()) {
+            assertEquals(Optional.of(format), Format.fromName(format.formatName()));
+            assertEquals(Optional.of(format), Format.fromMediaType(format.mediaType()));
+        }
+        assertEquals("binary", Format.BINARY.formatName());
+        assertEquals("application/json", Format.JSON.mediaType());
+        assertEquals(Optional.empty(), Format.fromName("yml"));
+        assertEquals(Optional.empty(), Format.fromName("JSON"));
+        assertEquals(
+                Optional.of(Format.JSON), Format.fromMediaType("Application/JSON; charset=utf-8"));
+        assertEquals(Optional.of(Format.JSON), Format.fromMediaType(" application/json\t"));
+        assertEquals(Optional.empty(), Format.fromMediaType("text/plain"));
+    }
+
+    @Test
+    void callsNamedLikeKeywords() throws Exception {
+        NamesService service = new NamesService(new TestNames());
+        String[] calls = {"type", "self", "handle", "new"};
+        for (int index = 0; index < calls.length; index++) {
+            byte[] response = handle(service, calls[index], (byte) 1, (byte) 0, (byte) 0, (byte) 0);
+            assertArrayEquals(new byte[] {(byte) (index + 2), 0, 0, 0}, response, calls[index]);
+        }
+    }
+
+    @Test
+    void vectors() throws Exception {
+        List<String> lines = Files.readAllLines(Path.of(System.getProperty("serviceVectors")));
+        assertEquals(34, lines.size());
+        for (String line : lines) {
+            JsonReader reader = new JsonReader(line);
+            reader.beginObject();
+            String serviceName = null;
+            String call = null;
+            Format format = null;
+            String request = null;
+            String response = null;
+            int status = 0;
+            while (reader.hasNext()) {
+                switch (reader.nextName()) {
+                    case "service" -> serviceName = reader.nextString();
+                    case "call" -> call = reader.nextString();
+                    case "format" -> format = Format.fromName(reader.nextString()).orElseThrow();
+                    case "request" -> request = reader.nextString();
+                    case "response" -> response = reader.nextString();
+                    case "status" -> status = Integer.parseInt(reader.nextNumber());
+                    default -> reader.skipValue();
+                }
+            }
+            reader.endObject();
+            reader.end();
+
+            Service service =
+                    switch (serviceName) {
+                        case "services.Greeter" -> new GreeterService(new TestGreeter());
+                        case "services.Names" -> new NamesService(new TestNames());
+                        case "services.Silent" -> new SilentService(new TestSilent());
+                        default -> throw new AssertionError("expected a test service: " + line);
+                    };
+            assertEquals(serviceName, service.name(), line);
+            byte[] requestBytes = vectorBytes(format, request);
+            if (response != null) {
+                assertArrayEquals(
+                        vectorBytes(format, response),
+                        service.handle(call, format, requestBytes),
+                        line);
+            } else {
+                Service failing = service;
+                String failingCall = call;
+                Format failingFormat = format;
+                ServiceException error =
+                        assertThrows(
+                                ServiceException.class,
+                                () -> failing.handle(failingCall, failingFormat, requestBytes),
+                                line);
+                assertEquals(status, error.reason().statusCode(), line);
+            }
+        }
+    }
+
+    /**
+     * Gets the bytes of the {@code text} of a vector in the {@code format}: hex, or the text.
+     *
+     * @return the bytes
+     */
+    private static byte[] vectorBytes(Format format, String text) {
+        return format == Format.BINARY ? Vectors.HEX.parseHex(text) : text.getBytes(UTF_8);
+    }
+
+    @Test
+    void routes() throws Exception {
+        HttpRouter.Response response = post("/services.Greeter/step", new Point(5, 6).encode());
+        assertEquals(200, response.status());
+        assertEquals("application/octet-stream", response.contentType());
+        assertEquals(new Point(6, 7), Point.decode(response.body()));
+
+        // an error is its status, with its reason phrase & its message as the body
+        response = post("/services.Greeter/step", new byte[] {1});
+        assertEquals(400, response.status());
+        assertEquals("Bad Request: not enough bytes", text(response));
+
+        // a path that isn't a call
+        for (String path :
+                List.of(
+                        "/services.Greeter/missing",
+                        "/services.Greeter/Step",
+                        "/services.Greeter/farewell",
+                        "/services.Greeter/step/",
+                        "/services.Greeter",
+                        "/step",
+                        "/services.Names/type")) {
+            response = post(path, new byte[0]);
+            assertEquals(404, response.status(), path);
+            assertEquals("Not Found", text(response), path);
+        }
+
+        // another method on the path of a call
+        response = ROUTER.route("GET", "/services.Greeter/step", null, null, new byte[0]);
+        assertEquals(405, response.status());
+        assertEquals("Method Not Allowed", text(response));
+        response = ROUTER.route("GET", "/services.Greeter/missing", null, null, new byte[0]);
+        assertEquals(404, response.status());
+
+        // an exception that isn't a service exception, without its message
+        HttpRouter failing = new HttpRouter(new GreeterService(new FailingGreeter()));
+        response =
+                failing.route(
+                        "POST", "/services.Greeter/step", null, null, new Point(5, 6).encode());
+        assertEquals(500, response.status());
+        assertEquals("Internal Server Error", text(response));
+    }
+
+    @Test
+    void routeFormats() throws Exception {
+        byte[] point = new Point(5, 6).encode();
+        byte[] stepped = {6, 0, 0, 0, 7, 0, 0, 0};
+        byte[] json = "{\"x\":5,\"y\":6}".getBytes(UTF_8);
+        byte[] jsonStepped = "{\"x\":6,\"y\":7}".getBytes(UTF_8);
+
+        // the `fmt` query parameter is the format, which is binary without it
+        Object[][] testCases = {
+            {"", point, "application/octet-stream", stepped},
+            {"?fmt=binary", point, "application/octet-stream", stepped},
+            {"?fmt=json", json, "application/json", jsonStepped},
+            {"?a=b&fmt=json", json, "application/json", jsonStepped},
+        };
+        for (Object[] testCase : testCases) {
+            String query = (String) testCase[0];
+            HttpRouter.Response response =
+                    post("/services.Greeter/step" + query, (byte[]) testCase[1]);
+            assertEquals(200, response.status(), query);
+            assertEquals(testCase[2], response.contentType(), query);
+            assertArrayEquals((byte[]) testCase[3], response.body(), query);
+        }
+
+        // a format that isn't supported
+        for (String query : List.of("?fmt=yml", "?fmt=")) {
+            HttpRouter.Response response = post("/services.Greeter/step" + query, json);
+            assertEquals(415, response.status(), query);
+            assertEquals("Unsupported Media Type", text(response), query);
+        }
+
+        // the content type is the format without the `fmt` parameter, which is used first
+        // its parameters are ignored, even with a byte that isn't ASCII
+        char notAscii = (char) 0xFF;
+        Object[][] contentTypes = {
+            {"", "application/json", json, 200},
+            {"", "application/octet-stream", point, 200},
+            {"?fmt=binary", "application/json", point, 200},
+            {"", "text/plain", json, 415},
+            {"", "Application/JSON ; charset=utf-8", json, 200},
+            {"", "application/json; title=" + notAscii, json, 200},
+            {"", "application/json" + notAscii, json, 415},
+        };
+        for (Object[] testCase : contentTypes) {
+            String query = (String) testCase[0];
+            String contentType = (String) testCase[1];
+            HttpRouter.Response response =
+                    post("/services.Greeter/step" + query, contentType, (byte[]) testCase[2]);
+            assertEquals(
+                    testCase[3],
+                    response.status(),
+                    "query: " + query + ", content type: " + contentType);
+        }
+
+        // a JSON request that isn't valid
+        HttpRouter.Response response = post("/services.Greeter/step?fmt=json", point);
+        assertEquals(400, response.status());
+    }
+
+    @Test
+    void httpServer() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", new ServiceHttpHandler(new GreeterService(new TestGreeter())));
+        server.start();
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            URI base = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+
+            HttpRequest request =
+                    HttpRequest.newBuilder(base.resolve("/services.Greeter/step?fmt=json"))
+                            .POST(HttpRequest.BodyPublishers.ofString("{\"x\":5,\"y\":6}"))
+                            .build();
+            HttpResponse<String> response =
+                    client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, response.statusCode());
+            assertEquals(
+                    Optional.of("application/json"), response.headers().firstValue("Content-Type"));
+            assertEquals("{\"x\":6,\"y\":7}", response.body());
+
+            request =
+                    HttpRequest.newBuilder(base.resolve("/services.Greeter/step"))
+                            .header("Content-Type", "application/octet-stream")
+                            .POST(HttpRequest.BodyPublishers.ofByteArray(new byte[] {1}))
+                            .build();
+            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertEquals(400, response.statusCode());
+            assertEquals("Bad Request: not enough bytes", response.body());
+
+            request = HttpRequest.newBuilder(base.resolve("/services.Greeter/step")).GET().build();
+            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertEquals(405, response.statusCode());
+            assertEquals("Method Not Allowed", response.body());
+
+            request =
+                    HttpRequest.newBuilder(base.resolve("/services.Greeter/missing"))
+                            .POST(HttpRequest.BodyPublishers.noBody())
+                            .build();
+            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            assertEquals(404, response.statusCode());
+        } finally {
+            server.stop(0);
+        }
+    }
+}

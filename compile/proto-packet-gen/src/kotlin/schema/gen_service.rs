@@ -1,0 +1,228 @@
+use crate::kotlin::{CallDec, CodecConstants, KotlinFile, KotlinGenerator, ServiceInterface};
+use crate::{Docs, GenError, upper_snake_case};
+use code_gen::WithStatements;
+use code_gen::kotlin::{
+    Class, Function, Modifier, Object, Property, Signature, Var, VarInit, WhenCase, WhenStatement,
+    WithAnnotations, WithComments, WithCompanion, WithExpression, WithFunctions, WithModifiers,
+    WithProperties, WithResult, WithSupertypes, WithVarParams,
+};
+use proto_packet_tree::{
+    ModPath, QualifiedName, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
+    WithTypeName,
+};
+
+impl KotlinGenerator {
+    //! Service
+
+    /// Generates the interface of the `service`, with a function for each call.
+    ///
+    /// # Note
+    /// - A function takes the request & gives the response, or throws a `ServiceException`.
+    pub(crate) fn gen_service(
+        &self,
+        file: &KotlinFile,
+        mod_path: &ModPath,
+        type_dec: &TypeDec,
+        service: &Service,
+    ) -> Result<ServiceInterface, GenError> {
+        let names: Vec<String> = self.call_names(mod_path, service)?;
+        let request: String = file.local("request");
+        let mut interface: ServiceInterface = ServiceInterface::from(file.type_name());
+        for (call, name) in service.calls().iter().zip(&names) {
+            let request_type: String = self.ref_type(file, call.request());
+            let signature: Signature = Signature::from(name.as_str())
+                .with_result(self.ref_type(file, call.response()))
+                .with_param(Var::from((request.as_str(), request_type.as_str())));
+            let mut call_dec: CallDec = CallDec::from(signature);
+            let docs: Docs = Docs::of_member(call);
+            let fallback: String = format!("The `{}` call.", call.call_name());
+            self.add_member_docs(file, &mut call_dec, &docs, fallback.as_str());
+            call_dec.add_comment("");
+            call_dec.add_comment(" @throws ServiceException if the call fails");
+            call_dec.add_annotation(self.throws(file, "service.ServiceException"));
+            interface.add_call(call_dec);
+        }
+        self.add_type_docs(file, &mut interface, type_dec, false);
+        Ok(interface)
+    }
+}
+
+impl KotlinGenerator {
+    //! Service Class
+
+    /// Generates the class of the `service` that is a runtime service.
+    ///
+    /// # Note
+    /// - It calls an implementation of the interface of the service.
+    /// - Its name & its calls are the names in the schema, which a transport serves.
+    pub(crate) fn gen_service_class(
+        &self,
+        file: &KotlinFile,
+        mod_path: &ModPath,
+        type_dec: &TypeDec,
+        service: &Service,
+    ) -> Result<Class, GenError> {
+        let name: QualifiedName =
+            QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+        let interface: String = file.named(&name);
+        let implementation: String = file.local("service");
+        let constants: CodecConstants = CodecConstants::default();
+        let handle: Function =
+            self.gen_service_handle(file, &constants, mod_path, service, &implementation)?;
+
+        let list: String = format!("{}<{}>", self.kt_list(file), file.kt("String"));
+        let string: String = file.kt("String");
+        let mut companion: Object = Object::default();
+        companion.add_property(
+            Property::from(Var::from(("NAME", string.as_str())))
+                .with_comment(" The name of the service, which is its mod path & its type name.")
+                .with_modifier(Modifier::Const)
+                .with_initializer(self.string_literal(name.value())),
+        );
+        let calls: Vec<String> = service
+            .calls()
+            .iter()
+            .map(|call: &ServiceCall| self.string_literal(call.call_name().value()))
+            .collect();
+        companion.add_property(
+            Property::from(Var::from(("CALLS", list.as_str())))
+                .with_comment(" The names of the calls.")
+                .with_annotation(file.name("kotlin.jvm.JvmField"))
+                .with_initializer(format!(
+                    "{}({})",
+                    file.name("kotlin.collections.listOf"),
+                    calls.join(", ")
+                )),
+        );
+        for property in self.gen_codec_constants(&constants) {
+            companion.add_property(property);
+        }
+
+        let mut class: Class = Class::from(file.type_name())
+            .with_comment(format!(
+                " An implementation of [{interface}] as a runtime service."
+            ))
+            .with_param(
+                Property::from(Var::from((implementation.as_str(), interface.as_str())))
+                    .with_comment(" The implementation."),
+            )
+            .with_supertype(file.rt("service.Service"))
+            .with_function(
+                self.gen_override("name", Vec::default(), string)
+                    .with_expression("NAME"),
+            )
+            .with_function(
+                self.gen_override("calls", Vec::default(), list)
+                    .with_expression("CALLS"),
+            )
+            .with_function(handle)
+            .with_companion(companion);
+        let is_deprecated: bool = service.is_deprecated();
+        if is_deprecated {
+            self.add_deprecated(file, &mut class);
+        }
+        if is_deprecated
+            || file.uses_deprecated()
+            || service.calls().iter().any(ServiceCall::is_deprecated)
+        {
+            class.add_annotation(format!("{}(\"DEPRECATION\")", file.kt("Suppress")));
+        }
+        Ok(class)
+    }
+
+    /// Generates the `handle` function, which calls the `implementation` property.
+    ///
+    /// # Note
+    /// - A call the service doesn't have is `NOT_FOUND`.
+    /// - A request that isn't valid is `BAD_REQUEST`, which the runtime throws.
+    fn gen_service_handle(
+        &self,
+        file: &KotlinFile,
+        constants: &CodecConstants,
+        mod_path: &ModPath,
+        service: &Service,
+        implementation: &str,
+    ) -> Result<Function, GenError> {
+        let call: String = file.local("call");
+        let format: String = file.local("format");
+        let request: String = file.local("request");
+        let response: String = file.local("response");
+        let bytes: String = file.kt("ByteArray");
+        let handle: Function = self
+            .gen_override(
+                "handle",
+                vec![
+                    Var::from((call.as_str(), file.kt("String").as_str())),
+                    Var::from((format.as_str(), file.rt("service.Format").as_str())),
+                    Var::from((request.as_str(), bytes.as_str())),
+                ],
+                bytes,
+            )
+            .with_annotation(self.throws(file, "service.ServiceException"));
+        let not_found: String = format!(
+            "throw {}({}.NOT_FOUND)",
+            file.rt("service.ServiceException"),
+            file.rt("service.ServiceErrorReason")
+        );
+        if service.calls().is_empty() {
+            return Ok(handle.with_expression(not_found));
+        }
+        let payloads: String = file.rt("codec.Payloads");
+        let names: Vec<String> = self.call_names(mod_path, service)?;
+        let mut calls: WhenStatement = WhenStatement::from(call.as_str()).with_return();
+        for (schema_call, name) in service.calls().iter().zip(&names) {
+            let hint: String = upper_snake_case(schema_call.call_name().value());
+            let request_codec: String = self.payload_codec(
+                file,
+                constants,
+                format!("{hint}_REQUEST").as_str(),
+                schema_call.request(),
+            );
+            let response_codec: String = self.payload_codec(
+                file,
+                constants,
+                format!("{hint}_RESPONSE").as_str(),
+                schema_call.response(),
+            );
+            let response_type: String = self.ref_type(file, schema_call.response());
+            calls.add_when_case(
+                WhenCase::from(self.string_literal(schema_call.call_name().value()))
+                    .with_statement(VarInit::from((
+                        Var::from((response.as_str(), response_type.as_str())),
+                        format!(
+                            "this.{implementation}.{name}({payloads}.decodeRequest(\
+                             {request_codec}, {format}, {request}))"
+                        ),
+                    )))
+                    .with_literal(format!(
+                        "{payloads}.encodeResponse({response_codec}, {format}, {response})"
+                    )),
+            );
+        }
+        calls.add_when_case(WhenCase::from("else").with_expression(not_found));
+        Ok(handle.with_statement(calls))
+    }
+
+    /// Gets the expression of the codec of a request or a response of the `type_tag`.
+    ///
+    /// # Note
+    /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
+    fn payload_codec(
+        &self,
+        file: &KotlinFile,
+        constants: &CodecConstants,
+        hint: &str,
+        type_tag: &TypeTag,
+    ) -> String {
+        let codec: String = self.codec(file, type_tag);
+        if self.is_constant_codec(type_tag) {
+            return codec;
+        }
+        let kotlin_type: String = format!(
+            "{}<{}>",
+            file.rt("codec.Codec"),
+            self.ref_type(file, type_tag)
+        );
+        constants.add(hint, kotlin_type, codec)
+    }
+}

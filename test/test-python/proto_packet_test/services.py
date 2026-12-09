@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import abc
 import dataclasses
 
 import proto_packet as pp
 from proto_packet import support as pps
+
+from .enums import colors as _colors
+from .structs import nested as _nested
 
 
 @dataclasses.dataclass(frozen=True, slots=True, kw_only=True)
@@ -42,6 +46,207 @@ class GreetResponse(pp.Message):
     """The greeting."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class Greeter(abc.ABC):
+    """A greeter.
+
+    ```pps
+    service Greeter {
+        reserved farewell;
+
+        // Greets the name. (a message request & response)
+        greet: services.GreetRequest returns services.GreetResponse;
+
+        // Moves the point by one in both coordinates. (a struct request & response)
+        step: structs.nested.Point returns structs.nested.Point;
+
+        // Gets the color with the tag number. (a number request & an optional enum response)
+        color: u16 returns option<enums.colors.Color>;
+
+        // Adds the numbers. (a list request)
+        sum: []u32 returns u64;
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+    @abc.abstractmethod
+    async def greet(self, request: GreetRequest) -> GreetResponse:
+        """Greets the name. (a message request & response)"""
+
+    @abc.abstractmethod
+    async def step(self, request: _nested.Point) -> _nested.Point:
+        """Moves the point by one in both coordinates. (a struct request & response)"""
+
+    @abc.abstractmethod
+    async def color(self, request: int) -> _colors.Color | int | None:
+        """Gets the color with the tag number. (a number request & an optional enum response)"""
+
+    @abc.abstractmethod
+    async def sum(self, request: tuple[int, ...]) -> int:
+        """Adds the numbers. (a list request)"""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class GreeterService(pp.Service):
+    """An implementation of `Greeter` as a runtime service."""
+
+    NAME = "services.Greeter"
+    CALLS = ("greet", "step", "color", "sum")
+
+    service: Greeter
+    """The implementation of the service."""
+
+    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+        match call:
+            case "greet":
+                return await pps.handle_call(
+                    self.service.greet,
+                    _GreetRequest,
+                    _GreetResponse,
+                    format,
+                    request,
+                )
+            case "step":
+                return await pps.handle_call(
+                    self.service.step,
+                    _nested__Point,
+                    _nested__Point,
+                    format,
+                    request,
+                )
+            case "color":
+                return await pps.handle_call(
+                    self.service.color,
+                    pps.U16,
+                    _Greeter__color_response,
+                    format,
+                    request,
+                )
+            case "sum":
+                return await pps.handle_call(
+                    self.service.sum,
+                    _Greeter__sum_request,
+                    pps.U64,
+                    format,
+                    request,
+                )
+            case _:
+                raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
+class Names(abc.ABC):
+    """A service with calls named like keywords & like the functions of its wrapper.
+
+    ```pps
+    service Names {
+        // A call named like a keyword.
+        type: u32 returns u32;
+
+        // A call named like a keyword that can't be raw.
+        self: u32 returns u32;
+
+        // A call named like the function of the wrapper that handles a call.
+        handle: u32 returns u32;
+
+        // A call named like the constructor of the wrapper.
+        new: u32 returns u32;
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+    @abc.abstractmethod
+    async def type(self, request: int) -> int:
+        """A call named like a keyword."""
+
+    @abc.abstractmethod
+    async def self(self, request: int) -> int:
+        """A call named like a keyword that can't be raw."""
+
+    @abc.abstractmethod
+    async def handle(self, request: int) -> int:
+        """A call named like the function of the wrapper that handles a call."""
+
+    @abc.abstractmethod
+    async def new(self, request: int) -> int:
+        """A call named like the constructor of the wrapper."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class NamesService(pp.Service):
+    """An implementation of `Names` as a runtime service."""
+
+    NAME = "services.Names"
+    CALLS = ("type", "self", "handle", "new")
+
+    service: Names
+    """The implementation of the service."""
+
+    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+        match call:
+            case "type":
+                return await pps.handle_call(
+                    self.service.type,
+                    pps.U32,
+                    pps.U32,
+                    format,
+                    request,
+                )
+            case "self":
+                return await pps.handle_call(
+                    self.service.self,
+                    pps.U32,
+                    pps.U32,
+                    format,
+                    request,
+                )
+            case "handle":
+                return await pps.handle_call(
+                    self.service.handle,
+                    pps.U32,
+                    pps.U32,
+                    format,
+                    request,
+                )
+            case "new":
+                return await pps.handle_call(
+                    self.service.new,
+                    pps.U32,
+                    pps.U32,
+                    format,
+                    request,
+                )
+            case _:
+                raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
+class Silent:
+    """A service without calls.
+
+    ```pps
+    service Silent {}
+    ```
+    """
+
+    __slots__ = ()
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class SilentService(pp.Service):
+    """An implementation of `Silent` as a runtime service."""
+
+    NAME = "services.Silent"
+    CALLS = ()
+
+    service: Silent
+    """The implementation of the service."""
+
+    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+        raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
 class _GreetRequest__Codec(pps.MessageCodec[GreetRequest]):
@@ -104,6 +309,12 @@ class _GreetResponse__Codec(pps.MessageCodec[GreetResponse]):
 
 _GreetRequest = _GreetRequest__Codec(GreetRequest)
 _GreetResponse = _GreetResponse__Codec(GreetResponse)
+
+_colors__Color = pps.LazyEnum(lambda: _colors.Color)
+_nested__Point = pps.Lazy(lambda: _nested.Point, 8)
+
+_Greeter__color_response = pps.OptionCodec(_colors__Color)
+_Greeter__sum_request = pps.ListCodec(pps.U32)
 
 _GreetRequest.define(
     pps.Field("name", "name", pps.STRING, tag=1),

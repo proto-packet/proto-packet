@@ -12,4 +12,5 @@ mod cpp_generator;
 mod naming;
 mod packet;
 mod schema;
+mod service;
 mod var;

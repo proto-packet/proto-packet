@@ -5,7 +5,7 @@ impl CGenerator {
     //! Definitions
 
     /// Writes the doc comment of the `type_dec`.
-    fn write_type_doc(&self, type_dec: &CTypeDec<'_>, code: &mut String) {
+    pub(crate) fn write_type_doc(&self, type_dec: &CTypeDec<'_>, code: &mut String) {
         self.write_doc(code, 0, &self.doc_lines(&Docs::of_type(type_dec.type_dec)));
     }
 

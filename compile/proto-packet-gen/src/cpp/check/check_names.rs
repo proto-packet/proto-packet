@@ -1,8 +1,8 @@
 use crate::cpp::CppGenerator;
 use crate::{GenError, NameErrors, snake_case};
 use proto_packet_tree::{
-    EnumCase, LinkedProject, MessageField, SchemaFile, StructField, TypeDec, TypeNameRef,
-    VariantCase, WithCaseName, WithFieldName, WithTypeName,
+    EnumCase, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField, TypeDec,
+    TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
 };
 
 impl CppGenerator {
@@ -24,7 +24,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A header is named by the snake case of its type, so `HTTPServer` & `HttpServer` conflict.
-    /// - A service has no generated code, so it has no name.
+    /// - A service also makes its dispatcher. (ex: `GreeterService`)
     fn check_type_names(
         &self,
         errors: NameErrors<'_>,
@@ -34,11 +34,18 @@ impl CppGenerator {
             schema_file
                 .type_decs()
                 .iter()
-                .filter(|type_dec: &&TypeDec| !matches!(type_dec, TypeDec::Service(_)))
                 .flat_map(|type_dec: &TypeDec| {
                     let cpp_name: &str = Self::LANGUAGE.type_name(type_dec);
-                    let header: String = format!("{}.hpp", snake_case(cpp_name));
-                    [cpp_name.to_string(), header].map(|name: String| (type_dec.type_name(), name))
+                    let mut names: Vec<String> = vec![
+                        cpp_name.to_string(),
+                        format!("{}.hpp", snake_case(cpp_name)),
+                    ];
+                    if matches!(type_dec, TypeDec::Service(_)) {
+                        names.push(self.dispatcher_name(cpp_name));
+                    }
+                    names
+                        .into_iter()
+                        .map(|name: String| (type_dec.type_name(), name))
                 }),
         )
     }
@@ -88,7 +95,13 @@ impl CppGenerator {
                         .map(|case: &VariantCase| (case.case_name(), self.case_ident(case))),
                 )
             }
-            TypeDec::Service(_) => Ok(()),
+            TypeDec::Service(service) => errors.check_calls(
+                type_name,
+                service
+                    .calls()
+                    .iter()
+                    .map(|call: &ServiceCall| (call.call_name(), self.call_ident(call))),
+            ),
         }
     }
 }

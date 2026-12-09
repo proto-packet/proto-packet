@@ -51,6 +51,11 @@ impl CSharpContext {
             .type_idents
             .get(name.value())
             .map_or_else(|| name.type_name().value(), String::as_str);
+        self.path_beside(name, ident)
+    }
+
+    /// Gets the C# path of the type with the C# `ident`, in the namespace of the linked `name`.
+    pub(crate) fn path_beside(&self, name: QualifiedNameRef<'_>, ident: &str) -> String {
         match name.mod_path() {
             Some(mod_path) => format!("global::{}.{ident}", self.namespace(mod_path)),
             None => format!("global::{ident}"),

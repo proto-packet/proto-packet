@@ -51,10 +51,12 @@ variant Value {
     Shade: Shade = 2;
 }
 
-// A service renamed in Python like a struct, which is fine since Python has no services.
+// A service renamed in Python, with a renamed call.
 service Locator {
-    config python.name = "Point";
+    config python.name = "Finder";
 
-    // Finds the point.
-    find: Coords returns Coords;
+    // A call renamed in Python.
+    locate: Coords returns Coords {
+        config python.name = "find";
+    };
 }

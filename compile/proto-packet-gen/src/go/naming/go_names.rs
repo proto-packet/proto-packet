@@ -4,8 +4,8 @@ use crate::go::{
 };
 use crate::{ESCAPE, Language, escape, pascal_case};
 use proto_packet_tree::{
-    MessageField, ModNameRef, ModPathRef, StructField, WithCaseName, WithConfig, WithFieldName,
-    WithTypeName,
+    MessageField, ModNameRef, ModPathRef, ServiceCall, StructField, WithCaseName, WithConfig,
+    WithFieldName, WithTypeName,
 };
 
 /// The names a schema makes in Go.
@@ -24,6 +24,9 @@ impl GoNames {
 
     /// The import path of the runtime package.
     pub(crate) const RUNTIME_PATH: &'static str = "github.com/proto-packet/proto-packet/dep/dep-go";
+
+    /// The package of contexts, which the code of a service imports.
+    pub(crate) const CONTEXT: &'static str = "context";
 
     /// The name of the case of a variant with an unrecognized tag number.
     pub(crate) const UNRECOGNIZED: &'static str = "Unrecognized";
@@ -79,6 +82,28 @@ impl GoNames {
 }
 
 impl GoNames {
+    //! Services
+
+    /// Gets the Go name of the method of the `call`.
+    ///
+    /// # Note
+    /// - A method is on the interface of the service alone, so no other method's name is reserved.
+    pub(crate) fn call_name(&self, call: &ServiceCall) -> String {
+        pascal_case(Self::LANGUAGE.call_name(call))
+    }
+
+    /// Gets the name of the wrapper of the service with the Go `type_name`. (ex: `GreeterService`)
+    pub(crate) fn service_wrapper_name(&self, type_name: &str) -> String {
+        format!("{type_name}Service")
+    }
+
+    /// Gets the name of the fn that creates the wrapper of the service with the Go `type_name`.
+    pub(crate) fn service_constructor_name(&self, type_name: &str) -> String {
+        format!("New{type_name}Service")
+    }
+}
+
+impl GoNames {
     //! Packages
 
     /// Gets the name of the folder & the package of the `mod_name`.
@@ -116,9 +141,11 @@ impl GoNames {
     /// # Note
     /// - A name of a variable of the generated code, or a name that ends with a digit like the
     ///   temporary variables, gets a trailing `_`.
+    /// - So does the name of the package of contexts, which the code of a service imports.
     pub(crate) fn import_alias(&self, name: String) -> String {
-        let is_local: bool =
-            GO_LOCALS.contains(&name.as_str()) || name.ends_with(|c: char| c.is_ascii_digit());
+        let is_local: bool = GO_LOCALS.contains(&name.as_str())
+            || name == Self::CONTEXT
+            || name.ends_with(|c: char| c.is_ascii_digit());
         escape(name.as_str(), is_local && !name.ends_with(ESCAPE))
     }
 }

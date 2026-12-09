@@ -1,0 +1,1100 @@
+#include "tests.h"
+
+#include "packet.h"
+
+#include <stdlib.h>
+
+/** The most bytes of a line of the service vectors, & of the bytes of a request or a response. */
+#define SERVICES_MAX_LINE 1024
+
+/** The media type of the body of an error. */
+#define SERVICES_TEXT "text/plain; charset=utf-8"
+
+/* Greeter */
+
+/** Greets the name, & fails with `BadRequest` without one. */
+static pp_error greeter_greet(
+    void *context,
+    const test_services_GreetRequest *request,
+    pp_arena *arena,
+    test_services_GreetResponse *response,
+    pp_service_error *error
+) {
+    (void)context;
+    if (!request->name.present) {
+        return pp_service_fail(error, PP_REASON_BAD_REQUEST, NULL);
+    }
+    pp_string name = request->name.value;
+    size_t len = name.len + 8;
+    char *text = pp_arena_alloc(arena, len + 1, 1);
+    if (text == NULL) {
+        return PP_ERROR_OUT_OF_MEMORY;
+    }
+    const char *data = name.len == 0 ? "" : name.data;
+    (void)snprintf(text, len + 1, "Hello, %.*s!", (int)name.len, data);
+    response->greeting.present = true;
+    response->greeting.value.data = text;
+    response->greeting.value.len = len;
+    return PP_OK;
+}
+
+/** Moves the point by one in both coordinates. */
+static pp_error greeter_step(
+    void *context,
+    const test_structs_nested_Point *request,
+    pp_arena *arena,
+    test_structs_nested_Point *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    response->x = request->x + 1;
+    response->y = request->y + 1;
+    return PP_OK;
+}
+
+/** Gets the color with the tag number, or no color for 0. */
+static pp_error greeter_color(
+    void *context,
+    const uint16_t *request,
+    pp_arena *arena,
+    test_Option_enums_colors_Color *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    response->present = *request != 0;
+    response->value = *request;
+    return PP_OK;
+}
+
+/** Adds the numbers. */
+static pp_error greeter_sum(
+    void *context,
+    const test_List_u32 *request,
+    pp_arena *arena,
+    uint64_t *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    uint64_t sum = 0;
+    for (size_t i = 0; i < request->len; i++) {
+        sum += request->data[i];
+    }
+    *response = sum;
+    return PP_OK;
+}
+
+/** The greeter of the tests. */
+static const test_services_Greeter greeter = {
+    NULL,
+    greeter_greet,
+    greeter_step,
+    greeter_color,
+    greeter_sum,
+};
+
+/* Names */
+
+/** Adds 1. */
+static pp_error keywords_type(
+    void *context,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = *request + 1;
+    return PP_OK;
+}
+
+/** Adds 2. */
+static pp_error keywords_self(
+    void *context,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = *request + 2;
+    return PP_OK;
+}
+
+/** Adds 3. */
+static pp_error keywords_handle(
+    void *context,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = *request + 3;
+    return PP_OK;
+}
+
+/** Adds 4. */
+static pp_error keywords_new(
+    void *context,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = *request + 4;
+    return PP_OK;
+}
+
+/** The service with calls named like keywords & like functions of the tests. */
+static const test_services_Names keywords = {
+    .context = NULL,
+    .type = keywords_type,
+    .self = keywords_self,
+    .handle = keywords_handle,
+    .new_ = keywords_new,
+};
+
+/** The service without calls of the tests. */
+static const test_services_Silent silent = {NULL};
+
+/* Failures */
+
+/** How a call of a failing service fails: its result, & its error when it is a service error. */
+typedef struct failure {
+    pp_error result;
+    pp_service_error error;
+} failure;
+
+/** Fails as the `failure` that is the `context` says. */
+static pp_error failing_call(
+    void *context,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_service_error *error
+) {
+    (void)request;
+    (void)arena;
+    *response = 0;
+    const failure *how = context;
+    if (how->result == PP_ERROR_SERVICE) {
+        return pp_service_fail(error, how->error.reason, how->error.message);
+    }
+    return how->result;
+}
+
+/** Greets with text that isn't UTF-8, which can't be encoded. */
+static pp_error greet_badly(
+    void *context,
+    const test_services_GreetRequest *request,
+    pp_arena *arena,
+    test_services_GreetResponse *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)request;
+    (void)arena;
+    (void)error;
+    response->greeting.present = true;
+    response->greeting.value.data = "\xFF";
+    response->greeting.value.len = 1;
+    return PP_OK;
+}
+
+/* Lookup */
+
+/** Gets the request. */
+static pp_error lookup_context(
+    void *context,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = *request;
+    return PP_OK;
+}
+
+/** Gets the request & 1. */
+static pp_error lookup_int(
+    void *context,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = (uint8_t)(*request + 1);
+    return PP_OK;
+}
+
+/** Gets the request. */
+static pp_error lookup_find(
+    void *context,
+    const double *request,
+    pp_arena *arena,
+    double *response,
+    pp_service_error *error
+) {
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = *request;
+    return PP_OK;
+}
+
+/** The service renamed in C of the tests. */
+static const names_Lookup lookup = {
+    .context = NULL,
+    .context_ = lookup_context,
+    .int_ = lookup_int,
+    .find = lookup_find,
+};
+
+/* Support */
+
+/** Checks if the `len` `bytes` are the `expected_len` bytes of the `expected`. */
+static bool services_is_bytes(
+    const void *bytes,
+    size_t len,
+    const void *expected,
+    size_t expected_len
+) {
+    return len == expected_len && (len == 0 || memcmp(bytes, expected, len) == 0);
+}
+
+/** Checks if the `bytes` are the `text`. */
+static bool services_is_text(pp_bytes bytes, const char *text) {
+    return services_is_bytes(bytes.data, bytes.len, text, strlen(text));
+}
+
+/**
+ * Checks that the `call` of the `service` with the `len` bytes of the `request` in the `format`
+ * responds with the `expected_len` bytes of the `expected`.
+ */
+static void services_check_call(
+    const pp_service *service,
+    const char *call,
+    pp_format format,
+    const void *request,
+    size_t len,
+    const void *expected,
+    size_t expected_len
+) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_bytes response;
+    pp_service_error error;
+    pp_error result =
+        pp_service_handle(service, call, format, request, len, &arena, &response, &error);
+    if (CHECK_OK(result)) {
+        if (!CHECK(services_is_bytes(response.data, response.len, expected, expected_len))) {
+            (void)fprintf(stderr, "  call: %s\n", call);
+        }
+    }
+    pp_arena_free(&arena);
+}
+
+/** Checks that the JSON `call` of the `service` with the `request` responds with the `expected`. */
+static void services_check_json_call(
+    const pp_service *service,
+    const char *call,
+    const char *request,
+    const char *expected
+) {
+    services_check_call(
+        service,
+        call,
+        PP_FORMAT_JSON,
+        request,
+        strlen(request),
+        expected,
+        strlen(expected)
+    );
+}
+
+/**
+ * Checks that the `call` of the `service` with the `len` bytes of the `request` in the `format`
+ * fails with the `reason` & the `message`.
+ */
+static void services_check_error(
+    const pp_service *service,
+    const char *call,
+    pp_format format,
+    const void *request,
+    size_t len,
+    pp_service_error_reason reason,
+    const char *message
+) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_bytes response;
+    pp_service_error error;
+    pp_error result =
+        pp_service_handle(service, call, format, request, len, &arena, &response, &error);
+    if (CHECK_ERROR(result, PP_ERROR_SERVICE)) {
+        bool is_message = message == NULL
+            ? error.message == NULL
+            : error.message != NULL && strcmp(error.message, message) == 0;
+        if (!CHECK(error.reason == reason && is_message)) {
+            const char *found = error.message == NULL ? "" : error.message;
+            (void)fprintf(stderr, "  call: %s, error: %d %s\n", call, (int)error.reason, found);
+        }
+        CHECK(response.data == NULL && response.len == 0);
+    }
+    pp_arena_free(&arena);
+}
+
+/** Checks that the info has the `name` & the `count` `calls`. */
+static void services_check_info(
+    const pp_service_info *info,
+    const char *name,
+    const char *const *calls,
+    size_t count
+) {
+    CHECK(strcmp(info->name, name) == 0);
+    if (CHECK(info->count == count)) {
+        for (size_t i = 0; i < count; i++) {
+            CHECK(strcmp(info->calls[i].name, calls[i]) == 0);
+        }
+    }
+}
+
+/* Calls */
+
+/** A service has its name in the schema, & the names of its calls in declaration order. */
+static void test_names(void) {
+    const char *const greeter_calls[] = {"greet", "step", "color", "sum"};
+    services_check_info(&test_services_Greeter_info, "services.Greeter", greeter_calls, 4);
+    const pp_service_call *calls = test_services_Greeter_info.calls;
+    CHECK(calls[0].request == &test_services_GreetRequest_type);
+    CHECK(calls[0].response == &test_services_GreetResponse_type);
+    CHECK(calls[2].request == &pp_u16_type);
+    CHECK(calls[2].response == &test_Option_enums_colors_Color_type);
+    CHECK(calls[3].request == &test_List_u32_type && calls[3].response == &pp_u64_type);
+    const char *const names_calls[] = {"type", "self", "handle", "new"};
+    services_check_info(&test_services_Names_info, "services.Names", names_calls, 4);
+    services_check_info(&test_services_Silent_info, "services.Silent", NULL, 0);
+    CHECK(test_services_Silent_info.calls == NULL && test_services_Silent_info.call == NULL);
+    pp_service service = test_services_Greeter_service(&greeter);
+    CHECK(service.info == &test_services_Greeter_info && service.implementation == &greeter);
+}
+
+/** A call decodes its request, & encodes its response, which can be of any type. */
+static void test_calls(void) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    test_services_GreetRequest request = {{true, {"Ada", 3}}, {NULL, 0}};
+    pp_bytes bytes;
+    pp_bytes response;
+    pp_service_error error;
+    CHECK_OK(test_services_GreetRequest_encode_arena(&request, &arena, &bytes));
+    CHECK_OK(test_services_Greeter_handle(
+        &greeter,
+        "greet",
+        PP_FORMAT_BINARY,
+        bytes.data,
+        bytes.len,
+        &arena,
+        &response,
+        &error
+    ));
+    test_services_GreetResponse greeting;
+    if (CHECK_OK(
+            test_services_GreetResponse_decode(response.data, response.len, &arena, &greeting)
+        )) {
+        pp_string text = greeting.greeting.value;
+        CHECK(greeting.greeting.present && text.len == 11);
+        CHECK(memcmp(text.data, "Hello, Ada!", 11) == 0);
+    }
+    pp_arena_free(&arena);
+
+    pp_service service = test_services_Greeter_service(&greeter);
+    const uint8_t point[] = {1, 0, 0, 0, 2, 0, 0, 0};
+    const uint8_t stepped[] = {2, 0, 0, 0, 3, 0, 0, 0};
+    services_check_call(&service, "step", PP_FORMAT_BINARY, point, 8, stepped, 8);
+
+    // a response is any type, like a request: an optional enum is its tag number, or zero
+    const uint8_t green[] = {2, 0};
+    const uint8_t none[] = {0, 0};
+    services_check_call(&service, "color", PP_FORMAT_BINARY, green, 2, green, 2);
+    services_check_call(&service, "color", PP_FORMAT_BINARY, none, 2, none, 2);
+
+    // a list is its elements
+    const uint8_t numbers[] = {1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0};
+    const uint8_t sum[] = {6, 0, 0, 0, 0, 0, 0, 0};
+    services_check_call(&service, "sum", PP_FORMAT_BINARY, numbers, 12, sum, 8);
+}
+
+/** A call fails with a service error, with the text of why a request is bad as its message. */
+static void test_errors(void) {
+    pp_service service = test_services_Greeter_service(&greeter);
+    const pp_format binary = PP_FORMAT_BINARY;
+
+    // a call the service doesn't have, which is case-sensitive & isn't a reserved name
+    services_check_error(&service, "missing", binary, NULL, 0, PP_REASON_NOT_FOUND, NULL);
+    services_check_error(&service, "Greet", binary, NULL, 0, PP_REASON_NOT_FOUND, NULL);
+    services_check_error(&service, "farewell", binary, NULL, 0, PP_REASON_NOT_FOUND, NULL);
+
+    // a request that isn't valid for the call, with the reason it isn't as the message
+    const uint8_t short_point[] = {1, 2, 3};
+    services_check_error(
+        &service,
+        "step",
+        binary,
+        short_point,
+        3,
+        PP_REASON_BAD_REQUEST,
+        "too short"
+    );
+    const uint8_t bad_name[] = {0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0xFF};
+    services_check_error(
+        &service,
+        "greet",
+        binary,
+        bad_name,
+        11,
+        PP_REASON_BAD_REQUEST,
+        "invalid UTF-8"
+    );
+
+    // an error of the call itself
+    services_check_error(&service, "greet", binary, NULL, 0, PP_REASON_BAD_REQUEST, NULL);
+
+    pp_service silent_service = test_services_Silent_service(&silent);
+    services_check_error(&silent_service, "anything", binary, NULL, 0, PP_REASON_NOT_FOUND, NULL);
+}
+
+/** A call fails with the error of its implementation, or of the response it can't encode. */
+static void test_implementation_errors(void) {
+    const uint8_t one[] = {1, 0, 0, 0};
+    const pp_format binary = PP_FORMAT_BINARY;
+
+    // a call whose function is `NULL`
+    test_services_Greeter partial = {.step = greeter_step};
+    pp_service service = test_services_Greeter_service(&partial);
+    services_check_error(&service, "sum", binary, NULL, 0, PP_REASON_NOT_IMPLEMENTED, NULL);
+    const uint8_t point[] = {1, 0, 0, 0, 2, 0, 0, 0};
+    const uint8_t stepped[] = {2, 0, 0, 0, 3, 0, 0, 0};
+    services_check_call(&service, "step", binary, point, 8, stepped, 8);
+
+    // a service error passes through as it is
+    failure how = {PP_ERROR_SERVICE, {PP_REASON_CONFLICT, "taken"}};
+    test_services_Names failing = {&how, failing_call, failing_call, failing_call, failing_call};
+    service = test_services_Names_service(&failing);
+    services_check_error(&service, "type", binary, one, 4, PP_REASON_CONFLICT, "taken");
+
+    // any other error fails as it is
+    how.result = PP_ERROR_INVALID_UTF8;
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_bytes response;
+    pp_service_error error;
+    CHECK_ERROR(
+        pp_service_handle(&service, "type", binary, one, 4, &arena, &response, &error),
+        PP_ERROR_INVALID_UTF8
+    );
+    pp_arena_free(&arena);
+
+    // a response that can't be encoded, with the reason it can't as the message
+    test_services_Greeter bad = greeter;
+    bad.greet = greet_badly;
+    service = test_services_Greeter_service(&bad);
+    const char *name = "{\"name\":\"Ada\"}";
+    services_check_error(
+        &service,
+        "greet",
+        PP_FORMAT_JSON,
+        name,
+        strlen(name),
+        PP_REASON_INTERNAL_SERVER_ERROR,
+        "invalid UTF-8"
+    );
+}
+
+/** A call fails as it is when the arena or an argument is missing. */
+static void test_call_memory(void) {
+    pp_service service = test_services_Greeter_service(&greeter);
+    const uint8_t point[] = {1, 0, 0, 0, 2, 0, 0, 0};
+    pp_bytes response;
+    pp_service_error error;
+
+    // a request that the arena has no memory for is not a bad request
+    _Alignas(max_align_t) uint8_t buffer[8];
+    pp_arena arena;
+    pp_arena_init_buffer(&arena, buffer, sizeof buffer);
+    CHECK_ERROR(
+        pp_service_handle(&service, "step", PP_FORMAT_BINARY, point, 8, &arena, &response, &error),
+        PP_ERROR_OUT_OF_MEMORY
+    );
+    CHECK_ERROR(
+        pp_service_handle(&service, "step", PP_FORMAT_BINARY, point, 8, NULL, &response, &error),
+        PP_ERROR_NULL
+    );
+    CHECK_ERROR(
+        pp_service_handle(&service, NULL, PP_FORMAT_BINARY, point, 8, &arena, &response, &error),
+        PP_ERROR_NULL
+    );
+    CHECK_ERROR(
+        pp_service_handle(NULL, "step", PP_FORMAT_BINARY, point, 8, &arena, &response, &error),
+        PP_ERROR_NULL
+    );
+    CHECK_ERROR(pp_service_fail(NULL, PP_REASON_CONFLICT, NULL), PP_ERROR_NULL);
+}
+
+/** A JSON call reads its request, & writes its response, in the JSON of the types. */
+static void test_json_calls(void) {
+    pp_service service = test_services_Greeter_service(&greeter);
+    services_check_json_call(
+        &service,
+        "greet",
+        "{\"name\":\"Ada\"}",
+        "{\"greeting\":\"Hello, Ada!\"}"
+    );
+    services_check_json_call(&service, "step", "{\"x\":1,\"y\":2}", "{\"x\":2,\"y\":3}");
+    services_check_json_call(&service, "color", "2", "\"Green\"");
+    services_check_json_call(&service, "color", "0", "null");
+
+    // a `u64` is text
+    services_check_json_call(&service, "sum", "[1,2,3]", "\"6\"");
+
+    // a request that isn't a value of the type
+    const char *missing = "{\"x\":1}";
+    services_check_error(
+        &service,
+        "step",
+        PP_FORMAT_JSON,
+        missing,
+        strlen(missing),
+        PP_REASON_BAD_REQUEST,
+        "a JSON object is missing a field"
+    );
+    services_check_error(
+        &service,
+        "sum",
+        PP_FORMAT_JSON,
+        "[1,",
+        3,
+        PP_REASON_BAD_REQUEST,
+        "invalid JSON"
+    );
+}
+
+/** A float is read as the nearest one, so it reads back from the JSON it is written as. */
+static void test_json_floats(void) {
+    double value = 6.55e78;
+    char json[64];
+    size_t len;
+    CHECK_OK(pp_write_json(&pp_f64_type, &value, json, sizeof json, &len));
+    pp_service service = names_Lookup_service(&lookup);
+    services_check_call(&service, "get", PP_FORMAT_JSON, json, len, json, len);
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_bytes response;
+    pp_service_error error;
+    double read = 0;
+    const uint8_t *request = (const uint8_t *)json;
+    CHECK_OK(
+        pp_service_handle(&service, "get", PP_FORMAT_JSON, request, len, &arena, &response, &error)
+    );
+    CHECK_OK(pp_read_json(&pp_f64_type, (const char *)response.data, response.len, &arena, &read));
+    CHECK(read == value);
+    pp_arena_free(&arena);
+}
+
+/** A format has a name & a media type, & is found from either. */
+static void test_formats(void) {
+    const pp_format formats[] = {PP_FORMAT_BINARY, PP_FORMAT_JSON};
+    for (size_t i = 0; i < 2; i++) {
+        pp_format found = PP_FORMAT_JSON;
+        const char *name = pp_format_name(formats[i]);
+        CHECK(pp_format_from_name(name, strlen(name), &found) && found == formats[i]);
+        const char *media_type = pp_format_media_type(formats[i]);
+        found = PP_FORMAT_JSON;
+        CHECK(pp_format_from_media_type(media_type, strlen(media_type), &found));
+        CHECK(found == formats[i]);
+    }
+    CHECK(strcmp(pp_format_name(PP_FORMAT_JSON), "json") == 0);
+    CHECK(strcmp(pp_format_media_type(PP_FORMAT_BINARY), "application/octet-stream") == 0);
+    pp_format found = PP_FORMAT_BINARY;
+    CHECK(!pp_format_from_name("yml", 3, &found));
+    CHECK(!pp_format_from_name("JSON", 4, &found));
+    CHECK(!pp_format_from_name("jsonx", 5, &found) && found == PP_FORMAT_BINARY);
+    const char *media_type = "Application/JSON; charset=utf-8";
+    CHECK(pp_format_from_media_type(media_type, strlen(media_type), &found));
+    CHECK(found == PP_FORMAT_JSON);
+    found = PP_FORMAT_BINARY;
+    CHECK(pp_format_from_media_type(" application/json ", 18, &found) && found == PP_FORMAT_JSON);
+    CHECK(!pp_format_from_media_type("text/plain", 10, &found));
+    CHECK(!pp_format_from_media_type("", 0, &found));
+
+    // a value that isn't a format has no name, & isn't supported by a call
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+    const pp_format other = (pp_format)7;
+    CHECK(pp_format_name(other) == NULL && pp_format_media_type(other) == NULL);
+    pp_service service = test_services_Greeter_service(&greeter);
+    services_check_error(&service, "sum", other, NULL, 0, PP_REASON_UNSUPPORTED_MEDIA_TYPE, NULL);
+}
+
+/** A call named like a keyword or a function has the name in the schema, & a C name. */
+static void test_calls_named_like_keywords(void) {
+    pp_service service = test_services_Names_service(&keywords);
+    const char *const calls[] = {"type", "self", "handle", "new"};
+    for (uint8_t i = 0; i < 4; i++) {
+        const uint8_t request[] = {1, 0, 0, 0};
+        const uint8_t response[] = {(uint8_t)(i + 2), 0, 0, 0};
+        services_check_call(&service, calls[i], PP_FORMAT_BINARY, request, 4, response, 4);
+    }
+}
+
+/** A service & a call renamed in C keep their names in the schema. */
+static void test_renames(void) {
+    const char *const calls[] = {"context", "int", "get"};
+    services_check_info(&names_Lookup_info, "names.Finder", calls, 3);
+    pp_service service = names_Lookup_service(&lookup);
+    const uint8_t seven[] = {7};
+    const uint8_t eight[] = {8};
+    services_check_call(&service, "context", PP_FORMAT_BINARY, seven, 1, seven, 1);
+    services_check_call(&service, "int", PP_FORMAT_BINARY, seven, 1, eight, 1);
+    services_check_json_call(&service, "get", "1.5", "1.5");
+    services_check_error(&service, "find", PP_FORMAT_BINARY, NULL, 0, PP_REASON_NOT_FOUND, NULL);
+}
+
+/* Vectors */
+
+/** Finds the test service with the `name`, or `NULL`. */
+static const pp_service *services_named(
+    const pp_service *services,
+    size_t count,
+    const char *name
+) {
+    for (size_t i = 0; i < count; i++) {
+        if (strcmp(services[i].info->name, name) == 0) {
+            return &services[i];
+        }
+    }
+    return NULL;
+}
+
+/** Gets the bytes of the `text` of a vector in the `format`, & their number. */
+static size_t services_vector_bytes(pp_format format, const char *text, uint8_t *bytes) {
+    if (format == PP_FORMAT_BINARY) {
+        return support_from_hex(text, bytes, SERVICES_MAX_LINE);
+    }
+    size_t len = strlen(text);
+    for (size_t i = 0; i < len; i++) {
+        bytes[i] = (uint8_t)text[i];
+    }
+    return len;
+}
+
+/** Checks the vector of the `call` of the `service`, with its `request` & its `response` or `status`. */
+static void services_check_vector(
+    const pp_service *service,
+    const char *call,
+    pp_format format,
+    const char *request,
+    const char *response,
+    long status
+) {
+    static uint8_t request_bytes[SERVICES_MAX_LINE];
+    static uint8_t response_bytes[SERVICES_MAX_LINE];
+    size_t request_len = services_vector_bytes(format, request, request_bytes);
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_bytes found;
+    pp_service_error error;
+    pp_error result = pp_service_handle(
+        service,
+        call,
+        format,
+        request_bytes,
+        request_len,
+        &arena,
+        &found,
+        &error
+    );
+    bool is_expected = false;
+    if (response == NULL) {
+        is_expected = result == PP_ERROR_SERVICE && (long)error.reason == status;
+    } else {
+        size_t len = services_vector_bytes(format, response, response_bytes);
+        is_expected =
+            result == PP_OK && services_is_bytes(found.data, found.len, response_bytes, len);
+    }
+    if (!CHECK(is_expected)) {
+        (void)fprintf(
+            stderr,
+            "  vector: %s %s %s %s\n",
+            service->info->name,
+            call,
+            pp_format_name(format),
+            request
+        );
+    }
+    pp_arena_free(&arena);
+}
+
+/** Checks each call of the test services that the test project of each language checks too. */
+static void test_vectors(void) {
+    FILE *file = fopen(PACKET_SERVICE_VECTORS, "r");
+    if (!CHECK(file != NULL)) {
+        return;
+    }
+    const pp_service services[] = {
+        test_services_Greeter_service(&greeter),
+        test_services_Names_service(&keywords),
+        test_services_Silent_service(&silent),
+    };
+    static char line[SERVICES_MAX_LINE];
+    size_t count = 0;
+    while (fgets(line, SERVICES_MAX_LINE, file) != NULL) {
+        CHECK(strchr(line, '\n') != NULL);
+        const char *status = strstr(line, "\"status\":");
+        long code = status == NULL ? 0 : strtol(status + strlen("\"status\":"), NULL, 10);
+        char *service_start = support_find_string(line, "service");
+        char *call_start = support_find_string(line, "call");
+        char *format_start = support_find_string(line, "format");
+        char *request_start = support_find_string(line, "request");
+        char *response_start = support_find_string(line, "response");
+        const char *service_name = support_unescape(service_start);
+        const char *call = support_unescape(call_start);
+        const char *format_name = support_unescape(format_start);
+        const char *request = support_unescape(request_start);
+        const char *response = support_unescape(response_start);
+        if (!CHECK(
+                service_name != NULL && call != NULL && format_name != NULL && request != NULL
+            )) {
+            continue;
+        }
+        pp_format format;
+        CHECK(response != NULL || code != 0);
+        CHECK(pp_format_from_name(format_name, strlen(format_name), &format));
+        const pp_service *service = services_named(services, 3, service_name);
+        if (CHECK(service != NULL)) {
+            services_check_vector(service, call, format, request, response, code);
+        }
+        count++;
+    }
+    CHECK(count == 34);
+    (void)fclose(file);
+}
+
+/* HTTP */
+
+/**
+ * Posts the `len` bytes of the `body` to the `path` & the `query` of the `service`.
+ *
+ * The request has the `content_type`, & the `response` is in the `arena`.
+ */
+static pp_error services_post(
+    const pp_service *service,
+    const char *path,
+    const char *query,
+    const char *content_type,
+    const void *body,
+    size_t len,
+    pp_arena *arena,
+    pp_http_response *response
+) {
+    pp_http_request request = {"POST", path, query, content_type, {body, len}};
+    return pp_http_handle(service, &request, arena, response);
+}
+
+/** Checks that the `response` is the `status`, with the `content_type` & the `body`. */
+static void services_check_response(
+    const pp_http_response *response,
+    uint16_t status,
+    const char *content_type,
+    const char *body
+) {
+    if (!CHECK(response->status == status)) {
+        (void)fprintf(stderr, "  status: %d, expected: %d\n", response->status, status);
+    }
+    CHECK(strcmp(response->content_type, content_type) == 0);
+    CHECK(services_is_text(response->body, body));
+}
+
+/** A call is a `POST` of the request to the path of the call, & an error is its status. */
+static void test_routes(void) {
+    pp_service service = test_services_Greeter_service(&greeter);
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_http_response response;
+    const char *path = "/services.Greeter/step";
+    const uint8_t point[] = {5, 0, 0, 0, 6, 0, 0, 0};
+    CHECK_OK(services_post(&service, path, NULL, NULL, point, 8, &arena, &response));
+    CHECK(response.status == 200);
+    test_structs_nested_Point stepped = {0, 0};
+    CHECK_OK(
+        test_structs_nested_Point_decode(response.body.data, response.body.len, &arena, &stepped)
+    );
+    CHECK(stepped.x == 6 && stepped.y == 7);
+
+    // an error is its status, with its reason phrase & its message as the body
+    CHECK_ERROR(
+        services_post(&service, path, NULL, NULL, point, 1, &arena, &response),
+        PP_ERROR_SERVICE
+    );
+    services_check_response(&response, 400, SERVICES_TEXT, "Bad Request: too short");
+
+    // a path that isn't a call
+    const char *const paths[] = {
+        "/services.Greeter/missing",
+        "/services.Greeter/farewell",
+        "/services.Greeter/step/",
+        "/services.Greeter",
+        "/services.Greeter/",
+        "/services.Greete/step",
+        "services.Greeter/step",
+        "/",
+        "",
+    };
+    for (size_t i = 0; i < sizeof paths / sizeof paths[0]; i++) {
+        CHECK_ERROR(
+            services_post(&service, paths[i], NULL, NULL, NULL, 0, &arena, &response),
+            PP_ERROR_SERVICE
+        );
+        services_check_response(&response, 404, SERVICES_TEXT, "Not Found");
+    }
+
+    // another method on the path of a call, & on a path that isn't a call
+    pp_http_request request = {"GET", path, NULL, NULL, {NULL, 0}};
+    CHECK_ERROR(pp_http_handle(&service, &request, &arena, &response), PP_ERROR_SERVICE);
+    services_check_response(&response, 405, SERVICES_TEXT, "Method Not Allowed");
+    request.path = "/services.Greeter/missing";
+    CHECK_ERROR(pp_http_handle(&service, &request, &arena, &response), PP_ERROR_SERVICE);
+    services_check_response(&response, 404, SERVICES_TEXT, "Not Found");
+    pp_arena_free(&arena);
+}
+
+/** The format of a call is the `fmt` parameter, else the content type, else binary. */
+static void test_route_formats(void) {
+    pp_service service = test_services_Greeter_service(&greeter);
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_http_response response;
+    const char *path = "/services.Greeter/step";
+    const uint8_t point[] = {5, 0, 0, 0, 6, 0, 0, 0};
+    const uint8_t stepped[] = {6, 0, 0, 0, 7, 0, 0, 0};
+    const char *json = "{\"x\":5,\"y\":6}";
+    const char *json_stepped = "{\"x\":6,\"y\":7}";
+    size_t json_len = strlen(json);
+
+    // the `fmt` query parameter is the format, which is binary without it
+    const char *const binary_queries[] = {NULL, "", "fmt=binary", "fmt=binary&fmt=json"};
+    for (size_t i = 0; i < 4; i++) {
+        const char *query = binary_queries[i];
+        CHECK_OK(services_post(&service, path, query, NULL, point, 8, &arena, &response));
+        CHECK(response.status == 200);
+        CHECK(strcmp(response.content_type, "application/octet-stream") == 0);
+        CHECK(services_is_bytes(response.body.data, response.body.len, stepped, 8));
+    }
+    const char *const json_queries[] = {"fmt=json", "a=b&fmt=json", "fmtx=binary&fmt=json"};
+    for (size_t i = 0; i < 3; i++) {
+        const char *query = json_queries[i];
+        CHECK_OK(services_post(&service, path, query, NULL, json, json_len, &arena, &response));
+        services_check_response(&response, 200, "application/json", json_stepped);
+    }
+
+    // a format that isn't supported
+    const char *const unsupported[] = {"fmt=yml", "fmt=", "a=b&fmt=JSON"};
+    for (size_t i = 0; i < 3; i++) {
+        const char *query = unsupported[i];
+        CHECK_ERROR(
+            services_post(&service, path, query, NULL, json, json_len, &arena, &response),
+            PP_ERROR_SERVICE
+        );
+        services_check_response(&response, 415, SERVICES_TEXT, "Unsupported Media Type");
+    }
+
+    // the content type is the format without the `fmt` parameter, which is used first
+    // its parameters are ignored, even with a byte that isn't ASCII
+    typedef struct content_type_case {
+        const char *query;
+        const char *content_type;
+        bool is_json;
+        uint16_t status;
+    } content_type_case;
+
+    const content_type_case cases[] = {
+        {NULL, "application/json", true, 200},
+        {NULL, "application/octet-stream", false, 200},
+        {"fmt=binary", "application/json", false, 200},
+        {NULL, "text/plain", true, 415},
+        {NULL, "", true, 415},
+        {NULL, "Application/JSON ; charset=utf-8", true, 200},
+        {NULL, "application/json; title=\xFF", true, 200},
+        {NULL, "application/json\xFF", true, 415},
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        const content_type_case *c = &cases[i];
+        const void *body = c->is_json ? (const void *)json : (const void *)point;
+        size_t len = c->is_json ? json_len : 8;
+        pp_error result =
+            services_post(&service, path, c->query, c->content_type, body, len, &arena, &response);
+        CHECK(result == (c->status == 200 ? PP_OK : PP_ERROR_SERVICE));
+        if (!CHECK(response.status == c->status)) {
+            (void)fprintf(stderr, "  content type: %s\n", c->content_type);
+        }
+    }
+
+    // a JSON request that isn't valid
+    CHECK_ERROR(
+        services_post(&service, path, "fmt=json", NULL, point, 8, &arena, &response),
+        PP_ERROR_SERVICE
+    );
+    CHECK(response.status == 400);
+    pp_arena_free(&arena);
+}
+
+/** Each reason is an HTTP status, which it is shown as & answered with. */
+static void test_error_reasons(void) {
+    typedef struct reason_case {
+        pp_service_error_reason reason;
+        int code;
+        const char *phrase;
+    } reason_case;
+
+    const reason_case reasons[] = {
+        {PP_REASON_BAD_REQUEST, 400, "Bad Request"},
+        {PP_REASON_UNAUTHORIZED, 401, "Unauthorized"},
+        {PP_REASON_FORBIDDEN, 403, "Forbidden"},
+        {PP_REASON_NOT_FOUND, 404, "Not Found"},
+        {PP_REASON_METHOD_NOT_ALLOWED, 405, "Method Not Allowed"},
+        {PP_REASON_REQUEST_TIMEOUT, 408, "Request Timeout"},
+        {PP_REASON_CONFLICT, 409, "Conflict"},
+        {PP_REASON_UNSUPPORTED_MEDIA_TYPE, 415, "Unsupported Media Type"},
+        {PP_REASON_TOO_MANY_REQUESTS, 429, "Too Many Requests"},
+        {PP_REASON_INTERNAL_SERVER_ERROR, 500, "Internal Server Error"},
+        {PP_REASON_NOT_IMPLEMENTED, 501, "Not Implemented"},
+        {PP_REASON_BAD_GATEWAY, 502, "Bad Gateway"},
+        {PP_REASON_SERVICE_UNAVAILABLE, 503, "Service Unavailable"},
+        {PP_REASON_GATEWAY_TIMEOUT, 504, "Gateway Timeout"},
+    };
+    failure how = {PP_ERROR_SERVICE, {PP_REASON_BAD_REQUEST, NULL}};
+    test_services_Names failing = {&how, failing_call, failing_call, failing_call, failing_call};
+    pp_service service = test_services_Names_service(&failing);
+    const uint8_t one[] = {1, 0, 0, 0};
+    pp_arena arena;
+    pp_arena_init(&arena);
+    for (size_t i = 0; i < sizeof reasons / sizeof reasons[0]; i++) {
+        const reason_case *c = &reasons[i];
+        char expected[64];
+        (void)snprintf(expected, sizeof expected, "%d %s", c->code, c->phrase);
+        CHECK((int)c->reason == c->code);
+        CHECK(strcmp(pp_reason_phrase(c->reason), c->phrase) == 0);
+        CHECK(strcmp(pp_reason_text(c->reason), expected) == 0);
+
+        // a message says more than the reason
+        pp_service_error error = {c->reason, NULL};
+        char text[64];
+        size_t len;
+        CHECK_OK(pp_write_service_error(&error, text, sizeof text, &len));
+        CHECK(strcmp(text, expected) == 0 && len == strlen(expected));
+        error.message = "why";
+        CHECK_OK(pp_write_service_error(&error, text, sizeof text, &len));
+        CHECK(strncmp(text, expected, strlen(expected)) == 0);
+        CHECK(strcmp(text + strlen(expected), ": why") == 0);
+
+        how.error = error;
+        pp_http_response response;
+        CHECK_ERROR(
+            services_post(&service, "/services.Names/type", NULL, NULL, one, 4, &arena, &response),
+            PP_ERROR_SERVICE
+        );
+        CHECK(response.status == c->code);
+        (void)snprintf(text, sizeof text, "%s: why", c->phrase);
+        CHECK(services_is_text(response.body, text));
+    }
+    pp_arena_free(&arena);
+}
+
+/** An error of another reason is an internal server error, & so is an error of another kind. */
+static void test_other_errors(void) {
+    // NOLINTNEXTLINE(clang-analyzer-optin.core.EnumCastOutOfRange)
+    const pp_service_error_reason other = (pp_service_error_reason)299;
+    CHECK(pp_reason_phrase(other) == NULL && pp_reason_text(other) == NULL);
+    pp_service_error error = {other, "why"};
+    char text[64];
+    size_t len;
+    CHECK_OK(pp_write_service_error(&error, text, sizeof text, &len));
+    CHECK(strcmp(text, "500 Internal Server Error: why") == 0);
+
+    // a buffer that is too short has the text that fits, & the length it needs
+    CHECK_ERROR(pp_write_service_error(&error, text, 4, &len), PP_ERROR_TOO_SHORT);
+    CHECK(strcmp(text, "500") == 0 && len == 30);
+    CHECK_ERROR(pp_write_service_error(&error, NULL, 0, &len), PP_ERROR_TOO_SHORT);
+    CHECK(len == 30);
+    CHECK_ERROR(pp_write_service_error(&error, NULL, 1, &len), PP_ERROR_NULL);
+
+    failure how = {PP_ERROR_SERVICE, error};
+    test_services_Names failing = {&how, failing_call, failing_call, failing_call, failing_call};
+    pp_service service = test_services_Names_service(&failing);
+    const uint8_t one[] = {1, 0, 0, 0};
+    const char *path = "/services.Names/type";
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_http_response response;
+    CHECK_ERROR(
+        services_post(&service, path, NULL, NULL, one, 4, &arena, &response),
+        PP_ERROR_SERVICE
+    );
+    services_check_response(&response, 500, SERVICES_TEXT, "Internal Server Error: why");
+
+    // an error that isn't a service error is 500, without its text, & is what the call gets
+    how.result = PP_ERROR_INVALID_UTF8;
+    CHECK_ERROR(
+        services_post(&service, path, NULL, NULL, one, 4, &arena, &response),
+        PP_ERROR_INVALID_UTF8
+    );
+    services_check_response(&response, 500, SERVICES_TEXT, "Internal Server Error");
+
+    // a call without its arguments is 500
+    CHECK_ERROR(services_post(&service, path, NULL, NULL, one, 4, NULL, &response), PP_ERROR_NULL);
+    services_check_response(&response, 500, SERVICES_TEXT, "Internal Server Error");
+    CHECK_ERROR(pp_http_handle(&service, NULL, &arena, &response), PP_ERROR_NULL);
+    services_check_response(&response, 500, SERVICES_TEXT, "Internal Server Error");
+    CHECK_ERROR(pp_http_handle(&service, NULL, &arena, NULL), PP_ERROR_NULL);
+    pp_arena_free(&arena);
+}
+
+const test_case service_tests[] = {
+    {"names", test_names},
+    {"calls", test_calls},
+    {"errors", test_errors},
+    {"implementation_errors", test_implementation_errors},
+    {"call_memory", test_call_memory},
+    {"json_calls", test_json_calls},
+    {"json_floats", test_json_floats},
+    {"formats", test_formats},
+    {"calls_named_like_keywords", test_calls_named_like_keywords},
+    {"renames", test_renames},
+    {"vectors", test_vectors},
+    {"routes", test_routes},
+    {"route_formats", test_route_formats},
+    {"error_reasons", test_error_reasons},
+    {"other_errors", test_other_errors},
+};
+
+const size_t service_test_count = sizeof service_tests / sizeof service_tests[0];

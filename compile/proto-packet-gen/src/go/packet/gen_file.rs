@@ -1,5 +1,5 @@
+use crate::GeneratedFile;
 use crate::go::{GoCode, GoFile, GoNames};
-use crate::{GeneratedFile, value_type_decs};
 use proto_packet_tree::{SchemaFile, TypeDec};
 
 impl GoFile<'_> {
@@ -9,7 +9,6 @@ impl GoFile<'_> {
     ///
     /// # Note
     /// - The file is the whole package of the schema file.
-    /// - A service has no code yet.
     /// - The first line marks the file as generated, for Go tools & for the compiler.
     pub(crate) fn gen_file(&self, schema_file: &SchemaFile) -> String {
         let mut code: GoCode = GoCode::new();
@@ -22,15 +21,43 @@ impl GoFile<'_> {
         );
         code.blank();
         code.line(format!("package {}", self.package()).as_str());
-        if value_type_decs(schema_file).next().is_none() {
+        if schema_file.type_decs().is_empty() {
             return code.into_code();
         }
         code.blank();
+        self.gen_imports(&mut code, schema_file);
+        for type_dec in schema_file.type_decs() {
+            code.start_fn();
+            code.blank();
+            self.gen_type_docs(&mut code, type_dec);
+            match type_dec {
+                TypeDec::Struct(structure) => self.gen_struct(&mut code, structure),
+                TypeDec::Message(message) => self.gen_message(&mut code, message),
+                TypeDec::Enum(enumeration) => self.gen_enum(&mut code, enumeration),
+                TypeDec::Variant(variant) => self.gen_variant(&mut code, variant),
+                TypeDec::Service(service) => self.gen_service(&mut code, service),
+            }
+        }
+        code.into_code()
+    }
+
+    /// Writes the imports of the file, in the order of their paths.
+    ///
+    /// # Note
+    /// - The runtime is always imported, & the package of contexts is imported for a service.
+    fn gen_imports(&self, code: &mut GoCode, schema_file: &SchemaFile) {
         let mut imports: Vec<(String, String)> = self.import_lines();
         imports.push((
             GoNames::RUNTIME.to_string(),
             GoNames::RUNTIME_PATH.to_string(),
         ));
+        if schema_file
+            .type_decs()
+            .iter()
+            .any(|type_dec: &TypeDec| matches!(type_dec, TypeDec::Service(_)))
+        {
+            imports.push((GoNames::CONTEXT.to_string(), GoNames::CONTEXT.to_string()));
+        }
         imports.sort_by(|a, b| a.1.cmp(&b.1));
         code.open("import (");
         for (alias, path) in imports {
@@ -41,32 +68,5 @@ impl GoFile<'_> {
             }
         }
         code.close_with(")");
-        for type_dec in schema_file.type_decs() {
-            code.start_fn();
-            match type_dec {
-                TypeDec::Struct(structure) => {
-                    code.blank();
-                    self.gen_type_docs(&mut code, type_dec);
-                    self.gen_struct(&mut code, structure);
-                }
-                TypeDec::Message(message) => {
-                    code.blank();
-                    self.gen_type_docs(&mut code, type_dec);
-                    self.gen_message(&mut code, message);
-                }
-                TypeDec::Enum(enumeration) => {
-                    code.blank();
-                    self.gen_type_docs(&mut code, type_dec);
-                    self.gen_enum(&mut code, enumeration);
-                }
-                TypeDec::Variant(variant) => {
-                    code.blank();
-                    self.gen_type_docs(&mut code, type_dec);
-                    self.gen_variant(&mut code, variant);
-                }
-                TypeDec::Service(_) => {}
-            }
-        }
-        code.into_code()
     }
 }

@@ -1,0 +1,11 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct named like the class of a service that is a runtime service.
+struct GreeterService {
+    value: u8;
+}
+
+// A service.
+service Greeter {
+    greet: u8 returns u8;
+}

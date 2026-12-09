@@ -58,3 +58,31 @@ variant Choice {
     // A case of a renamed type.
     Shade: Shade = 2;
 }
+
+// A service renamed in C++, with a renamed call.
+service Lookup {
+    config cpp.name = "Finder";
+
+    // A call renamed in C++.
+    get: u32 returns u32 {
+        config cpp.name = "find";
+    };
+}
+
+// A service with calls named like C++ keywords & like the functions of its dispatcher.
+service Members {
+    // A call named like a keyword.
+    delete: u32 returns u32;
+
+    // A call named like a macro.
+    assert: u32 returns u32;
+
+    // A call named like the function of the dispatcher that gets the name of the service.
+    name: u32 returns u32;
+
+    // A call named like the function of the dispatcher that gets the names of the calls.
+    calls: u32 returns u32;
+
+    // A call named like the function of the dispatcher that gets the implementation.
+    service: u32 returns u32;
+}

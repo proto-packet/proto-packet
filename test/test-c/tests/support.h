@@ -57,6 +57,16 @@ size_t support_from_hex(const char *hex, uint8_t *bytes, size_t capacity);
 /** Writes the hex of the `len` `bytes` to the `hex`, which has room for it & a 0 byte. */
 void support_to_hex(const uint8_t *bytes, size_t len, char *hex);
 
+/** Finds the string value of the `key` in the JSON object of the `line`, or `NULL`. */
+char *support_find_string(char *line, const char *key);
+
+/**
+ * Unescapes the JSON string that starts at the `in`, in place, & gets its text.
+ *
+ * The quote that ends it becomes a 0 byte.
+ */
+const char *support_unescape(char *in);
+
 /**
  * Checks the encodings of the `value` of the `type`: its `hex` & its `json`.
  *

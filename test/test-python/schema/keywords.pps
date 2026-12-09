@@ -51,3 +51,20 @@ variant Signal {
     // A case without a value.
     Empty = 2;
 }
+
+// A service with a call without a comment, & calls named like Python keywords & names its class uses.
+service Commands {
+    ping: u8 returns u8;
+
+    // A call named like a keyword, with an optional response.
+    import: u8 returns option<u8>;
+
+    // A call named like the module of the decorator of a method.
+    abc: u8 returns u8;
+
+    // A call named like a type the annotations after it use.
+    int: i32 returns i32;
+
+    // A call in camel case.
+    getValue: u8 returns u8;
+}

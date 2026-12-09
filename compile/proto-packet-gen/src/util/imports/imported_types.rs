@@ -1,5 +1,5 @@
-use crate::{member_types, named_types};
-use proto_packet_tree::{ModPathRef, QualifiedName, SchemaFile, TypeTag};
+use crate::{named_types, used_types};
+use proto_packet_tree::{ModPathRef, QualifiedName, SchemaFile};
 use std::collections::BTreeSet;
 
 /// Gets the names of the types of other schema files that the `schema_file` uses.
@@ -13,8 +13,8 @@ pub(crate) fn imported_types<'a>(
     schema_file
         .type_decs()
         .iter()
-        .flat_map(member_types)
-        .flat_map(|(type_tag, _): (&'a TypeTag, bool)| named_types(type_tag))
+        .flat_map(used_types)
+        .flat_map(named_types)
         .filter(|name: &&QualifiedName| {
             name.mod_path()
                 .is_some_and(|other: ModPathRef<'_>| other != mod_path)

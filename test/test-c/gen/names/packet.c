@@ -223,6 +223,50 @@ const pp_type Option_u8_type = {
     &Option_u8_info,
 };
 
+static pp_error names_Lookup_call(
+    const void *implementation,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const names_Lookup *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->context_ == NULL) {
+                break;
+            }
+            return service->context_(service->context, request, arena, response, error);
+        case 1:
+            if (service->int_ == NULL) {
+                break;
+            }
+            return service->int_(service->context, request, arena, response, error);
+        case 2:
+            if (service->find == NULL) {
+                break;
+            }
+            return service->find(service->context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call names_Lookup_calls[] = {
+    {"context", &pp_u8_type, &pp_u8_type},
+    {"int", &pp_u8_type, &pp_u8_type},
+    {"get", &pp_f64_type, &pp_f64_type},
+};
+
+const pp_service_info names_Lookup_info = {
+    "names.Finder",
+    3,
+    names_Lookup_calls,
+    names_Lookup_call,
+};
+
 const pp_type *const packet_types[] = {
     &my_mod_Item_type,
     &my_mod_ModItem_type,

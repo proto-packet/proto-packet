@@ -1,0 +1,13 @@
+// error: G_CALL_NAME_CONFLICT
+
+// A service with two calls of the same name in TypeScript.
+service Bad {
+
+    // A call renamed like the other call.
+    get: u32 returns u32 {
+        config typescript.name = "find";
+    };
+
+    // A call.
+    find: u32 returns u32;
+}

@@ -1,0 +1,489 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { STATUS_CODES } from 'node:http';
+import { test } from 'node:test';
+import {
+  decodeRequest,
+  encodeResponse,
+  fetchHandler,
+  formatFromMediaType,
+  formatFromName,
+  formatMediaType,
+  f64,
+  PacketError,
+  reasonPhrase,
+  ServiceError,
+  statusCode,
+} from 'proto-packet';
+import { FinderService } from '../renames/renames.js';
+import { Color } from '../src/enums/colors.js';
+import { GreeterService, GreetRequest, GreetResponse, NamesService, SilentService } from '../src/services.js';
+import { Point } from '../src/structs/nested.js';
+import { bytes, checkOneEncoding, hex } from './support.js';
+
+/** @typedef {import('proto-packet').Format} Format */
+/** @typedef {import('proto-packet').Service} Service */
+/** @typedef {import('proto-packet').ServiceErrorReason} ServiceErrorReason */
+/** @typedef {import('../src/services.js').Names} Names */
+/** @typedef {import('../renames/renames.js').Finder} Finder */
+
+/**
+ * The greeter of the tests.
+ *
+ * @type {import('../src/services.js').Greeter}
+ */
+const greeter = {
+  async greet(request) {
+    if (request.name === undefined) {
+      throw new ServiceError('BadRequest');
+    }
+    return { greeting: `Hello, ${request.name}!` };
+  },
+  async step(request) {
+    return { x: request.x + 1, y: request.y + 1 };
+  },
+  async color(request) {
+    return request === 0 ? null : Color.fromTag(request);
+  },
+  async sum(request) {
+    return request.reduce((sum, value) => sum + BigInt(value), 0n);
+  },
+};
+
+/**
+ * The service with calls named like keywords & like the members of its class of the tests.
+ *
+ * @implements {Names}
+ */
+class TestNames {
+  /**
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async type(request) {
+    return request + 1;
+  }
+
+  /**
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async self(request) {
+    return request + 2;
+  }
+
+  /**
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async handle(request) {
+    return request + 3;
+  }
+
+  /**
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async new_(request) {
+    return request + 4;
+  }
+}
+
+/**
+ * The service without calls of the tests.
+ *
+ * @type {import('../src/services.js').Silent}
+ */
+const silent = {};
+
+/**
+ * The renamed service with calls named like the members of every object of the tests.
+ *
+ * @implements {Finder}
+ */
+class TestFinder {
+  /**
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async find(request) {
+    return request + 1;
+  }
+
+  /**
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async toString_(request) {
+    return request + 2;
+  }
+
+  /**
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async constructor_(request) {
+    return request + 3;
+  }
+}
+
+/**
+ * The test services, by name.
+ *
+ * @type {ReadonlyMap<string, Service>}
+ */
+const SERVICES = new Map([
+  ['services.Greeter', new GreeterService(greeter)],
+  ['services.Names', new NamesService(new TestNames())],
+  ['services.Silent', new SilentService(silent)],
+]);
+
+/**
+ * The reasons of the service errors.
+ *
+ * @type {readonly ServiceErrorReason[]}
+ */
+const REASONS = [
+  'BadRequest',
+  'Unauthorized',
+  'Forbidden',
+  'NotFound',
+  'MethodNotAllowed',
+  'RequestTimeout',
+  'Conflict',
+  'UnsupportedMediaType',
+  'TooManyRequests',
+  'InternalServerError',
+  'NotImplemented',
+  'BadGateway',
+  'ServiceUnavailable',
+  'GatewayTimeout',
+];
+
+/** The encoder of the text of a JSON call. */
+const UTF8 = new TextEncoder();
+
+/**
+ * A call of a test service that every language checks.
+ *
+ * - A binary request or response is hex, & a JSON one is its text.
+ * - A call that fails has the HTTP `status` of its error, & no `response`.
+ *
+ * @typedef {{ service: string, call: string, format: string, request: string, response?: string, status?: number }} CallVector
+ */
+
+/**
+ * Reads the calls of the test services that every language shares.
+ *
+ * @returns {CallVector[]}
+ */
+function readCallVectors() {
+  const path = new URL('../../vectors/services.jsonl', import.meta.url);
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((line) => line.length > 0)
+    .map((line) => /** @type {CallVector} */ (JSON.parse(line)));
+}
+
+/**
+ * Gets the bytes of the `text` of a call in the `format`, which is hex when binary.
+ *
+ * @param {Format} format
+ * @param {string} text
+ * @returns {Uint8Array}
+ */
+function callBytes(format, text) {
+  return format === 'binary' ? bytes(text) : UTF8.encode(text);
+}
+
+/**
+ * Gets the text of the `bytes` of a call in the `format`, which is hex when binary.
+ *
+ * @param {Format} format
+ * @param {Uint8Array} bytes
+ * @returns {string}
+ */
+function callText(format, bytes) {
+  return format === 'binary' ? hex(bytes) : new TextDecoder().decode(bytes);
+}
+
+/**
+ * Checks that the `action` fails with a [ServiceError] of the `reason`, & the `message` when given.
+ *
+ * @param {Promise<unknown>} action
+ * @param {ServiceErrorReason} reason
+ * @param {string} [message]
+ */
+async function rejectsReason(action, reason, message) {
+  await assert.rejects(action, (error) => {
+    assert.ok(error instanceof ServiceError, String(error));
+    assert.equal(error.reason, reason, error.message);
+    if (message !== undefined) {
+      assert.equal(error.message, message);
+    }
+    return true;
+  });
+}
+
+/**
+ * Posts the `body` to the `path` of the `service` over HTTP, with the `contentType` when given.
+ *
+ * @param {Service} service
+ * @param {string} path
+ * @param {Uint8Array} body
+ * @param {string} [contentType]
+ * @returns {Promise<Response>}
+ */
+async function post(service, path, body, contentType) {
+  const headers = new Headers();
+  if (contentType !== undefined) {
+    headers.set('content-type', contentType);
+  }
+  return fetchHandler(service)(new Request('http://localhost' + path, { method: 'POST', headers, body }));
+}
+
+test('a service has its schema name & the schema names of its calls', () => {
+  const service = new GreeterService(greeter);
+  assert.equal(service.name, 'services.Greeter');
+  assert.deepEqual(service.calls, ['greet', 'step', 'color', 'sum']);
+  assert.equal(service.service, greeter);
+  assert.deepEqual(new NamesService(new TestNames()).calls, ['type', 'self', 'handle', 'new']);
+  assert.deepEqual(new SilentService(silent).calls, []);
+});
+
+test('a call decodes its request & encodes its response', async () => {
+  const service = new GreeterService(greeter);
+  const response = await service.handle('greet', 'binary', GreetRequest.encode({ name: 'Ada' }));
+  assert.deepEqual(GreetResponse.decode(response), { greeting: 'Hello, Ada!' });
+  const stepped = await service.handle('step', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0));
+  assert.deepEqual(Point.decode(stepped), { x: 2, y: 3 });
+
+  // a response is any type, like a request: an optional enum is its tag number, or zero
+  assert.equal(hex(await service.handle('color', 'binary', Uint8Array.of(2, 0))), '0200');
+  assert.equal(hex(await service.handle('color', 'binary', Uint8Array.of(0, 0))), '0000');
+
+  // a list is its elements
+  const sum = await service.handle('sum', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0));
+  assert.equal(hex(sum), '0600000000000000');
+});
+
+test('the request & the response of a call have one encoding', () => {
+  /** @type {import('../src/services.js').GreetRequest[]} */
+  const requests = [{}, { name: 'Ada' }];
+  for (const value of requests) {
+    assert.deepEqual(GreetRequest.decode(GreetRequest.encode(value)), value);
+    checkOneEncoding(GreetRequest, GreetRequest.encode(value));
+  }
+  /** @type {import('../src/services.js').GreetResponse[]} */
+  const responses = [{}, { greeting: 'Hello, Ada!' }];
+  for (const value of responses) {
+    assert.deepEqual(GreetResponse.decode(GreetResponse.encode(value)), value);
+    checkOneEncoding(GreetResponse, GreetResponse.encode(value));
+  }
+});
+
+test('each error reason is an HTTP status, which it is shown as & answered with', async () => {
+  for (const reason of REASONS) {
+    const code = statusCode(reason);
+    const phrase = reasonPhrase(reason);
+    assert.equal(phrase, STATUS_CODES[code], reason);
+
+    // a message says more than the reason
+    assert.equal(String(new ServiceError(reason)), `${code} ${phrase}`);
+    const error = new ServiceError(reason, 'why');
+    assert.equal(String(error), `${code} ${phrase}: why`);
+    /** @type {Service} */
+    const failing = { name: 'test.Failing', calls: ['fail'], handle: () => Promise.reject(error) };
+    const response = await post(failing, '/test.Failing/fail', new Uint8Array());
+    assert.equal(response.status, code, reason);
+    assert.equal(await response.text(), `${phrase}: why`, reason);
+  }
+  assert.throws(() => new ServiceError(/** @type {ServiceErrorReason} */ ('Teapot')), PacketError);
+});
+
+test('a call fails with a service error', async () => {
+  const service = new GreeterService(greeter);
+
+  // a call the service doesn't have
+  await rejectsReason(service.handle('missing', 'binary', new Uint8Array()), 'NotFound');
+
+  // a request that isn't valid for the call, with the reason it isn't as the message
+  const step = service.handle('step', 'binary', Uint8Array.of(1, 2, 3));
+  await rejectsReason(step, 'BadRequest', 'expected at least 8 bytes, got 3');
+  const invalidUtf8 = Uint8Array.of(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0xff);
+  await rejectsReason(service.handle('greet', 'binary', invalidUtf8), 'BadRequest');
+
+  // an error of the call itself
+  await rejectsReason(service.handle('greet', 'binary', GreetRequest.encode({})), 'BadRequest');
+
+  await rejectsReason(new SilentService(silent).handle('anything', 'binary', new Uint8Array()), 'NotFound');
+});
+
+test('a call can be JSON', async () => {
+  const service = new GreeterService(greeter);
+  /** @type {[string, string, string][]} */
+  const testCases = [
+    ['greet', '{"name":"Ada"}', '{"greeting":"Hello, Ada!"}'],
+    ['step', '{"x":1,"y":2}', '{"x":2,"y":3}'],
+    ['color', '2', '"Green"'],
+    ['color', '0', 'null'],
+    // a `u64` is text
+    ['sum', '[1,2,3]', '"6"'],
+  ];
+  for (const [call, request, response] of testCases) {
+    const found = await service.handle(call, 'json', UTF8.encode(request));
+    assert.equal(callText('json', found), response, `call: ${call}, request: ${request}`);
+  }
+
+  // a request that isn't a value of the type
+  await rejectsReason(service.handle('step', 'json', UTF8.encode('{"x":1}')), 'BadRequest');
+  await rejectsReason(service.handle('sum', 'json', UTF8.encode('{')), 'BadRequest');
+});
+
+test('a float is read as the nearest one, so it reads back from its JSON', () => {
+  const json = encodeResponse(f64, 'json', 6.55e78);
+  assert.equal(decodeRequest(f64, 'json', json), 6.55e78);
+});
+
+test('a format has a name & a media type', async () => {
+  /** @type {Format[]} */
+  const formats = ['binary', 'json'];
+  for (const format of formats) {
+    assert.equal(formatFromName(format), format);
+    assert.equal(formatFromMediaType(formatMediaType(format)), format);
+  }
+  assert.equal(formatFromName('yml'), undefined);
+  assert.equal(formatMediaType('binary'), 'application/octet-stream');
+  assert.equal(formatMediaType('json'), 'application/json');
+  assert.equal(formatFromMediaType('Application/JSON; charset=utf-8'), 'json');
+  assert.equal(formatFromMediaType('text/plain'), undefined);
+
+  // a value that isn't a format
+  const service = new GreeterService(greeter);
+  const yml = /** @type {Format} */ ('yml');
+  await rejectsReason(service.handle('sum', yml, new Uint8Array()), 'UnsupportedMediaType');
+});
+
+test('a call named like a keyword or a member is a method with its name in the schema', async () => {
+  const names = new NamesService(new TestNames());
+  /** @type {[string, string][]} */
+  const nameCalls = [
+    ['type', '02000000'],
+    ['self', '03000000'],
+    ['handle', '04000000'],
+    ['new', '05000000'],
+  ];
+  for (const [call, response] of nameCalls) {
+    assert.equal(hex(await names.handle(call, 'binary', Uint8Array.of(1, 0, 0, 0))), response, `call: ${call}`);
+  }
+
+  // a renamed service & its renamed call keep their names in the schema
+  const finder = new FinderService(new TestFinder());
+  assert.equal(finder.name, 'renames.Lookup');
+  assert.deepEqual(finder.calls, ['get', 'to_string', 'constructor']);
+  /** @type {[string, string][]} */
+  const finderCalls = [
+    ['get', '02000000'],
+    ['to_string', '03000000'],
+    ['constructor', '04000000'],
+  ];
+  for (const [call, response] of finderCalls) {
+    assert.equal(hex(await finder.handle(call, 'binary', Uint8Array.of(1, 0, 0, 0))), response, `call: ${call}`);
+  }
+  await rejectsReason(finder.handle('find', 'binary', Uint8Array.of(1, 0, 0, 0)), 'NotFound');
+});
+
+test('every call of the test services that every language shares', async () => {
+  const vectors = readCallVectors();
+  assert.equal(vectors.length, 34);
+  for (const vector of vectors) {
+    const message = JSON.stringify(vector);
+    const service = SERVICES.get(vector.service);
+    const format = formatFromName(vector.format);
+    assert.ok(service !== undefined && format !== undefined, message);
+    /** @type {string | number} */
+    let found;
+    try {
+      found = callText(format, await service.handle(vector.call, format, callBytes(format, vector.request)));
+    } catch (error) {
+      assert.ok(error instanceof ServiceError, String(error));
+      found = statusCode(error.reason);
+    }
+    assert.equal(found, vector.response ?? vector.status, message);
+  }
+});
+
+test('a call is a POST to the path of the call', async () => {
+  const service = new GreeterService(greeter);
+
+  let response = await post(service, '/services.Greeter/step', Point.encode({ x: 5, y: 6 }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(Point.decode(new Uint8Array(await response.arrayBuffer())), { x: 6, y: 7 });
+
+  // an error is its status, with its reason phrase & its message as the body
+  response = await post(service, '/services.Greeter/step', Uint8Array.of(1));
+  assert.equal(response.status, 400);
+  assert.equal(await response.text(), 'Bad Request: expected at least 8 bytes, got 1');
+
+  // a path that isn't a call, & a method other than `POST`
+  for (const path of ['/services.Greeter/missing', '/services.Greeter/farewell', '/services.Names/type', '/']) {
+    assert.equal((await post(service, path, new Uint8Array())).status, 404, path);
+  }
+  response = await fetchHandler(service)(new Request('http://localhost/services.Greeter/step'));
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('allow'), 'POST');
+
+  // an error that isn't a service error is a 500 without its message
+  const failing = { ...greeter, step: () => Promise.reject(new Error('secret')) };
+  response = await post(new GreeterService(failing), '/services.Greeter/step', Point.encode({ x: 5, y: 6 }));
+  assert.equal(response.status, 500);
+  assert.equal(await response.text(), 'Internal Server Error');
+});
+
+test('the format of a call over HTTP', async () => {
+  const service = new GreeterService(greeter);
+  const point = Point.encode({ x: 5, y: 6 });
+  const json = UTF8.encode('{"x":5,"y":6}');
+
+  // the `fmt` query parameter is the format, which is binary without it
+  /** @type {[string, Uint8Array, Format, string][]} */
+  const testCases = [
+    ['', point, 'binary', '0600000007000000'],
+    ['?fmt=binary', point, 'binary', '0600000007000000'],
+    ['?fmt=json', json, 'json', '{"x":6,"y":7}'],
+    ['?a=b&fmt=json', json, 'json', '{"x":6,"y":7}'],
+  ];
+  for (const [query, request, format, expected] of testCases) {
+    const response = await post(service, '/services.Greeter/step' + query, request);
+    assert.equal(response.status, 200, `query: ${query}`);
+    assert.equal(response.headers.get('content-type'), formatMediaType(format), `query: ${query}`);
+    assert.equal(callText(format, new Uint8Array(await response.arrayBuffer())), expected, `query: ${query}`);
+  }
+
+  // a format that isn't supported
+  for (const query of ['?fmt=yml', '?fmt=']) {
+    const response = await post(service, '/services.Greeter/step' + query, json);
+    assert.equal(response.status, 415, `query: ${query}`);
+    assert.equal(await response.text(), 'Unsupported Media Type', `query: ${query}`);
+  }
+
+  // the content type is the format without the `fmt` parameter, which is used first
+  // its parameters are ignored, even with a character that isn't ASCII
+  /** @type {[string, string, Uint8Array, number][]} */
+  const contentTypes = [
+    ['', 'application/json', json, 200],
+    ['', 'application/octet-stream', point, 200],
+    ['?fmt=binary', 'application/json', point, 200],
+    ['', 'text/plain', json, 415],
+    ['', 'Application/JSON ; charset=utf-8', json, 200],
+    ['', 'application/json; title=\xff', json, 200],
+    ['', 'application/json\xff', json, 415],
+  ];
+  for (const [query, contentType, request, status] of contentTypes) {
+    const response = await post(service, '/services.Greeter/step' + query, request, contentType);
+    assert.equal(response.status, status, `query: ${query}, content type: ${contentType}`);
+  }
+
+  // a JSON request that isn't valid
+  assert.equal((await post(service, '/services.Greeter/step?fmt=json', point)).status, 400);
+});

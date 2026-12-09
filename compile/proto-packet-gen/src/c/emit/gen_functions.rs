@@ -145,7 +145,7 @@ impl CGenerator {
     }
 
     /// Gets the parameters of the `first` parameter & the `rest`.
-    fn params(first: &str, rest: &[&str]) -> Vec<String> {
+    pub(crate) fn params(first: &str, rest: &[&str]) -> Vec<String> {
         let mut params: Vec<String> = vec![first.to_string()];
         params.extend(rest.iter().map(|param: &&str| param.to_string()));
         params

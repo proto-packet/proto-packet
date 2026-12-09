@@ -37,10 +37,18 @@ variant Value {
     String: string = 2;
 }
 
-// A service renamed in Java like a struct, which is fine since Java has no services.
+// A renamed service.
 service Locator {
-    config java.name = "Vec3";
+    config java.name = "Finder";
 
-    // Finds the point.
-    find: Coords returns Coords;
+    // A renamed call.
+    find: Coords returns Coords {
+        config java.name = "locate";
+    };
+
+    // A call named like a keyword.
+    default: u32 returns u32;
+
+    // A call named like a final function of every object.
+    wait: u64 returns u64;
 }

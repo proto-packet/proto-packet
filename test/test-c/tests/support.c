@@ -94,6 +94,80 @@ void support_to_hex(const uint8_t *bytes, size_t len, char *hex) {
     hex[2 * len] = '\0';
 }
 
+/** Gets the value of the 4 hex digits at the `p`. */
+static unsigned support_hex4(const char *p) {
+    unsigned value = 0;
+    for (int i = 0; i < 4; i++) {
+        char c = p[i];
+        unsigned digit = (unsigned)(c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10);
+        value = value * 16 + digit;
+    }
+    return value;
+}
+
+/** Writes the UTF-8 of the character `c` at the `out`, & gets the end. */
+static char *support_put_utf8(unsigned c, char *out) {
+    if (c < 0x80) {
+        *out++ = (char)c;
+    } else if (c < 0x800) {
+        *out++ = (char)(0xC0 | (c >> 6));
+        *out++ = (char)(0x80 | (c & 0x3F));
+    } else if (c < 0x10000) {
+        *out++ = (char)(0xE0 | (c >> 12));
+        *out++ = (char)(0x80 | ((c >> 6) & 0x3F));
+        *out++ = (char)(0x80 | (c & 0x3F));
+    } else {
+        *out++ = (char)(0xF0 | (c >> 18));
+        *out++ = (char)(0x80 | ((c >> 12) & 0x3F));
+        *out++ = (char)(0x80 | ((c >> 6) & 0x3F));
+        *out++ = (char)(0x80 | (c & 0x3F));
+    }
+    return out;
+}
+
+char *support_find_string(char *line, const char *key) {
+    char pattern[32];
+    (void)snprintf(pattern, sizeof pattern, "\"%s\":\"", key);
+    char *start = strstr(line, pattern);
+    return start == NULL ? NULL : start + strlen(pattern);
+}
+
+const char *support_unescape(char *in) {
+    if (in == NULL) {
+        return NULL;
+    }
+    char *out = in;
+    const char *text = in;
+    while (*in != '"') {
+        if (*in != '\\') {
+            *out++ = *in++;
+            continue;
+        }
+        char escape = in[1];
+        in += 2;
+        if (escape == 'u') {
+            unsigned c = support_hex4(in);
+            in += 4;
+            if (c >= 0xD800 && c < 0xDC00) {
+                c = 0x10000 + ((c - 0xD800) << 10) + (support_hex4(in + 2) - 0xDC00);
+                in += 6;
+            }
+            out = support_put_utf8(c, out);
+            continue;
+        }
+        const char *escapes = "bfnrt";
+        const char *values = "\b\f\n\r\t";
+        const char *found = strchr(escapes, escape);
+        if (found != NULL) {
+            escape = values[found - escapes];
+        }
+        *out++ = escape;
+    }
+    *in = '\0';
+    *out = '\0';
+    return text;
+}
+
 /** Checks that the `value` encodes to the `len` `bytes`. */
 static void support_check_bytes(
     const pp_type *type,

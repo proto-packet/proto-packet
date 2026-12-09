@@ -1,0 +1,11 @@
+// error: G_CALL_NAME_CONFLICT
+
+// A service with two calls that are the same name in snake case.
+service Pair {
+
+    // The first.
+    getValue: u8 returns u8;
+
+    // The second.
+    get_value: u8 returns u8;
+}

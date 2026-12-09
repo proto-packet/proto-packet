@@ -21,7 +21,7 @@ pub(crate) enum GoKind {
     /// A variant.
     Variant,
 
-    /// A service, which has no Go type.
+    /// A service, which is an interface that holds no values.
     Service,
 }
 

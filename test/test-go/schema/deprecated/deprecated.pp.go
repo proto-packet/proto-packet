@@ -3,6 +3,7 @@
 package deprecated
 
 import (
+	"context"
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
 
@@ -1040,6 +1041,181 @@ func DecodeAmountJSON(r *protopacket.JSONReader, dst *Amount) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// A deprecated service. Use a greeter instead.
+//
+// Deprecated: the schema deprecates it.
+//
+//	deprecated service OldGreeter {
+//	    // Greets.
+//	    greet: u8 returns u8;
+//	}
+type OldGreeter interface {
+	// Greet handles the call `greet`.
+	//
+	// Greets.
+	Greet(ctx context.Context, request uint8) (uint8, error)
+}
+
+// OldGreeterService is an implementation of [OldGreeter] as a [protopacket.Service].
+//
+// Deprecated: the schema deprecates it.
+type OldGreeterService struct {
+	impl OldGreeter
+}
+
+// NewOldGreeterService creates a new [OldGreeterService].
+//
+// Deprecated: the schema deprecates it.
+func NewOldGreeterService(impl OldGreeter) *OldGreeterService {
+	return &OldGreeterService{impl: impl}
+}
+
+// Name gets the name of the service.
+func (s *OldGreeterService) Name() string {
+	return "deprecated.OldGreeter"
+}
+
+// Calls gets the names of the calls.
+func (s *OldGreeterService) Calls() []string {
+	return []string{"greet"}
+}
+
+// Handle handles the call with the request in the format. Gets the response in that format.
+func (s *OldGreeterService) Handle(
+	ctx context.Context,
+	call string,
+	format protopacket.Format,
+	request []byte,
+) ([]byte, error) {
+	switch call {
+	case "greet":
+		var req uint8
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			req = b[0]
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint8(r.Uint(8))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Greet(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint8(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(resp))
+		})
+	}
+	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
+}
+
+// A service with a deprecated call.
+//
+//	service Pinger {
+//	    // Pings.
+//	    ping: u8 returns u8;
+//
+//	    // An old ping. Use a ping instead.
+//	    deprecated old_ping: u8 returns u8;
+//	}
+type Pinger interface {
+	// Ping handles the call `ping`.
+	//
+	// Pings.
+	Ping(ctx context.Context, request uint8) (uint8, error)
+
+	// OldPing handles the call `old_ping`.
+	//
+	// An old ping. Use a ping instead.
+	//
+	// Deprecated: the schema deprecates it.
+	OldPing(ctx context.Context, request uint8) (uint8, error)
+}
+
+// PingerService is an implementation of [Pinger] as a [protopacket.Service].
+type PingerService struct {
+	impl Pinger
+}
+
+// NewPingerService creates a new [PingerService].
+func NewPingerService(impl Pinger) *PingerService {
+	return &PingerService{impl: impl}
+}
+
+// Name gets the name of the service.
+func (s *PingerService) Name() string {
+	return "deprecated.Pinger"
+}
+
+// Calls gets the names of the calls.
+func (s *PingerService) Calls() []string {
+	return []string{"ping", "old_ping"}
+}
+
+// Handle handles the call with the request in the format. Gets the response in that format.
+func (s *PingerService) Handle(
+	ctx context.Context,
+	call string,
+	format protopacket.Format,
+	request []byte,
+) ([]byte, error) {
+	switch call {
+	case "ping":
+		var req uint8
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			req = b[0]
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint8(r.Uint(8))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Ping(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint8(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(resp))
+		})
+	case "old_ping":
+		var req uint8
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			req = b[0]
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint8(r.Uint(8))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.OldPing(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint8(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(resp))
+		})
+	}
+	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
 // A struct with a field named like the keyword, which isn't deprecated.

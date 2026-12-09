@@ -1,6 +1,6 @@
 use proto_packet_tree::{
-    LinkedProject, MessageField, QualifiedName, SchemaFile, StructField, TypeDec, TypeTag,
-    VariantCase, WithTypeTag,
+    LinkedProject, MessageField, QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec,
+    TypeTag, VariantCase, WithTypeTag,
 };
 use std::collections::BTreeSet;
 
@@ -27,6 +27,26 @@ pub(crate) fn member_types(type_dec: &TypeDec) -> Vec<(&TypeTag, bool)> {
             .filter_map(|case: &VariantCase| Some((case.type_tag()?, case.is_boxed())))
             .collect(),
         TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
+    }
+}
+
+/// Gets the type tags the `type_dec` uses: those of its members, & those of its calls.
+///
+/// # Note
+/// - The type tags of a call are its request's & its response's.
+pub(crate) fn used_types(type_dec: &TypeDec) -> Vec<&TypeTag> {
+    match type_dec {
+        TypeDec::Service(service) => service
+            .calls()
+            .iter()
+            .flat_map(|call: &ServiceCall| [call.request(), call.response()])
+            .collect(),
+        TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Enum(_) | TypeDec::Variant(_) => {
+            member_types(type_dec)
+                .into_iter()
+                .map(|(type_tag, _): (&TypeTag, bool)| type_tag)
+                .collect()
+        }
     }
 }
 

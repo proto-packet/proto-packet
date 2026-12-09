@@ -309,3 +309,68 @@ export const Value: pp.Variant<Value> = pp.variant({
     }
   },
 });
+
+/**
+ * A service renamed in TypeScript, with a renamed call & calls named like members of every object.
+ *
+ * ```pps
+ * service Lookup {
+ *     config typescript.name = "Finder";
+ *
+ *     // A call renamed in TypeScript.
+ *     get: u32 returns u32 {
+ *         config typescript.name = "find";
+ *     };
+ *
+ *     // A call named like a member of every object.
+ *     to_string: u32 returns u32;
+ *
+ *     // A call named like the constructor of every object.
+ *     constructor: u32 returns u32;
+ * }
+ * ```
+ */
+export interface Finder {
+  /** A call renamed in TypeScript. */
+  find(request: number): Promise<number>;
+
+  /** A call named like a member of every object. */
+  toString_(request: number): Promise<number>;
+
+  /** A call named like the constructor of every object. */
+  constructor_(request: number): Promise<number>;
+}
+
+/** An implementation of {@link Finder} as a runtime service. */
+export class FinderService implements pp.Service {
+  readonly name: string = 'renames.Lookup';
+
+  readonly calls: readonly string[] = ['get', 'to_string', 'constructor'];
+
+  /** The implementation of the service. */
+  readonly service: Finder;
+
+  /** Creates a new {@link FinderService}. */
+  constructor(service: Finder) {
+    this.service = service;
+  }
+
+  async handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
+    switch (call) {
+      case 'get': {
+        const response = await this.service.find(pp.decodeRequest(pp.u32, format, request));
+        return pp.encodeResponse(pp.u32, format, response);
+      }
+      case 'to_string': {
+        const response = await this.service.toString_(pp.decodeRequest(pp.u32, format, request));
+        return pp.encodeResponse(pp.u32, format, response);
+      }
+      case 'constructor': {
+        const response = await this.service.constructor_(pp.decodeRequest(pp.u32, format, request));
+        return pp.encodeResponse(pp.u32, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}

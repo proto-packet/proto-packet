@@ -11,6 +11,7 @@ impl CGenerator {
     /// - The enums go first, since they are `uint16_t` values that need no other type.
     /// - Every C struct is declared before any is defined, so a pointer can be to any of them.
     /// - The C structs are defined in an order where each comes after the ones it holds.
+    /// - The services go last, since they need the types of their calls.
     pub(crate) fn gen_header(&self, context: &CContext<'_>) -> GeneratedFile {
         let guard: String = self.include_guard();
         let mut code: String = format!("#ifndef {guard}\n#define {guard}\n\n");
@@ -22,6 +23,9 @@ impl CGenerator {
         self.write_shape_type_decs(context, &mut code);
         for type_dec in context.type_decs() {
             self.write_functions(context, type_dec, &mut code);
+        }
+        for service in context.services() {
+            self.write_service(context, service, &mut code);
         }
         code.push_str("\n#ifdef __cplusplus\n}\n#endif\n\n#endif\n");
         self.generated_file(self.header_path(), code)
