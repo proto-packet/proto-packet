@@ -140,6 +140,11 @@ if [[ "$(id -u)" != 0 ]]; then
 fi
 rm -r "$work"
 
+# First Schema File: the first file of a project folder in byte order, the same on every platform
+first_schema_file() {
+    find "$1" -name '*.pps' | LC_ALL=C sort | head -n 1
+}
+
 # Schema Errors: each schema file fails with the error code on its first line, & each folder is a
 # project whose first schema file has the error code on its first line, & fails it when it is
 # generated, checked & compiled. The first argument is the file with the code, & the rest are the
@@ -164,7 +169,7 @@ for file in "$TEST_DIR/errors/"*.pps; do
 done
 for folder in "$TEST_DIR/errors/"*/; do
     folder="${folder%/}"
-    first="$(find "$folder" -name '*.pps' | sort | head -n 1)"
+    first="$(first_schema_file "$folder")"
     target="$(mktemp -d)"
     check_error "$first" gen "$first" --root "$folder"
     check_error "$first" check "$folder"
@@ -181,7 +186,7 @@ check_warnings() {
     shift
     local code
     local output
-    code="$(head -n 1 "$(find "$folder" -name '*.pps' | sort | head -n 1)" | sed -n 's|^// warning: ||p')"
+    code="$(head -n 1 "$(first_schema_file "$folder")" | sed -n 's|^// warning: ||p')"
     output="$("$PACKET" "$@" 2>&1 >/dev/null)"
     if [[ -n "$code" && "$output" != *"warning[$code]"* || -z "$code" && -n "$output" ]]; then
         echo "expected ${code:-no warnings}: $folder" >&2
@@ -202,7 +207,7 @@ check_warnings() {
 for folder in "$TEST_DIR/warnings/"*/; do
     folder="${folder%/}"
     target="$(mktemp -d)"
-    check_warnings "$folder" gen "$(find "$folder" -name '*.pps' | sort | head -n 1)" --root "$folder"
+    check_warnings "$folder" gen "$(first_schema_file "$folder")" --root "$folder"
     check_warnings "$folder" check "$folder"
     check_warnings "$folder" compile "$folder" "$target"
     rm -r "$target"
@@ -213,7 +218,7 @@ done
 # file of a case has more arguments of the command.
 for case in "$TEST_DIR/breaking/"*/; do
     case="${case%/}"
-    code="$(head -n 1 "$(find "$case/new" -name '*.pps' | sort | head -n 1)" | sed -n 's|^// error: ||p')"
+    code="$(head -n 1 "$(first_schema_file "$case/new")" | sed -n 's|^// error: ||p')"
     args=()
     if [[ -f "$case/args" ]]; then
         read -r -a args < "$case/args"

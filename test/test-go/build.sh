@@ -106,7 +106,7 @@ for file in "$GO_DIR/errors/"*.pps; do
 done
 for folder in "$GO_DIR/errors/"*/; do
     folder="${folder%/}"
-    first="$(find "$folder" -name '*.pps' | sort | head -n 1)"
+    first="$(find "$folder" -name '*.pps' | LC_ALL=C sort | head -n 1)"
     target="$(mktemp -d)"
     check_error "$first" compile --lang go --package example.com/errors "$folder" "$target/gen"
     rm -r "$target"

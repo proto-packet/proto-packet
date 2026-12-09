@@ -25,7 +25,8 @@ BUILD_DIR="${BUILD_DIR:-$C_DIR/build/$(basename "$CC")}"
 # line, & fails it when it is compiled to C
 for folder in "$C_DIR/errors/"*/; do
     folder="${folder%/}"
-    code="$(head -n 1 "$(find "$folder" -name '*.pps' | sort | head -n 1)" | sed -n 's|^// error: ||p')"
+    first="$(find "$folder" -name '*.pps' | LC_ALL=C sort | head -n 1)"
+    code="$(head -n 1 "$first" | sed -n 's|^// error: ||p')"
     target="$(mktemp -d)"
     if output="$("$PACKET" compile --lang c "$folder" "$target" 2>&1)" ||
         [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
