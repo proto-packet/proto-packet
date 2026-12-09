@@ -26,12 +26,16 @@ import java.util.List;
  * }
  * }</pre>
  */
-public final class BoxedPoints implements Packet, Comparable<BoxedPoints> {
+public final class BoxedPoints implements Packet, Comparable<BoxedPoints>, BoxedPointsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<BoxedPoints> CODEC =
-            Named.struct(Codec.VARIABLE, BoxedPoints::decode, BoxedPoints::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    BoxedPoints::decode,
+                    BoxedPointsRef::validate,
+                    BoxedPoints::readJson);
 
     private static final Codec<List<BoxedPoint>> POINTS_CODEC = Containers.list(BoxedPoint.CODEC);
     private List<BoxedPoint> points;

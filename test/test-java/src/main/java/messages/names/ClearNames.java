@@ -33,12 +33,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class ClearNames implements Packet, Comparable<ClearNames> {
+public final class ClearNames implements Packet, Comparable<ClearNames>, ClearNamesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<ClearNames> CODEC =
-            Named.message(ClearNames::decode, ClearNames::readJson);
+            Named.message(ClearNames::decode, ClearNamesRef::validate, ClearNames::readJson);
 
     private byte name;
     private boolean hasName;

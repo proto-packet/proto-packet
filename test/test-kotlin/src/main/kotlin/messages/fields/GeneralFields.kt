@@ -40,21 +40,21 @@ import java.util.UUID
 class GeneralFields
 private constructor(
     /** A `bool` field. */
-    val one: Boolean?,
+    override val one: Boolean?,
     /** A `uuid` field. */
-    val two: UUID?,
+    override val two: UUID?,
     /** A `char` field. */
-    val three: Int?,
+    override val three: Int?,
     /** A `string` field. */
-    val four: String?,
+    override val four: String?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<GeneralFields> {
+) : Packet, Comparable<GeneralFields>, GeneralFieldsView {
     /** Creates a new [GeneralFields]. */
     constructor(
         one: Boolean? = null,
@@ -205,7 +205,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<GeneralFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<GeneralFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    GeneralFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4)
 

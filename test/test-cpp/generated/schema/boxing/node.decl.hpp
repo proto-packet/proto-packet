@@ -6,6 +6,8 @@
 
 namespace boxing {
 
+class NodeBuf;
+
 /// A struct that holds itself.
 ///
 /// ```pps
@@ -31,6 +33,144 @@ inline bool operator==(const Node& a, const Node& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Node& a, const Node& b);
 
+/// A view of an encoded `Node`, whose bytes were checked like decoding.
+class NodeRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NodeRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NodeRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Node`.
+    Node decode() const;
+
+    /// Copies the bytes to a buf.
+    NodeBuf to_buf() const;
+
+    /// The value.
+    std::uint32_t value() const noexcept;
+
+    /// The next node.
+    std::optional<::boxing::NodeRef> next() const noexcept;
+
+private:
+    friend class proto_packet::Result<NodeRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    NodeRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Node` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class NodeMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NodeMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NodeMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    NodeRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Node`.
+    Node decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<NodeMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    NodeMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Node` that owns its bytes, which were checked like decoding.
+class NodeBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<NodeBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Node`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<NodeBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    NodeBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    NodeRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    NodeMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Node`.
+    Node decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+    /// Sets the `next` field.
+    template <typename S>
+    proto_packet::Error set_next(const S& value);
+
+    /// Clears the `next` field, so it is absent.
+    void clear_next();
+
+private:
+    friend class proto_packet::Result<NodeBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    NodeBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Node` to encode, whose values can be borrowed.
+struct NodeBuilder {
+    /// The value.
+    std::uint32_t value = {};
+
+    /// The next node.
+    std::optional<std::reference_wrapper<const ::boxing::NodeBuilder>> next;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -39,12 +179,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::boxing::Node> : Traits {
     using Value = ::boxing::Node;
+    using Ref = ::boxing::NodeRef;
+    using Builder = ::boxing::NodeBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

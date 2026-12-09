@@ -47,23 +47,23 @@ import io.github.protopacket.types.UnknownField
 class TimeFields
 private constructor(
     /** A `nanotime` field. */
-    val one: Nanotime?,
+    override val one: Nanotime?,
     /** A `microtime` field. */
-    val two: Microtime?,
+    override val two: Microtime?,
     /** A `millitime` field. */
-    val three: Millitime?,
+    override val three: Millitime?,
     /** A `date` field. */
-    val four: Date?,
+    override val four: Date?,
     /** A `duration` field. */
-    val five: Duration?,
+    override val five: Duration?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<TimeFields> {
+) : Packet, Comparable<TimeFields>, TimeFieldsView {
     /** Creates a new [TimeFields]. */
     constructor(
         one: Nanotime? = null,
@@ -236,7 +236,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<TimeFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<TimeFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    TimeFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5)
 

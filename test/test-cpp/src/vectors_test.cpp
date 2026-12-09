@@ -2,6 +2,7 @@
 #include <array>
 #include <cstdint>
 #include <fstream>
+#include <map>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -59,7 +60,7 @@
 #include "renames/camel.hpp"
 #include "renames/coords.hpp"
 #include "renames/labeled.hpp"
-#include "renames/node_ref.hpp"
+#include "renames/node_link.hpp"
 #include "renames/value.hpp"
 #include "services/greet_request.hpp"
 #include "services/greet_response.hpp"
@@ -135,161 +136,162 @@
 #include "variants/shapes/shape.hpp"
 #include "variants/shapes/shape_two.hpp"
 
+#include "fields.hpp"
 #include "test.hpp"
 #include "vectors.hpp"
 
 namespace test {
 
-VectorCheck vector_check(std::string_view name) {
-    static constexpr std::array<std::pair<std::string_view, VectorCheck>, 127> checks = {{
-        {"boxing.BoxedFields", &check_vector<::boxing::BoxedFields>},
-        {"boxing.BoxedMessage", &check_vector<::boxing::BoxedMessage>},
-        {"boxing.BoxedPoint", &check_vector<::boxing::BoxedPoint>},
-        {"boxing.BoxedPoints", &check_vector<::boxing::BoxedPoints>},
-        {"boxing.BoxedVariant", &check_vector<::boxing::BoxedVariant>},
-        {"boxing.Chain", &check_vector<::boxing::Chain>},
-        {"boxing.Expression", &check_vector<::boxing::Expression>},
-        {"boxing.Fork", &check_vector<::boxing::Fork>},
-        {"boxing.Link", &check_vector<::boxing::Link>},
-        {"boxing.Node", &check_vector<::boxing::Node>},
-        {"boxing.Tree", &check_vector<::boxing::Tree>},
-        {"deprecated.Holder", &check_vector<::deprecated::Holder>},
-        {"enums.fields.EnumCollections", &check_vector<::enums::fields::EnumCollections>},
-        {"enums.fields.EnumFields", &check_vector<::enums::fields::EnumFields>},
-        {"enums.fields.EnumMessage", &check_vector<::enums::fields::EnumMessage>},
-        {"generic_names.messages.A", &check_vector<::generic_names::messages::A>},
-        {"generic_names.structs.A", &check_vector<::generic_names::structs::A>},
-        {"generic_names.variants.A", &check_vector<::generic_names::variants::A>},
-        {"generic_names.variants.E", &check_vector<::generic_names::variants::E>},
-        {"imports.Aliases", &check_vector<::imports::Aliases>},
-        {"levels.messages.Vine", &check_vector<::levels::messages::Vine>},
-        {"levels.structs.Branch", &check_vector<::levels::structs::Branch>},
-        {"levels.structs.Bud", &check_vector<::levels::structs::Bud>},
-        {"levels.structs.Pot", &check_vector<::levels::structs::Pot>},
-        {"levels.variants.Fruit", &check_vector<::levels::variants::Fruit>},
-        {"messages.collections.Collections", &check_vector<::messages::collections::Collections>},
-        {"messages.collections.Entry", &check_vector<::messages::collections::Entry>},
-        {"messages.empty.Empty", &check_vector<::messages::empty::Empty>},
-        {"messages.fields.FloatFields", &check_vector<::messages::fields::FloatFields>},
-        {"messages.fields.GeneralFields", &check_vector<::messages::fields::GeneralFields>},
-        {"messages.fields.IntegerFields", &check_vector<::messages::fields::IntegerFields>},
-        {"messages.fields.ListFields", &check_vector<::messages::fields::ListFields>},
-        {"messages.fields.NamedFields", &check_vector<::messages::fields::NamedFields>},
-        {"messages.fields.TimeFields", &check_vector<::messages::fields::TimeFields>},
-        {"messages.names.ClearNames", &check_vector<::messages::names::ClearNames>},
-        {"messages.names.FunctionNames", &check_vector<::messages::names::FunctionNames>},
-        {"messages.nested.Label", &check_vector<::messages::nested::Label>},
-        {"messages.nested.MessageFields", &check_vector<::messages::nested::MessageFields>},
-        {"messages.nested.NamedFields", &check_vector<::messages::nested::NamedFields>},
+const Checks* vector_checks(std::string_view name) {
+    static constexpr std::array<std::pair<std::string_view, Checks>, 127> registry = {{
+        {"boxing.BoxedFields", checks<::boxing::BoxedFields>},
+        {"boxing.BoxedMessage", checks<::boxing::BoxedMessage>},
+        {"boxing.BoxedPoint", checks<::boxing::BoxedPoint>},
+        {"boxing.BoxedPoints", checks<::boxing::BoxedPoints>},
+        {"boxing.BoxedVariant", checks<::boxing::BoxedVariant>},
+        {"boxing.Chain", checks<::boxing::Chain>},
+        {"boxing.Expression", checks<::boxing::Expression>},
+        {"boxing.Fork", checks<::boxing::Fork>},
+        {"boxing.Link", checks<::boxing::Link>},
+        {"boxing.Node", checks<::boxing::Node>},
+        {"boxing.Tree", checks<::boxing::Tree>},
+        {"deprecated.Holder", checks<::deprecated::Holder>},
+        {"enums.fields.EnumCollections", checks<::enums::fields::EnumCollections>},
+        {"enums.fields.EnumFields", checks<::enums::fields::EnumFields>},
+        {"enums.fields.EnumMessage", checks<::enums::fields::EnumMessage>},
+        {"generic_names.messages.A", checks<::generic_names::messages::A>},
+        {"generic_names.structs.A", checks<::generic_names::structs::A>},
+        {"generic_names.variants.A", checks<::generic_names::variants::A>},
+        {"generic_names.variants.E", checks<::generic_names::variants::E>},
+        {"imports.Aliases", checks<::imports::Aliases>},
+        {"levels.messages.Vine", checks<::levels::messages::Vine>},
+        {"levels.structs.Branch", checks<::levels::structs::Branch>},
+        {"levels.structs.Bud", checks<::levels::structs::Bud>},
+        {"levels.structs.Pot", checks<::levels::structs::Pot>},
+        {"levels.variants.Fruit", checks<::levels::variants::Fruit>},
+        {"messages.collections.Collections", checks<::messages::collections::Collections>},
+        {"messages.collections.Entry", checks<::messages::collections::Entry>},
+        {"messages.empty.Empty", checks<::messages::empty::Empty>},
+        {"messages.fields.FloatFields", checks<::messages::fields::FloatFields>},
+        {"messages.fields.GeneralFields", checks<::messages::fields::GeneralFields>},
+        {"messages.fields.IntegerFields", checks<::messages::fields::IntegerFields>},
+        {"messages.fields.ListFields", checks<::messages::fields::ListFields>},
+        {"messages.fields.NamedFields", checks<::messages::fields::NamedFields>},
+        {"messages.fields.TimeFields", checks<::messages::fields::TimeFields>},
+        {"messages.names.ClearNames", checks<::messages::names::ClearNames>},
+        {"messages.names.FunctionNames", checks<::messages::names::FunctionNames>},
+        {"messages.nested.Label", checks<::messages::nested::Label>},
+        {"messages.nested.MessageFields", checks<::messages::nested::MessageFields>},
+        {"messages.nested.NamedFields", checks<::messages::nested::NamedFields>},
         {"messages.optional_fields.FloatFields",
-         &check_vector<::messages::optional_fields::FloatFields>},
+         checks<::messages::optional_fields::FloatFields>},
         {"messages.optional_fields.GeneralFields",
-         &check_vector<::messages::optional_fields::GeneralFields>},
+         checks<::messages::optional_fields::GeneralFields>},
         {"messages.optional_fields.IntegerFields",
-         &check_vector<::messages::optional_fields::IntegerFields>},
+         checks<::messages::optional_fields::IntegerFields>},
         {"messages.optional_fields.ListFields",
-         &check_vector<::messages::optional_fields::ListFields>},
+         checks<::messages::optional_fields::ListFields>},
         {"messages.optional_fields.NamedFields",
-         &check_vector<::messages::optional_fields::NamedFields>},
+         checks<::messages::optional_fields::NamedFields>},
         {"messages.optional_fields.TimeFields",
-         &check_vector<::messages::optional_fields::TimeFields>},
-        {"messages.tags.EdgeTags", &check_vector<::messages::tags::EdgeTags>},
-        {"messages.tags.UnorderedTags", &check_vector<::messages::tags::UnorderedTags>},
-        {"messages.versions.VersionOne", &check_vector<::messages::versions::VersionOne>},
-        {"messages.versions.VersionTwo", &check_vector<::messages::versions::VersionTwo>},
-        {"renames.Camel", &check_vector<::renames::Camel>},
-        {"renames.Coords", &check_vector<::renames::Coords>},
-        {"renames.Labeled", &check_vector<::renames::Labeled>},
-        {"renames.NodeRef", &check_vector<::renames::NodeRef>},
-        {"renames.Value", &check_vector<::renames::Value>},
-        {"services.GreetRequest", &check_vector<::services::GreetRequest>},
-        {"services.GreetResponse", &check_vector<::services::GreetResponse>},
-        {"structs.arrays.ArrayFields", &check_vector<::structs::arrays::ArrayFields>},
-        {"structs.bitsets.BitsetFields", &check_vector<::structs::bitsets::BitsetFields>},
-        {"structs.bitsets.BitsetMessage", &check_vector<::structs::bitsets::BitsetMessage>},
-        {"structs.bitsets.BitsetVariant", &check_vector<::structs::bitsets::BitsetVariant>},
-        {"structs.empty.Empty", &check_vector<::structs::empty::Empty>},
-        {"structs.fields.FloatFields", &check_vector<::structs::fields::FloatFields>},
-        {"structs.fields.GeneralFields", &check_vector<::structs::fields::GeneralFields>},
-        {"structs.fields.IntegerFields", &check_vector<::structs::fields::IntegerFields>},
-        {"structs.fields.ListFields", &check_vector<::structs::fields::ListFields>},
-        {"structs.fields.NamedFields", &check_vector<::structs::fields::NamedFields>},
-        {"structs.fields.TimeFields", &check_vector<::structs::fields::TimeFields>},
-        {"structs.keys.KeyOrder", &check_vector<::structs::keys::KeyOrder>},
-        {"structs.keys.Labeled", &check_vector<::structs::keys::Labeled>},
-        {"structs.keys.Pair", &check_vector<::structs::keys::Pair>},
-        {"structs.layout.FlagHolder", &check_vector<::structs::layout::FlagHolder>},
-        {"structs.layout.Flags", &check_vector<::structs::layout::Flags>},
-        {"structs.layout.ManyBits", &check_vector<::structs::layout::ManyBits>},
-        {"structs.layout.OddArrays", &check_vector<::structs::layout::OddArrays>},
-        {"structs.layout.TextHolder", &check_vector<::structs::layout::TextHolder>},
-        {"structs.layout.Texts", &check_vector<::structs::layout::Texts>},
-        {"structs.lists.ListFields", &check_vector<::structs::lists::ListFields>},
-        {"structs.lists.Tree", &check_vector<::structs::lists::Tree>},
-        {"structs.maps.MapFields", &check_vector<::structs::maps::MapFields>},
-        {"structs.names.ClearNames", &check_vector<::structs::names::ClearNames>},
-        {"structs.names.FunctionNames", &check_vector<::structs::names::FunctionNames>},
-        {"structs.names.KeywordNames", &check_vector<::structs::names::KeywordNames>},
-        {"structs.nested.Point", &check_vector<::structs::nested::Point>},
-        {"structs.nested.StructFields", &check_vector<::structs::nested::StructFields>},
+         checks<::messages::optional_fields::TimeFields>},
+        {"messages.tags.EdgeTags", checks<::messages::tags::EdgeTags>},
+        {"messages.tags.UnorderedTags", checks<::messages::tags::UnorderedTags>},
+        {"messages.versions.VersionOne", checks<::messages::versions::VersionOne>},
+        {"messages.versions.VersionTwo", checks<::messages::versions::VersionTwo>},
+        {"renames.Camel", checks<::renames::Camel>},
+        {"renames.Coords", checks<::renames::Coords>},
+        {"renames.Labeled", checks<::renames::Labeled>},
+        {"renames.NodeRef", checks<::renames::NodeLink>},
+        {"renames.Value", checks<::renames::Value>},
+        {"services.GreetRequest", checks<::services::GreetRequest>},
+        {"services.GreetResponse", checks<::services::GreetResponse>},
+        {"structs.arrays.ArrayFields", checks<::structs::arrays::ArrayFields>},
+        {"structs.bitsets.BitsetFields", checks<::structs::bitsets::BitsetFields>},
+        {"structs.bitsets.BitsetMessage", checks<::structs::bitsets::BitsetMessage>},
+        {"structs.bitsets.BitsetVariant", checks<::structs::bitsets::BitsetVariant>},
+        {"structs.empty.Empty", checks<::structs::empty::Empty>},
+        {"structs.fields.FloatFields", checks<::structs::fields::FloatFields>},
+        {"structs.fields.GeneralFields", checks<::structs::fields::GeneralFields>},
+        {"structs.fields.IntegerFields", checks<::structs::fields::IntegerFields>},
+        {"structs.fields.ListFields", checks<::structs::fields::ListFields>},
+        {"structs.fields.NamedFields", checks<::structs::fields::NamedFields>},
+        {"structs.fields.TimeFields", checks<::structs::fields::TimeFields>},
+        {"structs.keys.KeyOrder", checks<::structs::keys::KeyOrder>},
+        {"structs.keys.Labeled", checks<::structs::keys::Labeled>},
+        {"structs.keys.Pair", checks<::structs::keys::Pair>},
+        {"structs.layout.FlagHolder", checks<::structs::layout::FlagHolder>},
+        {"structs.layout.Flags", checks<::structs::layout::Flags>},
+        {"structs.layout.ManyBits", checks<::structs::layout::ManyBits>},
+        {"structs.layout.OddArrays", checks<::structs::layout::OddArrays>},
+        {"structs.layout.TextHolder", checks<::structs::layout::TextHolder>},
+        {"structs.layout.Texts", checks<::structs::layout::Texts>},
+        {"structs.lists.ListFields", checks<::structs::lists::ListFields>},
+        {"structs.lists.Tree", checks<::structs::lists::Tree>},
+        {"structs.maps.MapFields", checks<::structs::maps::MapFields>},
+        {"structs.names.ClearNames", checks<::structs::names::ClearNames>},
+        {"structs.names.FunctionNames", checks<::structs::names::FunctionNames>},
+        {"structs.names.KeywordNames", checks<::structs::names::KeywordNames>},
+        {"structs.nested.Point", checks<::structs::nested::Point>},
+        {"structs.nested.StructFields", checks<::structs::nested::StructFields>},
         {"structs.optional_fields.FloatFields",
-         &check_vector<::structs::optional_fields::FloatFields>},
+         checks<::structs::optional_fields::FloatFields>},
         {"structs.optional_fields.GeneralFields",
-         &check_vector<::structs::optional_fields::GeneralFields>},
+         checks<::structs::optional_fields::GeneralFields>},
         {"structs.optional_fields.IntegerFields",
-         &check_vector<::structs::optional_fields::IntegerFields>},
+         checks<::structs::optional_fields::IntegerFields>},
         {"structs.optional_fields.ListFields",
-         &check_vector<::structs::optional_fields::ListFields>},
+         checks<::structs::optional_fields::ListFields>},
         {"structs.optional_fields.NamedFields",
-         &check_vector<::structs::optional_fields::NamedFields>},
+         checks<::structs::optional_fields::NamedFields>},
         {"structs.optional_fields.TimeFields",
-         &check_vector<::structs::optional_fields::TimeFields>},
+         checks<::structs::optional_fields::TimeFields>},
         {"structs.optional_values.OptionalValues",
-         &check_vector<::structs::optional_values::OptionalValues>},
-        {"structs.optional_values.Shape", &check_vector<::structs::optional_values::Shape>},
-        {"structs.plain.Glyph", &check_vector<::structs::plain::Glyph>},
-        {"structs.plain.Letters", &check_vector<::structs::plain::Letters>},
-        {"structs.plain.Padded", &check_vector<::structs::plain::Padded>},
-        {"structs.plain.PlainLists", &check_vector<::structs::plain::PlainLists>},
-        {"structs.plain.Triangle", &check_vector<::structs::plain::Triangle>},
-        {"structs.plain.Vector", &check_vector<::structs::plain::Vector>},
-        {"structs.plain.Weighted", &check_vector<::structs::plain::Weighted>},
-        {"structs.plain.Wide", &check_vector<::structs::plain::Wide>},
-        {"structs.sets.SetFields", &check_vector<::structs::sets::SetFields>},
-        {"structs.types.SpecialTypes", &check_vector<::structs::types::SpecialTypes>},
-        {"time_of_day.Hours", &check_vector<::time_of_day::Hours>},
-        {"time_of_day.TimeOfDayCase", &check_vector<::time_of_day::TimeOfDayCase>},
-        {"time_of_day.TimeOfDayFields", &check_vector<::time_of_day::TimeOfDayFields>},
-        {"time_of_day.TimeOfDayMessage", &check_vector<::time_of_day::TimeOfDayMessage>},
-        {"variants.cases.FloatCases", &check_vector<::variants::cases::FloatCases>},
-        {"variants.cases.GeneralCases", &check_vector<::variants::cases::GeneralCases>},
-        {"variants.cases.IntegerCases", &check_vector<::variants::cases::IntegerCases>},
-        {"variants.cases.ListCases", &check_vector<::variants::cases::ListCases>},
-        {"variants.cases.NamedCases", &check_vector<::variants::cases::NamedCases>},
-        {"variants.cases.TimeCases", &check_vector<::variants::cases::TimeCases>},
-        {"variants.empty_cases.Signal", &check_vector<::variants::empty_cases::Signal>},
-        {"variants.empty_cases.Value", &check_vector<::variants::empty_cases::Value>},
-        {"variants.fields.VariantFields", &check_vector<::variants::fields::VariantFields>},
-        {"variants.fields.VariantMessage", &check_vector<::variants::fields::VariantMessage>},
-        {"variants.names.EmptyFormNames", &check_vector<::variants::names::EmptyFormNames>},
-        {"variants.names.FunctionNames", &check_vector<::variants::names::FunctionNames>},
+         checks<::structs::optional_values::OptionalValues>},
+        {"structs.optional_values.Shape", checks<::structs::optional_values::Shape>},
+        {"structs.plain.Glyph", checks<::structs::plain::Glyph>},
+        {"structs.plain.Letters", checks<::structs::plain::Letters>},
+        {"structs.plain.Padded", checks<::structs::plain::Padded>},
+        {"structs.plain.PlainLists", checks<::structs::plain::PlainLists>},
+        {"structs.plain.Triangle", checks<::structs::plain::Triangle>},
+        {"structs.plain.Vector", checks<::structs::plain::Vector>},
+        {"structs.plain.Weighted", checks<::structs::plain::Weighted>},
+        {"structs.plain.Wide", checks<::structs::plain::Wide>},
+        {"structs.sets.SetFields", checks<::structs::sets::SetFields>},
+        {"structs.types.SpecialTypes", checks<::structs::types::SpecialTypes>},
+        {"time_of_day.Hours", checks<::time_of_day::Hours>},
+        {"time_of_day.TimeOfDayCase", checks<::time_of_day::TimeOfDayCase>},
+        {"time_of_day.TimeOfDayFields", checks<::time_of_day::TimeOfDayFields>},
+        {"time_of_day.TimeOfDayMessage", checks<::time_of_day::TimeOfDayMessage>},
+        {"variants.cases.FloatCases", checks<::variants::cases::FloatCases>},
+        {"variants.cases.GeneralCases", checks<::variants::cases::GeneralCases>},
+        {"variants.cases.IntegerCases", checks<::variants::cases::IntegerCases>},
+        {"variants.cases.ListCases", checks<::variants::cases::ListCases>},
+        {"variants.cases.NamedCases", checks<::variants::cases::NamedCases>},
+        {"variants.cases.TimeCases", checks<::variants::cases::TimeCases>},
+        {"variants.empty_cases.Signal", checks<::variants::empty_cases::Signal>},
+        {"variants.empty_cases.Value", checks<::variants::empty_cases::Value>},
+        {"variants.fields.VariantFields", checks<::variants::fields::VariantFields>},
+        {"variants.fields.VariantMessage", checks<::variants::fields::VariantMessage>},
+        {"variants.names.EmptyFormNames", checks<::variants::names::EmptyFormNames>},
+        {"variants.names.FunctionNames", checks<::variants::names::FunctionNames>},
         {"variants.optional_cases.FloatCases",
-         &check_vector<::variants::optional_cases::FloatCases>},
+         checks<::variants::optional_cases::FloatCases>},
         {"variants.optional_cases.GeneralCases",
-         &check_vector<::variants::optional_cases::GeneralCases>},
+         checks<::variants::optional_cases::GeneralCases>},
         {"variants.optional_cases.IntegerCases",
-         &check_vector<::variants::optional_cases::IntegerCases>},
-        {"variants.optional_cases.ListCases", &check_vector<::variants::optional_cases::ListCases>},
+         checks<::variants::optional_cases::IntegerCases>},
+        {"variants.optional_cases.ListCases", checks<::variants::optional_cases::ListCases>},
         {"variants.optional_cases.NamedCases",
-         &check_vector<::variants::optional_cases::NamedCases>},
-        {"variants.optional_cases.TimeCases", &check_vector<::variants::optional_cases::TimeCases>},
-        {"variants.shapes.Empty", &check_vector<::variants::shapes::Empty>},
-        {"variants.shapes.Shape", &check_vector<::variants::shapes::Shape>},
-        {"variants.shapes.ShapeTwo", &check_vector<::variants::shapes::ShapeTwo>},
+         checks<::variants::optional_cases::NamedCases>},
+        {"variants.optional_cases.TimeCases", checks<::variants::optional_cases::TimeCases>},
+        {"variants.shapes.Empty", checks<::variants::shapes::Empty>},
+        {"variants.shapes.Shape", checks<::variants::shapes::Shape>},
+        {"variants.shapes.ShapeTwo", checks<::variants::shapes::ShapeTwo>},
     }};
-    const auto* const check = std::ranges::lower_bound(
-        checks, name, {}, &std::pair<std::string_view, VectorCheck>::first);
-    return check != checks.end() && check->first == name ? check->second : nullptr;
+    const auto* const entry = std::ranges::lower_bound(
+        registry, name, {}, &std::pair<std::string_view, Checks>::first);
+    return entry != registry.end() && entry->first == name ? &entry->second : nullptr;
 }
 
 } // namespace test
@@ -329,31 +331,65 @@ Vector read_vector(std::string_view line) {
     return vector;
 }
 
+/// Reads the vectors of `test/vectors/encodings.jsonl`.
+std::vector<Vector> read_vectors() {
+    std::ifstream file(PROTO_PACKET_VECTORS);
+    CHECK(file.is_open());
+    std::vector<Vector> vectors;
+    std::string line;
+    while (std::getline(file, line)) {
+        vectors.push_back(read_vector(line));
+    }
+    CHECK(!vectors.empty());
+    return vectors;
+}
+
 } // namespace
 
 /// Checks each vector of the shared test vectors, which every language passes.
 TEST(vectors) {
-    std::ifstream file(PROTO_PACKET_VECTORS);
-    CHECK(file.is_open());
-    std::string line;
-    int count = 0;
     std::string failures;
-    while (std::getline(file, line)) {
-        const Vector vector = read_vector(line);
-        const test::VectorCheck check = test::vector_check(vector.type);
-        if (check == nullptr) {
+    for (const Vector& vector : read_vectors()) {
+        const test::Checks* const checks = test::vector_checks(vector.type);
+        if (checks == nullptr) {
             failures += "\n  no check of the type " + vector.type;
             continue;
         }
         try {
-            check(test::bytes(vector.hex), vector.json);
+            checks->vector(test::bytes(vector.hex), vector.json);
         } catch (const test::Failure& failure) {
             failures += "\n  " + vector.type + " " + vector.hex + "\n    " + failure.message;
         }
-        ++count;
     }
     if (!failures.empty()) {
         test::fail(__FILE__, __LINE__, "failed vectors:" + failures);
     }
-    CHECK(count > 0);
+}
+
+/// Checks the setters of the bufs of each two vectors of a type, setting the first to the second.
+TEST(vector_setters) {
+    std::map<std::string, std::vector<std::string>> types;
+    for (const Vector& vector : read_vectors()) {
+        types[vector.type].push_back(vector.hex);
+    }
+    std::string failures;
+    for (const auto& [type, vectors] : types) {
+        const test::Checks* const checks = test::vector_checks(type);
+        CHECK(checks != nullptr);
+        for (const std::string& first : vectors) {
+            for (const std::string& second : vectors) {
+                try {
+                    checks->pair(test::bytes(first), test::bytes(second));
+                } catch (const test::Failure& failure) {
+                    failures += "\n  " + type;
+                    failures += " " + first;
+                    failures += " " + second;
+                    failures += "\n    " + failure.message;
+                }
+            }
+        }
+    }
+    if (!failures.empty()) {
+        test::fail(__FILE__, __LINE__, "failed setters:" + failures);
+    }
 }

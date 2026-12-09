@@ -1,4 +1,5 @@
 use crate::Docs;
+use crate::csharp::packet::forms::FormNames;
 use crate::csharp::packet::variant::VariantCaseContext;
 use crate::csharp::{CSharpContext, CSharpGenerator};
 use code_gen::csharp::{
@@ -12,7 +13,7 @@ use proto_packet_tree::{QualifiedNameRef, TypeDec, Variant, VariantCase, WithCas
 impl CSharpGenerator {
     //! Variant
 
-    /// Generates the class & the codec of the `variant` with the linked `name`.
+    /// Generates the class, the codec & the forms of the `variant` with the linked `name`.
     ///
     /// # Note
     /// - The class is abstract, & each case is a class in it.
@@ -24,21 +25,36 @@ impl CSharpGenerator {
         variant: &Variant,
     ) -> Vec<String> {
         let type_ident: &str = self.type_ident(variant);
-        let type_path: String = context.type_path(name);
-        let codec_path: String = context.codec_path(name);
+        let names: FormNames = self.form_names(context, name, type_ident);
+        let type_path: &str = names.type_path();
         let cases: Vec<VariantCaseContext> = self.variant_cases(variant);
         let mut class: Class = self
-            .packet_class(type_path.as_str(), type_ident)
+            .packet_class(type_path, type_ident)
             .with_modifier(Modifier::Abstract)
+            .with_base_type(names.view_path())
             .with_constructor(Constructor::from(type_ident).with_access(Access::Private));
         self.add_docs(&mut class, &Docs::of_type(type_dec), None);
-        self.add_class_members(&mut class, type_path.as_str(), codec_path.as_str());
-        for case in &cases {
-            class.add_nested_type(self.case_class(context, type_path.as_str(), case));
+        let (properties, functions) = self.native_variant_view(context, &names, &cases);
+        for property in properties {
+            class.add_property(property);
         }
-        class.add_nested_type(self.unrecognized_class(type_path.as_str()));
-        let codec: Struct = self.gen_variant_codec(context, &cases, type_path.as_str(), type_ident);
-        vec![class.to_code(), codec.to_code()]
+        self.add_class_members(&mut class, type_path, names.codec_path());
+        for function in functions {
+            class.add_function(function);
+        }
+        for case in &cases {
+            class.add_nested_type(self.case_class(context, type_path, case));
+        }
+        class.add_nested_type(self.unrecognized_class(type_path));
+        let codec: Struct = self.gen_variant_codec(context, &cases, &names);
+        vec![
+            class.to_code(),
+            codec.to_code(),
+            self.gen_variant_ref(context, &names, &cases).to_code(),
+            self.gen_variant_buf(context, &names, &cases).to_code(),
+            self.gen_variant_builder(context, &names, &cases).to_code(),
+            self.gen_variant_view(context, &names, &cases).to_code(),
+        ]
     }
 
     /// Gets the cases of the `variant`.
@@ -125,19 +141,20 @@ impl CSharpGenerator {
             )
     }
 
-    /// Generates the codec of a variant with the `cases` & the C# `type_path`.
+    /// Generates the codec of a variant with the `cases` & the `names`.
     fn gen_variant_codec(
         &self,
         context: &CSharpContext,
         cases: &[VariantCaseContext],
-        type_path: &str,
-        type_ident: &str,
+        names: &FormNames,
     ) -> Struct {
+        let type_path: &str = names.type_path();
+        let type_ident: &str = names.type_ident();
         let compare: String = format!(
             "return global::ProtoPacket.Packet.CompareEncoded<{type_path}, {}>(x, y)",
             self.codec_ident(type_ident)
         );
-        self.codec_struct(type_path, type_ident)
+        self.ref_codec_struct(type_path, type_ident, names.ref_path())
             .with_property(self.codec_size(None))
             .with_property(self.codec_property(
                 "IsNeverZero",
@@ -147,6 +164,8 @@ impl CSharpGenerator {
             ))
             .with_function(self.gen_variant_write(context, cases, type_path))
             .with_function(self.gen_variant_read(context, cases, type_path))
+            .with_function(self.gen_variant_validate(context, cases))
+            .with_function(self.codec_read_ref(names))
             .with_function(self.codec_compare(type_path).with_semi(compare))
             .with_function(self.gen_variant_are_equal(context, cases, type_path))
             .with_function(self.gen_variant_hash(context, cases, type_path))

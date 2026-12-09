@@ -49,6 +49,111 @@ inline std::strong_ordering operator<=>(const PlainLists& a, const PlainLists& b
     return proto_packet::compare(a.eight, b.eight);
 }
 
+inline proto_packet::Result<PlainListsRef> PlainListsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::PlainLists>, PlainListsRef>(bytes);
+}
+
+inline PlainLists PlainListsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::plain::PlainLists>>(encoded_);
+}
+
+inline PlainListsBuf PlainListsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<PlainListsBuf>(encoded_);
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::nested::Point>> PlainListsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::nested::Point>>>(proto_packet::codec::entry_at(encoded_.subspan(0), 8, 0));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Vector>> PlainListsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Vector>>>(proto_packet::codec::entry_at(encoded_.subspan(0), 8, 1));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Triangle>> PlainListsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Triangle>>>(proto_packet::codec::entry_at(encoded_.subspan(0), 8, 2));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Weighted>> PlainListsRef::four() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Weighted>>>(proto_packet::codec::entry_at(encoded_.subspan(0), 8, 3));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Glyph>> PlainListsRef::five() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Glyph>>>(proto_packet::codec::entry_at(encoded_.subspan(0), 8, 4));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Padded>> PlainListsRef::six() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Padded>>>(proto_packet::codec::entry_at(encoded_.subspan(0), 8, 5));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::F64> PlainListsRef::seven() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::F64>>(proto_packet::codec::entry_at(encoded_.subspan(0), 8, 6));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Char> PlainListsRef::eight() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Char>>(proto_packet::codec::entry_at(encoded_.subspan(0), 8, 7));
+}
+
+inline proto_packet::Result<PlainListsMut> PlainListsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::PlainLists>, PlainListsMut>(bytes);
+}
+
+inline PlainLists PlainListsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<PlainListsBuf> PlainListsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::plain::PlainLists>, PlainListsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<PlainListsBuf> PlainListsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::plain::PlainLists>, PlainListsBuf>(source);
+}
+
+inline PlainLists PlainListsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_, 0, 8, 0, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Vector>>>(encoded_, 0, 8, 1, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Triangle>>>(encoded_, 0, 8, 2, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Weighted>>>(encoded_, 0, 8, 3, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_five(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Glyph>>>(encoded_, 0, 8, 4, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_six(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Padded>>>(encoded_, 0, 8, 5, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_seven(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::F64>>(encoded_, 0, 8, 6, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_eight(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Char>>(encoded_, 0, 8, 7, value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -218,6 +323,90 @@ inline Error Type<::structs::plain::PlainLists>::read_json(JsonReader& in, Value
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::plain::PlainLists>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 28); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(0), 8);
+    if (const Error error = check_entry<List<Type<::structs::nested::Point>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Type<::structs::plain::Vector>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Type<::structs::plain::Triangle>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Type<::structs::plain::Weighted>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Type<::structs::plain::Glyph>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Type<::structs::plain::Padded>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<F64>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Char>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::plain::PlainLists>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 28;
+    if (const Error error = measure_source<List<Type<::structs::nested::Point>>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::structs::plain::Vector>>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::structs::plain::Triangle>>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::structs::plain::Weighted>>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::structs::plain::Glyph>>>(value.five, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::structs::plain::Padded>>>(value.six, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<F64>>(value.seven, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Char>>(value.eight, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::plain::PlainLists>::write(const Builder& value, std::uint8_t* out) {
+    EntryWriter entries(out, 8);
+    entries.end(write_source<List<Type<::structs::nested::Point>>>(value.one, entries.out()));
+    entries.end(write_source<List<Type<::structs::plain::Vector>>>(value.two, entries.out()));
+    entries.end(write_source<List<Type<::structs::plain::Triangle>>>(value.three, entries.out()));
+    entries.end(write_source<List<Type<::structs::plain::Weighted>>>(value.four, entries.out()));
+    entries.end(write_source<List<Type<::structs::plain::Glyph>>>(value.five, entries.out()));
+    entries.end(write_source<List<Type<::structs::plain::Padded>>>(value.six, entries.out()));
+    entries.end(write_source<List<F64>>(value.seven, entries.out()));
+    entries.end(write_source<List<Char>>(value.eight, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

@@ -1,4 +1,5 @@
 use crate::java::{CodecConstants, JavaFile, JavaGenerator, Locals, Primitive, ValueKind};
+use crate::jvm::Form;
 use crate::{Docs, GenError};
 use code_gen::java::{
     Access, Constructor, Function, IfStatement, Interface, Modifier, Record, Signature, SwitchCase,
@@ -9,31 +10,38 @@ use code_gen::{Block, WithStatements};
 use proto_packet_tree::{ModPath, TypeDec, TypeTag, Variant, VariantCase, WithCaseName};
 
 /// A case of a variant, with its names in Java.
-struct JavaCase<'a> {
+pub(crate) struct JavaCase<'a> {
     /// The case.
-    case: &'a VariantCase,
+    pub(crate) case: &'a VariantCase,
 
     /// The name of its record.
-    name: String,
+    pub(crate) name: String,
 
     /// The kind of its value, if it has one.
-    kind: Option<ValueKind>,
+    pub(crate) kind: Option<ValueKind>,
 
     /// The codec constants of its record.
-    constants: CodecConstants,
+    pub(crate) constants: CodecConstants,
 }
 
 impl JavaCase<'_> {
     //! Properties
 
     /// Gets the tag number.
-    fn tag_number(&self) -> u16 {
+    pub(crate) fn tag_number(&self) -> u16 {
         self.case.tag_number().get()
     }
 
     /// Gets the name in the schema, which JSON uses.
-    fn schema_name(&self) -> &str {
+    pub(crate) fn schema_name(&self) -> &str {
         self.case.case_name().value()
+    }
+
+    /// Gets the name of its record, without the `_` that keeps it from a conflict.
+    pub(crate) fn pascal(&self) -> &str {
+        self.name
+            .strip_suffix(crate::ESCAPE)
+            .unwrap_or(self.name.as_str())
     }
 }
 
@@ -49,42 +57,22 @@ impl JavaGenerator {
         variant: &Variant,
     ) -> Result<Interface, GenError> {
         let locals: Locals = Locals::new(file);
-        let names: Vec<String> = self.variant_case_names(mod_path, type_dec, variant.cases())?;
-        let cases: Vec<JavaCase<'_>> = variant
-            .cases()
-            .iter()
-            .zip(names)
-            .map(|(case, name): (&VariantCase, String)| {
-                let constants: CodecConstants = CodecConstants::default();
-                let kind: Option<ValueKind> = case.type_tag().map(|type_tag: &TypeTag| match self
-                    .value_kind(file, &constants, "VALUE", type_tag)
-                {
-                    ValueKind::Codec(codec) if constants.contains(codec.as_str()) => {
-                        ValueKind::Codec(format!("{name}.{codec}"))
-                    }
-                    kind => kind,
-                });
-                JavaCase {
-                    case,
-                    name,
-                    kind,
-                    constants,
-                }
-            })
-            .collect();
+        let cases: Vec<JavaCase<'_>> = self.java_cases(file, mod_path, type_dec, variant)?;
 
         let name: &str = file.type_name();
         let mut interface: Interface = Interface::from(name)
             .with_access(Access::Public)
             .with_modifier(Modifier::Sealed)
             .with_extends(file.rt("Packet"))
-            .with_extends(format!("Comparable<{name}>"));
+            .with_extends(format!("Comparable<{name}>"))
+            .with_extends(self.form_name(file, type_dec, Form::View));
         interface.add_field(self.gen_interface_codec_field(
             file,
             file.rt("codec.Codec").as_str(),
             format!(
-                "{}.variant({name}::decode, {name}::readJson)",
-                file.rt("codec.Named")
+                "{}.variant({name}::decode, {}::validate, {name}::readJson)",
+                file.rt("codec.Named"),
+                self.form_name(file, type_dec, Form::Ref)
             ),
         ));
         interface.add_signature_dec(
@@ -93,6 +81,9 @@ impl JavaGenerator {
                 .with_comment("")
                 .with_comment(" @return the tag number"),
         );
+        for function in self.gen_native_case_getters(file, &locals, &cases) {
+            interface.add_function(function);
+        }
         interface.add_function(
             self.gen_compare_encoded(file, &locals)
                 .with_access(Access::Package)
@@ -122,8 +113,44 @@ impl JavaGenerator {
         Ok(interface)
     }
 
+    /// Gets the cases of the `variant`, with their names & the kinds of their values.
+    ///
+    /// # Note
+    /// - A codec that isn't a constant is a constant of the record of its case.
+    pub(crate) fn java_cases<'a>(
+        &self,
+        file: &JavaFile,
+        mod_path: &ModPath,
+        type_dec: &TypeDec,
+        variant: &'a Variant,
+    ) -> Result<Vec<JavaCase<'a>>, GenError> {
+        let names: Vec<String> = self.variant_case_names(mod_path, type_dec, variant.cases())?;
+        Ok(variant
+            .cases()
+            .iter()
+            .zip(names)
+            .map(|(case, name): (&'a VariantCase, String)| {
+                let constants: CodecConstants = CodecConstants::default();
+                let kind: Option<ValueKind> = case.type_tag().map(|type_tag: &TypeTag| match self
+                    .value_kind(file, &constants, "VALUE", type_tag)
+                {
+                    ValueKind::Codec(codec) if constants.contains(codec.as_str()) => {
+                        ValueKind::Codec(format!("{name}.{codec}"))
+                    }
+                    kind => kind,
+                });
+                JavaCase {
+                    case,
+                    name,
+                    kind,
+                    constants,
+                }
+            })
+            .collect())
+    }
+
     /// Gets the stored value of the `value` of the value type of a case.
-    fn case_stored(&self, kind: &ValueKind, value: &str) -> String {
+    pub(crate) fn case_stored(&self, kind: &ValueKind, value: &str) -> String {
         match kind {
             ValueKind::Primitive(primitive) if primitive.is_time() => {
                 format!("{value}.{}()", primitive.time_accessor())
@@ -133,7 +160,7 @@ impl JavaGenerator {
     }
 
     /// Gets the value of the value type of a case of the `stored` value.
-    fn case_value(&self, file: &JavaFile, kind: &ValueKind, stored: &str) -> String {
+    pub(crate) fn case_value(&self, file: &JavaFile, kind: &ValueKind, stored: &str) -> String {
         match kind {
             ValueKind::Primitive(primitive) => primitive.to_value(file, stored),
             _ => stored.to_string(),

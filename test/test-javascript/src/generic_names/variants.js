@@ -35,6 +35,22 @@ export const A = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: r.u8(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -50,6 +66,12 @@ export const A = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link A}. */
+export const ARef = A.Ref;
+
+/** The class of the bufs of {@link A}. */
+export const ABuf = A.Buf;
 
 /**
  * A variant with a case without a value, named like the generic param of a visitor.
@@ -93,6 +115,27 @@ export const E = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        r.exact(start + 2, end, 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'None' };
+      case 2:
+        return { case: 'One', value: r.u8(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'None':
@@ -113,3 +156,9 @@ export const E = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link E}. */
+export const ERef = E.Ref;
+
+/** The class of the bufs of {@link E}. */
+export const EBuf = E.Buf;

@@ -61,7 +61,7 @@ impl CSharpContext {
     ///
     /// # Note
     /// - A key is never `null`, so an optional key is an `Option`.
-    fn key_type_of(&self, type_tag: &TypeTag) -> String {
+    pub(crate) fn key_type_of(&self, type_tag: &TypeTag) -> String {
         match type_tag {
             TypeTag::Option { base } => {
                 format!("global::ProtoPacket.Option<{}>", self.type_of(base))
@@ -174,7 +174,7 @@ impl CSharpContext {
     }
 
     /// Gets the C# codec of the keys of a map or the elements of a set of the `type_tag`.
-    fn key_codec_of(&self, type_tag: &TypeTag) -> String {
+    pub(crate) fn key_codec_of(&self, type_tag: &TypeTag) -> String {
         match type_tag {
             TypeTag::Option { base } if matches!(**base, TypeTag::Option { .. }) => {
                 self.element_codec("OptionCodec", base, None)
@@ -201,7 +201,7 @@ impl CSharpContext {
     }
 
     /// Gets the C# type of the array length `len`, from its decimal digits.
-    fn length_of(&self, len: u32) -> String {
+    pub(crate) fn length_of(&self, len: u32) -> String {
         if len < 10 {
             format!("{}.Digit{len}", Self::CODECS)
         } else {

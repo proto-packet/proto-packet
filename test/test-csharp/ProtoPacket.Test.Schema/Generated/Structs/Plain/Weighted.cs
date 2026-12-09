@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Weighted : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Weighted>
+public sealed partial class Weighted : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::ProtoPacket.Test.Structs.Plain.IWeightedView
 {
     /// <summary>
     /// The id.
@@ -28,6 +28,9 @@ public sealed partial class Weighted : global::System.IEquatable<global::ProtoPa
     /// The weight.
     /// </summary>
     public required float Weight { get; set; }
+
+    uint global::ProtoPacket.Test.Structs.Plain.IWeightedView.Id => Id;
+    float global::ProtoPacket.Test.Structs.Plain.IWeightedView.Weight => Weight;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Weighted : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="Weighted"/>.
 /// </summary>
-public readonly struct WeightedCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Plain.Weighted>
+public readonly struct WeightedCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -198,6 +201,25 @@ public readonly struct WeightedCodec : global::ProtoPacket.Codecs.ICodec<global:
             Id = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(0, 4), levels),
             Weight = global::ProtoPacket.Codecs.F32Codec.Read(source.Slice(4, 4), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 8);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.Validate(source.Slice(4, 4), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.WeightedRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WeightedRef(source);
     }
 
     /// <summary>
@@ -284,4 +306,298 @@ public readonly struct WeightedCodec : global::ProtoPacket.Codecs.ICodec<global:
             Weight = field1.Required("weight"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Weighted"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct WeightedRef : global::ProtoPacket.Test.Structs.Plain.IWeightedView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal WeightedRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The id.
+    /// </summary>
+    public uint Id => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// The weight.
+    /// </summary>
+    public float Weight => global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.ReadRef(_bytes.Slice(4, 4));
+
+    uint global::ProtoPacket.Test.Structs.Plain.IWeightedView.Id => Id;
+    float global::ProtoPacket.Test.Structs.Plain.IWeightedView.Weight => Weight;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.WeightedRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedRef, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Weighted Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Weighted"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class WeightedBuf : global::ProtoPacket.Test.Structs.Plain.IWeightedView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private WeightedBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint global::ProtoPacket.Test.Structs.Plain.IWeightedView.Id => AsRef().Id;
+    float global::ProtoPacket.Test.Structs.Plain.IWeightedView.Weight => AsRef().Weight;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static WeightedBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedRef, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>(bytes);
+        return new WeightedBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static WeightedBuf From(global::ProtoPacket.Test.Structs.Plain.Weighted value)
+    {
+        return new WeightedBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static WeightedBuf From(global::ProtoPacket.Test.Structs.Plain.WeightedRef value)
+    {
+        return new WeightedBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.WeightedRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WeightedRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.WeightedMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WeightedMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Weighted Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetId(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>weight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetWeight(float value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(new global::System.Span<byte>(_bytes, 4, 4), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Weighted"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct WeightedMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal WeightedMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.WeightedMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedRef, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Plain.WeightedMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.WeightedRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WeightedRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetId(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>weight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetWeight(float value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(_bytes.Span.Slice(4, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Weighted"/>, from the values of the program.
+/// </summary>
+public readonly struct WeightedBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder>
+{
+    /// <summary>
+    /// The id.
+    /// </summary>
+    public required uint Id { get; init; }
+
+    /// <summary>
+    /// The weight.
+    /// </summary>
+    public required float Weight { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder>.Size => 8;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder, global::ProtoPacket.Test.Structs.Plain.WeightedBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder, global::ProtoPacket.Test.Structs.Plain.WeightedBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.WeightedBuilder From(global::ProtoPacket.Test.Structs.Plain.Weighted value)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WeightedBuilder
+        {
+            Id = value.Id,
+            Weight = value.Weight,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Plain.WeightedBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.Id, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<float, global::ProtoPacket.Codecs.F32Codec>(ref writer, value.Weight, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Weighted"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IWeightedView
+{
+    /// <summary>
+    /// The id.
+    /// </summary>
+    uint Id { get; }
+
+    /// <summary>
+    /// The weight.
+    /// </summary>
+    float Weight { get; }
 }

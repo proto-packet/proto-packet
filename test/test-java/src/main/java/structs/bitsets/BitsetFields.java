@@ -41,12 +41,16 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class BitsetFields implements Packet, Comparable<BitsetFields> {
+public final class BitsetFields implements Packet, Comparable<BitsetFields>, BitsetFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<BitsetFields> CODEC =
-            Named.struct(Codec.VARIABLE, BitsetFields::decode, BitsetFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    BitsetFields::decode,
+                    BitsetFieldsRef::validate,
+                    BitsetFields::readJson);
 
     private static final Codec<List<Bitset>> THREE_CODEC = Containers.list(Scalars.BITSET);
     private static final Codec<SortedMap<Bitset, Bitset>> FOUR_CODEC =

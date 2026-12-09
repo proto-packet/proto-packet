@@ -6,6 +6,8 @@
 
 namespace deprecated {
 
+class OldLabelBuf;
+
 /// A deprecated message.
 ///
 /// @deprecated
@@ -30,14 +32,106 @@ inline bool operator==(const OldLabel& a, const OldLabel& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const OldLabel& a, const OldLabel& b);
 
+/// A view of an encoded `OldLabel`, whose bytes were checked like decoding.
+class OldLabelRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OldLabelRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OldLabelRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `OldLabel`.
+    OldLabel decode() const;
+
+    /// Copies the bytes to a buf.
+    OldLabelBuf to_buf() const;
+
+    /// The text.
+    std::optional<std::string_view> text() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<OldLabelRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    OldLabelRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `OldLabel` that owns its bytes, which were checked like decoding.
+class OldLabelBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OldLabelBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `OldLabel`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<OldLabelBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OldLabelBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    OldLabelRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `OldLabel`.
+    OldLabel decode() const;
+
+    /// Sets the `text` field.
+    proto_packet::Error set_text(std::string_view value);
+
+    /// Clears the `text` field, so it is absent.
+    void clear_text();
+
+private:
+    friend class proto_packet::Result<OldLabelBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    OldLabelBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `OldLabel` to encode, whose values can be borrowed.
+struct OldLabelBuilder {
+    /// The text.
+    std::optional<std::string_view> text;
+};
+
 } // namespace deprecated
 
 namespace proto_packet::codec {
 
 /// The codec of `OldLabel`.
 template <>
-struct Type<::deprecated::OldLabel> : Traits {
+struct Type<::deprecated::OldLabel> : MessageTraits {
     using Value = ::deprecated::OldLabel;
+    using Ref = ::deprecated::OldLabelRef;
+    using Builder = ::deprecated::OldLabelBuilder;
 
     static constexpr std::array<std::uint16_t, 1> tags = {1};
 
@@ -46,6 +140,9 @@ struct Type<::deprecated::OldLabel> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

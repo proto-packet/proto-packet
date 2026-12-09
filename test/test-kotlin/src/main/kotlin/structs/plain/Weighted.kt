@@ -30,11 +30,11 @@ import io.github.protopacket.json.JsonWriter
 class Weighted
 private constructor(
     /** The id. */
-    val id: Int,
+    override val id: Int,
     /** The weight. */
-    val weight: Float,
+    override val weight: Float,
     unit: Unit,
-) : Packet, Comparable<Weighted> {
+) : Packet, Comparable<Weighted>, WeightedView {
     /** Creates a new [Weighted]. */
     constructor(id: Int, weight: Float) : this(id, Floats.normalize(weight), Unit)
 
@@ -90,7 +90,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Weighted> = Named.struct(8, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Weighted> =
+            Named.struct(
+                8,
+                ::decode,
+                { bytes, start, end, levels_ -> WeightedRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

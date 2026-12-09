@@ -3,17 +3,29 @@
  *
  * - The generated code imports it as `pp`.
  * - Each generated type is a type & a codec of the same name.
+ * - Each generated struct, message & variant has its view, its ref & its buf, & each struct its mut too.
  * - Each generated service is an interface & a class that dispatches its calls, which `fetchHandler` serves.
  *
  * @module
  */
 
+export { type Build, type Elements, MappedList, MappedMap, MappedSet, mapList, mapMap, mapSet } from './build.ts';
 export type { Codec, Elem, KeyText } from './codec.ts';
 export { array, list, map, nestedOption, option, set } from './collections.ts';
 export { PacketError, type Reason } from './error.ts';
 export { fetchHandler } from './http.ts';
 export { type Json, JsonNumber, JsonObject, parseJson } from './json.ts';
 export { MAX_LEVELS, Reader } from './reader.ts';
+export {
+  type CaseView,
+  copy,
+  MessageRef,
+  type PacketClass,
+  PacketRef,
+  unknownCaseView,
+  VariantBuf,
+  VariantRef,
+} from './refs.ts';
 export {
   bitset,
   bool,
@@ -91,4 +103,5 @@ export {
   variant,
   variantTag,
 } from './types.ts';
+export type { ListView, MapView, SetView } from './views.ts';
 export { bit, Writer } from './writer.ts';

@@ -31,12 +31,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class GreetRequest implements Packet, Comparable<GreetRequest> {
+public final class GreetRequest implements Packet, Comparable<GreetRequest>, GreetRequestView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<GreetRequest> CODEC =
-            Named.message(GreetRequest::decode, GreetRequest::readJson);
+            Named.message(GreetRequest::decode, GreetRequestRef::validate, GreetRequest::readJson);
 
     private String name;
     private List<UnknownField> unknownFields = List.of();

@@ -1,0 +1,11 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct whose ref has the name of another struct.
+struct Bad {
+    one: u8;
+}
+
+// A struct named like the ref of a struct.
+struct BadRef {
+    one: u8;
+}

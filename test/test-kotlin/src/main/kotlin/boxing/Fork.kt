@@ -30,11 +30,11 @@ import io.github.protopacket.json.JsonWriter
 class Fork
 private constructor(
     /** The value. */
-    val value: Int,
+    override val value: Int,
     /** The two branches. */
-    val branches: List<Fork>?,
+    override val branches: List<Fork>?,
     unit: Unit,
-) : Packet, Comparable<Fork> {
+) : Packet, Comparable<Fork>, ForkView {
     /** Creates a new [Fork]. */
     constructor(
         value: Int,
@@ -109,7 +109,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Fork> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Fork> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> ForkRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val BRANCHES_CODEC: Codec<List<Fork>> = Containers.array(Fork.CODEC, 2)
 

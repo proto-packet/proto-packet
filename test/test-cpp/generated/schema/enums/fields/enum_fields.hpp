@@ -29,6 +29,95 @@ inline std::strong_ordering operator<=>(const EnumFields& a, const EnumFields& b
     return proto_packet::compare(a.four, b.four);
 }
 
+inline proto_packet::Result<EnumFieldsRef> EnumFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::enums::fields::EnumFields>, EnumFieldsRef>(bytes);
+}
+
+inline EnumFields EnumFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::enums::fields::EnumFields>>(encoded_);
+}
+
+inline EnumFieldsBuf EnumFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<EnumFieldsBuf>(encoded_);
+}
+
+inline ::enums::colors::Color EnumFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Enum<::enums::colors::Color>>(encoded_.subspan(0, 2));
+}
+
+inline std::optional<::enums::colors::Color> EnumFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Option<proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_.subspan(2, 2));
+}
+
+inline std::uint8_t EnumFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(4, 1));
+}
+
+inline ::enums::colors::Level EnumFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Enum<::enums::colors::Level>>(encoded_.subspan(5, 2));
+}
+
+inline proto_packet::Result<EnumFieldsMut> EnumFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::enums::fields::EnumFields>, EnumFieldsMut>(bytes);
+}
+
+inline EnumFields EnumFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error EnumFieldsMut::set_one(::enums::colors::Color value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::enums::colors::Color>>(encoded_, 0, value);
+}
+
+inline proto_packet::Error EnumFieldsMut::set_two(::enums::colors::Color value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::enums::colors::Color>>(encoded_, 2, value);
+}
+
+inline void EnumFieldsMut::clear_two() {
+    proto_packet::codec::clear_fixed(encoded_, 2, 2);
+}
+
+inline proto_packet::Error EnumFieldsMut::set_three(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 4, value);
+}
+
+inline proto_packet::Error EnumFieldsMut::set_four(::enums::colors::Level value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::enums::colors::Level>>(encoded_, 5, value);
+}
+
+inline proto_packet::Result<EnumFieldsBuf> EnumFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::enums::fields::EnumFields>, EnumFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<EnumFieldsBuf> EnumFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::enums::fields::EnumFields>, EnumFieldsBuf>(source);
+}
+
+inline EnumFields EnumFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error EnumFieldsBuf::set_one(::enums::colors::Color value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::enums::colors::Color>>(encoded_, 0, value);
+}
+
+inline proto_packet::Error EnumFieldsBuf::set_two(::enums::colors::Color value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::enums::colors::Color>>(encoded_, 2, value);
+}
+
+inline void EnumFieldsBuf::clear_two() {
+    proto_packet::codec::clear_fixed(encoded_, 2, 2);
+}
+
+inline proto_packet::Error EnumFieldsBuf::set_three(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 4, value);
+}
+
+inline proto_packet::Error EnumFieldsBuf::set_four(::enums::colors::Level value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::enums::colors::Level>>(encoded_, 5, value);
+}
+
 } // namespace enums::fields
 
 namespace proto_packet::codec {
@@ -137,6 +226,29 @@ inline Error Type<::enums::fields::EnumFields>::read_json(JsonReader& in, Value&
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::enums::fields::EnumFields>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Enum<::enums::colors::Color>>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Option<Enum<::enums::colors::Color>>>(p + 2, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Enum<::enums::colors::Level>>(p + 5, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::enums::fields::EnumFields>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

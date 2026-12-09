@@ -45,14 +45,44 @@ impl ScriptGenerator {
     ///
     /// # Note
     /// - A struct, a message, an enum or a variant is a type & a codec with its name.
+    /// - A struct, a message or a variant has its forms too. (ex: `PointRef`)
     /// - A service is an interface with its name, & the class that dispatches its calls.
     pub(crate) fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
         match type_dec {
             TypeDec::Service(service) => {
                 vec![self.type_name(service), self.service_class_name(service)]
             }
-            _ => vec![self.type_name(type_dec)],
+            _ => std::iter::once(self.type_name(type_dec))
+                .chain(
+                    Self::form_suffixes(type_dec)
+                        .iter()
+                        .map(|suffix: &&str| self.form_name(type_dec, suffix)),
+                )
+                .collect(),
         }
+    }
+
+    /// Gets the suffixes of the names of the forms of the `type_dec`.
+    ///
+    /// # Note
+    /// - A struct, a message or a variant has a view, a ref & a buf, & a struct a mut too.
+    pub(crate) const fn form_suffixes(type_dec: &TypeDec) -> &'static [&'static str] {
+        match type_dec {
+            TypeDec::Struct(_) => &["View", "Ref", "Mut", "Buf"],
+            TypeDec::Message(_) | TypeDec::Variant(_) => &["View", "Ref", "Buf"],
+            TypeDec::Enum(_) | TypeDec::Service(_) => &[],
+        }
+    }
+
+    /// Gets the name in the code of the form with the `suffix` of the `type_dec`.
+    ///
+    /// # Note
+    /// - The name is the name of the type, or its rename, with the suffix. (ex: `PointRef`)
+    pub(crate) fn form_name<T>(&self, type_dec: &T, suffix: &str) -> String
+    where
+        T: WithConfig + WithTypeName,
+    {
+        format!("{}{suffix}", self.language().type_name(type_dec))
     }
 
     /// Gets the name in the code of the class that dispatches the calls of the `service`.

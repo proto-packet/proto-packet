@@ -17,11 +17,15 @@ namespace ProtoPacket.Test.Variants.Names;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class EmptyFormNames : global::System.IEquatable<global::ProtoPacket.Test.Variants.Names.EmptyFormNames>, global::System.IComparable<global::ProtoPacket.Test.Variants.Names.EmptyFormNames>
+public abstract partial class EmptyFormNames : global::System.IEquatable<global::ProtoPacket.Test.Variants.Names.EmptyFormNames>, global::System.IComparable<global::ProtoPacket.Test.Variants.Names.EmptyFormNames>, global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView
 {
     private EmptyFormNames()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.TagNumber => this switch { global::ProtoPacket.Test.Variants.Names.EmptyFormNames.Ref => 1, global::ProtoPacket.Test.Variants.Names.EmptyFormNames.View => 2, global::ProtoPacket.Test.Variants.Names.EmptyFormNames.Unrecognized item => item.TagNumber, _ => 0 };
+    bool global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.IsRef => this is global::ProtoPacket.Test.Variants.Names.EmptyFormNames.Ref;
+    bool global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.IsView => this is global::ProtoPacket.Test.Variants.Names.EmptyFormNames.View;
 
     /// <summary>
     /// Encodes the value.
@@ -202,7 +206,7 @@ public abstract partial class EmptyFormNames : global::System.IEquatable<global:
 /// <summary>
 /// The codec of <see cref="EmptyFormNames"/>.
 /// </summary>
-public readonly struct EmptyFormNamesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.Names.EmptyFormNames>
+public readonly struct EmptyFormNamesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.Names.EmptyFormNames, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -255,6 +259,33 @@ public readonly struct EmptyFormNamesCodec : global::ProtoPacket.Codecs.ICodec<g
             default:
                 return new global::ProtoPacket.Test.Variants.Names.EmptyFormNames.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.Check.Exact(field, 0);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.Check.Exact(field, 0);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef(source);
     }
 
     /// <summary>
@@ -385,4 +416,300 @@ public readonly struct EmptyFormNamesCodec : global::ProtoPacket.Codecs.ICodec<g
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="EmptyFormNames"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct EmptyFormNamesRef : global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal EmptyFormNamesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    /// <summary>
+    /// Checks if it is the <c>Ref</c> case.
+    /// </summary>
+    public bool IsRef => TagNumber == 1;
+
+    /// <summary>
+    /// Checks if it is the <c>View</c> case.
+    /// </summary>
+    public bool IsView => TagNumber == 2;
+
+    ushort global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.TagNumber => TagNumber;
+    bool global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.IsRef => IsRef;
+    bool global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.IsView => IsView;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.Names.EmptyFormNames, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Names.EmptyFormNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Names.EmptyFormNames, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="EmptyFormNames"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class EmptyFormNamesBuf : global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private EmptyFormNamesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.TagNumber => AsRef().TagNumber;
+    bool global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.IsRef => AsRef().IsRef;
+    bool global::ProtoPacket.Test.Variants.Names.IEmptyFormNamesView.IsView => AsRef().IsView;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static EmptyFormNamesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.Names.EmptyFormNames, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesCodec>(bytes);
+        return new EmptyFormNamesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static EmptyFormNamesBuf From(global::ProtoPacket.Test.Variants.Names.EmptyFormNames value)
+    {
+        return new EmptyFormNamesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Names.EmptyFormNames, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static EmptyFormNamesBuf From(global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef value)
+    {
+        return new EmptyFormNamesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.Names.EmptyFormNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Names.EmptyFormNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Names.EmptyFormNames, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Ref</c> case.
+    /// </summary>
+    public void SetRef()
+    {
+        global::ProtoPacket.Codecs.Variants.SetEmptyCase(ref _bytes, 1);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>View</c> case.
+    /// </summary>
+    public void SetView()
+    {
+        global::ProtoPacket.Codecs.Variants.SetEmptyCase(ref _bytes, 2);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="EmptyFormNames"/>, from the values of the program.
+/// </summary>
+public abstract class EmptyFormNamesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder>
+{
+    private EmptyFormNamesBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder From(global::ProtoPacket.Test.Variants.Names.EmptyFormNames value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Names.EmptyFormNames.Ref:
+                return new global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder.Ref();
+            case global::ProtoPacket.Test.Variants.Names.EmptyFormNames.View:
+                return new global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder.View();
+            case global::ProtoPacket.Test.Variants.Names.EmptyFormNames.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder.Ref:
+                writer.WriteU16(1);
+                break;
+            case global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder.View:
+                writer.WriteU16(2);
+                break;
+            case global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A case named like the ref of a type.
+    /// </summary>
+    public sealed class Ref : global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder
+    {
+    }
+
+    /// <summary>
+    /// A case named like the view of a type.
+    /// </summary>
+    public sealed class View : global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder
+    {
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.Names.EmptyFormNamesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="EmptyFormNames"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IEmptyFormNamesView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Checks if it is the <c>Ref</c> case.
+    /// </summary>
+    bool IsRef { get; }
+
+    /// <summary>
+    /// Checks if it is the <c>View</c> case.
+    /// </summary>
+    bool IsView { get; }
 }

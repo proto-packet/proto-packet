@@ -8,6 +8,8 @@
 
 namespace variants::shapes {
 
+class ShapeTwoBuf;
+
 /// A later version of the shape, with one more case.
 ///
 /// ```pps
@@ -64,6 +66,147 @@ inline bool operator==(const ShapeTwo& a, const ShapeTwo& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const ShapeTwo& a, const ShapeTwo& b);
 
+/// A view of an encoded `ShapeTwo`, whose bytes were checked like decoding.
+class ShapeTwoRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ShapeTwoRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ShapeTwoRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `ShapeTwo`.
+    ShapeTwo decode() const;
+
+    /// Copies the bytes to a buf.
+    ShapeTwoBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `Circle` case, if the variant is it.
+    std::optional<std::uint32_t> as_circle() const noexcept;
+
+    /// Gets the value of the `Square` case, if the variant is it.
+    std::optional<::structs::nested::PointRef> as_square() const noexcept;
+
+    /// Gets the value of the `Text` case, if the variant is it.
+    std::optional<std::string_view> as_text() const noexcept;
+
+    /// Gets the value of the `Flag` case, if the variant is it.
+    std::optional<bool> as_flag() const noexcept;
+
+    /// Gets the value of the `Polygon` case, if the variant is it.
+    std::optional<proto_packet::ListRef<proto_packet::codec::U32>> as_polygon() const noexcept;
+
+private:
+    friend class proto_packet::Result<ShapeTwoRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ShapeTwoRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `ShapeTwo` that owns its bytes, which were checked like decoding.
+class ShapeTwoBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ShapeTwoBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `ShapeTwo`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ShapeTwoBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ShapeTwoBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ShapeTwoRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `ShapeTwo`.
+    ShapeTwo decode() const;
+
+    /// Sets the variant to the `Circle` case.
+    proto_packet::Error set_circle(std::uint32_t value);
+
+    /// Sets the variant to the `Square` case.
+    template <typename S>
+    proto_packet::Error set_square(const S& value);
+
+    /// Sets the variant to the `Text` case.
+    proto_packet::Error set_text(std::string_view value);
+
+    /// Sets the variant to the `Flag` case.
+    proto_packet::Error set_flag(bool value);
+
+    /// Sets the variant to the `Polygon` case.
+    template <typename S>
+    proto_packet::Error set_polygon(const S& value);
+
+private:
+    friend class proto_packet::Result<ShapeTwoBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ShapeTwoBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `ShapeTwo` to encode, whose values can be borrowed.
+struct ShapeTwoBuilder {
+    /// A circle with its radius.
+    struct Circle {
+        std::uint32_t value = {};
+    };
+
+    /// A square with its corner.
+    struct Square {
+        ::structs::nested::Point value;
+    };
+
+    /// A text.
+    struct Text {
+        std::string_view value;
+    };
+
+    /// A flag.
+    struct Flag {
+        bool value = {};
+    };
+
+    /// A polygon with the lengths of its sides.
+    struct Polygon {
+        proto_packet::build::List<std::uint32_t> value;
+    };
+
+    /// The case.
+    std::variant<Circle, Square, Text, Flag, Polygon> value = Circle{};
+};
+
 } // namespace variants::shapes
 
 namespace proto_packet::codec {
@@ -72,6 +215,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::shapes::ShapeTwo> : VariantTraits {
     using Value = ::variants::shapes::ShapeTwo;
+    using Ref = ::variants::shapes::ShapeTwoRef;
+    using Builder = ::variants::shapes::ShapeTwoBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
 
@@ -80,6 +225,9 @@ struct Type<::variants::shapes::ShapeTwo> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

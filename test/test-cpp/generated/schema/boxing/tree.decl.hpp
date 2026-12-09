@@ -6,6 +6,8 @@
 
 namespace boxing {
 
+class TreeBuf;
+
 /// A message that holds itself.
 ///
 /// ```pps
@@ -40,14 +42,132 @@ inline bool operator==(const Tree& a, const Tree& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Tree& a, const Tree& b);
 
+/// A view of an encoded `Tree`, whose bytes were checked like decoding.
+class TreeRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TreeRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TreeRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Tree`.
+    Tree decode() const;
+
+    /// Copies the bytes to a buf.
+    TreeBuf to_buf() const;
+
+    /// The value.
+    std::optional<std::uint32_t> value() const noexcept;
+
+    /// The left branch.
+    std::optional<::boxing::TreeRef> left() const noexcept;
+
+    /// The right branch.
+    std::optional<::boxing::TreeRef> right() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<TreeRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TreeRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Tree` that owns its bytes, which were checked like decoding.
+class TreeBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TreeBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Tree`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TreeBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TreeBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TreeRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Tree`.
+    Tree decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+    /// Clears the `value` field, so it is absent.
+    void clear_value();
+
+    /// Sets the `left` field.
+    template <typename S>
+    proto_packet::Error set_left(const S& value);
+
+    /// Clears the `left` field, so it is absent.
+    void clear_left();
+
+    /// Sets the `right` field.
+    template <typename S>
+    proto_packet::Error set_right(const S& value);
+
+    /// Clears the `right` field, so it is absent.
+    void clear_right();
+
+private:
+    friend class proto_packet::Result<TreeBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TreeBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Tree` to encode, whose values can be borrowed.
+struct TreeBuilder {
+    /// The value.
+    std::optional<std::uint32_t> value;
+
+    /// The left branch.
+    std::optional<std::reference_wrapper<const ::boxing::TreeBuilder>> left;
+
+    /// The right branch.
+    std::optional<std::reference_wrapper<const ::boxing::TreeBuilder>> right;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
 
 /// The codec of `Tree`.
 template <>
-struct Type<::boxing::Tree> : Traits {
+struct Type<::boxing::Tree> : MessageTraits {
     using Value = ::boxing::Tree;
+    using Ref = ::boxing::TreeRef;
+    using Builder = ::boxing::TreeBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
 
@@ -56,6 +176,9 @@ struct Type<::boxing::Tree> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

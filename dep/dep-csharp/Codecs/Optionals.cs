@@ -28,7 +28,7 @@ public static class Optionals
     /// Gets the size of an optional value of the <typeparamref name="TCodec"/>.
     /// </summary>
     public static int Size<T, TCodec>()
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         if (TCodec.Size < 0)
         {
@@ -42,7 +42,7 @@ public static class Optionals
     /// </summary>
     public static void Write<T, TCodec>(
         ref PacketWriter writer, bool isPresent, T value, int levels)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         if (!TCodec.IsNeverZero)
         {
@@ -86,7 +86,7 @@ public static class Optionals
     /// </summary>
     public static void WriteField<T, TCodec>(
         ref PacketWriter writer, bool isPresent, T value, int levels)
-        where TCodec : ICodec<T>
+        where TCodec : IEncoder<T>
     {
         if (isPresent)
         {
@@ -141,6 +141,74 @@ public static class Optionals
             return TCodec.Compare(x, y);
         }
         return isXPresent.CompareTo(isYPresent);
+    }
+
+    /// <summary>
+    /// Validates an optional value, which is read like <see cref="Read"/>.
+    /// </summary>
+    /// <exception cref="PacketException">The bytes aren't the one encoding of a value.</exception>
+    public static void Validate<T, TRef, TCodec>(ReadOnlySpan<byte> source, int levels)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        if (TCodec.IsNeverZero)
+        {
+            if (!IsAbsent<T, TCodec>(source))
+            {
+                TCodec.Validate(source, levels);
+            }
+            return;
+        }
+        bool isInvalid = source.IsEmpty || source[0] > Present;
+        if (isInvalid || (source[0] == Absent && !IsAbsent<T, TCodec>(source[1..])))
+        {
+            throw new PacketException(PacketError.InvalidOptional);
+        }
+        if (source[0] == Present)
+        {
+            TCodec.Validate(source[1..], levels);
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of a valid optional value. Returns <c>false</c> if it is absent.
+    /// </summary>
+    public static bool ReadRef<T, TRef, TCodec>(ReadOnlyMemory<byte> source, out TRef value)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        value = default!;
+        if (TCodec.IsNeverZero)
+        {
+            if (IsAbsent<T, TCodec>(source.Span))
+            {
+                return false;
+            }
+            value = TCodec.ReadRef(source);
+            return true;
+        }
+        if (source.Span[0] == Absent)
+        {
+            return false;
+        }
+        value = TCodec.ReadRef(source[1..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Validates the optional value of a field, which is read like <see cref="ReadField"/>.
+    /// </summary>
+    /// <exception cref="PacketException">The bytes aren't the one encoding.</exception>
+    public static void ValidateField<T, TRef, TCodec>(
+        ReadOnlySpan<byte> source, bool isPresent, int levels)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        if (isPresent)
+        {
+            TCodec.Validate(source, levels);
+        }
+        else
+        {
+            Check.Absent(source, TCodec.Size);
+        }
     }
 
     /// <summary>

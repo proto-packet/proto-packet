@@ -7,6 +7,7 @@
  * @module
  */
 
+import { checkList, type MappedList } from './build.ts';
 import type { Codec } from './codec.ts';
 import { invalid, invalidJson, invalidValue } from './error.ts';
 import { f32Text, f64Text } from './floats.ts';
@@ -22,6 +23,7 @@ import {
   parseUuid,
   timeOfDayText,
 } from './text.ts';
+import { EncodedList, type ListView } from './views.ts';
 import { bit, codePoint, type Writer } from './writer.ts';
 
 /** The smallest `i64`. */
@@ -111,7 +113,7 @@ function smallInteger(
   max: number,
   write: (w: Writer, value: number) => void,
   read: (r: Reader, offset: number) => number,
-): Codec<number> {
+): Codec<number, number> {
   const fromJson = (json: Json): number => {
     if (!(json instanceof JsonNumber)) {
       throw invalidJson(`expected ${name}, got ${jsonType(json)}`);
@@ -138,6 +140,8 @@ function smallInteger(
     },
     write: (w: Writer, value: number): void => write(w, value),
     read: (r: Reader, start: number): number => read(r, start),
+    check: (): void => {},
+    view: (r: Reader, start: number): number => read(r, start),
     compare: compareNumbers,
     toJson: String,
     readJson: fromJson,
@@ -157,7 +161,7 @@ function bigInteger(
   signed: boolean,
   write: (w: Writer, value: bigint) => void,
   read: (r: Reader, offset: number) => bigint,
-): Codec<bigint> {
+): Codec<bigint, bigint> {
   const min: bigint = signed ? -(2n ** BigInt(bits - 1)) : 0n;
   const max: bigint = signed ? 2n ** BigInt(bits - 1) - 1n : 2n ** BigInt(bits) - 1n;
   const fromText = (text: string): bigint => {
@@ -172,6 +176,8 @@ function bigInteger(
     key: { text: String, parse: fromText },
     write: (w: Writer, value: bigint): void => write(w, value),
     read: (r: Reader, start: number): bigint => read(r, start),
+    check: (): void => {},
+    view: (r: Reader, start: number): bigint => read(r, start),
     compare: compareBigints,
     toJson: (value: bigint): string => '"' + value + '"',
     readJson: (json: Json): bigint => {
@@ -191,11 +197,13 @@ function bigInteger(
 }
 
 /** The codec of a `bool`, which is a byte on its own & a bit in a list, an array or a struct. */
-export const bool: Codec<boolean> = {
+export const bool: Codec<boolean, boolean> = {
   size: 1,
   kind: 'bool',
   write: (w: Writer, value: boolean): void => w.bool(value),
   read: (r: Reader, start: number): boolean => r.bool(start),
+  check: (r: Reader, start: number): void => void r.bool(start),
+  view: (r: Reader, start: number): boolean => r.bool(start),
   compare: compareBools,
   toJson: (value: boolean): string => (bit(value) === 1 ? 'true' : 'false'),
   readJson: (json: Json): boolean => {
@@ -207,7 +215,7 @@ export const bool: Codec<boolean> = {
 };
 
 /** The codec of a `u8`. */
-export const u8: Codec<number> = smallInteger(
+export const u8: Codec<number, number> = smallInteger(
   'a u8',
   1,
   0,
@@ -217,7 +225,7 @@ export const u8: Codec<number> = smallInteger(
 );
 
 /** The codec of a `u16`. */
-export const u16: Codec<number> = smallInteger(
+export const u16: Codec<number, number> = smallInteger(
   'a u16',
   2,
   0,
@@ -227,7 +235,7 @@ export const u16: Codec<number> = smallInteger(
 );
 
 /** The codec of a `u32`. */
-export const u32: Codec<number> = smallInteger(
+export const u32: Codec<number, number> = smallInteger(
   'a u32',
   4,
   0,
@@ -237,7 +245,7 @@ export const u32: Codec<number> = smallInteger(
 );
 
 /** The codec of an `i8`. */
-export const i8: Codec<number> = smallInteger(
+export const i8: Codec<number, number> = smallInteger(
   'an i8',
   1,
   -0x80,
@@ -247,7 +255,7 @@ export const i8: Codec<number> = smallInteger(
 );
 
 /** The codec of an `i16`. */
-export const i16: Codec<number> = smallInteger(
+export const i16: Codec<number, number> = smallInteger(
   'an i16',
   2,
   -0x8000,
@@ -257,7 +265,7 @@ export const i16: Codec<number> = smallInteger(
 );
 
 /** The codec of an `i32`. */
-export const i32: Codec<number> = smallInteger(
+export const i32: Codec<number, number> = smallInteger(
   'an i32',
   4,
   -0x8000_0000,
@@ -267,7 +275,7 @@ export const i32: Codec<number> = smallInteger(
 );
 
 /** The codec of a `u64`, which is a `bigint`. */
-export const u64: Codec<bigint> = bigInteger(
+export const u64: Codec<bigint, bigint> = bigInteger(
   'a u64',
   8,
   64,
@@ -277,7 +285,7 @@ export const u64: Codec<bigint> = bigInteger(
 );
 
 /** The codec of a `u128`, which is a `bigint`. */
-export const u128: Codec<bigint> = bigInteger(
+export const u128: Codec<bigint, bigint> = bigInteger(
   'a u128',
   16,
   128,
@@ -287,7 +295,7 @@ export const u128: Codec<bigint> = bigInteger(
 );
 
 /** The codec of an `i64`, which is a `bigint`. */
-export const i64: Codec<bigint> = bigInteger(
+export const i64: Codec<bigint, bigint> = bigInteger(
   'an i64',
   8,
   64,
@@ -297,7 +305,7 @@ export const i64: Codec<bigint> = bigInteger(
 );
 
 /** The codec of an `i128`, which is a `bigint`. */
-export const i128: Codec<bigint> = bigInteger(
+export const i128: Codec<bigint, bigint> = bigInteger(
   'an i128',
   16,
   128,
@@ -379,20 +387,24 @@ function integerToF32(value: bigint): number {
 }
 
 /** The codec of an `f32`, which is a number rounded to an `f32` when it is written. */
-export const f32: Codec<number> = {
+export const f32: Codec<number, number> = {
   size: 4,
   write: (w: Writer, value: number): void => w.f32(value),
   read: (r: Reader, start: number): number => r.f32(start),
+  check: (r: Reader, start: number): void => void r.f32(start),
+  view: (r: Reader, start: number): number => r.f32(start),
   compare: (a: number, b: number): number => compareNumbers(Math.fround(a), Math.fround(b)),
   toJson: (value: number): string => floatJson(Math.fround(value), f32Text),
   readJson: (json: Json): number => readFloat(json, 'an f32', Math.fround, integerToF32),
 };
 
 /** The codec of an `f64`. */
-export const f64: Codec<number> = {
+export const f64: Codec<number, number> = {
   size: 8,
   write: (w: Writer, value: number): void => w.f64(value),
   read: (r: Reader, start: number): number => r.f64(start),
+  check: (r: Reader, start: number): void => void r.f64(start),
+  view: (r: Reader, start: number): number => r.f64(start),
   compare: compareNumbers,
   toJson: (value: number): string => floatJson(value, f64Text),
   readJson: (json: Json): number => readFloat(json, 'an f64', (value: number): number => value, Number),
@@ -408,11 +420,13 @@ function parseChar(text: string): string {
 }
 
 /** The codec of a `char`, which is a string of one code point. */
-export const char: Codec<string> = {
+export const char: Codec<string, string> = {
   size: 4,
   key: { text: (value: string): string => value, parse: parseChar },
   write: (w: Writer, value: string): void => w.char(value),
   read: (r: Reader, start: number): string => r.char(start),
+  check: (r: Reader, start: number): void => void r.char(start),
+  view: (r: Reader, start: number): string => r.char(start),
   compare: (a: string, b: string): number => compareNumbers(codePoint(a), codePoint(b)),
   toJson: (value: string): string => {
     codePoint(value);
@@ -441,11 +455,13 @@ function wellFormed(value: string): string {
 }
 
 /** The codec of a `string`, which is well-formed. */
-export const string: Codec<string> = {
+export const string: Codec<string, string> = {
   size: -1,
   key: { text: wellFormed, parse: (text: string): string => text },
   write: (w: Writer, value: string): void => w.string(value),
   read: (r: Reader, start: number, end: number): string => r.string(start, end),
+  check: (r: Reader, start: number, end: number): void => r.utf8(start, end),
+  view: (r: Reader, start: number, end: number): string => r.string(start, end),
   compare: compareStrings,
   toJson: (value: string): string => stringJson(wellFormed(value)),
   readJson: (json: Json): string => readString(json, 'a string'),
@@ -469,11 +485,13 @@ function checkUuid(value: string): string {
 }
 
 /** The codec of a `uuid`, which is its lowercase hyphenated text. */
-export const uuid: Codec<string> = {
+export const uuid: Codec<string, string> = {
   size: 16,
   key: { text: checkUuid, parse: readUuid },
   write: (w: Writer, value: string): void => w.uuid(value),
   read: (r: Reader, start: number): string => r.uuid(start),
+  check: (): void => {},
+  view: (r: Reader, start: number): string => r.uuid(start),
   compare: (a: string, b: string): number => compareStrings(checkUuid(a), checkUuid(b)),
   toJson: (value: string): string => '"' + checkUuid(value) + '"',
   readJson: (json: Json): string => readUuid(readString(json, 'a uuid')),
@@ -497,11 +515,13 @@ function readDate(text: string): number {
 }
 
 /** The codec of a `date`: the days since 1970-01-01, & ISO 8601 text in JSON. */
-export const date: Codec<number> = {
+export const date: Codec<number, number> = {
   size: 4,
   key: { text: (value: number): string => dateText(checkDate(value)), parse: readDate },
   write: (w: Writer, value: number): void => w.date(value),
   read: (r: Reader, start: number): number => r.date(start),
+  check: (): void => {},
+  view: (r: Reader, start: number): number => r.date(start),
   compare: compareNumbers,
   toJson: (value: number): string => '"' + dateText(checkDate(value)) + '"',
   readJson: (json: Json): number => readDate(readString(json, 'a date')),
@@ -525,27 +545,29 @@ function readTimeOfDay(text: string): number {
 }
 
 /** The codec of a `timeofday`: the nanoseconds since midnight, & ISO 8601 text in JSON. */
-export const timeOfDay: Codec<number> = {
+export const timeOfDay: Codec<number, number> = {
   size: 8,
   key: { text: (value: number): string => timeOfDayText(checkTimeOfDay(value)), parse: readTimeOfDay },
   write: (w: Writer, value: number): void => w.timeOfDay(value),
   read: (r: Reader, start: number): number => r.timeOfDay(start),
+  check: (r: Reader, start: number): void => void r.timeOfDay(start),
+  view: (r: Reader, start: number): number => r.timeOfDay(start),
   compare: compareNumbers,
   toJson: (value: number): string => '"' + timeOfDayText(checkTimeOfDay(value)) + '"',
   readJson: (json: Json): number => readTimeOfDay(readString(json, 'a time of day')),
 };
 
 /** The codec of a `nanotime`, which is the nanoseconds since 1970-01-01 00:00:00 UTC. */
-export const nanotime: Codec<bigint> = i64;
+export const nanotime: Codec<bigint, bigint> = i64;
 
 /** The codec of a `microtime`, which is the microseconds since 1970-01-01 00:00:00 UTC. */
-export const microtime: Codec<bigint> = i64;
+export const microtime: Codec<bigint, bigint> = i64;
 
 /** The codec of a `millitime`, which is the milliseconds since 1970-01-01 00:00:00 UTC. */
-export const millitime: Codec<bigint> = i64;
+export const millitime: Codec<bigint, bigint> = i64;
 
 /** The codec of a `duration`, which is nanoseconds. */
-export const duration: Codec<bigint> = i64;
+export const duration: Codec<bigint, bigint> = i64;
 
 /** Checks the `value` is a list of `bool` values, & gets it. */
 export function checkBools(value: boolean[]): boolean[] {
@@ -559,21 +581,22 @@ export function checkBools(value: boolean[]): boolean[] {
 }
 
 /**
- * Writes the `values` as bits, 8 to a byte from the least significant bit.
+ * Writes the `count` of `values` as bits, 8 to a byte from the least significant bit.
  *
  * - The `marker` bit is after them when there is one.
  */
-export function writeBits(w: Writer, values: boolean[], marker: boolean): void {
-  const count: number = values.length + (marker ? 1 : 0);
-  const offset: number = w.reserve(Math.ceil(count / 8));
+export function writeBits(w: Writer, count: number, values: Iterable<boolean>, marker: boolean): void {
+  const offset: number = w.reserve(Math.ceil((count + (marker ? 1 : 0)) / 8));
   const bytes: Uint8Array = w.bytes;
-  for (let index: number = 0; index < values.length; index++) {
-    if (bit(values[index]!) === 1) {
+  let index: number = 0;
+  for (const value of values) {
+    if (bit(value) === 1) {
       bytes[offset + (index >> 3)]! |= 1 << (index & 7);
     }
+    index++;
   }
   if (marker) {
-    bytes[offset + (values.length >> 3)]! |= 1 << (values.length & 7);
+    bytes[offset + (count >> 3)]! |= 1 << (count & 7);
   }
 }
 
@@ -612,29 +635,40 @@ export function readBools(json: Json): boolean[] {
 }
 
 /**
+ * Checks the bits of a bitset from the `start` to the `end`, & gets their number.
+ *
+ * - The last byte has the marker bit after the last bit, & is never 0.
+ */
+export function bitsetLength(r: Reader, start: number, end: number): number {
+  if (start === end) {
+    return 0;
+  }
+  const last: number = r.bytes[end - 1]!;
+  if (last === 0 || (end - start === 1 && last === 1)) {
+    throw invalid('InvalidBitPadding');
+  }
+  return (end - start - 1) * 8 + 31 - Math.clz32(last);
+}
+
+/**
  * The codec of a `bitset`, & of a list of `bool` values, which is an array of bools.
  *
  * - The bits are 8 to a byte from the least significant bit.
  * - The last bit is followed by a 1 bit, & then 0 bits to the end of its byte.
  * - No bits are no bytes.
  */
-export const bitset: Codec<boolean[]> = {
+export const bitset: Codec<boolean[], ListView<boolean>> = {
   size: -1,
   write: (w: Writer, value: boolean[]): void => {
-    if (checkBools(value).length > 0) {
-      writeBits(w, value, true);
+    const values: boolean[] | MappedList<boolean> = checkList(value, 'an array of bools');
+    if (values.length > 0) {
+      writeBits(w, values.length, values, true);
     }
   },
-  read: (r: Reader, start: number, end: number): boolean[] => {
-    if (start === end) {
-      return [];
-    }
-    const last: number = r.bytes[end - 1]!;
-    if (last === 0 || (end - start === 1 && last === 1)) {
-      throw invalid('InvalidBitPadding');
-    }
-    return readBits(r, start, (end - start - 1) * 8 + 31 - Math.clz32(last));
-  },
+  read: (r: Reader, start: number, end: number): boolean[] => readBits(r, start, bitsetLength(r, start, end)),
+  check: (r: Reader, start: number, end: number): void => void bitsetLength(r, start, end),
+  view: (r: Reader, start: number, end: number): ListView<boolean> =>
+    new EncodedList<boolean>(r, undefined, start, end, 0, bitsetLength(r, start, end)),
   compare: compareBoolLists,
   toJson: boolsJson,
   readJson: readBools,
@@ -659,18 +693,20 @@ export function readBase64(json: Json): Uint8Array {
 }
 
 /** The codec of a list of `u8` values, which are bytes, & whose JSON is their base-64 text. */
-export const bytes: Codec<Uint8Array> = {
+export const bytes: Codec<Uint8Array, Uint8Array> = {
   size: -1,
   write: (w: Writer, value: Uint8Array): void => w.raw(checkBytes(value)),
   read: (r: Reader, start: number, end: number): Uint8Array => r.bytes.slice(start, end),
+  check: (): void => {},
+  view: (r: Reader, start: number, end: number): Uint8Array => r.bytes.subarray(start, end),
   compare: compareBytes,
   toJson: (value: Uint8Array): string => '"' + encodeBase64(checkBytes(value)) + '"',
   readJson: readBase64,
 };
 
 /** Creates the codec of an array of the `len` of `u8` values: bytes, & base-64 text in JSON. */
-export function byteArray(len: number): Codec<Uint8Array> {
-  const check = (value: Uint8Array): Uint8Array => {
+export function byteArray(len: number): Codec<Uint8Array, Uint8Array> {
+  const checkLen = (value: Uint8Array): Uint8Array => {
     if (checkBytes(value).length !== len) {
       throw invalidValue(`${len} bytes`);
     }
@@ -678,10 +714,12 @@ export function byteArray(len: number): Codec<Uint8Array> {
   };
   return {
     size: len,
-    write: (w: Writer, value: Uint8Array): void => w.raw(check(value)),
+    write: (w: Writer, value: Uint8Array): void => w.raw(checkLen(value)),
     read: (r: Reader, start: number): Uint8Array => r.bytes.slice(start, start + len),
+    check: (): void => {},
+    view: (r: Reader, start: number): Uint8Array => r.bytes.subarray(start, start + len),
     compare: compareBytes,
-    toJson: (value: Uint8Array): string => '"' + encodeBase64(check(value)) + '"',
+    toJson: (value: Uint8Array): string => '"' + encodeBase64(checkLen(value)) + '"',
     readJson: (json: Json): Uint8Array => {
       const value: Uint8Array = readBase64(json);
       if (value.length !== len) {

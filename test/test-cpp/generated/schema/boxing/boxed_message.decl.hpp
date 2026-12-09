@@ -7,6 +7,8 @@
 namespace boxing {
 
 struct Point;
+class PointRef;
+class BoxedMessageBuf;
 
 /// A message with boxed fields.
 ///
@@ -42,14 +44,132 @@ inline bool operator==(const BoxedMessage& a, const BoxedMessage& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const BoxedMessage& a, const BoxedMessage& b);
 
+/// A view of an encoded `BoxedMessage`, whose bytes were checked like decoding.
+class BoxedMessageRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BoxedMessageRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BoxedMessageRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `BoxedMessage`.
+    BoxedMessage decode() const;
+
+    /// Copies the bytes to a buf.
+    BoxedMessageBuf to_buf() const;
+
+    /// A boxed struct field.
+    std::optional<::boxing::PointRef> one() const noexcept;
+
+    /// A boxed array field.
+    std::optional<std::span<const std::uint8_t, 2>> two() const noexcept;
+
+    /// A boxed optional field.
+    std::optional<std::optional<::boxing::PointRef>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<BoxedMessageRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    BoxedMessageRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `BoxedMessage` that owns its bytes, which were checked like decoding.
+class BoxedMessageBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BoxedMessageBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `BoxedMessage`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<BoxedMessageBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BoxedMessageBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    BoxedMessageRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `BoxedMessage`.
+    BoxedMessage decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(std::span<const std::uint8_t, 2> value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+private:
+    friend class proto_packet::Result<BoxedMessageBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    BoxedMessageBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `BoxedMessage` to encode, whose values can be borrowed.
+struct BoxedMessageBuilder {
+    /// A boxed struct field.
+    std::optional<std::reference_wrapper<const ::boxing::Point>> one;
+
+    /// A boxed array field.
+    std::optional<std::span<const std::uint8_t, 2>> two;
+
+    /// A boxed optional field.
+    std::optional<std::optional<std::reference_wrapper<const ::boxing::Point>>> three;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
 
 /// The codec of `BoxedMessage`.
 template <>
-struct Type<::boxing::BoxedMessage> : Traits {
+struct Type<::boxing::BoxedMessage> : MessageTraits {
     using Value = ::boxing::BoxedMessage;
+    using Ref = ::boxing::BoxedMessageRef;
+    using Builder = ::boxing::BoxedMessageBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
 
@@ -58,6 +178,9 @@ struct Type<::boxing::BoxedMessage> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

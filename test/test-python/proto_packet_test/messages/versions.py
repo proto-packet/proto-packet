@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -72,6 +73,157 @@ class VersionTwo(pp.Message):
     """The notes."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class VersionOneView(typing.Protocol):
+    """The fields of a `VersionOne`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def id(self) -> int | None: ...
+
+    @property
+    def name(self) -> str | None: ...
+
+
+class VersionOneRef(pp.MessageRef[VersionOne]):
+    """The encoded bytes of a `VersionOne`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def id(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @property
+    def name(self) -> str | None:
+        value: str | None = self._get(1)
+        return value
+
+
+class VersionOneBuf(pp.MessageBuf[VersionOne, VersionOneView], VersionOneRef):
+    """The owned encoded bytes of a `VersionOne`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def id(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @id.setter
+    def id(self, value: int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def name(self) -> str | None:
+        value: str | None = self._get(1)
+        return value
+
+    @name.setter
+    def name(self, value: str | None) -> None:
+        self._set(1, value)
+
+
+class VersionTwoView(typing.Protocol):
+    """The fields of a `VersionTwo`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def is_new(self) -> bool | None: ...
+
+    @property
+    def id(self) -> int | None: ...
+
+    @property
+    def score(self) -> float | None: ...
+
+    @property
+    def name(self) -> str | None: ...
+
+    @property
+    def notes(self) -> pp.ListView[str] | None: ...
+
+
+class VersionTwoRef(pp.MessageRef[VersionTwo]):
+    """The encoded bytes of a `VersionTwo`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def is_new(self) -> bool | None:
+        value: bool | None = self._get(0)
+        return value
+
+    @property
+    def id(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @property
+    def score(self) -> float | None:
+        value: float | None = self._get(2)
+        return value
+
+    @property
+    def name(self) -> str | None:
+        value: str | None = self._get(3)
+        return value
+
+    @property
+    def notes(self) -> pp.ListRef[str] | None:
+        value: pp.ListRef[str] | None = self._get(4)
+        return value
+
+
+class VersionTwoBuf(pp.MessageBuf[VersionTwo, VersionTwoView], VersionTwoRef):
+    """The owned encoded bytes of a `VersionTwo`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def is_new(self) -> bool | None:
+        value: bool | None = self._get(0)
+        return value
+
+    @is_new.setter
+    def is_new(self, value: bool | None) -> None:
+        self._set(0, value)
+
+    @property
+    def id(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @id.setter
+    def id(self, value: int | None) -> None:
+        self._set(1, value)
+
+    @property
+    def score(self) -> float | None:
+        value: float | None = self._get(2)
+        return value
+
+    @score.setter
+    def score(self, value: float | None) -> None:
+        self._set(2, value)
+
+    @property
+    def name(self) -> str | None:
+        value: str | None = self._get(3)
+        return value
+
+    @name.setter
+    def name(self, value: str | None) -> None:
+        self._set(3, value)
+
+    @property
+    def notes(self) -> pp.ListRef[str] | None:
+        value: pp.ListRef[str] | None = self._get(4)
+        return value
+
+    @notes.setter
+    def notes(self, value: pp.ListView[str] | None) -> None:
+        self._set(4, value)
 
 
 class _VersionOne__Codec(pps.MessageCodec[VersionOne]):
@@ -177,8 +329,8 @@ class _VersionTwo__Codec(pps.MessageCodec[VersionTwo]):
         w.finish()
 
 
-_VersionOne = _VersionOne__Codec(VersionOne)
-_VersionTwo = _VersionTwo__Codec(VersionTwo)
+_VersionOne = _VersionOne__Codec(VersionOne, VersionOneRef)
+_VersionTwo = _VersionTwo__Codec(VersionTwo, VersionTwoRef)
 
 _VersionTwo__notes = pps.ListCodec(pps.STRING)
 

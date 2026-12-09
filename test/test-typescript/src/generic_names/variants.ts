@@ -21,7 +21,7 @@ export type A =
   | pp.UnknownCase;
 
 /** The codec of {@link A}, with its binary & JSON functions. */
-export const A: pp.Variant<A> = pp.variant({
+export const A: pp.Variant<A, ARef, ABuf> = pp.variant({
   cases: ['One:1'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -44,6 +44,22 @@ export const A: pp.Variant<A> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'One', value: r.u8(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'One':
@@ -59,6 +75,27 @@ export const A: pp.Variant<A> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link A}, which its native value & its forms have. */
+export type AView =
+  | {
+      /** A case. */
+      readonly case: 'One';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link A}, with its case & the view of its value. */
+export type ARef = pp.VariantRef<A> & AView;
+
+/** A buf of an encoded {@link A}, which owns its bytes & is set to a value. */
+export type ABuf = pp.VariantBuf<A> & AView;
+
+/** The class of the refs of {@link A}. */
+export const ARef: pp.PacketClass<A, ARef> = A.Ref;
+
+/** The class of the bufs of {@link A}. */
+export const ABuf: pp.PacketClass<A, ABuf> = A.Buf;
 
 /**
  * A variant with a case without a value, named like the generic param of a visitor.
@@ -86,7 +123,7 @@ export type E =
   | pp.UnknownCase;
 
 /** The codec of {@link E}, with its binary & JSON functions. */
-export const E: pp.Variant<E> = pp.variant({
+export const E: pp.Variant<E, ERef, EBuf> = pp.variant({
   cases: ['None:1', 'One:2'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -115,6 +152,27 @@ export const E: pp.Variant<E> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        r.exact(start + 2, end, 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'None' };
+      case 2:
+        return { case: 'One', value: r.u8(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'None':
@@ -135,3 +193,28 @@ export const E: pp.Variant<E> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link E}, which its native value & its forms have. */
+export type EView =
+  | {
+      /** A case without a value. */
+      readonly case: 'None';
+    }
+  | {
+      /** A case. */
+      readonly case: 'One';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link E}, with its case & the view of its value. */
+export type ERef = pp.VariantRef<E> & EView;
+
+/** A buf of an encoded {@link E}, which owns its bytes & is set to a value. */
+export type EBuf = pp.VariantBuf<E> & EView;
+
+/** The class of the refs of {@link E}. */
+export const ERef: pp.PacketClass<E, ERef> = E.Ref;
+
+/** The class of the bufs of {@link E}. */
+export const EBuf: pp.PacketClass<E, EBuf> = E.Buf;

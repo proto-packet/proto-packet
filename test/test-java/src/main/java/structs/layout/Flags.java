@@ -28,11 +28,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Flags implements Packet, Comparable<Flags> {
+public final class Flags implements Packet, Comparable<Flags>, FlagsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Flags> CODEC = Named.struct(2, Flags::decode, Flags::readJson);
+    public static final Codec<Flags> CODEC =
+            Named.struct(2, Flags::decode, FlagsRef::validate, Flags::readJson);
 
     private boolean set;
     private byte count;

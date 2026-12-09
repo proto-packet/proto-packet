@@ -33,6 +33,74 @@ inline std::strong_ordering operator<=>(const Expression& a, const Expression& b
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::Expression>>(a, b);
 }
 
+inline proto_packet::Result<ExpressionRef> ExpressionRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::Expression>, ExpressionRef>(bytes);
+}
+
+inline Expression ExpressionRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::Expression>>(encoded_);
+}
+
+inline ExpressionBuf ExpressionRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ExpressionBuf>(encoded_);
+}
+
+inline std::uint16_t ExpressionRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes ExpressionRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::int64_t> ExpressionRef::as_number() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::I64>(encoded_, 1);
+}
+
+inline std::optional<::boxing::ExpressionRef> ExpressionRef::as_negate() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Expression>>>(encoded_, 2);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::boxing::Expression>>> ExpressionRef::as_pair() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Expression>, 2>>>(encoded_, 3);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::boxing::Expression>>> ExpressionRef::as_all() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::List<proto_packet::codec::Type<::boxing::Expression>>>(encoded_, 4);
+}
+
+inline proto_packet::Result<ExpressionBuf> ExpressionBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::Expression>, ExpressionBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ExpressionBuf> ExpressionBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::Expression>, ExpressionBuf>(source);
+}
+
+inline Expression ExpressionBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ExpressionBuf::set_number(std::int64_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::I64>(encoded_, 1, value);
+}
+
+template <typename S>
+proto_packet::Error ExpressionBuf::set_negate(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Expression>>>(encoded_, 2, value);
+}
+
+template <typename S>
+proto_packet::Error ExpressionBuf::set_pair(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Expression>, 2>>>(encoded_, 3, value);
+}
+
+template <typename S>
+proto_packet::Error ExpressionBuf::set_all(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::List<proto_packet::codec::Type<::boxing::Expression>>>(encoded_, 4, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -206,6 +274,92 @@ inline Error Type<::boxing::Expression>::read_json(JsonReader& in, Value& value,
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::boxing::Expression>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<I64>(rest, levels);
+        }
+        case 2: {
+            return check_value<Boxed<Type<::boxing::Expression>>>(rest, levels);
+        }
+        case 3: {
+            return check_value<Boxed<Array<Type<::boxing::Expression>, 2>>>(rest, levels);
+        }
+        case 4: {
+            return check_value<List<Type<::boxing::Expression>>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::boxing::Expression>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<I64>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<Boxed<Type<::boxing::Expression>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 2: {
+            if (const Error error = measure_source<Boxed<Array<Type<::boxing::Expression>, 2>>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 3: {
+            if (const Error error = measure_source<List<Type<::boxing::Expression>>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::Expression>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<I64>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<Boxed<Type<::boxing::Expression>>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        case 2: {
+            return write_source<Boxed<Array<Type<::boxing::Expression>, 2>>>(std::get<2>(value.value).value, write_tag(out, 3));
+        }
+        default: {
+            return write_source<List<Type<::boxing::Expression>>>(std::get<3>(value.value).value, write_tag(out, 4));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

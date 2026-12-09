@@ -107,6 +107,140 @@ func (v *OldPoint) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// OldPointRef is a view of the encoded bytes of a [OldPoint], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type OldPointRef []byte
+
+// NewOldPointRef checks the bytes of a struct like its decoding, & views them.
+func NewOldPointRef(b []byte) (OldPointRef, error) {
+	if err := OldPointRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return OldPointRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r OldPointRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// X gets the field `x`.
+func (r OldPointRef) X() uint8 {
+	return protopacket.ReadUint8(r[0:1])
+}
+
+// Decode decodes the struct.
+func (r OldPointRef) Decode() OldPoint {
+	var v OldPoint
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r OldPointRef) Buf() OldPointBuf {
+	return OldPointBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r OldPointRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r OldPointRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// OldPointBuf owns the encoded bytes of a [OldPoint], which its setters change.
+type OldPointBuf struct {
+	b []byte
+}
+
+// NewOldPointBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewOldPointBuf(b []byte) (OldPointBuf, error) {
+	r, err := NewOldPointRef(b)
+	if err != nil {
+		return OldPointBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// OldPointBufOf encodes the struct into a buf.
+func OldPointBufOf(v *OldPoint) (OldPointBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return OldPointBuf{}, err
+	}
+	return OldPointBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *OldPointBuf) Ref() OldPointRef {
+	return OldPointRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *OldPointBuf) Decode() OldPoint {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *OldPointBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *OldPointBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetX sets the field `x`.
+func (b *OldPointBuf) SetX(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// OldPointMut is a view of the encoded bytes of a [OldPoint], which sets its fixed-size fields in place.
+type OldPointMut []byte
+
+// NewOldPointMut checks the bytes of a struct, & views them to set fields.
+func NewOldPointMut(b []byte) (OldPointMut, error) {
+	if err := OldPointRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return OldPointMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m OldPointMut) Ref() OldPointRef {
+	return OldPointRef(m)
+}
+
+// SetX sets the field `x`.
+func (m OldPointMut) SetX(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
+}
+
 // A struct that holds a deprecated struct, which the generated code uses without a warning.
 //
 //	struct Holder {
@@ -205,6 +339,143 @@ func (v *Holder) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Require(seen[0], "point")
 	r.Exit()
+}
+
+// HolderRef is a view of the encoded bytes of a [Holder], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type HolderRef []byte
+
+// NewHolderRef checks the bytes of a struct like its decoding, & views them.
+func NewHolderRef(b []byte) (HolderRef, error) {
+	if err := HolderRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return HolderRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r HolderRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 1); err != nil {
+		return err
+	}
+	if err := OldPointRef(r[0:1]).Validate(levels - 1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Point gets the field `point`.
+func (r HolderRef) Point() OldPointRef {
+	return protopacket.ReadRef[OldPointRef](r[0:1])
+}
+
+// Decode decodes the struct.
+func (r HolderRef) Decode() Holder {
+	var v Holder
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r HolderRef) Buf() HolderBuf {
+	return HolderBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r HolderRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r HolderRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// HolderBuf owns the encoded bytes of a [Holder], which its setters change.
+type HolderBuf struct {
+	b []byte
+}
+
+// NewHolderBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewHolderBuf(b []byte) (HolderBuf, error) {
+	r, err := NewHolderRef(b)
+	if err != nil {
+		return HolderBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// HolderBufOf encodes the struct into a buf.
+func HolderBufOf(v *Holder) (HolderBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return HolderBuf{}, err
+	}
+	return HolderBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *HolderBuf) Ref() HolderRef {
+	return HolderRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *HolderBuf) Decode() Holder {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *HolderBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *HolderBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetPoint sets the field `point`.
+func (b *HolderBuf) SetPoint(v OldPoint) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// HolderMut is a view of the encoded bytes of a [Holder], which sets its fixed-size fields in place.
+type HolderMut []byte
+
+// NewHolderMut checks the bytes of a struct, & views them to set fields.
+func NewHolderMut(b []byte) (HolderMut, error) {
+	if err := HolderRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return HolderMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m HolderMut) Ref() HolderRef {
+	return HolderRef(m)
+}
+
+// SetPoint sets the field `point`.
+func (m HolderMut) SetPoint(v OldPoint) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
 }
 
 // A struct with deprecated fields.
@@ -378,6 +649,274 @@ func (v *Sizes) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// SizesRef is a view of the encoded bytes of a [Sizes], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type SizesRef []byte
+
+// NewSizesRef checks the bytes of a struct like its decoding, & views them.
+func NewSizesRef(b []byte) (SizesRef, error) {
+	if err := SizesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return SizesRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r SizesRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 2, 0); err != nil {
+		return err
+	}
+	if s0 := r[2:]; len(s0) > 0 {
+		count0, err := protopacket.ListCount(s0)
+		if err != nil {
+			return err
+		}
+		for i0 := range count0 {
+			if err := protopacket.CheckString(protopacket.Element(s0[4:], count0, i0)); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Width gets the field `width`.
+func (r SizesRef) Width() uint8 {
+	return protopacket.ReadUint8(r[0:1])
+}
+
+// OldWidth gets the field `old_width`.
+func (r SizesRef) OldWidth() uint8 {
+	return protopacket.ReadUint8(r[1:2])
+}
+
+// OldNames gets the field `old_names`.
+func (r SizesRef) OldNames() protopacket.ListRef[string] {
+	return protopacket.NewListRef(r[2:], protopacket.SizeVariable, protopacket.ReadString)
+}
+
+// Decode decodes the struct.
+func (r SizesRef) Decode() Sizes {
+	var v Sizes
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r SizesRef) Buf() SizesBuf {
+	return SizesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r SizesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r SizesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// SizesBuf owns the encoded bytes of a [Sizes], which its setters change.
+type SizesBuf struct {
+	b []byte
+}
+
+// NewSizesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewSizesBuf(b []byte) (SizesBuf, error) {
+	r, err := NewSizesRef(b)
+	if err != nil {
+		return SizesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// SizesBufOf encodes the struct into a buf.
+func SizesBufOf(v *Sizes) (SizesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return SizesBuf{}, err
+	}
+	return SizesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *SizesBuf) Ref() SizesRef {
+	return SizesRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *SizesBuf) Decode() Sizes {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *SizesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *SizesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetWidth sets the field `width`.
+func (b *SizesBuf) SetWidth(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// SetOldWidth sets the field `old_width`.
+func (b *SizesBuf) SetOldWidth(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[1:2], value)
+	return nil
+}
+
+// SetOldNames sets the field `old_names`.
+func (b *SizesBuf) SetOldNames(v []string) error {
+	e := protopacket.FieldEncoder(nil)
+	if count0 := len(v); count0 > 0 {
+		start0 := e.Len()
+		e.Count(count0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range count0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			e.String(v[i0])
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 2, 0, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SizesMut is a view of the encoded bytes of a [Sizes], which sets its fixed-size fields in place.
+type SizesMut []byte
+
+// NewSizesMut checks the bytes of a struct, & views them to set fields.
+func NewSizesMut(b []byte) (SizesMut, error) {
+	if err := SizesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return SizesMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m SizesMut) Ref() SizesRef {
+	return SizesRef(m)
+}
+
+// SetWidth sets the field `width`.
+func (m SizesMut) SetWidth(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
+}
+
+// SetOldWidth sets the field `old_width`.
+func (m SizesMut) SetOldWidth(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[1:2], value)
+	return nil
+}
+
+// SizesBuilder has the fields of a [Sizes], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type SizesBuilder struct {
+	// The width.
+	Width uint8
+
+	// The old width. Use the width instead.
+	//
+	// Deprecated: the schema deprecates it.
+	OldWidth uint8
+
+	// The old names, with element setters.
+	//
+	// Deprecated: the schema deprecates it.
+	OldNames protopacket.Elements[string]
+}
+
+// MarshalBinary encodes the struct.
+func (v *SizesBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *SizesBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *SizesBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	e.Uint8(v.Width)
+	e.Uint8(v.OldWidth)
+	if count0 := protopacket.Len(v.OldNames); count0 > 0 {
+		start0 := e.Len()
+		e.Count(count0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range count0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			el0 := v.OldNames.At(i0)
+			e.String(el0)
+		}
+		e.Limit(start0)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// SizesBuilderOf gets the builder of the struct, which reads its fields.
+func SizesBuilderOf(v *Sizes) SizesBuilder {
+	var b SizesBuilder
+	b.Width = v.Width
+	b.OldWidth = v.OldWidth
+	b.OldNames = protopacket.Slice[string](v.OldNames)
+	return b
+}
+
 // A deprecated message.
 //
 // Deprecated: the schema deprecates it.
@@ -517,6 +1056,130 @@ func (v *OldLabel) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// OldLabelRef is a view of the encoded bytes of a [OldLabel], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type OldLabelRef []byte
+
+// NewOldLabelRef checks the bytes of a message like its decoding, & views them.
+func NewOldLabelRef(b []byte) (OldLabelRef, error) {
+	if err := OldLabelRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return OldLabelRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r OldLabelRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Text gets the field `text`, if it is present.
+func (r OldLabelRef) Text() protopacket.Option[string] {
+	return protopacket.ReadField(r, 1, protopacket.ReadString)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r OldLabelRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1)
+}
+
+// Decode decodes the message.
+func (r OldLabelRef) Decode() OldLabel {
+	var v OldLabel
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r OldLabelRef) Buf() OldLabelBuf {
+	return OldLabelBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r OldLabelRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r OldLabelRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// OldLabelBuf owns the encoded bytes of a [OldLabel], which its setters change.
+type OldLabelBuf struct {
+	b []byte
+}
+
+// NewOldLabelBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewOldLabelBuf(b []byte) (OldLabelBuf, error) {
+	r, err := NewOldLabelRef(b)
+	if err != nil {
+		return OldLabelBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// OldLabelBufOf encodes the message into a buf.
+func OldLabelBufOf(v *OldLabel) (OldLabelBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return OldLabelBuf{}, err
+	}
+	return OldLabelBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *OldLabelBuf) Ref() OldLabelRef {
+	return OldLabelRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *OldLabelBuf) Decode() OldLabel {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *OldLabelBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *OldLabelBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetText sets the field `text`, or removes it when it is absent.
+func (b *OldLabelBuf) SetText(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }
 
 // A message with a deprecated field.
@@ -692,6 +1355,157 @@ func (v *Label) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// LabelRef is a view of the encoded bytes of a [Label], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type LabelRef []byte
+
+// NewLabelRef checks the bytes of a message like its decoding, & views them.
+func NewLabelRef(b []byte) (LabelRef, error) {
+	if err := LabelRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return LabelRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r LabelRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		case 2:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Text gets the field `text`, if it is present.
+func (r LabelRef) Text() protopacket.Option[string] {
+	return protopacket.ReadField(r, 1, protopacket.ReadString)
+}
+
+// OldText gets the field `old_text`, if it is present.
+func (r LabelRef) OldText() protopacket.Option[string] {
+	return protopacket.ReadField(r, 2, protopacket.ReadString)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r LabelRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2)
+}
+
+// Decode decodes the message.
+func (r LabelRef) Decode() Label {
+	var v Label
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r LabelRef) Buf() LabelBuf {
+	return LabelBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r LabelRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r LabelRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// LabelBuf owns the encoded bytes of a [Label], which its setters change.
+type LabelBuf struct {
+	b []byte
+}
+
+// NewLabelBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewLabelBuf(b []byte) (LabelBuf, error) {
+	r, err := NewLabelRef(b)
+	if err != nil {
+		return LabelBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// LabelBufOf encodes the message into a buf.
+func LabelBufOf(v *Label) (LabelBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return LabelBuf{}, err
+	}
+	return LabelBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *LabelBuf) Ref() LabelRef {
+	return LabelRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *LabelBuf) Decode() Label {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *LabelBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *LabelBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetText sets the field `text`, or removes it when it is absent.
+func (b *LabelBuf) SetText(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetOldText sets the field `old_text`, or removes it when it is absent.
+func (b *LabelBuf) SetOldText(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }
 
 // An enum with a deprecated case.
@@ -1043,6 +1857,168 @@ func DecodeAmountJSON(r *protopacket.JSONReader, dst *Amount) {
 	r.Exit()
 }
 
+// AmountRef is a view of the encoded bytes of a [Amount], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type AmountRef []byte
+
+// NewAmountRef checks the bytes of a variant like its decoding, & views them.
+func NewAmountRef(b []byte) (AmountRef, error) {
+	if err := AmountRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return AmountRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r AmountRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 4); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 2); err != nil {
+			return err
+		}
+	case 3:
+		if err := protopacket.CheckLen(b, 0); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r AmountRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r AmountRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Number gets the value of the case `Number`, if it is the case.
+func (r AmountRef) Number() (value uint32, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.DecodeUint32(r[2:]), true
+}
+
+// OldNumber gets the value of the case `OldNumber`, if it is the case.
+func (r AmountRef) OldNumber() (value uint16, ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.DecodeUint16(r[2:]), true
+}
+
+// Nothing checks if it is the case `Nothing`.
+func (r AmountRef) Nothing() bool {
+	return r.Tag() == 3
+}
+
+// Decode decodes the variant.
+func (r AmountRef) Decode() Amount {
+	var v Amount
+	protopacket.Must(DecodeAmountPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r AmountRef) Buf() AmountBuf {
+	return AmountBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r AmountRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r AmountRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// AmountBuf owns the encoded bytes of a [Amount], which its setters change.
+type AmountBuf struct {
+	b []byte
+}
+
+// NewAmountBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewAmountBuf(b []byte) (AmountBuf, error) {
+	r, err := NewAmountRef(b)
+	if err != nil {
+		return AmountBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// AmountBufOf encodes the variant into a buf.
+func AmountBufOf(v Amount) (AmountBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return AmountBuf{}, err
+	}
+	return AmountBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *AmountBuf) Ref() AmountRef {
+	return AmountRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *AmountBuf) Decode() Amount {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *AmountBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *AmountBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetNumber sets the case `Number`.
+func (b *AmountBuf) SetNumber(v uint32) error {
+	set, err := protopacket.MarshalVariant(&AmountNumber{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetOldNumber sets the case `OldNumber`.
+func (b *AmountBuf) SetOldNumber(v uint16) error {
+	set, err := protopacket.MarshalVariant(&AmountOldNumber{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNothing sets the case `Nothing`.
+func (b *AmountBuf) SetNothing() error {
+	set, err := protopacket.MarshalVariant(&AmountNothing{})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A deprecated service. Use a greeter instead.
 //
 // Deprecated: the schema deprecates it.
@@ -1317,4 +2293,129 @@ func (v *Keyword) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Require(seen[0], "deprecated")
 	r.Exit()
+}
+
+// KeywordRef is a view of the encoded bytes of a [Keyword], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type KeywordRef []byte
+
+// NewKeywordRef checks the bytes of a struct like its decoding, & views them.
+func NewKeywordRef(b []byte) (KeywordRef, error) {
+	if err := KeywordRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return KeywordRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r KeywordRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[0], 1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Deprecated gets the field `deprecated`.
+func (r KeywordRef) Deprecated() bool {
+	return protopacket.GetBit(r[0], 0)
+}
+
+// Decode decodes the struct.
+func (r KeywordRef) Decode() Keyword {
+	var v Keyword
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r KeywordRef) Buf() KeywordBuf {
+	return KeywordBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r KeywordRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r KeywordRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// KeywordBuf owns the encoded bytes of a [Keyword], which its setters change.
+type KeywordBuf struct {
+	b []byte
+}
+
+// NewKeywordBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewKeywordBuf(b []byte) (KeywordBuf, error) {
+	r, err := NewKeywordRef(b)
+	if err != nil {
+		return KeywordBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// KeywordBufOf encodes the struct into a buf.
+func KeywordBufOf(v *Keyword) (KeywordBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return KeywordBuf{}, err
+	}
+	return KeywordBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *KeywordBuf) Ref() KeywordRef {
+	return KeywordRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *KeywordBuf) Decode() Keyword {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *KeywordBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *KeywordBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetDeprecated sets the field `deprecated`.
+func (b *KeywordBuf) SetDeprecated(v bool) error {
+	protopacket.SetBit(b.b, 0, 0, v)
+	return nil
+}
+
+// KeywordMut is a view of the encoded bytes of a [Keyword], which sets its fixed-size fields in place.
+type KeywordMut []byte
+
+// NewKeywordMut checks the bytes of a struct, & views them to set fields.
+func NewKeywordMut(b []byte) (KeywordMut, error) {
+	if err := KeywordRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return KeywordMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m KeywordMut) Ref() KeywordRef {
+	return KeywordRef(m)
+}
+
+// SetDeprecated sets the field `deprecated`.
+func (m KeywordMut) SetDeprecated(v bool) error {
+	protopacket.SetBit(m, 0, 0, v)
+	return nil
 }

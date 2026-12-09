@@ -1,6 +1,6 @@
 use crate::escape;
 use crate::java::JavaGenerator;
-use crate::jvm::{JvmContext, NamedType};
+use crate::jvm::{Form, JvmContext, NamedType};
 use proto_packet_tree::QualifiedName;
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
@@ -125,6 +125,15 @@ impl JavaFile<'_> {
             self.uses_deprecated.set(true);
         }
         self.name(named.full_name().as_str())
+    }
+
+    /// Gets the name the code of the file uses for the `form` of the project type with the `name`.
+    pub(crate) fn form(&self, name: &QualifiedName, form: Form) -> String {
+        let named: &NamedType = self.context.named(name);
+        if named.is_deprecated {
+            self.uses_deprecated.set(true);
+        }
+        self.name(format!("{}.{}", named.package, form.name(named.name.as_str())).as_str())
     }
 
     /// Gets the name of the runtime type with the `path` from the runtime package.

@@ -30,11 +30,11 @@ import io.github.protopacket.json.JsonWriter
 class FloatFields
 private constructor(
     /** An `f32` field. */
-    val one: Float,
+    override val one: Float,
     /** An `f64` field. */
-    val two: Double,
+    override val two: Double,
     unit: Unit,
-) : Packet, Comparable<FloatFields> {
+) : Packet, Comparable<FloatFields>, FloatFieldsView {
     /** Creates a new [FloatFields]. */
     constructor(one: Float, two: Double) : this(Floats.normalize(one), Floats.normalize(two), Unit)
 
@@ -92,7 +92,16 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<FloatFields> = Named.struct(12, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<FloatFields> =
+            Named.struct(
+                12,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    FloatFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

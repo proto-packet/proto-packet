@@ -6,6 +6,8 @@
 
 namespace renames {
 
+class CamelBuf;
+
 /// A struct with a mixed-case field renamed to snake case in Rust.
 ///
 /// ```pps
@@ -27,6 +29,125 @@ inline bool operator==(const Camel& a, const Camel& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Camel& a, const Camel& b);
 
+/// A view of an encoded `Camel`, whose bytes were checked like decoding.
+class CamelRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<CamelRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    CamelRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Camel`.
+    Camel decode() const;
+
+    /// Copies the bytes to a buf.
+    CamelBuf to_buf() const;
+
+    /// A field renamed to snake case.
+    std::uint8_t fooBar() const noexcept;
+
+private:
+    friend class proto_packet::Result<CamelRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    CamelRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Camel` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class CamelMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<CamelMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    CamelMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    CamelRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Camel`.
+    Camel decode() const;
+
+    /// Sets the `fooBar` field.
+    proto_packet::Error set_foo_bar(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<CamelMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    CamelMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Camel` that owns its bytes, which were checked like decoding.
+class CamelBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<CamelBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Camel`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<CamelBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    CamelBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    CamelRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    CamelMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Camel`.
+    Camel decode() const;
+
+    /// Sets the `fooBar` field.
+    proto_packet::Error set_foo_bar(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<CamelBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    CamelBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace renames
 
 namespace proto_packet::codec {
@@ -35,6 +156,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::renames::Camel> : FixedTraits<1> {
     using Value = ::renames::Camel;
+    using Ref = ::renames::CamelRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -42,6 +164,8 @@ struct Type<::renames::Camel> : FixedTraits<1> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

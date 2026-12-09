@@ -131,6 +131,7 @@ impl CGenerator {
         let descriptor: String = context.descriptor(c_type);
         let name: &str = descriptor.strip_suffix("_type").unwrap_or(&descriptor);
         let base = |base: &CType| -> String { format!("&{}", context.descriptor(base)) };
+        let view: String = format!("offsetof({}, value)", context.view_type(c_type));
         Some(match c_type {
             CType::List(element) => ("PP_KIND_LIST", "pp_list_info", vec![base(element)]),
             CType::Set(element) => ("PP_KIND_SET", "pp_list_info", vec![base(element)]),
@@ -149,18 +150,18 @@ impl CGenerator {
                 (
                     "PP_KIND_OPTION",
                     "pp_option_info",
-                    vec![base(value), offset],
+                    vec![base(value), offset, view],
                 )
             }
             CType::OptionBox(value) => (
                 "PP_KIND_OPTION_BOX",
                 "pp_option_info",
-                vec![base(value), "0".to_string()],
+                vec![base(value), "0".to_string(), view],
             ),
             CType::Boxed(value) => (
                 "PP_KIND_BOX",
                 "pp_option_info",
-                vec![base(value), "0".to_string()],
+                vec![base(value), "0".to_string(), "0".to_string()],
             ),
             CType::Scalar(_) | CType::Named(_) => return None,
         })

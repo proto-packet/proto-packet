@@ -34,11 +34,12 @@ import java.util.Optional;
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public final class OldLabel implements Packet, Comparable<OldLabel> {
+public final class OldLabel implements Packet, Comparable<OldLabel>, OldLabelView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<OldLabel> CODEC = Named.message(OldLabel::decode, OldLabel::readJson);
+    public static final Codec<OldLabel> CODEC =
+            Named.message(OldLabel::decode, OldLabelRef::validate, OldLabel::readJson);
 
     private String text;
     private List<UnknownField> unknownFields = List.of();

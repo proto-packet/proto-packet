@@ -39,12 +39,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class BoxedMessage implements Packet, Comparable<BoxedMessage> {
+public final class BoxedMessage implements Packet, Comparable<BoxedMessage>, BoxedMessageView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<BoxedMessage> CODEC =
-            Named.message(BoxedMessage::decode, BoxedMessage::readJson);
+            Named.message(BoxedMessage::decode, BoxedMessageRef::validate, BoxedMessage::readJson);
 
     private static final Codec<ByteList> TWO_CODEC = Lists.u8List(2);
     private static final Codec<Optional<Point>> THREE_CODEC = Containers.option(Point.CODEC);

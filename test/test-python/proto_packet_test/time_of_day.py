@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -121,6 +122,231 @@ class TimeOfDayCaseUnrecognized(TimeOfDayCase):
     """The encoded value."""
 
 
+class HoursView(typing.Protocol):
+    """The fields of a `Hours`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def opens(self) -> pp.TimeOfDay: ...
+
+    @property
+    def closes(self) -> pp.TimeOfDay: ...
+
+
+class HoursRef(pp.StructRef[Hours]):
+    """The encoded bytes of a `Hours`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def opens(self) -> pp.TimeOfDay:
+        value: pp.TimeOfDay = self._get(0)
+        return value
+
+    @property
+    def closes(self) -> pp.TimeOfDay:
+        value: pp.TimeOfDay = self._get(1)
+        return value
+
+
+class HoursMut(pp.StructMut[Hours], HoursRef):
+    """The encoded bytes of a `Hours` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def opens(self) -> pp.TimeOfDay:
+        value: pp.TimeOfDay = self._get(0)
+        return value
+
+    @opens.setter
+    def opens(self, value: pp.TimeOfDay) -> None:
+        self._set(0, value)
+
+    @property
+    def closes(self) -> pp.TimeOfDay:
+        value: pp.TimeOfDay = self._get(1)
+        return value
+
+    @closes.setter
+    def closes(self, value: pp.TimeOfDay) -> None:
+        self._set(1, value)
+
+
+class HoursBuf(pp.StructBuf[Hours, HoursView], HoursMut):
+    """The owned encoded bytes of a `Hours`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class TimeOfDayFieldsView(typing.Protocol):
+    """The fields of a `TimeOfDayFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.TimeOfDay: ...
+
+    @property
+    def two(self) -> pp.TimeOfDay | None: ...
+
+    @property
+    def three(self) -> pp.ListView[pp.TimeOfDay]: ...
+
+    @property
+    def four(self) -> pp.ListView[pp.TimeOfDay]: ...
+
+    @property
+    def five(self) -> pp.ListView[HoursView]: ...
+
+
+class TimeOfDayFieldsRef(pp.StructRef[TimeOfDayFields]):
+    """The encoded bytes of a `TimeOfDayFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.TimeOfDay:
+        value: pp.TimeOfDay = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.TimeOfDay | None:
+        value: pp.TimeOfDay | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.ListRef[pp.TimeOfDay]:
+        value: pp.ListRef[pp.TimeOfDay] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.ListRef[pp.TimeOfDay]:
+        value: pp.ListRef[pp.TimeOfDay] = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.ListRef[HoursRef]:
+        value: pp.ListRef[HoursRef] = self._get(4)
+        return value
+
+
+class TimeOfDayFieldsMut(pp.StructMut[TimeOfDayFields], TimeOfDayFieldsRef):
+    """The encoded bytes of a `TimeOfDayFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.TimeOfDay:
+        value: pp.TimeOfDay = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.TimeOfDay) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.TimeOfDay | None:
+        value: pp.TimeOfDay | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.TimeOfDay | None) -> None:
+        self._set(1, value)
+
+    @property
+    def four(self) -> pp.ListRef[pp.TimeOfDay]:
+        value: pp.ListRef[pp.TimeOfDay] = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.ListView[pp.TimeOfDay]) -> None:
+        self._set(3, value)
+
+
+class TimeOfDayFieldsBuf(
+    pp.StructBuf[TimeOfDayFields, TimeOfDayFieldsView], TimeOfDayFieldsMut
+):
+    """The owned encoded bytes of a `TimeOfDayFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def three(self) -> pp.ListRef[pp.TimeOfDay]:
+        value: pp.ListRef[pp.TimeOfDay] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.ListView[pp.TimeOfDay]) -> None:
+        self._set(2, value)
+
+    @property
+    def five(self) -> pp.ListRef[HoursRef]:
+        value: pp.ListRef[HoursRef] = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.ListView[HoursView]) -> None:
+        self._set(4, value)
+
+
+class TimeOfDayMessageView(typing.Protocol):
+    """The fields of a `TimeOfDayMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.TimeOfDay | None: ...
+
+
+class TimeOfDayMessageRef(pp.MessageRef[TimeOfDayMessage]):
+    """The encoded bytes of a `TimeOfDayMessage`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.TimeOfDay | None:
+        value: pp.TimeOfDay | None = self._get(0)
+        return value
+
+
+class TimeOfDayMessageBuf(
+    pp.MessageBuf[TimeOfDayMessage, TimeOfDayMessageView], TimeOfDayMessageRef
+):
+    """The owned encoded bytes of a `TimeOfDayMessage`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.TimeOfDay | None:
+        value: pp.TimeOfDay | None = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.TimeOfDay | None) -> None:
+        self._set(0, value)
+
+
+type TimeOfDayCaseView = TimeOfDayCase | TimeOfDayCaseRef
+"""A `TimeOfDayCase`, or its encoded bytes."""
+
+
+class TimeOfDayCaseRef(pp.VariantRef[TimeOfDayCase]):
+    """The encoded bytes of a `TimeOfDayCase`, read in place."""
+
+    __slots__ = ()
+
+    def as_one(self) -> pp.TimeOfDay | None:
+        value: pp.TimeOfDay | None = self._case(1)
+        return value
+
+
+class TimeOfDayCaseBuf(
+    pp.VariantBuf[TimeOfDayCase, TimeOfDayCaseView], TimeOfDayCaseRef
+):
+    """The owned encoded bytes of a `TimeOfDayCase`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_one(self, value: pp.TimeOfDay) -> None:
+        self._set_case(1, value)
+
+
 class _Hours__Codec(pps.StructCodec[Hours]):
     __slots__ = ()
 
@@ -205,10 +431,19 @@ class _TimeOfDayMessage__Codec(pps.MessageCodec[TimeOfDayMessage]):
         w.finish()
 
 
-_Hours = _Hours__Codec(Hours, 16)
-_TimeOfDayFields = _TimeOfDayFields__Codec(TimeOfDayFields, None)
-_TimeOfDayMessage = _TimeOfDayMessage__Codec(TimeOfDayMessage)
-_TimeOfDayCase = pps.VariantCodec(TimeOfDayCase, TimeOfDayCaseUnrecognized)
+_Hours = _Hours__Codec(Hours, HoursRef, 16)
+_TimeOfDayFields = _TimeOfDayFields__Codec(
+    TimeOfDayFields,
+    TimeOfDayFieldsRef,
+    None,
+    33,
+)
+_TimeOfDayMessage = _TimeOfDayMessage__Codec(TimeOfDayMessage, TimeOfDayMessageRef)
+_TimeOfDayCase = pps.VariantCodec(
+    TimeOfDayCase,
+    TimeOfDayCaseUnrecognized,
+    TimeOfDayCaseRef,
+)
 
 _Hours__S0 = struct.Struct("<QQ")
 _TimeOfDayFields__three = pps.ListCodec(pps.TIME_OF_DAY)
@@ -219,15 +454,15 @@ _TimeOfDayFields__S1 = struct.Struct("<BI")
 _TimeOfDayFields__E = struct.Struct("<1I")
 
 _Hours.define(
-    pps.Field("opens", "opens", pps.TIME_OF_DAY),
-    pps.Field("closes", "closes", pps.TIME_OF_DAY),
+    pps.Field("opens", "opens", pps.TIME_OF_DAY, at=0),
+    pps.Field("closes", "closes", pps.TIME_OF_DAY, at=8),
 )
 _TimeOfDayFields.define(
-    pps.Field("one", "one", pps.TIME_OF_DAY),
-    pps.Field("two", "two", pps.TIME_OF_DAY, optional=True),
-    pps.Field("three", "three", _TimeOfDayFields__three),
-    pps.Field("four", "four", _TimeOfDayFields__four),
-    pps.Field("five", "five", _TimeOfDayFields__five),
+    pps.Field("one", "one", pps.TIME_OF_DAY, at=0),
+    pps.Field("two", "two", pps.TIME_OF_DAY, optional=True, at=8, flag=256),
+    pps.Field("three", "three", _TimeOfDayFields__three, entry=0),
+    pps.Field("four", "four", _TimeOfDayFields__four, at=16),
+    pps.Field("five", "five", _TimeOfDayFields__five, entry=1),
 )
 _TimeOfDayMessage.define(
     pps.Field("one", "one", pps.TIME_OF_DAY, tag=1),

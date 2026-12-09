@@ -1,6 +1,6 @@
 use crate::ProjectLayout;
-use proto_packet_tree::{QualifiedName, QualifiedNameRef};
-use std::collections::BTreeMap;
+use proto_packet_tree::{QualifiedName, QualifiedNameRef, TypeTag};
+use std::collections::{BTreeMap, BTreeSet};
 
 /// What the generator knows about a project.
 #[must_use]
@@ -10,6 +10,7 @@ pub(crate) struct ProjectContext {
     type_names: BTreeMap<QualifiedName, String>,
     default_cases: BTreeMap<QualifiedName, usize>,
     first_cases: BTreeMap<QualifiedName, String>,
+    self_built: BTreeSet<QualifiedName>,
 }
 
 impl ProjectContext {
@@ -21,12 +22,14 @@ impl ProjectContext {
         type_names: BTreeMap<QualifiedName, String>,
         default_cases: BTreeMap<QualifiedName, usize>,
         first_cases: BTreeMap<QualifiedName, String>,
+        self_built: BTreeSet<QualifiedName>,
     ) -> Self {
         Self {
             layout,
             type_names,
             default_cases,
             first_cases,
+            self_built,
         }
     }
 }
@@ -59,5 +62,19 @@ impl ProjectContext {
     /// Gets the C++ name of the first case of the enum with the `name`, if it has a case.
     pub(crate) fn first_case(&self, name: QualifiedNameRef<'_>) -> Option<&str> {
         self.first_cases.get(name.value()).map(String::as_str)
+    }
+
+    /// Checks if the type with the `name` is its own builder.
+    ///
+    /// # Note
+    /// - A plain struct holds only numbers, enums & other such types. (see `self_built_types`)
+    /// - A variant without cases can only be a case it doesn't know.
+    pub(crate) fn is_self_built(&self, name: QualifiedNameRef<'_>) -> bool {
+        self.self_built.contains(name.value())
+    }
+
+    /// Checks if the `type_tag` is a type that is its own builder. (see [Self::is_self_built])
+    pub(crate) fn is_self_built_type(&self, type_tag: &TypeTag) -> bool {
+        matches!(type_tag, TypeTag::Named(name) if self.is_self_built(name.to_ref()))
     }
 }

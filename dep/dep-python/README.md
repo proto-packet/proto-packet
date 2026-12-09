@@ -35,6 +35,59 @@ assert Point.from_json(point.to_json()) == point
 
 The `support` module is for the generated code only.
 
+## Views & Builders
+
+```python
+from schema.shapes import Point, PointBuf, PointMut, PointRef, PointView
+
+ref = PointRef(
+    data
+)  # checks the bytes like `decode`, & then reads a field when it is used
+assert ref.x == 1 and ref.decode() == Point(1, 2)
+
+buf = PointBuf(
+    ref
+)  # owns its bytes: from bytes, from a `Ref` or from any value with the fields
+buf.y = 3
+assert buf.encode() == Point(1, 3).encode()
+
+mut = PointMut(bytearray(data))  # sets a fixed-size field in the bytes it is given
+mut.x = 4
+
+
+def norm(point: PointView) -> int:  # takes a `Point`, its `Ref` & its `Buf`
+    return abs(point.x) + abs(point.y)
+```
+
+- A struct, a message & a variant has a `Ref`, a `Buf` & a `View`, & a struct also has a `Mut`.
+- A `Ref` reads its bytes in place: `bytes` it is made from are kept, & other bytes copied once.
+- A field of a `Ref` is its value, but a nested struct, message or variant is its `Ref`.
+- Bytes are a `memoryview`, & a list, a set & a map is a `pp.ListRef`, `pp.SetRef` & `pp.MapRef`.
+- The elements of a set & the keys of a map are decoded, & a lookup searches their order.
+- A message `Ref` has its `unknown_fields`, & a variant `Ref` has its `tag`, its `value` & `as_<case>()`.
+- A `Buf` sets a field in place if its size is the same, & else writes its bytes again.
+- A field of a message is removed by setting it to `None`, & a variant `Buf` has `set_<case>(value)`.
+- A `Ref` got from a `Buf` or a `Mut` is of its bytes then, & isn't kept up to date once it is set.
+- A `View` is a `typing.Protocol` of the fields, & the `View` of a variant is the variant or its `Ref`.
+
+A builder is any value with the fields of a type, which encodes without the native value:
+
+```python
+import types
+
+import proto_packet as pp
+from schema.shapes import Point, PointBuf
+
+point = types.SimpleNamespace(x=1, y=2)
+assert pp.encode(Point, point) == PointBuf(point).encode() == Point(1, 2).encode()
+
+sides = pp.MappedList(["3", "4"], int)  # a list that is mapped when it is written
+```
+
+- There is no builder class: the native value holds references, so it is a builder already.
+- `pp.MappedList`, `pp.MappedSet` & `pp.MappedMap` map a collection of the program as it is written.
+- The elements of a set & the keys of a map are native values, since they are sorted.
+
 ## Services
 
 ```python

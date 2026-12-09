@@ -9,6 +9,8 @@
 
 namespace enums::fields {
 
+class EnumFieldsBuf;
+
 /// A struct with enum fields.
 ///
 /// ```pps
@@ -46,6 +48,158 @@ inline bool operator==(const EnumFields& a, const EnumFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const EnumFields& a, const EnumFields& b);
 
+/// A view of an encoded `EnumFields`, whose bytes were checked like decoding.
+class EnumFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EnumFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EnumFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `EnumFields`.
+    EnumFields decode() const;
+
+    /// Copies the bytes to a buf.
+    EnumFieldsBuf to_buf() const;
+
+    /// An enum field.
+    ::enums::colors::Color one() const noexcept;
+
+    /// An optional enum field.
+    std::optional<::enums::colors::Color> two() const noexcept;
+
+    /// A field after the enum fields.
+    std::uint8_t three() const noexcept;
+
+    /// A boxed enum field of a type named with its mod path.
+    ::enums::colors::Level four() const noexcept;
+
+private:
+    friend class proto_packet::Result<EnumFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EnumFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `EnumFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class EnumFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EnumFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EnumFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    EnumFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `EnumFields`.
+    EnumFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(::enums::colors::Color value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(::enums::colors::Color value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint8_t value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(::enums::colors::Level value);
+
+private:
+    friend class proto_packet::Result<EnumFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EnumFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `EnumFields` that owns its bytes, which were checked like decoding.
+class EnumFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EnumFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `EnumFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<EnumFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EnumFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    EnumFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    EnumFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `EnumFields`.
+    EnumFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(::enums::colors::Color value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(::enums::colors::Color value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint8_t value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(::enums::colors::Level value);
+
+private:
+    friend class proto_packet::Result<EnumFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    EnumFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace enums::fields
 
 namespace proto_packet::codec {
@@ -54,6 +208,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::enums::fields::EnumFields> : FixedTraits<7> {
     using Value = ::enums::fields::EnumFields;
+    using Ref = ::enums::fields::EnumFieldsRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -61,6 +216,8 @@ struct Type<::enums::fields::EnumFields> : FixedTraits<7> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

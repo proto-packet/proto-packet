@@ -19,6 +19,95 @@ inline std::strong_ordering operator<=>(const TimeFields& a, const TimeFields& b
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::fields::TimeFields>>(a, b);
 }
 
+inline proto_packet::Result<TimeFieldsRef> TimeFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::fields::TimeFields>, TimeFieldsRef>(bytes);
+}
+
+inline TimeFields TimeFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::fields::TimeFields>>(encoded_);
+}
+
+inline TimeFieldsBuf TimeFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TimeFieldsBuf>(encoded_);
+}
+
+inline std::optional<proto_packet::Nanotime> TimeFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::NanotimeCodec>(encoded_, 1);
+}
+
+inline std::optional<proto_packet::Microtime> TimeFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::MicrotimeCodec>(encoded_, 2);
+}
+
+inline std::optional<proto_packet::Millitime> TimeFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::MillitimeCodec>(encoded_, 3);
+}
+
+inline std::optional<proto_packet::Date> TimeFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::DateCodec>(encoded_, 4);
+}
+
+inline std::optional<proto_packet::Duration> TimeFieldsRef::five() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::DurationCodec>(encoded_, 5);
+}
+
+inline proto_packet::UnknownFieldsRef TimeFieldsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::fields::TimeFields>::tags};
+}
+
+inline proto_packet::Result<TimeFieldsBuf> TimeFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::fields::TimeFields>, TimeFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TimeFieldsBuf> TimeFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::fields::TimeFields>, TimeFieldsBuf>(source);
+}
+
+inline TimeFields TimeFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TimeFieldsBuf::set_one(proto_packet::Nanotime value) {
+    return proto_packet::codec::set_field<proto_packet::codec::NanotimeCodec>(encoded_, 1, value);
+}
+
+inline void TimeFieldsBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error TimeFieldsBuf::set_two(proto_packet::Microtime value) {
+    return proto_packet::codec::set_field<proto_packet::codec::MicrotimeCodec>(encoded_, 2, value);
+}
+
+inline void TimeFieldsBuf::clear_two() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline proto_packet::Error TimeFieldsBuf::set_three(proto_packet::Millitime value) {
+    return proto_packet::codec::set_field<proto_packet::codec::MillitimeCodec>(encoded_, 3, value);
+}
+
+inline void TimeFieldsBuf::clear_three() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
+inline proto_packet::Error TimeFieldsBuf::set_four(proto_packet::Date value) {
+    return proto_packet::codec::set_field<proto_packet::codec::DateCodec>(encoded_, 4, value);
+}
+
+inline void TimeFieldsBuf::clear_four() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
+inline proto_packet::Error TimeFieldsBuf::set_five(proto_packet::Duration value) {
+    return proto_packet::codec::set_field<proto_packet::codec::DurationCodec>(encoded_, 5, value);
+}
+
+inline void TimeFieldsBuf::clear_five() {
+    proto_packet::codec::clear_field(encoded_, 5);
+}
+
 } // namespace messages::fields
 
 namespace proto_packet::codec {
@@ -205,6 +294,93 @@ inline Error Type<::messages::fields::TimeFields>::read_json(JsonReader& in, Val
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::fields::TimeFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<NanotimeCodec>(field, levels);
+            }
+            case 2: {
+                return check_value<MicrotimeCodec>(field, levels);
+            }
+            case 3: {
+                return check_value<MillitimeCodec>(field, levels);
+            }
+            case 4: {
+                return check_value<DateCodec>(field, levels);
+            }
+            case 5: {
+                return check_value<DurationCodec>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::fields::TimeFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<NanotimeCodec>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.two) {
+        if (const Error error = measure_source<MicrotimeCodec>(*value.two, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.three) {
+        if (const Error error = measure_source<MillitimeCodec>(*value.three, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.four) {
+        if (const Error error = measure_source<DateCodec>(*value.four, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.five) {
+        if (const Error error = measure_source<DurationCodec>(*value.five, size.add(5), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::fields::TimeFields>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.add(2, value.two.has_value());
+    writer.add(3, value.three.has_value());
+    writer.add(4, value.four.has_value());
+    writer.add(5, value.five.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<NanotimeCodec>(*value.one, writer.begin(1)));
+    }
+    if (value.two) {
+        writer.end(write_source<MicrotimeCodec>(*value.two, writer.begin(2)));
+    }
+    if (value.three) {
+        writer.end(write_source<MillitimeCodec>(*value.three, writer.begin(3)));
+    }
+    if (value.four) {
+        writer.end(write_source<DateCodec>(*value.four, writer.begin(4)));
+    }
+    if (value.five) {
+        writer.end(write_source<DurationCodec>(*value.five, writer.begin(5)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

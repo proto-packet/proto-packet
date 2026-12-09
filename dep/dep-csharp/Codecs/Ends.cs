@@ -57,6 +57,28 @@ public static class Ends
     }
 
     /// <summary>
+    /// Gets the value at the <paramref name="index"/> of the values after a valid end list.
+    /// </summary>
+    /// <remarks>
+    /// The <paramref name="bytes"/> start with the end list. (see <see cref="Validate"/>)
+    /// </remarks>
+    public static ReadOnlyMemory<byte> Slice(ReadOnlyMemory<byte> bytes, int count, int index)
+    {
+        (int start, int end) = Range(bytes.Span, count, index);
+        return bytes[start..end];
+    }
+
+    /// <summary>
+    /// Gets the start and the end of the value at the <paramref name="index"/>, after a valid end list.
+    /// </summary>
+    public static (int Start, int End) Range(ReadOnlySpan<byte> bytes, int count, int index)
+    {
+        int start = index == 0 ? Size(count) : End(bytes, index - 1);
+        int end = index + 1 == count ? bytes.Length : End(bytes, index);
+        return (start, end);
+    }
+
+    /// <summary>
     /// Gets the size of the end list of the <paramref name="count"/> of values.
     /// </summary>
     /// <exception cref="PacketException">The end list would be larger than an array.</exception>

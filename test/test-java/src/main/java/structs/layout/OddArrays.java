@@ -36,12 +36,12 @@ import java.util.List;
  * }
  * }</pre>
  */
-public final class OddArrays implements Packet, Comparable<OddArrays> {
+public final class OddArrays implements Packet, Comparable<OddArrays>, OddArraysView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<OddArrays> CODEC =
-            Named.struct(3, OddArrays::decode, OddArrays::readJson);
+            Named.struct(3, OddArrays::decode, OddArraysRef::validate, OddArrays::readJson);
 
     private static final Codec<List<BooleanList>> FLAGS_CODEC =
             Containers.array(Lists.boolList(3), 2);

@@ -3,13 +3,13 @@
 import * as pp from 'proto-packet';
 import { Color, Level } from './colors.ts';
 
-const array3Color = pp.array(() => Color, 3);
-const array2Level = pp.array(() => Level, 2);
 const listColor = pp.list(() => Color);
+const array3Color = pp.array(() => Color, 3);
 const mapLevelColor = pp.map(
   () => Level,
   () => Color,
 );
+const array2Level = pp.array(() => Level, 2);
 const mapColorLevel = pp.map(
   () => Color,
   () => Level,
@@ -49,9 +49,10 @@ export interface EnumFields {
 }
 
 /** The codec of {@link EnumFields}, with its binary & JSON functions. */
-export const EnumFields: pp.Struct<EnumFields> = pp.struct({
+export const EnumFields: pp.Struct<EnumFields, EnumFieldsRef> = pp.struct({
   size: 7,
   fields: ['one', 'two?', 'three', 'four'],
+  ref: () => EnumFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     Color.write(w, value.one, levels - 1);
@@ -71,6 +72,14 @@ export const EnumFields: pp.Struct<EnumFields> = pp.struct({
       three: r.u8(start + 4),
       four: Level.read(r, start + 5, start + 7, levels - 1),
     };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    Color.check(r, start, start + 2, levels - 1);
+    if (!r.isZero(start + 2, start + 4)) {
+      Color.check(r, start + 2, start + 4, levels - 1);
+    }
+    Level.check(r, start + 5, start + 7, levels - 1);
   },
   compare(a, b) {
     let c = Color.compare(a.one, b.one);
@@ -100,6 +109,93 @@ export const EnumFields: pp.Struct<EnumFields> = pp.struct({
     };
   },
 });
+
+/** The read-only fields of {@link EnumFields}, which its native value & its forms have. */
+export interface EnumFieldsView {
+  /** An enum field. */
+  readonly one: Color;
+
+  /** An optional enum field. */
+  readonly two?: Color | undefined;
+
+  /** A field after the enum fields. */
+  readonly three: number;
+
+  /** A boxed enum field of a type named with its mod path. */
+  readonly four: Level;
+}
+
+/** A ref of an encoded {@link EnumFields}, which reads each field when it is got. */
+export class EnumFieldsRef extends pp.PacketRef<EnumFields> implements EnumFieldsView {
+  protected override get $type(): pp.Struct<EnumFields, EnumFieldsRef> {
+    return EnumFields;
+  }
+
+  /** An enum field. */
+  get one(): Color {
+    return Color.view(this.$r, this.$start, this.$start + 2);
+  }
+
+  /** An optional enum field. */
+  get two(): Color | undefined {
+    return this.$r.isZero(this.$start + 2, this.$start + 4)
+      ? undefined
+      : Color.view(this.$r, this.$start + 2, this.$start + 4);
+  }
+
+  /** A field after the enum fields. */
+  get three(): number {
+    return this.$r.u8(this.$start + 4);
+  }
+
+  /** A boxed enum field of a type named with its mod path. */
+  get four(): Level {
+    return Level.view(this.$r, this.$start + 5, this.$start + 7);
+  }
+}
+
+/** A ref of an encoded {@link EnumFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class EnumFieldsMut extends EnumFieldsRef {
+  override get one(): Color {
+    return super.one;
+  }
+
+  override set one(value: Color) {
+    this.$setBytes(0, Color, value);
+  }
+
+  override get two(): Color | undefined {
+    return super.two;
+  }
+
+  override set two(value: Color | undefined) {
+    this.$setOption(2, Color, value, -1, 0);
+  }
+
+  override get three(): number {
+    return super.three;
+  }
+
+  override set three(value: number) {
+    this.$setBytes(4, pp.u8, value);
+  }
+
+  override get four(): Level {
+    return super.four;
+  }
+
+  override set four(value: Level) {
+    this.$setBytes(5, Level, value);
+  }
+}
+
+/** A buf of an encoded {@link EnumFields}, which owns its bytes & sets each field. */
+export class EnumFieldsBuf extends EnumFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with collections of enums.
@@ -135,9 +231,10 @@ export interface EnumCollections {
 }
 
 /** The codec of {@link EnumCollections}, with its binary & JSON functions. */
-export const EnumCollections: pp.Struct<EnumCollections> = pp.struct({
+export const EnumCollections: pp.Struct<EnumCollections, EnumCollectionsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four?'],
+  ref: () => EnumCollectionsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -165,6 +262,20 @@ export const EnumCollections: pp.Struct<EnumCollections> = pp.struct({
       three: mapLevelColor.read(r, t1, end, levels - 1),
       four: r.bit(start + 10, 0) ? array2Level.read(r, start + 6, start + 10, levels - 1) : r.absent(start + 6, 4),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 11, 1);
+    const t1 = r.end(ends, 0);
+    r.unused(start + 10, 1);
+    listColor.check(r, start + 15, t1, levels - 1);
+    array3Color.check(r, start, start + 6, levels - 1);
+    mapLevelColor.check(r, t1, end, levels - 1);
+    if (r.bit(start + 10, 0)) {
+      array2Level.check(r, start + 6, start + 10, levels - 1);
+    } else {
+      r.absent(start + 6, 4);
+    }
   },
   compare(a, b) {
     let c = listColor.compare(a.one, b.one);
@@ -194,6 +305,91 @@ export const EnumCollections: pp.Struct<EnumCollections> = pp.struct({
     };
   },
 });
+
+/** The read-only fields of {@link EnumCollections}, which its native value & its forms have. */
+export interface EnumCollectionsView {
+  /** A list of enums. */
+  readonly one: pp.ListView<Color>;
+
+  /** An array of enums. */
+  readonly two: pp.ListView<Color>;
+
+  /** A map of enum keys & values. */
+  readonly three: pp.MapView<Level, Color>;
+
+  /** An optional array of enums. */
+  readonly four?: pp.ListView<Level> | undefined;
+}
+
+/** A ref of an encoded {@link EnumCollections}, which reads each field when it is got. */
+export class EnumCollectionsRef extends pp.PacketRef<EnumCollections> implements EnumCollectionsView {
+  protected override get $type(): pp.Struct<EnumCollections, EnumCollectionsRef> {
+    return EnumCollections;
+  }
+
+  /** A list of enums. */
+  get one(): pp.ListView<Color> {
+    return listColor.view(this.$r, this.$start + 15, this.$r.end(this.$start + 11, 0));
+  }
+
+  /** An array of enums. */
+  get two(): pp.ListView<Color> {
+    return array3Color.view(this.$r, this.$start, this.$start + 6);
+  }
+
+  /** A map of enum keys & values. */
+  get three(): pp.MapView<Level, Color> {
+    return mapLevelColor.view(this.$r, this.$r.end(this.$start + 11, 0), this.$end);
+  }
+
+  /** An optional array of enums. */
+  get four(): pp.ListView<Level> | undefined {
+    return this.$r.bit(this.$start + 10, 0) ? array2Level.view(this.$r, this.$start + 6, this.$start + 10) : undefined;
+  }
+}
+
+/** A ref of an encoded {@link EnumCollections} in the program's bytes, whose fixed-size fields are set in place. */
+export class EnumCollectionsMut extends EnumCollectionsRef {
+  override get two(): pp.ListView<Color> {
+    return super.two;
+  }
+
+  override set two(value: pp.Build<Color[]>) {
+    this.$setBytes(0, array3Color, value);
+  }
+
+  override get four(): pp.ListView<Level> | undefined {
+    return super.four;
+  }
+
+  override set four(value: pp.Build<Level[]> | undefined) {
+    this.$setOption(6, array2Level, value, 10, 0);
+  }
+}
+
+/** A buf of an encoded {@link EnumCollections}, which owns its bytes & sets each field. */
+export class EnumCollectionsBuf extends EnumCollectionsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get one(): pp.ListView<Color> {
+    return super.one;
+  }
+
+  override set one(value: pp.Build<Color[]>) {
+    this.$setTail(11, 1, 0, listColor, value);
+  }
+
+  override get three(): pp.MapView<Level, Color> {
+    return super.three;
+  }
+
+  override set three(value: pp.Build<Map<Level, Color>>) {
+    this.$setTail(11, 1, 1, mapLevelColor, value);
+  }
+}
 
 /**
  * A message with enum fields.
@@ -226,8 +422,9 @@ export interface EnumMessage {
 }
 
 /** The codec of {@link EnumMessage}, with its binary & JSON functions. */
-export const EnumMessage: pp.Message<EnumMessage> = pp.message({
+export const EnumMessage: pp.Message<EnumMessage, EnumMessageRef> = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?'],
+  ref: () => EnumMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, EnumMessage.tags);
@@ -270,6 +467,23 @@ export const EnumMessage: pp.Message<EnumMessage> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          Color.check(r, m.fixed(2), m.end, levels - 1);
+          break;
+        case 2:
+          listColor.check(r, m.start, m.end, levels - 1);
+          break;
+        case 3:
+          mapColorLevel.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -291,3 +505,72 @@ export const EnumMessage: pp.Message<EnumMessage> = pp.message({
     };
   },
 });
+
+/** The read-only fields of {@link EnumMessage}, which its native value & its forms have. */
+export interface EnumMessageView {
+  /** An enum field. */
+  readonly one?: Color | undefined;
+
+  /** A list of enums. */
+  readonly two?: pp.ListView<Color> | undefined;
+
+  /** A map of enum keys & values. */
+  readonly three?: pp.MapView<Color, Level> | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link EnumMessage}, which finds each field when it is got. */
+export class EnumMessageRef extends pp.MessageRef<EnumMessage> implements EnumMessageView {
+  protected override get $type(): pp.Message<EnumMessage, EnumMessageRef> {
+    return EnumMessage;
+  }
+
+  /** An enum field. */
+  get one(): Color | undefined {
+    return this.$get(1, Color);
+  }
+
+  /** A list of enums. */
+  get two(): pp.ListView<Color> | undefined {
+    return this.$get(2, listColor);
+  }
+
+  /** A map of enum keys & values. */
+  get three(): pp.MapView<Color, Level> | undefined {
+    return this.$get(3, mapColorLevel);
+  }
+}
+
+/** A buf of an encoded {@link EnumMessage}, which owns its bytes & sets each field. */
+export class EnumMessageBuf extends EnumMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get one(): Color | undefined {
+    return super.one;
+  }
+
+  override set one(value: Color | undefined) {
+    this.$set(1, Color, value);
+  }
+
+  override get two(): pp.ListView<Color> | undefined {
+    return super.two;
+  }
+
+  override set two(value: pp.Build<Color[]> | undefined) {
+    this.$set(2, listColor, value);
+  }
+
+  override get three(): pp.MapView<Color, Level> | undefined {
+    return super.three;
+  }
+
+  override set three(value: pp.Build<Map<Color, Level>> | undefined) {
+    this.$set(3, mapColorLevel, value);
+  }
+}

@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Messages.Nested;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class NamedFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Nested.NamedFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Nested.NamedFields>
+public sealed partial class NamedFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Nested.NamedFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Nested.NamedFields>, global::ProtoPacket.Test.Messages.Nested.INamedFieldsView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -59,6 +59,12 @@ public sealed partial class NamedFields : global::System.IEquatable<global::Prot
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.One => One;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Two => Two;
+    global::ProtoPacket.Test.Messages.Nested.ILabelView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Three => Three;
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Four => Four;
+    global::ProtoPacket.Test.Messages.Nested.INamedFieldsView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Five => Five;
 
     /// <summary>
     /// Encodes the value.
@@ -200,7 +206,7 @@ public sealed partial class NamedFields : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="NamedFields"/>.
 /// </summary>
-public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Nested.NamedFields>
+public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Nested.NamedFields, global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -281,6 +287,44 @@ public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Test.Structs.Nested.PointCodec.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Test.Messages.Nested.LabelCodec.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Test.Structs.Empty_.EmptyCodec.Validate(field, levels);
+                    break;
+                case 5:
+                    global::ProtoPacket.Test.Messages.Nested.NamedFieldsCodec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef(source);
     }
 
     /// <summary>
@@ -445,4 +489,396 @@ public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="NamedFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct NamedFieldsRef : global::ProtoPacket.Test.Messages.Nested.INamedFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal NamedFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A fixed-size struct field.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointRef? One => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Structs.Nested.PointCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// A variable-size struct field of a type named with its mod path.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypesRef? Two => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// A message field.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.LabelRef? Three => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Messages.Nested.LabelCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// A struct field of no size.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.EmptyRef? Four => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Structs.Empty_.EmptyCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// A boxed field of the message itself.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef? Five => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Messages.Nested.NamedFieldsCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.One => One;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Two => Two;
+    global::ProtoPacket.Test.Messages.Nested.ILabelView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Three => Three;
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Four => Four;
+    global::ProtoPacket.Test.Messages.Nested.INamedFieldsView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Five => Five;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Nested.NamedFields, global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef, global::ProtoPacket.Test.Messages.Nested.NamedFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.NamedFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Nested.NamedFields, global::ProtoPacket.Test.Messages.Nested.NamedFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="NamedFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class NamedFieldsBuf : global::ProtoPacket.Test.Messages.Nested.INamedFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private NamedFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.One => AsRef().One;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Two => AsRef().Two;
+    global::ProtoPacket.Test.Messages.Nested.ILabelView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Three => AsRef().Three;
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Four => AsRef().Four;
+    global::ProtoPacket.Test.Messages.Nested.INamedFieldsView? global::ProtoPacket.Test.Messages.Nested.INamedFieldsView.Five => AsRef().Five;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static NamedFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Nested.NamedFields, global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef, global::ProtoPacket.Test.Messages.Nested.NamedFieldsCodec>(bytes);
+        return new NamedFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static NamedFieldsBuf From(global::ProtoPacket.Test.Messages.Nested.NamedFields value)
+    {
+        return new NamedFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Nested.NamedFields, global::ProtoPacket.Test.Messages.Nested.NamedFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static NamedFieldsBuf From(global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef value)
+    {
+        return new NamedFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Nested.NamedFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.NamedFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Nested.NamedFields, global::ProtoPacket.Test.Messages.Nested.NamedFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Structs.Nested.Point? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Test.Structs.Types.SpecialTypes? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Test.Messages.Nested.Label? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Messages.Nested.Label, global::ProtoPacket.Test.Messages.Nested.LabelCodec>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.Test.Structs.Empty_.Empty? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::ProtoPacket.Test.Messages.Nested.NamedFields? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Messages.Nested.NamedFields, global::ProtoPacket.Test.Messages.Nested.NamedFieldsCodec>(ref _bytes, 5, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="NamedFields"/>, from the values of the program.
+/// </summary>
+public readonly struct NamedFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>
+{
+    /// <summary>
+    /// A fixed-size struct field.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointBuilder? One { get; init; }
+
+    /// <summary>
+    /// A variable-size struct field of a type named with its mod path.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder? Two { get; init; }
+
+    /// <summary>
+    /// A message field.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.LabelBuilder? Three { get; init; }
+
+    /// <summary>
+    /// A struct field of no size.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder? Four { get; init; }
+
+    /// <summary>
+    /// A boxed field of the message itself.
+    /// </summary>
+    public global::ProtoPacket.Boxed<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>? Five { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder, global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder, global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder From(global::ProtoPacket.Test.Messages.Nested.NamedFields value)
+    {
+        return new global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder
+        {
+            One = value.One is { } x0_0 ? global::ProtoPacket.Test.Structs.Nested.PointBuilder.From(x0_0) : null,
+            Two = value.Two is { } x1_0 ? global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder.From(x1_0) : null,
+            Three = value.Three is { } x2_0 ? global::ProtoPacket.Test.Messages.Nested.LabelBuilder.From(x2_0) : null,
+            Four = value.Four is { } x3_0 ? global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder.From(x3_0) : null,
+            Five = value.Five is { } x4_0 ? new global::ProtoPacket.Boxed<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>(global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder.From(x4_0)) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.One is not null ? 1UL << 0 : 0;
+        bits |= value.Two is not null ? 1UL << 1 : 0;
+        bits |= value.Three is not null ? 1UL << 2 : 0;
+        bits |= value.Four is not null ? 1UL << 3 : 0;
+        bits |= value.Five is not null ? 1UL << 4 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.One is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>(ref writer, value0, levels);
+        }
+        if (value.Two is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>(ref writer, value1, levels);
+        }
+        if (value.Three is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Messages.Nested.LabelBuilder, global::ProtoPacket.Test.Messages.Nested.LabelBuilder>(ref writer, value2, levels);
+        }
+        if (value.Four is { } value3)
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>(ref writer, value3, levels);
+        }
+        if (value.Five is { } value4)
+        {
+            message.Field(ref writer, 5);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Boxed<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>, global::ProtoPacket.Codecs.BoxedEncoder<global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder, global::ProtoPacket.Test.Messages.Nested.NamedFieldsBuilder>>(ref writer, value4, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="NamedFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface INamedFieldsView
+{
+    /// <summary>
+    /// A fixed-size struct field.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Nested.IPointView? One { get; }
+
+    /// <summary>
+    /// A variable-size struct field of a type named with its mod path.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? Two { get; }
+
+    /// <summary>
+    /// A message field.
+    /// </summary>
+    global::ProtoPacket.Test.Messages.Nested.ILabelView? Three { get; }
+
+    /// <summary>
+    /// A struct field of no size.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView? Four { get; }
+
+    /// <summary>
+    /// A boxed field of the message itself.
+    /// </summary>
+    global::ProtoPacket.Test.Messages.Nested.INamedFieldsView? Five { get; }
 }

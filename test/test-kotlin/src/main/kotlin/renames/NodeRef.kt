@@ -5,85 +5,67 @@ package renames
 import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Writer
-import io.github.protopacket.codec.Codec
-import io.github.protopacket.codec.Json
-import io.github.protopacket.codec.Named
 import io.github.protopacket.codec.Read
-import io.github.protopacket.json.JsonException
-import io.github.protopacket.json.JsonReader
-import io.github.protopacket.json.JsonWriter
+import io.github.protopacket.codec.Viewer
+import io.github.protopacket.codec.Views
+import java.util.Objects
 
-/**
- * A struct that has the name of the `Ref` form of `Node`, renamed in Rust.
- *
- * ```
- * struct NodeRef {
- *     config rust.name = "NodeLink";
- *
- *     // The node.
- *     node: renames.Node;
- * }
- * ```
- */
-class NodeRef(
-    /** The node. */
-    val node: Node
-) : Packet, Comparable<NodeRef> {
-    /** Creates a copy of the struct, with the given values in place of its own. */
-    fun copy(node: Node = this.node): NodeRef = NodeRef(node)
+/** A ref of a [Node]: a view of its checked bytes, which reads a field when it is used. */
+class NodeRef
+private constructor(
+    private val bytes_: ByteArray,
+    private val start_: Int,
+    private val end_: Int,
+) : NodeView {
+    override val value: Byte
+        get() = Read.u8(bytes_, start_)
+
+    /** Decodes the value. */
+    fun decode(): Node = Views.decode(Node.CODEC, bytes_, start_, end_)
+
+    /** Copies the bytes to a buf. */
+    fun toBuf(): NodeBuf = NodeBuf.from(this)
+
+    /** Copies the bytes. */
+    fun encode(): ByteArray = bytes_.copyOfRange(start_, end_)
+
+    /** Gets the number of bytes. */
+    fun encodedLength(): Int = end_ - start_
 
     override fun encodeTo(writer: Writer) {
-        writer.enter()
-        this.node.encodeTo(writer)
-        writer.exit()
-    }
-
-    override fun writeJson(writer: JsonWriter) {
-        writer.beginObject()
-        writer.name("node")
-        this.node.writeJson(writer)
-        writer.endObject()
-    }
-
-    override fun compareTo(other: NodeRef): Int {
-        var order: Int = this.node.compareTo(other.node)
-        if (order != 0) {
-            return order
-        }
-        return 0
-    }
-
-    override fun equals(other: Any?): Boolean = other is NodeRef && this.node == other.node
-
-    override fun hashCode(): Int {
-        var hash: Int = 1
-        hash = 31 * hash + this.node.hashCode()
-        return hash
-    }
-
-    override fun toString(): String {
-        val text: StringBuilder = StringBuilder("NodeRef(")
-        text.append("node=")
-        text.append(this.node)
-        return text.append(')').toString()
+        writer.writeBytes(bytes_, start_, end_ - start_)
     }
 
     companion object {
-        /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<NodeRef> = Named.struct(1, ::decode, ::readJson)
+        /** Views checked bytes, for the getters of the refs that hold one. */
+        @JvmField val VIEWER: Viewer<NodeRef> = Viewer(::NodeRef)
 
         /**
-         * Decodes a value from all of the `bytes`.
+         * Creates a ref of all of the encoded `bytes`, which it checks.
          *
          * @throws DecodeException if the bytes are not an encoding of a value
          */
         @JvmStatic
         @Throws(DecodeException::class)
-        fun decode(bytes: ByteArray): NodeRef =
-            decode(bytes, 0, bytes.size, Packet.MAX_NESTED_LEVELS)
+        fun of(bytes: ByteArray): NodeRef = of(bytes, 0, bytes.size)
 
         /**
-         * Decodes a value from the `bytes` from the `start` to the `end`.
+         * Creates a ref of the encoded value in the `bytes` from the `start` to the `end`, which it
+         * checks.
+         *
+         * @throws DecodeException if the bytes are not an encoding of a value
+         */
+        @JvmStatic
+        @Throws(DecodeException::class)
+        fun of(bytes: ByteArray, start: Int, end: Int): NodeRef {
+            Objects.checkFromToIndex(start, end, bytes.size)
+            NodeRef.validate(bytes, start, end, Packet.MAX_NESTED_LEVELS)
+            return NodeRef(bytes, start, end)
+        }
+
+        /**
+         * Checks the `bytes` from the `start` to the `end` are an encoding of a value, without
+         * decoding it.
          *
          * The `levels_` are the levels left for the value.
          *
@@ -91,56 +73,9 @@ class NodeRef(
          */
         @JvmStatic
         @Throws(DecodeException::class)
-        fun decode(bytes: ByteArray, start: Int, end: Int, levels_: Int): NodeRef {
+        fun validate(bytes: ByteArray, start: Int, end: Int, levels_: Int) {
             Read.checkLevels(levels_)
             Read.checkSize(start, end, 1)
-            val node: Node = Node.decode(bytes, start, start + 1, levels_ - 1)
-            return NodeRef(node)
-        }
-
-        /**
-         * Reads a value from its `json` text.
-         *
-         * @throws JsonException if the text is not the JSON of a value
-         */
-        @JvmStatic
-        @Throws(JsonException::class)
-        fun fromJson(json: String): NodeRef {
-            val reader: JsonReader = JsonReader(json)
-            val value: NodeRef = readJson(reader)
-            reader.end()
-            return value
-        }
-
-        /**
-         * Reads the JSON of a value from the `reader`.
-         *
-         * @throws JsonException if the JSON is not a value
-         */
-        @JvmStatic
-        @Throws(JsonException::class)
-        fun readJson(reader: JsonReader): NodeRef {
-            reader.enter()
-            reader.beginObject()
-            var node: Node? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "node" -> {
-                        if (node != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        node = Node.readJson(reader)
-                    }
-                    else -> reader.skipValue()
-                }
-            }
-            reader.endObject()
-            if (node == null) {
-                throw Json.missingField(reader, "node")
-            }
-            reader.exit()
-            return NodeRef(node)
         }
     }
 }

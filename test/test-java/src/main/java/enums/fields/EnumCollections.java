@@ -41,12 +41,17 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class EnumCollections implements Packet, Comparable<EnumCollections> {
+public final class EnumCollections
+        implements Packet, Comparable<EnumCollections>, EnumCollectionsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<EnumCollections> CODEC =
-            Named.struct(Codec.VARIABLE, EnumCollections::decode, EnumCollections::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    EnumCollections::decode,
+                    EnumCollectionsRef::validate,
+                    EnumCollections::readJson);
 
     private static final Codec<List<Color>> ONE_CODEC = Containers.list(Color.CODEC);
     private static final Codec<List<Color>> TWO_CODEC = Containers.array(Color.CODEC, 3);

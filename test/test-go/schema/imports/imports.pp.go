@@ -250,3 +250,208 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Exit()
 }
+
+// AliasesRef is a view of the encoded bytes of a [Aliases], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type AliasesRef []byte
+
+// NewAliasesRef checks the bytes of a message like its decoding, & views them.
+func NewAliasesRef(b []byte) (AliasesRef, error) {
+	if err := AliasesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return AliasesRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r AliasesRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := structs__empty.EmptyRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 2:
+			if err := messages__empty.EmptyRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 3:
+			if err := nested.PointRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 4:
+			if err := boxing.PointRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// EmptyStruct gets the field `empty_struct`, if it is present.
+func (r AliasesRef) EmptyStruct() protopacket.Option[structs__empty.EmptyRef] {
+	return protopacket.ReadField(r, 1, protopacket.ReadRef[structs__empty.EmptyRef])
+}
+
+// EmptyMessage gets the field `empty_message`, if it is present.
+func (r AliasesRef) EmptyMessage() protopacket.Option[messages__empty.EmptyRef] {
+	return protopacket.ReadField(r, 2, protopacket.ReadRef[messages__empty.EmptyRef])
+}
+
+// Point gets the field `point`, if it is present.
+func (r AliasesRef) Point() protopacket.Option[nested.PointRef] {
+	return protopacket.ReadField(r, 3, protopacket.ReadRef[nested.PointRef])
+}
+
+// BoxingPoint gets the field `boxing_point`, if it is present.
+func (r AliasesRef) BoxingPoint() protopacket.Option[boxing.PointRef] {
+	return protopacket.ReadField(r, 4, protopacket.ReadRef[boxing.PointRef])
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r AliasesRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4)
+}
+
+// Decode decodes the message.
+func (r AliasesRef) Decode() Aliases {
+	var v Aliases
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r AliasesRef) Buf() AliasesBuf {
+	return AliasesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r AliasesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r AliasesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// AliasesBuf owns the encoded bytes of a [Aliases], which its setters change.
+type AliasesBuf struct {
+	b []byte
+}
+
+// NewAliasesBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewAliasesBuf(b []byte) (AliasesBuf, error) {
+	r, err := NewAliasesRef(b)
+	if err != nil {
+		return AliasesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// AliasesBufOf encodes the message into a buf.
+func AliasesBufOf(v *Aliases) (AliasesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return AliasesBuf{}, err
+	}
+	return AliasesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *AliasesBuf) Ref() AliasesRef {
+	return AliasesRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *AliasesBuf) Decode() Aliases {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *AliasesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *AliasesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetEmptyStruct sets the field `empty_struct`, or removes it when it is absent.
+func (b *AliasesBuf) SetEmptyStruct(v protopacket.Option[structs__empty.Empty]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetEmptyMessage sets the field `empty_message`, or removes it when it is absent.
+func (b *AliasesBuf) SetEmptyMessage(v protopacket.Option[messages__empty.Empty]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetPoint sets the field `point`, or removes it when it is absent.
+func (b *AliasesBuf) SetPoint(v protopacket.Option[nested.Point]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetBoxingPoint sets the field `boxing_point`, or removes it when it is absent.
+func (b *AliasesBuf) SetBoxingPoint(v protopacket.Option[boxing.Point]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}

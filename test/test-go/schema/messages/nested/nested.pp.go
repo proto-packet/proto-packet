@@ -148,6 +148,130 @@ func (v *Label) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// LabelRef is a view of the encoded bytes of a [Label], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type LabelRef []byte
+
+// NewLabelRef checks the bytes of a message like its decoding, & views them.
+func NewLabelRef(b []byte) (LabelRef, error) {
+	if err := LabelRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return LabelRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r LabelRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Text gets the field `text`, if it is present.
+func (r LabelRef) Text() protopacket.Option[string] {
+	return protopacket.ReadField(r, 1, protopacket.ReadString)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r LabelRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1)
+}
+
+// Decode decodes the message.
+func (r LabelRef) Decode() Label {
+	var v Label
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r LabelRef) Buf() LabelBuf {
+	return LabelBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r LabelRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r LabelRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// LabelBuf owns the encoded bytes of a [Label], which its setters change.
+type LabelBuf struct {
+	b []byte
+}
+
+// NewLabelBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewLabelBuf(b []byte) (LabelBuf, error) {
+	r, err := NewLabelRef(b)
+	if err != nil {
+		return LabelBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// LabelBufOf encodes the message into a buf.
+func LabelBufOf(v *Label) (LabelBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return LabelBuf{}, err
+	}
+	return LabelBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *LabelBuf) Ref() LabelRef {
+	return LabelRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *LabelBuf) Decode() Label {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *LabelBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *LabelBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetText sets the field `text`, or removes it when it is absent.
+func (b *LabelBuf) SetText(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A message with fields of named types.
 //
 //	message NamedFields {
@@ -423,6 +547,238 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// NamedFieldsRef is a view of the encoded bytes of a [NamedFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type NamedFieldsRef []byte
+
+// NewNamedFieldsRef checks the bytes of a message like its decoding, & views them.
+func NewNamedFieldsRef(b []byte) (NamedFieldsRef, error) {
+	if err := NamedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return NamedFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r NamedFieldsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := nested.PointRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 2:
+			if err := types.SpecialTypesRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 3:
+			if err := LabelRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 4:
+			if err := empty.EmptyRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 5:
+			if err := NamedFieldsRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r NamedFieldsRef) One() protopacket.Option[nested.PointRef] {
+	return protopacket.ReadField(r, 1, protopacket.ReadRef[nested.PointRef])
+}
+
+// Two gets the field `two`, if it is present.
+func (r NamedFieldsRef) Two() protopacket.Option[types.SpecialTypesRef] {
+	return protopacket.ReadField(r, 2, protopacket.ReadRef[types.SpecialTypesRef])
+}
+
+// Three gets the field `three`, if it is present.
+func (r NamedFieldsRef) Three() protopacket.Option[LabelRef] {
+	return protopacket.ReadField(r, 3, protopacket.ReadRef[LabelRef])
+}
+
+// Four gets the field `four`, if it is present.
+func (r NamedFieldsRef) Four() protopacket.Option[empty.EmptyRef] {
+	return protopacket.ReadField(r, 4, protopacket.ReadRef[empty.EmptyRef])
+}
+
+// Five gets the field `five`, if it is present.
+func (r NamedFieldsRef) Five() protopacket.Option[NamedFieldsRef] {
+	return protopacket.ReadField(r, 5, protopacket.ReadRef[NamedFieldsRef])
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r NamedFieldsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4, 5)
+}
+
+// Decode decodes the message.
+func (r NamedFieldsRef) Decode() NamedFields {
+	var v NamedFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r NamedFieldsRef) Buf() NamedFieldsBuf {
+	return NamedFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r NamedFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r NamedFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// NamedFieldsBuf owns the encoded bytes of a [NamedFields], which its setters change.
+type NamedFieldsBuf struct {
+	b []byte
+}
+
+// NewNamedFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewNamedFieldsBuf(b []byte) (NamedFieldsBuf, error) {
+	r, err := NewNamedFieldsRef(b)
+	if err != nil {
+		return NamedFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// NamedFieldsBufOf encodes the message into a buf.
+func NamedFieldsBufOf(v *NamedFields) (NamedFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return NamedFieldsBuf{}, err
+	}
+	return NamedFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *NamedFieldsBuf) Ref() NamedFieldsRef {
+	return NamedFieldsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *NamedFieldsBuf) Decode() NamedFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *NamedFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *NamedFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *NamedFieldsBuf) SetOne(v protopacket.Option[nested.Point]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *NamedFieldsBuf) SetTwo(v protopacket.Option[types.SpecialTypes]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *NamedFieldsBuf) SetThree(v protopacket.Option[Label]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`, or removes it when it is absent.
+func (b *NamedFieldsBuf) SetFour(v protopacket.Option[empty.Empty]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFive sets the field `five`, or removes it when it is absent.
+func (b *NamedFieldsBuf) SetFive(v *NamedFields) error {
+	e := protopacket.FieldEncoder(nil)
+	if v != nil {
+		v.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, value, v != nil)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A struct with message fields.
 //
 //	struct MessageFields {
@@ -578,4 +934,199 @@ func (v *MessageFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[0], "one")
 	r.Require(seen[1], "three")
 	r.Exit()
+}
+
+// MessageFieldsRef is a view of the encoded bytes of a [MessageFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type MessageFieldsRef []byte
+
+// NewMessageFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewMessageFieldsRef(b []byte) (MessageFieldsRef, error) {
+	if err := MessageFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return MessageFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r MessageFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 5, 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[4], 1); err != nil {
+		return err
+	}
+	if err := LabelRef(protopacket.Element(r[5:], 2, 0)).Validate(levels - 1); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[4], 0) {
+		if err := LabelRef(protopacket.Element(r[5:], 2, 1)).Validate(levels - 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckEmpty(protopacket.Element(r[5:], 2, 1)); err != nil {
+		return err
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r MessageFieldsRef) One() LabelRef {
+	return protopacket.ReadRef[LabelRef](protopacket.Element(r[5:], 2, 0))
+}
+
+// Two gets the field `two`, if it is present.
+func (r MessageFieldsRef) Two() protopacket.Option[LabelRef] {
+	if !protopacket.GetBit(r[4], 0) {
+		return protopacket.None[LabelRef]()
+	}
+	return protopacket.Some(protopacket.ReadRef[LabelRef](protopacket.Element(r[5:], 2, 1)))
+}
+
+// Three gets the field `three`.
+func (r MessageFieldsRef) Three() uint32 {
+	return protopacket.DecodeUint32(r[0:4])
+}
+
+// Decode decodes the struct.
+func (r MessageFieldsRef) Decode() MessageFields {
+	var v MessageFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r MessageFieldsRef) Buf() MessageFieldsBuf {
+	return MessageFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r MessageFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r MessageFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// MessageFieldsBuf owns the encoded bytes of a [MessageFields], which its setters change.
+type MessageFieldsBuf struct {
+	b []byte
+}
+
+// NewMessageFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewMessageFieldsBuf(b []byte) (MessageFieldsBuf, error) {
+	r, err := NewMessageFieldsRef(b)
+	if err != nil {
+		return MessageFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// MessageFieldsBufOf encodes the struct into a buf.
+func MessageFieldsBufOf(v *MessageFields) (MessageFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return MessageFieldsBuf{}, err
+	}
+	return MessageFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *MessageFieldsBuf) Ref() MessageFieldsRef {
+	return MessageFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *MessageFieldsBuf) Decode() MessageFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *MessageFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *MessageFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *MessageFieldsBuf) SetOne(v Label) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 5, 1, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *MessageFieldsBuf) SetTwo(v protopacket.Option[Label]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 5, 1, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 4, 0, v.Valid)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *MessageFieldsBuf) SetThree(v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:4], value)
+	return nil
+}
+
+// MessageFieldsMut is a view of the encoded bytes of a [MessageFields], which sets its fixed-size fields in place.
+type MessageFieldsMut []byte
+
+// NewMessageFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewMessageFieldsMut(b []byte) (MessageFieldsMut, error) {
+	if err := MessageFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return MessageFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m MessageFieldsMut) Ref() MessageFieldsRef {
+	return MessageFieldsRef(m)
+}
+
+// SetThree sets the field `three`.
+func (m MessageFieldsMut) SetThree(v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:4], value)
+	return nil
 }

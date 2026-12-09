@@ -21,6 +21,67 @@ inline std::strong_ordering operator<=>(const Holder& a, const Holder& b) {
     return proto_packet::compare(a.renamed, b.renamed);
 }
 
+inline proto_packet::Result<HolderRef> HolderRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::app::model::class_::Holder>, HolderRef>(bytes);
+}
+
+inline Holder HolderRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::app::model::class_::Holder>>(encoded_);
+}
+
+inline HolderBuf HolderRef::to_buf() const {
+    return proto_packet::codec::copied_buf<HolderBuf>(encoded_);
+}
+
+inline ::app::model::names::KeywordsRef HolderRef::keywords() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::app::model::names::Keywords>>(encoded_.subspan(0, 4));
+}
+
+inline ::app::model::names::MovedRef HolderRef::renamed() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::app::model::names::Moved>>(encoded_.subspan(4, 8));
+}
+
+inline proto_packet::Result<HolderMut> HolderMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::app::model::class_::Holder>, HolderMut>(bytes);
+}
+
+inline Holder HolderMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error HolderMut::set_keywords(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::app::model::names::Keywords>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error HolderMut::set_renamed(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::app::model::names::Moved>>(encoded_, 4, value);
+}
+
+inline proto_packet::Result<HolderBuf> HolderBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::app::model::class_::Holder>, HolderBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<HolderBuf> HolderBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::app::model::class_::Holder>, HolderBuf>(source);
+}
+
+inline Holder HolderBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error HolderBuf::set_keywords(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::app::model::names::Keywords>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error HolderBuf::set_renamed(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::app::model::names::Moved>>(encoded_, 4, value);
+}
+
 } // namespace app::model::class_
 
 namespace proto_packet::codec {
@@ -96,6 +157,23 @@ inline Error Type<::app::model::class_::Holder>::read_json(JsonReader& in, Value
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::app::model::class_::Holder>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Type<::app::model::names::Keywords>>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Type<::app::model::names::Moved>>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::app::model::class_::Holder>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

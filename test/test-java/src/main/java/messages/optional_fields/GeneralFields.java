@@ -42,12 +42,13 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class GeneralFields implements Packet, Comparable<GeneralFields> {
+public final class GeneralFields implements Packet, Comparable<GeneralFields>, GeneralFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<GeneralFields> CODEC =
-            Named.message(GeneralFields::decode, GeneralFields::readJson);
+            Named.message(
+                    GeneralFields::decode, GeneralFieldsRef::validate, GeneralFields::readJson);
 
     private static final Codec<Optional<Boolean>> ONE_CODEC = Containers.option(Scalars.BOOL);
     private static final Codec<Optional<UUID>> TWO_CODEC = Containers.option(Scalars.UUID_CODEC);

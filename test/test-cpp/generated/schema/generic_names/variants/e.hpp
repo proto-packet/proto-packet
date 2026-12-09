@@ -27,6 +27,55 @@ inline std::strong_ordering operator<=>(const E& a, const E& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::generic_names::variants::E>>(a, b);
 }
 
+inline proto_packet::Result<ERef> ERef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::generic_names::variants::E>, ERef>(bytes);
+}
+
+inline E ERef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::generic_names::variants::E>>(encoded_);
+}
+
+inline EBuf ERef::to_buf() const {
+    return proto_packet::codec::copied_buf<EBuf>(encoded_);
+}
+
+inline std::uint16_t ERef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes ERef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline bool ERef::is_none() const noexcept {
+    return tag() == 1;
+}
+
+inline std::optional<std::uint8_t> ERef::as_one() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U8>(encoded_, 2);
+}
+
+inline proto_packet::Result<EBuf> EBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::generic_names::variants::E>, EBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<EBuf> EBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::generic_names::variants::E>, EBuf>(source);
+}
+
+inline E EBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline void EBuf::set_none() {
+    proto_packet::codec::set_empty_case(encoded_, 1);
+}
+
+inline proto_packet::Error EBuf::set_one(std::uint8_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U8>(encoded_, 2, value);
+}
+
 } // namespace generic_names::variants
 
 namespace proto_packet::codec {
@@ -152,6 +201,62 @@ inline Error Type<::generic_names::variants::E>::read_json(JsonReader& in, Value
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::generic_names::variants::E>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return read_empty_case(rest);
+        }
+        case 2: {
+            return check_value<U8>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::generic_names::variants::E>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 1: {
+            if (const Error error = measure_source<U8>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::generic_names::variants::E>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_tag(out, 1);
+        }
+        default: {
+            return write_source<U8>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

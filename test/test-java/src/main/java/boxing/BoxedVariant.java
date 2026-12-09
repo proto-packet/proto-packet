@@ -36,11 +36,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public sealed interface BoxedVariant extends Packet, Comparable<BoxedVariant> {
+public sealed interface BoxedVariant extends Packet, Comparable<BoxedVariant>, BoxedVariantView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<BoxedVariant> CODEC = Named.variant(BoxedVariant::decode, BoxedVariant::readJson);
+    Codec<BoxedVariant> CODEC =
+            Named.variant(BoxedVariant::decode, BoxedVariantRef::validate, BoxedVariant::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -48,6 +49,21 @@ public sealed interface BoxedVariant extends Packet, Comparable<BoxedVariant> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Point> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<ByteList> asTwo() {
+        return this instanceof Two that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<Point>> asThree() {
+        return this instanceof Three that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(BoxedVariant other) {

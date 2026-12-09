@@ -225,6 +225,114 @@ struct names_Camel {
     uint8_t foo_bar;
 };
 
+/** The valid encoded bytes of a `my.mod.Item`, read in place. */
+typedef struct my_mod_ItemRef {
+    const uint8_t *data;
+    size_t len;
+} my_mod_ItemRef;
+
+/** The valid encoded bytes of a `my.mod.Item` from `malloc`, which it owns. */
+typedef struct my_mod_ItemBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} my_mod_ItemBuf;
+
+/** The valid encoded bytes of a `my.mod.Item`, whose fixed-size fields are set in place. */
+typedef struct my_mod_ItemMut {
+    uint8_t *data;
+    size_t len;
+} my_mod_ItemMut;
+
+/** The valid encoded bytes of a `my_mod.Item`, read in place. */
+typedef struct my_mod_ModItemRef {
+    const uint8_t *data;
+    size_t len;
+} my_mod_ModItemRef;
+
+/** The valid encoded bytes of a `my_mod.Item` from `malloc`, which it owns. */
+typedef struct my_mod_ModItemBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} my_mod_ModItemBuf;
+
+/** The valid encoded bytes of a `my_mod.Item`, whose fixed-size fields are set in place. */
+typedef struct my_mod_ModItemMut {
+    uint8_t *data;
+    size_t len;
+} my_mod_ModItemMut;
+
+/** The valid encoded bytes of a `names.Point`, read in place. */
+typedef struct names_Vec2Ref {
+    const uint8_t *data;
+    size_t len;
+} names_Vec2Ref;
+
+/** The valid encoded bytes of a `names.Point` from `malloc`, which it owns. */
+typedef struct names_Vec2Buf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} names_Vec2Buf;
+
+/** The valid encoded bytes of a `names.Point`, whose fixed-size fields are set in place. */
+typedef struct names_Vec2Mut {
+    uint8_t *data;
+    size_t len;
+} names_Vec2Mut;
+
+/** The valid encoded bytes of a `names.Labels`, read in place. */
+typedef struct names_LabelsRef {
+    const uint8_t *data;
+    size_t len;
+} names_LabelsRef;
+
+/** The valid encoded bytes of a `names.Labels` from `malloc`, which it owns. */
+typedef struct names_LabelsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} names_LabelsBuf;
+
+/** The valid encoded bytes of a `names.Choice`, read in place. */
+typedef struct names_ChoiceRef {
+    const uint8_t *data;
+    size_t len;
+} names_ChoiceRef;
+
+/** The valid encoded bytes of a `names.Choice` from `malloc`, which it owns. */
+typedef struct names_ChoiceBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} names_ChoiceBuf;
+
+/** The valid encoded bytes of a `names.Camel`, read in place. */
+typedef struct names_CamelRef {
+    const uint8_t *data;
+    size_t len;
+} names_CamelRef;
+
+/** The valid encoded bytes of a `names.Camel` from `malloc`, which it owns. */
+typedef struct names_CamelBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} names_CamelBuf;
+
+/** The valid encoded bytes of a `names.Camel`, whose fixed-size fields are set in place. */
+typedef struct names_CamelMut {
+    uint8_t *data;
+    size_t len;
+} names_CamelMut;
+
+/** The view of a `option<names.Point>`. */
+typedef struct Option_names_Vec2Ref {
+    bool present;
+    names_Vec2Ref value;
+} Option_names_Vec2Ref;
+
 /** Every type, in the order of the schema files. */
 extern const pp_type *const packet_types[];
 
@@ -302,6 +410,116 @@ static inline pp_error my_mod_Item_read_json(
     return pp_read_json(&my_mod_Item_type, json, len, arena, value);
 }
 
+static inline pp_error my_mod_ItemRef_new(const uint8_t *bytes, size_t len, my_mod_ItemRef *ref) {
+    return pp_ref_new(&my_mod_Item_type, bytes, len, ref);
+}
+
+static inline pp_error my_mod_ItemRef_decode(
+    my_mod_ItemRef ref,
+    pp_arena *arena,
+    my_mod_Item *value
+) {
+    return pp_decode(&my_mod_Item_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error my_mod_ItemRef_encode(
+    my_mod_ItemRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline uint8_t my_mod_ItemRef_get_value(my_mod_ItemRef ref) {
+    uint8_t value;
+    pp_ref_struct_field(&my_mod_Item_type, ref.data, ref.len, 0, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error my_mod_ItemBuf_new(const uint8_t *bytes, size_t len, my_mod_ItemBuf *buf) {
+    return pp_buf_new(&my_mod_Item_type, bytes, len, buf);
+}
+
+static inline pp_error my_mod_ItemBuf_from_value(const my_mod_Item *value, my_mod_ItemBuf *buf) {
+    return pp_buf_from_value(&my_mod_Item_type, value, buf);
+}
+
+static inline pp_error my_mod_ItemBuf_from_ref(my_mod_ItemRef ref, my_mod_ItemBuf *buf) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline my_mod_ItemRef my_mod_ItemBuf_ref(const my_mod_ItemBuf *buf) {
+    my_mod_ItemRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline my_mod_ItemMut my_mod_ItemBuf_mut(my_mod_ItemBuf *buf) {
+    my_mod_ItemMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void my_mod_ItemBuf_free(my_mod_ItemBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error my_mod_ItemBuf_decode(
+    const my_mod_ItemBuf *buf,
+    pp_arena *arena,
+    my_mod_Item *value
+) {
+    return pp_decode(&my_mod_Item_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error my_mod_ItemBuf_encode(
+    const my_mod_ItemBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error my_mod_ItemBuf_set_value(my_mod_ItemBuf *buf, uint8_t value) {
+    return pp_buf_set_struct_field(&my_mod_Item_type, buf, 0, &value);
+}
+
+static inline pp_error my_mod_ItemMut_new(uint8_t *bytes, size_t len, my_mod_ItemMut *mut) {
+    return pp_mut_new(&my_mod_Item_type, bytes, len, mut);
+}
+
+static inline my_mod_ItemRef my_mod_ItemMut_ref(my_mod_ItemMut mut) {
+    my_mod_ItemRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error my_mod_ItemMut_decode(
+    my_mod_ItemMut mut,
+    pp_arena *arena,
+    my_mod_Item *value
+) {
+    return pp_decode(&my_mod_Item_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error my_mod_ItemMut_encode(
+    my_mod_ItemMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error my_mod_ItemMut_set_value(my_mod_ItemMut mut, uint8_t value) {
+    return pp_mut_set_struct_field(&my_mod_Item_type, mut.data, mut.len, 0, &value);
+}
+
 extern const pp_type my_mod_ModItem_type;
 
 static inline pp_error my_mod_ModItem_encoded_len(const my_mod_ModItem *value, size_t *len) {
@@ -368,6 +586,127 @@ static inline pp_error my_mod_ModItem_read_json(
     return pp_read_json(&my_mod_ModItem_type, json, len, arena, value);
 }
 
+static inline pp_error my_mod_ModItemRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    my_mod_ModItemRef *ref
+) {
+    return pp_ref_new(&my_mod_ModItem_type, bytes, len, ref);
+}
+
+static inline pp_error my_mod_ModItemRef_decode(
+    my_mod_ModItemRef ref,
+    pp_arena *arena,
+    my_mod_ModItem *value
+) {
+    return pp_decode(&my_mod_ModItem_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error my_mod_ModItemRef_encode(
+    my_mod_ModItemRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline uint8_t my_mod_ModItemRef_get_value(my_mod_ModItemRef ref) {
+    uint8_t value;
+    pp_ref_struct_field(&my_mod_ModItem_type, ref.data, ref.len, 0, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error my_mod_ModItemBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    my_mod_ModItemBuf *buf
+) {
+    return pp_buf_new(&my_mod_ModItem_type, bytes, len, buf);
+}
+
+static inline pp_error my_mod_ModItemBuf_from_value(
+    const my_mod_ModItem *value,
+    my_mod_ModItemBuf *buf
+) {
+    return pp_buf_from_value(&my_mod_ModItem_type, value, buf);
+}
+
+static inline pp_error my_mod_ModItemBuf_from_ref(my_mod_ModItemRef ref, my_mod_ModItemBuf *buf) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline my_mod_ModItemRef my_mod_ModItemBuf_ref(const my_mod_ModItemBuf *buf) {
+    my_mod_ModItemRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline my_mod_ModItemMut my_mod_ModItemBuf_mut(my_mod_ModItemBuf *buf) {
+    my_mod_ModItemMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void my_mod_ModItemBuf_free(my_mod_ModItemBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error my_mod_ModItemBuf_decode(
+    const my_mod_ModItemBuf *buf,
+    pp_arena *arena,
+    my_mod_ModItem *value
+) {
+    return pp_decode(&my_mod_ModItem_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error my_mod_ModItemBuf_encode(
+    const my_mod_ModItemBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error my_mod_ModItemBuf_set_value(my_mod_ModItemBuf *buf, uint8_t value) {
+    return pp_buf_set_struct_field(&my_mod_ModItem_type, buf, 0, &value);
+}
+
+static inline pp_error my_mod_ModItemMut_new(uint8_t *bytes, size_t len, my_mod_ModItemMut *mut) {
+    return pp_mut_new(&my_mod_ModItem_type, bytes, len, mut);
+}
+
+static inline my_mod_ModItemRef my_mod_ModItemMut_ref(my_mod_ModItemMut mut) {
+    my_mod_ModItemRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error my_mod_ModItemMut_decode(
+    my_mod_ModItemMut mut,
+    pp_arena *arena,
+    my_mod_ModItem *value
+) {
+    return pp_decode(&my_mod_ModItem_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error my_mod_ModItemMut_encode(
+    my_mod_ModItemMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error my_mod_ModItemMut_set_value(my_mod_ModItemMut mut, uint8_t value) {
+    return pp_mut_set_struct_field(&my_mod_ModItem_type, mut.data, mut.len, 0, &value);
+}
+
 extern const pp_type names_Vec2_type;
 
 static inline pp_error names_Vec2_encoded_len(const names_Vec2 *value, size_t *len) {
@@ -428,6 +767,136 @@ static inline pp_error names_Vec2_read_json(
     names_Vec2 *value
 ) {
     return pp_read_json(&names_Vec2_type, json, len, arena, value);
+}
+
+static inline pp_error names_Vec2Ref_new(const uint8_t *bytes, size_t len, names_Vec2Ref *ref) {
+    return pp_ref_new(&names_Vec2_type, bytes, len, ref);
+}
+
+static inline pp_error names_Vec2Ref_decode(names_Vec2Ref ref, pp_arena *arena, names_Vec2 *value) {
+    return pp_decode(&names_Vec2_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error names_Vec2Ref_encode(
+    names_Vec2Ref ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline int32_t names_Vec2Ref_get_first(names_Vec2Ref ref) {
+    int32_t value;
+    pp_ref_struct_field(&names_Vec2_type, ref.data, ref.len, 0, &value, sizeof value);
+    return value;
+}
+
+static inline int32_t names_Vec2Ref_get_int_(names_Vec2Ref ref) {
+    int32_t value;
+    pp_ref_struct_field(&names_Vec2_type, ref.data, ref.len, 1, &value, sizeof value);
+    return value;
+}
+
+static inline uint8_t names_Vec2Ref_get_errno_(names_Vec2Ref ref) {
+    uint8_t value;
+    pp_ref_struct_field(&names_Vec2_type, ref.data, ref.len, 2, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error names_Vec2Buf_new(const uint8_t *bytes, size_t len, names_Vec2Buf *buf) {
+    return pp_buf_new(&names_Vec2_type, bytes, len, buf);
+}
+
+static inline pp_error names_Vec2Buf_from_value(const names_Vec2 *value, names_Vec2Buf *buf) {
+    return pp_buf_from_value(&names_Vec2_type, value, buf);
+}
+
+static inline pp_error names_Vec2Buf_from_ref(names_Vec2Ref ref, names_Vec2Buf *buf) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline names_Vec2Ref names_Vec2Buf_ref(const names_Vec2Buf *buf) {
+    names_Vec2Ref form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline names_Vec2Mut names_Vec2Buf_mut(names_Vec2Buf *buf) {
+    names_Vec2Mut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void names_Vec2Buf_free(names_Vec2Buf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error names_Vec2Buf_decode(
+    const names_Vec2Buf *buf,
+    pp_arena *arena,
+    names_Vec2 *value
+) {
+    return pp_decode(&names_Vec2_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error names_Vec2Buf_encode(
+    const names_Vec2Buf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error names_Vec2Buf_set_first(names_Vec2Buf *buf, int32_t value) {
+    return pp_buf_set_struct_field(&names_Vec2_type, buf, 0, &value);
+}
+
+static inline pp_error names_Vec2Buf_set_int_(names_Vec2Buf *buf, int32_t value) {
+    return pp_buf_set_struct_field(&names_Vec2_type, buf, 1, &value);
+}
+
+static inline pp_error names_Vec2Buf_set_errno_(names_Vec2Buf *buf, uint8_t value) {
+    return pp_buf_set_struct_field(&names_Vec2_type, buf, 2, &value);
+}
+
+static inline pp_error names_Vec2Mut_new(uint8_t *bytes, size_t len, names_Vec2Mut *mut) {
+    return pp_mut_new(&names_Vec2_type, bytes, len, mut);
+}
+
+static inline names_Vec2Ref names_Vec2Mut_ref(names_Vec2Mut mut) {
+    names_Vec2Ref form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error names_Vec2Mut_decode(names_Vec2Mut mut, pp_arena *arena, names_Vec2 *value) {
+    return pp_decode(&names_Vec2_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error names_Vec2Mut_encode(
+    names_Vec2Mut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error names_Vec2Mut_set_first(names_Vec2Mut mut, int32_t value) {
+    return pp_mut_set_struct_field(&names_Vec2_type, mut.data, mut.len, 0, &value);
+}
+
+static inline pp_error names_Vec2Mut_set_int_(names_Vec2Mut mut, int32_t value) {
+    return pp_mut_set_struct_field(&names_Vec2_type, mut.data, mut.len, 1, &value);
+}
+
+static inline pp_error names_Vec2Mut_set_errno_(names_Vec2Mut mut, uint8_t value) {
+    return pp_mut_set_struct_field(&names_Vec2_type, mut.data, mut.len, 2, &value);
 }
 
 extern const pp_type names_Labels_type;
@@ -494,6 +963,117 @@ static inline pp_error names_Labels_read_json(
     names_Labels *value
 ) {
     return pp_read_json(&names_Labels_type, json, len, arena, value);
+}
+
+static inline pp_error names_LabelsRef_new(const uint8_t *bytes, size_t len, names_LabelsRef *ref) {
+    return pp_ref_new(&names_Labels_type, bytes, len, ref);
+}
+
+static inline pp_error names_LabelsRef_decode(
+    names_LabelsRef ref,
+    pp_arena *arena,
+    names_Labels *value
+) {
+    return pp_decode(&names_Labels_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error names_LabelsRef_encode(
+    names_LabelsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline Option_u8 names_LabelsRef_get_unknown_fields_(names_LabelsRef ref) {
+    Option_u8 value;
+    pp_ref_message_field(&names_Labels_type, ref.data, ref.len, 1, &value, sizeof value);
+    return value;
+}
+
+static inline Option_string names_LabelsRef_get_title(names_LabelsRef ref) {
+    Option_string value;
+    pp_ref_message_field(&names_Labels_type, ref.data, ref.len, 2, &value, sizeof value);
+    return value;
+}
+
+static inline Option_names_Vec2Ref names_LabelsRef_get_point(names_LabelsRef ref) {
+    Option_names_Vec2Ref value;
+    pp_ref_message_field(&names_Labels_type, ref.data, ref.len, 3, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error names_LabelsRef_unknown_fields(
+    names_LabelsRef ref,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+) {
+    return pp_ref_unknown_fields(&names_Labels_type, ref.data, ref.len, arena, fields);
+}
+
+static inline pp_error names_LabelsBuf_new(const uint8_t *bytes, size_t len, names_LabelsBuf *buf) {
+    return pp_buf_new(&names_Labels_type, bytes, len, buf);
+}
+
+static inline pp_error names_LabelsBuf_from_value(const names_Labels *value, names_LabelsBuf *buf) {
+    return pp_buf_from_value(&names_Labels_type, value, buf);
+}
+
+static inline pp_error names_LabelsBuf_from_ref(names_LabelsRef ref, names_LabelsBuf *buf) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline names_LabelsRef names_LabelsBuf_ref(const names_LabelsBuf *buf) {
+    names_LabelsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void names_LabelsBuf_free(names_LabelsBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error names_LabelsBuf_decode(
+    const names_LabelsBuf *buf,
+    pp_arena *arena,
+    names_Labels *value
+) {
+    return pp_decode(&names_Labels_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error names_LabelsBuf_encode(
+    const names_LabelsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error names_LabelsBuf_set_unknown_fields_(names_LabelsBuf *buf, uint8_t value) {
+    return pp_buf_set_message_field(&names_Labels_type, buf, 1, &value);
+}
+
+static inline pp_error names_LabelsBuf_clear_unknown_fields_(names_LabelsBuf *buf) {
+    return pp_buf_set_message_field(&names_Labels_type, buf, 1, NULL);
+}
+
+static inline pp_error names_LabelsBuf_set_title(names_LabelsBuf *buf, pp_string value) {
+    return pp_buf_set_message_field(&names_Labels_type, buf, 2, &value);
+}
+
+static inline pp_error names_LabelsBuf_clear_title(names_LabelsBuf *buf) {
+    return pp_buf_set_message_field(&names_Labels_type, buf, 2, NULL);
+}
+
+static inline pp_error names_LabelsBuf_set_point(names_LabelsBuf *buf, const names_Vec2 *value) {
+    return pp_buf_set_message_field(&names_Labels_type, buf, 3, value);
+}
+
+static inline pp_error names_LabelsBuf_clear_point(names_LabelsBuf *buf) {
+    return pp_buf_set_message_field(&names_Labels_type, buf, 3, NULL);
 }
 
 extern const pp_type names_Tone_type;
@@ -624,6 +1204,128 @@ static inline pp_error names_Choice_read_json(
     return pp_read_json(&names_Choice_type, json, len, arena, value);
 }
 
+static inline pp_error names_ChoiceRef_new(const uint8_t *bytes, size_t len, names_ChoiceRef *ref) {
+    return pp_ref_new(&names_Choice_type, bytes, len, ref);
+}
+
+static inline pp_error names_ChoiceRef_decode(
+    names_ChoiceRef ref,
+    pp_arena *arena,
+    names_Choice *value
+) {
+    return pp_decode(&names_Choice_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error names_ChoiceRef_encode(
+    names_ChoiceRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline uint16_t names_ChoiceRef_tag(names_ChoiceRef ref) {
+    return pp_ref_variant_tag(ref.data, ref.len);
+}
+
+static inline bool names_ChoiceRef_get_tag_(names_ChoiceRef ref, uint8_t *value) {
+    return pp_ref_variant_case(
+        &names_Choice_type,
+        ref.data,
+        ref.len,
+        names_Choice_Tag,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool names_ChoiceRef_get_unknown_(names_ChoiceRef ref, pp_string *value) {
+    return pp_ref_variant_case(
+        &names_Choice_type,
+        ref.data,
+        ref.len,
+        names_Choice_Unknown,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool names_ChoiceRef_get_int_(names_ChoiceRef ref, uint32_t *value) {
+    return pp_ref_variant_case(
+        &names_Choice_type,
+        ref.data,
+        ref.len,
+        names_Choice_Int,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool names_ChoiceRef_get_static_(names_ChoiceRef ref) {
+    return pp_ref_variant_case(&names_Choice_type, ref.data, ref.len, names_Choice_Static, NULL, 0);
+}
+
+static inline bool names_ChoiceRef_unknown(names_ChoiceRef ref, pp_bytes *value) {
+    return pp_ref_variant_unknown(&names_Choice_type, ref.data, ref.len, value);
+}
+
+static inline pp_error names_ChoiceBuf_new(const uint8_t *bytes, size_t len, names_ChoiceBuf *buf) {
+    return pp_buf_new(&names_Choice_type, bytes, len, buf);
+}
+
+static inline pp_error names_ChoiceBuf_from_value(const names_Choice *value, names_ChoiceBuf *buf) {
+    return pp_buf_from_value(&names_Choice_type, value, buf);
+}
+
+static inline pp_error names_ChoiceBuf_from_ref(names_ChoiceRef ref, names_ChoiceBuf *buf) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline names_ChoiceRef names_ChoiceBuf_ref(const names_ChoiceBuf *buf) {
+    names_ChoiceRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void names_ChoiceBuf_free(names_ChoiceBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error names_ChoiceBuf_decode(
+    const names_ChoiceBuf *buf,
+    pp_arena *arena,
+    names_Choice *value
+) {
+    return pp_decode(&names_Choice_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error names_ChoiceBuf_encode(
+    const names_ChoiceBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error names_ChoiceBuf_set_tag_(names_ChoiceBuf *buf, uint8_t value) {
+    return pp_buf_set_variant_case(&names_Choice_type, buf, names_Choice_Tag, &value);
+}
+
+static inline pp_error names_ChoiceBuf_set_unknown_(names_ChoiceBuf *buf, pp_string value) {
+    return pp_buf_set_variant_case(&names_Choice_type, buf, names_Choice_Unknown, &value);
+}
+
+static inline pp_error names_ChoiceBuf_set_int_(names_ChoiceBuf *buf, uint32_t value) {
+    return pp_buf_set_variant_case(&names_Choice_type, buf, names_Choice_Int, &value);
+}
+
+static inline pp_error names_ChoiceBuf_set_static_(names_ChoiceBuf *buf) {
+    return pp_buf_set_variant_case(&names_Choice_type, buf, names_Choice_Static, NULL);
+}
+
 extern const pp_type names_Camel_type;
 
 static inline pp_error names_Camel_encoded_len(const names_Camel *value, size_t *len) {
@@ -684,6 +1386,116 @@ static inline pp_error names_Camel_read_json(
     names_Camel *value
 ) {
     return pp_read_json(&names_Camel_type, json, len, arena, value);
+}
+
+static inline pp_error names_CamelRef_new(const uint8_t *bytes, size_t len, names_CamelRef *ref) {
+    return pp_ref_new(&names_Camel_type, bytes, len, ref);
+}
+
+static inline pp_error names_CamelRef_decode(
+    names_CamelRef ref,
+    pp_arena *arena,
+    names_Camel *value
+) {
+    return pp_decode(&names_Camel_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error names_CamelRef_encode(
+    names_CamelRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline uint8_t names_CamelRef_get_foo_bar(names_CamelRef ref) {
+    uint8_t value;
+    pp_ref_struct_field(&names_Camel_type, ref.data, ref.len, 0, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error names_CamelBuf_new(const uint8_t *bytes, size_t len, names_CamelBuf *buf) {
+    return pp_buf_new(&names_Camel_type, bytes, len, buf);
+}
+
+static inline pp_error names_CamelBuf_from_value(const names_Camel *value, names_CamelBuf *buf) {
+    return pp_buf_from_value(&names_Camel_type, value, buf);
+}
+
+static inline pp_error names_CamelBuf_from_ref(names_CamelRef ref, names_CamelBuf *buf) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline names_CamelRef names_CamelBuf_ref(const names_CamelBuf *buf) {
+    names_CamelRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline names_CamelMut names_CamelBuf_mut(names_CamelBuf *buf) {
+    names_CamelMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void names_CamelBuf_free(names_CamelBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error names_CamelBuf_decode(
+    const names_CamelBuf *buf,
+    pp_arena *arena,
+    names_Camel *value
+) {
+    return pp_decode(&names_Camel_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error names_CamelBuf_encode(
+    const names_CamelBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error names_CamelBuf_set_foo_bar(names_CamelBuf *buf, uint8_t value) {
+    return pp_buf_set_struct_field(&names_Camel_type, buf, 0, &value);
+}
+
+static inline pp_error names_CamelMut_new(uint8_t *bytes, size_t len, names_CamelMut *mut) {
+    return pp_mut_new(&names_Camel_type, bytes, len, mut);
+}
+
+static inline names_CamelRef names_CamelMut_ref(names_CamelMut mut) {
+    names_CamelRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error names_CamelMut_decode(
+    names_CamelMut mut,
+    pp_arena *arena,
+    names_Camel *value
+) {
+    return pp_decode(&names_Camel_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error names_CamelMut_encode(
+    names_CamelMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error names_CamelMut_set_foo_bar(names_CamelMut mut, uint8_t value) {
+    return pp_mut_set_struct_field(&names_Camel_type, mut.data, mut.len, 0, &value);
 }
 
 /**

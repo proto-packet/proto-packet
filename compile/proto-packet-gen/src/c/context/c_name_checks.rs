@@ -28,6 +28,12 @@ impl CContext<'_> {
                 names.push((*owner, name));
             }
         }
+        for (view, (c_type, owner)) in self.view_shapes() {
+            names.push((owner, view.clone()));
+            for function in CGenerator::view_functions(self, &view, &c_type) {
+                names.push((owner, function.name));
+            }
+        }
         match NameErrors::find_conflict(names) {
             Some((first, second, name)) => {
                 let errors: NameErrors<'_> = NameErrors::new(CGenerator::LANGUAGE, second.mod_path);
@@ -38,7 +44,8 @@ impl CContext<'_> {
         }
     }
 
-    /// Gets the global names the `type_dec` makes: its type, its constants & its functions.
+    /// Gets the global names the `type_dec` makes: its type, its constants & its functions, & the
+    /// C structs & the functions of its forms.
     fn type_dec_global_names(&self, type_dec: &CTypeDec<'_>) -> Vec<String> {
         let name: &str = self.type_dec_name(type_dec);
         let suffixes: &[&str] = match type_dec.type_dec {
@@ -53,6 +60,17 @@ impl CContext<'_> {
             if !member.constant.is_empty() {
                 names.push(member.constant);
             }
+        }
+        let forms: &[&str] = match type_dec.type_dec {
+            TypeDec::Struct(_) => &["Ref", "Buf", "Mut"],
+            TypeDec::Message(_) | TypeDec::Variant(_) => &["Ref", "Buf"],
+            TypeDec::Enum(_) | TypeDec::Service(_) => &[],
+        };
+        for form in forms {
+            names.push(format!("{name}{form}"));
+        }
+        for function in CGenerator::form_functions(self, type_dec) {
+            names.push(function.name);
         }
         names
     }
@@ -118,11 +136,7 @@ impl CContext<'_> {
                 )?;
                 errors.check_cases(
                     type_name,
-                    (case_names.into_iter().zip(&members))
-                        .filter(|(_, case): &(CaseNameRef<'_>, &CMember<'_>)| case.c_type.is_some())
-                        .map(|(case_name, case): (CaseNameRef<'_>, &CMember<'_>)| {
-                            (case_name, member(case))
-                        }),
+                    case_names.into_iter().zip(members.iter().map(member)),
                 )
             }
             TypeDec::Service(_) => errors.check_calls(

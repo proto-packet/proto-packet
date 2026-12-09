@@ -114,6 +114,38 @@ impl PyType {
         lines
     }
 
+    /// Gets the lines of the type between the `prefix` & the `suffix`, at the `width`.
+    ///
+    /// # Note
+    /// - The lines are split as `ruff format` splits a return annotation. (ex: `) -> ` & `:`)
+    pub(crate) fn wrapped(&self, width: usize, prefix: &str, suffix: &str) -> Vec<String> {
+        let mut lines: Vec<String> = Vec::default();
+        self.add_lines(width, 0, prefix, suffix, &mut lines);
+        lines
+    }
+
+    /// Gets the lines of a parameter of a function with the type, after the `prefix`.
+    ///
+    /// # Note
+    /// - The parameter is at the `width`, & ends with a trailing comma.
+    /// - A union that doesn't fit has each of its types on a line, without parentheses.
+    pub(crate) fn param_lines(&self, width: usize, prefix: &str) -> Vec<String> {
+        let mut lines: Vec<String> = Vec::default();
+        match self {
+            Self::Union(types)
+                if !Self::fits(width, 0, format!("{prefix}{},", self.flat()).as_str()) =>
+            {
+                for (index, union_type) in types.iter().enumerate() {
+                    let prefix: &str = if index == 0 { prefix } else { "| " };
+                    let suffix: &str = if index + 1 == types.len() { "," } else { "" };
+                    union_type.add_lines(width, 0, prefix, suffix, &mut lines);
+                }
+            }
+            _ => self.add_lines(width, 0, prefix, ",", &mut lines),
+        }
+        lines
+    }
+
     /// Adds the lines of the type to the `lines`, after the `prefix` & before the `suffix`.
     ///
     /// # Note

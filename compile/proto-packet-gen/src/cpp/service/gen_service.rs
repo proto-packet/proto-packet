@@ -7,13 +7,6 @@ use code_gen::{Block, Statement, WithStatements};
 use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, TypeDec, WithCallName};
 
 impl CppGenerator {
-    //! Constants
-
-    /// The scope of the codecs in the code of a service.
-    const CODEC_SCOPE: &str = "proto_packet::codec::";
-}
-
-impl CppGenerator {
     //! Services
 
     /// Generates the code of the `service` with the linked `name`.

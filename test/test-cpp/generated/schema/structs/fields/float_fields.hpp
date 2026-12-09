@@ -18,6 +18,63 @@ inline std::strong_ordering operator<=>(const FloatFields& a, const FloatFields&
     return proto_packet::compare(a.two, b.two);
 }
 
+inline proto_packet::Result<FloatFieldsRef> FloatFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::fields::FloatFields>, FloatFieldsRef>(bytes);
+}
+
+inline FloatFields FloatFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::fields::FloatFields>>(encoded_);
+}
+
+inline FloatFieldsBuf FloatFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FloatFieldsBuf>(encoded_);
+}
+
+inline float FloatFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::F32>(encoded_.subspan(0, 4));
+}
+
+inline double FloatFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::F64>(encoded_.subspan(4, 8));
+}
+
+inline proto_packet::Result<FloatFieldsMut> FloatFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::fields::FloatFields>, FloatFieldsMut>(bytes);
+}
+
+inline FloatFields FloatFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FloatFieldsMut::set_one(float value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 0, value);
+}
+
+inline proto_packet::Error FloatFieldsMut::set_two(double value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 4, value);
+}
+
+inline proto_packet::Result<FloatFieldsBuf> FloatFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::fields::FloatFields>, FloatFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FloatFieldsBuf> FloatFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::fields::FloatFields>, FloatFieldsBuf>(source);
+}
+
+inline FloatFields FloatFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FloatFieldsBuf::set_one(float value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 0, value);
+}
+
+inline proto_packet::Error FloatFieldsBuf::set_two(double value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 4, value);
+}
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {
@@ -93,6 +150,23 @@ inline Error Type<::structs::fields::FloatFields>::read_json(JsonReader& in, Val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::fields::FloatFields>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<F32>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<F64>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::fields::FloatFields>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

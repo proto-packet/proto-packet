@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Node : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Node>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Node>
+public sealed partial class Node : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Node>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Node>, global::ProtoPacket.Test.Boxing.INodeView
 {
     /// <summary>
     /// The value.
@@ -28,6 +28,9 @@ public sealed partial class Node : global::System.IEquatable<global::ProtoPacket
     /// The next node.
     /// </summary>
     public global::ProtoPacket.Test.Boxing.Node? Next { get; set; }
+
+    uint global::ProtoPacket.Test.Boxing.INodeView.Value => Value;
+    global::ProtoPacket.Test.Boxing.INodeView? global::ProtoPacket.Test.Boxing.INodeView.Next => Next;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Node : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Node"/>.
 /// </summary>
-public readonly struct NodeCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.Node>
+public readonly struct NodeCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -205,6 +208,28 @@ public readonly struct NodeCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Value = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(0, 4), levels),
             Next = global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeCodec>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), (bits0 & 0x01) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 5);
+        global::System.ReadOnlySpan<byte> tail = source[5..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[4], 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeRef, global::ProtoPacket.Test.Boxing.NodeCodec>(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), (source[4] & 0x01) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.NodeRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.NodeRef(source);
     }
 
     /// <summary>
@@ -294,4 +319,302 @@ public readonly struct NodeCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Next = field1.IsSet ? field1.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Node"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct NodeRef : global::ProtoPacket.Test.Boxing.INodeView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal NodeRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public uint Value => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// The next node.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.NodeRef? Next => (_bytes.Span[4] & 0x01) != 0 ? global::ProtoPacket.Test.Boxing.NodeCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[5..], 1, 0)) : null;
+
+    uint global::ProtoPacket.Test.Boxing.INodeView.Value => Value;
+    global::ProtoPacket.Test.Boxing.INodeView? global::ProtoPacket.Test.Boxing.INodeView.Next => Next;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.NodeRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeRef, global::ProtoPacket.Test.Boxing.NodeCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Node Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Node"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class NodeBuf : global::ProtoPacket.Test.Boxing.INodeView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private NodeBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint global::ProtoPacket.Test.Boxing.INodeView.Value => AsRef().Value;
+    global::ProtoPacket.Test.Boxing.INodeView? global::ProtoPacket.Test.Boxing.INodeView.Next => AsRef().Next;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static NodeBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeRef, global::ProtoPacket.Test.Boxing.NodeCodec>(bytes);
+        return new NodeBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static NodeBuf From(global::ProtoPacket.Test.Boxing.Node value)
+    {
+        return new NodeBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static NodeBuf From(global::ProtoPacket.Test.Boxing.NodeRef value)
+    {
+        return new NodeBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.NodeRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.NodeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.NodeMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Boxing.NodeMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Node Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>next</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNext(global::ProtoPacket.Test.Boxing.Node? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeCodec>(ref _bytes, 5, 1, 0, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 5, 1, 0);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Node"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct NodeMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal NodeMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.NodeMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.Node, global::ProtoPacket.Test.Boxing.NodeRef, global::ProtoPacket.Test.Boxing.NodeCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Boxing.NodeMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.NodeRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.NodeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Node"/>, from the values of the program.
+/// </summary>
+public readonly struct NodeBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.NodeBuilder>
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public required uint Value { get; init; }
+
+    /// <summary>
+    /// The next node.
+    /// </summary>
+    public global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.NodeBuilder>? Next { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.NodeBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.NodeBuilder, global::ProtoPacket.Test.Boxing.NodeBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.NodeBuilder, global::ProtoPacket.Test.Boxing.NodeBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.NodeBuilder From(global::ProtoPacket.Test.Boxing.Node value)
+    {
+        return new global::ProtoPacket.Test.Boxing.NodeBuilder
+        {
+            Value = value.Value,
+            Next = value.Next is { } x1_0 ? new global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.NodeBuilder>(global::ProtoPacket.Test.Boxing.NodeBuilder.From(x1_0)) : null,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.NodeBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.NodeBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.Value, levels);
+        int bits0 = 0;
+        bits0 |= value.Next is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        global::ProtoPacket.Codecs.NullableEncoder<global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.NodeBuilder>, global::ProtoPacket.Codecs.BoxedEncoder<global::ProtoPacket.Test.Boxing.NodeBuilder, global::ProtoPacket.Test.Boxing.NodeBuilder>>.WriteField(ref writer, value.Next, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Node"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface INodeView
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    uint Value { get; }
+
+    /// <summary>
+    /// The next node.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.INodeView? Next { get; }
 }

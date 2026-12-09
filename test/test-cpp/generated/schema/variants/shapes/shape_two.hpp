@@ -38,6 +38,81 @@ inline std::strong_ordering operator<=>(const ShapeTwo& a, const ShapeTwo& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::shapes::ShapeTwo>>(a, b);
 }
 
+inline proto_packet::Result<ShapeTwoRef> ShapeTwoRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::shapes::ShapeTwo>, ShapeTwoRef>(bytes);
+}
+
+inline ShapeTwo ShapeTwoRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::shapes::ShapeTwo>>(encoded_);
+}
+
+inline ShapeTwoBuf ShapeTwoRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ShapeTwoBuf>(encoded_);
+}
+
+inline std::uint16_t ShapeTwoRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes ShapeTwoRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::uint32_t> ShapeTwoRef::as_circle() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U32>(encoded_, 1);
+}
+
+inline std::optional<::structs::nested::PointRef> ShapeTwoRef::as_square() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Type<::structs::nested::Point>>(encoded_, 2);
+}
+
+inline std::optional<std::string_view> ShapeTwoRef::as_text() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::String>(encoded_, 3);
+}
+
+inline std::optional<bool> ShapeTwoRef::as_flag() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Bool>(encoded_, 4);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::U32>> ShapeTwoRef::as_polygon() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::List<proto_packet::codec::U32>>(encoded_, 5);
+}
+
+inline proto_packet::Result<ShapeTwoBuf> ShapeTwoBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::shapes::ShapeTwo>, ShapeTwoBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ShapeTwoBuf> ShapeTwoBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::shapes::ShapeTwo>, ShapeTwoBuf>(source);
+}
+
+inline ShapeTwo ShapeTwoBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ShapeTwoBuf::set_circle(std::uint32_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+template <typename S>
+proto_packet::Error ShapeTwoBuf::set_square(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Type<::structs::nested::Point>>(encoded_, 2, value);
+}
+
+inline proto_packet::Error ShapeTwoBuf::set_text(std::string_view value) {
+    return proto_packet::codec::set_case<proto_packet::codec::String>(encoded_, 3, value);
+}
+
+inline proto_packet::Error ShapeTwoBuf::set_flag(bool value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Bool>(encoded_, 4, value);
+}
+
+template <typename S>
+proto_packet::Error ShapeTwoBuf::set_polygon(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::List<proto_packet::codec::U32>>(encoded_, 5, value);
+}
+
 } // namespace variants::shapes
 
 namespace proto_packet::codec {
@@ -235,6 +310,104 @@ inline Error Type<::variants::shapes::ShapeTwo>::read_json(JsonReader& in, Value
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::variants::shapes::ShapeTwo>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<U32>(rest, levels);
+        }
+        case 2: {
+            return check_value<Type<::structs::nested::Point>>(rest, levels);
+        }
+        case 3: {
+            return check_value<String>(rest, levels);
+        }
+        case 4: {
+            return check_value<Bool>(rest, levels);
+        }
+        case 5: {
+            return check_value<List<U32>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::variants::shapes::ShapeTwo>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<Type<::structs::nested::Point>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 2: {
+            if (const Error error = measure_source<String>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 3: {
+            if (const Error error = measure_source<Bool>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 4: {
+            if (const Error error = measure_source<List<U32>>(std::get<4>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::variants::shapes::ShapeTwo>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<U32>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<Type<::structs::nested::Point>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        case 2: {
+            return write_source<String>(std::get<2>(value.value).value, write_tag(out, 3));
+        }
+        case 3: {
+            return write_source<Bool>(std::get<3>(value.value).value, write_tag(out, 4));
+        }
+        default: {
+            return write_source<List<U32>>(std::get<4>(value.value).value, write_tag(out, 5));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

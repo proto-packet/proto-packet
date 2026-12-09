@@ -6,6 +6,8 @@
 
 namespace structs::names {
 
+class FunctionNamesBuf;
+
 /// A struct with fields named like the functions of its forms.
 ///
 /// ```pps
@@ -49,6 +51,161 @@ inline bool operator==(const FunctionNames& a, const FunctionNames& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const FunctionNames& a, const FunctionNames& b);
 
+/// A view of an encoded `FunctionNames`, whose bytes were checked like decoding.
+class FunctionNamesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FunctionNamesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FunctionNamesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// Copies the bytes to a buf.
+    FunctionNamesBuf to_buf() const;
+
+    /// A field named like a constructor.
+    std::uint8_t new_() const noexcept;
+
+    /// A field named like the function that decodes an encoded struct.
+    std::uint8_t decode_() const noexcept;
+
+    /// A field named like the function that gets the bytes of an encoded struct.
+    std::uint8_t as_bytes() const noexcept;
+
+    /// A field named like the function that gets the smaller of two values.
+    std::uint8_t min() const noexcept;
+
+    /// A field named like the function that converts a value.
+    std::uint8_t into() const noexcept;
+
+private:
+    friend class proto_packet::Result<FunctionNamesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FunctionNamesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `FunctionNames` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class FunctionNamesMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FunctionNamesMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FunctionNamesMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    FunctionNamesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// Sets the `new` field.
+    proto_packet::Error set_new(std::uint8_t value);
+
+    /// Sets the `decode` field.
+    proto_packet::Error set_decode(std::uint8_t value);
+
+    /// Sets the `as_bytes` field.
+    proto_packet::Error set_as_bytes(std::uint8_t value);
+
+    /// Sets the `min` field.
+    proto_packet::Error set_min(std::uint8_t value);
+
+    /// Sets the `into` field.
+    proto_packet::Error set_into(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<FunctionNamesMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FunctionNamesMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `FunctionNames` that owns its bytes, which were checked like decoding.
+class FunctionNamesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FunctionNamesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `FunctionNames`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<FunctionNamesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FunctionNamesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    FunctionNamesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    FunctionNamesMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// Sets the `new` field.
+    proto_packet::Error set_new(std::uint8_t value);
+
+    /// Sets the `decode` field.
+    proto_packet::Error set_decode(std::uint8_t value);
+
+    /// Sets the `as_bytes` field.
+    proto_packet::Error set_as_bytes(std::uint8_t value);
+
+    /// Sets the `min` field.
+    proto_packet::Error set_min(std::uint8_t value);
+
+    /// Sets the `into` field.
+    proto_packet::Error set_into(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<FunctionNamesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    FunctionNamesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::names
 
 namespace proto_packet::codec {
@@ -57,6 +214,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::names::FunctionNames> : FixedTraits<5> {
     using Value = ::structs::names::FunctionNames;
+    using Ref = ::structs::names::FunctionNamesRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -64,6 +222,8 @@ struct Type<::structs::names::FunctionNames> : FixedTraits<5> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

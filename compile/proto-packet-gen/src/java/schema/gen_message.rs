@@ -1,6 +1,7 @@
 use crate::java::{
     CodecConstants, JavaField, JavaFile, JavaGenerator, Locals, StoredField, ValueKind,
 };
+use crate::jvm::Form;
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::java::{
     Access, Class, Constructor, Field, Function, IfStatement, Modifier, Signature, SwitchCase,
@@ -48,12 +49,14 @@ impl JavaGenerator {
             .with_access(Access::Public)
             .with_modifier(Modifier::Final)
             .with_implements(file.rt("Packet"))
-            .with_implements(format!("Comparable<{name}>"));
+            .with_implements(format!("Comparable<{name}>"))
+            .with_implements(self.form_name(file, type_dec, Form::View));
         class.add_field(self.gen_codec_field(
             file,
             format!(
-                "{}.message({name}::decode, {name}::readJson)",
-                file.rt("codec.Named")
+                "{}.message({name}::decode, {}::validate, {name}::readJson)",
+                file.rt("codec.Named"),
+                self.form_name(file, type_dec, Form::Ref)
             ),
         ));
         for field in self.gen_codec_constants(&constants) {
@@ -130,7 +133,7 @@ impl JavaGenerator {
     }
 
     /// Gets the type of the unknown fields.
-    fn unknown_fields_type(&self, file: &JavaFile) -> String {
+    pub(crate) fn unknown_fields_type(&self, file: &JavaFile) -> String {
         format!("{}<{}>", file.util("List"), file.rt("types.UnknownField"))
     }
 
@@ -180,7 +183,7 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - The known fields & the unknown fields are written in the order of their tag numbers.
-    fn gen_message_encode(
+    pub(crate) fn gen_message_encode(
         &self,
         file: &JavaFile,
         locals: &Locals,

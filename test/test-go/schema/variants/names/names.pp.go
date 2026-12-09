@@ -74,30 +74,30 @@ func (v *FunctionNamesBytes) EncodeJSON(w *protopacket.JSONWriter) {
 // A case named like the ref of a type, whose getter is named like the function that borrows an
 // owned encoded variant.
 //
-// FunctionNamesRef is the case `Ref` of [FunctionNames].
-type FunctionNamesRef struct {
+// FunctionNamesRef_ is the case `Ref` of [FunctionNames].
+type FunctionNamesRef_ struct {
 	Value uint8
 }
 
-func (*FunctionNamesRef) isFunctionNames() {}
+func (*FunctionNamesRef_) isFunctionNames() {}
 
 // MarshalBinary encodes the variant.
-func (v *FunctionNamesRef) MarshalBinary() ([]byte, error) {
+func (v *FunctionNamesRef_) MarshalBinary() ([]byte, error) {
 	return protopacket.Marshal(v)
 }
 
 // AppendBinary appends the encoding of the variant to the bytes.
-func (v *FunctionNamesRef) AppendBinary(b []byte) ([]byte, error) {
+func (v *FunctionNamesRef_) AppendBinary(b []byte) ([]byte, error) {
 	return protopacket.AppendBinary(b, v)
 }
 
 // MarshalJSON writes the variant as JSON.
-func (v *FunctionNamesRef) MarshalJSON() ([]byte, error) {
+func (v *FunctionNamesRef_) MarshalJSON() ([]byte, error) {
 	return protopacket.MarshalJSON(v)
 }
 
 // EncodePacket writes the case.
-func (v *FunctionNamesRef) EncodePacket(e *protopacket.Encoder) {
+func (v *FunctionNamesRef_) EncodePacket(e *protopacket.Encoder) {
 	if start, ok := e.Case(2); ok {
 		e.Uint8(v.Value)
 		e.EndCase(start)
@@ -105,7 +105,7 @@ func (v *FunctionNamesRef) EncodePacket(e *protopacket.Encoder) {
 }
 
 // EncodeJSON writes the case as JSON.
-func (v *FunctionNamesRef) EncodeJSON(w *protopacket.JSONWriter) {
+func (v *FunctionNamesRef_) EncodeJSON(w *protopacket.JSONWriter) {
 	if !w.Enter() {
 		return
 	}
@@ -272,7 +272,7 @@ func decodeFunctionNamesCase(tag uint16, b []byte, levels int, dst *FunctionName
 		c.Value = b[0]
 		*dst = c
 	case 2:
-		c := &FunctionNamesRef{}
+		c := &FunctionNamesRef_{}
 		if err := protopacket.CheckLen(b, 1); err != nil {
 			return err
 		}
@@ -313,7 +313,7 @@ func DecodeFunctionNamesJSON(r *protopacket.JSONReader, dst *FunctionNames) {
 		}
 	case "Ref":
 		if r.CaseValue(value) {
-			c := &FunctionNamesRef{}
+			c := &FunctionNamesRef_{}
 			c.Value = uint8(r.Uint(8))
 			*dst = c
 		}
@@ -342,6 +342,193 @@ func DecodeFunctionNamesJSON(r *protopacket.JSONReader, dst *FunctionNames) {
 	r.Exit()
 }
 
+// FunctionNamesRef is a view of the encoded bytes of a [FunctionNames], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type FunctionNamesRef []byte
+
+// NewFunctionNamesRef checks the bytes of a variant like its decoding, & views them.
+func NewFunctionNamesRef(b []byte) (FunctionNamesRef, error) {
+	if err := FunctionNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FunctionNamesRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r FunctionNamesRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 1); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 1); err != nil {
+			return err
+		}
+	case 3:
+		if err := protopacket.CheckLen(b, 1); err != nil {
+			return err
+		}
+	case 4:
+		if err := protopacket.CheckLen(b, 1); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r FunctionNamesRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r FunctionNamesRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Bytes gets the value of the case `Bytes`, if it is the case.
+func (r FunctionNamesRef) Bytes() (value uint8, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadUint8(r[2:]), true
+}
+
+// Ref_ gets the value of the case `Ref`, if it is the case.
+func (r FunctionNamesRef) Ref_() (value uint8, ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadUint8(r[2:]), true
+}
+
+// Variant gets the value of the case `Variant`, if it is the case.
+func (r FunctionNamesRef) Variant() (value uint8, ok bool) {
+	if r.Tag() != 3 {
+		return value, false
+	}
+	return protopacket.ReadUint8(r[2:]), true
+}
+
+// View gets the value of the case `View`, if it is the case.
+func (r FunctionNamesRef) View() (value uint8, ok bool) {
+	if r.Tag() != 4 {
+		return value, false
+	}
+	return protopacket.ReadUint8(r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r FunctionNamesRef) Decode() FunctionNames {
+	var v FunctionNames
+	protopacket.Must(DecodeFunctionNamesPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r FunctionNamesRef) Buf() FunctionNamesBuf {
+	return FunctionNamesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r FunctionNamesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r FunctionNamesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// FunctionNamesBuf owns the encoded bytes of a [FunctionNames], which its setters change.
+type FunctionNamesBuf struct {
+	b []byte
+}
+
+// NewFunctionNamesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewFunctionNamesBuf(b []byte) (FunctionNamesBuf, error) {
+	r, err := NewFunctionNamesRef(b)
+	if err != nil {
+		return FunctionNamesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// FunctionNamesBufOf encodes the variant into a buf.
+func FunctionNamesBufOf(v FunctionNames) (FunctionNamesBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return FunctionNamesBuf{}, err
+	}
+	return FunctionNamesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *FunctionNamesBuf) Ref() FunctionNamesRef {
+	return FunctionNamesRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *FunctionNamesBuf) Decode() FunctionNames {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *FunctionNamesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *FunctionNamesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetBytes sets the case `Bytes`.
+func (b *FunctionNamesBuf) SetBytes(v uint8) error {
+	set, err := protopacket.MarshalVariant(&FunctionNamesBytes{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetRef_ sets the case `Ref`.
+func (b *FunctionNamesBuf) SetRef_(v uint8) error {
+	set, err := protopacket.MarshalVariant(&FunctionNamesRef_{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetVariant sets the case `Variant`.
+func (b *FunctionNamesBuf) SetVariant(v uint8) error {
+	set, err := protopacket.MarshalVariant(&FunctionNamesVariant{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetView sets the case `View`.
+func (b *FunctionNamesBuf) SetView(v uint8) error {
+	set, err := protopacket.MarshalVariant(&FunctionNamesView{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A variant with cases without values named like the forms of a type.
 //
 //	variant EmptyFormNames {
@@ -358,35 +545,35 @@ type EmptyFormNames interface {
 
 // A case named like the ref of a type.
 //
-// EmptyFormNamesRef is the case `Ref` of [EmptyFormNames].
-type EmptyFormNamesRef struct{}
+// EmptyFormNamesRef_ is the case `Ref` of [EmptyFormNames].
+type EmptyFormNamesRef_ struct{}
 
-func (*EmptyFormNamesRef) isEmptyFormNames() {}
+func (*EmptyFormNamesRef_) isEmptyFormNames() {}
 
 // MarshalBinary encodes the variant.
-func (v *EmptyFormNamesRef) MarshalBinary() ([]byte, error) {
+func (v *EmptyFormNamesRef_) MarshalBinary() ([]byte, error) {
 	return protopacket.Marshal(v)
 }
 
 // AppendBinary appends the encoding of the variant to the bytes.
-func (v *EmptyFormNamesRef) AppendBinary(b []byte) ([]byte, error) {
+func (v *EmptyFormNamesRef_) AppendBinary(b []byte) ([]byte, error) {
 	return protopacket.AppendBinary(b, v)
 }
 
 // MarshalJSON writes the variant as JSON.
-func (v *EmptyFormNamesRef) MarshalJSON() ([]byte, error) {
+func (v *EmptyFormNamesRef_) MarshalJSON() ([]byte, error) {
 	return protopacket.MarshalJSON(v)
 }
 
 // EncodePacket writes the case.
-func (v *EmptyFormNamesRef) EncodePacket(e *protopacket.Encoder) {
+func (v *EmptyFormNamesRef_) EncodePacket(e *protopacket.Encoder) {
 	if start, ok := e.Case(1); ok {
 		e.EndCase(start)
 	}
 }
 
 // EncodeJSON writes the case as JSON.
-func (v *EmptyFormNamesRef) EncodeJSON(w *protopacket.JSONWriter) {
+func (v *EmptyFormNamesRef_) EncodeJSON(w *protopacket.JSONWriter) {
 	if !w.Enter() {
 		return
 	}
@@ -496,7 +683,7 @@ func decodeEmptyFormNamesCase(tag uint16, b []byte, levels int, dst *EmptyFormNa
 		if err := protopacket.CheckLen(b, 0); err != nil {
 			return err
 		}
-		*dst = &EmptyFormNamesRef{}
+		*dst = &EmptyFormNamesRef_{}
 	case 2:
 		if err := protopacket.CheckLen(b, 0); err != nil {
 			return err
@@ -517,7 +704,7 @@ func DecodeEmptyFormNamesJSON(r *protopacket.JSONReader, dst *EmptyFormNames) {
 	switch string(name) {
 	case "Ref":
 		r.EmptyCase(value)
-		*dst = &EmptyFormNamesRef{}
+		*dst = &EmptyFormNamesRef_{}
 	case "View":
 		r.EmptyCase(value)
 		*dst = &EmptyFormNamesView{}
@@ -532,4 +719,141 @@ func DecodeEmptyFormNamesJSON(r *protopacket.JSONReader, dst *EmptyFormNames) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// EmptyFormNamesRef is a view of the encoded bytes of a [EmptyFormNames], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type EmptyFormNamesRef []byte
+
+// NewEmptyFormNamesRef checks the bytes of a variant like its decoding, & views them.
+func NewEmptyFormNamesRef(b []byte) (EmptyFormNamesRef, error) {
+	if err := EmptyFormNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EmptyFormNamesRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r EmptyFormNamesRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 0); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 0); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r EmptyFormNamesRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r EmptyFormNamesRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Ref_ checks if it is the case `Ref`.
+func (r EmptyFormNamesRef) Ref_() bool {
+	return r.Tag() == 1
+}
+
+// View checks if it is the case `View`.
+func (r EmptyFormNamesRef) View() bool {
+	return r.Tag() == 2
+}
+
+// Decode decodes the variant.
+func (r EmptyFormNamesRef) Decode() EmptyFormNames {
+	var v EmptyFormNames
+	protopacket.Must(DecodeEmptyFormNamesPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r EmptyFormNamesRef) Buf() EmptyFormNamesBuf {
+	return EmptyFormNamesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r EmptyFormNamesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r EmptyFormNamesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EmptyFormNamesBuf owns the encoded bytes of a [EmptyFormNames], which its setters change.
+type EmptyFormNamesBuf struct {
+	b []byte
+}
+
+// NewEmptyFormNamesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewEmptyFormNamesBuf(b []byte) (EmptyFormNamesBuf, error) {
+	r, err := NewEmptyFormNamesRef(b)
+	if err != nil {
+		return EmptyFormNamesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EmptyFormNamesBufOf encodes the variant into a buf.
+func EmptyFormNamesBufOf(v EmptyFormNames) (EmptyFormNamesBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return EmptyFormNamesBuf{}, err
+	}
+	return EmptyFormNamesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EmptyFormNamesBuf) Ref() EmptyFormNamesRef {
+	return EmptyFormNamesRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *EmptyFormNamesBuf) Decode() EmptyFormNames {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EmptyFormNamesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EmptyFormNamesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetRef_ sets the case `Ref`.
+func (b *EmptyFormNamesBuf) SetRef_() error {
+	set, err := protopacket.MarshalVariant(&EmptyFormNamesRef_{})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetView sets the case `View`.
+func (b *EmptyFormNamesBuf) SetView() error {
+	set, err := protopacket.MarshalVariant(&EmptyFormNamesView{})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

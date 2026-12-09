@@ -16,6 +16,59 @@ inline std::strong_ordering operator<=>(const Entry& a, const Entry& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::collections::Entry>>(a, b);
 }
 
+inline proto_packet::Result<EntryRef> EntryRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::collections::Entry>, EntryRef>(bytes);
+}
+
+inline Entry EntryRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::collections::Entry>>(encoded_);
+}
+
+inline EntryBuf EntryRef::to_buf() const {
+    return proto_packet::codec::copied_buf<EntryBuf>(encoded_);
+}
+
+inline std::optional<std::string_view> EntryRef::key() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 1);
+}
+
+inline std::optional<std::uint32_t> EntryRef::value() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U32>(encoded_, 2);
+}
+
+inline proto_packet::UnknownFieldsRef EntryRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::collections::Entry>::tags};
+}
+
+inline proto_packet::Result<EntryBuf> EntryBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::collections::Entry>, EntryBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<EntryBuf> EntryBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::collections::Entry>, EntryBuf>(source);
+}
+
+inline Entry EntryBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error EntryBuf::set_key(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 1, value);
+}
+
+inline void EntryBuf::clear_key() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error EntryBuf::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U32>(encoded_, 2, value);
+}
+
+inline void EntryBuf::clear_value() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
 } // namespace messages::collections
 
 namespace proto_packet::codec {
@@ -121,6 +174,57 @@ inline Error Type<::messages::collections::Entry>::read_json(JsonReader& in, Val
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::collections::Entry>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<String>(field, levels);
+            }
+            case 2: {
+                return check_value<U32>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::collections::Entry>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.key) {
+        if (const Error error = measure_source<String>(*value.key, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.value) {
+        if (const Error error = measure_source<U32>(*value.value, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::collections::Entry>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.key.has_value());
+    writer.add(2, value.value.has_value());
+    writer.start();
+    if (value.key) {
+        writer.end(write_source<String>(*value.key, writer.begin(1)));
+    }
+    if (value.value) {
+        writer.end(write_source<U32>(*value.value, writer.begin(2)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

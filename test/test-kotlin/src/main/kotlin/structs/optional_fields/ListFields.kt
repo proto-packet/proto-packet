@@ -37,13 +37,13 @@ import java.util.SortedMap
 class ListFields
 private constructor(
     /** An optional array field. */
-    val one: ByteList?,
+    override val one: ByteList?,
     /** An optional list field. */
-    val two: ByteList?,
+    override val two: ByteList?,
     /** An optional map field. */
-    val three: SortedMap<String, Byte>?,
+    override val three: SortedMap<String, Byte>?,
     unit: Unit,
-) : Packet, Comparable<ListFields> {
+) : Packet, Comparable<ListFields>, ListFieldsView {
     /** Creates a new [ListFields]. */
     constructor(
         one: List<Byte>? = null,
@@ -170,7 +170,16 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ListFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ListFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    ListFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val ONE_CODEC: Codec<ByteList> = Lists.u8List(3)
         private val THREE_CODEC: Codec<SortedMap<String, Byte>> =

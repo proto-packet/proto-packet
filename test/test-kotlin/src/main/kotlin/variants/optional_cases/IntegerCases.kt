@@ -56,16 +56,46 @@ import java.util.Optional
  * }
  * ```
  */
-sealed interface IntegerCases : Packet, Comparable<IntegerCases> {
+sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asOne(): Optional<Byte>? = (this as? One)?.let { Optional.ofNullable(it.value) }
+
+    override fun asTwo(): Optional<Short>? = (this as? Two)?.let { Optional.ofNullable(it.value) }
+
+    override fun asThree(): Optional<Int>? = (this as? Three)?.let { Optional.ofNullable(it.value) }
+
+    override fun asFour(): Optional<Long>? = (this as? Four)?.let { Optional.ofNullable(it.value) }
+
+    override fun asFive(): Optional<Int128>? =
+        (this as? Five)?.let { Optional.ofNullable(it.value) }
+
+    override fun asSix(): Optional<Byte>? = (this as? Six)?.let { Optional.ofNullable(it.value) }
+
+    override fun asSeven(): Optional<Short>? =
+        (this as? Seven)?.let { Optional.ofNullable(it.value) }
+
+    override fun asEight(): Optional<Int>? = (this as? Eight)?.let { Optional.ofNullable(it.value) }
+
+    override fun asNine(): Optional<Long>? = (this as? Nine)?.let { Optional.ofNullable(it.value) }
+
+    override fun asTen(): Optional<Int128>? = (this as? Ten)?.let { Optional.ofNullable(it.value) }
 
     override fun compareTo(other: IntegerCases): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<IntegerCases> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<IntegerCases> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    IntegerCasesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

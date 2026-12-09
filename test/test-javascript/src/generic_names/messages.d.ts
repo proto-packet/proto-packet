@@ -21,4 +21,30 @@ export interface A {
 }
 
 /** The codec of {@link A}, with its binary & JSON functions. */
-export declare const A: pp.Message<A>;
+export declare const A: pp.Message<A, ARef>;
+
+/** The read-only fields of {@link A}, which its native value & its forms have. */
+export interface AView {
+  /** A field. */
+  readonly one?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link A}, which finds each field when it is got. */
+export declare class ARef extends pp.MessageRef<A> implements AView {
+  protected get $type(): pp.Message<A, ARef>;
+
+  /** A field. */
+  get one(): number | undefined;
+}
+
+/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+export declare class ABuf extends ARef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): number | undefined;
+  set one(value: number | undefined);
+}

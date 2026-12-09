@@ -357,6 +357,163 @@ pp_error pp_check_increasing(
     return PP_OK;
 }
 
+/* Encoded Values */
+
+/** A C value of any scalar, which a scalar is read to so it can be compared. */
+typedef union pp_scalar {
+    pp_u128 u128;
+    pp_string string;
+    pp_bitset bitset;
+    double f64;
+    uint64_t u64;
+} pp_scalar;
+
+/** Compares the `count` valid encoded elements of the arrays or the lists `a` & `b`. */
+static int pp_compare_slice_elements(
+    const pp_type *element,
+    pp_bytes a,
+    pp_bytes b,
+    size_t count,
+    bool is_list
+) {
+    for (size_t i = 0; i < count; i++) {
+        pp_bytes x = pp_element_slice(element, a, count, is_list, i);
+        pp_bytes y = pp_element_slice(element, b, count, is_list, i);
+        int order = pp_compare_slices(element, x, y);
+        if (order != 0) {
+            return order;
+        }
+    }
+    return 0;
+}
+
+/** Compares the valid encoded lists or sets `a` & `b` of the `element` type. */
+static int pp_compare_slice_lists(const pp_type *element, pp_bytes a, pp_bytes b) {
+    size_t a_count = 0;
+    size_t b_count = 0;
+    (void)pp_list_count(element, a.data, a.len, &a_count);
+    (void)pp_list_count(element, b.data, b.len, &b_count);
+    size_t count = a_count < b_count ? a_count : b_count;
+    for (size_t i = 0; i < count; i++) {
+        pp_bytes x = pp_element_slice(element, a, a_count, true, i);
+        pp_bytes y = pp_element_slice(element, b, b_count, true, i);
+        int order = pp_compare_slices(element, x, y);
+        if (order != 0) {
+            return order;
+        }
+    }
+    return PP_ORDER(a_count, b_count);
+}
+
+/** Compares the valid encoded maps `a` & `b` of the `type`. */
+static int pp_compare_slice_maps(const pp_type *type, pp_bytes a, pp_bytes b) {
+    const pp_map_info *info = PP_INFO(pp_map_info, type);
+    pp_bytes a_values;
+    pp_bytes b_values;
+    pp_bytes a_keys = pp_map_keys(a, &a_values);
+    pp_bytes b_keys = pp_map_keys(b, &b_values);
+    size_t a_count = 0;
+    size_t b_count = 0;
+    (void)pp_list_count(info->key, a_keys.data, a_keys.len, &a_count);
+    (void)pp_list_count(info->key, b_keys.data, b_keys.len, &b_count);
+    size_t count = a_count < b_count ? a_count : b_count;
+    for (size_t i = 0; i < count; i++) {
+        pp_bytes x = pp_element_slice(info->key, a_keys, a_count, true, i);
+        pp_bytes y = pp_element_slice(info->key, b_keys, b_count, true, i);
+        int order = pp_compare_slices(info->key, x, y);
+        if (order == 0) {
+            x = pp_element_slice(info->value, a_values, a_count, false, i);
+            y = pp_element_slice(info->value, b_values, b_count, false, i);
+            order = pp_compare_slices(info->value, x, y);
+        }
+        if (order != 0) {
+            return order;
+        }
+    }
+    return PP_ORDER(a_count, b_count);
+}
+
+/** Compares the valid encoded structs `a` & `b` of the `type`, field by field. */
+static int pp_compare_slice_structs(const pp_type *type, pp_bytes a, pp_bytes b) {
+    const pp_struct_info *info = PP_INFO(pp_struct_info, type);
+    for (size_t i = 0; i < info->count; i++) {
+        const pp_struct_field *field = &info->fields[i];
+        pp_bytes x;
+        pp_bytes y;
+        bool x_present = pp_struct_slice(info, a, field, &x);
+        bool y_present = pp_struct_slice(info, b, field, &y);
+        int order = PP_ORDER(x_present, y_present);
+        if (order == 0 && x_present) {
+            const pp_type *field_type = field->type;
+            if (field->presence != PP_PRESENCE_REQUIRED) {
+                field_type = PP_INFO(pp_option_info, field_type)->base;
+            }
+            order = pp_compare_slices(field_type, x, y);
+        }
+        if (order != 0) {
+            return order;
+        }
+    }
+    return 0;
+}
+
+int pp_compare_slices(const pp_type *type, pp_bytes a, pp_bytes b) {
+    switch (type->kind) {
+        case PP_KIND_STRUCT:
+            return pp_compare_slice_structs(type, a, b);
+        case PP_KIND_MESSAGE:
+        case PP_KIND_VARIANT:
+            return pp_compare_bytes(a.data, a.len, b.data, b.len);
+        case PP_KIND_ARRAY: {
+            const pp_array_info *info = PP_INFO(pp_array_info, type);
+            return pp_compare_slice_elements(info->element, a, b, info->len, false);
+        }
+        case PP_KIND_LIST:
+        case PP_KIND_SET:
+            return pp_compare_slice_lists(PP_INFO(pp_list_info, type)->element, a, b);
+        case PP_KIND_MAP:
+            return pp_compare_slice_maps(type, a, b);
+        case PP_KIND_OPTION:
+        case PP_KIND_OPTION_BOX: {
+            pp_bytes x;
+            pp_bytes y;
+            bool x_present = pp_option_slice(type, a, &x);
+            bool y_present = pp_option_slice(type, b, &y);
+            if (!x_present || !y_present) {
+                return PP_ORDER(x_present, y_present);
+            }
+            return pp_compare_slices(PP_INFO(pp_option_info, type)->base, x, y);
+        }
+        case PP_KIND_BOX:
+            return pp_compare_slices(PP_INFO(pp_option_info, type)->base, a, b);
+        default: {
+            pp_scalar x;
+            pp_scalar y;
+            memset(&x, 0, sizeof x);
+            memset(&y, 0, sizeof y);
+            pp_read_scalar(type, a, &x);
+            pp_read_scalar(type, b, &y);
+            return pp_compare_scalars(type, &x, &y);
+        }
+    }
+}
+
+pp_error pp_check_encoded_increasing(
+    const pp_type *element,
+    pp_bytes list,
+    size_t count,
+    pp_error error
+) {
+    for (size_t i = 1; i < count; i++) {
+        pp_bytes a = pp_element_slice(element, list, count, true, i - 1);
+        pp_bytes b = pp_element_slice(element, list, count, true, i);
+        if (pp_compare_slices(element, a, b) >= 0) {
+            return error;
+        }
+    }
+    return PP_OK;
+}
+
 /* Sorting */
 
 /** The state of a sort. */

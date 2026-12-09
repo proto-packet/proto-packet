@@ -37,11 +37,16 @@ impl PythonGenerator {
         sections
             .classes
             .push(self.unrecognized_class(&class, &unrecognized));
+        self.gen_variant_forms(context, sections, variant, type_dec);
         sections.codecs.push((
             format!("_{class}"),
             PyExpr::call(
                 "pps.VariantCodec",
-                vec![PyExpr::atom(class.as_str()), PyExpr::atom(unrecognized)],
+                vec![
+                    PyExpr::atom(class.as_str()),
+                    PyExpr::atom(unrecognized),
+                    PyExpr::atom(format!("{class}Ref")),
+                ],
             ),
         ));
         let cases: Vec<PyExpr> = variant

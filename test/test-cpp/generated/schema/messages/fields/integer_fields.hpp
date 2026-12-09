@@ -24,6 +24,155 @@ inline std::strong_ordering operator<=>(const IntegerFields& a, const IntegerFie
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::fields::IntegerFields>>(a, b);
 }
 
+inline proto_packet::Result<IntegerFieldsRef> IntegerFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::fields::IntegerFields>, IntegerFieldsRef>(bytes);
+}
+
+inline IntegerFields IntegerFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::fields::IntegerFields>>(encoded_);
+}
+
+inline IntegerFieldsBuf IntegerFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<IntegerFieldsBuf>(encoded_);
+}
+
+inline std::optional<std::uint8_t> IntegerFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 1);
+}
+
+inline std::optional<std::uint16_t> IntegerFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U16>(encoded_, 2);
+}
+
+inline std::optional<std::uint32_t> IntegerFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U32>(encoded_, 3);
+}
+
+inline std::optional<std::uint64_t> IntegerFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U64>(encoded_, 4);
+}
+
+inline std::optional<proto_packet::u128> IntegerFieldsRef::five() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U128>(encoded_, 5);
+}
+
+inline std::optional<std::int8_t> IntegerFieldsRef::six() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::I8>(encoded_, 6);
+}
+
+inline std::optional<std::int16_t> IntegerFieldsRef::seven() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::I16>(encoded_, 7);
+}
+
+inline std::optional<std::int32_t> IntegerFieldsRef::eight() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::I32>(encoded_, 8);
+}
+
+inline std::optional<std::int64_t> IntegerFieldsRef::nine() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::I64>(encoded_, 9);
+}
+
+inline std::optional<proto_packet::i128> IntegerFieldsRef::ten() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::I128>(encoded_, 10);
+}
+
+inline proto_packet::UnknownFieldsRef IntegerFieldsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::fields::IntegerFields>::tags};
+}
+
+inline proto_packet::Result<IntegerFieldsBuf> IntegerFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::fields::IntegerFields>, IntegerFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<IntegerFieldsBuf> IntegerFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::fields::IntegerFields>, IntegerFieldsBuf>(source);
+}
+
+inline IntegerFields IntegerFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_one(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline void IntegerFieldsBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_two(std::uint16_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U16>(encoded_, 2, value);
+}
+
+inline void IntegerFieldsBuf::clear_two() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_three(std::uint32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U32>(encoded_, 3, value);
+}
+
+inline void IntegerFieldsBuf::clear_three() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_four(std::uint64_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U64>(encoded_, 4, value);
+}
+
+inline void IntegerFieldsBuf::clear_four() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_five(proto_packet::u128 value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U128>(encoded_, 5, value);
+}
+
+inline void IntegerFieldsBuf::clear_five() {
+    proto_packet::codec::clear_field(encoded_, 5);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_six(std::int8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::I8>(encoded_, 6, value);
+}
+
+inline void IntegerFieldsBuf::clear_six() {
+    proto_packet::codec::clear_field(encoded_, 6);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_seven(std::int16_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::I16>(encoded_, 7, value);
+}
+
+inline void IntegerFieldsBuf::clear_seven() {
+    proto_packet::codec::clear_field(encoded_, 7);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_eight(std::int32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::I32>(encoded_, 8, value);
+}
+
+inline void IntegerFieldsBuf::clear_eight() {
+    proto_packet::codec::clear_field(encoded_, 8);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_nine(std::int64_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::I64>(encoded_, 9, value);
+}
+
+inline void IntegerFieldsBuf::clear_nine() {
+    proto_packet::codec::clear_field(encoded_, 9);
+}
+
+inline proto_packet::Error IntegerFieldsBuf::set_ten(proto_packet::i128 value) {
+    return proto_packet::codec::set_field<proto_packet::codec::I128>(encoded_, 10, value);
+}
+
+inline void IntegerFieldsBuf::clear_ten() {
+    proto_packet::codec::clear_field(encoded_, 10);
+}
+
 } // namespace messages::fields
 
 namespace proto_packet::codec {
@@ -345,6 +494,153 @@ inline Error Type<::messages::fields::IntegerFields>::read_json(JsonReader& in, 
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::fields::IntegerFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<U8>(field, levels);
+            }
+            case 2: {
+                return check_value<U16>(field, levels);
+            }
+            case 3: {
+                return check_value<U32>(field, levels);
+            }
+            case 4: {
+                return check_value<U64>(field, levels);
+            }
+            case 5: {
+                return check_value<U128>(field, levels);
+            }
+            case 6: {
+                return check_value<I8>(field, levels);
+            }
+            case 7: {
+                return check_value<I16>(field, levels);
+            }
+            case 8: {
+                return check_value<I32>(field, levels);
+            }
+            case 9: {
+                return check_value<I64>(field, levels);
+            }
+            case 10: {
+                return check_value<I128>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::fields::IntegerFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<U8>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.two) {
+        if (const Error error = measure_source<U16>(*value.two, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.three) {
+        if (const Error error = measure_source<U32>(*value.three, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.four) {
+        if (const Error error = measure_source<U64>(*value.four, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.five) {
+        if (const Error error = measure_source<U128>(*value.five, size.add(5), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.six) {
+        if (const Error error = measure_source<I8>(*value.six, size.add(6), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.seven) {
+        if (const Error error = measure_source<I16>(*value.seven, size.add(7), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.eight) {
+        if (const Error error = measure_source<I32>(*value.eight, size.add(8), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.nine) {
+        if (const Error error = measure_source<I64>(*value.nine, size.add(9), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.ten) {
+        if (const Error error = measure_source<I128>(*value.ten, size.add(10), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::fields::IntegerFields>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.add(2, value.two.has_value());
+    writer.add(3, value.three.has_value());
+    writer.add(4, value.four.has_value());
+    writer.add(5, value.five.has_value());
+    writer.add(6, value.six.has_value());
+    writer.add(7, value.seven.has_value());
+    writer.add(8, value.eight.has_value());
+    writer.add(9, value.nine.has_value());
+    writer.add(10, value.ten.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<U8>(*value.one, writer.begin(1)));
+    }
+    if (value.two) {
+        writer.end(write_source<U16>(*value.two, writer.begin(2)));
+    }
+    if (value.three) {
+        writer.end(write_source<U32>(*value.three, writer.begin(3)));
+    }
+    if (value.four) {
+        writer.end(write_source<U64>(*value.four, writer.begin(4)));
+    }
+    if (value.five) {
+        writer.end(write_source<U128>(*value.five, writer.begin(5)));
+    }
+    if (value.six) {
+        writer.end(write_source<I8>(*value.six, writer.begin(6)));
+    }
+    if (value.seven) {
+        writer.end(write_source<I16>(*value.seven, writer.begin(7)));
+    }
+    if (value.eight) {
+        writer.end(write_source<I32>(*value.eight, writer.begin(8)));
+    }
+    if (value.nine) {
+        writer.end(write_source<I64>(*value.nine, writer.begin(9)));
+    }
+    if (value.ten) {
+        writer.end(write_source<I128>(*value.ten, writer.begin(10)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

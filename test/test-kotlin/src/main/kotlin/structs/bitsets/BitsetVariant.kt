@@ -27,16 +27,26 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface BitsetVariant : Packet, Comparable<BitsetVariant> {
+sealed interface BitsetVariant : Packet, Comparable<BitsetVariant>, BitsetVariantView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asBits(): Bitset? = (this as? Bits)?.value
 
     override fun compareTo(other: BitsetVariant): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<BitsetVariant> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<BitsetVariant> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    BitsetVariantRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

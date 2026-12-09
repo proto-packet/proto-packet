@@ -25,11 +25,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Twig implements Packet, Comparable<Twig> {
+public final class Twig implements Packet, Comparable<Twig>, TwigView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Twig> CODEC = Named.struct(4, Twig::decode, Twig::readJson);
+    public static final Codec<Twig> CODEC =
+            Named.struct(4, Twig::decode, TwigRef::validate, Twig::readJson);
 
     private Leaf leaf;
 

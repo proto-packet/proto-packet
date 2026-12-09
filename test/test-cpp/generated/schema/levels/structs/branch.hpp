@@ -42,6 +42,173 @@ inline std::strong_ordering operator<=>(const Branch& a, const Branch& b) {
     return proto_packet::compare(a.next, b.next);
 }
 
+inline proto_packet::Result<BranchRef> BranchRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Branch>, BranchRef>(bytes);
+}
+
+inline Branch BranchRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::levels::structs::Branch>>(encoded_);
+}
+
+inline BranchBuf BranchRef::to_buf() const {
+    return proto_packet::codec::copied_buf<BranchBuf>(encoded_);
+}
+
+inline std::optional<::levels::structs::LeafRef> BranchRef::leaf() const noexcept {
+    if ((encoded_[23] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_.subspan(0, 4));
+}
+
+inline std::optional<::levels::structs::TwigRef> BranchRef::twig() const noexcept {
+    if ((encoded_[23] & 2U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::levels::structs::Twig>>(encoded_.subspan(4, 4));
+}
+
+inline std::optional<::levels::structs::BudRef> BranchRef::bud() const noexcept {
+    if ((encoded_[23] & 4U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_.subspan(8, 5));
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>>> BranchRef::pair() const noexcept {
+    if ((encoded_[23] & 8U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>(encoded_.subspan(13, 10));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>> BranchRef::buds() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::entry_at(encoded_.subspan(24), 3, 0));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>> BranchRef::labels() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::entry_at(encoded_.subspan(24), 3, 1));
+}
+
+inline std::optional<::levels::structs::BranchRef> BranchRef::next() const noexcept {
+    if ((encoded_[23] & 16U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::structs::Branch>>>(proto_packet::codec::entry_at(encoded_.subspan(24), 3, 2));
+}
+
+inline proto_packet::Result<BranchMut> BranchMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Branch>, BranchMut>(bytes);
+}
+
+inline Branch BranchMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BranchMut::set_leaf(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 0, value, 23, 1U);
+}
+
+inline void BranchMut::clear_leaf() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 4, 23, 1U);
+}
+
+template <typename S>
+proto_packet::Error BranchMut::set_twig(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Twig>>(encoded_, 4, value, 23, 2U);
+}
+
+inline void BranchMut::clear_twig() {
+    proto_packet::codec::clear_fixed(encoded_, 4, 4, 23, 2U);
+}
+
+template <typename S>
+proto_packet::Error BranchMut::set_bud(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_, 8, value, 23, 4U);
+}
+
+inline void BranchMut::clear_bud() {
+    proto_packet::codec::clear_fixed(encoded_, 8, 5, 23, 4U);
+}
+
+template <typename S>
+proto_packet::Error BranchMut::set_pair(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>(encoded_, 13, value, 23, 8U);
+}
+
+inline void BranchMut::clear_pair() {
+    proto_packet::codec::clear_fixed(encoded_, 13, 10, 23, 8U);
+}
+
+inline proto_packet::Result<BranchBuf> BranchBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::levels::structs::Branch>, BranchBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<BranchBuf> BranchBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::levels::structs::Branch>, BranchBuf>(source);
+}
+
+inline Branch BranchBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BranchBuf::set_leaf(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 0, value, 23, 1U);
+}
+
+inline void BranchBuf::clear_leaf() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 4, 23, 1U);
+}
+
+template <typename S>
+proto_packet::Error BranchBuf::set_twig(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Twig>>(encoded_, 4, value, 23, 2U);
+}
+
+inline void BranchBuf::clear_twig() {
+    proto_packet::codec::clear_fixed(encoded_, 4, 4, 23, 2U);
+}
+
+template <typename S>
+proto_packet::Error BranchBuf::set_bud(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_, 8, value, 23, 4U);
+}
+
+inline void BranchBuf::clear_bud() {
+    proto_packet::codec::clear_fixed(encoded_, 8, 5, 23, 4U);
+}
+
+template <typename S>
+proto_packet::Error BranchBuf::set_pair(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>(encoded_, 13, value, 23, 8U);
+}
+
+inline void BranchBuf::clear_pair() {
+    proto_packet::codec::clear_fixed(encoded_, 13, 10, 23, 8U);
+}
+
+template <typename S>
+proto_packet::Error BranchBuf::set_buds(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 24, 3, 0, value);
+}
+
+template <typename S>
+proto_packet::Error BranchBuf::set_labels(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 24, 3, 1, value);
+}
+
+template <typename S>
+proto_packet::Error BranchBuf::set_next(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::structs::Branch>>>(encoded_, 24, 3, 2, value, 23, 16U);
+}
+
+inline void BranchBuf::clear_next() {
+    proto_packet::codec::clear_entry(encoded_, 24, 3, 2, 23, 16U);
+}
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {
@@ -218,6 +385,88 @@ inline Error Type<::levels::structs::Branch>::read_json(JsonReader& in, Value& v
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::levels::structs::Branch>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 32); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed_slot<Type<::levels::structs::Leaf>>(p, (p[23] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<Type<::levels::structs::Twig>>(p + 4, (p[23] & 2) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<Type<::levels::structs::Bud>>(p + 8, (p[23] & 4) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<Array<Type<::levels::structs::Bud>, 2>>(p + 13, (p[23] & 8) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[23], 5); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(24), 3);
+    if (const Error error = check_entry<List<Type<::levels::structs::Bud>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<U8, Type<::levels::structs::Bud>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<Boxed<Type<::levels::structs::Branch>>>(entries, (p[23] & 16) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::levels::structs::Branch>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 9;
+    if (const Error error = measure_slot_source<Type<::levels::structs::Leaf>>(value.leaf, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Type<::levels::structs::Twig>>(value.twig, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Type<::levels::structs::Bud>>(value.bud, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Array<Type<::levels::structs::Bud>, 2>>(value.pair, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(value.buds, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<U8, Type<::levels::structs::Bud>>>(value.labels, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Boxed<Type<::levels::structs::Branch>>>(value.next, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::levels::structs::Branch>::write(const Builder& value, std::uint8_t* out) {
+    write_slot_source<Type<::levels::structs::Leaf>>(value.leaf, out);
+    write_slot_source<Type<::levels::structs::Twig>>(value.twig, out + 4);
+    write_slot_source<Type<::levels::structs::Bud>>(value.bud, out + 8);
+    write_slot_source<Array<Type<::levels::structs::Bud>, 2>>(value.pair, out + 13);
+    out[23] = static_cast<std::uint8_t>((value.leaf ? 1U : 0U) | (value.twig ? 2U : 0U) | (value.bud ? 4U : 0U) | (value.pair ? 8U : 0U) | (value.next ? 16U : 0U));
+    EntryWriter entries(out + 24, 3);
+    entries.end(write_source<List<Type<::levels::structs::Bud>>>(value.buds, entries.out()));
+    entries.end(write_source<MapCodec<U8, Type<::levels::structs::Bud>>>(value.labels, entries.out()));
+    entries.end(write_slot_source<Boxed<Type<::levels::structs::Branch>>>(value.next, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

@@ -411,6 +411,214 @@ func DecodeGeneralCasesJSON(r *protopacket.JSONReader, dst *GeneralCases) {
 	r.Exit()
 }
 
+// GeneralCasesRef is a view of the encoded bytes of a [GeneralCases], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type GeneralCasesRef []byte
+
+// NewGeneralCasesRef checks the bytes of a variant like its decoding, & views them.
+func NewGeneralCasesRef(b []byte) (GeneralCasesRef, error) {
+	if err := GeneralCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return GeneralCasesRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r GeneralCasesRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 2); err != nil {
+			return err
+		}
+		if s0, ok0, err := protopacket.Optional(b, 1); err != nil {
+			return err
+		} else if ok0 {
+			if err := protopacket.CheckBool(s0); err != nil {
+				return err
+			}
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 17); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 16); err != nil {
+			return err
+		}
+	case 3:
+		if err := protopacket.CheckLen(b, 5); err != nil {
+			return err
+		}
+		if s2, ok2, err := protopacket.Optional(b, 4); err != nil {
+			return err
+		} else if ok2 {
+			if err := protopacket.CheckChar(s2); err != nil {
+				return err
+			}
+		}
+	case 4:
+		if s3, ok3, err := protopacket.Optional(b, -1); err != nil {
+			return err
+		} else if ok3 {
+			if err := protopacket.CheckString(s3); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r GeneralCasesRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r GeneralCasesRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r GeneralCasesRef) One() (value protopacket.Option[bool], ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadBool), true
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (r GeneralCasesRef) Two() (value protopacket.Option[protopacket.UUID], ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeUUID), true
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (r GeneralCasesRef) Three() (value protopacket.Option[rune], ok bool) {
+	if r.Tag() != 3 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadChar), true
+}
+
+// Four gets the value of the case `Four`, if it is the case.
+func (r GeneralCasesRef) Four() (value protopacket.Option[string], ok bool) {
+	if r.Tag() != 4 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadString), true
+}
+
+// Decode decodes the variant.
+func (r GeneralCasesRef) Decode() GeneralCases {
+	var v GeneralCases
+	protopacket.Must(DecodeGeneralCasesPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r GeneralCasesRef) Buf() GeneralCasesBuf {
+	return GeneralCasesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r GeneralCasesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r GeneralCasesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// GeneralCasesBuf owns the encoded bytes of a [GeneralCases], which its setters change.
+type GeneralCasesBuf struct {
+	b []byte
+}
+
+// NewGeneralCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewGeneralCasesBuf(b []byte) (GeneralCasesBuf, error) {
+	r, err := NewGeneralCasesRef(b)
+	if err != nil {
+		return GeneralCasesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// GeneralCasesBufOf encodes the variant into a buf.
+func GeneralCasesBufOf(v GeneralCases) (GeneralCasesBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return GeneralCasesBuf{}, err
+	}
+	return GeneralCasesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *GeneralCasesBuf) Ref() GeneralCasesRef {
+	return GeneralCasesRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *GeneralCasesBuf) Decode() GeneralCases {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *GeneralCasesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *GeneralCasesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the case `One`.
+func (b *GeneralCasesBuf) SetOne(v protopacket.Option[bool]) error {
+	set, err := protopacket.MarshalVariant(&GeneralCasesOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the case `Two`.
+func (b *GeneralCasesBuf) SetTwo(v protopacket.Option[protopacket.UUID]) error {
+	set, err := protopacket.MarshalVariant(&GeneralCasesTwo{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the case `Three`.
+func (b *GeneralCasesBuf) SetThree(v protopacket.Option[rune]) error {
+	set, err := protopacket.MarshalVariant(&GeneralCasesThree{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the case `Four`.
+func (b *GeneralCasesBuf) SetFour(v protopacket.Option[string]) error {
+	set, err := protopacket.MarshalVariant(&GeneralCasesFour{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A variant with optional integer cases.
 //
 //	variant IntegerCases {
@@ -1275,6 +1483,355 @@ func DecodeIntegerCasesJSON(r *protopacket.JSONReader, dst *IntegerCases) {
 	r.Exit()
 }
 
+// IntegerCasesRef is a view of the encoded bytes of a [IntegerCases], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type IntegerCasesRef []byte
+
+// NewIntegerCasesRef checks the bytes of a variant like its decoding, & views them.
+func NewIntegerCasesRef(b []byte) (IntegerCasesRef, error) {
+	if err := IntegerCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return IntegerCasesRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r IntegerCasesRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 2); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 1); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 3); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 2); err != nil {
+			return err
+		}
+	case 3:
+		if err := protopacket.CheckLen(b, 5); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 4); err != nil {
+			return err
+		}
+	case 4:
+		if err := protopacket.CheckLen(b, 9); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 8); err != nil {
+			return err
+		}
+	case 5:
+		if err := protopacket.CheckLen(b, 17); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 16); err != nil {
+			return err
+		}
+	case 6:
+		if err := protopacket.CheckLen(b, 2); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 1); err != nil {
+			return err
+		}
+	case 7:
+		if err := protopacket.CheckLen(b, 3); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 2); err != nil {
+			return err
+		}
+	case 8:
+		if err := protopacket.CheckLen(b, 5); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 4); err != nil {
+			return err
+		}
+	case 9:
+		if err := protopacket.CheckLen(b, 9); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 8); err != nil {
+			return err
+		}
+	case 10:
+		if err := protopacket.CheckLen(b, 17); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 16); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r IntegerCasesRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r IntegerCasesRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r IntegerCasesRef) One() (value protopacket.Option[uint8], ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadUint8), true
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (r IntegerCasesRef) Two() (value protopacket.Option[uint16], ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeUint16), true
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (r IntegerCasesRef) Three() (value protopacket.Option[uint32], ok bool) {
+	if r.Tag() != 3 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeUint32), true
+}
+
+// Four gets the value of the case `Four`, if it is the case.
+func (r IntegerCasesRef) Four() (value protopacket.Option[uint64], ok bool) {
+	if r.Tag() != 4 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeUint64), true
+}
+
+// Five gets the value of the case `Five`, if it is the case.
+func (r IntegerCasesRef) Five() (value protopacket.Option[protopacket.Uint128], ok bool) {
+	if r.Tag() != 5 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeUint128), true
+}
+
+// Six gets the value of the case `Six`, if it is the case.
+func (r IntegerCasesRef) Six() (value protopacket.Option[int8], ok bool) {
+	if r.Tag() != 6 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadInt8), true
+}
+
+// Seven gets the value of the case `Seven`, if it is the case.
+func (r IntegerCasesRef) Seven() (value protopacket.Option[int16], ok bool) {
+	if r.Tag() != 7 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeInt16), true
+}
+
+// Eight gets the value of the case `Eight`, if it is the case.
+func (r IntegerCasesRef) Eight() (value protopacket.Option[int32], ok bool) {
+	if r.Tag() != 8 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeInt32), true
+}
+
+// Nine gets the value of the case `Nine`, if it is the case.
+func (r IntegerCasesRef) Nine() (value protopacket.Option[int64], ok bool) {
+	if r.Tag() != 9 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeInt64), true
+}
+
+// Ten gets the value of the case `Ten`, if it is the case.
+func (r IntegerCasesRef) Ten() (value protopacket.Option[protopacket.Int128], ok bool) {
+	if r.Tag() != 10 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.DecodeInt128), true
+}
+
+// Decode decodes the variant.
+func (r IntegerCasesRef) Decode() IntegerCases {
+	var v IntegerCases
+	protopacket.Must(DecodeIntegerCasesPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r IntegerCasesRef) Buf() IntegerCasesBuf {
+	return IntegerCasesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r IntegerCasesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r IntegerCasesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// IntegerCasesBuf owns the encoded bytes of a [IntegerCases], which its setters change.
+type IntegerCasesBuf struct {
+	b []byte
+}
+
+// NewIntegerCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewIntegerCasesBuf(b []byte) (IntegerCasesBuf, error) {
+	r, err := NewIntegerCasesRef(b)
+	if err != nil {
+		return IntegerCasesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// IntegerCasesBufOf encodes the variant into a buf.
+func IntegerCasesBufOf(v IntegerCases) (IntegerCasesBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return IntegerCasesBuf{}, err
+	}
+	return IntegerCasesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *IntegerCasesBuf) Ref() IntegerCasesRef {
+	return IntegerCasesRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *IntegerCasesBuf) Decode() IntegerCases {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *IntegerCasesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *IntegerCasesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the case `One`.
+func (b *IntegerCasesBuf) SetOne(v protopacket.Option[uint8]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the case `Two`.
+func (b *IntegerCasesBuf) SetTwo(v protopacket.Option[uint16]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesTwo{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the case `Three`.
+func (b *IntegerCasesBuf) SetThree(v protopacket.Option[uint32]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesThree{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the case `Four`.
+func (b *IntegerCasesBuf) SetFour(v protopacket.Option[uint64]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesFour{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFive sets the case `Five`.
+func (b *IntegerCasesBuf) SetFive(v protopacket.Option[protopacket.Uint128]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesFive{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSix sets the case `Six`.
+func (b *IntegerCasesBuf) SetSix(v protopacket.Option[int8]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesSix{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSeven sets the case `Seven`.
+func (b *IntegerCasesBuf) SetSeven(v protopacket.Option[int16]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesSeven{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetEight sets the case `Eight`.
+func (b *IntegerCasesBuf) SetEight(v protopacket.Option[int32]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesEight{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNine sets the case `Nine`.
+func (b *IntegerCasesBuf) SetNine(v protopacket.Option[int64]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesNine{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTen sets the case `Ten`.
+func (b *IntegerCasesBuf) SetTen(v protopacket.Option[protopacket.Int128]) error {
+	set, err := protopacket.MarshalVariant(&IntegerCasesTen{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A variant with optional float cases.
 //
 //	variant FloatCases {
@@ -1525,6 +2082,163 @@ func DecodeFloatCasesJSON(r *protopacket.JSONReader, dst *FloatCases) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// FloatCasesRef is a view of the encoded bytes of a [FloatCases], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type FloatCasesRef []byte
+
+// NewFloatCasesRef checks the bytes of a variant like its decoding, & views them.
+func NewFloatCasesRef(b []byte) (FloatCasesRef, error) {
+	if err := FloatCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FloatCasesRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r FloatCasesRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 5); err != nil {
+			return err
+		}
+		if s0, ok0, err := protopacket.Optional(b, 4); err != nil {
+			return err
+		} else if ok0 {
+			if err := protopacket.CheckFloat32(s0); err != nil {
+				return err
+			}
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 9); err != nil {
+			return err
+		}
+		if s1, ok1, err := protopacket.Optional(b, 8); err != nil {
+			return err
+		} else if ok1 {
+			if err := protopacket.CheckFloat64(s1); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r FloatCasesRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r FloatCasesRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r FloatCasesRef) One() (value protopacket.Option[float32], ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadFloat32), true
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (r FloatCasesRef) Two() (value protopacket.Option[float64], ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadFloat64), true
+}
+
+// Decode decodes the variant.
+func (r FloatCasesRef) Decode() FloatCases {
+	var v FloatCases
+	protopacket.Must(DecodeFloatCasesPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r FloatCasesRef) Buf() FloatCasesBuf {
+	return FloatCasesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r FloatCasesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r FloatCasesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// FloatCasesBuf owns the encoded bytes of a [FloatCases], which its setters change.
+type FloatCasesBuf struct {
+	b []byte
+}
+
+// NewFloatCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewFloatCasesBuf(b []byte) (FloatCasesBuf, error) {
+	r, err := NewFloatCasesRef(b)
+	if err != nil {
+		return FloatCasesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// FloatCasesBufOf encodes the variant into a buf.
+func FloatCasesBufOf(v FloatCases) (FloatCasesBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return FloatCasesBuf{}, err
+	}
+	return FloatCasesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *FloatCasesBuf) Ref() FloatCasesRef {
+	return FloatCasesRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *FloatCasesBuf) Decode() FloatCases {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *FloatCasesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *FloatCasesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the case `One`.
+func (b *FloatCasesBuf) SetOne(v protopacket.Option[float32]) error {
+	set, err := protopacket.MarshalVariant(&FloatCasesOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the case `Two`.
+func (b *FloatCasesBuf) SetTwo(v protopacket.Option[float64]) error {
+	set, err := protopacket.MarshalVariant(&FloatCasesTwo{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }
 
 // A variant with optional time cases.
@@ -2006,6 +2720,230 @@ func DecodeTimeCasesJSON(r *protopacket.JSONReader, dst *TimeCases) {
 	r.Exit()
 }
 
+// TimeCasesRef is a view of the encoded bytes of a [TimeCases], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type TimeCasesRef []byte
+
+// NewTimeCasesRef checks the bytes of a variant like its decoding, & views them.
+func NewTimeCasesRef(b []byte) (TimeCasesRef, error) {
+	if err := TimeCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TimeCasesRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r TimeCasesRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 9); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 8); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckLen(b, 9); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 8); err != nil {
+			return err
+		}
+	case 3:
+		if err := protopacket.CheckLen(b, 9); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 8); err != nil {
+			return err
+		}
+	case 4:
+		if err := protopacket.CheckLen(b, 5); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 4); err != nil {
+			return err
+		}
+	case 5:
+		if err := protopacket.CheckLen(b, 9); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 8); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r TimeCasesRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r TimeCasesRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r TimeCasesRef) One() (value protopacket.Option[protopacket.Nanotime], ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadNanotime), true
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (r TimeCasesRef) Two() (value protopacket.Option[protopacket.Microtime], ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadMicrotime), true
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (r TimeCasesRef) Three() (value protopacket.Option[protopacket.Millitime], ok bool) {
+	if r.Tag() != 3 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadMillitime), true
+}
+
+// Four gets the value of the case `Four`, if it is the case.
+func (r TimeCasesRef) Four() (value protopacket.Option[protopacket.Date], ok bool) {
+	if r.Tag() != 4 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadDate), true
+}
+
+// Five gets the value of the case `Five`, if it is the case.
+func (r TimeCasesRef) Five() (value protopacket.Option[protopacket.Duration], ok bool) {
+	if r.Tag() != 5 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadDuration), true
+}
+
+// Decode decodes the variant.
+func (r TimeCasesRef) Decode() TimeCases {
+	var v TimeCases
+	protopacket.Must(DecodeTimeCasesPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r TimeCasesRef) Buf() TimeCasesBuf {
+	return TimeCasesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r TimeCasesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r TimeCasesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// TimeCasesBuf owns the encoded bytes of a [TimeCases], which its setters change.
+type TimeCasesBuf struct {
+	b []byte
+}
+
+// NewTimeCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewTimeCasesBuf(b []byte) (TimeCasesBuf, error) {
+	r, err := NewTimeCasesRef(b)
+	if err != nil {
+		return TimeCasesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// TimeCasesBufOf encodes the variant into a buf.
+func TimeCasesBufOf(v TimeCases) (TimeCasesBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return TimeCasesBuf{}, err
+	}
+	return TimeCasesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *TimeCasesBuf) Ref() TimeCasesRef {
+	return TimeCasesRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *TimeCasesBuf) Decode() TimeCases {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *TimeCasesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *TimeCasesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the case `One`.
+func (b *TimeCasesBuf) SetOne(v protopacket.Option[protopacket.Nanotime]) error {
+	set, err := protopacket.MarshalVariant(&TimeCasesOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the case `Two`.
+func (b *TimeCasesBuf) SetTwo(v protopacket.Option[protopacket.Microtime]) error {
+	set, err := protopacket.MarshalVariant(&TimeCasesTwo{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the case `Three`.
+func (b *TimeCasesBuf) SetThree(v protopacket.Option[protopacket.Millitime]) error {
+	set, err := protopacket.MarshalVariant(&TimeCasesThree{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the case `Four`.
+func (b *TimeCasesBuf) SetFour(v protopacket.Option[protopacket.Date]) error {
+	set, err := protopacket.MarshalVariant(&TimeCasesFour{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFive sets the case `Five`.
+func (b *TimeCasesBuf) SetFive(v protopacket.Option[protopacket.Duration]) error {
+	set, err := protopacket.MarshalVariant(&TimeCasesFive{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A variant with optional list cases.
 //
 //	variant ListCases {
@@ -2394,6 +3332,279 @@ func DecodeListCasesJSON(r *protopacket.JSONReader, dst *ListCases) {
 	r.Exit()
 }
 
+// ListCasesRef is a view of the encoded bytes of a [ListCases], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ListCasesRef []byte
+
+// NewListCasesRef checks the bytes of a variant like its decoding, & views them.
+func NewListCasesRef(b []byte) (ListCasesRef, error) {
+	if err := ListCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ListCasesRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r ListCasesRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 4); err != nil {
+			return err
+		}
+		if _, _, err := protopacket.Optional(b, 3); err != nil {
+			return err
+		}
+	case 2:
+		if _, _, err := protopacket.Optional(b, -1); err != nil {
+			return err
+		}
+	case 3:
+		if s2, ok2, err := protopacket.Optional(b, -1); err != nil {
+			return err
+		} else if ok2 {
+			if s3 := s2; len(s3) > 0 {
+				keys3, values3, err := protopacket.MapKeys(s3)
+				if err != nil {
+					return err
+				}
+				var key3 []string
+				if s4 := keys3; len(s4) > 0 {
+					count4, err := protopacket.ListCount(s4)
+					if err != nil {
+						return err
+					}
+					key3 = make([]string, count4)
+					for i4 := range key3 {
+						if err := protopacket.DecodeString(protopacket.Element(s4[4:], count4, i4), &key3[i4]); err != nil {
+							return err
+						}
+					}
+				}
+				count3 := len(key3)
+				if err := protopacket.CheckLen(values3, count3*1); err != nil {
+					return err
+				}
+				if !protopacket.StrictlyIncreasing(key3, protopacket.Compare[string]) {
+					return protopacket.ErrInvalidMap
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r ListCasesRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r ListCasesRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r ListCasesRef) One() (value protopacket.Option[[]byte], ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadBytes), true
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (r ListCasesRef) Two() (value protopacket.Option[[]byte], ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], protopacket.ReadBytes), true
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (r ListCasesRef) Three() (value protopacket.Option[protopacket.MapRef[string, uint8]], ok bool) {
+	if r.Tag() != 3 {
+		return value, false
+	}
+	return protopacket.ReadOption(r[2:], func(b1 []byte) protopacket.MapRef[string, uint8] {
+		return protopacket.NewMapRef(b1, protopacket.SizeVariable, 1, protopacket.ReadString, protopacket.ReadUint8, protopacket.Compare[string])
+	}), true
+}
+
+// Decode decodes the variant.
+func (r ListCasesRef) Decode() ListCases {
+	var v ListCases
+	protopacket.Must(DecodeListCasesPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ListCasesRef) Buf() ListCasesBuf {
+	return ListCasesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ListCasesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ListCasesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ListCasesBuf owns the encoded bytes of a [ListCases], which its setters change.
+type ListCasesBuf struct {
+	b []byte
+}
+
+// NewListCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewListCasesBuf(b []byte) (ListCasesBuf, error) {
+	r, err := NewListCasesRef(b)
+	if err != nil {
+		return ListCasesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ListCasesBufOf encodes the variant into a buf.
+func ListCasesBufOf(v ListCases) (ListCasesBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return ListCasesBuf{}, err
+	}
+	return ListCasesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ListCasesBuf) Ref() ListCasesRef {
+	return ListCasesRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *ListCasesBuf) Decode() ListCases {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ListCasesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ListCasesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the case `One`.
+func (b *ListCasesBuf) SetOne(v protopacket.Option[[3]byte]) error {
+	set, err := protopacket.MarshalVariant(&ListCasesOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the case `Two`.
+func (b *ListCasesBuf) SetTwo(v protopacket.Option[[]byte]) error {
+	set, err := protopacket.MarshalVariant(&ListCasesTwo{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the case `Three`.
+func (b *ListCasesBuf) SetThree(v protopacket.Option[map[string]uint8]) error {
+	set, err := protopacket.MarshalVariant(&ListCasesThree{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// ListCasesBuilder is a case of a [ListCases] or its builder, to encode the variant without making one.
+type ListCasesBuilder interface {
+	protopacket.Encodable
+	isListCases()
+}
+
+// ListCasesThreeBuilder is the builder of the case `Three` of [ListCases].
+type ListCasesThreeBuilder struct {
+	Value protopacket.Option[protopacket.Entries[string, uint8]]
+}
+
+func (*ListCasesThreeBuilder) isListCases() {}
+
+// MarshalBinary encodes the variant.
+func (v *ListCasesThreeBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the variant to the bytes.
+func (v *ListCasesThreeBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the case.
+func (v *ListCasesThreeBuilder) EncodePacket(e *protopacket.Encoder) {
+	if start, ok := e.Case(3); ok {
+		if v.Value.Valid {
+			e.Uint8(1)
+			count0 := protopacket.Len(v.Value.Value)
+			compare0 := protopacket.Compare[string]
+			order0, ok0 := protopacket.Order(count0, func(i, j int) int {
+				return compare0(v.Value.Value.Key(i), v.Value.Value.Key(j))
+			})
+			if !ok0 {
+				e.Fail(protopacket.ErrInvalidMap)
+			}
+			if count0 > 0 {
+				start0 := e.Reserve(4)
+				if count1 := count0; count1 > 0 {
+					start1 := e.Len()
+					e.Count(count1)
+					ends1 := e.Reserve(4 * (count1 - 1))
+					for i1 := range count1 {
+						if i1 > 0 {
+							e.End(ends1, i1-1)
+						}
+						el1 := v.Value.Value.Key(protopacket.At(order0, i1))
+						e.String(el1)
+					}
+					e.Limit(start1)
+				}
+				e.End(start0, 0)
+				for i0 := range count0 {
+					el0 := v.Value.Value.Value(protopacket.At(order0, i0))
+					e.Uint8(el0)
+				}
+				e.Limit(start0)
+			}
+		} else {
+			e.Uint8(0)
+		}
+		e.EndCase(start)
+	}
+}
+
+// ListCasesBuilderOf gets the builder of the case, which reads its value.
+func ListCasesBuilderOf(v ListCases) ListCasesBuilder {
+	switch c := v.(type) {
+	case *ListCasesThree:
+		return &ListCasesThreeBuilder{Value: protopacket.MapOption(c.Value, func(e0 map[string]uint8) protopacket.Entries[string, uint8] {
+			return protopacket.EntriesOf(e0)
+		})}
+	}
+	return v
+}
+
 // A variant with optional named cases.
 //
 //	variant NamedCases {
@@ -2557,4 +3768,127 @@ func DecodeNamedCasesJSON(r *protopacket.JSONReader, dst *NamedCases) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// NamedCasesRef is a view of the encoded bytes of a [NamedCases], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type NamedCasesRef []byte
+
+// NewNamedCasesRef checks the bytes of a variant like its decoding, & views them.
+func NewNamedCasesRef(b []byte) (NamedCasesRef, error) {
+	if err := NamedCasesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return NamedCasesRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r NamedCasesRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if len(b) > 0 {
+			if err := GeneralCasesRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r NamedCasesRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r NamedCasesRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r NamedCasesRef) One() (value protopacket.Option[GeneralCasesRef], ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadVariantOption[GeneralCasesRef](r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r NamedCasesRef) Decode() NamedCases {
+	var v NamedCases
+	protopacket.Must(DecodeNamedCasesPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r NamedCasesRef) Buf() NamedCasesBuf {
+	return NamedCasesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r NamedCasesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r NamedCasesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// NamedCasesBuf owns the encoded bytes of a [NamedCases], which its setters change.
+type NamedCasesBuf struct {
+	b []byte
+}
+
+// NewNamedCasesBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewNamedCasesBuf(b []byte) (NamedCasesBuf, error) {
+	r, err := NewNamedCasesRef(b)
+	if err != nil {
+		return NamedCasesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// NamedCasesBufOf encodes the variant into a buf.
+func NamedCasesBufOf(v NamedCases) (NamedCasesBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return NamedCasesBuf{}, err
+	}
+	return NamedCasesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *NamedCasesBuf) Ref() NamedCasesRef {
+	return NamedCasesRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *NamedCasesBuf) Decode() NamedCases {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *NamedCasesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *NamedCasesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the case `One`.
+func (b *NamedCasesBuf) SetOne(v protopacket.Option[GeneralCases]) error {
+	set, err := protopacket.MarshalVariant(&NamedCasesOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

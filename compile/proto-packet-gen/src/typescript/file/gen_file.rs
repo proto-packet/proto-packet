@@ -1,4 +1,4 @@
-use crate::typescript::{Dialect, FileContext, ScriptCode, ScriptExpr};
+use crate::typescript::{Dialect, FileContext, Import, ScriptCode, ScriptExpr};
 use crate::{Docs, GeneratedFile};
 use proto_packet_tree::TypeDec;
 
@@ -12,14 +12,30 @@ struct TypeCode {
 
     /// The value beside its type.
     value: ValueCode,
+
+    /// The forms of a struct, a message or a variant.
+    forms: Option<FormsCode>,
+}
+
+/// The code of the forms of a type: its view, its ref, its buf & its mut.
+#[derive(Default)]
+pub(crate) struct FormsCode {
+    /// The types, which typed code & declaration files have. (ex: the view interface)
+    pub(crate) types: String,
+
+    /// The values, which code files have. (ex: the ref class)
+    pub(crate) values: String,
+
+    /// The declarations of the values, which declaration files have.
+    pub(crate) declarations: String,
 }
 
 /// The value beside the type of a type declaration.
 enum ValueCode {
     /// The codec of a struct, a message, an enum or a variant, which has the name of its type.
     Codec {
-        /// The name of its kind in the runtime. (ex: `Struct`)
-        kind: &'static str,
+        /// The type. (ex: `pp.Struct<Point, PointRef>`)
+        codec_type: String,
 
         /// The declaration.
         codec: String,
@@ -74,42 +90,38 @@ impl FileContext<'_> {
         let name: String = self.generator.type_name(type_dec);
         let mut declaration: ScriptCode = ScriptCode::default();
         declaration.docs(&Docs::of_type(type_dec));
+        let mut forms: Option<FormsCode> = None;
         let value: ValueCode = match type_dec {
             TypeDec::Struct(structure) => {
                 self.gen_struct_type(&mut declaration, name.as_str(), structure);
-                let prefix: String = self.codec_prefix(name.as_str(), "Struct");
+                forms = Some(self.gen_struct_forms(name.as_str(), structure));
+                let codec_type: String = self.codec_type(type_dec, name.as_str(), "Struct");
+                let prefix: String = self.codec_prefix(name.as_str(), codec_type.as_str());
                 let codec: String = self.gen_struct_codec(prefix.as_str(), structure);
-                ValueCode::Codec {
-                    kind: "Struct",
-                    codec,
-                }
+                ValueCode::Codec { codec_type, codec }
             }
             TypeDec::Message(message) => {
                 self.gen_message_type(&mut declaration, name.as_str(), message);
-                let prefix: String = self.codec_prefix(name.as_str(), "Message");
+                forms = Some(self.gen_message_forms(name.as_str(), message));
+                let codec_type: String = self.codec_type(type_dec, name.as_str(), "Message");
+                let prefix: String = self.codec_prefix(name.as_str(), codec_type.as_str());
                 let codec: String = self.gen_message_codec(prefix.as_str(), name.as_str(), message);
-                ValueCode::Codec {
-                    kind: "Message",
-                    codec,
-                }
+                ValueCode::Codec { codec_type, codec }
             }
             TypeDec::Enum(enumeration) => {
                 self.gen_enum_type(&mut declaration, name.as_str(), enumeration);
-                let prefix: String = self.codec_prefix(name.as_str(), "Enum");
+                let codec_type: String = self.codec_type(type_dec, name.as_str(), "Enum");
+                let prefix: String = self.codec_prefix(name.as_str(), codec_type.as_str());
                 let codec: String = self.gen_enum_codec(prefix.as_str(), enumeration);
-                ValueCode::Codec {
-                    kind: "Enum",
-                    codec,
-                }
+                ValueCode::Codec { codec_type, codec }
             }
             TypeDec::Variant(variant) => {
                 self.gen_variant_type(&mut declaration, name.as_str(), variant);
-                let prefix: String = self.codec_prefix(name.as_str(), "Variant");
+                forms = Some(self.gen_variant_forms(name.as_str(), variant));
+                let codec_type: String = self.codec_type(type_dec, name.as_str(), "Variant");
+                let prefix: String = self.codec_prefix(name.as_str(), codec_type.as_str());
                 let codec: String = self.gen_variant_codec(prefix.as_str(), name.as_str(), variant);
-                ValueCode::Codec {
-                    kind: "Variant",
-                    codec,
-                }
+                ValueCode::Codec { codec_type, codec }
             }
             TypeDec::Service(service) => {
                 self.gen_service_type(&mut declaration, name.as_str(), service);
@@ -124,15 +136,32 @@ impl FileContext<'_> {
             name,
             declaration: declaration.into(),
             value,
+            forms,
         }
     }
 
-    /// Gets the start of the declaration of the codec with the `name` of a type of the `kind`.
-    fn codec_prefix(&self, name: &str, kind: &str) -> String {
+    /// Gets the start of the declaration of the codec with the `name` & the `codec_type`.
+    fn codec_prefix(&self, name: &str, codec_type: &str) -> String {
         if self.generator.dialect().is_typed() {
-            format!("export const {name}: pp.{kind}<{name}> = ")
+            format!("export const {name}: {codec_type} = ")
         } else {
             format!("export const {name} = ")
+        }
+    }
+
+    /// Gets the type of the codec of the `type_dec` with the `name`, of the `kind` in the runtime.
+    ///
+    /// # Note
+    /// - A struct & a message have their refs, & a variant its refs & its bufs.
+    /// - (ex: `pp.Struct<Point, PointRef>` or `pp.Variant<Shape, ShapeRef, ShapeBuf>`)
+    pub(crate) fn codec_type(&self, type_dec: &TypeDec, name: &str, kind: &str) -> String {
+        let form = |suffix: &str| -> String { self.generator.form_name(type_dec, suffix) };
+        match type_dec {
+            TypeDec::Struct(_) | TypeDec::Message(_) => {
+                format!("pp.{kind}<{name}, {}>", form("Ref"))
+            }
+            TypeDec::Variant(_) => format!("pp.{kind}<{name}, {}, {}>", form("Ref"), form("Buf")),
+            TypeDec::Enum(_) | TypeDec::Service(_) => format!("pp.{kind}<{name}>"),
         }
     }
 
@@ -140,7 +169,7 @@ impl FileContext<'_> {
     fn gen_code_file(&self, types: &[TypeCode], is_typed: bool) -> String {
         let mut code: ScriptCode = ScriptCode::default();
         code.line("import * as pp from 'proto-packet';");
-        self.gen_imports(&mut code, "import");
+        self.gen_imports(&mut code, is_typed, false);
         if !self.codecs.is_empty() {
             code.blank();
             for (name, callee, args) in &self.codecs {
@@ -161,6 +190,14 @@ impl FileContext<'_> {
                         code.lines(Self::doc_of(type_code.declaration.as_str()));
                     }
                     code.lines(codec.as_str());
+                    if let Some(forms) = &type_code.forms {
+                        if is_typed {
+                            code.blank();
+                            code.lines(forms.types.as_str());
+                        }
+                        code.blank();
+                        code.lines(forms.values.as_str());
+                    }
                 }
                 ValueCode::Dispatcher { doc, class, .. } => {
                     if is_typed {
@@ -179,18 +216,24 @@ impl FileContext<'_> {
     fn gen_declaration_file(&self, types: &[TypeCode]) -> String {
         let mut code: ScriptCode = ScriptCode::default();
         code.line("import type * as pp from 'proto-packet';");
-        self.gen_imports(&mut code, "import type");
+        self.gen_imports(&mut code, true, true);
         for type_code in types {
             code.blank();
             code.lines(type_code.declaration.as_str());
             code.blank();
             match &type_code.value {
-                ValueCode::Codec { kind, .. } => {
+                ValueCode::Codec { codec_type, .. } => {
                     Self::codec_doc(&mut code, type_code);
                     code.line(format!(
-                        "export declare const {0}: pp.{kind}<{0}>;",
+                        "export declare const {}: {codec_type};",
                         type_code.name
                     ));
+                    if let Some(forms) = &type_code.forms {
+                        code.blank();
+                        code.lines(forms.types.as_str());
+                        code.blank();
+                        code.lines(forms.declarations.as_str());
+                    }
                 }
                 ValueCode::Dispatcher { name, doc, .. } => {
                     code.doc(doc.as_slice());
@@ -201,25 +244,47 @@ impl FileContext<'_> {
         code.into()
     }
 
-    /// Generates the imports of the types of other modules, with the `keyword`. (ex: `import type`)
-    fn gen_imports(&self, code: &mut ScriptCode, keyword: &str) {
+    /// Generates the imports of the types of other modules.
+    ///
+    /// # Note
+    /// - A code file imports the values it uses, & the types too when it `is_typed`.
+    /// - A name used only as a type has `type`, & an import of only types is an `import type`.
+    /// - A declaration file has only types.
+    fn gen_imports(&self, code: &mut ScriptCode, is_typed: bool, is_declaration: bool) {
         for (path, names) in &self.imports {
+            let names: Vec<(&String, &Import)> = names
+                .iter()
+                .filter(|(_, import): &(&String, &Import)| is_typed || !import.is_type)
+                .collect();
+            if names.is_empty() {
+                continue;
+            }
+            let is_type_only: bool = is_declaration
+                || names
+                    .iter()
+                    .all(|(_, import): &(&String, &Import)| import.is_type);
             let names: Vec<String> = names
                 .iter()
-                .map(|(name, alias): (&String, &String)| {
-                    if name == alias {
-                        name.clone()
+                .map(|(name, import): &(&String, &Import)| {
+                    let modifier: &str = if import.is_type && !is_type_only {
+                        "type "
                     } else {
-                        format!("{name} as {alias}")
+                        ""
+                    };
+                    if **name == import.alias {
+                        format!("{modifier}{name}")
+                    } else {
+                        format!("{modifier}{name} as {}", import.alias)
                     }
                 })
                 .collect();
+            let keyword: &str = if is_type_only {
+                "import type "
+            } else {
+                "import "
+            };
             let suffix: String = format!(" from '{path}';");
-            code.object(
-                format!("{keyword} ").as_str(),
-                names.as_slice(),
-                suffix.as_str(),
-            );
+            code.object(keyword, names.as_slice(), suffix.as_str());
         }
     }
 

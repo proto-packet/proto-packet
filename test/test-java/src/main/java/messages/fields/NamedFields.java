@@ -30,12 +30,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class NamedFields implements Packet, Comparable<NamedFields> {
+public final class NamedFields implements Packet, Comparable<NamedFields>, NamedFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<NamedFields> CODEC =
-            Named.message(NamedFields::decode, NamedFields::readJson);
+            Named.message(NamedFields::decode, NamedFieldsRef::validate, NamedFields::readJson);
 
     private GeneralFields one;
     private List<UnknownField> unknownFields = List.of();

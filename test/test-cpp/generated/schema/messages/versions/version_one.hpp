@@ -16,6 +16,59 @@ inline std::strong_ordering operator<=>(const VersionOne& a, const VersionOne& b
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::versions::VersionOne>>(a, b);
 }
 
+inline proto_packet::Result<VersionOneRef> VersionOneRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::versions::VersionOne>, VersionOneRef>(bytes);
+}
+
+inline VersionOne VersionOneRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::versions::VersionOne>>(encoded_);
+}
+
+inline VersionOneBuf VersionOneRef::to_buf() const {
+    return proto_packet::codec::copied_buf<VersionOneBuf>(encoded_);
+}
+
+inline std::optional<std::uint32_t> VersionOneRef::id() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U32>(encoded_, 2);
+}
+
+inline std::optional<std::string_view> VersionOneRef::name() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 4);
+}
+
+inline proto_packet::UnknownFieldsRef VersionOneRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::versions::VersionOne>::tags};
+}
+
+inline proto_packet::Result<VersionOneBuf> VersionOneBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::versions::VersionOne>, VersionOneBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<VersionOneBuf> VersionOneBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::versions::VersionOne>, VersionOneBuf>(source);
+}
+
+inline VersionOne VersionOneBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error VersionOneBuf::set_id(std::uint32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U32>(encoded_, 2, value);
+}
+
+inline void VersionOneBuf::clear_id() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline proto_packet::Error VersionOneBuf::set_name(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 4, value);
+}
+
+inline void VersionOneBuf::clear_name() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
 } // namespace messages::versions
 
 namespace proto_packet::codec {
@@ -121,6 +174,57 @@ inline Error Type<::messages::versions::VersionOne>::read_json(JsonReader& in, V
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::versions::VersionOne>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 2: {
+                return check_value<U32>(field, levels);
+            }
+            case 4: {
+                return check_value<String>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::versions::VersionOne>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.id) {
+        if (const Error error = measure_source<U32>(*value.id, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.name) {
+        if (const Error error = measure_source<String>(*value.name, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::versions::VersionOne>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(2, value.id.has_value());
+    writer.add(4, value.name.has_value());
+    writer.start();
+    if (value.id) {
+        writer.end(write_source<U32>(*value.id, writer.begin(2)));
+    }
+    if (value.name) {
+        writer.end(write_source<String>(*value.name, writer.begin(4)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

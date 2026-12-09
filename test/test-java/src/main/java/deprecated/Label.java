@@ -34,11 +34,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Label implements Packet, Comparable<Label> {
+public final class Label implements Packet, Comparable<Label>, LabelView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Label> CODEC = Named.message(Label::decode, Label::readJson);
+    public static final Codec<Label> CODEC =
+            Named.message(Label::decode, LabelRef::validate, Label::readJson);
 
     private String text;
     private String oldText;

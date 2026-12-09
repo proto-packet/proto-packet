@@ -28,10 +28,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class ClearNames(
     /** A field without a clear function, since it isn't optional. */
-    val name: Byte,
+    override val name: Byte,
     /** A field named like the clear function of `name`. */
-    val clearName: Byte,
-) : Packet, Comparable<ClearNames> {
+    override val clearName: Byte,
+) : Packet, Comparable<ClearNames>, ClearNamesView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(name: Byte = this.name, clearName: Byte = this.clearName): ClearNames =
         ClearNames(name, clearName)
@@ -85,7 +85,16 @@ class ClearNames(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ClearNames> = Named.struct(2, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ClearNames> =
+            Named.struct(
+                2,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    ClearNamesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

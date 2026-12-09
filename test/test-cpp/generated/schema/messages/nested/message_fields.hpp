@@ -24,6 +24,76 @@ inline std::strong_ordering operator<=>(const MessageFields& a, const MessageFie
     return proto_packet::compare(a.three, b.three);
 }
 
+inline proto_packet::Result<MessageFieldsRef> MessageFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::nested::MessageFields>, MessageFieldsRef>(bytes);
+}
+
+inline MessageFields MessageFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::nested::MessageFields>>(encoded_);
+}
+
+inline MessageFieldsBuf MessageFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<MessageFieldsBuf>(encoded_);
+}
+
+inline ::messages::nested::LabelRef MessageFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::messages::nested::Label>>(proto_packet::codec::entry_at(encoded_.subspan(5), 2, 0));
+}
+
+inline std::optional<::messages::nested::LabelRef> MessageFieldsRef::two() const noexcept {
+    if ((encoded_[4] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::messages::nested::Label>>(proto_packet::codec::entry_at(encoded_.subspan(5), 2, 1));
+}
+
+inline std::uint32_t MessageFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(0, 4));
+}
+
+inline proto_packet::Result<MessageFieldsMut> MessageFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::nested::MessageFields>, MessageFieldsMut>(bytes);
+}
+
+inline MessageFields MessageFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error MessageFieldsMut::set_three(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<MessageFieldsBuf> MessageFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::nested::MessageFields>, MessageFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<MessageFieldsBuf> MessageFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::nested::MessageFields>, MessageFieldsBuf>(source);
+}
+
+inline MessageFields MessageFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error MessageFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Type<::messages::nested::Label>>(encoded_, 5, 2, 0, value);
+}
+
+template <typename S>
+proto_packet::Error MessageFieldsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Type<::messages::nested::Label>>(encoded_, 5, 2, 1, value, 4, 1U);
+}
+
+inline void MessageFieldsBuf::clear_two() {
+    proto_packet::codec::clear_entry(encoded_, 5, 2, 1, 4, 1U);
+}
+
+inline proto_packet::Error MessageFieldsBuf::set_three(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
 } // namespace messages::nested
 
 namespace proto_packet::codec {
@@ -126,6 +196,60 @@ inline Error Type<::messages::nested::MessageFields>::read_json(JsonReader& in, 
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::messages::nested::MessageFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 9); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[4], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(5), 2);
+    if (const Error error = check_entry<Type<::messages::nested::Label>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<Type<::messages::nested::Label>>(entries, (p[4] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::messages::nested::MessageFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 5;
+    if (const Error error = measure_source<Type<::messages::nested::Label>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Type<::messages::nested::Label>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<U32>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::messages::nested::MessageFields>::write(const Builder& value, std::uint8_t* out) {
+    write_source<U32>(value.three, out);
+    out[4] = static_cast<std::uint8_t>((value.two ? 1U : 0U));
+    EntryWriter entries(out + 5, 2);
+    entries.end(write_source<Type<::messages::nested::Label>>(value.one, entries.out()));
+    entries.end(write_slot_source<Type<::messages::nested::Label>>(value.two, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

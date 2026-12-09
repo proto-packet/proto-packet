@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 import uuid
 
 import proto_packet as pp
@@ -236,6 +237,590 @@ class PlainLists(pp.Struct):
     """A list of `char` values."""
 
 
+class VectorView(typing.Protocol):
+    """The fields of a `Vector`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def x(self) -> float: ...
+
+    @property
+    def y(self) -> float: ...
+
+    @property
+    def z(self) -> float: ...
+
+
+class VectorRef(pp.StructRef[Vector]):
+    """The encoded bytes of a `Vector`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> float:
+        value: float = self._get(0)
+        return value
+
+    @property
+    def y(self) -> float:
+        value: float = self._get(1)
+        return value
+
+    @property
+    def z(self) -> float:
+        value: float = self._get(2)
+        return value
+
+
+class VectorMut(pp.StructMut[Vector], VectorRef):
+    """The encoded bytes of a `Vector` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> float:
+        value: float = self._get(0)
+        return value
+
+    @x.setter
+    def x(self, value: float) -> None:
+        self._set(0, value)
+
+    @property
+    def y(self) -> float:
+        value: float = self._get(1)
+        return value
+
+    @y.setter
+    def y(self, value: float) -> None:
+        self._set(1, value)
+
+    @property
+    def z(self) -> float:
+        value: float = self._get(2)
+        return value
+
+    @z.setter
+    def z(self, value: float) -> None:
+        self._set(2, value)
+
+
+class VectorBuf(pp.StructBuf[Vector, VectorView], VectorMut):
+    """The owned encoded bytes of a `Vector`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class TriangleView(typing.Protocol):
+    """The fields of a `Triangle`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def corners(self) -> pp.ListView[VectorView]: ...
+
+    @property
+    def normal(self) -> VectorView: ...
+
+
+class TriangleRef(pp.StructRef[Triangle]):
+    """The encoded bytes of a `Triangle`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def corners(self) -> pp.ListRef[VectorRef]:
+        value: pp.ListRef[VectorRef] = self._get(0)
+        return value
+
+    @property
+    def normal(self) -> VectorRef:
+        value: VectorRef = self._get(1)
+        return value
+
+
+class TriangleMut(pp.StructMut[Triangle], TriangleRef):
+    """The encoded bytes of a `Triangle` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def corners(self) -> pp.ListRef[VectorRef]:
+        value: pp.ListRef[VectorRef] = self._get(0)
+        return value
+
+    @corners.setter
+    def corners(self, value: pp.ListView[VectorView]) -> None:
+        self._set(0, value)
+
+    @property
+    def normal(self) -> VectorRef:
+        value: VectorRef = self._get(1)
+        return value
+
+    @normal.setter
+    def normal(self, value: VectorView) -> None:
+        self._set(1, value)
+
+
+class TriangleBuf(pp.StructBuf[Triangle, TriangleView], TriangleMut):
+    """The owned encoded bytes of a `Triangle`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class WeightedView(typing.Protocol):
+    """The fields of a `Weighted`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def id(self) -> int: ...
+
+    @property
+    def weight(self) -> float: ...
+
+
+class WeightedRef(pp.StructRef[Weighted]):
+    """The encoded bytes of a `Weighted`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def id(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def weight(self) -> float:
+        value: float = self._get(1)
+        return value
+
+
+class WeightedMut(pp.StructMut[Weighted], WeightedRef):
+    """The encoded bytes of a `Weighted` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def id(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @id.setter
+    def id(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def weight(self) -> float:
+        value: float = self._get(1)
+        return value
+
+    @weight.setter
+    def weight(self, value: float) -> None:
+        self._set(1, value)
+
+
+class WeightedBuf(pp.StructBuf[Weighted, WeightedView], WeightedMut):
+    """The owned encoded bytes of a `Weighted`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class GlyphView(typing.Protocol):
+    """The fields of a `Glyph`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def character(self) -> str: ...
+
+    @property
+    def width(self) -> float: ...
+
+    @property
+    def id(self) -> uuid.UUID: ...
+
+
+class GlyphRef(pp.StructRef[Glyph]):
+    """The encoded bytes of a `Glyph`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def character(self) -> str:
+        value: str = self._get(0)
+        return value
+
+    @property
+    def width(self) -> float:
+        value: float = self._get(1)
+        return value
+
+    @property
+    def id(self) -> uuid.UUID:
+        value: uuid.UUID = self._get(2)
+        return value
+
+
+class GlyphMut(pp.StructMut[Glyph], GlyphRef):
+    """The encoded bytes of a `Glyph` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def character(self) -> str:
+        value: str = self._get(0)
+        return value
+
+    @character.setter
+    def character(self, value: str) -> None:
+        self._set(0, value)
+
+    @property
+    def width(self) -> float:
+        value: float = self._get(1)
+        return value
+
+    @width.setter
+    def width(self, value: float) -> None:
+        self._set(1, value)
+
+    @property
+    def id(self) -> uuid.UUID:
+        value: uuid.UUID = self._get(2)
+        return value
+
+    @id.setter
+    def id(self, value: uuid.UUID) -> None:
+        self._set(2, value)
+
+
+class GlyphBuf(pp.StructBuf[Glyph, GlyphView], GlyphMut):
+    """The owned encoded bytes of a `Glyph`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class LettersView(typing.Protocol):
+    """The fields of a `Letters`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def first(self) -> str: ...
+
+    @property
+    def second(self) -> str: ...
+
+
+class LettersRef(pp.StructRef[Letters]):
+    """The encoded bytes of a `Letters`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def first(self) -> str:
+        value: str = self._get(0)
+        return value
+
+    @property
+    def second(self) -> str:
+        value: str = self._get(1)
+        return value
+
+
+class LettersMut(pp.StructMut[Letters], LettersRef):
+    """The encoded bytes of a `Letters` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def first(self) -> str:
+        value: str = self._get(0)
+        return value
+
+    @first.setter
+    def first(self, value: str) -> None:
+        self._set(0, value)
+
+    @property
+    def second(self) -> str:
+        value: str = self._get(1)
+        return value
+
+    @second.setter
+    def second(self, value: str) -> None:
+        self._set(1, value)
+
+
+class LettersBuf(pp.StructBuf[Letters, LettersView], LettersMut):
+    """The owned encoded bytes of a `Letters`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class WideView(typing.Protocol):
+    """The fields of a `Wide`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def x(self) -> float: ...
+
+    @property
+    def y(self) -> float: ...
+
+
+class WideRef(pp.StructRef[Wide]):
+    """The encoded bytes of a `Wide`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> float:
+        value: float = self._get(0)
+        return value
+
+    @property
+    def y(self) -> float:
+        value: float = self._get(1)
+        return value
+
+
+class WideMut(pp.StructMut[Wide], WideRef):
+    """The encoded bytes of a `Wide` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> float:
+        value: float = self._get(0)
+        return value
+
+    @x.setter
+    def x(self, value: float) -> None:
+        self._set(0, value)
+
+    @property
+    def y(self) -> float:
+        value: float = self._get(1)
+        return value
+
+    @y.setter
+    def y(self, value: float) -> None:
+        self._set(1, value)
+
+
+class WideBuf(pp.StructBuf[Wide, WideView], WideMut):
+    """The owned encoded bytes of a `Wide`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class PaddedView(typing.Protocol):
+    """The fields of a `Padded`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def small(self) -> int: ...
+
+    @property
+    def large(self) -> int: ...
+
+
+class PaddedRef(pp.StructRef[Padded]):
+    """The encoded bytes of a `Padded`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def small(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def large(self) -> int:
+        value: int = self._get(1)
+        return value
+
+
+class PaddedMut(pp.StructMut[Padded], PaddedRef):
+    """The encoded bytes of a `Padded` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def small(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @small.setter
+    def small(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def large(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @large.setter
+    def large(self, value: int) -> None:
+        self._set(1, value)
+
+
+class PaddedBuf(pp.StructBuf[Padded, PaddedView], PaddedMut):
+    """The owned encoded bytes of a `Padded`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class PlainListsView(typing.Protocol):
+    """The fields of a `PlainLists`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.ListView[_nested.PointView]: ...
+
+    @property
+    def two(self) -> pp.ListView[VectorView]: ...
+
+    @property
+    def three(self) -> pp.ListView[TriangleView]: ...
+
+    @property
+    def four(self) -> pp.ListView[WeightedView]: ...
+
+    @property
+    def five(self) -> pp.ListView[GlyphView]: ...
+
+    @property
+    def six(self) -> pp.ListView[PaddedView]: ...
+
+    @property
+    def seven(self) -> pp.ListView[float]: ...
+
+    @property
+    def eight(self) -> pp.ListView[str]: ...
+
+
+class PlainListsRef(pp.StructRef[PlainLists]):
+    """The encoded bytes of a `PlainLists`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[_nested.PointRef]:
+        value: pp.ListRef[_nested.PointRef] = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.ListRef[VectorRef]:
+        value: pp.ListRef[VectorRef] = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.ListRef[TriangleRef]:
+        value: pp.ListRef[TriangleRef] = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.ListRef[WeightedRef]:
+        value: pp.ListRef[WeightedRef] = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.ListRef[GlyphRef]:
+        value: pp.ListRef[GlyphRef] = self._get(4)
+        return value
+
+    @property
+    def six(self) -> pp.ListRef[PaddedRef]:
+        value: pp.ListRef[PaddedRef] = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> pp.ListRef[float]:
+        value: pp.ListRef[float] = self._get(6)
+        return value
+
+    @property
+    def eight(self) -> pp.ListRef[str]:
+        value: pp.ListRef[str] = self._get(7)
+        return value
+
+
+class PlainListsMut(pp.StructMut[PlainLists], PlainListsRef):
+    """The encoded bytes of a `PlainLists` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class PlainListsBuf(pp.StructBuf[PlainLists, PlainListsView], PlainListsMut):
+    """The owned encoded bytes of a `PlainLists`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[_nested.PointRef]:
+        value: pp.ListRef[_nested.PointRef] = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.ListView[_nested.PointView]) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.ListRef[VectorRef]:
+        value: pp.ListRef[VectorRef] = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[VectorView]) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.ListRef[TriangleRef]:
+        value: pp.ListRef[TriangleRef] = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.ListView[TriangleView]) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> pp.ListRef[WeightedRef]:
+        value: pp.ListRef[WeightedRef] = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.ListView[WeightedView]) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> pp.ListRef[GlyphRef]:
+        value: pp.ListRef[GlyphRef] = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.ListView[GlyphView]) -> None:
+        self._set(4, value)
+
+    @property
+    def six(self) -> pp.ListRef[PaddedRef]:
+        value: pp.ListRef[PaddedRef] = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: pp.ListView[PaddedView]) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> pp.ListRef[float]:
+        value: pp.ListRef[float] = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: pp.ListView[float]) -> None:
+        self._set(6, value)
+
+    @property
+    def eight(self) -> pp.ListRef[str]:
+        value: pp.ListRef[str] = self._get(7)
+        return value
+
+    @eight.setter
+    def eight(self, value: pp.ListView[str]) -> None:
+        self._set(7, value)
+
+
 class _Vector__Codec(pps.StructCodec[Vector]):
     __slots__ = ()
 
@@ -402,14 +987,14 @@ class _PlainLists__Codec(pps.StructCodec[PlainLists]):
         pps.check_len(out, start)
 
 
-_Vector = _Vector__Codec(Vector, 12)
-_Triangle = _Triangle__Codec(Triangle, 48)
-_Weighted = _Weighted__Codec(Weighted, 8)
-_Glyph = _Glyph__Codec(Glyph, 28)
-_Letters = _Letters__Codec(Letters, 8)
-_Wide = _Wide__Codec(Wide, 16)
-_Padded = _Padded__Codec(Padded, 5)
-_PlainLists = _PlainLists__Codec(PlainLists, None)
+_Vector = _Vector__Codec(Vector, VectorRef, 12)
+_Triangle = _Triangle__Codec(Triangle, TriangleRef, 48)
+_Weighted = _Weighted__Codec(Weighted, WeightedRef, 8)
+_Glyph = _Glyph__Codec(Glyph, GlyphRef, 28)
+_Letters = _Letters__Codec(Letters, LettersRef, 8)
+_Wide = _Wide__Codec(Wide, WideRef, 16)
+_Padded = _Padded__Codec(Padded, PaddedRef, 5)
+_PlainLists = _PlainLists__Codec(PlainLists, PlainListsRef, None, 0)
 
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 
@@ -432,42 +1017,42 @@ _PlainLists__S0 = struct.Struct("<IIIIIII")
 _PlainLists__E = struct.Struct("<7I")
 
 _Vector.define(
-    pps.Field("x", "x", pps.F32),
-    pps.Field("y", "y", pps.F32),
-    pps.Field("z", "z", pps.F32),
+    pps.Field("x", "x", pps.F32, at=0),
+    pps.Field("y", "y", pps.F32, at=4),
+    pps.Field("z", "z", pps.F32, at=8),
 )
 _Triangle.define(
-    pps.Field("corners", "corners", _Triangle__corners),
-    pps.Field("normal", "normal", _Vector),
+    pps.Field("corners", "corners", _Triangle__corners, at=0),
+    pps.Field("normal", "normal", _Vector, at=36),
 )
 _Weighted.define(
-    pps.Field("id", "id", pps.U32),
-    pps.Field("weight", "weight", pps.F32),
+    pps.Field("id", "id", pps.U32, at=0),
+    pps.Field("weight", "weight", pps.F32, at=4),
 )
 _Glyph.define(
-    pps.Field("character", "character", pps.CHAR),
-    pps.Field("width", "width", pps.F64),
-    pps.Field("id", "id", pps.UUID),
+    pps.Field("character", "character", pps.CHAR, at=0),
+    pps.Field("width", "width", pps.F64, at=4),
+    pps.Field("id", "id", pps.UUID, at=12),
 )
 _Letters.define(
-    pps.Field("first", "first", pps.CHAR),
-    pps.Field("second", "second", pps.CHAR),
+    pps.Field("first", "first", pps.CHAR, at=0),
+    pps.Field("second", "second", pps.CHAR, at=4),
 )
 _Wide.define(
-    pps.Field("x", "x", pps.F64),
-    pps.Field("y", "y", pps.F64),
+    pps.Field("x", "x", pps.F64, at=0),
+    pps.Field("y", "y", pps.F64, at=8),
 )
 _Padded.define(
-    pps.Field("small", "small", pps.U8),
-    pps.Field("large", "large", pps.U32),
+    pps.Field("small", "small", pps.U8, at=0),
+    pps.Field("large", "large", pps.U32, at=1),
 )
 _PlainLists.define(
-    pps.Field("one", "one", _PlainLists__one),
-    pps.Field("two", "two", _PlainLists__two),
-    pps.Field("three", "three", _PlainLists__three),
-    pps.Field("four", "four", _PlainLists__four),
-    pps.Field("five", "five", _PlainLists__five),
-    pps.Field("six", "six", _PlainLists__six),
-    pps.Field("seven", "seven", _PlainLists__seven),
-    pps.Field("eight", "eight", _PlainLists__eight),
+    pps.Field("one", "one", _PlainLists__one, entry=0),
+    pps.Field("two", "two", _PlainLists__two, entry=1),
+    pps.Field("three", "three", _PlainLists__three, entry=2),
+    pps.Field("four", "four", _PlainLists__four, entry=3),
+    pps.Field("five", "five", _PlainLists__five, entry=4),
+    pps.Field("six", "six", _PlainLists__six, entry=5),
+    pps.Field("seven", "seven", _PlainLists__seven, entry=6),
+    pps.Field("eight", "eight", _PlainLists__eight, entry=7),
 )

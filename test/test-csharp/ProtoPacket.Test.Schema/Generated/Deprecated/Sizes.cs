@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Sizes : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Sizes>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Sizes>
+public sealed partial class Sizes : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Sizes>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Sizes>, global::ProtoPacket.Test.Deprecated.ISizesView
 {
     /// <summary>
     /// The width.
@@ -38,6 +38,10 @@ public sealed partial class Sizes : global::System.IEquatable<global::ProtoPacke
     /// <para>Deprecated.</para>
     /// </summary>
     public required global::System.Collections.Generic.List<string> OldNames { get; set; }
+
+    byte global::ProtoPacket.Test.Deprecated.ISizesView.Width => Width;
+    byte global::ProtoPacket.Test.Deprecated.ISizesView.OldWidth => OldWidth;
+    global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Deprecated.ISizesView.OldNames => OldNames;
 
     /// <summary>
     /// Encodes the value.
@@ -179,7 +183,7 @@ public sealed partial class Sizes : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Sizes"/>.
 /// </summary>
-public readonly struct SizesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Deprecated.Sizes>
+public readonly struct SizesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Deprecated.Sizes, global::ProtoPacket.Test.Deprecated.SizesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -212,6 +216,28 @@ public readonly struct SizesCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             OldWidth = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(1, 1), levels),
             OldNames = global::ProtoPacket.Codecs.ListCodec<string, global::ProtoPacket.Codecs.StringCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 2);
+        global::System.ReadOnlySpan<byte> tail = source[2..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(1, 1), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.SizesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Deprecated.SizesRef(source);
     }
 
     /// <summary>
@@ -316,4 +342,331 @@ public readonly struct SizesCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             OldNames = field2.Required("old_names"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Sizes"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct SizesRef : global::ProtoPacket.Test.Deprecated.ISizesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal SizesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The width.
+    /// </summary>
+    public byte Width => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    /// <summary>
+    /// The old width. Use the width instead.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public byte OldWidth => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(1, 1));
+
+    /// <summary>
+    /// The old names, with element setters.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec> OldNames => global::ProtoPacket.Codecs.ListRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[2..], 1, 0));
+
+    byte global::ProtoPacket.Test.Deprecated.ISizesView.Width => Width;
+    byte global::ProtoPacket.Test.Deprecated.ISizesView.OldWidth => OldWidth;
+    global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Deprecated.ISizesView.OldNames => OldNames;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.SizesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Deprecated.Sizes, global::ProtoPacket.Test.Deprecated.SizesRef, global::ProtoPacket.Test.Deprecated.SizesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.Sizes Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.Sizes, global::ProtoPacket.Test.Deprecated.SizesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Sizes"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class SizesBuf : global::ProtoPacket.Test.Deprecated.ISizesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private SizesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.Deprecated.ISizesView.Width => AsRef().Width;
+    byte global::ProtoPacket.Test.Deprecated.ISizesView.OldWidth => AsRef().OldWidth;
+    global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Deprecated.ISizesView.OldNames => AsRef().OldNames;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static SizesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Deprecated.Sizes, global::ProtoPacket.Test.Deprecated.SizesRef, global::ProtoPacket.Test.Deprecated.SizesCodec>(bytes);
+        return new SizesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static SizesBuf From(global::ProtoPacket.Test.Deprecated.Sizes value)
+    {
+        return new SizesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.Sizes, global::ProtoPacket.Test.Deprecated.SizesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static SizesBuf From(global::ProtoPacket.Test.Deprecated.SizesRef value)
+    {
+        return new SizesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.SizesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Deprecated.SizesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.SizesMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Deprecated.SizesMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.Sizes Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.Sizes, global::ProtoPacket.Test.Deprecated.SizesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetWidth(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>old_width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOldWidth(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 1, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>old_names</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOldNames(global::System.Collections.Generic.List<string> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<string>, global::ProtoPacket.Codecs.ListCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref _bytes, 2, 1, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Sizes"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct SizesMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal SizesMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.SizesMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Deprecated.Sizes, global::ProtoPacket.Test.Deprecated.SizesRef, global::ProtoPacket.Test.Deprecated.SizesCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Deprecated.SizesMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.SizesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Deprecated.SizesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetWidth(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>old_width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOldWidth(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(1, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Sizes"/>, from the values of the program.
+/// </summary>
+public readonly struct SizesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.SizesBuilder>
+{
+    /// <summary>
+    /// The width.
+    /// </summary>
+    public required byte Width { get; init; }
+
+    /// <summary>
+    /// The old width. Use the width instead.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public required byte OldWidth { get; init; }
+
+    /// <summary>
+    /// The old names, with element setters.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public required global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec> OldNames { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.SizesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.SizesBuilder, global::ProtoPacket.Test.Deprecated.SizesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.SizesBuilder, global::ProtoPacket.Test.Deprecated.SizesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.SizesBuilder From(global::ProtoPacket.Test.Deprecated.Sizes value)
+    {
+        return new global::ProtoPacket.Test.Deprecated.SizesBuilder
+        {
+            Width = value.Width,
+            OldWidth = value.OldWidth,
+            OldNames = global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>.Of(value.OldNames),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.SizesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Deprecated.SizesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Width, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.OldWidth, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildList<string, global::ProtoPacket.Codecs.StringCodec>>(ref writer, value.OldNames, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Sizes"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ISizesView
+{
+    /// <summary>
+    /// The width.
+    /// </summary>
+    byte Width { get; }
+
+    /// <summary>
+    /// The old width. Use the width instead.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    byte OldWidth { get; }
+
+    /// <summary>
+    /// The old names, with element setters.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<string> OldNames { get; }
 }

@@ -48,6 +48,7 @@ const setBool = pp.set(pp.bool);
 export const SetFields = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four', 'five', 'six?', 'seven', 'eight'],
+  ref: () => SetFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -94,6 +95,30 @@ export const SetFields = pp.struct({
       eight: setBool.read(r, t7, end, levels - 1),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 1, 7);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    const t3 = r.end(ends, 2);
+    const t4 = r.end(ends, 3);
+    const t5 = r.end(ends, 4);
+    const t6 = r.end(ends, 5);
+    const t7 = r.end(ends, 6);
+    r.unused(start, 1);
+    setU32.check(r, start + 29, t1, levels - 1);
+    setString.check(r, t1, t2, levels - 1);
+    setPoint.check(r, t2, t3, levels - 1);
+    setBytes.check(r, t3, t4, levels - 1);
+    setSetU8.check(r, t4, t5, levels - 1);
+    if (r.bit(start, 0)) {
+      setUuid.check(r, t5, t6, levels - 1);
+    } else {
+      r.empty(t5, t6);
+    }
+    setEmpty.check(r, t6, t7, levels - 1);
+    setBool.check(r, t7, end, levels - 1);
+  },
   compare(a, b) {
     let c = setU32.compare(a.one, b.one);
     if (c !== 0) return c;
@@ -138,3 +163,119 @@ export const SetFields = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link SetFields}, which reads each field when it is got. */
+export class SetFieldsRef extends pp.PacketRef {
+  get $type() {
+    return SetFields;
+  }
+
+  get one() {
+    return setU32.view(this.$r, this.$start + 29, this.$r.end(this.$start + 1, 0));
+  }
+
+  get two() {
+    return setString.view(this.$r, this.$r.end(this.$start + 1, 0), this.$r.end(this.$start + 1, 1));
+  }
+
+  get three() {
+    return setPoint.view(this.$r, this.$r.end(this.$start + 1, 1), this.$r.end(this.$start + 1, 2));
+  }
+
+  get four() {
+    return setBytes.view(this.$r, this.$r.end(this.$start + 1, 2), this.$r.end(this.$start + 1, 3));
+  }
+
+  get five() {
+    return setSetU8.view(this.$r, this.$r.end(this.$start + 1, 3), this.$r.end(this.$start + 1, 4));
+  }
+
+  get six() {
+    return this.$r.bit(this.$start, 0)
+      ? setUuid.view(this.$r, this.$r.end(this.$start + 1, 4), this.$r.end(this.$start + 1, 5))
+      : undefined;
+  }
+
+  get seven() {
+    return setEmpty.view(this.$r, this.$r.end(this.$start + 1, 5), this.$r.end(this.$start + 1, 6));
+  }
+
+  get eight() {
+    return setBool.view(this.$r, this.$r.end(this.$start + 1, 6), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link SetFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class SetFieldsMut extends SetFieldsRef {}
+
+/** A buf of an encoded {@link SetFields}, which owns its bytes & sets each field. */
+export class SetFieldsBuf extends SetFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(1, 7, 0, setU32, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(1, 7, 1, setString, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(1, 7, 2, setPoint, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setTail(1, 7, 3, setBytes, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setTail(1, 7, 4, setSetU8, value);
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$setTail(1, 7, 5, setUuid, value, 0, 0);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$setTail(1, 7, 6, setEmpty, value);
+  }
+
+  get eight() {
+    return super.eight;
+  }
+
+  set eight(value) {
+    this.$setTail(1, 7, 7, setBool, value);
+  }
+}

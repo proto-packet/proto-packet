@@ -30,11 +30,11 @@ import io.github.protopacket.json.JsonWriter
 class Triangle
 private constructor(
     /** The corners. */
-    val corners: List<Vector>,
+    override val corners: List<Vector>,
     /** The normal. */
-    val normal: Vector,
+    override val normal: Vector,
     unit: Unit,
-) : Packet, Comparable<Triangle> {
+) : Packet, Comparable<Triangle>, TriangleView {
     /** Creates a new [Triangle]. */
     constructor(
         corners: List<Vector>,
@@ -96,7 +96,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Triangle> = Named.struct(48, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Triangle> =
+            Named.struct(
+                48,
+                ::decode,
+                { bytes, start, end, levels_ -> TriangleRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val CORNERS_CODEC: Codec<List<Vector>> = Containers.array(Vector.CODEC, 3)
 

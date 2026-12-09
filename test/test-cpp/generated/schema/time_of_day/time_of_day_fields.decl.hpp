@@ -7,6 +7,8 @@
 namespace time_of_day {
 
 struct Hours;
+class HoursRef;
+class TimeOfDayFieldsBuf;
 
 /// A struct with `timeofday` fields of each kind.
 ///
@@ -51,6 +53,183 @@ inline bool operator==(const TimeOfDayFields& a, const TimeOfDayFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const TimeOfDayFields& a, const TimeOfDayFields& b);
 
+/// A view of an encoded `TimeOfDayFields`, whose bytes were checked like decoding.
+class TimeOfDayFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeOfDayFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeOfDayFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `TimeOfDayFields`.
+    TimeOfDayFields decode() const;
+
+    /// Copies the bytes to a buf.
+    TimeOfDayFieldsBuf to_buf() const;
+
+    /// A `timeofday` field.
+    proto_packet::TimeOfDay one() const noexcept;
+
+    /// An optional `timeofday` field.
+    std::optional<proto_packet::TimeOfDay> two() const noexcept;
+
+    /// A list of times of day.
+    proto_packet::ListRef<proto_packet::codec::TimeOfDayCodec> three() const noexcept;
+
+    /// An array of times of day.
+    proto_packet::ListRef<proto_packet::codec::TimeOfDayCodec> four() const noexcept;
+
+    /// A list of plain structs of times of day.
+    proto_packet::ListRef<proto_packet::codec::Type<::time_of_day::Hours>> five() const noexcept;
+
+private:
+    friend class proto_packet::Result<TimeOfDayFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TimeOfDayFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `TimeOfDayFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class TimeOfDayFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeOfDayFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeOfDayFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    TimeOfDayFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TimeOfDayFields`.
+    TimeOfDayFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::TimeOfDay value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::TimeOfDay value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+private:
+    friend class proto_packet::Result<TimeOfDayFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TimeOfDayFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `TimeOfDayFields` that owns its bytes, which were checked like decoding.
+class TimeOfDayFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeOfDayFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `TimeOfDayFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TimeOfDayFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeOfDayFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TimeOfDayFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    TimeOfDayFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TimeOfDayFields`.
+    TimeOfDayFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::TimeOfDay value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::TimeOfDay value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Sets the `five` field.
+    template <typename S>
+    proto_packet::Error set_five(const S& value);
+
+private:
+    friend class proto_packet::Result<TimeOfDayFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TimeOfDayFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `TimeOfDayFields` to encode, whose values can be borrowed.
+struct TimeOfDayFieldsBuilder {
+    /// A `timeofday` field.
+    proto_packet::TimeOfDay one = {};
+
+    /// An optional `timeofday` field.
+    std::optional<proto_packet::TimeOfDay> two;
+
+    /// A list of times of day.
+    proto_packet::build::List<proto_packet::TimeOfDay> three;
+
+    /// An array of times of day.
+    proto_packet::build::List<proto_packet::TimeOfDay> four;
+
+    /// A list of plain structs of times of day.
+    proto_packet::build::List<::time_of_day::Hours> five;
+};
+
 } // namespace time_of_day
 
 namespace proto_packet::codec {
@@ -59,12 +238,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::time_of_day::TimeOfDayFields> : Traits {
     using Value = ::time_of_day::TimeOfDayFields;
+    using Ref = ::time_of_day::TimeOfDayFieldsRef;
+    using Builder = ::time_of_day::TimeOfDayFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

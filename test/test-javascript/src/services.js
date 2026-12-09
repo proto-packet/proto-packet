@@ -19,6 +19,7 @@ const listU32 = pp.list(pp.u32);
  */
 export const GreetRequest = pp.message({
   fields: ['name:1?'],
+  ref: () => GreetRequestRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, GreetRequest.tags);
@@ -45,6 +46,17 @@ export const GreetRequest = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.name !== undefined) {
@@ -56,6 +68,33 @@ export const GreetRequest = pp.message({
     return { name: pp.field(pp.string, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link GreetRequest}, which finds each field when it is got. */
+export class GreetRequestRef extends pp.MessageRef {
+  get $type() {
+    return GreetRequest;
+  }
+
+  get name() {
+    return this.$get(1, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link GreetRequest}, which owns its bytes & sets each field. */
+export class GreetRequestBuf extends GreetRequestRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get name() {
+    return super.name;
+  }
+
+  set name(value) {
+    this.$set(1, pp.string, value);
+  }
+}
 
 /**
  * A greeting response.
@@ -69,6 +108,7 @@ export const GreetRequest = pp.message({
  */
 export const GreetResponse = pp.message({
   fields: ['greeting:1?'],
+  ref: () => GreetResponseRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, GreetResponse.tags);
@@ -95,6 +135,17 @@ export const GreetResponse = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.greeting !== undefined) {
@@ -106,6 +157,33 @@ export const GreetResponse = pp.message({
     return { greeting: pp.field(pp.string, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link GreetResponse}, which finds each field when it is got. */
+export class GreetResponseRef extends pp.MessageRef {
+  get $type() {
+    return GreetResponse;
+  }
+
+  get greeting() {
+    return this.$get(1, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link GreetResponse}, which owns its bytes & sets each field. */
+export class GreetResponseBuf extends GreetResponseRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get greeting() {
+    return super.greeting;
+  }
+
+  set greeting(value) {
+    this.$set(1, pp.string, value);
+  }
+}
 
 /** An implementation of {@link Greeter} as a runtime service. */
 export class GreeterService {

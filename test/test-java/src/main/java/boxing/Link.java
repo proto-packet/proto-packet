@@ -28,12 +28,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Link implements Packet, Comparable<Link> {
+public final class Link implements Packet, Comparable<Link>, LinkView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Link> CODEC =
-            Named.struct(Codec.VARIABLE, Link::decode, Link::readJson);
+            Named.struct(Codec.VARIABLE, Link::decode, LinkRef::validate, Link::readJson);
 
     private int value;
     private Chain rest;

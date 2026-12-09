@@ -35,17 +35,17 @@ import java.util.Optional
 class FloatFields
 private constructor(
     /** An optional `f32` field. */
-    val one: Optional<Float>?,
+    override val one: Optional<Float>?,
     /** An optional `f64` field. */
-    val two: Optional<Double>?,
+    override val two: Optional<Double>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<FloatFields> {
+) : Packet, Comparable<FloatFields>, FloatFieldsView {
     /** Creates a new [FloatFields]. */
     constructor(
         one: Optional<Float>? = null,
@@ -153,7 +153,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<FloatFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<FloatFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    FloatFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2)
         private val ONE_CODEC: Codec<Optional<Float>> = Containers.option(Scalars.F32)

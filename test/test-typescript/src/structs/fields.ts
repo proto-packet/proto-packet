@@ -39,9 +39,10 @@ export interface GeneralFields {
 }
 
 /** The codec of {@link GeneralFields}, with its binary & JSON functions. */
-export const GeneralFields: pp.Struct<GeneralFields> = pp.struct({
+export const GeneralFields: pp.Struct<GeneralFields, GeneralFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four'],
+  ref: () => GeneralFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -61,6 +62,13 @@ export const GeneralFields: pp.Struct<GeneralFields> = pp.struct({
       three: r.char(start + 16),
       four: r.string(start + 21, end),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 21, 0);
+    r.unused(start + 20, 1);
+    r.char(start + 16);
+    r.utf8(start + 21, end);
   },
   compare(a, b) {
     let c = pp.bool.compare(a.one, b.one);
@@ -88,6 +96,91 @@ export const GeneralFields: pp.Struct<GeneralFields> = pp.struct({
     };
   },
 });
+
+/** The read-only fields of {@link GeneralFields}, which its native value & its forms have. */
+export interface GeneralFieldsView {
+  /** A `bool` field. */
+  readonly one: boolean;
+
+  /** A `uuid` field. */
+  readonly two: string;
+
+  /** A `char` field. */
+  readonly three: string;
+
+  /** A `string` field. */
+  readonly four: string;
+}
+
+/** A ref of an encoded {@link GeneralFields}, which reads each field when it is got. */
+export class GeneralFieldsRef extends pp.PacketRef<GeneralFields> implements GeneralFieldsView {
+  protected override get $type(): pp.Struct<GeneralFields, GeneralFieldsRef> {
+    return GeneralFields;
+  }
+
+  /** A `bool` field. */
+  get one(): boolean {
+    return this.$r.bit(this.$start + 20, 0);
+  }
+
+  /** A `uuid` field. */
+  get two(): string {
+    return this.$r.uuid(this.$start);
+  }
+
+  /** A `char` field. */
+  get three(): string {
+    return this.$r.char(this.$start + 16);
+  }
+
+  /** A `string` field. */
+  get four(): string {
+    return this.$r.string(this.$start + 21, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link GeneralFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class GeneralFieldsMut extends GeneralFieldsRef {
+  override get one(): boolean {
+    return super.one;
+  }
+
+  override set one(value: boolean) {
+    this.$setBit(20, 0, value);
+  }
+
+  override get two(): string {
+    return super.two;
+  }
+
+  override set two(value: string) {
+    this.$setBytes(0, pp.uuid, value);
+  }
+
+  override get three(): string {
+    return super.three;
+  }
+
+  override set three(value: string) {
+    this.$setBytes(16, pp.char, value);
+  }
+}
+
+/** A buf of an encoded {@link GeneralFields}, which owns its bytes & sets each field. */
+export class GeneralFieldsBuf extends GeneralFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get four(): string {
+    return super.four;
+  }
+
+  override set four(value: string) {
+    this.$setTail(21, 0, 0, pp.string, value);
+  }
+}
 
 /**
  * A struct with integer fields.
@@ -159,9 +252,10 @@ export interface IntegerFields {
 }
 
 /** The codec of {@link IntegerFields}, with its binary & JSON functions. */
-export const IntegerFields: pp.Struct<IntegerFields> = pp.struct({
+export const IntegerFields: pp.Struct<IntegerFields, IntegerFieldsRef> = pp.struct({
   size: 62,
   fields: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+  ref: () => IntegerFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.one);
@@ -189,6 +283,9 @@ export const IntegerFields: pp.Struct<IntegerFields> = pp.struct({
       nine: r.i64(start + 38),
       ten: r.i128(start + 46),
     };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.one, b.one);
@@ -241,6 +338,187 @@ export const IntegerFields: pp.Struct<IntegerFields> = pp.struct({
   },
 });
 
+/** The read-only fields of {@link IntegerFields}, which its native value & its forms have. */
+export interface IntegerFieldsView {
+  /** A `u8` field. */
+  readonly one: number;
+
+  /** A `u16` field. */
+  readonly two: number;
+
+  /** A `u32` field. */
+  readonly three: number;
+
+  /** A `u64` field. */
+  readonly four: bigint;
+
+  /** A `u128` field. */
+  readonly five: bigint;
+
+  /** An `i8` field. */
+  readonly six: number;
+
+  /** An `i16` field. */
+  readonly seven: number;
+
+  /** An `i32` field. */
+  readonly eight: number;
+
+  /** An `i64` field. */
+  readonly nine: bigint;
+
+  /** An `i128` field. */
+  readonly ten: bigint;
+}
+
+/** A ref of an encoded {@link IntegerFields}, which reads each field when it is got. */
+export class IntegerFieldsRef extends pp.PacketRef<IntegerFields> implements IntegerFieldsView {
+  protected override get $type(): pp.Struct<IntegerFields, IntegerFieldsRef> {
+    return IntegerFields;
+  }
+
+  /** A `u8` field. */
+  get one(): number {
+    return this.$r.u8(this.$start);
+  }
+
+  /** A `u16` field. */
+  get two(): number {
+    return this.$r.u16(this.$start + 1);
+  }
+
+  /** A `u32` field. */
+  get three(): number {
+    return this.$r.u32(this.$start + 3);
+  }
+
+  /** A `u64` field. */
+  get four(): bigint {
+    return this.$r.u64(this.$start + 7);
+  }
+
+  /** A `u128` field. */
+  get five(): bigint {
+    return this.$r.u128(this.$start + 15);
+  }
+
+  /** An `i8` field. */
+  get six(): number {
+    return this.$r.i8(this.$start + 31);
+  }
+
+  /** An `i16` field. */
+  get seven(): number {
+    return this.$r.i16(this.$start + 32);
+  }
+
+  /** An `i32` field. */
+  get eight(): number {
+    return this.$r.i32(this.$start + 34);
+  }
+
+  /** An `i64` field. */
+  get nine(): bigint {
+    return this.$r.i64(this.$start + 38);
+  }
+
+  /** An `i128` field. */
+  get ten(): bigint {
+    return this.$r.i128(this.$start + 46);
+  }
+}
+
+/** A ref of an encoded {@link IntegerFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class IntegerFieldsMut extends IntegerFieldsRef {
+  override get one(): number {
+    return super.one;
+  }
+
+  override set one(value: number) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  override get two(): number {
+    return super.two;
+  }
+
+  override set two(value: number) {
+    this.$setBytes(1, pp.u16, value);
+  }
+
+  override get three(): number {
+    return super.three;
+  }
+
+  override set three(value: number) {
+    this.$setBytes(3, pp.u32, value);
+  }
+
+  override get four(): bigint {
+    return super.four;
+  }
+
+  override set four(value: bigint) {
+    this.$setBytes(7, pp.u64, value);
+  }
+
+  override get five(): bigint {
+    return super.five;
+  }
+
+  override set five(value: bigint) {
+    this.$setBytes(15, pp.u128, value);
+  }
+
+  override get six(): number {
+    return super.six;
+  }
+
+  override set six(value: number) {
+    this.$setBytes(31, pp.i8, value);
+  }
+
+  override get seven(): number {
+    return super.seven;
+  }
+
+  override set seven(value: number) {
+    this.$setBytes(32, pp.i16, value);
+  }
+
+  override get eight(): number {
+    return super.eight;
+  }
+
+  override set eight(value: number) {
+    this.$setBytes(34, pp.i32, value);
+  }
+
+  override get nine(): bigint {
+    return super.nine;
+  }
+
+  override set nine(value: bigint) {
+    this.$setBytes(38, pp.i64, value);
+  }
+
+  override get ten(): bigint {
+    return super.ten;
+  }
+
+  override set ten(value: bigint) {
+    this.$setBytes(46, pp.i128, value);
+  }
+}
+
+/** A buf of an encoded {@link IntegerFields}, which owns its bytes & sets each field. */
+export class IntegerFieldsBuf extends IntegerFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct with float fields.
  *
@@ -263,9 +541,10 @@ export interface FloatFields {
 }
 
 /** The codec of {@link FloatFields}, with its binary & JSON functions. */
-export const FloatFields: pp.Struct<FloatFields> = pp.struct({
+export const FloatFields: pp.Struct<FloatFields, FloatFieldsRef> = pp.struct({
   size: 12,
   fields: ['one', 'two'],
+  ref: () => FloatFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.f32(value.one);
@@ -274,6 +553,11 @@ export const FloatFields: pp.Struct<FloatFields> = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { one: r.f32(start), two: r.f64(start + 4) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.f32(start);
+    r.f64(start + 4);
   },
   compare(a, b) {
     let c = pp.f32.compare(a.one, b.one);
@@ -290,6 +574,59 @@ export const FloatFields: pp.Struct<FloatFields> = pp.struct({
     return { one: pp.required(pp.f32, f[0], levels), two: pp.required(pp.f64, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link FloatFields}, which its native value & its forms have. */
+export interface FloatFieldsView {
+  /** An `f32` field. */
+  readonly one: number;
+
+  /** An `f64` field. */
+  readonly two: number;
+}
+
+/** A ref of an encoded {@link FloatFields}, which reads each field when it is got. */
+export class FloatFieldsRef extends pp.PacketRef<FloatFields> implements FloatFieldsView {
+  protected override get $type(): pp.Struct<FloatFields, FloatFieldsRef> {
+    return FloatFields;
+  }
+
+  /** An `f32` field. */
+  get one(): number {
+    return this.$r.f32(this.$start);
+  }
+
+  /** An `f64` field. */
+  get two(): number {
+    return this.$r.f64(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link FloatFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class FloatFieldsMut extends FloatFieldsRef {
+  override get one(): number {
+    return super.one;
+  }
+
+  override set one(value: number) {
+    this.$setBytes(0, pp.f32, value);
+  }
+
+  override get two(): number {
+    return super.two;
+  }
+
+  override set two(value: number) {
+    this.$setBytes(4, pp.f64, value);
+  }
+}
+
+/** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
+export class FloatFieldsBuf extends FloatFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with time fields.
@@ -331,9 +668,10 @@ export interface TimeFields {
 }
 
 /** The codec of {@link TimeFields}, with its binary & JSON functions. */
-export const TimeFields: pp.Struct<TimeFields> = pp.struct({
+export const TimeFields: pp.Struct<TimeFields, TimeFieldsRef> = pp.struct({
   size: 36,
   fields: ['one', 'two', 'three', 'four', 'five'],
+  ref: () => TimeFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.i64(value.one);
@@ -351,6 +689,9 @@ export const TimeFields: pp.Struct<TimeFields> = pp.struct({
       four: r.date(start + 24),
       five: r.i64(start + 28),
     };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.nanotime.compare(a.one, b.one);
@@ -383,6 +724,107 @@ export const TimeFields: pp.Struct<TimeFields> = pp.struct({
   },
 });
 
+/** The read-only fields of {@link TimeFields}, which its native value & its forms have. */
+export interface TimeFieldsView {
+  /** A `nanotime` field. */
+  readonly one: bigint;
+
+  /** A `microtime` field. */
+  readonly two: bigint;
+
+  /** A `millitime` field. */
+  readonly three: bigint;
+
+  /** A `date` field. */
+  readonly four: number;
+
+  /** A `duration` field. */
+  readonly five: bigint;
+}
+
+/** A ref of an encoded {@link TimeFields}, which reads each field when it is got. */
+export class TimeFieldsRef extends pp.PacketRef<TimeFields> implements TimeFieldsView {
+  protected override get $type(): pp.Struct<TimeFields, TimeFieldsRef> {
+    return TimeFields;
+  }
+
+  /** A `nanotime` field. */
+  get one(): bigint {
+    return this.$r.i64(this.$start);
+  }
+
+  /** A `microtime` field. */
+  get two(): bigint {
+    return this.$r.i64(this.$start + 8);
+  }
+
+  /** A `millitime` field. */
+  get three(): bigint {
+    return this.$r.i64(this.$start + 16);
+  }
+
+  /** A `date` field. */
+  get four(): number {
+    return this.$r.date(this.$start + 24);
+  }
+
+  /** A `duration` field. */
+  get five(): bigint {
+    return this.$r.i64(this.$start + 28);
+  }
+}
+
+/** A ref of an encoded {@link TimeFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class TimeFieldsMut extends TimeFieldsRef {
+  override get one(): bigint {
+    return super.one;
+  }
+
+  override set one(value: bigint) {
+    this.$setBytes(0, pp.nanotime, value);
+  }
+
+  override get two(): bigint {
+    return super.two;
+  }
+
+  override set two(value: bigint) {
+    this.$setBytes(8, pp.microtime, value);
+  }
+
+  override get three(): bigint {
+    return super.three;
+  }
+
+  override set three(value: bigint) {
+    this.$setBytes(16, pp.millitime, value);
+  }
+
+  override get four(): number {
+    return super.four;
+  }
+
+  override set four(value: number) {
+    this.$setBytes(24, pp.date, value);
+  }
+
+  override get five(): bigint {
+    return super.five;
+  }
+
+  override set five(value: bigint) {
+    this.$setBytes(28, pp.duration, value);
+  }
+}
+
+/** A buf of an encoded {@link TimeFields}, which owns its bytes & sets each field. */
+export class TimeFieldsBuf extends TimeFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct with list fields.
  *
@@ -411,9 +853,10 @@ export interface ListFields {
 }
 
 /** The codec of {@link ListFields}, with its binary & JSON functions. */
-export const ListFields: pp.Struct<ListFields> = pp.struct({
+export const ListFields: pp.Struct<ListFields, ListFieldsRef> = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three'],
+  ref: () => ListFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -433,6 +876,12 @@ export const ListFields: pp.Struct<ListFields> = pp.struct({
       two: pp.bytes.read(r, start + 7, t1, levels - 1),
       three: mapStringU8.read(r, t1, end, levels - 1),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 3, 1);
+    const t1 = r.end(ends, 0);
+    mapStringU8.check(r, t1, end, levels - 1);
   },
   compare(a, b) {
     let c = array3U8.compare(a.one, b.one);
@@ -457,6 +906,75 @@ export const ListFields: pp.Struct<ListFields> = pp.struct({
   },
 });
 
+/** The read-only fields of {@link ListFields}, which its native value & its forms have. */
+export interface ListFieldsView {
+  /** An array field. */
+  readonly one: Uint8Array;
+
+  /** A list field. */
+  readonly two: Uint8Array;
+
+  /** A map field. */
+  readonly three: pp.MapView<string, number>;
+}
+
+/** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
+export class ListFieldsRef extends pp.PacketRef<ListFields> implements ListFieldsView {
+  protected override get $type(): pp.Struct<ListFields, ListFieldsRef> {
+    return ListFields;
+  }
+
+  /** An array field. */
+  get one(): Uint8Array {
+    return array3U8.view(this.$r, this.$start, this.$start + 3);
+  }
+
+  /** A list field. */
+  get two(): Uint8Array {
+    return pp.bytes.view(this.$r, this.$start + 7, this.$r.end(this.$start + 3, 0));
+  }
+
+  /** A map field. */
+  get three(): pp.MapView<string, number> {
+    return mapStringU8.view(this.$r, this.$r.end(this.$start + 3, 0), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link ListFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class ListFieldsMut extends ListFieldsRef {
+  override get one(): Uint8Array {
+    return super.one;
+  }
+
+  override set one(value: Uint8Array) {
+    this.$setBytes(0, array3U8, value);
+  }
+}
+
+/** A buf of an encoded {@link ListFields}, which owns its bytes & sets each field. */
+export class ListFieldsBuf extends ListFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get two(): Uint8Array {
+    return super.two;
+  }
+
+  override set two(value: Uint8Array) {
+    this.$setTail(3, 1, 0, pp.bytes, value);
+  }
+
+  override get three(): pp.MapView<string, number> {
+    return super.three;
+  }
+
+  override set three(value: pp.Build<Map<string, number>>) {
+    this.$setTail(3, 1, 1, mapStringU8, value);
+  }
+}
+
 /**
  * A struct with named fields.
  *
@@ -473,9 +991,10 @@ export interface NamedFields {
 }
 
 /** The codec of {@link NamedFields}, with its binary & JSON functions. */
-export const NamedFields: pp.Struct<NamedFields> = pp.struct({
+export const NamedFields: pp.Struct<NamedFields, NamedFieldsRef> = pp.struct({
   size: -1,
   fields: ['one'],
+  ref: () => NamedFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -486,6 +1005,11 @@ export const NamedFields: pp.Struct<NamedFields> = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 0, 0);
     return { one: GeneralFields.read(r, start, end, levels - 1) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 0, 0);
+    GeneralFields.check(r, start, end, levels - 1);
   },
   compare(a, b) {
     return GeneralFields.compare(a.one, b.one);
@@ -499,3 +1023,40 @@ export const NamedFields: pp.Struct<NamedFields> = pp.struct({
     return { one: pp.required(GeneralFields, f[0], levels) };
   },
 });
+
+/** The read-only fields of {@link NamedFields}, which its native value & its forms have. */
+export interface NamedFieldsView {
+  /** A same-file field. */
+  readonly one: GeneralFieldsView;
+}
+
+/** A ref of an encoded {@link NamedFields}, which reads each field when it is got. */
+export class NamedFieldsRef extends pp.PacketRef<NamedFields> implements NamedFieldsView {
+  protected override get $type(): pp.Struct<NamedFields, NamedFieldsRef> {
+    return NamedFields;
+  }
+
+  /** A same-file field. */
+  get one(): GeneralFieldsRef {
+    return GeneralFields.view(this.$r, this.$start, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link NamedFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class NamedFieldsMut extends NamedFieldsRef {}
+
+/** A buf of an encoded {@link NamedFields}, which owns its bytes & sets each field. */
+export class NamedFieldsBuf extends NamedFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get one(): GeneralFieldsRef {
+    return super.one;
+  }
+
+  override set one(value: pp.Build<GeneralFields>) {
+    this.$setTail(0, 0, 0, GeneralFields, value);
+  }
+}

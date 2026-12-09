@@ -23,11 +23,13 @@ namespace ProtoPacket.Test.Variants.Cases;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class GeneralCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.Cases.GeneralCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.Cases.GeneralCases>
+public abstract partial class GeneralCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.Cases.GeneralCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.Cases.GeneralCases>, global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView
 {
     private GeneralCases()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TagNumber => this switch { global::ProtoPacket.Test.Variants.Cases.GeneralCases.One => 1, global::ProtoPacket.Test.Variants.Cases.GeneralCases.Two => 2, global::ProtoPacket.Test.Variants.Cases.GeneralCases.Three => 3, global::ProtoPacket.Test.Variants.Cases.GeneralCases.Four => 4, global::ProtoPacket.Test.Variants.Cases.GeneralCases.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -165,6 +167,50 @@ public abstract partial class GeneralCases : global::System.IEquatable<global::P
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.GeneralCases.One item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Guid value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.GeneralCases.Two item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Text.Rune value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.GeneralCases.Three item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Cases.GeneralCases.Four item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A `bool` case.
     /// </summary>
@@ -270,7 +316,7 @@ public abstract partial class GeneralCases : global::System.IEquatable<global::P
 /// <summary>
 /// The codec of <see cref="GeneralCases"/>.
 /// </summary>
-public readonly struct GeneralCasesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.Cases.GeneralCases>
+public readonly struct GeneralCasesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.Cases.GeneralCases, global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -335,6 +381,39 @@ public readonly struct GeneralCasesCodec : global::ProtoPacket.Codecs.ICodec<glo
             default:
                 return new global::ProtoPacket.Test.Variants.Cases.GeneralCases.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>.Validate(field, levels);
+                break;
+            case 4:
+                global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef(source);
     }
 
     /// <summary>
@@ -491,4 +570,484 @@ public readonly struct GeneralCasesCodec : global::ProtoPacket.Codecs.ICodec<glo
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="GeneralCases"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct GeneralCasesRef : global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal GeneralCasesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.Cases.GeneralCases, global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef, global::ProtoPacket.Test.Variants.Cases.GeneralCasesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.GeneralCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Cases.GeneralCases, global::ProtoPacket.Test.Variants.Cases.GeneralCasesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Guid value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Text.Rune value)
+    {
+        if (TagNumber != 3)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value)
+    {
+        if (TagNumber != 4)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.StringCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value)
+    {
+        return TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Guid value)
+    {
+        return TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Text.Rune value)
+    {
+        return TryGetThree(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value)
+    {
+        return TryGetFour(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="GeneralCases"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class GeneralCasesBuf : global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private GeneralCasesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static GeneralCasesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.Cases.GeneralCases, global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef, global::ProtoPacket.Test.Variants.Cases.GeneralCasesCodec>(bytes);
+        return new GeneralCasesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static GeneralCasesBuf From(global::ProtoPacket.Test.Variants.Cases.GeneralCases value)
+    {
+        return new GeneralCasesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.GeneralCases, global::ProtoPacket.Test.Variants.Cases.GeneralCasesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static GeneralCasesBuf From(global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef value)
+    {
+        return new GeneralCasesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.Cases.GeneralCasesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Cases.GeneralCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Cases.GeneralCases, global::ProtoPacket.Test.Variants.Cases.GeneralCasesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>One</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(bool value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<bool, global::ProtoPacket.Codecs.BoolCodec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Two</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::System.Guid value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Three</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Text.Rune value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(ref _bytes, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Four</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(string value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 4, value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value)
+    {
+        return AsRef().TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Guid value)
+    {
+        return AsRef().TryGetTwo(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Text.Rune value)
+    {
+        return AsRef().TryGetThree(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Cases.IGeneralCasesView.TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value)
+    {
+        return AsRef().TryGetFour(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="GeneralCases"/>, from the values of the program.
+/// </summary>
+public abstract class GeneralCasesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder>
+{
+    private GeneralCasesBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder, global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder, global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder From(global::ProtoPacket.Test.Variants.Cases.GeneralCases value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCases.One item:
+                return new global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.One(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCases.Two item:
+                return new global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.Two(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCases.Three item:
+                return new global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.Three(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCases.Four item:
+                return new global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.Four(item.Value);
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCases.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.One item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<bool, global::ProtoPacket.Codecs.BoolCodec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.Two item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.Three item:
+                writer.WriteU16(3);
+                global::ProtoPacket.Codecs.Encoders.Write<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.Four item:
+                writer.WriteU16(4);
+                global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A `bool` case.
+    /// </summary>
+    public sealed class One : global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public One(bool value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public bool Value { get; }
+    }
+
+    /// <summary>
+    /// A `uuid` case.
+    /// </summary>
+    public sealed class Two : global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Two(global::System.Guid value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::System.Guid Value { get; }
+    }
+
+    /// <summary>
+    /// A `char` case.
+    /// </summary>
+    public sealed class Three : global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Three(global::System.Text.Rune value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::System.Text.Rune Value { get; }
+    }
+
+    /// <summary>
+    /// A `string` case.
+    /// </summary>
+    public sealed class Four : global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Four(string value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public string Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.Cases.GeneralCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="GeneralCases"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IGeneralCasesView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value);
+
+    /// <summary>
+    /// Gets the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Guid value);
+
+    /// <summary>
+    /// Gets the value of the <c>Three</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetThree([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Text.Rune value);
+
+    /// <summary>
+    /// Gets the value of the <c>Four</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetFour([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value);
 }

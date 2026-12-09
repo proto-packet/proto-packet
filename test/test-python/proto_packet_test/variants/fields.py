@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -67,6 +68,150 @@ class VariantMessage(pp.Message):
     """A map of variant keys & values."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class VariantFieldsView(typing.Protocol):
+    """The fields of a `VariantFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> _shapes.ShapeView: ...
+
+    @property
+    def two(self) -> _shapes.ShapeView | None: ...
+
+    @property
+    def three(self) -> int: ...
+
+
+class VariantFieldsRef(pp.StructRef[VariantFields]):
+    """The encoded bytes of a `VariantFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _shapes.ShapeRef:
+        value: _shapes.ShapeRef = self._get(0)
+        return value
+
+    @property
+    def two(self) -> _shapes.ShapeRef | None:
+        value: _shapes.ShapeRef | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> int:
+        value: int = self._get(2)
+        return value
+
+
+class VariantFieldsMut(pp.StructMut[VariantFields], VariantFieldsRef):
+    """The encoded bytes of a `VariantFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def three(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: int) -> None:
+        self._set(2, value)
+
+
+class VariantFieldsBuf(
+    pp.StructBuf[VariantFields, VariantFieldsView], VariantFieldsMut
+):
+    """The owned encoded bytes of a `VariantFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _shapes.ShapeRef:
+        value: _shapes.ShapeRef = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: _shapes.ShapeView) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> _shapes.ShapeRef | None:
+        value: _shapes.ShapeRef | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: _shapes.ShapeView | None) -> None:
+        self._set(1, value)
+
+
+class VariantMessageView(typing.Protocol):
+    """The fields of a `VariantMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> _shapes.ShapeView | None: ...
+
+    @property
+    def two(self) -> pp.ListView[_shapes.ShapeView] | None: ...
+
+    @property
+    def three(self) -> pp.MapView[_shapes.Shape, _shapes.ShapeView] | None: ...
+
+
+class VariantMessageRef(pp.MessageRef[VariantMessage]):
+    """The encoded bytes of a `VariantMessage`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _shapes.ShapeRef | None:
+        value: _shapes.ShapeRef | None = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.ListRef[_shapes.ShapeRef] | None:
+        value: pp.ListRef[_shapes.ShapeRef] | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.MapRef[_shapes.Shape, _shapes.ShapeRef] | None:
+        value: pp.MapRef[_shapes.Shape, _shapes.ShapeRef] | None = self._get(2)
+        return value
+
+
+class VariantMessageBuf(
+    pp.MessageBuf[VariantMessage, VariantMessageView], VariantMessageRef
+):
+    """The owned encoded bytes of a `VariantMessage`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _shapes.ShapeRef | None:
+        value: _shapes.ShapeRef | None = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: _shapes.ShapeView | None) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.ListRef[_shapes.ShapeRef] | None:
+        value: pp.ListRef[_shapes.ShapeRef] | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[_shapes.ShapeView] | None) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.MapRef[_shapes.Shape, _shapes.ShapeRef] | None:
+        value: pp.MapRef[_shapes.Shape, _shapes.ShapeRef] | None = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.MapView[_shapes.Shape, _shapes.ShapeView] | None) -> None:
+        self._set(2, value)
 
 
 class _VariantFields__Codec(pps.StructCodec[VariantFields]):
@@ -147,8 +292,8 @@ class _VariantMessage__Codec(pps.MessageCodec[VariantMessage]):
         w.finish()
 
 
-_VariantFields = _VariantFields__Codec(VariantFields, None)
-_VariantMessage = _VariantMessage__Codec(VariantMessage)
+_VariantFields = _VariantFields__Codec(VariantFields, VariantFieldsRef, None, 1)
+_VariantMessage = _VariantMessage__Codec(VariantMessage, VariantMessageRef)
 
 _shapes__Shape = pps.Lazy(lambda: _shapes.Shape, None, is_variant=True)
 
@@ -158,9 +303,9 @@ _VariantMessage__two = pps.ListCodec(_shapes__Shape)
 _VariantMessage__three = pps.MapCodec(_shapes__Shape, _shapes__Shape)
 
 _VariantFields.define(
-    pps.Field("one", "one", _shapes__Shape),
-    pps.Field("two", "two", _shapes__Shape, optional=True),
-    pps.Field("three", "three", pps.U8),
+    pps.Field("one", "one", _shapes__Shape, entry=0),
+    pps.Field("two", "two", _shapes__Shape, optional=True, entry=1),
+    pps.Field("three", "three", pps.U8, at=0),
 )
 _VariantMessage.define(
     pps.Field("one", "one", _shapes__Shape, tag=1),

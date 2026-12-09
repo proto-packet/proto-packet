@@ -39,15 +39,15 @@ import java.util.SortedMap
 class EnumCollections
 private constructor(
     /** A list of enums. */
-    val one: List<Color>,
+    override val one: List<Color>,
     /** An array of enums. */
-    val two: List<Color>,
+    override val two: List<Color>,
     /** A map of enum keys & values. */
-    val three: SortedMap<Level, Color>,
+    override val three: SortedMap<Level, Color>,
     /** An optional array of enums. */
-    val four: List<Level>?,
+    override val four: List<Level>?,
     unit: Unit,
-) : Packet, Comparable<EnumCollections> {
+) : Packet, Comparable<EnumCollections>, EnumCollectionsView {
     /** Creates a new [EnumCollections]. */
     constructor(
         one: List<Color>,
@@ -161,7 +161,15 @@ private constructor(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<EnumCollections> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<EnumCollections> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    EnumCollectionsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val ONE_CODEC: Codec<List<Color>> = Containers.list(Color.CODEC)
         private val TWO_CODEC: Codec<List<Color>> = Containers.array(Color.CODEC, 3)

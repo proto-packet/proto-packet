@@ -6,6 +6,8 @@
 
 namespace generic_names::variants {
 
+class EBuf;
+
 /// A variant with a case without a value, named like the generic param of a visitor.
 ///
 /// ```pps
@@ -36,6 +38,110 @@ inline bool operator==(const E& a, const E& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const E& a, const E& b);
 
+/// A view of an encoded `E`, whose bytes were checked like decoding.
+class ERef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ERef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ERef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `E`.
+    E decode() const;
+
+    /// Copies the bytes to a buf.
+    EBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Checks if the variant is the `None` case.
+    bool is_none() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<std::uint8_t> as_one() const noexcept;
+
+private:
+    friend class proto_packet::Result<ERef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ERef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `E` that owns its bytes, which were checked like decoding.
+class EBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `E`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<EBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ERef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `E`.
+    E decode() const;
+
+    /// Sets the variant to the `None` case.
+    void set_none();
+
+    /// Sets the variant to the `One` case.
+    proto_packet::Error set_one(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<EBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    EBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `E` to encode, whose values can be borrowed.
+struct EBuilder {
+    /// A case without a value.
+    struct None {};
+
+    /// A case.
+    struct One {
+        std::uint8_t value = {};
+    };
+
+    /// The case.
+    std::variant<None, One> value;
+};
+
 } // namespace generic_names::variants
 
 namespace proto_packet::codec {
@@ -44,6 +150,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::generic_names::variants::E> : VariantTraits {
     using Value = ::generic_names::variants::E;
+    using Ref = ::generic_names::variants::ERef;
+    using Builder = ::generic_names::variants::EBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
 
@@ -52,6 +160,9 @@ struct Type<::generic_names::variants::E> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

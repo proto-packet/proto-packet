@@ -1,5 +1,7 @@
 pub(crate) use gen_fields::*;
 pub(crate) use gen_object::*;
+pub(crate) use gen_struct::*;
+pub(crate) use gen_variant::*;
 
 mod gen_docs;
 mod gen_enum;

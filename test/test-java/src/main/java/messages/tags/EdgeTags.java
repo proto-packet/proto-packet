@@ -33,11 +33,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class EdgeTags implements Packet, Comparable<EdgeTags> {
+public final class EdgeTags implements Packet, Comparable<EdgeTags>, EdgeTagsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<EdgeTags> CODEC = Named.message(EdgeTags::decode, EdgeTags::readJson);
+    public static final Codec<EdgeTags> CODEC =
+            Named.message(EdgeTags::decode, EdgeTagsRef::validate, EdgeTags::readJson);
 
     private int min;
     private boolean hasMin;

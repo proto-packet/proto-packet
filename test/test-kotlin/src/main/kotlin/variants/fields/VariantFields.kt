@@ -32,12 +32,12 @@ import variants.shapes.Shape
  */
 class VariantFields(
     /** A variant field. */
-    val one: Shape,
+    override val one: Shape,
     /** An optional variant field. */
-    val two: Shape? = null,
+    override val two: Shape? = null,
     /** A field after the variant fields. */
-    val three: Byte,
-) : Packet, Comparable<VariantFields> {
+    override val three: Byte,
+) : Packet, Comparable<VariantFields>, VariantFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Shape = this.one,
@@ -121,7 +121,15 @@ class VariantFields(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<VariantFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<VariantFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    VariantFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

@@ -6,6 +6,8 @@
 
 namespace structs::fields {
 
+class GeneralFieldsBuf;
+
 /// A struct with general fields.
 ///
 /// ```pps
@@ -43,6 +45,164 @@ inline bool operator==(const GeneralFields& a, const GeneralFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const GeneralFields& a, const GeneralFields& b);
 
+/// A view of an encoded `GeneralFields`, whose bytes were checked like decoding.
+class GeneralFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GeneralFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GeneralFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `GeneralFields`.
+    GeneralFields decode() const;
+
+    /// Copies the bytes to a buf.
+    GeneralFieldsBuf to_buf() const;
+
+    /// A `bool` field.
+    bool one() const noexcept;
+
+    /// A `uuid` field.
+    proto_packet::Uuid two() const noexcept;
+
+    /// A `char` field.
+    char32_t three() const noexcept;
+
+    /// A `string` field.
+    std::string_view four() const noexcept;
+
+private:
+    friend class proto_packet::Result<GeneralFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    GeneralFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `GeneralFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class GeneralFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GeneralFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GeneralFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    GeneralFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `GeneralFields`.
+    GeneralFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(bool value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Uuid value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(char32_t value);
+
+private:
+    friend class proto_packet::Result<GeneralFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    GeneralFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `GeneralFields` that owns its bytes, which were checked like decoding.
+class GeneralFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GeneralFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `GeneralFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<GeneralFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GeneralFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    GeneralFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    GeneralFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `GeneralFields`.
+    GeneralFields decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(bool value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Uuid value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(char32_t value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(std::string_view value);
+
+private:
+    friend class proto_packet::Result<GeneralFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    GeneralFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `GeneralFields` to encode, whose values can be borrowed.
+struct GeneralFieldsBuilder {
+    /// A `bool` field.
+    bool one = {};
+
+    /// A `uuid` field.
+    proto_packet::Uuid two;
+
+    /// A `char` field.
+    char32_t three = {};
+
+    /// A `string` field.
+    std::string_view four;
+};
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {
@@ -51,12 +211,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::fields::GeneralFields> : Traits {
     using Value = ::structs::fields::GeneralFields;
+    using Ref = ::structs::fields::GeneralFieldsRef;
+    using Builder = ::structs::fields::GeneralFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class PlainLists : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.PlainLists>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.PlainLists>
+public sealed partial class PlainLists : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.PlainLists>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.PlainLists>, global::ProtoPacket.Test.Structs.Plain.IPlainListsView
 {
     /// <summary>
     /// A list of structs of numbers that are always valid.
@@ -76,6 +76,15 @@ public sealed partial class PlainLists : global::System.IEquatable<global::Proto
     /// A list of `char` values.
     /// </summary>
     public required global::System.Collections.Generic.List<global::System.Text.Rune> Eight { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.ITriangleView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IWeightedView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Four => Four;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IGlyphView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Five => Five;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IPaddedView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Six => Six;
+    global::System.Collections.Generic.IReadOnlyList<double> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Seven => Seven;
+    global::System.Collections.Generic.IReadOnlyList<global::System.Text.Rune> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Eight => Eight;
 
     /// <summary>
     /// Encodes the value.
@@ -217,7 +226,7 @@ public sealed partial class PlainLists : global::System.IEquatable<global::Proto
 /// <summary>
 /// The codec of <see cref="PlainLists"/>.
 /// </summary>
-public readonly struct PlainListsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Plain.PlainLists>
+public readonly struct PlainListsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Plain.PlainLists, global::ProtoPacket.Test.Structs.Plain.PlainListsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -269,6 +278,33 @@ public readonly struct PlainListsCodec : global::ProtoPacket.Codecs.ICodec<globa
             Seven = global::ProtoPacket.Codecs.ListCodec<double, global::ProtoPacket.Codecs.F64Codec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 6), levels),
             Eight = global::ProtoPacket.Codecs.ListCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 7), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 0);
+        global::System.ReadOnlySpan<byte> tail = source[0..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 8);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 0), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 1), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleRef, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 2), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedRef, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 3), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphRef, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 4), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedRef, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 5), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<double, double, global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 6), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::System.Text.Rune, global::System.Text.Rune, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 7), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.PlainListsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PlainListsRef(source);
     }
 
     /// <summary>
@@ -463,4 +499,453 @@ public readonly struct PlainListsCodec : global::ProtoPacket.Codecs.ICodec<globa
             Eight = field7.Required("eight"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="PlainLists"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct PlainListsRef : global::ProtoPacket.Test.Structs.Plain.IPlainListsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PlainListsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A list of structs of numbers that are always valid.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec> One => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 8, 0));
+
+    /// <summary>
+    /// A list of structs of only `f32` fields.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec> Two => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.VectorCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 8, 1));
+
+    /// <summary>
+    /// A list of structs of structs.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleRef, global::ProtoPacket.Test.Structs.Plain.TriangleCodec> Three => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleRef, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 8, 2));
+
+    /// <summary>
+    /// A list of structs that are checked field by field.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedRef, global::ProtoPacket.Test.Structs.Plain.WeightedCodec> Four => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedRef, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 8, 3));
+
+    /// <summary>
+    /// A list of structs with more than one check.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphRef, global::ProtoPacket.Test.Structs.Plain.GlyphCodec> Five => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphRef, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 8, 4));
+
+    /// <summary>
+    /// A list of structs with padding in memory.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedRef, global::ProtoPacket.Test.Structs.Plain.PaddedCodec> Six => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedRef, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 8, 5));
+
+    /// <summary>
+    /// A list of `f64` values.
+    /// </summary>
+    public global::ProtoPacket.ListRef<double, double, global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>> Seven => global::ProtoPacket.Codecs.ListRefCodec<double, double, global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 8, 6));
+
+    /// <summary>
+    /// A list of `char` values.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::System.Text.Rune, global::System.Text.Rune, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>> Eight => global::ProtoPacket.Codecs.ListRefCodec<global::System.Text.Rune, global::System.Text.Rune, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 8, 7));
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.One => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.IPointView>(One, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Two => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.IVectorView>(Two, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.ITriangleView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Three => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.TriangleRef, global::ProtoPacket.Test.Structs.Plain.ITriangleView>(Three, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IWeightedView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Four => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.WeightedRef, global::ProtoPacket.Test.Structs.Plain.IWeightedView>(Four, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IGlyphView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Five => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.GlyphRef, global::ProtoPacket.Test.Structs.Plain.IGlyphView>(Five, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IPaddedView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Six => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.PaddedRef, global::ProtoPacket.Test.Structs.Plain.IPaddedView>(Six, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<double> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Seven => Seven;
+    global::System.Collections.Generic.IReadOnlyList<global::System.Text.Rune> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Eight => Eight;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.PlainListsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Plain.PlainLists, global::ProtoPacket.Test.Structs.Plain.PlainListsRef, global::ProtoPacket.Test.Structs.Plain.PlainListsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.PlainLists Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.PlainLists, global::ProtoPacket.Test.Structs.Plain.PlainListsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="PlainLists"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class PlainListsBuf : global::ProtoPacket.Test.Structs.Plain.IPlainListsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private PlainListsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.One => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.IPointView>(AsRef().One, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Two => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.VectorRef, global::ProtoPacket.Test.Structs.Plain.IVectorView>(AsRef().Two, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.ITriangleView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Three => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.TriangleRef, global::ProtoPacket.Test.Structs.Plain.ITriangleView>(AsRef().Three, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IWeightedView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Four => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.WeightedRef, global::ProtoPacket.Test.Structs.Plain.IWeightedView>(AsRef().Four, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IGlyphView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Five => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.GlyphRef, global::ProtoPacket.Test.Structs.Plain.IGlyphView>(AsRef().Five, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IPaddedView> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Six => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Plain.PaddedRef, global::ProtoPacket.Test.Structs.Plain.IPaddedView>(AsRef().Six, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<double> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Seven => AsRef().Seven;
+    global::System.Collections.Generic.IReadOnlyList<global::System.Text.Rune> global::ProtoPacket.Test.Structs.Plain.IPlainListsView.Eight => AsRef().Eight;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static PlainListsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.PlainLists, global::ProtoPacket.Test.Structs.Plain.PlainListsRef, global::ProtoPacket.Test.Structs.Plain.PlainListsCodec>(bytes);
+        return new PlainListsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static PlainListsBuf From(global::ProtoPacket.Test.Structs.Plain.PlainLists value)
+    {
+        return new PlainListsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.PlainLists, global::ProtoPacket.Test.Structs.Plain.PlainListsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static PlainListsBuf From(global::ProtoPacket.Test.Structs.Plain.PlainListsRef value)
+    {
+        return new PlainListsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.PlainListsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PlainListsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.PlainListsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PlainListsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.PlainLists Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.PlainLists, global::ProtoPacket.Test.Structs.Plain.PlainListsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Nested.Point> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Nested.Point>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>>(ref _bytes, 0, 8, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Vector> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Vector>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>>(ref _bytes, 0, 8, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Triangle> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>>(ref _bytes, 0, 8, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Weighted> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>>(ref _bytes, 0, 8, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Glyph> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>>(ref _bytes, 0, 8, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Padded> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Plain.Padded>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>>(ref _bytes, 0, 8, 5, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(global::System.Collections.Generic.List<double> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<double>, global::ProtoPacket.Codecs.ListCodec<double, global::ProtoPacket.Codecs.F64Codec>>(ref _bytes, 0, 8, 6, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(global::System.Collections.Generic.List<global::System.Text.Rune> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::System.Text.Rune>, global::ProtoPacket.Codecs.ListCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>>(ref _bytes, 0, 8, 7, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="PlainLists"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct PlainListsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PlainListsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.PlainListsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.PlainLists, global::ProtoPacket.Test.Structs.Plain.PlainListsRef, global::ProtoPacket.Test.Structs.Plain.PlainListsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Plain.PlainListsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.PlainListsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PlainListsRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="PlainLists"/>, from the values of the program.
+/// </summary>
+public readonly struct PlainListsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder>
+{
+    /// <summary>
+    /// A list of structs of numbers that are always valid.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder> One { get; init; }
+
+    /// <summary>
+    /// A list of structs of only `f32` fields.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder> Two { get; init; }
+
+    /// <summary>
+    /// A list of structs of structs.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder, global::ProtoPacket.Test.Structs.Plain.TriangleBuilder> Three { get; init; }
+
+    /// <summary>
+    /// A list of structs that are checked field by field.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder, global::ProtoPacket.Test.Structs.Plain.WeightedBuilder> Four { get; init; }
+
+    /// <summary>
+    /// A list of structs with more than one check.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder, global::ProtoPacket.Test.Structs.Plain.GlyphBuilder> Five { get; init; }
+
+    /// <summary>
+    /// A list of structs with padding in memory.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder, global::ProtoPacket.Test.Structs.Plain.PaddedBuilder> Six { get; init; }
+
+    /// <summary>
+    /// A list of `f64` values.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<double, global::ProtoPacket.Codecs.F64Codec> Seven { get; init; }
+
+    /// <summary>
+    /// A list of `char` values.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec> Eight { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder, global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder, global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder From(global::ProtoPacket.Test.Structs.Plain.PlainLists value)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder
+        {
+            One = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>.Map(value.One, static x0_0 => global::ProtoPacket.Test.Structs.Nested.PointBuilder.From(x0_0)),
+            Two = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder>.Map(value.Two, static x1_0 => global::ProtoPacket.Test.Structs.Plain.VectorBuilder.From(x1_0)),
+            Three = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder, global::ProtoPacket.Test.Structs.Plain.TriangleBuilder>.Map(value.Three, static x2_0 => global::ProtoPacket.Test.Structs.Plain.TriangleBuilder.From(x2_0)),
+            Four = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder, global::ProtoPacket.Test.Structs.Plain.WeightedBuilder>.Map(value.Four, static x3_0 => global::ProtoPacket.Test.Structs.Plain.WeightedBuilder.From(x3_0)),
+            Five = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder, global::ProtoPacket.Test.Structs.Plain.GlyphBuilder>.Map(value.Five, static x4_0 => global::ProtoPacket.Test.Structs.Plain.GlyphBuilder.From(x4_0)),
+            Six = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder, global::ProtoPacket.Test.Structs.Plain.PaddedBuilder>.Map(value.Six, static x5_0 => global::ProtoPacket.Test.Structs.Plain.PaddedBuilder.From(x5_0)),
+            Seven = global::ProtoPacket.BuildList<double, global::ProtoPacket.Codecs.F64Codec>.Of(value.Seven),
+            Eight = global::ProtoPacket.BuildList<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>.Of(value.Eight),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Plain.PlainListsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int ends = writer.Position;
+        writer.WriteZeros(28);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>>(ref writer, value.One, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.VectorBuilder, global::ProtoPacket.Test.Structs.Plain.VectorBuilder>>(ref writer, value.Two, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder, global::ProtoPacket.Test.Structs.Plain.TriangleBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.TriangleBuilder, global::ProtoPacket.Test.Structs.Plain.TriangleBuilder>>(ref writer, value.Three, levels);
+        writer.SetEnd(ends, 2);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder, global::ProtoPacket.Test.Structs.Plain.WeightedBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.WeightedBuilder, global::ProtoPacket.Test.Structs.Plain.WeightedBuilder>>(ref writer, value.Four, levels);
+        writer.SetEnd(ends, 3);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder, global::ProtoPacket.Test.Structs.Plain.GlyphBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder, global::ProtoPacket.Test.Structs.Plain.GlyphBuilder>>(ref writer, value.Five, levels);
+        writer.SetEnd(ends, 4);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder, global::ProtoPacket.Test.Structs.Plain.PaddedBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder, global::ProtoPacket.Test.Structs.Plain.PaddedBuilder>>(ref writer, value.Six, levels);
+        writer.SetEnd(ends, 5);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<double, global::ProtoPacket.Codecs.F64Codec>, global::ProtoPacket.BuildList<double, global::ProtoPacket.Codecs.F64Codec>>(ref writer, value.Seven, levels);
+        writer.SetEnd(ends, 6);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>, global::ProtoPacket.BuildList<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>>(ref writer, value.Eight, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="PlainLists"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IPlainListsView
+{
+    /// <summary>
+    /// A list of structs of numbers that are always valid.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Nested.IPointView> One { get; }
+
+    /// <summary>
+    /// A list of structs of only `f32` fields.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> Two { get; }
+
+    /// <summary>
+    /// A list of structs of structs.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.ITriangleView> Three { get; }
+
+    /// <summary>
+    /// A list of structs that are checked field by field.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IWeightedView> Four { get; }
+
+    /// <summary>
+    /// A list of structs with more than one check.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IGlyphView> Five { get; }
+
+    /// <summary>
+    /// A list of structs with padding in memory.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IPaddedView> Six { get; }
+
+    /// <summary>
+    /// A list of `f64` values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<double> Seven { get; }
+
+    /// <summary>
+    /// A list of `char` values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::System.Text.Rune> Eight { get; }
 }

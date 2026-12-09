@@ -32,12 +32,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Texts implements Packet, Comparable<Texts> {
+public final class Texts implements Packet, Comparable<Texts>, TextsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Texts> CODEC =
-            Named.struct(Codec.VARIABLE, Texts::decode, Texts::readJson);
+            Named.struct(Codec.VARIABLE, Texts::decode, TextsRef::validate, Texts::readJson);
 
     private String one;
     private String two;

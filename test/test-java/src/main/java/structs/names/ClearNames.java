@@ -26,12 +26,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class ClearNames implements Packet, Comparable<ClearNames> {
+public final class ClearNames implements Packet, Comparable<ClearNames>, ClearNamesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<ClearNames> CODEC =
-            Named.struct(2, ClearNames::decode, ClearNames::readJson);
+            Named.struct(2, ClearNames::decode, ClearNamesRef::validate, ClearNames::readJson);
 
     private byte name;
     private byte clearName;

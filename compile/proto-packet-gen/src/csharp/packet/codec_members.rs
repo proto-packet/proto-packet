@@ -1,4 +1,4 @@
-use crate::csharp::{CSharpContext, CSharpGenerator};
+use crate::csharp::{CSharpContext, CSharpGenerator, ValueForm};
 use code_gen::csharp::{
     Access, Function, Modifier, Property, Signature, Struct, WithAccess, WithBaseTypes,
     WithComments, WithModifiers, WithVarParams,
@@ -11,7 +11,7 @@ impl CSharpGenerator {
     pub(crate) const BELOW: &str = "levels = global::ProtoPacket.Codecs.Codec.Below(levels)";
 
     /// The C# type of the writer of the binary encoding.
-    const PACKET_WRITER: &str = "ref global::ProtoPacket.Codecs.PacketWriter";
+    pub(crate) const PACKET_WRITER: &str = "ref global::ProtoPacket.Codecs.PacketWriter";
 
     /// The C# type of the writer of JSON.
     const JSON_WRITER: &str = "global::ProtoPacket.Codecs.JsonWriter";
@@ -28,11 +28,52 @@ impl CSharpGenerator {
 
     /// Creates the codec of the type with the C# `type_path` & the C# `type_ident`.
     pub(crate) fn codec_struct(&self, type_path: &str, type_ident: &str) -> Struct {
+        let base: String = format!("{}.ICodec<{type_path}>", CSharpContext::CODECS);
+        self.codec_struct_of(type_ident, base)
+    }
+
+    /// Creates the codec of the type with the C# `type_path` & the C# `type_ident`, which reads
+    /// the refs with the C# `ref_path` too.
+    pub(crate) fn ref_codec_struct(
+        &self,
+        type_path: &str,
+        type_ident: &str,
+        ref_path: &str,
+    ) -> Struct {
+        let base: String = format!(
+            "{}.IRefCodec<{type_path}, {ref_path}>",
+            CSharpContext::CODECS
+        );
+        self.codec_struct_of(type_ident, base)
+    }
+
+    /// Creates the codec of the type with the C# `type_ident` & the `base` interface.
+    fn codec_struct_of(&self, type_ident: &str, base: String) -> Struct {
         Struct::from(self.codec_ident(type_ident))
             .with_comment(format!(" The codec of <see cref=\"{type_ident}\"/>."))
             .with_access(Access::Public)
             .with_modifier(Modifier::Readonly)
-            .with_base_type(format!("{}.ICodec<{type_path}>", CSharpContext::CODECS))
+            .with_base_type(base)
+    }
+
+    /// Gets the C# statement that writes the C# `value` of the `value_type` with the `encoder`.
+    ///
+    /// # Note
+    /// - A builder implements its encoder explicitly, so its encoder is called by the runtime.
+    pub(crate) fn write_call(
+        &self,
+        form: ValueForm,
+        encoder: &str,
+        value_type: &str,
+        value: &str,
+    ) -> String {
+        match form {
+            ValueForm::Native => format!("{encoder}.Write(ref writer, {value}, levels)"),
+            ValueForm::Builder => format!(
+                "{}.Encoders.Write<{value_type}, {encoder}>(ref writer, {value}, levels)",
+                CSharpContext::CODECS
+            ),
+        }
     }
 
     /// Creates the static property of a codec with the `name`, the `result` type & the `value`.

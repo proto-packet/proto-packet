@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Types;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class SpecialTypes : global::System.IEquatable<global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::System.IComparable<global::ProtoPacket.Test.Structs.Types.SpecialTypes>
+public sealed partial class SpecialTypes : global::System.IEquatable<global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::System.IComparable<global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView
 {
     /// <summary>
     /// A `uuid` field.
@@ -28,6 +28,9 @@ public sealed partial class SpecialTypes : global::System.IEquatable<global::Pro
     /// A `string` field.
     /// </summary>
     public required string Two { get; set; }
+
+    global::System.Guid global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.One => One;
+    string global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.Two => Two;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class SpecialTypes : global::System.IEquatable<global::Pro
 /// <summary>
 /// The codec of <see cref="SpecialTypes"/>.
 /// </summary>
-public readonly struct SpecialTypesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Types.SpecialTypes>
+public readonly struct SpecialTypesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -200,6 +203,27 @@ public readonly struct SpecialTypesCodec : global::ProtoPacket.Codecs.ICodec<glo
             One = global::ProtoPacket.Codecs.UuidCodec.Read(source.Slice(0, 16), levels),
             Two = global::ProtoPacket.Codecs.StringCodec.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 16);
+        global::System.ReadOnlySpan<byte> tail = source[16..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.Validate(source.Slice(0, 16), levels);
+        global::ProtoPacket.Codecs.StringCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Types.SpecialTypesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Types.SpecialTypesRef(source);
     }
 
     /// <summary>
@@ -286,4 +310,290 @@ public readonly struct SpecialTypesCodec : global::ProtoPacket.Codecs.ICodec<glo
             Two = field1.Required("two"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="SpecialTypes"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct SpecialTypesRef : global::ProtoPacket.Test.Structs.Types.ISpecialTypesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal SpecialTypesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A `uuid` field.
+    /// </summary>
+    public global::System.Guid One => global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.ReadRef(_bytes.Slice(0, 16));
+
+    /// <summary>
+    /// A `string` field.
+    /// </summary>
+    public string Two => global::ProtoPacket.Codecs.StringCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[16..], 1, 0));
+
+    global::System.Guid global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.One => One;
+    string global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.Two => Two;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Types.SpecialTypesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypes Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="SpecialTypes"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class SpecialTypesBuf : global::ProtoPacket.Test.Structs.Types.ISpecialTypesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private SpecialTypesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Guid global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.One => AsRef().One;
+    string global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.Two => AsRef().Two;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static SpecialTypesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(bytes);
+        return new SpecialTypesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static SpecialTypesBuf From(global::ProtoPacket.Test.Structs.Types.SpecialTypes value)
+    {
+        return new SpecialTypesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static SpecialTypesBuf From(global::ProtoPacket.Test.Structs.Types.SpecialTypesRef value)
+    {
+        return new SpecialTypesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Types.SpecialTypesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypesMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Types.SpecialTypesMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypes Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::System.Guid value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(new global::System.Span<byte>(_bytes, 0, 16), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(string value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 16, 1, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="SpecialTypes"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct SpecialTypesMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal SpecialTypesMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Types.SpecialTypesMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Types.SpecialTypesMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Types.SpecialTypesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::System.Guid value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(_bytes.Span.Slice(0, 16), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="SpecialTypes"/>, from the values of the program.
+/// </summary>
+public readonly struct SpecialTypesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>
+{
+    /// <summary>
+    /// A `uuid` field.
+    /// </summary>
+    public required global::System.Guid One { get; init; }
+
+    /// <summary>
+    /// A `string` field.
+    /// </summary>
+    public required string Two { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder From(global::ProtoPacket.Test.Structs.Types.SpecialTypes value)
+    {
+        return new global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(ref writer, value.One, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value.Two, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="SpecialTypes"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ISpecialTypesView
+{
+    /// <summary>
+    /// A `uuid` field.
+    /// </summary>
+    global::System.Guid One { get; }
+
+    /// <summary>
+    /// A `string` field.
+    /// </summary>
+    string Two { get; }
 }

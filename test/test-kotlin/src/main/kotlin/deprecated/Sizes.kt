@@ -35,13 +35,13 @@ import io.github.protopacket.json.JsonWriter
 class Sizes
 private constructor(
     /** The width. */
-    val width: Byte,
+    override val width: Byte,
     /** The old width. Use the width instead. */
-    @Deprecated("Deprecated in the schema.") val oldWidth: Byte,
+    @Deprecated("Deprecated in the schema.") override val oldWidth: Byte,
     /** The old names, with element setters. */
-    @Deprecated("Deprecated in the schema.") val oldNames: List<String>,
+    @Deprecated("Deprecated in the schema.") override val oldNames: List<String>,
     unit: Unit,
-) : Packet, Comparable<Sizes> {
+) : Packet, Comparable<Sizes>, SizesView {
     /** Creates a new [Sizes]. */
     constructor(
         width: Byte,
@@ -118,7 +118,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Sizes> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Sizes> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> SizesRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val OLD_NAMES_CODEC: Codec<List<String>> = Containers.list(Scalars.STRING)
 

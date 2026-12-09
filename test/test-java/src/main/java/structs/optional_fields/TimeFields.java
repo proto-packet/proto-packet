@@ -42,12 +42,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class TimeFields implements Packet, Comparable<TimeFields> {
+public final class TimeFields implements Packet, Comparable<TimeFields>, TimeFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<TimeFields> CODEC =
-            Named.struct(37, TimeFields::decode, TimeFields::readJson);
+            Named.struct(37, TimeFields::decode, TimeFieldsRef::validate, TimeFields::readJson);
 
     private long one;
     private boolean hasOne;

@@ -6,6 +6,8 @@
 
 namespace generic_names::messages {
 
+class ABuf;
+
 /// A message named like the generic param of a visitor.
 ///
 /// ```pps
@@ -28,14 +30,106 @@ inline bool operator==(const A& a, const A& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const A& a, const A& b);
 
+/// A view of an encoded `A`, whose bytes were checked like decoding.
+class ARef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ARef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ARef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `A`.
+    A decode() const;
+
+    /// Copies the bytes to a buf.
+    ABuf to_buf() const;
+
+    /// A field.
+    std::optional<std::uint8_t> one() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<ARef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ARef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `A` that owns its bytes, which were checked like decoding.
+class ABuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ABuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `A`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ABuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ABuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ARef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `A`.
+    A decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::uint8_t value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+private:
+    friend class proto_packet::Result<ABuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ABuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `A` to encode, whose values can be borrowed.
+struct ABuilder {
+    /// A field.
+    std::optional<std::uint8_t> one;
+};
+
 } // namespace generic_names::messages
 
 namespace proto_packet::codec {
 
 /// The codec of `A`.
 template <>
-struct Type<::generic_names::messages::A> : Traits {
+struct Type<::generic_names::messages::A> : MessageTraits {
     using Value = ::generic_names::messages::A;
+    using Ref = ::generic_names::messages::ARef;
+    using Builder = ::generic_names::messages::ABuilder;
 
     static constexpr std::array<std::uint16_t, 1> tags = {1};
 
@@ -44,6 +138,9 @@ struct Type<::generic_names::messages::A> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

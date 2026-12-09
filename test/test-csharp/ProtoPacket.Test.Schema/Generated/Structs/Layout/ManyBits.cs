@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.ManyBits>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.ManyBits>
+public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.ManyBits>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.ManyBits>, global::ProtoPacket.Test.Structs.Layout.IManyBitsView
 {
     /// <summary>
     /// The first `bool` field.
@@ -92,6 +92,17 @@ public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPa
     /// An optional `bool` field, with its presence bit &amp; its value bit.
     /// </summary>
     public bool? Ten { get; set; }
+
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.One => One;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Two => Two;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Three => Three;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Four => Four;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Five => Five;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Six => Six;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Seven => Seven;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Eight => Eight;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Nine => Nine;
+    bool? global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Ten => Ten;
 
     /// <summary>
     /// Encodes the value.
@@ -233,7 +244,7 @@ public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="ManyBits"/>.
 /// </summary>
-public readonly struct ManyBitsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Layout.ManyBits>
+public readonly struct ManyBitsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Layout.ManyBits, global::ProtoPacket.Test.Structs.Layout.ManyBitsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -286,6 +297,25 @@ public readonly struct ManyBitsCodec : global::ProtoPacket.Codecs.ICodec<global:
             Nine = (bits1 & 0x01) != 0,
             Ten = global::ProtoPacket.Codecs.Optionals.ReadBit((bits1 & 0x02) != 0, (bits1 & 0x04) != 0),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 2);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[1], 3);
+        _ = global::ProtoPacket.Codecs.Optionals.ReadBit((source[1] & 0x02) != 0, (source[1] & 0x04) != 0);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.ManyBitsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.ManyBitsRef(source);
     }
 
     /// <summary>
@@ -519,4 +549,585 @@ public readonly struct ManyBitsCodec : global::ProtoPacket.Codecs.ICodec<global:
             Ten = field9.IsSet ? field9.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="ManyBits"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ManyBitsRef : global::ProtoPacket.Test.Structs.Layout.IManyBitsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ManyBitsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The first `bool` field.
+    /// </summary>
+    public bool One => (_bytes.Span[0] & 0x01) != 0;
+
+    /// <summary>
+    /// The second `bool` field.
+    /// </summary>
+    public bool Two => (_bytes.Span[0] & 0x02) != 0;
+
+    /// <summary>
+    /// The third `bool` field.
+    /// </summary>
+    public bool Three => (_bytes.Span[0] & 0x04) != 0;
+
+    /// <summary>
+    /// The fourth `bool` field.
+    /// </summary>
+    public bool Four => (_bytes.Span[0] & 0x08) != 0;
+
+    /// <summary>
+    /// The fifth `bool` field.
+    /// </summary>
+    public bool Five => (_bytes.Span[0] & 0x10) != 0;
+
+    /// <summary>
+    /// The sixth `bool` field.
+    /// </summary>
+    public bool Six => (_bytes.Span[0] & 0x20) != 0;
+
+    /// <summary>
+    /// The seventh `bool` field.
+    /// </summary>
+    public bool Seven => (_bytes.Span[0] & 0x40) != 0;
+
+    /// <summary>
+    /// The eighth `bool` field.
+    /// </summary>
+    public bool Eight => (_bytes.Span[0] & 0x80) != 0;
+
+    /// <summary>
+    /// The ninth `bool` field, the first bit of the second byte.
+    /// </summary>
+    public bool Nine => (_bytes.Span[1] & 0x01) != 0;
+
+    /// <summary>
+    /// An optional `bool` field, with its presence bit &amp; its value bit.
+    /// </summary>
+    public bool? Ten => (_bytes.Span[1] & 0x02) != 0 ? (_bytes.Span[1] & 0x04) != 0 : null;
+
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.One => One;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Two => Two;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Three => Three;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Four => Four;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Five => Five;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Six => Six;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Seven => Seven;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Eight => Eight;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Nine => Nine;
+    bool? global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Ten => Ten;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.ManyBitsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Layout.ManyBits, global::ProtoPacket.Test.Structs.Layout.ManyBitsRef, global::ProtoPacket.Test.Structs.Layout.ManyBitsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ManyBits Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Layout.ManyBits, global::ProtoPacket.Test.Structs.Layout.ManyBitsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="ManyBits"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ManyBitsBuf : global::ProtoPacket.Test.Structs.Layout.IManyBitsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ManyBitsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.One => AsRef().One;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Two => AsRef().Two;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Three => AsRef().Three;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Four => AsRef().Four;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Five => AsRef().Five;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Six => AsRef().Six;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Seven => AsRef().Seven;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Eight => AsRef().Eight;
+    bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Nine => AsRef().Nine;
+    bool? global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Ten => AsRef().Ten;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ManyBitsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Layout.ManyBits, global::ProtoPacket.Test.Structs.Layout.ManyBitsRef, global::ProtoPacket.Test.Structs.Layout.ManyBitsCodec>(bytes);
+        return new ManyBitsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ManyBitsBuf From(global::ProtoPacket.Test.Structs.Layout.ManyBits value)
+    {
+        return new ManyBitsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.ManyBits, global::ProtoPacket.Test.Structs.Layout.ManyBitsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ManyBitsBuf From(global::ProtoPacket.Test.Structs.Layout.ManyBitsRef value)
+    {
+        return new ManyBitsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ManyBitsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.ManyBitsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ManyBitsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.ManyBitsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ManyBits Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Layout.ManyBits, global::ProtoPacket.Test.Structs.Layout.ManyBitsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 5, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 6, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 7, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNine(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 1, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>ten</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTen(bool? value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 1, 1, value.HasValue);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 1, 2, value == true);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="ManyBits"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct ManyBitsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ManyBitsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.ManyBitsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Layout.ManyBits, global::ProtoPacket.Test.Structs.Layout.ManyBitsRef, global::ProtoPacket.Test.Structs.Layout.ManyBitsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Layout.ManyBitsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.ManyBitsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.ManyBitsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 5, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 6, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 7, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNine(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 1, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>ten</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTen(bool? value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 1, 1, value.HasValue);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 1, 2, value == true);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="ManyBits"/>, from the values of the program.
+/// </summary>
+public readonly struct ManyBitsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder>
+{
+    /// <summary>
+    /// The first `bool` field.
+    /// </summary>
+    public required bool One { get; init; }
+
+    /// <summary>
+    /// The second `bool` field.
+    /// </summary>
+    public required bool Two { get; init; }
+
+    /// <summary>
+    /// The third `bool` field.
+    /// </summary>
+    public required bool Three { get; init; }
+
+    /// <summary>
+    /// The fourth `bool` field.
+    /// </summary>
+    public required bool Four { get; init; }
+
+    /// <summary>
+    /// The fifth `bool` field.
+    /// </summary>
+    public required bool Five { get; init; }
+
+    /// <summary>
+    /// The sixth `bool` field.
+    /// </summary>
+    public required bool Six { get; init; }
+
+    /// <summary>
+    /// The seventh `bool` field.
+    /// </summary>
+    public required bool Seven { get; init; }
+
+    /// <summary>
+    /// The eighth `bool` field.
+    /// </summary>
+    public required bool Eight { get; init; }
+
+    /// <summary>
+    /// The ninth `bool` field, the first bit of the second byte.
+    /// </summary>
+    public required bool Nine { get; init; }
+
+    /// <summary>
+    /// An optional `bool` field, with its presence bit &amp; its value bit.
+    /// </summary>
+    public bool? Ten { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder>.Size => 2;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder, global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder, global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder From(global::ProtoPacket.Test.Structs.Layout.ManyBits value)
+    {
+        return new global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+            Three = value.Three,
+            Four = value.Four,
+            Five = value.Five,
+            Six = value.Six,
+            Seven = value.Seven,
+            Eight = value.Eight,
+            Nine = value.Nine,
+            Ten = value.Ten,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Layout.ManyBitsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int bits0 = 0;
+        bits0 |= value.One ? 0x01 : 0;
+        bits0 |= value.Two ? 0x02 : 0;
+        bits0 |= value.Three ? 0x04 : 0;
+        bits0 |= value.Four ? 0x08 : 0;
+        bits0 |= value.Five ? 0x10 : 0;
+        bits0 |= value.Six ? 0x20 : 0;
+        bits0 |= value.Seven ? 0x40 : 0;
+        bits0 |= value.Eight ? 0x80 : 0;
+        writer.WriteByte((byte)bits0);
+        int bits1 = 0;
+        bits1 |= value.Nine ? 0x01 : 0;
+        bits1 |= value.Ten is not null ? 0x02 : 0;
+        bits1 |= value.Ten == true ? 0x04 : 0;
+        writer.WriteByte((byte)bits1);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="ManyBits"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IManyBitsView
+{
+    /// <summary>
+    /// The first `bool` field.
+    /// </summary>
+    bool One { get; }
+
+    /// <summary>
+    /// The second `bool` field.
+    /// </summary>
+    bool Two { get; }
+
+    /// <summary>
+    /// The third `bool` field.
+    /// </summary>
+    bool Three { get; }
+
+    /// <summary>
+    /// The fourth `bool` field.
+    /// </summary>
+    bool Four { get; }
+
+    /// <summary>
+    /// The fifth `bool` field.
+    /// </summary>
+    bool Five { get; }
+
+    /// <summary>
+    /// The sixth `bool` field.
+    /// </summary>
+    bool Six { get; }
+
+    /// <summary>
+    /// The seventh `bool` field.
+    /// </summary>
+    bool Seven { get; }
+
+    /// <summary>
+    /// The eighth `bool` field.
+    /// </summary>
+    bool Eight { get; }
+
+    /// <summary>
+    /// The ninth `bool` field, the first bit of the second byte.
+    /// </summary>
+    bool Nine { get; }
+
+    /// <summary>
+    /// An optional `bool` field, with its presence bit &amp; its value bit.
+    /// </summary>
+    bool? Ten { get; }
 }

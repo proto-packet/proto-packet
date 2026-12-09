@@ -25,8 +25,8 @@ import io.github.protopacket.json.JsonWriter
  */
 class Leaf(
     /** The value. */
-    val value: Int
-) : Packet, Comparable<Leaf> {
+    override val value: Int
+) : Packet, Comparable<Leaf>, LeafView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(value: Int = this.value): Leaf = Leaf(value)
 
@@ -68,7 +68,14 @@ class Leaf(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Leaf> = Named.struct(4, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Leaf> =
+            Named.struct(
+                4,
+                ::decode,
+                { bytes, start, end, levels_ -> LeafRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

@@ -35,13 +35,13 @@ import java.util.UUID
 class Glyph
 private constructor(
     /** The character. */
-    val character: Int,
+    override val character: Int,
     /** The width. */
-    val width: Double,
+    override val width: Double,
     /** The id. */
-    val id: UUID,
+    override val id: UUID,
     unit: Unit,
-) : Packet, Comparable<Glyph> {
+) : Packet, Comparable<Glyph>, GlyphView {
     /** Creates a new [Glyph]. */
     constructor(
         character: Int,
@@ -118,7 +118,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Glyph> = Named.struct(28, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Glyph> =
+            Named.struct(
+                28,
+                ::decode,
+                { bytes, start, end, levels_ -> GlyphRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

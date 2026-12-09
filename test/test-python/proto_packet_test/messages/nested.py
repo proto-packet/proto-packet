@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -99,6 +100,215 @@ class MessageFields(pp.Struct):
 
     three: int
     """A fixed-size field, after the message fields."""
+
+
+class LabelView(typing.Protocol):
+    """The fields of a `Label`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def text(self) -> str | None: ...
+
+
+class LabelRef(pp.MessageRef[Label]):
+    """The encoded bytes of a `Label`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def text(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+
+class LabelBuf(pp.MessageBuf[Label, LabelView], LabelRef):
+    """The owned encoded bytes of a `Label`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def text(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @text.setter
+    def text(self, value: str | None) -> None:
+        self._set(0, value)
+
+
+class NamedFieldsView(typing.Protocol):
+    """The fields of a `NamedFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> _nested.PointView | None: ...
+
+    @property
+    def two(self) -> _types.SpecialTypesView | None: ...
+
+    @property
+    def three(self) -> LabelView | None: ...
+
+    @property
+    def four(self) -> _empty.EmptyView | None: ...
+
+    @property
+    def five(self) -> NamedFieldsView | None: ...
+
+
+class NamedFieldsRef(pp.MessageRef[NamedFields]):
+    """The encoded bytes of a `NamedFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _nested.PointRef | None:
+        value: _nested.PointRef | None = self._get(0)
+        return value
+
+    @property
+    def two(self) -> _types.SpecialTypesRef | None:
+        value: _types.SpecialTypesRef | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> LabelRef | None:
+        value: LabelRef | None = self._get(2)
+        return value
+
+    @property
+    def four(self) -> _empty.EmptyRef | None:
+        value: _empty.EmptyRef | None = self._get(3)
+        return value
+
+    @property
+    def five(self) -> NamedFieldsRef | None:
+        value: NamedFieldsRef | None = self._get(4)
+        return value
+
+
+class NamedFieldsBuf(pp.MessageBuf[NamedFields, NamedFieldsView], NamedFieldsRef):
+    """The owned encoded bytes of a `NamedFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> _nested.PointRef | None:
+        value: _nested.PointRef | None = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: _nested.PointView | None) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> _types.SpecialTypesRef | None:
+        value: _types.SpecialTypesRef | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: _types.SpecialTypesView | None) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> LabelRef | None:
+        value: LabelRef | None = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: LabelView | None) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> _empty.EmptyRef | None:
+        value: _empty.EmptyRef | None = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: _empty.EmptyView | None) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> NamedFieldsRef | None:
+        value: NamedFieldsRef | None = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: NamedFieldsView | None) -> None:
+        self._set(4, value)
+
+
+class MessageFieldsView(typing.Protocol):
+    """The fields of a `MessageFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> LabelView: ...
+
+    @property
+    def two(self) -> LabelView | None: ...
+
+    @property
+    def three(self) -> int: ...
+
+
+class MessageFieldsRef(pp.StructRef[MessageFields]):
+    """The encoded bytes of a `MessageFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> LabelRef:
+        value: LabelRef = self._get(0)
+        return value
+
+    @property
+    def two(self) -> LabelRef | None:
+        value: LabelRef | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> int:
+        value: int = self._get(2)
+        return value
+
+
+class MessageFieldsMut(pp.StructMut[MessageFields], MessageFieldsRef):
+    """The encoded bytes of a `MessageFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def three(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: int) -> None:
+        self._set(2, value)
+
+
+class MessageFieldsBuf(
+    pp.StructBuf[MessageFields, MessageFieldsView], MessageFieldsMut
+):
+    """The owned encoded bytes of a `MessageFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> LabelRef:
+        value: LabelRef = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: LabelView) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> LabelRef | None:
+        value: LabelRef | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: LabelView | None) -> None:
+        self._set(1, value)
 
 
 class _Label__Codec(pps.MessageCodec[Label]):
@@ -227,9 +437,9 @@ class _MessageFields__Codec(pps.StructCodec[MessageFields]):
         pps.check_len(out, start)
 
 
-_Label = _Label__Codec(Label)
-_NamedFields = _NamedFields__Codec(NamedFields)
-_MessageFields = _MessageFields__Codec(MessageFields, None)
+_Label = _Label__Codec(Label, LabelRef)
+_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef)
+_MessageFields = _MessageFields__Codec(MessageFields, MessageFieldsRef, None, 5)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
@@ -249,7 +459,7 @@ _NamedFields.define(
     pps.Field("five", "five", _NamedFields, tag=5),
 )
 _MessageFields.define(
-    pps.Field("one", "one", _Label),
-    pps.Field("two", "two", _Label, optional=True),
-    pps.Field("three", "three", pps.U32),
+    pps.Field("one", "one", _Label, entry=0),
+    pps.Field("two", "two", _Label, optional=True, entry=1, flag=32),
+    pps.Field("three", "three", pps.U32, at=0),
 )

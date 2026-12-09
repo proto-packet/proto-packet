@@ -74,6 +74,42 @@ export const Fruit = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        Leaf.check(r, r.exact(start + 2, end, 4), end, levels - 1);
+        break;
+      case 3:
+        Bud.check(r, r.exact(start + 2, end, 5), end, levels - 1);
+        break;
+      case 4:
+        listBud.check(r, start + 2, end, levels - 1);
+        break;
+      case 5:
+        Fruit.check(r, start + 2, end, levels - 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Seed', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'Leaf', value: Leaf.view(r, start + 2, end) };
+      case 3:
+        return { case: 'Bud', value: Bud.view(r, start + 2, end) };
+      case 4:
+        return { case: 'Buds', value: listBud.view(r, start + 2, end) };
+      case 5:
+        return { case: 'Inner', value: Fruit.view(r, start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Seed':
@@ -105,3 +141,9 @@ export const Fruit = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link Fruit}. */
+export const FruitRef = Fruit.Ref;
+
+/** The class of the bufs of {@link Fruit}. */
+export const FruitBuf = Fruit.Buf;

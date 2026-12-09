@@ -1,5 +1,5 @@
 use crate::cpp::CppGenerator;
-use crate::{escape, is_c_family_reserved, is_listed, mod_folder};
+use crate::{escape, is_c_family_reserved, is_listed, mod_folder, snake_case};
 use proto_packet_tree::{
     ModNameRef, ModPathRef, ServiceCall, WithCaseName, WithConfig, WithFieldName,
 };
@@ -69,6 +69,29 @@ impl CppGenerator {
     /// Gets the C++ name of the dispatcher of the service with the C++ `name`. (ex: `GreeterService`)
     pub(crate) fn dispatcher_name(&self, name: &str) -> String {
         format!("{name}Service")
+    }
+}
+
+impl CppGenerator {
+    //! Form Identifiers
+
+    /// The functions of a ref, which the getter of a field can't be named.
+    const REF_FUNCTIONS: [&str; 4] = ["from_bytes", "bytes", "decode", "to_buf"];
+
+    /// Gets the C++ identifier of the getter of the field with the C++ `ident`, in a ref.
+    ///
+    /// # Note
+    /// - A field named like a function of the ref gets a trailing underscore. (ex: `decode_`)
+    pub(crate) fn getter_ident(&self, ident: &str) -> String {
+        escape(ident, Self::REF_FUNCTIONS.contains(&ident))
+    }
+
+    /// Gets the name of the function of a field or a case with the `prefix`. (ex: `set_name`)
+    ///
+    /// # Note
+    /// - The name is the field name or the snake case of the case name, which isn't reserved.
+    pub(crate) fn prefixed_ident(&self, prefix: &str, name: &str) -> String {
+        format!("{prefix}_{}", snake_case(name))
     }
 }
 

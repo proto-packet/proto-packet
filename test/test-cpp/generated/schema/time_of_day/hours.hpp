@@ -18,6 +18,63 @@ inline std::strong_ordering operator<=>(const Hours& a, const Hours& b) {
     return proto_packet::compare(a.closes, b.closes);
 }
 
+inline proto_packet::Result<HoursRef> HoursRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::time_of_day::Hours>, HoursRef>(bytes);
+}
+
+inline Hours HoursRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::time_of_day::Hours>>(encoded_);
+}
+
+inline HoursBuf HoursRef::to_buf() const {
+    return proto_packet::codec::copied_buf<HoursBuf>(encoded_);
+}
+
+inline proto_packet::TimeOfDay HoursRef::opens() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::TimeOfDayCodec>(encoded_.subspan(0, 8));
+}
+
+inline proto_packet::TimeOfDay HoursRef::closes() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::TimeOfDayCodec>(encoded_.subspan(8, 8));
+}
+
+inline proto_packet::Result<HoursMut> HoursMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::time_of_day::Hours>, HoursMut>(bytes);
+}
+
+inline Hours HoursMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error HoursMut::set_opens(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 0, value);
+}
+
+inline proto_packet::Error HoursMut::set_closes(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 8, value);
+}
+
+inline proto_packet::Result<HoursBuf> HoursBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::time_of_day::Hours>, HoursBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<HoursBuf> HoursBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::time_of_day::Hours>, HoursBuf>(source);
+}
+
+inline Hours HoursBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error HoursBuf::set_opens(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 0, value);
+}
+
+inline proto_packet::Error HoursBuf::set_closes(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 8, value);
+}
+
 } // namespace time_of_day
 
 namespace proto_packet::codec {
@@ -93,6 +150,23 @@ inline Error Type<::time_of_day::Hours>::read_json(JsonReader& in, Value& value,
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::time_of_day::Hours>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<TimeOfDayCodec>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<TimeOfDayCodec>(p + 8, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::time_of_day::Hours>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

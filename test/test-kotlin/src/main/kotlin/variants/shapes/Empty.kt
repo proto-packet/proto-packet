@@ -22,15 +22,21 @@ import io.github.protopacket.types.ByteList
  * variant Empty {}
  * ```
  */
-sealed interface Empty : Packet, Comparable<Empty> {
+sealed interface Empty : Packet, Comparable<Empty>, EmptyView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
 
     override fun compareTo(other: Empty): Int = Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Empty> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Empty> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> EmptyRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

@@ -1,5 +1,5 @@
 import { invalid, tooLong, tooShort } from './error.ts';
-import { DAY_NANOS, decodeUtf8, uuidText } from './text.ts';
+import { checkUtf8, DAY_NANOS, decodeUtf8, uuidText } from './text.ts';
 
 /**
  * A reader of encoded bytes, which checks each value as it reads it.
@@ -229,6 +229,11 @@ export class Reader {
   /** Reads a `string` from the `start` to the `end`, which is well-formed UTF-8. */
   string(start: number, end: number): string {
     return decodeUtf8(this.bytes, start, end);
+  }
+
+  /** Checks the `string` from the `start` to the `end` is well-formed UTF-8, without reading it. */
+  utf8(start: number, end: number): void {
+    checkUtf8(this.bytes, start, end);
   }
 
   /** Reads a `date`, as the days since 1970-01-01. */

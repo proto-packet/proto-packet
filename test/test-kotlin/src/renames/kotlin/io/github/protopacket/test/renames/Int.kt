@@ -25,8 +25,8 @@ import io.github.protopacket.json.JsonWriter
  */
 class Int(
     /** A field named like a keyword. */
-    val fun_: kotlin.Int
-) : Packet, Comparable<Int> {
+    override val fun_: kotlin.Int
+) : Packet, Comparable<Int>, IntView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(fun_: kotlin.Int = this.fun_): Int = Int(fun_)
 
@@ -68,7 +68,14 @@ class Int(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Int> = Named.struct(4, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Int> =
+            Named.struct(
+                4,
+                ::decode,
+                { bytes, start, end, levels -> IntRef.validate(bytes, start, end, levels) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

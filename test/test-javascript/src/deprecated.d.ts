@@ -20,7 +20,33 @@ export interface OldPoint {
 }
 
 /** The codec of {@link OldPoint}, with its binary & JSON functions. */
-export declare const OldPoint: pp.Struct<OldPoint>;
+export declare const OldPoint: pp.Struct<OldPoint, OldPointRef>;
+
+/** The read-only fields of {@link OldPoint}, which its native value & its forms have. */
+export interface OldPointView {
+  /** The x coordinate. */
+  readonly x: number;
+}
+
+/** A ref of an encoded {@link OldPoint}, which reads each field when it is got. */
+export declare class OldPointRef extends pp.PacketRef<OldPoint> implements OldPointView {
+  protected get $type(): pp.Struct<OldPoint, OldPointRef>;
+
+  /** The x coordinate. */
+  get x(): number;
+}
+
+/** A ref of an encoded {@link OldPoint} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class OldPointMut extends OldPointRef {
+  get x(): number;
+  set x(value: number);
+}
+
+/** A buf of an encoded {@link OldPoint}, which owns its bytes & sets each field. */
+export declare class OldPointBuf extends OldPointMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct that holds a deprecated struct, which the generated code uses without a warning.
@@ -38,7 +64,33 @@ export interface Holder {
 }
 
 /** The codec of {@link Holder}, with its binary & JSON functions. */
-export declare const Holder: pp.Struct<Holder>;
+export declare const Holder: pp.Struct<Holder, HolderRef>;
+
+/** The read-only fields of {@link Holder}, which its native value & its forms have. */
+export interface HolderView {
+  /** The point. */
+  readonly point: OldPointView;
+}
+
+/** A ref of an encoded {@link Holder}, which reads each field when it is got. */
+export declare class HolderRef extends pp.PacketRef<Holder> implements HolderView {
+  protected get $type(): pp.Struct<Holder, HolderRef>;
+
+  /** The point. */
+  get point(): OldPointRef;
+}
+
+/** A ref of an encoded {@link Holder} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class HolderMut extends HolderRef {
+  get point(): OldPointRef;
+  set point(value: pp.Build<OldPoint>);
+}
+
+/** A buf of an encoded {@link Holder}, which owns its bytes & sets each field. */
+export declare class HolderBuf extends HolderMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct with deprecated fields.
@@ -76,7 +128,67 @@ export interface Sizes {
 }
 
 /** The codec of {@link Sizes}, with its binary & JSON functions. */
-export declare const Sizes: pp.Struct<Sizes>;
+export declare const Sizes: pp.Struct<Sizes, SizesRef>;
+
+/** The read-only fields of {@link Sizes}, which its native value & its forms have. */
+export interface SizesView {
+  /** The width. */
+  readonly width: number;
+
+  /**
+   * The old width. Use the width instead.
+   *
+   * @deprecated
+   */
+  readonly oldWidth: number;
+
+  /**
+   * The old names, with element setters.
+   *
+   * @deprecated
+   */
+  readonly oldNames: pp.ListView<string>;
+}
+
+/** A ref of an encoded {@link Sizes}, which reads each field when it is got. */
+export declare class SizesRef extends pp.PacketRef<Sizes> implements SizesView {
+  protected get $type(): pp.Struct<Sizes, SizesRef>;
+
+  /** The width. */
+  get width(): number;
+
+  /**
+   * The old width. Use the width instead.
+   *
+   * @deprecated
+   */
+  get oldWidth(): number;
+
+  /**
+   * The old names, with element setters.
+   *
+   * @deprecated
+   */
+  get oldNames(): pp.ListView<string>;
+}
+
+/** A ref of an encoded {@link Sizes} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class SizesMut extends SizesRef {
+  get width(): number;
+  set width(value: number);
+
+  get oldWidth(): number;
+  set oldWidth(value: number);
+}
+
+/** A buf of an encoded {@link Sizes}, which owns its bytes & sets each field. */
+export declare class SizesBuf extends SizesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get oldNames(): pp.ListView<string>;
+  set oldNames(value: pp.Build<string[]>);
+}
 
 /**
  * A deprecated message.
@@ -99,7 +211,33 @@ export interface OldLabel {
 }
 
 /** The codec of {@link OldLabel}, with its binary & JSON functions. */
-export declare const OldLabel: pp.Message<OldLabel>;
+export declare const OldLabel: pp.Message<OldLabel, OldLabelRef>;
+
+/** The read-only fields of {@link OldLabel}, which its native value & its forms have. */
+export interface OldLabelView {
+  /** The text. */
+  readonly text?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link OldLabel}, which finds each field when it is got. */
+export declare class OldLabelRef extends pp.MessageRef<OldLabel> implements OldLabelView {
+  protected get $type(): pp.Message<OldLabel, OldLabelRef>;
+
+  /** The text. */
+  get text(): string | undefined;
+}
+
+/** A buf of an encoded {@link OldLabel}, which owns its bytes & sets each field. */
+export declare class OldLabelBuf extends OldLabelRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get text(): string | undefined;
+  set text(value: string | undefined);
+}
 
 /**
  * A message with a deprecated field.
@@ -130,7 +268,50 @@ export interface Label {
 }
 
 /** The codec of {@link Label}, with its binary & JSON functions. */
-export declare const Label: pp.Message<Label>;
+export declare const Label: pp.Message<Label, LabelRef>;
+
+/** The read-only fields of {@link Label}, which its native value & its forms have. */
+export interface LabelView {
+  /** The text. */
+  readonly text?: string | undefined;
+
+  /**
+   * The old text. Use the text instead.
+   *
+   * @deprecated
+   */
+  readonly oldText?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Label}, which finds each field when it is got. */
+export declare class LabelRef extends pp.MessageRef<Label> implements LabelView {
+  protected get $type(): pp.Message<Label, LabelRef>;
+
+  /** The text. */
+  get text(): string | undefined;
+
+  /**
+   * The old text. Use the text instead.
+   *
+   * @deprecated
+   */
+  get oldText(): string | undefined;
+}
+
+/** A buf of an encoded {@link Label}, which owns its bytes & sets each field. */
+export declare class LabelBuf extends LabelRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get text(): string | undefined;
+  set text(value: string | undefined);
+
+  get oldText(): string | undefined;
+  set oldText(value: string | undefined);
+}
 
 /**
  * An enum with a deprecated case.
@@ -201,7 +382,45 @@ export type Amount =
   | pp.UnknownCase;
 
 /** The codec of {@link Amount}, with its binary & JSON functions. */
-export declare const Amount: pp.Variant<Amount>;
+export declare const Amount: pp.Variant<Amount, AmountRef, AmountBuf>;
+
+/** The read-only cases of {@link Amount}, which its native value & its forms have. */
+export type AmountView =
+  | {
+      /** A number. */
+      readonly case: 'Number';
+      readonly value: number;
+    }
+  | {
+      /**
+       * An old number. Use a number instead.
+       *
+       * @deprecated
+       */
+      readonly case: 'OldNumber';
+      readonly value: number;
+    }
+  | {
+      /**
+       * No amount. Use a number of 0 instead.
+       *
+       * @deprecated
+       */
+      readonly case: 'Nothing';
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Amount}, with its case & the view of its value. */
+export type AmountRef = pp.VariantRef<Amount> & AmountView;
+
+/** A buf of an encoded {@link Amount}, which owns its bytes & is set to a value. */
+export type AmountBuf = pp.VariantBuf<Amount> & AmountView;
+
+/** The class of the refs of {@link Amount}. */
+export declare const AmountRef: pp.PacketClass<Amount, AmountRef>;
+
+/** The class of the bufs of {@link Amount}. */
+export declare const AmountBuf: pp.PacketClass<Amount, AmountBuf>;
 
 /**
  * A deprecated service. Use a greeter instead.
@@ -295,4 +514,30 @@ export interface Keyword {
 }
 
 /** The codec of {@link Keyword}, with its binary & JSON functions. */
-export declare const Keyword: pp.Struct<Keyword>;
+export declare const Keyword: pp.Struct<Keyword, KeywordRef>;
+
+/** The read-only fields of {@link Keyword}, which its native value & its forms have. */
+export interface KeywordView {
+  /** The field. */
+  readonly deprecated: boolean;
+}
+
+/** A ref of an encoded {@link Keyword}, which reads each field when it is got. */
+export declare class KeywordRef extends pp.PacketRef<Keyword> implements KeywordView {
+  protected get $type(): pp.Struct<Keyword, KeywordRef>;
+
+  /** The field. */
+  get deprecated(): boolean;
+}
+
+/** A ref of an encoded {@link Keyword} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class KeywordMut extends KeywordRef {
+  get deprecated(): boolean;
+  set deprecated(value: boolean);
+}
+
+/** A buf of an encoded {@link Keyword}, which owns its bytes & sets each field. */
+export declare class KeywordBuf extends KeywordMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}

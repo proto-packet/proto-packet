@@ -19,6 +19,7 @@ import io.github.protopacket.types.ByteList;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant that holds itself, with a case of each kind that is a level below it.
@@ -42,11 +43,11 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface Fruit extends Packet, Comparable<Fruit> {
+public sealed interface Fruit extends Packet, Comparable<Fruit>, FruitView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<Fruit> CODEC = Named.variant(Fruit::decode, Fruit::readJson);
+    Codec<Fruit> CODEC = Named.variant(Fruit::decode, FruitRef::validate, Fruit::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -54,6 +55,31 @@ public sealed interface Fruit extends Packet, Comparable<Fruit> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Integer> asSeed() {
+        return this instanceof Seed that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<levels.structs.Leaf> asLeaf() {
+        return this instanceof Leaf that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<levels.structs.Bud> asBud() {
+        return this instanceof Bud that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<List<levels.structs.Bud>> asBuds() {
+        return this instanceof Buds that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Fruit> asInner() {
+        return this instanceof Inner that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(Fruit other) {

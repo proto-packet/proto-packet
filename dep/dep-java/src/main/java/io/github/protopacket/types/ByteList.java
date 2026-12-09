@@ -3,31 +3,44 @@ package io.github.protopacket.types;
 import io.github.protopacket.Writer;
 import io.github.protopacket.json.JsonWriter;
 
+import java.nio.ByteBuffer;
 import java.util.AbstractList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Objects;
 import java.util.RandomAccess;
 
 /**
  * An immutable list of {@code byte} values, which are stored without boxing.
  *
- * <p>The {@link #getByte(int)} function gets a value without boxing it.
+ * <p>The {@link #getByte(int)} function gets a value without boxing it. The list of the bytes of a
+ * ref is a view of its bytes.
  */
 public final class ByteList extends AbstractList<Byte> implements RandomAccess {
 
     /** The empty list. */
-    private static final ByteList EMPTY = new ByteList(new byte[0]);
+    private static final ByteList EMPTY = new ByteList(new byte[0], 0, 0);
 
-    /** The values. */
+    /** The array of the values. */
     private final byte[] values;
 
+    /** The index of the first value in the array. */
+    private final int from;
+
+    /** The number of values. */
+    private final int size;
+
     /**
-     * Creates a new list of the {@code values}, which it owns.
+     * Creates a new list of the values of the array from the index {@code from} to {@code to}.
      *
-     * @param values the values
+     * @param values the array
+     * @param from the index of the first value
+     * @param to the index after the last value
      */
-    private ByteList(byte[] values) {
+    private ByteList(byte[] values, int from, int to) {
         this.values = values;
+        this.from = from;
+        this.size = to - from;
     }
 
     /**
@@ -88,17 +101,34 @@ public final class ByteList extends AbstractList<Byte> implements RandomAccess {
      * @return the list
      */
     public static ByteList wrap(byte[] values) {
-        return values.length == 0 ? EMPTY : new ByteList(values);
+        return wrap(values, 0, values.length);
+    }
+
+    /**
+     * Creates a list of the {@code values} from the index {@code from} to {@code to}, without
+     * copying them.
+     *
+     * <p>The list views the array, which must not be changed after.
+     *
+     * @param values the values
+     * @param from the index of the first value
+     * @param to the index after the last value
+     * @return the list
+     * @throws IndexOutOfBoundsException if the indexes are not a range of the array
+     */
+    public static ByteList wrap(byte[] values, int from, int to) {
+        Objects.checkFromToIndex(from, to, values.length);
+        return from == to ? EMPTY : new ByteList(values, from, to);
     }
 
     @Override
     public int size() {
-        return this.values.length;
+        return this.size;
     }
 
     @Override
     public Byte get(int index) {
-        return this.values[index];
+        return getByte(index);
     }
 
     /**
@@ -108,7 +138,7 @@ public final class ByteList extends AbstractList<Byte> implements RandomAccess {
      * @return the value
      */
     public byte getByte(int index) {
-        return this.values[index];
+        return this.values[this.from + Objects.checkIndex(index, this.size)];
     }
 
     /**
@@ -117,7 +147,16 @@ public final class ByteList extends AbstractList<Byte> implements RandomAccess {
      * @return the values
      */
     public byte[] toByteArray() {
-        return this.values.clone();
+        return Arrays.copyOfRange(this.values, this.from, this.from + this.size);
+    }
+
+    /**
+     * Gets a read-only buffer of the values, without copying them.
+     *
+     * @return the buffer, from its first value to its last
+     */
+    public ByteBuffer asByteBuffer() {
+        return ByteBuffer.wrap(this.values, this.from, this.size).slice().asReadOnlyBuffer();
     }
 
     /**
@@ -126,7 +165,7 @@ public final class ByteList extends AbstractList<Byte> implements RandomAccess {
      * @param writer the writer
      */
     public void writeTo(Writer writer) {
-        writer.writeBytes(this.values);
+        writer.writeBytes(this.values, this.from, this.size);
     }
 
     /**
@@ -135,13 +174,19 @@ public final class ByteList extends AbstractList<Byte> implements RandomAccess {
      * @param writer the writer
      */
     public void writeBase64(JsonWriter writer) {
-        writer.base64(this.values, 0, this.values.length);
+        writer.base64(this.values, this.from, this.size);
     }
 
     @Override
     public boolean equals(Object other) {
         if (other instanceof ByteList list) {
-            return Arrays.equals(this.values, list.values);
+            return Arrays.equals(
+                    this.values,
+                    this.from,
+                    this.from + this.size,
+                    list.values,
+                    list.from,
+                    list.from + list.size);
         }
         return super.equals(other);
     }
@@ -149,8 +194,8 @@ public final class ByteList extends AbstractList<Byte> implements RandomAccess {
     @Override
     public int hashCode() {
         int hash = 1;
-        for (byte value : this.values) {
-            hash = 31 * hash + Byte.hashCode(value);
+        for (int index = this.from; index < this.from + this.size; index++) {
+            hash = 31 * hash + Byte.hashCode(this.values[index]);
         }
         return hash;
     }

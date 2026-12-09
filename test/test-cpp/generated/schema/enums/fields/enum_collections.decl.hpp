@@ -9,6 +9,8 @@
 
 namespace enums::fields {
 
+class EnumCollectionsBuf;
+
 /// A struct with collections of enums.
 ///
 /// ```pps
@@ -46,6 +48,173 @@ inline bool operator==(const EnumCollections& a, const EnumCollections& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const EnumCollections& a, const EnumCollections& b);
 
+/// A view of an encoded `EnumCollections`, whose bytes were checked like decoding.
+class EnumCollectionsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EnumCollectionsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EnumCollectionsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `EnumCollections`.
+    EnumCollections decode() const;
+
+    /// Copies the bytes to a buf.
+    EnumCollectionsBuf to_buf() const;
+
+    /// A list of enums.
+    proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Color>> one() const noexcept;
+
+    /// An array of enums.
+    proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Color>> two() const noexcept;
+
+    /// A map of enum keys & values.
+    proto_packet::MapRef<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>> three() const noexcept;
+
+    /// An optional array of enums.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Level>>> four() const noexcept;
+
+private:
+    friend class proto_packet::Result<EnumCollectionsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EnumCollectionsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `EnumCollections` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class EnumCollectionsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EnumCollectionsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EnumCollectionsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    EnumCollectionsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `EnumCollections`.
+    EnumCollections decode() const;
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+private:
+    friend class proto_packet::Result<EnumCollectionsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EnumCollectionsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `EnumCollections` that owns its bytes, which were checked like decoding.
+class EnumCollectionsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EnumCollectionsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `EnumCollections`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<EnumCollectionsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EnumCollectionsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    EnumCollectionsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    EnumCollectionsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `EnumCollections`.
+    EnumCollections decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+private:
+    friend class proto_packet::Result<EnumCollectionsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    EnumCollectionsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `EnumCollections` to encode, whose values can be borrowed.
+struct EnumCollectionsBuilder {
+    /// A list of enums.
+    proto_packet::build::List<::enums::colors::Color> one;
+
+    /// An array of enums.
+    proto_packet::build::List<::enums::colors::Color> two;
+
+    /// A map of enum keys & values.
+    proto_packet::build::Map<::enums::colors::Level, ::enums::colors::Color> three;
+
+    /// An optional array of enums.
+    std::optional<proto_packet::build::List<::enums::colors::Level>> four;
+};
+
 } // namespace enums::fields
 
 namespace proto_packet::codec {
@@ -54,12 +223,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::enums::fields::EnumCollections> : Traits {
     using Value = ::enums::fields::EnumCollections;
+    using Ref = ::enums::fields::EnumCollectionsRef;
+    using Builder = ::enums::fields::EnumCollectionsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

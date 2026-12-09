@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Structs.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FunctionNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.FunctionNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.FunctionNames>
+public sealed partial class FunctionNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.FunctionNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.FunctionNames>, global::ProtoPacket.Test.Structs.Names.IFunctionNamesView
 {
     /// <summary>
     /// A field named like a constructor.
@@ -52,6 +52,12 @@ public sealed partial class FunctionNames : global::System.IEquatable<global::Pr
     /// A field named like the function that converts a value.
     /// </summary>
     public required byte Into { get; set; }
+
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.New => New;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Decode_ => Decode_;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.AsBytes => AsBytes;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Min => Min;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Into => Into;
 
     /// <summary>
     /// Encodes the value.
@@ -193,7 +199,7 @@ public sealed partial class FunctionNames : global::System.IEquatable<global::Pr
 /// <summary>
 /// The codec of <see cref="FunctionNames"/>.
 /// </summary>
-public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Names.FunctionNames>
+public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Names.FunctionNames, global::ProtoPacket.Test.Structs.Names.FunctionNamesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -228,6 +234,28 @@ public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.ICodec<gl
             Min = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(3, 1), levels),
             Into = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(4, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 5);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(1, 1), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(2, 1), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(3, 1), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(4, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.FunctionNamesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Names.FunctionNamesRef(source);
     }
 
     /// <summary>
@@ -368,4 +396,403 @@ public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.ICodec<gl
             Into = field4.Required("into"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="FunctionNames"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct FunctionNamesRef : global::ProtoPacket.Test.Structs.Names.IFunctionNamesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FunctionNamesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field named like a constructor.
+    /// </summary>
+    public byte New => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    /// <summary>
+    /// A field named like the function that decodes an encoded struct.
+    /// </summary>
+    public byte Decode_ => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(1, 1));
+
+    /// <summary>
+    /// A field named like the function that gets the bytes of an encoded struct.
+    /// </summary>
+    public byte AsBytes => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(2, 1));
+
+    /// <summary>
+    /// A field named like the function that gets the smaller of two values.
+    /// </summary>
+    public byte Min => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(3, 1));
+
+    /// <summary>
+    /// A field named like the function that converts a value.
+    /// </summary>
+    public byte Into => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(4, 1));
+
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.New => New;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Decode_ => Decode_;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.AsBytes => AsBytes;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Min => Min;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Into => Into;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.FunctionNamesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Names.FunctionNames, global::ProtoPacket.Test.Structs.Names.FunctionNamesRef, global::ProtoPacket.Test.Structs.Names.FunctionNamesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.FunctionNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Names.FunctionNames, global::ProtoPacket.Test.Structs.Names.FunctionNamesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="FunctionNames"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Structs.Names.IFunctionNamesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private FunctionNamesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.New => AsRef().New;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Decode_ => AsRef().Decode_;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.AsBytes => AsRef().AsBytes;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Min => AsRef().Min;
+    byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Into => AsRef().Into;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static FunctionNamesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Names.FunctionNames, global::ProtoPacket.Test.Structs.Names.FunctionNamesRef, global::ProtoPacket.Test.Structs.Names.FunctionNamesCodec>(bytes);
+        return new FunctionNamesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static FunctionNamesBuf From(global::ProtoPacket.Test.Structs.Names.FunctionNames value)
+    {
+        return new FunctionNamesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.FunctionNames, global::ProtoPacket.Test.Structs.Names.FunctionNamesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static FunctionNamesBuf From(global::ProtoPacket.Test.Structs.Names.FunctionNamesRef value)
+    {
+        return new FunctionNamesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.FunctionNamesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.FunctionNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.FunctionNamesMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.FunctionNamesMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.FunctionNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Names.FunctionNames, global::ProtoPacket.Test.Structs.Names.FunctionNamesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>new</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNew(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>decode</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetDecode_(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 1, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>as_bytes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetAsBytes(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 2, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>min</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetMin(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 3, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>into</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetInto(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 4, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="FunctionNames"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct FunctionNamesMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FunctionNamesMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.FunctionNamesMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Names.FunctionNames, global::ProtoPacket.Test.Structs.Names.FunctionNamesRef, global::ProtoPacket.Test.Structs.Names.FunctionNamesCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Names.FunctionNamesMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.FunctionNamesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.FunctionNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>new</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNew(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>decode</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetDecode_(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(1, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>as_bytes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetAsBytes(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(2, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>min</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetMin(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(3, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>into</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetInto(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(4, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="FunctionNames"/>, from the values of the program.
+/// </summary>
+public readonly struct FunctionNamesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder>
+{
+    /// <summary>
+    /// A field named like a constructor.
+    /// </summary>
+    public required byte New { get; init; }
+
+    /// <summary>
+    /// A field named like the function that decodes an encoded struct.
+    /// </summary>
+    public required byte Decode_ { get; init; }
+
+    /// <summary>
+    /// A field named like the function that gets the bytes of an encoded struct.
+    /// </summary>
+    public required byte AsBytes { get; init; }
+
+    /// <summary>
+    /// A field named like the function that gets the smaller of two values.
+    /// </summary>
+    public required byte Min { get; init; }
+
+    /// <summary>
+    /// A field named like the function that converts a value.
+    /// </summary>
+    public required byte Into { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder>.Size => 5;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder, global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder, global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder From(global::ProtoPacket.Test.Structs.Names.FunctionNames value)
+    {
+        return new global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder
+        {
+            New = value.New,
+            Decode_ = value.Decode_,
+            AsBytes = value.AsBytes,
+            Min = value.Min,
+            Into = value.Into,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Names.FunctionNamesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.New, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Decode_, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.AsBytes, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Min, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Into, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="FunctionNames"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IFunctionNamesView
+{
+    /// <summary>
+    /// A field named like a constructor.
+    /// </summary>
+    byte New { get; }
+
+    /// <summary>
+    /// A field named like the function that decodes an encoded struct.
+    /// </summary>
+    byte Decode_ { get; }
+
+    /// <summary>
+    /// A field named like the function that gets the bytes of an encoded struct.
+    /// </summary>
+    byte AsBytes { get; }
+
+    /// <summary>
+    /// A field named like the function that gets the smaller of two values.
+    /// </summary>
+    byte Min { get; }
+
+    /// <summary>
+    /// A field named like the function that converts a value.
+    /// </summary>
+    byte Into { get; }
 }

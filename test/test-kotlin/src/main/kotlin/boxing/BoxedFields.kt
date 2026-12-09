@@ -42,17 +42,17 @@ import io.github.protopacket.types.ShortList
 class BoxedFields
 private constructor(
     /** A boxed struct field. */
-    val one: Point,
+    override val one: Point,
     /** An optional boxed struct field. */
-    val two: Point?,
+    override val two: Point?,
     /** A boxed array field. */
-    val three: ShortList,
+    override val three: ShortList,
     /** An optional boxed array field. */
-    val four: List<String>?,
+    override val four: List<String>?,
     /** A boxed enum field. */
-    val five: Color,
+    override val five: Color,
     unit: Unit,
-) : Packet, Comparable<BoxedFields> {
+) : Packet, Comparable<BoxedFields>, BoxedFieldsView {
     /** Creates a new [BoxedFields]. */
     constructor(
         one: Point,
@@ -188,7 +188,16 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<BoxedFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<BoxedFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    BoxedFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val THREE_CODEC: Codec<ShortList> = Lists.u16List(3)
         private val FOUR_CODEC: Codec<List<String>> = Containers.array(Scalars.STRING, 2)

@@ -11,7 +11,7 @@ namespace ProtoPacket.Test.Structs.Empty_;
 /// struct Empty {}
 /// </code>
 /// </summary>
-public sealed partial class Empty : global::System.IEquatable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::System.IComparable<global::ProtoPacket.Test.Structs.Empty_.Empty>
+public sealed partial class Empty : global::System.IEquatable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::System.IComparable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Test.Structs.Empty_.IEmptyView
 {
     /// <summary>
     /// Encodes the value.
@@ -153,7 +153,7 @@ public sealed partial class Empty : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Empty"/>.
 /// </summary>
-public readonly struct EmptyCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Empty_.Empty>
+public readonly struct EmptyCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -176,6 +176,23 @@ public readonly struct EmptyCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
         global::ProtoPacket.Codecs.Check.Exact(source, 0);
         return new global::ProtoPacket.Test.Structs.Empty_.Empty();
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 0);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Empty_.EmptyRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Empty_.EmptyRef(source);
     }
 
     /// <summary>
@@ -226,4 +243,225 @@ public readonly struct EmptyCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
         }
         return new global::ProtoPacket.Test.Structs.Empty_.Empty();
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Empty"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct EmptyRef : global::ProtoPacket.Test.Structs.Empty_.IEmptyView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal EmptyRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Empty_.EmptyRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.Empty Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Empty"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class EmptyBuf : global::ProtoPacket.Test.Structs.Empty_.IEmptyView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private EmptyBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static EmptyBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(bytes);
+        return new EmptyBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static EmptyBuf From(global::ProtoPacket.Test.Structs.Empty_.Empty value)
+    {
+        return new EmptyBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static EmptyBuf From(global::ProtoPacket.Test.Structs.Empty_.EmptyRef value)
+    {
+        return new EmptyBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.EmptyRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Empty_.EmptyRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.EmptyMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Empty_.EmptyMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.Empty Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Empty"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct EmptyMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal EmptyMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Empty_.EmptyMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Empty_.EmptyMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.EmptyRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Empty_.EmptyRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Empty"/>, from the values of the program.
+/// </summary>
+public readonly struct EmptyBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>
+{
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>.Size => 0;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder From(global::ProtoPacket.Test.Structs.Empty_.Empty value)
+    {
+        return new global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder();
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Empty"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IEmptyView
+{
 }

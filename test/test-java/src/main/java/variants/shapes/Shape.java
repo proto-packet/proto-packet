@@ -19,6 +19,7 @@ import io.github.protopacket.types.ByteList;
 import structs.nested.Point;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A shape, with the tag number &amp; the name of a removed case reserved.
@@ -42,11 +43,11 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface Shape extends Packet, Comparable<Shape> {
+public sealed interface Shape extends Packet, Comparable<Shape>, ShapeView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<Shape> CODEC = Named.variant(Shape::decode, Shape::readJson);
+    Codec<Shape> CODEC = Named.variant(Shape::decode, ShapeRef::validate, Shape::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -54,6 +55,26 @@ public sealed interface Shape extends Packet, Comparable<Shape> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Integer> asCircle() {
+        return this instanceof Circle that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Point> asSquare() {
+        return this instanceof Square that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<String> asText() {
+        return this instanceof Text that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Boolean> asFlag() {
+        return this instanceof Flag that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(Shape other) {

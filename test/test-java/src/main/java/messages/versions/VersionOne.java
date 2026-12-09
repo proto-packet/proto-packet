@@ -34,12 +34,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class VersionOne implements Packet, Comparable<VersionOne> {
+public final class VersionOne implements Packet, Comparable<VersionOne>, VersionOneView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<VersionOne> CODEC =
-            Named.message(VersionOne::decode, VersionOne::readJson);
+            Named.message(VersionOne::decode, VersionOneRef::validate, VersionOne::readJson);
 
     private int id;
     private boolean hasId;

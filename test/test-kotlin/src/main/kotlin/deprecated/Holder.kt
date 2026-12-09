@@ -26,8 +26,8 @@ import io.github.protopacket.json.JsonWriter
 @Suppress("DEPRECATION")
 class Holder(
     /** The point. */
-    val point: OldPoint
-) : Packet, Comparable<Holder> {
+    override val point: OldPoint
+) : Packet, Comparable<Holder>, HolderView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(point: OldPoint = this.point): Holder = Holder(point)
 
@@ -69,7 +69,14 @@ class Holder(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Holder> = Named.struct(1, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Holder> =
+            Named.struct(
+                1,
+                ::decode,
+                { bytes, start, end, levels_ -> HolderRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

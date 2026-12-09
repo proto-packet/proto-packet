@@ -42,6 +42,109 @@ inline std::strong_ordering operator<=>(const MapFields& a, const MapFields& b) 
     return proto_packet::compare(a.seven, b.seven);
 }
 
+inline proto_packet::Result<MapFieldsRef> MapFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::maps::MapFields>, MapFieldsRef>(bytes);
+}
+
+inline MapFields MapFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::maps::MapFields>>(encoded_);
+}
+
+inline MapFieldsBuf MapFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<MapFieldsBuf>(encoded_);
+}
+
+inline proto_packet::MapRef<proto_packet::codec::U32, proto_packet::codec::U64> MapFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::U64>>(proto_packet::codec::entry_at(encoded_.subspan(1), 7, 0));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::String> MapFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::String>>(proto_packet::codec::entry_at(encoded_.subspan(1), 7, 1));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>> MapFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 7, 2));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>> MapFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 7, 3));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>> MapFieldsRef::five() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 7, 4));
+}
+
+inline std::optional<proto_packet::MapRef<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>> MapFieldsRef::six() const noexcept {
+    if ((encoded_[0] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 7, 5));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>> MapFieldsRef::seven() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 7, 6));
+}
+
+inline proto_packet::Result<MapFieldsMut> MapFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::maps::MapFields>, MapFieldsMut>(bytes);
+}
+
+inline MapFields MapFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<MapFieldsBuf> MapFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::maps::MapFields>, MapFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<MapFieldsBuf> MapFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::maps::MapFields>, MapFieldsBuf>(source);
+}
+
+inline MapFields MapFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::U64>>(encoded_, 1, 7, 0, value);
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::String>>(encoded_, 1, 7, 1, value);
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>>>(encoded_, 1, 7, 2, value);
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>>>(encoded_, 1, 7, 3, value);
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_five(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>>>(encoded_, 1, 7, 4, value);
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_six(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>>(encoded_, 1, 7, 5, value, 0, 1U);
+}
+
+inline void MapFieldsBuf::clear_six() {
+    proto_packet::codec::clear_entry(encoded_, 1, 7, 5, 0, 1U);
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_seven(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_, 1, 7, 6, value);
+}
+
 } // namespace structs::maps
 
 namespace proto_packet::codec {
@@ -204,6 +307,88 @@ inline Error Type<::structs::maps::MapFields>::read_json(JsonReader& in, Value& 
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::maps::MapFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 25); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_padding(p[0], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(1), 7);
+    if (const Error error = check_entry<MapCodec<U32, U64>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<String, String>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<Type<::structs::nested::Point>, Type<::structs::types::SpecialTypes>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<List<U8>, List<String>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<U8, MapCodec<U8, Bool>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<MapCodec<UuidCodec, Array<F32, 2>>>(entries, (p[0] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<U32, Type<::structs::empty::Empty>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::maps::MapFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 25;
+    if (const Error error = measure_source<MapCodec<U32, U64>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<String, String>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<Type<::structs::nested::Point>, Type<::structs::types::SpecialTypes>>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<List<U8>, List<String>>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<U8, MapCodec<U8, Bool>>>(value.five, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<MapCodec<UuidCodec, Array<F32, 2>>>(value.six, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<U32, Type<::structs::empty::Empty>>>(value.seven, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::maps::MapFields>::write(const Builder& value, std::uint8_t* out) {
+    out[0] = static_cast<std::uint8_t>((value.six ? 1U : 0U));
+    EntryWriter entries(out + 1, 7);
+    entries.end(write_source<MapCodec<U32, U64>>(value.one, entries.out()));
+    entries.end(write_source<MapCodec<String, String>>(value.two, entries.out()));
+    entries.end(write_source<MapCodec<Type<::structs::nested::Point>, Type<::structs::types::SpecialTypes>>>(value.three, entries.out()));
+    entries.end(write_source<MapCodec<List<U8>, List<String>>>(value.four, entries.out()));
+    entries.end(write_source<MapCodec<U8, MapCodec<U8, Bool>>>(value.five, entries.out()));
+    entries.end(write_slot_source<MapCodec<UuidCodec, Array<F32, 2>>>(value.six, entries.out()));
+    entries.end(write_source<MapCodec<U32, Type<::structs::empty::Empty>>>(value.seven, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

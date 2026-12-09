@@ -14,6 +14,9 @@ import proto_packet as pp
 VECTORS: Path = Path(__file__).parents[2] / "vectors" / "encodings.jsonl"
 """The test vectors the Rust tests record, which every language checks."""
 
+RENAMES: dict[str, str] = {"renames.NodeRef": "renames.NodeLink"}
+"""The types renamed in Python, by their names in the schema."""
+
 
 @dataclass(frozen=True)
 class Vector:
@@ -28,12 +31,17 @@ class Vector:
     data: bytes
     """The encoded bytes."""
 
+    def form(self, form: str) -> type[Any]:
+        """Gets the class of the `form` of the type. (ex: `Ref`)"""
+        type_name: str = RENAMES.get(self.type_name, self.type_name)
+        mod_path, _, name = type_name.rpartition(".")
+        module: Any = importlib.import_module(f"proto_packet_test.{mod_path}")
+        cls: type[Any] = getattr(module, name + form)
+        return cls
+
     def type(self) -> type[Any]:
         """Gets the class of the type, in the generated package of the test schema."""
-        mod_path, _, name = self.type_name.rpartition(".")
-        module: Any = importlib.import_module(f"proto_packet_test.{mod_path}")
-        cls: type[Any] = getattr(module, name)
-        return cls
+        return self.form("")
 
 
 def vectors() -> list[Vector]:

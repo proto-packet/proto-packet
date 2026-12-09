@@ -34,11 +34,12 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class Glyph implements Packet, Comparable<Glyph> {
+public final class Glyph implements Packet, Comparable<Glyph>, GlyphView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Glyph> CODEC = Named.struct(28, Glyph::decode, Glyph::readJson);
+    public static final Codec<Glyph> CODEC =
+            Named.struct(28, Glyph::decode, GlyphRef::validate, Glyph::readJson);
 
     private int character;
     private double width;

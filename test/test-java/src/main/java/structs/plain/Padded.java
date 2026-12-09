@@ -26,11 +26,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Padded implements Packet, Comparable<Padded> {
+public final class Padded implements Packet, Comparable<Padded>, PaddedView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Padded> CODEC = Named.struct(5, Padded::decode, Padded::readJson);
+    public static final Codec<Padded> CODEC =
+            Named.struct(5, Padded::decode, PaddedRef::validate, Padded::readJson);
 
     private byte small;
     private int large;

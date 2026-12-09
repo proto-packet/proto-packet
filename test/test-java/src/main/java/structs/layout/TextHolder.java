@@ -32,12 +32,16 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class TextHolder implements Packet, Comparable<TextHolder> {
+public final class TextHolder implements Packet, Comparable<TextHolder>, TextHolderView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<TextHolder> CODEC =
-            Named.struct(Codec.VARIABLE, TextHolder::decode, TextHolder::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    TextHolder::decode,
+                    TextHolderRef::validate,
+                    TextHolder::readJson);
 
     private byte id;
     private Texts texts;

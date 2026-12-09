@@ -32,12 +32,16 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class MessageFields implements Packet, Comparable<MessageFields> {
+public final class MessageFields implements Packet, Comparable<MessageFields>, MessageFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<MessageFields> CODEC =
-            Named.struct(Codec.VARIABLE, MessageFields::decode, MessageFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    MessageFields::decode,
+                    MessageFieldsRef::validate,
+                    MessageFields::readJson);
 
     private Label one;
     private Label two;

@@ -86,3 +86,108 @@ func (v *Empty) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Exit()
 }
+
+// EmptyRef is a view of the encoded bytes of a [Empty], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type EmptyRef []byte
+
+// NewEmptyRef checks the bytes of a struct like its decoding, & views them.
+func NewEmptyRef(b []byte) (EmptyRef, error) {
+	if err := EmptyRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EmptyRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r EmptyRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 0); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Decode decodes the struct.
+func (r EmptyRef) Decode() Empty {
+	var v Empty
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r EmptyRef) Buf() EmptyBuf {
+	return EmptyBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r EmptyRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r EmptyRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EmptyBuf owns the encoded bytes of a [Empty], which its setters change.
+type EmptyBuf struct {
+	b []byte
+}
+
+// NewEmptyBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewEmptyBuf(b []byte) (EmptyBuf, error) {
+	r, err := NewEmptyRef(b)
+	if err != nil {
+		return EmptyBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EmptyBufOf encodes the struct into a buf.
+func EmptyBufOf(v *Empty) (EmptyBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return EmptyBuf{}, err
+	}
+	return EmptyBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EmptyBuf) Ref() EmptyRef {
+	return EmptyRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *EmptyBuf) Decode() Empty {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EmptyBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EmptyBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// EmptyMut is a view of the encoded bytes of a [Empty], which sets its fixed-size fields in place.
+type EmptyMut []byte
+
+// NewEmptyMut checks the bytes of a struct, & views them to set fields.
+func NewEmptyMut(b []byte) (EmptyMut, error) {
+	if err := EmptyRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EmptyMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m EmptyMut) Ref() EmptyRef {
+	return EmptyRef(m)
+}

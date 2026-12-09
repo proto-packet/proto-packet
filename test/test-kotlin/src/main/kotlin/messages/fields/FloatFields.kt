@@ -34,17 +34,17 @@ import io.github.protopacket.types.UnknownField
 class FloatFields
 private constructor(
     /** An `f32` field. */
-    val one: Float?,
+    override val one: Float?,
     /** An `f64` field. */
-    val two: Double?,
+    override val two: Double?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<FloatFields> {
+) : Packet, Comparable<FloatFields>, FloatFieldsView {
     /** Creates a new [FloatFields]. */
     constructor(
         one: Float? = null,
@@ -152,7 +152,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<FloatFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<FloatFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    FloatFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2)
 

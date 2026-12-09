@@ -49,6 +49,7 @@ const listTree = pp.list(() => Tree);
 export const ListFields = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four', 'five', 'six', 'seven?', 'eight'],
+  ref: () => ListFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -95,6 +96,30 @@ export const ListFields = pp.struct({
       eight: listEmpty.read(r, t7, end, levels - 1),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 1, 7);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    const t3 = r.end(ends, 2);
+    const t4 = r.end(ends, 3);
+    const t5 = r.end(ends, 4);
+    const t6 = r.end(ends, 5);
+    const t7 = r.end(ends, 6);
+    r.unused(start, 1);
+    listU32.check(r, start + 29, t1, levels - 1);
+    listBool.check(r, t1, t2, levels - 1);
+    listString.check(r, t2, t3, levels - 1);
+    listPoint.check(r, t3, t4, levels - 1);
+    listSpecialTypes.check(r, t4, t5, levels - 1);
+    listBytes.check(r, t5, t6, levels - 1);
+    if (r.bit(start, 0)) {
+      listU16.check(r, t6, t7, levels - 1);
+    } else {
+      r.empty(t6, t7);
+    }
+    listEmpty.check(r, t7, end, levels - 1);
+  },
   compare(a, b) {
     let c = listU32.compare(a.one, b.one);
     if (c !== 0) return c;
@@ -140,6 +165,122 @@ export const ListFields = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
+export class ListFieldsRef extends pp.PacketRef {
+  get $type() {
+    return ListFields;
+  }
+
+  get one() {
+    return listU32.view(this.$r, this.$start + 29, this.$r.end(this.$start + 1, 0));
+  }
+
+  get two() {
+    return listBool.view(this.$r, this.$r.end(this.$start + 1, 0), this.$r.end(this.$start + 1, 1));
+  }
+
+  get three() {
+    return listString.view(this.$r, this.$r.end(this.$start + 1, 1), this.$r.end(this.$start + 1, 2));
+  }
+
+  get four() {
+    return listPoint.view(this.$r, this.$r.end(this.$start + 1, 2), this.$r.end(this.$start + 1, 3));
+  }
+
+  get five() {
+    return listSpecialTypes.view(this.$r, this.$r.end(this.$start + 1, 3), this.$r.end(this.$start + 1, 4));
+  }
+
+  get six() {
+    return listBytes.view(this.$r, this.$r.end(this.$start + 1, 4), this.$r.end(this.$start + 1, 5));
+  }
+
+  get seven() {
+    return this.$r.bit(this.$start, 0)
+      ? listU16.view(this.$r, this.$r.end(this.$start + 1, 5), this.$r.end(this.$start + 1, 6))
+      : undefined;
+  }
+
+  get eight() {
+    return listEmpty.view(this.$r, this.$r.end(this.$start + 1, 6), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link ListFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class ListFieldsMut extends ListFieldsRef {}
+
+/** A buf of an encoded {@link ListFields}, which owns its bytes & sets each field. */
+export class ListFieldsBuf extends ListFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(1, 7, 0, listU32, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(1, 7, 1, listBool, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(1, 7, 2, listString, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setTail(1, 7, 3, listPoint, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setTail(1, 7, 4, listSpecialTypes, value);
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$setTail(1, 7, 5, listBytes, value);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$setTail(1, 7, 6, listU16, value, 0, 0);
+  }
+
+  get eight() {
+    return super.eight;
+  }
+
+  set eight(value) {
+    this.$setTail(1, 7, 7, listEmpty, value);
+  }
+}
+
 /**
  * A struct that holds itself through a list.
  *
@@ -156,6 +297,7 @@ export const ListFields = pp.struct({
 export const Tree = pp.struct({
   size: -1,
   fields: ['value', 'children'],
+  ref: () => TreeRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -167,6 +309,11 @@ export const Tree = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 4, 0);
     return { value: r.u32(start), children: listTree.read(r, start + 4, end, levels - 1) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 4, 0);
+    listTree.check(r, start + 4, end, levels - 1);
   },
   compare(a, b) {
     let c = pp.u32.compare(a.value, b.value);
@@ -183,3 +330,45 @@ export const Tree = pp.struct({
     return { value: pp.required(pp.u32, f[0], levels), children: pp.required(listTree, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Tree}, which reads each field when it is got. */
+export class TreeRef extends pp.PacketRef {
+  get $type() {
+    return Tree;
+  }
+
+  get value() {
+    return this.$r.u32(this.$start);
+  }
+
+  get children() {
+    return listTree.view(this.$r, this.$start + 4, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link Tree} in the program's bytes, whose fixed-size fields are set in place. */
+export class TreeMut extends TreeRef {
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Tree}, which owns its bytes & sets each field. */
+export class TreeBuf extends TreeMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get children() {
+    return super.children;
+  }
+
+  set children(value) {
+    this.$setTail(4, 0, 0, listTree, value);
+  }
+}

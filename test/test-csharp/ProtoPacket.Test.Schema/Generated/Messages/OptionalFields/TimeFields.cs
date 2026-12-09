@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Messages.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class TimeFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields>
+public sealed partial class TimeFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields>, global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -59,6 +59,12 @@ public sealed partial class TimeFields : global::System.IEquatable<global::Proto
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    global::ProtoPacket.Option<global::ProtoPacket.Nanotime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.One => One;
+    global::ProtoPacket.Option<global::ProtoPacket.Microtime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Two => Two;
+    global::ProtoPacket.Option<global::ProtoPacket.Millitime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Three => Three;
+    global::ProtoPacket.Option<global::ProtoPacket.Date?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Four => Four;
+    global::ProtoPacket.Option<global::ProtoPacket.Duration?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Five => Five;
 
     /// <summary>
     /// Encodes the value.
@@ -200,7 +206,7 @@ public sealed partial class TimeFields : global::System.IEquatable<global::Proto
 /// <summary>
 /// The codec of <see cref="TimeFields"/>.
 /// </summary>
-public readonly struct TimeFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields>
+public readonly struct TimeFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -281,6 +287,44 @@ public readonly struct TimeFieldsCodec : global::ProtoPacket.Codecs.ICodec<globa
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Nanotime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Microtime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>>.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Millitime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>>.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>>.Validate(field, levels);
+                    break;
+                case 5:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Duration?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef(source);
     }
 
     /// <summary>
@@ -445,4 +489,396 @@ public readonly struct TimeFieldsCodec : global::ProtoPacket.Codecs.ICodec<globa
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="TimeFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TimeFieldsRef : global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TimeFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An optional `nanotime` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Nanotime?> One => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? new global::ProtoPacket.Option<global::ProtoPacket.Nanotime?>(global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Nanotime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>>.ReadRef(value)) : default;
+
+    /// <summary>
+    /// An optional `microtime` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Microtime?> Two => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? new global::ProtoPacket.Option<global::ProtoPacket.Microtime?>(global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Microtime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>>.ReadRef(value)) : default;
+
+    /// <summary>
+    /// An optional `millitime` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Millitime?> Three => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? new global::ProtoPacket.Option<global::ProtoPacket.Millitime?>(global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Millitime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>>.ReadRef(value)) : default;
+
+    /// <summary>
+    /// An optional `date` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Date?> Four => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? new global::ProtoPacket.Option<global::ProtoPacket.Date?>(global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>>.ReadRef(value)) : default;
+
+    /// <summary>
+    /// An optional `duration` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Duration?> Five => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> value) ? new global::ProtoPacket.Option<global::ProtoPacket.Duration?>(global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Duration?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>>.ReadRef(value)) : default;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    global::ProtoPacket.Option<global::ProtoPacket.Nanotime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.One => One;
+    global::ProtoPacket.Option<global::ProtoPacket.Microtime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Two => Two;
+    global::ProtoPacket.Option<global::ProtoPacket.Millitime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Three => Three;
+    global::ProtoPacket.Option<global::ProtoPacket.Date?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Four => Four;
+    global::ProtoPacket.Option<global::ProtoPacket.Duration?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Five => Five;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.OptionalFields.TimeFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="TimeFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TimeFieldsBuf : global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TimeFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Option<global::ProtoPacket.Nanotime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.One => AsRef().One;
+    global::ProtoPacket.Option<global::ProtoPacket.Microtime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Two => AsRef().Two;
+    global::ProtoPacket.Option<global::ProtoPacket.Millitime?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Three => AsRef().Three;
+    global::ProtoPacket.Option<global::ProtoPacket.Date?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Four => AsRef().Four;
+    global::ProtoPacket.Option<global::ProtoPacket.Duration?> global::ProtoPacket.Test.Messages.OptionalFields.ITimeFieldsView.Five => AsRef().Five;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TimeFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsCodec>(bytes);
+        return new TimeFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TimeFieldsBuf From(global::ProtoPacket.Test.Messages.OptionalFields.TimeFields value)
+    {
+        return new TimeFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TimeFieldsBuf From(global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef value)
+    {
+        return new TimeFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.OptionalFields.TimeFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.OptionalFields.TimeFields, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Option<global::ProtoPacket.Nanotime?> value)
+    {
+        if (value.TryGetValue(out global::ProtoPacket.Nanotime? present))
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Nanotime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Option<global::ProtoPacket.Microtime?> value)
+    {
+        if (value.TryGetValue(out global::ProtoPacket.Microtime? present))
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Microtime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Option<global::ProtoPacket.Millitime?> value)
+    {
+        if (value.TryGetValue(out global::ProtoPacket.Millitime? present))
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Millitime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.Option<global::ProtoPacket.Date?> value)
+    {
+        if (value.TryGetValue(out global::ProtoPacket.Date? present))
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Date?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::ProtoPacket.Option<global::ProtoPacket.Duration?> value)
+    {
+        if (value.TryGetValue(out global::ProtoPacket.Duration? present))
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Duration?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>>(ref _bytes, 5, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="TimeFields"/>, from the values of the program.
+/// </summary>
+public readonly struct TimeFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder>
+{
+    /// <summary>
+    /// An optional `nanotime` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Nanotime?> One { get; init; }
+
+    /// <summary>
+    /// An optional `microtime` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Microtime?> Two { get; init; }
+
+    /// <summary>
+    /// An optional `millitime` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Millitime?> Three { get; init; }
+
+    /// <summary>
+    /// An optional `date` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Date?> Four { get; init; }
+
+    /// <summary>
+    /// An optional `duration` field.
+    /// </summary>
+    public global::ProtoPacket.Option<global::ProtoPacket.Duration?> Five { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder From(global::ProtoPacket.Test.Messages.OptionalFields.TimeFields value)
+    {
+        return new global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+            Three = value.Three,
+            Four = value.Four,
+            Five = value.Five,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.OptionalFields.TimeFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.One.HasValue ? 1UL << 0 : 0;
+        bits |= value.Two.HasValue ? 1UL << 1 : 0;
+        bits |= value.Three.HasValue ? 1UL << 2 : 0;
+        bits |= value.Four.HasValue ? 1UL << 3 : 0;
+        bits |= value.Five.HasValue ? 1UL << 4 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.One.TryGetValue(out global::ProtoPacket.Nanotime? value0))
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Nanotime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Nanotime, global::ProtoPacket.Codecs.NanotimeCodec>>(ref writer, value0, levels);
+        }
+        if (value.Two.TryGetValue(out global::ProtoPacket.Microtime? value1))
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Microtime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Microtime, global::ProtoPacket.Codecs.MicrotimeCodec>>(ref writer, value1, levels);
+        }
+        if (value.Three.TryGetValue(out global::ProtoPacket.Millitime? value2))
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Millitime?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Millitime, global::ProtoPacket.Codecs.MillitimeCodec>>(ref writer, value2, levels);
+        }
+        if (value.Four.TryGetValue(out global::ProtoPacket.Date? value3))
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Date?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>>(ref writer, value3, levels);
+        }
+        if (value.Five.TryGetValue(out global::ProtoPacket.Duration? value4))
+        {
+            message.Field(ref writer, 5);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Duration?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Duration, global::ProtoPacket.Codecs.DurationCodec>>(ref writer, value4, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="TimeFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITimeFieldsView
+{
+    /// <summary>
+    /// An optional `nanotime` field.
+    /// </summary>
+    global::ProtoPacket.Option<global::ProtoPacket.Nanotime?> One { get; }
+
+    /// <summary>
+    /// An optional `microtime` field.
+    /// </summary>
+    global::ProtoPacket.Option<global::ProtoPacket.Microtime?> Two { get; }
+
+    /// <summary>
+    /// An optional `millitime` field.
+    /// </summary>
+    global::ProtoPacket.Option<global::ProtoPacket.Millitime?> Three { get; }
+
+    /// <summary>
+    /// An optional `date` field.
+    /// </summary>
+    global::ProtoPacket.Option<global::ProtoPacket.Date?> Four { get; }
+
+    /// <summary>
+    /// An optional `duration` field.
+    /// </summary>
+    global::ProtoPacket.Option<global::ProtoPacket.Duration?> Five { get; }
 }

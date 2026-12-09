@@ -6,6 +6,8 @@
 
 namespace structs::plain {
 
+class GlyphBuf;
+
 /// A struct with fields that are checked in different ways.
 ///
 /// ```pps
@@ -37,6 +39,143 @@ inline bool operator==(const Glyph& a, const Glyph& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Glyph& a, const Glyph& b);
 
+/// A view of an encoded `Glyph`, whose bytes were checked like decoding.
+class GlyphRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GlyphRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GlyphRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Glyph`.
+    Glyph decode() const;
+
+    /// Copies the bytes to a buf.
+    GlyphBuf to_buf() const;
+
+    /// The character.
+    char32_t character() const noexcept;
+
+    /// The width.
+    double width() const noexcept;
+
+    /// The id.
+    proto_packet::Uuid id() const noexcept;
+
+private:
+    friend class proto_packet::Result<GlyphRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    GlyphRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Glyph` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class GlyphMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GlyphMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GlyphMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    GlyphRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Glyph`.
+    Glyph decode() const;
+
+    /// Sets the `character` field.
+    proto_packet::Error set_character(char32_t value);
+
+    /// Sets the `width` field.
+    proto_packet::Error set_width(double value);
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(proto_packet::Uuid value);
+
+private:
+    friend class proto_packet::Result<GlyphMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    GlyphMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Glyph` that owns its bytes, which were checked like decoding.
+class GlyphBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<GlyphBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Glyph`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<GlyphBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    GlyphBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    GlyphRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    GlyphMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Glyph`.
+    Glyph decode() const;
+
+    /// Sets the `character` field.
+    proto_packet::Error set_character(char32_t value);
+
+    /// Sets the `width` field.
+    proto_packet::Error set_width(double value);
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(proto_packet::Uuid value);
+
+private:
+    friend class proto_packet::Result<GlyphBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    GlyphBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -45,6 +184,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::plain::Glyph> : FixedTraits<28> {
     using Value = ::structs::plain::Glyph;
+    using Ref = ::structs::plain::GlyphRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -52,6 +192,8 @@ struct Type<::structs::plain::Glyph> : FixedTraits<28> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

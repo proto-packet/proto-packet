@@ -26,6 +26,7 @@ const mapStringU8 = pp.map(pp.string, pp.u8);
  */
 export const GeneralFields = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?', 'four:4?'],
+  ref: () => GeneralFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, GeneralFields.tags);
@@ -76,6 +77,26 @@ export const GeneralFields = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.bool(m.fixed(1));
+          break;
+        case 2:
+          m.fixed(16);
+          break;
+        case 3:
+          r.char(m.fixed(4));
+          break;
+        case 4:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -101,6 +122,69 @@ export const GeneralFields = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link GeneralFields}, which finds each field when it is got. */
+export class GeneralFieldsRef extends pp.MessageRef {
+  get $type() {
+    return GeneralFields;
+  }
+
+  get one() {
+    return this.$get(1, pp.bool);
+  }
+
+  get two() {
+    return this.$get(2, pp.uuid);
+  }
+
+  get three() {
+    return this.$get(3, pp.char);
+  }
+
+  get four() {
+    return this.$get(4, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link GeneralFields}, which owns its bytes & sets each field. */
+export class GeneralFieldsBuf extends GeneralFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, pp.bool, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, pp.uuid, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, pp.char, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$set(4, pp.string, value);
+  }
+}
 
 /**
  * A message with integer fields.
@@ -152,6 +236,7 @@ export const IntegerFields = pp.message({
     'nine:9?',
     'ten:10?',
   ],
+  ref: () => IntegerFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, IntegerFields.tags);
@@ -250,6 +335,44 @@ export const IntegerFields = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(1);
+          break;
+        case 2:
+          m.fixed(2);
+          break;
+        case 3:
+          m.fixed(4);
+          break;
+        case 4:
+          m.fixed(8);
+          break;
+        case 5:
+          m.fixed(16);
+          break;
+        case 6:
+          m.fixed(1);
+          break;
+        case 7:
+          m.fixed(2);
+          break;
+        case 8:
+          m.fixed(4);
+          break;
+        case 9:
+          m.fixed(8);
+          break;
+        case 10:
+          m.fixed(16);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -300,6 +423,141 @@ export const IntegerFields = pp.message({
   },
 });
 
+/** A ref of an encoded {@link IntegerFields}, which finds each field when it is got. */
+export class IntegerFieldsRef extends pp.MessageRef {
+  get $type() {
+    return IntegerFields;
+  }
+
+  get one() {
+    return this.$get(1, pp.u8);
+  }
+
+  get two() {
+    return this.$get(2, pp.u16);
+  }
+
+  get three() {
+    return this.$get(3, pp.u32);
+  }
+
+  get four() {
+    return this.$get(4, pp.u64);
+  }
+
+  get five() {
+    return this.$get(5, pp.u128);
+  }
+
+  get six() {
+    return this.$get(6, pp.i8);
+  }
+
+  get seven() {
+    return this.$get(7, pp.i16);
+  }
+
+  get eight() {
+    return this.$get(8, pp.i32);
+  }
+
+  get nine() {
+    return this.$get(9, pp.i64);
+  }
+
+  get ten() {
+    return this.$get(10, pp.i128);
+  }
+}
+
+/** A buf of an encoded {@link IntegerFields}, which owns its bytes & sets each field. */
+export class IntegerFieldsBuf extends IntegerFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, pp.u8, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, pp.u16, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, pp.u32, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$set(4, pp.u64, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$set(5, pp.u128, value);
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$set(6, pp.i8, value);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$set(7, pp.i16, value);
+  }
+
+  get eight() {
+    return super.eight;
+  }
+
+  set eight(value) {
+    this.$set(8, pp.i32, value);
+  }
+
+  get nine() {
+    return super.nine;
+  }
+
+  set nine(value) {
+    this.$set(9, pp.i64, value);
+  }
+
+  get ten() {
+    return super.ten;
+  }
+
+  set ten(value) {
+    this.$set(10, pp.i128, value);
+  }
+}
+
 /**
  * A message with float fields.
  *
@@ -315,6 +573,7 @@ export const IntegerFields = pp.message({
  */
 export const FloatFields = pp.message({
   fields: ['one:1?', 'two:2?'],
+  ref: () => FloatFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, FloatFields.tags);
@@ -349,6 +608,20 @@ export const FloatFields = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.f32(m.fixed(4));
+          break;
+        case 2:
+          r.f64(m.fixed(8));
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -363,6 +636,45 @@ export const FloatFields = pp.message({
     return { one: pp.field(pp.f32, f[0], levels), two: pp.field(pp.f64, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link FloatFields}, which finds each field when it is got. */
+export class FloatFieldsRef extends pp.MessageRef {
+  get $type() {
+    return FloatFields;
+  }
+
+  get one() {
+    return this.$get(1, pp.f32);
+  }
+
+  get two() {
+    return this.$get(2, pp.f64);
+  }
+}
+
+/** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
+export class FloatFieldsBuf extends FloatFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, pp.f32, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, pp.f64, value);
+  }
+}
 
 /**
  * A message with time fields.
@@ -388,6 +700,7 @@ export const FloatFields = pp.message({
  */
 export const TimeFields = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?', 'four:4?', 'five:5?'],
+  ref: () => TimeFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, TimeFields.tags);
@@ -446,6 +759,29 @@ export const TimeFields = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(8);
+          break;
+        case 2:
+          m.fixed(8);
+          break;
+        case 3:
+          m.fixed(8);
+          break;
+        case 4:
+          m.fixed(4);
+          break;
+        case 5:
+          m.fixed(8);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -476,6 +812,81 @@ export const TimeFields = pp.message({
   },
 });
 
+/** A ref of an encoded {@link TimeFields}, which finds each field when it is got. */
+export class TimeFieldsRef extends pp.MessageRef {
+  get $type() {
+    return TimeFields;
+  }
+
+  get one() {
+    return this.$get(1, pp.nanotime);
+  }
+
+  get two() {
+    return this.$get(2, pp.microtime);
+  }
+
+  get three() {
+    return this.$get(3, pp.millitime);
+  }
+
+  get four() {
+    return this.$get(4, pp.date);
+  }
+
+  get five() {
+    return this.$get(5, pp.duration);
+  }
+}
+
+/** A buf of an encoded {@link TimeFields}, which owns its bytes & sets each field. */
+export class TimeFieldsBuf extends TimeFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, pp.nanotime, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, pp.microtime, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, pp.millitime, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$set(4, pp.date, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$set(5, pp.duration, value);
+  }
+}
+
 /**
  * A message with list fields.
  *
@@ -494,6 +905,7 @@ export const TimeFields = pp.message({
  */
 export const ListFields = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?'],
+  ref: () => ListFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, ListFields.tags);
@@ -536,6 +948,20 @@ export const ListFields = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(3);
+          break;
+        case 3:
+          mapStringU8.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -558,6 +984,57 @@ export const ListFields = pp.message({
   },
 });
 
+/** A ref of an encoded {@link ListFields}, which finds each field when it is got. */
+export class ListFieldsRef extends pp.MessageRef {
+  get $type() {
+    return ListFields;
+  }
+
+  get one() {
+    return this.$get(1, array3U8);
+  }
+
+  get two() {
+    return this.$get(2, pp.bytes);
+  }
+
+  get three() {
+    return this.$get(3, mapStringU8);
+  }
+}
+
+/** A buf of an encoded {@link ListFields}, which owns its bytes & sets each field. */
+export class ListFieldsBuf extends ListFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, array3U8, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, pp.bytes, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, mapStringU8, value);
+  }
+}
+
 /**
  * A message with named fields.
  *
@@ -570,6 +1047,7 @@ export const ListFields = pp.message({
  */
 export const NamedFields = pp.message({
   fields: ['one:1?'],
+  ref: () => NamedFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, NamedFields.tags);
@@ -596,6 +1074,17 @@ export const NamedFields = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          GeneralFields.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -607,3 +1096,30 @@ export const NamedFields = pp.message({
     return { one: pp.field(GeneralFields, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link NamedFields}, which finds each field when it is got. */
+export class NamedFieldsRef extends pp.MessageRef {
+  get $type() {
+    return NamedFields;
+  }
+
+  get one() {
+    return this.$get(1, GeneralFields);
+  }
+}
+
+/** A buf of an encoded {@link NamedFields}, which owns its bytes & sets each field. */
+export class NamedFieldsBuf extends NamedFieldsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, GeneralFields, value);
+  }
+}

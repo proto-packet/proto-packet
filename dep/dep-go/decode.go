@@ -182,12 +182,16 @@ func GetBit(b byte, index uint8) bool {
 
 // DecodeBool reads a bool byte into the target.
 func DecodeBool(b []byte, target *bool) error {
-	switch b[0] {
-	case 0:
-		*target = false
-	case 1:
-		*target = true
-	default:
+	if err := CheckBool(b); err != nil {
+		return err
+	}
+	*target = b[0] == 1
+	return nil
+}
+
+// CheckBool checks a bool byte, which is 0 or 1.
+func CheckBool(b []byte) error {
+	if b[0] > 1 {
 		return ErrInvalidBool
 	}
 	return nil
@@ -235,33 +239,54 @@ func DecodeInt128(b []byte) Int128 {
 
 // DecodeFloat32 reads an f32 into the target, which is no NaN but the canonical one & not -0.0.
 func DecodeFloat32(b []byte, target *float32) error {
+	if err := CheckFloat32(b); err != nil {
+		return err
+	}
+	*target = math.Float32frombits(binary.LittleEndian.Uint32(b))
+	return nil
+}
+
+// CheckFloat32 checks an f32, which is no NaN but the canonical one & not -0.0.
+func CheckFloat32(b []byte) error {
 	bits := binary.LittleEndian.Uint32(b)
-	v := math.Float32frombits(bits)
-	if v != v && bits != nan32 || bits == 1<<31 {
+	if v := math.Float32frombits(bits); v != v && bits != nan32 || bits == 1<<31 {
 		return ErrInvalidFloat
 	}
-	*target = v
 	return nil
 }
 
 // DecodeFloat64 reads an f64 into the target, which is no NaN but the canonical one & not -0.0.
 func DecodeFloat64(b []byte, target *float64) error {
+	if err := CheckFloat64(b); err != nil {
+		return err
+	}
+	*target = math.Float64frombits(binary.LittleEndian.Uint64(b))
+	return nil
+}
+
+// CheckFloat64 checks an f64, which is no NaN but the canonical one & not -0.0.
+func CheckFloat64(b []byte) error {
 	bits := binary.LittleEndian.Uint64(b)
-	v := math.Float64frombits(bits)
-	if v != v && bits != nan64 || bits == 1<<63 {
+	if v := math.Float64frombits(bits); v != v && bits != nan64 || bits == 1<<63 {
 		return ErrInvalidFloat
 	}
-	*target = v
 	return nil
 }
 
 // DecodeChar reads a char into the target, which is a Unicode scalar value.
 func DecodeChar(b []byte, target *rune) error {
-	v := binary.LittleEndian.Uint32(b)
-	if v > utf8.MaxRune || v >= 0xD800 && v <= 0xDFFF {
+	if err := CheckChar(b); err != nil {
+		return err
+	}
+	*target = rune(binary.LittleEndian.Uint32(b))
+	return nil
+}
+
+// CheckChar checks a char, which is a Unicode scalar value.
+func CheckChar(b []byte) error {
+	if v := binary.LittleEndian.Uint32(b); v > utf8.MaxRune || v >= 0xD800 && v <= 0xDFFF {
 		return ErrInvalidChar
 	}
-	*target = rune(v)
 	return nil
 }
 
@@ -272,10 +297,18 @@ func DecodeUUID(b []byte) UUID {
 
 // DecodeString reads a string into the target, which is UTF-8.
 func DecodeString(b []byte, target *string) error {
+	if err := CheckString(b); err != nil {
+		return err
+	}
+	*target = string(b)
+	return nil
+}
+
+// CheckString checks a string, which is UTF-8.
+func CheckString(b []byte) error {
 	if !utf8.Valid(b) {
 		return ErrInvalidUTF8
 	}
-	*target = string(b)
 	return nil
 }
 
@@ -289,7 +322,7 @@ func DecodeBytes(b []byte) []byte {
 
 // DecodeBitset reads a bitset into the target.
 func DecodeBitset(b []byte, target *Bitset) error {
-	if err := checkBits(b); err != nil {
+	if err := CheckBits(b); err != nil {
 		return err
 	}
 	*target = Bitset{encoded: string(b)}
@@ -298,7 +331,7 @@ func DecodeBitset(b []byte, target *Bitset) error {
 
 // DecodeBitList reads a list of bool values into the target, which is stored like a bitset.
 func DecodeBitList(b []byte, target *[]bool) error {
-	if err := checkBits(b); err != nil {
+	if err := CheckBits(b); err != nil {
 		return err
 	}
 	*target = bitsOf(b)
@@ -307,8 +340,8 @@ func DecodeBitList(b []byte, target *[]bool) error {
 
 // DecodeBitArray reads an array of the bool values of the target, 8 to a byte.
 func DecodeBitArray(b []byte, target []bool) error {
-	if used := len(target) % 8; used != 0 && b[len(b)-1]>>used != 0 {
-		return ErrInvalidBitPadding
+	if err := CheckBitArray(b, len(target)); err != nil {
+		return err
 	}
 	for i := range target {
 		target[i] = b[i/8]>>(i%8)&1 == 1
@@ -316,8 +349,16 @@ func DecodeBitArray(b []byte, target []bool) error {
 	return nil
 }
 
-// checkBits checks the bytes of a bitset, which end with a 1 bit & then 0 bits.
-func checkBits(b []byte) error {
+// CheckBitArray checks an array of the count of bool values, whose last byte is padded with 0 bits.
+func CheckBitArray(b []byte, count int) error {
+	if used := count % 8; used != 0 && b[len(b)-1]>>used != 0 {
+		return ErrInvalidBitPadding
+	}
+	return nil
+}
+
+// CheckBits checks a bitset or a list of bool values, which end with a 1 bit & then 0 bits.
+func CheckBits(b []byte) error {
 	if len(b) == 0 {
 		return nil
 	}
@@ -330,21 +371,35 @@ func checkBits(b []byte) error {
 
 // DecodeTimeOfDay reads a time of day into the target, which is less than a day.
 func DecodeTimeOfDay(b []byte, target *TimeOfDay) error {
-	v := TimeOfDay(binary.LittleEndian.Uint64(b))
-	if v >= Day {
+	if err := CheckTimeOfDay(b); err != nil {
+		return err
+	}
+	*target = TimeOfDay(binary.LittleEndian.Uint64(b))
+	return nil
+}
+
+// CheckTimeOfDay checks a time of day, which is less than a day.
+func CheckTimeOfDay(b []byte) error {
+	if TimeOfDay(binary.LittleEndian.Uint64(b)) >= Day {
 		return ErrInvalidTimeOfDay
 	}
-	*target = v
 	return nil
 }
 
 // DecodeEnum reads the tag of an enum into the target, which isn't 0.
 func DecodeEnum(b []byte, target *uint16) error {
-	v := binary.LittleEndian.Uint16(b)
-	if v == 0 {
+	if err := CheckEnum(b); err != nil {
+		return err
+	}
+	*target = binary.LittleEndian.Uint16(b)
+	return nil
+}
+
+// CheckEnum checks the tag of an enum, which isn't 0.
+func CheckEnum(b []byte) error {
+	if binary.LittleEndian.Uint16(b) == 0 {
 		return ErrInvalidEnum
 	}
-	*target = v
 	return nil
 }
 

@@ -14,6 +14,7 @@ import * as pp from 'proto-packet';
  */
 export const A = pp.message({
   fields: ['one:1?'],
+  ref: () => ARef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, A.tags);
@@ -40,6 +41,17 @@ export const A = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -51,3 +63,30 @@ export const A = pp.message({
     return { one: pp.field(pp.u8, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link A}, which finds each field when it is got. */
+export class ARef extends pp.MessageRef {
+  get $type() {
+    return A;
+  }
+
+  get one() {
+    return this.$get(1, pp.u8);
+  }
+}
+
+/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+export class ABuf extends ARef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, pp.u8, value);
+  }
+}

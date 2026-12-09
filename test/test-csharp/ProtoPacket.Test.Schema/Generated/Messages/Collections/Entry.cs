@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Messages.Collections_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Entry : global::System.IEquatable<global::ProtoPacket.Test.Messages.Collections_.Entry>, global::System.IComparable<global::ProtoPacket.Test.Messages.Collections_.Entry>
+public sealed partial class Entry : global::System.IEquatable<global::ProtoPacket.Test.Messages.Collections_.Entry>, global::System.IComparable<global::ProtoPacket.Test.Messages.Collections_.Entry>, global::ProtoPacket.Test.Messages.Collections_.IEntryView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -35,6 +35,9 @@ public sealed partial class Entry : global::System.IEquatable<global::ProtoPacke
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    string? global::ProtoPacket.Test.Messages.Collections_.IEntryView.Key => Key;
+    uint? global::ProtoPacket.Test.Messages.Collections_.IEntryView.Value => Value;
 
     /// <summary>
     /// Encodes the value.
@@ -176,7 +179,7 @@ public sealed partial class Entry : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Entry"/>.
 /// </summary>
-public readonly struct EntryCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Collections_.Entry>
+public readonly struct EntryCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -230,6 +233,35 @@ public readonly struct EntryCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Collections_.EntryRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Collections_.EntryRef(source);
     }
 
     /// <summary>
@@ -337,4 +369,279 @@ public readonly struct EntryCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Entry"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct EntryRef : global::ProtoPacket.Test.Messages.Collections_.IEntryView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal EntryRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The key.
+    /// </summary>
+    public string? Key => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.StringCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public uint? Value => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    string? global::ProtoPacket.Test.Messages.Collections_.IEntryView.Key => Key;
+    uint? global::ProtoPacket.Test.Messages.Collections_.IEntryView.Value => Value;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Collections_.EntryRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Collections_.Entry Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Entry"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class EntryBuf : global::ProtoPacket.Test.Messages.Collections_.IEntryView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private EntryBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    string? global::ProtoPacket.Test.Messages.Collections_.IEntryView.Key => AsRef().Key;
+    uint? global::ProtoPacket.Test.Messages.Collections_.IEntryView.Value => AsRef().Value;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static EntryBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryRef, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(bytes);
+        return new EntryBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static EntryBuf From(global::ProtoPacket.Test.Messages.Collections_.Entry value)
+    {
+        return new EntryBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static EntryBuf From(global::ProtoPacket.Test.Messages.Collections_.EntryRef value)
+    {
+        return new EntryBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Collections_.EntryRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Collections_.EntryRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Collections_.Entry Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>key</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetKey(string? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Entry"/>, from the values of the program.
+/// </summary>
+public readonly struct EntryBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>
+{
+    /// <summary>
+    /// The key.
+    /// </summary>
+    public string? Key { get; init; }
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public uint? Value { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Collections_.EntryBuilder From(global::ProtoPacket.Test.Messages.Collections_.Entry value)
+    {
+        return new global::ProtoPacket.Test.Messages.Collections_.EntryBuilder
+        {
+            Key = value.Key,
+            Value = value.Value,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Collections_.EntryBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Collections_.EntryBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Key is not null ? 1UL << 0 : 0;
+        bits |= value.Value is not null ? 1UL << 1 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Key is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value0, levels);
+        }
+        if (value.Value is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value1, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Entry"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IEntryView
+{
+    /// <summary>
+    /// The key.
+    /// </summary>
+    string? Key { get; }
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    uint? Value { get; }
 }

@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.TimeOfDay;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class TimeOfDayMessage : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage>
+public sealed partial class TimeOfDayMessage : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage>, global::ProtoPacket.Test.TimeOfDay.ITimeOfDayMessageView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -27,6 +27,8 @@ public sealed partial class TimeOfDayMessage : global::System.IEquatable<global:
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    global::ProtoPacket.TimeOfDay? global::ProtoPacket.Test.TimeOfDay.ITimeOfDayMessageView.One => One;
 
     /// <summary>
     /// Encodes the value.
@@ -168,7 +170,7 @@ public sealed partial class TimeOfDayMessage : global::System.IEquatable<global:
 /// <summary>
 /// The codec of <see cref="TimeOfDayMessage"/>.
 /// </summary>
-public readonly struct TimeOfDayMessageCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage>
+public readonly struct TimeOfDayMessageCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -213,6 +215,32 @@ public readonly struct TimeOfDayMessageCodec : global::ProtoPacket.Codecs.ICodec
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef(source);
     }
 
     /// <summary>
@@ -301,4 +329,240 @@ public readonly struct TimeOfDayMessageCodec : global::ProtoPacket.Codecs.ICodec
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="TimeOfDayMessage"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TimeOfDayMessageRef : global::ProtoPacket.Test.TimeOfDay.ITimeOfDayMessageView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TimeOfDayMessageRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A `timeofday` field.
+    /// </summary>
+    public global::ProtoPacket.TimeOfDay? One => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    global::ProtoPacket.TimeOfDay? global::ProtoPacket.Test.TimeOfDay.ITimeOfDayMessageView.One => One;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="TimeOfDayMessage"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TimeOfDayMessageBuf : global::ProtoPacket.Test.TimeOfDay.ITimeOfDayMessageView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TimeOfDayMessageBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.TimeOfDay? global::ProtoPacket.Test.TimeOfDay.ITimeOfDayMessageView.One => AsRef().One;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TimeOfDayMessageBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageCodec>(bytes);
+        return new TimeOfDayMessageBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TimeOfDayMessageBuf From(global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage value)
+    {
+        return new TimeOfDayMessageBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TimeOfDayMessageBuf From(global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef value)
+    {
+        return new TimeOfDayMessageBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef AsRef()
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.TimeOfDay? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="TimeOfDayMessage"/>, from the values of the program.
+/// </summary>
+public readonly struct TimeOfDayMessageBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder>
+{
+    /// <summary>
+    /// A `timeofday` field.
+    /// </summary>
+    public global::ProtoPacket.TimeOfDay? One { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder From(global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessage value)
+    {
+        return new global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder
+        {
+            One = value.One,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.TimeOfDay.TimeOfDayMessageBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.One is not null ? 1UL << 0 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.One is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(ref writer, value0, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="TimeOfDayMessage"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITimeOfDayMessageView
+{
+    /// <summary>
+    /// A `timeofday` field.
+    /// </summary>
+    global::ProtoPacket.TimeOfDay? One { get; }
 }

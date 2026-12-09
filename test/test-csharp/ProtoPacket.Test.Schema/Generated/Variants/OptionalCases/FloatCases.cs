@@ -17,11 +17,13 @@ namespace ProtoPacket.Test.Variants.OptionalCases;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class FloatCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases>
+public abstract partial class FloatCases : global::System.IEquatable<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases>, global::System.IComparable<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases>, global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView
 {
     private FloatCases()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TagNumber => this switch { global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.One => 1, global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.Two => 2, global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -159,6 +161,28 @@ public abstract partial class FloatCases : global::System.IEquatable<global::Pro
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out float? value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.One item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out double? value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.Two item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// An optional `f32` case.
     /// </summary>
@@ -226,7 +250,7 @@ public abstract partial class FloatCases : global::System.IEquatable<global::Pro
 /// <summary>
 /// The codec of <see cref="FloatCases"/>.
 /// </summary>
-public readonly struct FloatCasesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases>
+public readonly struct FloatCasesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -279,6 +303,33 @@ public readonly struct FloatCasesCodec : global::ProtoPacket.Codecs.ICodec<globa
             default:
                 return new global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<float?, global::ProtoPacket.Codecs.ValueNullableCodec<float, global::ProtoPacket.Codecs.F32Codec>>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<double?, global::ProtoPacket.Codecs.ValueNullableCodec<double, global::ProtoPacket.Codecs.F64Codec>>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef(source);
     }
 
     /// <summary>
@@ -401,4 +452,360 @@ public readonly struct FloatCasesCodec : global::ProtoPacket.Codecs.ICodec<globa
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="FloatCases"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct FloatCasesRef : global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FloatCasesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.OptionalCases.FloatCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out float? value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<float?, global::ProtoPacket.Codecs.ValueNullableCodec<float, global::ProtoPacket.Codecs.F32Codec>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out double? value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<double?, global::ProtoPacket.Codecs.ValueNullableCodec<double, global::ProtoPacket.Codecs.F64Codec>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out float? value)
+    {
+        return TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out double? value)
+    {
+        return TryGetTwo(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="FloatCases"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class FloatCasesBuf : global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private FloatCasesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static FloatCasesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesCodec>(bytes);
+        return new FloatCasesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static FloatCasesBuf From(global::ProtoPacket.Test.Variants.OptionalCases.FloatCases value)
+    {
+        return new FloatCasesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static FloatCasesBuf From(global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef value)
+    {
+        return new FloatCasesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.OptionalCases.FloatCases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.OptionalCases.FloatCases, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>One</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(float? value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<float?, global::ProtoPacket.Codecs.ValueNullableCodec<float, global::ProtoPacket.Codecs.F32Codec>>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Two</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(double? value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<double?, global::ProtoPacket.Codecs.ValueNullableCodec<double, global::ProtoPacket.Codecs.F64Codec>>(ref _bytes, 2, value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out float? value)
+    {
+        return AsRef().TryGetOne(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.OptionalCases.IFloatCasesView.TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out double? value)
+    {
+        return AsRef().TryGetTwo(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="FloatCases"/>, from the values of the program.
+/// </summary>
+public abstract class FloatCasesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder>
+{
+    private FloatCasesBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder From(global::ProtoPacket.Test.Variants.OptionalCases.FloatCases value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.One item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder.One(item.Value);
+            case global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.Two item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder.Two(item.Value);
+            case global::ProtoPacket.Test.Variants.OptionalCases.FloatCases.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder.One item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<float?, global::ProtoPacket.Codecs.ValueNullableCodec<float, global::ProtoPacket.Codecs.F32Codec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder.Two item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<double?, global::ProtoPacket.Codecs.ValueNullableCodec<double, global::ProtoPacket.Codecs.F64Codec>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// An optional `f32` case.
+    /// </summary>
+    public sealed class One : global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public One(float? value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public float? Value { get; }
+    }
+
+    /// <summary>
+    /// An optional `f64` case.
+    /// </summary>
+    public sealed class Two : global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Two(double? value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public double? Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.OptionalCases.FloatCasesBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="FloatCases"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IFloatCasesView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>One</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetOne([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out float? value);
+
+    /// <summary>
+    /// Gets the value of the <c>Two</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetTwo([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out double? value);
 }

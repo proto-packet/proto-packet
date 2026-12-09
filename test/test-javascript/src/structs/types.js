@@ -18,6 +18,7 @@ import * as pp from 'proto-packet';
 export const SpecialTypes = pp.struct({
   size: -1,
   fields: ['one', 'two'],
+  ref: () => SpecialTypesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -29,6 +30,11 @@ export const SpecialTypes = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 16, 0);
     return { one: r.uuid(start), two: r.string(start + 16, end) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 16, 0);
+    r.utf8(start + 16, end);
   },
   compare(a, b) {
     let c = pp.uuid.compare(a.one, b.one);
@@ -45,3 +51,45 @@ export const SpecialTypes = pp.struct({
     return { one: pp.required(pp.uuid, f[0], levels), two: pp.required(pp.string, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link SpecialTypes}, which reads each field when it is got. */
+export class SpecialTypesRef extends pp.PacketRef {
+  get $type() {
+    return SpecialTypes;
+  }
+
+  get one() {
+    return this.$r.uuid(this.$start);
+  }
+
+  get two() {
+    return this.$r.string(this.$start + 16, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link SpecialTypes} in the program's bytes, whose fixed-size fields are set in place. */
+export class SpecialTypesMut extends SpecialTypesRef {
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setBytes(0, pp.uuid, value);
+  }
+}
+
+/** A buf of an encoded {@link SpecialTypes}, which owns its bytes & sets each field. */
+export class SpecialTypesBuf extends SpecialTypesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(16, 0, 0, pp.string, value);
+  }
+}

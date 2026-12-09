@@ -6,6 +6,8 @@
 
 namespace structs::lists {
 
+class TreeBuf;
+
 /// A struct that holds itself through a list.
 ///
 /// ```pps
@@ -31,6 +33,141 @@ inline bool operator==(const Tree& a, const Tree& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Tree& a, const Tree& b);
 
+/// A view of an encoded `Tree`, whose bytes were checked like decoding.
+class TreeRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TreeRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TreeRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Tree`.
+    Tree decode() const;
+
+    /// Copies the bytes to a buf.
+    TreeBuf to_buf() const;
+
+    /// The value.
+    std::uint32_t value() const noexcept;
+
+    /// The child trees.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::lists::Tree>> children() const noexcept;
+
+private:
+    friend class proto_packet::Result<TreeRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TreeRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Tree` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class TreeMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TreeMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TreeMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    TreeRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Tree`.
+    Tree decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<TreeMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TreeMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Tree` that owns its bytes, which were checked like decoding.
+class TreeBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TreeBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Tree`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TreeBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TreeBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TreeRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    TreeMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Tree`.
+    Tree decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+    /// Sets the `children` field.
+    template <typename S>
+    proto_packet::Error set_children(const S& value);
+
+private:
+    friend class proto_packet::Result<TreeBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TreeBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Tree` to encode, whose values can be borrowed.
+struct TreeBuilder {
+    /// The value.
+    std::uint32_t value = {};
+
+    /// The child trees.
+    proto_packet::build::List<::structs::lists::TreeBuilder> children;
+};
+
 } // namespace structs::lists
 
 namespace proto_packet::codec {
@@ -39,12 +176,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::lists::Tree> : Traits {
     using Value = ::structs::lists::Tree;
+    using Ref = ::structs::lists::TreeRef;
+    using Builder = ::structs::lists::TreeBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

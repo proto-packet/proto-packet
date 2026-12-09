@@ -31,12 +31,16 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class SpecialTypes implements Packet, Comparable<SpecialTypes> {
+public final class SpecialTypes implements Packet, Comparable<SpecialTypes>, SpecialTypesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<SpecialTypes> CODEC =
-            Named.struct(Codec.VARIABLE, SpecialTypes::decode, SpecialTypes::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    SpecialTypes::decode,
+                    SpecialTypesRef::validate,
+                    SpecialTypes::readJson);
 
     private UUID one;
     private String two;

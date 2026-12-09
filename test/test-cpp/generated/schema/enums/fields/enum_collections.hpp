@@ -29,6 +29,96 @@ inline std::strong_ordering operator<=>(const EnumCollections& a, const EnumColl
     return proto_packet::compare(a.four, b.four);
 }
 
+inline proto_packet::Result<EnumCollectionsRef> EnumCollectionsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::enums::fields::EnumCollections>, EnumCollectionsRef>(bytes);
+}
+
+inline EnumCollections EnumCollectionsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::enums::fields::EnumCollections>>(encoded_);
+}
+
+inline EnumCollectionsBuf EnumCollectionsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<EnumCollectionsBuf>(encoded_);
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Color>> EnumCollectionsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>(proto_packet::codec::entry_at(encoded_.subspan(11), 2, 0));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Color>> EnumCollectionsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(encoded_.subspan(0, 6));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>> EnumCollectionsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>>>(proto_packet::codec::entry_at(encoded_.subspan(11), 2, 1));
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Level>>> EnumCollectionsRef::four() const noexcept {
+    if ((encoded_[10] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(encoded_.subspan(6, 4));
+}
+
+inline proto_packet::Result<EnumCollectionsMut> EnumCollectionsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::enums::fields::EnumCollections>, EnumCollectionsMut>(bytes);
+}
+
+inline EnumCollections EnumCollectionsMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error EnumCollectionsMut::set_two(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error EnumCollectionsMut::set_four(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(encoded_, 6, value, 10, 1U);
+}
+
+inline void EnumCollectionsMut::clear_four() {
+    proto_packet::codec::clear_fixed(encoded_, 6, 4, 10, 1U);
+}
+
+inline proto_packet::Result<EnumCollectionsBuf> EnumCollectionsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::enums::fields::EnumCollections>, EnumCollectionsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<EnumCollectionsBuf> EnumCollectionsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::enums::fields::EnumCollections>, EnumCollectionsBuf>(source);
+}
+
+inline EnumCollections EnumCollectionsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error EnumCollectionsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_, 11, 2, 0, value);
+}
+
+template <typename S>
+proto_packet::Error EnumCollectionsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error EnumCollectionsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_, 11, 2, 1, value);
+}
+
+template <typename S>
+proto_packet::Error EnumCollectionsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(encoded_, 6, value, 10, 1U);
+}
+
+inline void EnumCollectionsBuf::clear_four() {
+    proto_packet::codec::clear_fixed(encoded_, 6, 4, 10, 1U);
+}
+
 } // namespace enums::fields
 
 namespace proto_packet::codec {
@@ -146,6 +236,67 @@ inline Error Type<::enums::fields::EnumCollections>::read_json(JsonReader& in, V
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::enums::fields::EnumCollections>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 15); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<Array<Enum<::enums::colors::Color>, 3>>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<Array<Enum<::enums::colors::Level>, 2>>(p + 6, (p[10] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[10], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(11), 2);
+    if (const Error error = check_entry<List<Enum<::enums::colors::Color>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::enums::fields::EnumCollections>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 5;
+    if (const Error error = measure_source<List<Enum<::enums::colors::Color>>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Array<Enum<::enums::colors::Color>, 3>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Array<Enum<::enums::colors::Level>, 2>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::enums::fields::EnumCollections>::write(const Builder& value, std::uint8_t* out) {
+    write_source<Array<Enum<::enums::colors::Color>, 3>>(value.two, out);
+    write_slot_source<Array<Enum<::enums::colors::Level>, 2>>(value.four, out + 6);
+    out[10] = static_cast<std::uint8_t>((value.four ? 1U : 0U));
+    EntryWriter entries(out + 11, 2);
+    entries.end(write_source<List<Enum<::enums::colors::Color>>>(value.one, entries.out()));
+    entries.end(write_source<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(value.three, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

@@ -27,6 +27,55 @@ inline std::strong_ordering operator<=>(const Value& a, const Value& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::renames::Value>>(a, b);
 }
 
+inline proto_packet::Result<ValueRef> ValueRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::renames::Value>, ValueRef>(bytes);
+}
+
+inline Value ValueRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::renames::Value>>(encoded_);
+}
+
+inline ValueBuf ValueRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ValueBuf>(encoded_);
+}
+
+inline std::uint16_t ValueRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes ValueRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::uint32_t> ValueRef::as_number() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U32>(encoded_, 1);
+}
+
+inline std::optional<std::uint8_t> ValueRef::as_unrecognized() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U8>(encoded_, 2);
+}
+
+inline proto_packet::Result<ValueBuf> ValueBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::renames::Value>, ValueBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ValueBuf> ValueBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::renames::Value>, ValueBuf>(source);
+}
+
+inline Value ValueBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ValueBuf::set_number(std::uint32_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+inline proto_packet::Error ValueBuf::set_unrecognized(std::uint8_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U8>(encoded_, 2, value);
+}
+
 } // namespace renames
 
 namespace proto_packet::codec {
@@ -152,6 +201,68 @@ inline Error Type<::renames::Value>::read_json(JsonReader& in, Value& value, int
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::renames::Value>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<U32>(rest, levels);
+        }
+        case 2: {
+            return check_value<U8>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::renames::Value>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<U8>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::renames::Value>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<U32>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        default: {
+            return write_source<U8>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

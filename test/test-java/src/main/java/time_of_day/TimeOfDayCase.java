@@ -18,6 +18,7 @@ import io.github.protopacket.types.ByteList;
 import io.github.protopacket.types.TimeOfDay;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with a <code>timeofday</code> case.
@@ -29,11 +30,13 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface TimeOfDayCase extends Packet, Comparable<TimeOfDayCase> {
+public sealed interface TimeOfDayCase extends Packet, Comparable<TimeOfDayCase>, TimeOfDayCaseView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<TimeOfDayCase> CODEC = Named.variant(TimeOfDayCase::decode, TimeOfDayCase::readJson);
+    Codec<TimeOfDayCase> CODEC =
+            Named.variant(
+                    TimeOfDayCase::decode, TimeOfDayCaseRef::validate, TimeOfDayCase::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -41,6 +44,11 @@ public sealed interface TimeOfDayCase extends Packet, Comparable<TimeOfDayCase> 
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<TimeOfDay> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(TimeOfDayCase other) {

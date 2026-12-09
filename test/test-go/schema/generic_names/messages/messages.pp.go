@@ -145,3 +145,127 @@ func (v *A) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Exit()
 }
+
+// ARef is a view of the encoded bytes of a [A], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ARef []byte
+
+// NewARef checks the bytes of a message like its decoding, & views them.
+func NewARef(b []byte) (ARef, error) {
+	if err := ARef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ARef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r ARef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r ARef) One() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 1, protopacket.ReadUint8)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r ARef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1)
+}
+
+// Decode decodes the message.
+func (r ARef) Decode() A {
+	var v A
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ARef) Buf() ABuf {
+	return ABuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ARef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ARef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ABuf owns the encoded bytes of a [A], which its setters change.
+type ABuf struct {
+	b []byte
+}
+
+// NewABuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewABuf(b []byte) (ABuf, error) {
+	r, err := NewARef(b)
+	if err != nil {
+		return ABuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ABufOf encodes the message into a buf.
+func ABufOf(v *A) (ABuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return ABuf{}, err
+	}
+	return ABuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ABuf) Ref() ARef {
+	return ARef(b.b)
+}
+
+// Decode decodes the message.
+func (b *ABuf) Decode() A {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ABuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ABuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *ABuf) SetOne(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}

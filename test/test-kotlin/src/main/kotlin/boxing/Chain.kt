@@ -28,15 +28,25 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface Chain : Packet, Comparable<Chain> {
+sealed interface Chain : Packet, Comparable<Chain>, ChainView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun isEnd(): Boolean = this is End
+
+    override fun asNext(): Link? = (this as? Next)?.value
 
     override fun compareTo(other: Chain): Int = Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Chain> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Chain> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> ChainRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

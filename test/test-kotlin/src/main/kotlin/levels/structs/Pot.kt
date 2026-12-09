@@ -30,11 +30,11 @@ import io.github.protopacket.json.JsonWriter
 class Pot
 private constructor(
     /** A struct of one or two levels. */
-    val bud: Bud,
+    override val bud: Bud,
     /** A list of structs of one or two levels. */
-    val buds: List<Bud>,
+    override val buds: List<Bud>,
     unit: Unit,
-) : Packet, Comparable<Pot> {
+) : Packet, Comparable<Pot>, PotView {
     /** Creates a new [Pot]. */
     constructor(bud: Bud, buds: List<Bud>) : this(bud, Containers.copyList(buds), Unit)
 
@@ -90,7 +90,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Pot> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Pot> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> PotRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val BUDS_CODEC: Codec<List<Bud>> = Containers.list(Bud.CODEC)
 

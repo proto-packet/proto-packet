@@ -148,6 +148,130 @@ func (v *GreetRequest) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// GreetRequestRef is a view of the encoded bytes of a [GreetRequest], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type GreetRequestRef []byte
+
+// NewGreetRequestRef checks the bytes of a message like its decoding, & views them.
+func NewGreetRequestRef(b []byte) (GreetRequestRef, error) {
+	if err := GreetRequestRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return GreetRequestRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r GreetRequestRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Name gets the field `name`, if it is present.
+func (r GreetRequestRef) Name() protopacket.Option[string] {
+	return protopacket.ReadField(r, 1, protopacket.ReadString)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r GreetRequestRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1)
+}
+
+// Decode decodes the message.
+func (r GreetRequestRef) Decode() GreetRequest {
+	var v GreetRequest
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r GreetRequestRef) Buf() GreetRequestBuf {
+	return GreetRequestBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r GreetRequestRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r GreetRequestRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// GreetRequestBuf owns the encoded bytes of a [GreetRequest], which its setters change.
+type GreetRequestBuf struct {
+	b []byte
+}
+
+// NewGreetRequestBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewGreetRequestBuf(b []byte) (GreetRequestBuf, error) {
+	r, err := NewGreetRequestRef(b)
+	if err != nil {
+		return GreetRequestBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// GreetRequestBufOf encodes the message into a buf.
+func GreetRequestBufOf(v *GreetRequest) (GreetRequestBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return GreetRequestBuf{}, err
+	}
+	return GreetRequestBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *GreetRequestBuf) Ref() GreetRequestRef {
+	return GreetRequestRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *GreetRequestBuf) Decode() GreetRequest {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *GreetRequestBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *GreetRequestBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetName sets the field `name`, or removes it when it is absent.
+func (b *GreetRequestBuf) SetName(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A greeting response.
 //
 //	message GreetResponse {
@@ -285,6 +409,130 @@ func (v *GreetResponse) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// GreetResponseRef is a view of the encoded bytes of a [GreetResponse], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type GreetResponseRef []byte
+
+// NewGreetResponseRef checks the bytes of a message like its decoding, & views them.
+func NewGreetResponseRef(b []byte) (GreetResponseRef, error) {
+	if err := GreetResponseRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return GreetResponseRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r GreetResponseRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Greeting gets the field `greeting`, if it is present.
+func (r GreetResponseRef) Greeting() protopacket.Option[string] {
+	return protopacket.ReadField(r, 1, protopacket.ReadString)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r GreetResponseRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1)
+}
+
+// Decode decodes the message.
+func (r GreetResponseRef) Decode() GreetResponse {
+	var v GreetResponse
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r GreetResponseRef) Buf() GreetResponseBuf {
+	return GreetResponseBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r GreetResponseRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r GreetResponseRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// GreetResponseBuf owns the encoded bytes of a [GreetResponse], which its setters change.
+type GreetResponseBuf struct {
+	b []byte
+}
+
+// NewGreetResponseBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewGreetResponseBuf(b []byte) (GreetResponseBuf, error) {
+	r, err := NewGreetResponseRef(b)
+	if err != nil {
+		return GreetResponseBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// GreetResponseBufOf encodes the message into a buf.
+func GreetResponseBufOf(v *GreetResponse) (GreetResponseBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return GreetResponseBuf{}, err
+	}
+	return GreetResponseBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *GreetResponseBuf) Ref() GreetResponseRef {
+	return GreetResponseRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *GreetResponseBuf) Decode() GreetResponse {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *GreetResponseBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *GreetResponseBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetGreeting sets the field `greeting`, or removes it when it is absent.
+func (b *GreetResponseBuf) SetGreeting(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }
 
 // A greeter.

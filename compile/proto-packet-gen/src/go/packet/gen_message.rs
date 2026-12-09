@@ -1,19 +1,19 @@
 use crate::go::packet::gen_members::{GoMember, doc_lines};
-use crate::go::{Dec, GoCode, GoFile, GoNames, Slot};
+use crate::go::{Dec, Form, GoCode, GoFile, GoNames, Slot};
 use proto_packet_tree::{Message, MessageField, TypeTag, WithFieldName, WithTypeTag};
 
 /// A field of a message, with its Go name.
 #[derive(Copy, Clone, Debug)]
-struct GoMessageField<'a> {
-    field: &'a MessageField,
-    name: &'a str,
+pub(super) struct GoMessageField<'a> {
+    pub(super) field: &'a MessageField,
+    pub(super) name: &'a str,
 }
 
 impl GoMessageField<'_> {
     //! Properties
 
     /// Gets the tag number.
-    fn tag(&self) -> u16 {
+    pub(super) fn tag(&self) -> u16 {
         self.field.tag_number().get()
     }
 
@@ -21,8 +21,13 @@ impl GoMessageField<'_> {
     ///
     /// # Note
     /// - A boxed field of a type that isn't optional is a pointer, & any other field an option.
-    fn slot(&self, file: &GoFile<'_>) -> Slot {
-        let place: String = format!("v.{}", self.name);
+    pub(super) fn slot(&self, file: &GoFile<'_>) -> Slot {
+        self.slot_at(file, format!("v.{}", self.name).as_str())
+    }
+
+    /// Gets the slot of a value of the field at the `place`.
+    pub(super) fn slot_at(&self, file: &GoFile<'_>, place: &str) -> Slot {
+        let place: String = place.to_string();
         if self.is_pointer(file) {
             Slot::Pointer(place)
         } else {
@@ -31,7 +36,7 @@ impl GoMessageField<'_> {
     }
 
     /// Checks if the field is a pointer, which is nil when the field is absent.
-    fn is_pointer(&self, file: &GoFile<'_>) -> bool {
+    pub(super) fn is_pointer(&self, file: &GoFile<'_>) -> bool {
         let type_tag: &TypeTag = self.field.type_tag();
         !matches!(type_tag, TypeTag::Option { .. })
             && file.context().is_pointer(self.field.is_boxed(), type_tag)
@@ -62,7 +67,7 @@ impl GoFile<'_> {
             .map(|field: &GoMessageField<'_>| GoMember {
                 comments: doc_lines(field.field),
                 name: field.name.to_string(),
-                rest: self.message_field_type(field),
+                rest: self.message_field_type(field, Form::Native),
             })
             .collect();
         members.push(GoMember {
@@ -75,16 +80,18 @@ impl GoFile<'_> {
         let mut by_tag: Vec<GoMessageField<'_>> = fields.clone();
         by_tag.sort_by_key(|field: &GoMessageField<'_>| field.tag());
         self.gen_marshal_methods(code, type_name.as_str(), "message");
-        self.gen_message_encode(code, type_name.as_str(), &by_tag);
+        self.gen_message_encode(code, type_name.as_str(), &by_tag, Form::Native);
         self.gen_message_decode(code, type_name.as_str());
         self.gen_message_decode_field(code, type_name.as_str(), &by_tag);
         self.gen_message_encode_json(code, type_name.as_str(), &fields);
         self.gen_message_decode_json(code, type_name.as_str(), &fields);
+        self.gen_message_forms(code, message, type_name.as_str(), &by_tag);
     }
 
-    /// Gets the Go type of the `field`.
-    fn message_field_type(&self, field: &GoMessageField<'_>) -> String {
-        let member: String = self.member_type(field.field.is_boxed(), field.field.type_tag());
+    /// Gets the Go type of the `field` in the `form`.
+    pub(super) fn message_field_type(&self, field: &GoMessageField<'_>, form: Form) -> String {
+        let (is_boxed, type_tag) = (field.field.is_boxed(), field.field.type_tag());
+        let member: String = self.form_member_type(form, is_boxed, type_tag);
         if field.is_pointer(self) {
             member
         } else {
@@ -92,15 +99,16 @@ impl GoFile<'_> {
         }
     }
 
-    /// Writes the `EncodePacket` method.
+    /// Writes the `EncodePacket` method of the message or its builder, in the `form`.
     ///
     /// # Note
     /// - The tags of the present fields are gathered first, since the header holds them.
-    fn gen_message_encode(
+    pub(super) fn gen_message_encode(
         &self,
         code: &mut GoCode,
         type_name: &str,
         fields: &[GoMessageField<'_>],
+        form: Form,
     ) {
         code.start_fn();
         code.blank();
@@ -125,18 +133,30 @@ impl GoFile<'_> {
                 let slot: Slot = field.slot(self);
                 code.open(format!("if {} {{", slot.present()).as_str());
                 code.line(format!("m.Field({})", field.tag()).as_str());
-                let (is_boxed, type_tag) = (field.field.is_boxed(), field.field.type_tag());
-                if field.is_pointer(self) {
-                    self.encode(code, type_tag, slot.value().as_str());
-                } else {
-                    self.encode_member(code, is_boxed, type_tag, slot.value().as_str());
-                }
+                self.encode_message_value(code, field, &slot, form);
                 code.close();
             }
         }
         code.line("m.End()");
         code.line("e.Exit()");
         code.close();
+    }
+
+    /// Writes the encoding of the value of the present `field` in its `slot`, in the `form`.
+    pub(super) fn encode_message_value(
+        &self,
+        code: &mut GoCode,
+        field: &GoMessageField<'_>,
+        slot: &Slot,
+        form: Form,
+    ) {
+        let (is_boxed, type_tag) = (field.field.is_boxed(), field.field.type_tag());
+        let value: String = slot.value();
+        if field.is_pointer(self) {
+            self.encode_form(form, code, type_tag, value.as_str());
+        } else {
+            self.encode_member_form(form, code, is_boxed, type_tag, value.as_str());
+        }
     }
 
     /// Writes the `DecodePacket` method.

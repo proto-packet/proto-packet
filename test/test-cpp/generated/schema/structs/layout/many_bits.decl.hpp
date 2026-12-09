@@ -6,6 +6,8 @@
 
 namespace structs::layout {
 
+class ManyBitsBuf;
+
 /// A struct with more bits than fit in one byte.
 ///
 /// ```pps
@@ -79,6 +81,212 @@ inline bool operator==(const ManyBits& a, const ManyBits& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const ManyBits& a, const ManyBits& b);
 
+/// A view of an encoded `ManyBits`, whose bytes were checked like decoding.
+class ManyBitsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ManyBitsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ManyBitsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `ManyBits`.
+    ManyBits decode() const;
+
+    /// Copies the bytes to a buf.
+    ManyBitsBuf to_buf() const;
+
+    /// The first `bool` field.
+    bool one() const noexcept;
+
+    /// The second `bool` field.
+    bool two() const noexcept;
+
+    /// The third `bool` field.
+    bool three() const noexcept;
+
+    /// The fourth `bool` field.
+    bool four() const noexcept;
+
+    /// The fifth `bool` field.
+    bool five() const noexcept;
+
+    /// The sixth `bool` field.
+    bool six() const noexcept;
+
+    /// The seventh `bool` field.
+    bool seven() const noexcept;
+
+    /// The eighth `bool` field.
+    bool eight() const noexcept;
+
+    /// The ninth `bool` field, the first bit of the second byte.
+    bool nine() const noexcept;
+
+    /// An optional `bool` field, with its presence bit & its value bit.
+    std::optional<bool> ten() const noexcept;
+
+private:
+    friend class proto_packet::Result<ManyBitsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ManyBitsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `ManyBits` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class ManyBitsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ManyBitsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ManyBitsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    ManyBitsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `ManyBits`.
+    ManyBits decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(bool value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(bool value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(bool value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(bool value);
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(bool value);
+
+    /// Sets the `six` field.
+    proto_packet::Error set_six(bool value);
+
+    /// Sets the `seven` field.
+    proto_packet::Error set_seven(bool value);
+
+    /// Sets the `eight` field.
+    proto_packet::Error set_eight(bool value);
+
+    /// Sets the `nine` field.
+    proto_packet::Error set_nine(bool value);
+
+    /// Sets the `ten` field.
+    proto_packet::Error set_ten(bool value);
+
+    /// Clears the `ten` field, so it is absent.
+    void clear_ten();
+
+private:
+    friend class proto_packet::Result<ManyBitsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ManyBitsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `ManyBits` that owns its bytes, which were checked like decoding.
+class ManyBitsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ManyBitsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `ManyBits`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ManyBitsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ManyBitsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ManyBitsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    ManyBitsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `ManyBits`.
+    ManyBits decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(bool value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(bool value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(bool value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(bool value);
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(bool value);
+
+    /// Sets the `six` field.
+    proto_packet::Error set_six(bool value);
+
+    /// Sets the `seven` field.
+    proto_packet::Error set_seven(bool value);
+
+    /// Sets the `eight` field.
+    proto_packet::Error set_eight(bool value);
+
+    /// Sets the `nine` field.
+    proto_packet::Error set_nine(bool value);
+
+    /// Sets the `ten` field.
+    proto_packet::Error set_ten(bool value);
+
+    /// Clears the `ten` field, so it is absent.
+    void clear_ten();
+
+private:
+    friend class proto_packet::Result<ManyBitsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ManyBitsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -87,6 +295,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::layout::ManyBits> : FixedTraits<2> {
     using Value = ::structs::layout::ManyBits;
+    using Ref = ::structs::layout::ManyBitsRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -94,6 +303,8 @@ struct Type<::structs::layout::ManyBits> : FixedTraits<2> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

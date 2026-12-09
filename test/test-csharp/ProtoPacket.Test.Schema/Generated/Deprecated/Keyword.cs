@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Keyword : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Keyword>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Keyword>
+public sealed partial class Keyword : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Keyword>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Keyword>, global::ProtoPacket.Test.Deprecated.IKeywordView
 {
     /// <summary>
     /// The field.
     /// </summary>
     public required bool Deprecated { get; set; }
+
+    bool global::ProtoPacket.Test.Deprecated.IKeywordView.Deprecated => Deprecated;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class Keyword : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Keyword"/>.
 /// </summary>
-public readonly struct KeywordCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Deprecated.Keyword>
+public readonly struct KeywordCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Deprecated.Keyword, global::ProtoPacket.Test.Deprecated.KeywordRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -192,6 +194,24 @@ public readonly struct KeywordCodec : global::ProtoPacket.Codecs.ICodec<global::
         {
             Deprecated = (bits0 & 0x01) != 0,
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 1);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[0], 1);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.KeywordRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Deprecated.KeywordRef(source);
     }
 
     /// <summary>
@@ -260,4 +280,265 @@ public readonly struct KeywordCodec : global::ProtoPacket.Codecs.ICodec<global::
             Deprecated = field0.Required("deprecated"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Keyword"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct KeywordRef : global::ProtoPacket.Test.Deprecated.IKeywordView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal KeywordRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The field.
+    /// </summary>
+    public bool Deprecated => (_bytes.Span[0] & 0x01) != 0;
+
+    bool global::ProtoPacket.Test.Deprecated.IKeywordView.Deprecated => Deprecated;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.KeywordRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Deprecated.Keyword, global::ProtoPacket.Test.Deprecated.KeywordRef, global::ProtoPacket.Test.Deprecated.KeywordCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.Keyword Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.Keyword, global::ProtoPacket.Test.Deprecated.KeywordCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Keyword"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class KeywordBuf : global::ProtoPacket.Test.Deprecated.IKeywordView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private KeywordBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    bool global::ProtoPacket.Test.Deprecated.IKeywordView.Deprecated => AsRef().Deprecated;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static KeywordBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Deprecated.Keyword, global::ProtoPacket.Test.Deprecated.KeywordRef, global::ProtoPacket.Test.Deprecated.KeywordCodec>(bytes);
+        return new KeywordBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static KeywordBuf From(global::ProtoPacket.Test.Deprecated.Keyword value)
+    {
+        return new KeywordBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.Keyword, global::ProtoPacket.Test.Deprecated.KeywordCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static KeywordBuf From(global::ProtoPacket.Test.Deprecated.KeywordRef value)
+    {
+        return new KeywordBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.KeywordRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Deprecated.KeywordRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.KeywordMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Deprecated.KeywordMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.Keyword Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.Keyword, global::ProtoPacket.Test.Deprecated.KeywordCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>deprecated</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetDeprecated(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Keyword"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct KeywordMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal KeywordMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.KeywordMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Deprecated.Keyword, global::ProtoPacket.Test.Deprecated.KeywordRef, global::ProtoPacket.Test.Deprecated.KeywordCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Deprecated.KeywordMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.KeywordRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Deprecated.KeywordRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>deprecated</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetDeprecated(bool value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 0, 0, value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Keyword"/>, from the values of the program.
+/// </summary>
+public readonly struct KeywordBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.KeywordBuilder>
+{
+    /// <summary>
+    /// The field.
+    /// </summary>
+    public required bool Deprecated { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.KeywordBuilder>.Size => 1;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.KeywordBuilder, global::ProtoPacket.Test.Deprecated.KeywordBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.KeywordBuilder, global::ProtoPacket.Test.Deprecated.KeywordBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.KeywordBuilder From(global::ProtoPacket.Test.Deprecated.Keyword value)
+    {
+        return new global::ProtoPacket.Test.Deprecated.KeywordBuilder
+        {
+            Deprecated = value.Deprecated,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.KeywordBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Deprecated.KeywordBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int bits0 = 0;
+        bits0 |= value.Deprecated ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Keyword"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IKeywordView
+{
+    /// <summary>
+    /// The field.
+    /// </summary>
+    bool Deprecated { get; }
 }

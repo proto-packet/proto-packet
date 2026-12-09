@@ -35,12 +35,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class FloatFields implements Packet, Comparable<FloatFields> {
+public final class FloatFields implements Packet, Comparable<FloatFields>, FloatFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<FloatFields> CODEC =
-            Named.message(FloatFields::decode, FloatFields::readJson);
+            Named.message(FloatFields::decode, FloatFieldsRef::validate, FloatFields::readJson);
 
     private static final Codec<Optional<Float>> ONE_CODEC = Containers.option(Scalars.F32);
     private static final Codec<Optional<Double>> TWO_CODEC = Containers.option(Scalars.F64);

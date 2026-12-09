@@ -2238,11 +2238,11 @@ const pp_type test_renames_Node_type = {
     &test_renames_Node_info,
 };
 
-static const pp_struct_field test_renames_NodeRef_fields[] = {
+static const pp_struct_field test_renames_NodeLink_fields[] = {
     {
         "node",
         &test_renames_Node_type,
-        offsetof(test_renames_NodeRef, node),
+        offsetof(test_renames_NodeLink, node),
         PP_FIELD_BYTES,
         0,
         PP_PRESENCE_REQUIRED,
@@ -2252,9 +2252,9 @@ static const pp_struct_field test_renames_NodeRef_fields[] = {
     },
 };
 
-static const pp_struct_info test_renames_NodeRef_info = {
+static const pp_struct_info test_renames_NodeLink_info = {
     1,
-    test_renames_NodeRef_fields,
+    test_renames_NodeLink_fields,
     1,
     1,
     0,
@@ -2262,13 +2262,13 @@ static const pp_struct_info test_renames_NodeRef_info = {
     1,
 };
 
-const pp_type test_renames_NodeRef_type = {
+const pp_type test_renames_NodeLink_type = {
     PP_KIND_STRUCT,
-    sizeof(test_renames_NodeRef),
-    _Alignof(test_renames_NodeRef),
+    sizeof(test_renames_NodeLink),
+    _Alignof(test_renames_NodeLink),
     1,
     "renames.NodeRef",
-    &test_renames_NodeRef_info,
+    &test_renames_NodeLink_info,
 };
 
 static const pp_struct_field test_renames_Coords_fields[] = {
@@ -2328,7 +2328,7 @@ const pp_type test_renames_Coords_type = {
 
 static const pp_message_field test_renames_Labeled_fields[] = {
     {"name", &test_Option_string_type, offsetof(test_renames_Labeled, name), 1},
-    {"link", &test_Option_renames_NodeRef_type, offsetof(test_renames_Labeled, link), 2},
+    {"link", &test_Option_renames_NodeLink_type, offsetof(test_renames_Labeled, link), 2},
 };
 
 static const pp_message_info test_renames_Labeled_info = {
@@ -6349,6 +6349,7 @@ const pp_type test_Array4_u16_type = {
 static const pp_option_info test_Box_Array2_boxing_Expression_info = {
     &test_Array2_boxing_Expression_type,
     0,
+    0,
 };
 
 const pp_type test_Box_Array2_boxing_Expression_type = {
@@ -6360,7 +6361,7 @@ const pp_type test_Box_Array2_boxing_Expression_type = {
     &test_Box_Array2_boxing_Expression_info,
 };
 
-static const pp_option_info test_Box_Array2_u8_info = {&test_Array2_u8_type, 0};
+static const pp_option_info test_Box_Array2_u8_info = {&test_Array2_u8_type, 0, 0};
 
 const pp_type test_Box_Array2_u8_type = {
     PP_KIND_BOX,
@@ -6371,7 +6372,7 @@ const pp_type test_Box_Array2_u8_type = {
     &test_Box_Array2_u8_info,
 };
 
-static const pp_option_info test_Box_Array3_u16_info = {&test_Array3_u16_type, 0};
+static const pp_option_info test_Box_Array3_u16_info = {&test_Array3_u16_type, 0, 0};
 
 const pp_type test_Box_Array3_u16_type = {
     PP_KIND_BOX,
@@ -6382,7 +6383,7 @@ const pp_type test_Box_Array3_u16_type = {
     &test_Box_Array3_u16_info,
 };
 
-static const pp_option_info test_Box_Array4194304_u8_info = {&test_Array4194304_u8_type, 0};
+static const pp_option_info test_Box_Array4194304_u8_info = {&test_Array4194304_u8_type, 0, 0};
 
 const pp_type test_Box_Array4194304_u8_type = {
     PP_KIND_BOX,
@@ -6393,7 +6394,7 @@ const pp_type test_Box_Array4194304_u8_type = {
     &test_Box_Array4194304_u8_info,
 };
 
-static const pp_option_info test_Box_boxing_Expression_info = {&test_boxing_Expression_type, 0};
+static const pp_option_info test_Box_boxing_Expression_info = {&test_boxing_Expression_type, 0, 0};
 
 const pp_type test_Box_boxing_Expression_type = {
     PP_KIND_BOX,
@@ -6404,7 +6405,7 @@ const pp_type test_Box_boxing_Expression_type = {
     &test_Box_boxing_Expression_info,
 };
 
-static const pp_option_info test_Box_boxing_Link_info = {&test_boxing_Link_type, 0};
+static const pp_option_info test_Box_boxing_Link_info = {&test_boxing_Link_type, 0, 0};
 
 const pp_type test_Box_boxing_Link_type = {
     PP_KIND_BOX,
@@ -6415,7 +6416,7 @@ const pp_type test_Box_boxing_Link_type = {
     &test_Box_boxing_Link_info,
 };
 
-static const pp_option_info test_Box_boxing_Point_info = {&test_boxing_Point_type, 0};
+static const pp_option_info test_Box_boxing_Point_info = {&test_boxing_Point_type, 0, 0};
 
 const pp_type test_Box_boxing_Point_type = {
     PP_KIND_BOX,
@@ -6428,6 +6429,7 @@ const pp_type test_Box_boxing_Point_type = {
 
 static const pp_option_info test_Box_levels_variants_Fruit_info = {
     &test_levels_variants_Fruit_type,
+    0,
     0,
 };
 
@@ -7261,6 +7263,7 @@ const pp_type test_Map_variants_shapes_Shape_variants_shapes_Shape_type = {
 static const pp_option_info test_OptionBox_Array2_boxing_Fork_info = {
     &test_Array2_boxing_Fork_type,
     0,
+    offsetof(test_Option_Array2_boxing_ForkRef, value),
 };
 
 const pp_type test_OptionBox_Array2_boxing_Fork_type = {
@@ -7275,6 +7278,7 @@ const pp_type test_OptionBox_Array2_boxing_Fork_type = {
 static const pp_option_info test_OptionBox_Array2_messages_collections_Entry_info = {
     &test_Array2_messages_collections_Entry_type,
     0,
+    offsetof(test_Option_Array2_messages_collections_EntryRef, value),
 };
 
 const pp_type test_OptionBox_Array2_messages_collections_Entry_type = {
@@ -7286,7 +7290,11 @@ const pp_type test_OptionBox_Array2_messages_collections_Entry_type = {
     &test_OptionBox_Array2_messages_collections_Entry_info,
 };
 
-static const pp_option_info test_OptionBox_Array2_string_info = {&test_Array2_string_type, 0};
+static const pp_option_info test_OptionBox_Array2_string_info = {
+    &test_Array2_string_type,
+    0,
+    offsetof(test_Option_Array2_stringRef, value),
+};
 
 const pp_type test_OptionBox_Array2_string_type = {
     PP_KIND_OPTION_BOX,
@@ -7297,7 +7305,11 @@ const pp_type test_OptionBox_Array2_string_type = {
     &test_OptionBox_Array2_string_info,
 };
 
-static const pp_option_info test_OptionBox_Array2_u8_info = {&test_Array2_u8_type, 0};
+static const pp_option_info test_OptionBox_Array2_u8_info = {
+    &test_Array2_u8_type,
+    0,
+    offsetof(test_Option_Array2_u8Ref, value),
+};
 
 const pp_type test_OptionBox_Array2_u8_type = {
     PP_KIND_OPTION_BOX,
@@ -7308,7 +7320,11 @@ const pp_type test_OptionBox_Array2_u8_type = {
     &test_OptionBox_Array2_u8_info,
 };
 
-static const pp_option_info test_OptionBox_Array4194304_u8_info = {&test_Array4194304_u8_type, 0};
+static const pp_option_info test_OptionBox_Array4194304_u8_info = {
+    &test_Array4194304_u8_type,
+    0,
+    offsetof(test_Option_Array4194304_u8Ref, value),
+};
 
 const pp_type test_OptionBox_Array4194304_u8_type = {
     PP_KIND_OPTION_BOX,
@@ -7319,7 +7335,11 @@ const pp_type test_OptionBox_Array4194304_u8_type = {
     &test_OptionBox_Array4194304_u8_info,
 };
 
-static const pp_option_info test_OptionBox_boxing_Node_info = {&test_boxing_Node_type, 0};
+static const pp_option_info test_OptionBox_boxing_Node_info = {
+    &test_boxing_Node_type,
+    0,
+    offsetof(test_Option_boxing_NodeRef, value),
+};
 
 const pp_type test_OptionBox_boxing_Node_type = {
     PP_KIND_OPTION_BOX,
@@ -7330,7 +7350,11 @@ const pp_type test_OptionBox_boxing_Node_type = {
     &test_OptionBox_boxing_Node_info,
 };
 
-static const pp_option_info test_OptionBox_boxing_Point_info = {&test_boxing_Point_type, 0};
+static const pp_option_info test_OptionBox_boxing_Point_info = {
+    &test_boxing_Point_type,
+    0,
+    offsetof(test_Option_boxing_PointRef, value),
+};
 
 const pp_type test_OptionBox_boxing_Point_type = {
     PP_KIND_OPTION_BOX,
@@ -7341,7 +7365,11 @@ const pp_type test_OptionBox_boxing_Point_type = {
     &test_OptionBox_boxing_Point_info,
 };
 
-static const pp_option_info test_OptionBox_boxing_Tree_info = {&test_boxing_Tree_type, 0};
+static const pp_option_info test_OptionBox_boxing_Tree_info = {
+    &test_boxing_Tree_type,
+    0,
+    offsetof(test_Option_boxing_TreeRef, value),
+};
 
 const pp_type test_OptionBox_boxing_Tree_type = {
     PP_KIND_OPTION_BOX,
@@ -7355,6 +7383,7 @@ const pp_type test_OptionBox_boxing_Tree_type = {
 static const pp_option_info test_OptionBox_levels_messages_Vine_info = {
     &test_levels_messages_Vine_type,
     0,
+    offsetof(test_Option_levels_messages_VineRef, value),
 };
 
 const pp_type test_OptionBox_levels_messages_Vine_type = {
@@ -7369,6 +7398,7 @@ const pp_type test_OptionBox_levels_messages_Vine_type = {
 static const pp_option_info test_OptionBox_levels_structs_Branch_info = {
     &test_levels_structs_Branch_type,
     0,
+    offsetof(test_Option_levels_structs_BranchRef, value),
 };
 
 const pp_type test_OptionBox_levels_structs_Branch_type = {
@@ -7383,6 +7413,7 @@ const pp_type test_OptionBox_levels_structs_Branch_type = {
 static const pp_option_info test_OptionBox_messages_nested_NamedFields_info = {
     &test_messages_nested_NamedFields_type,
     0,
+    offsetof(test_Option_messages_nested_NamedFieldsRef, value),
 };
 
 const pp_type test_OptionBox_messages_nested_NamedFields_type = {
@@ -7397,6 +7428,7 @@ const pp_type test_OptionBox_messages_nested_NamedFields_type = {
 static const pp_option_info test_Option_Array10_bool_info = {
     &test_Array10_bool_type,
     offsetof(test_Option_Array10_bool, value),
+    offsetof(test_Option_Array10_boolRef, value),
 };
 
 const pp_type test_Option_Array10_bool_type = {
@@ -7411,6 +7443,7 @@ const pp_type test_Option_Array10_bool_type = {
 static const pp_option_info test_Option_Array2_List_u8_info = {
     &test_Array2_List_u8_type,
     offsetof(test_Option_Array2_List_u8, value),
+    offsetof(test_Option_Array2_List_u8Ref, value),
 };
 
 const pp_type test_Option_Array2_List_u8_type = {
@@ -7425,6 +7458,7 @@ const pp_type test_Option_Array2_List_u8_type = {
 static const pp_option_info test_Option_Array2_enums_colors_Level_info = {
     &test_Array2_enums_colors_Level_type,
     offsetof(test_Option_Array2_enums_colors_Level, value),
+    offsetof(test_Option_Array2_enums_colors_LevelRef, value),
 };
 
 const pp_type test_Option_Array2_enums_colors_Level_type = {
@@ -7439,6 +7473,7 @@ const pp_type test_Option_Array2_enums_colors_Level_type = {
 static const pp_option_info test_Option_Array2_levels_structs_Bud_info = {
     &test_Array2_levels_structs_Bud_type,
     offsetof(test_Option_Array2_levels_structs_Bud, value),
+    offsetof(test_Option_Array2_levels_structs_BudRef, value),
 };
 
 const pp_type test_Option_Array2_levels_structs_Bud_type = {
@@ -7453,6 +7488,7 @@ const pp_type test_Option_Array2_levels_structs_Bud_type = {
 static const pp_option_info test_Option_Array2_string_info = {
     &test_Array2_string_type,
     offsetof(test_Option_Array2_string, value),
+    offsetof(test_Option_Array2_stringRef, value),
 };
 
 const pp_type test_Option_Array2_string_type = {
@@ -7467,6 +7503,7 @@ const pp_type test_Option_Array2_string_type = {
 static const pp_option_info test_Option_Array3_u16_info = {
     &test_Array3_u16_type,
     offsetof(test_Option_Array3_u16, value),
+    offsetof(test_Option_Array3_u16Ref, value),
 };
 
 const pp_type test_Option_Array3_u16_type = {
@@ -7481,6 +7518,7 @@ const pp_type test_Option_Array3_u16_type = {
 static const pp_option_info test_Option_Array3_u8_info = {
     &test_Array3_u8_type,
     offsetof(test_Option_Array3_u8, value),
+    offsetof(test_Option_Array3_u8Ref, value),
 };
 
 const pp_type test_Option_Array3_u8_type = {
@@ -7495,6 +7533,7 @@ const pp_type test_Option_Array3_u8_type = {
 static const pp_option_info test_Option_Array4_u16_info = {
     &test_Array4_u16_type,
     offsetof(test_Option_Array4_u16, value),
+    offsetof(test_Option_Array4_u16Ref, value),
 };
 
 const pp_type test_Option_Array4_u16_type = {
@@ -7509,6 +7548,7 @@ const pp_type test_Option_Array4_u16_type = {
 static const pp_option_info test_Option_List_enums_colors_Color_info = {
     &test_List_enums_colors_Color_type,
     offsetof(test_Option_List_enums_colors_Color, value),
+    offsetof(test_Option_List_enums_colors_ColorRef, value),
 };
 
 const pp_type test_Option_List_enums_colors_Color_type = {
@@ -7523,6 +7563,7 @@ const pp_type test_Option_List_enums_colors_Color_type = {
 static const pp_option_info test_Option_List_levels_structs_Bud_info = {
     &test_List_levels_structs_Bud_type,
     offsetof(test_Option_List_levels_structs_Bud, value),
+    offsetof(test_Option_List_levels_structs_BudRef, value),
 };
 
 const pp_type test_Option_List_levels_structs_Bud_type = {
@@ -7537,6 +7578,7 @@ const pp_type test_Option_List_levels_structs_Bud_type = {
 static const pp_option_info test_Option_List_messages_collections_Entry_info = {
     &test_List_messages_collections_Entry_type,
     offsetof(test_Option_List_messages_collections_Entry, value),
+    offsetof(test_Option_List_messages_collections_EntryRef, value),
 };
 
 const pp_type test_Option_List_messages_collections_Entry_type = {
@@ -7551,6 +7593,7 @@ const pp_type test_Option_List_messages_collections_Entry_type = {
 static const pp_option_info test_Option_List_string_info = {
     &test_List_string_type,
     offsetof(test_Option_List_string, value),
+    offsetof(test_Option_List_stringRef, value),
 };
 
 const pp_type test_Option_List_string_type = {
@@ -7565,6 +7608,7 @@ const pp_type test_Option_List_string_type = {
 static const pp_option_info test_Option_List_u16_info = {
     &test_List_u16_type,
     offsetof(test_Option_List_u16, value),
+    offsetof(test_Option_List_u16Ref, value),
 };
 
 const pp_type test_Option_List_u16_type = {
@@ -7579,6 +7623,7 @@ const pp_type test_Option_List_u16_type = {
 static const pp_option_info test_Option_List_u32_info = {
     &test_List_u32_type,
     offsetof(test_Option_List_u32, value),
+    offsetof(test_Option_List_u32Ref, value),
 };
 
 const pp_type test_Option_List_u32_type = {
@@ -7593,6 +7638,7 @@ const pp_type test_Option_List_u32_type = {
 static const pp_option_info test_Option_List_u8_info = {
     &test_List_u8_type,
     offsetof(test_Option_List_u8, value),
+    offsetof(test_Option_List_u8Ref, value),
 };
 
 const pp_type test_Option_List_u8_type = {
@@ -7607,6 +7653,7 @@ const pp_type test_Option_List_u8_type = {
 static const pp_option_info test_Option_List_variants_shapes_Shape_info = {
     &test_List_variants_shapes_Shape_type,
     offsetof(test_Option_List_variants_shapes_Shape, value),
+    offsetof(test_Option_List_variants_shapes_ShapeRef, value),
 };
 
 const pp_type test_Option_List_variants_shapes_Shape_type = {
@@ -7621,6 +7668,7 @@ const pp_type test_Option_List_variants_shapes_Shape_type = {
 static const pp_option_info test_Option_Map_enums_colors_Color_enums_colors_Level_info = {
     &test_Map_enums_colors_Color_enums_colors_Level_type,
     offsetof(test_Option_Map_enums_colors_Color_enums_colors_Level, value),
+    offsetof(test_Option_Map_enums_colors_Color_enums_colors_LevelRef, value),
 };
 
 const pp_type test_Option_Map_enums_colors_Color_enums_colors_Level_type = {
@@ -7636,6 +7684,7 @@ static const pp_option_info
     test_Option_Map_messages_collections_Entry_messages_collections_Entry_info = {
         &test_Map_messages_collections_Entry_messages_collections_Entry_type,
         offsetof(test_Option_Map_messages_collections_Entry_messages_collections_Entry, value),
+        offsetof(test_Option_Map_messages_collections_Entry_messages_collections_EntryRef, value),
 };
 
 const pp_type test_Option_Map_messages_collections_Entry_messages_collections_Entry_type = {
@@ -7650,6 +7699,7 @@ const pp_type test_Option_Map_messages_collections_Entry_messages_collections_En
 static const pp_option_info test_Option_Map_string_u32_info = {
     &test_Map_string_u32_type,
     offsetof(test_Option_Map_string_u32, value),
+    offsetof(test_Option_Map_string_u32Ref, value),
 };
 
 const pp_type test_Option_Map_string_u32_type = {
@@ -7664,6 +7714,7 @@ const pp_type test_Option_Map_string_u32_type = {
 static const pp_option_info test_Option_Map_string_u8_info = {
     &test_Map_string_u8_type,
     offsetof(test_Option_Map_string_u8, value),
+    offsetof(test_Option_Map_string_u8Ref, value),
 };
 
 const pp_type test_Option_Map_string_u8_type = {
@@ -7678,6 +7729,7 @@ const pp_type test_Option_Map_string_u8_type = {
 static const pp_option_info test_Option_Map_uuid_Array2_f32_info = {
     &test_Map_uuid_Array2_f32_type,
     offsetof(test_Option_Map_uuid_Array2_f32, value),
+    offsetof(test_Option_Map_uuid_Array2_f32Ref, value),
 };
 
 const pp_type test_Option_Map_uuid_Array2_f32_type = {
@@ -7692,6 +7744,7 @@ const pp_type test_Option_Map_uuid_Array2_f32_type = {
 static const pp_option_info test_Option_Map_variants_shapes_Shape_variants_shapes_Shape_info = {
     &test_Map_variants_shapes_Shape_variants_shapes_Shape_type,
     offsetof(test_Option_Map_variants_shapes_Shape_variants_shapes_Shape, value),
+    offsetof(test_Option_Map_variants_shapes_Shape_variants_shapes_ShapeRef, value),
 };
 
 const pp_type test_Option_Map_variants_shapes_Shape_variants_shapes_Shape_type = {
@@ -7706,6 +7759,7 @@ const pp_type test_Option_Map_variants_shapes_Shape_variants_shapes_Shape_type =
 static const pp_option_info test_Option_OptionBox_boxing_Point_info = {
     &test_OptionBox_boxing_Point_type,
     offsetof(test_Option_OptionBox_boxing_Point, value),
+    offsetof(test_Option_Option_boxing_PointRef, value),
 };
 
 const pp_type test_Option_OptionBox_boxing_Point_type = {
@@ -7720,6 +7774,7 @@ const pp_type test_Option_OptionBox_boxing_Point_type = {
 static const pp_option_info test_Option_Option_Array3_u8_info = {
     &test_Option_Array3_u8_type,
     offsetof(test_Option_Option_Array3_u8, value),
+    offsetof(test_Option_Option_Array3_u8Ref, value),
 };
 
 const pp_type test_Option_Option_Array3_u8_type = {
@@ -7734,6 +7789,7 @@ const pp_type test_Option_Option_Array3_u8_type = {
 static const pp_option_info test_Option_Option_List_u8_info = {
     &test_Option_List_u8_type,
     offsetof(test_Option_Option_List_u8, value),
+    offsetof(test_Option_Option_List_u8Ref, value),
 };
 
 const pp_type test_Option_Option_List_u8_type = {
@@ -7748,6 +7804,7 @@ const pp_type test_Option_Option_List_u8_type = {
 static const pp_option_info test_Option_Option_Map_string_u8_info = {
     &test_Option_Map_string_u8_type,
     offsetof(test_Option_Option_Map_string_u8, value),
+    offsetof(test_Option_Option_Map_string_u8Ref, value),
 };
 
 const pp_type test_Option_Option_Map_string_u8_type = {
@@ -7761,6 +7818,7 @@ const pp_type test_Option_Option_Map_string_u8_type = {
 
 static const pp_option_info test_Option_Option_bool_info = {
     &test_Option_bool_type,
+    offsetof(test_Option_Option_bool, value),
     offsetof(test_Option_Option_bool, value),
 };
 
@@ -7776,6 +7834,7 @@ const pp_type test_Option_Option_bool_type = {
 static const pp_option_info test_Option_Option_char_info = {
     &test_Option_char_type,
     offsetof(test_Option_Option_char, value),
+    offsetof(test_Option_Option_char, value),
 };
 
 const pp_type test_Option_Option_char_type = {
@@ -7789,6 +7848,7 @@ const pp_type test_Option_Option_char_type = {
 
 static const pp_option_info test_Option_Option_date_info = {
     &test_Option_date_type,
+    offsetof(test_Option_Option_date, value),
     offsetof(test_Option_Option_date, value),
 };
 
@@ -7804,6 +7864,7 @@ const pp_type test_Option_Option_date_type = {
 static const pp_option_info test_Option_Option_duration_info = {
     &test_Option_duration_type,
     offsetof(test_Option_Option_duration, value),
+    offsetof(test_Option_Option_duration, value),
 };
 
 const pp_type test_Option_Option_duration_type = {
@@ -7817,6 +7878,7 @@ const pp_type test_Option_Option_duration_type = {
 
 static const pp_option_info test_Option_Option_f32_info = {
     &test_Option_f32_type,
+    offsetof(test_Option_Option_f32, value),
     offsetof(test_Option_Option_f32, value),
 };
 
@@ -7832,6 +7894,7 @@ const pp_type test_Option_Option_f32_type = {
 static const pp_option_info test_Option_Option_f64_info = {
     &test_Option_f64_type,
     offsetof(test_Option_Option_f64, value),
+    offsetof(test_Option_Option_f64, value),
 };
 
 const pp_type test_Option_Option_f64_type = {
@@ -7845,6 +7908,7 @@ const pp_type test_Option_Option_f64_type = {
 
 static const pp_option_info test_Option_Option_i128_info = {
     &test_Option_i128_type,
+    offsetof(test_Option_Option_i128, value),
     offsetof(test_Option_Option_i128, value),
 };
 
@@ -7860,6 +7924,7 @@ const pp_type test_Option_Option_i128_type = {
 static const pp_option_info test_Option_Option_i16_info = {
     &test_Option_i16_type,
     offsetof(test_Option_Option_i16, value),
+    offsetof(test_Option_Option_i16, value),
 };
 
 const pp_type test_Option_Option_i16_type = {
@@ -7873,6 +7938,7 @@ const pp_type test_Option_Option_i16_type = {
 
 static const pp_option_info test_Option_Option_i32_info = {
     &test_Option_i32_type,
+    offsetof(test_Option_Option_i32, value),
     offsetof(test_Option_Option_i32, value),
 };
 
@@ -7888,6 +7954,7 @@ const pp_type test_Option_Option_i32_type = {
 static const pp_option_info test_Option_Option_i64_info = {
     &test_Option_i64_type,
     offsetof(test_Option_Option_i64, value),
+    offsetof(test_Option_Option_i64, value),
 };
 
 const pp_type test_Option_Option_i64_type = {
@@ -7901,6 +7968,7 @@ const pp_type test_Option_Option_i64_type = {
 
 static const pp_option_info test_Option_Option_i8_info = {
     &test_Option_i8_type,
+    offsetof(test_Option_Option_i8, value),
     offsetof(test_Option_Option_i8, value),
 };
 
@@ -7916,6 +7984,7 @@ const pp_type test_Option_Option_i8_type = {
 static const pp_option_info test_Option_Option_messages_optional_fields_GeneralFields_info = {
     &test_Option_messages_optional_fields_GeneralFields_type,
     offsetof(test_Option_Option_messages_optional_fields_GeneralFields, value),
+    offsetof(test_Option_Option_messages_optional_fields_GeneralFieldsRef, value),
 };
 
 const pp_type test_Option_Option_messages_optional_fields_GeneralFields_type = {
@@ -7929,6 +7998,7 @@ const pp_type test_Option_Option_messages_optional_fields_GeneralFields_type = {
 
 static const pp_option_info test_Option_Option_microtime_info = {
     &test_Option_microtime_type,
+    offsetof(test_Option_Option_microtime, value),
     offsetof(test_Option_Option_microtime, value),
 };
 
@@ -7944,6 +8014,7 @@ const pp_type test_Option_Option_microtime_type = {
 static const pp_option_info test_Option_Option_millitime_info = {
     &test_Option_millitime_type,
     offsetof(test_Option_Option_millitime, value),
+    offsetof(test_Option_Option_millitime, value),
 };
 
 const pp_type test_Option_Option_millitime_type = {
@@ -7957,6 +8028,7 @@ const pp_type test_Option_Option_millitime_type = {
 
 static const pp_option_info test_Option_Option_nanotime_info = {
     &test_Option_nanotime_type,
+    offsetof(test_Option_Option_nanotime, value),
     offsetof(test_Option_Option_nanotime, value),
 };
 
@@ -7972,6 +8044,7 @@ const pp_type test_Option_Option_nanotime_type = {
 static const pp_option_info test_Option_Option_string_info = {
     &test_Option_string_type,
     offsetof(test_Option_Option_string, value),
+    offsetof(test_Option_Option_string, value),
 };
 
 const pp_type test_Option_Option_string_type = {
@@ -7985,6 +8058,7 @@ const pp_type test_Option_Option_string_type = {
 
 static const pp_option_info test_Option_Option_u128_info = {
     &test_Option_u128_type,
+    offsetof(test_Option_Option_u128, value),
     offsetof(test_Option_Option_u128, value),
 };
 
@@ -8000,6 +8074,7 @@ const pp_type test_Option_Option_u128_type = {
 static const pp_option_info test_Option_Option_u16_info = {
     &test_Option_u16_type,
     offsetof(test_Option_Option_u16, value),
+    offsetof(test_Option_Option_u16, value),
 };
 
 const pp_type test_Option_Option_u16_type = {
@@ -8013,6 +8088,7 @@ const pp_type test_Option_Option_u16_type = {
 
 static const pp_option_info test_Option_Option_u32_info = {
     &test_Option_u32_type,
+    offsetof(test_Option_Option_u32, value),
     offsetof(test_Option_Option_u32, value),
 };
 
@@ -8028,6 +8104,7 @@ const pp_type test_Option_Option_u32_type = {
 static const pp_option_info test_Option_Option_u64_info = {
     &test_Option_u64_type,
     offsetof(test_Option_Option_u64, value),
+    offsetof(test_Option_Option_u64, value),
 };
 
 const pp_type test_Option_Option_u64_type = {
@@ -8041,6 +8118,7 @@ const pp_type test_Option_Option_u64_type = {
 
 static const pp_option_info test_Option_Option_u8_info = {
     &test_Option_u8_type,
+    offsetof(test_Option_Option_u8, value),
     offsetof(test_Option_Option_u8, value),
 };
 
@@ -8056,6 +8134,7 @@ const pp_type test_Option_Option_u8_type = {
 static const pp_option_info test_Option_Option_uuid_info = {
     &test_Option_uuid_type,
     offsetof(test_Option_Option_uuid, value),
+    offsetof(test_Option_Option_uuid, value),
 };
 
 const pp_type test_Option_Option_uuid_type = {
@@ -8070,6 +8149,7 @@ const pp_type test_Option_Option_uuid_type = {
 static const pp_option_info test_Option_Set_messages_collections_Entry_info = {
     &test_Set_messages_collections_Entry_type,
     offsetof(test_Option_Set_messages_collections_Entry, value),
+    offsetof(test_Option_Set_messages_collections_EntryRef, value),
 };
 
 const pp_type test_Option_Set_messages_collections_Entry_type = {
@@ -8084,6 +8164,7 @@ const pp_type test_Option_Set_messages_collections_Entry_type = {
 static const pp_option_info test_Option_Set_uuid_info = {
     &test_Set_uuid_type,
     offsetof(test_Option_Set_uuid, value),
+    offsetof(test_Option_Set_uuidRef, value),
 };
 
 const pp_type test_Option_Set_uuid_type = {
@@ -8097,6 +8178,7 @@ const pp_type test_Option_Set_uuid_type = {
 
 static const pp_option_info test_Option_bitset_info = {
     &pp_bitset_type,
+    offsetof(test_Option_bitset, value),
     offsetof(test_Option_bitset, value),
 };
 
@@ -8112,6 +8194,7 @@ const pp_type test_Option_bitset_type = {
 static const pp_option_info test_Option_bool_info = {
     &pp_bool_type,
     offsetof(test_Option_bool, value),
+    offsetof(test_Option_bool, value),
 };
 
 const pp_type test_Option_bool_type = {
@@ -8126,6 +8209,7 @@ const pp_type test_Option_bool_type = {
 static const pp_option_info test_Option_boxing_Point_info = {
     &test_boxing_Point_type,
     offsetof(test_Option_boxing_Point, value),
+    offsetof(test_Option_boxing_PointRef, value),
 };
 
 const pp_type test_Option_boxing_Point_type = {
@@ -8139,6 +8223,7 @@ const pp_type test_Option_boxing_Point_type = {
 
 static const pp_option_info test_Option_char_info = {
     &pp_char_type,
+    offsetof(test_Option_char, value),
     offsetof(test_Option_char, value),
 };
 
@@ -8154,6 +8239,7 @@ const pp_type test_Option_char_type = {
 static const pp_option_info test_Option_date_info = {
     &pp_date_type,
     offsetof(test_Option_date, value),
+    offsetof(test_Option_date, value),
 };
 
 const pp_type test_Option_date_type = {
@@ -8167,6 +8253,7 @@ const pp_type test_Option_date_type = {
 
 static const pp_option_info test_Option_duration_info = {
     &pp_duration_type,
+    offsetof(test_Option_duration, value),
     offsetof(test_Option_duration, value),
 };
 
@@ -8182,6 +8269,7 @@ const pp_type test_Option_duration_type = {
 static const pp_option_info test_Option_enums_colors_Color_info = {
     &test_enums_colors_Color_type,
     offsetof(test_Option_enums_colors_Color, value),
+    offsetof(test_Option_enums_colors_Color, value),
 };
 
 const pp_type test_Option_enums_colors_Color_type = {
@@ -8193,7 +8281,11 @@ const pp_type test_Option_enums_colors_Color_type = {
     &test_Option_enums_colors_Color_info,
 };
 
-static const pp_option_info test_Option_f32_info = {&pp_f32_type, offsetof(test_Option_f32, value)};
+static const pp_option_info test_Option_f32_info = {
+    &pp_f32_type,
+    offsetof(test_Option_f32, value),
+    offsetof(test_Option_f32, value),
+};
 
 const pp_type test_Option_f32_type = {
     PP_KIND_OPTION,
@@ -8204,7 +8296,11 @@ const pp_type test_Option_f32_type = {
     &test_Option_f32_info,
 };
 
-static const pp_option_info test_Option_f64_info = {&pp_f64_type, offsetof(test_Option_f64, value)};
+static const pp_option_info test_Option_f64_info = {
+    &pp_f64_type,
+    offsetof(test_Option_f64, value),
+    offsetof(test_Option_f64, value),
+};
 
 const pp_type test_Option_f64_type = {
     PP_KIND_OPTION,
@@ -8218,6 +8314,7 @@ const pp_type test_Option_f64_type = {
 static const pp_option_info test_Option_i128_info = {
     &pp_i128_type,
     offsetof(test_Option_i128, value),
+    offsetof(test_Option_i128, value),
 };
 
 const pp_type test_Option_i128_type = {
@@ -8229,7 +8326,11 @@ const pp_type test_Option_i128_type = {
     &test_Option_i128_info,
 };
 
-static const pp_option_info test_Option_i16_info = {&pp_i16_type, offsetof(test_Option_i16, value)};
+static const pp_option_info test_Option_i16_info = {
+    &pp_i16_type,
+    offsetof(test_Option_i16, value),
+    offsetof(test_Option_i16, value),
+};
 
 const pp_type test_Option_i16_type = {
     PP_KIND_OPTION,
@@ -8240,7 +8341,11 @@ const pp_type test_Option_i16_type = {
     &test_Option_i16_info,
 };
 
-static const pp_option_info test_Option_i32_info = {&pp_i32_type, offsetof(test_Option_i32, value)};
+static const pp_option_info test_Option_i32_info = {
+    &pp_i32_type,
+    offsetof(test_Option_i32, value),
+    offsetof(test_Option_i32, value),
+};
 
 const pp_type test_Option_i32_type = {
     PP_KIND_OPTION,
@@ -8251,7 +8356,11 @@ const pp_type test_Option_i32_type = {
     &test_Option_i32_info,
 };
 
-static const pp_option_info test_Option_i64_info = {&pp_i64_type, offsetof(test_Option_i64, value)};
+static const pp_option_info test_Option_i64_info = {
+    &pp_i64_type,
+    offsetof(test_Option_i64, value),
+    offsetof(test_Option_i64, value),
+};
 
 const pp_type test_Option_i64_type = {
     PP_KIND_OPTION,
@@ -8262,7 +8371,11 @@ const pp_type test_Option_i64_type = {
     &test_Option_i64_info,
 };
 
-static const pp_option_info test_Option_i8_info = {&pp_i8_type, offsetof(test_Option_i8, value)};
+static const pp_option_info test_Option_i8_info = {
+    &pp_i8_type,
+    offsetof(test_Option_i8, value),
+    offsetof(test_Option_i8, value),
+};
 
 const pp_type test_Option_i8_type = {
     PP_KIND_OPTION,
@@ -8276,6 +8389,7 @@ const pp_type test_Option_i8_type = {
 static const pp_option_info test_Option_levels_structs_Bud_info = {
     &test_levels_structs_Bud_type,
     offsetof(test_Option_levels_structs_Bud, value),
+    offsetof(test_Option_levels_structs_BudRef, value),
 };
 
 const pp_type test_Option_levels_structs_Bud_type = {
@@ -8290,6 +8404,7 @@ const pp_type test_Option_levels_structs_Bud_type = {
 static const pp_option_info test_Option_levels_structs_Leaf_info = {
     &test_levels_structs_Leaf_type,
     offsetof(test_Option_levels_structs_Leaf, value),
+    offsetof(test_Option_levels_structs_LeafRef, value),
 };
 
 const pp_type test_Option_levels_structs_Leaf_type = {
@@ -8304,6 +8419,7 @@ const pp_type test_Option_levels_structs_Leaf_type = {
 static const pp_option_info test_Option_levels_structs_Twig_info = {
     &test_levels_structs_Twig_type,
     offsetof(test_Option_levels_structs_Twig, value),
+    offsetof(test_Option_levels_structs_TwigRef, value),
 };
 
 const pp_type test_Option_levels_structs_Twig_type = {
@@ -8318,6 +8434,7 @@ const pp_type test_Option_levels_structs_Twig_type = {
 static const pp_option_info test_Option_messages_empty_Empty_info = {
     &test_messages_empty_Empty_type,
     offsetof(test_Option_messages_empty_Empty, value),
+    offsetof(test_Option_messages_empty_EmptyRef, value),
 };
 
 const pp_type test_Option_messages_empty_Empty_type = {
@@ -8332,6 +8449,7 @@ const pp_type test_Option_messages_empty_Empty_type = {
 static const pp_option_info test_Option_messages_fields_GeneralFields_info = {
     &test_messages_fields_GeneralFields_type,
     offsetof(test_Option_messages_fields_GeneralFields, value),
+    offsetof(test_Option_messages_fields_GeneralFieldsRef, value),
 };
 
 const pp_type test_Option_messages_fields_GeneralFields_type = {
@@ -8346,6 +8464,7 @@ const pp_type test_Option_messages_fields_GeneralFields_type = {
 static const pp_option_info test_Option_messages_nested_Label_info = {
     &test_messages_nested_Label_type,
     offsetof(test_Option_messages_nested_Label, value),
+    offsetof(test_Option_messages_nested_LabelRef, value),
 };
 
 const pp_type test_Option_messages_nested_Label_type = {
@@ -8360,6 +8479,7 @@ const pp_type test_Option_messages_nested_Label_type = {
 static const pp_option_info test_Option_messages_optional_fields_GeneralFields_info = {
     &test_messages_optional_fields_GeneralFields_type,
     offsetof(test_Option_messages_optional_fields_GeneralFields, value),
+    offsetof(test_Option_messages_optional_fields_GeneralFieldsRef, value),
 };
 
 const pp_type test_Option_messages_optional_fields_GeneralFields_type = {
@@ -8373,6 +8493,7 @@ const pp_type test_Option_messages_optional_fields_GeneralFields_type = {
 
 static const pp_option_info test_Option_microtime_info = {
     &pp_microtime_type,
+    offsetof(test_Option_microtime, value),
     offsetof(test_Option_microtime, value),
 };
 
@@ -8388,6 +8509,7 @@ const pp_type test_Option_microtime_type = {
 static const pp_option_info test_Option_millitime_info = {
     &pp_millitime_type,
     offsetof(test_Option_millitime, value),
+    offsetof(test_Option_millitime, value),
 };
 
 const pp_type test_Option_millitime_type = {
@@ -8402,6 +8524,7 @@ const pp_type test_Option_millitime_type = {
 static const pp_option_info test_Option_nanotime_info = {
     &pp_nanotime_type,
     offsetof(test_Option_nanotime, value),
+    offsetof(test_Option_nanotime, value),
 };
 
 const pp_type test_Option_nanotime_type = {
@@ -8413,22 +8536,24 @@ const pp_type test_Option_nanotime_type = {
     &test_Option_nanotime_info,
 };
 
-static const pp_option_info test_Option_renames_NodeRef_info = {
-    &test_renames_NodeRef_type,
-    offsetof(test_Option_renames_NodeRef, value),
+static const pp_option_info test_Option_renames_NodeLink_info = {
+    &test_renames_NodeLink_type,
+    offsetof(test_Option_renames_NodeLink, value),
+    offsetof(test_Option_renames_NodeLinkRef, value),
 };
 
-const pp_type test_Option_renames_NodeRef_type = {
+const pp_type test_Option_renames_NodeLink_type = {
     PP_KIND_OPTION,
-    sizeof(test_Option_renames_NodeRef),
-    _Alignof(test_Option_renames_NodeRef),
+    sizeof(test_Option_renames_NodeLink),
+    _Alignof(test_Option_renames_NodeLink),
     2,
     "option<renames.NodeRef>",
-    &test_Option_renames_NodeRef_info,
+    &test_Option_renames_NodeLink_info,
 };
 
 static const pp_option_info test_Option_string_info = {
     &pp_string_type,
+    offsetof(test_Option_string, value),
     offsetof(test_Option_string, value),
 };
 
@@ -8444,6 +8569,7 @@ const pp_type test_Option_string_type = {
 static const pp_option_info test_Option_structs_empty_Empty_info = {
     &test_structs_empty_Empty_type,
     offsetof(test_Option_structs_empty_Empty, value),
+    offsetof(test_Option_structs_empty_EmptyRef, value),
 };
 
 const pp_type test_Option_structs_empty_Empty_type = {
@@ -8458,6 +8584,7 @@ const pp_type test_Option_structs_empty_Empty_type = {
 static const pp_option_info test_Option_structs_nested_Point_info = {
     &test_structs_nested_Point_type,
     offsetof(test_Option_structs_nested_Point, value),
+    offsetof(test_Option_structs_nested_PointRef, value),
 };
 
 const pp_type test_Option_structs_nested_Point_type = {
@@ -8472,6 +8599,7 @@ const pp_type test_Option_structs_nested_Point_type = {
 static const pp_option_info test_Option_structs_optional_fields_GeneralFields_info = {
     &test_structs_optional_fields_GeneralFields_type,
     offsetof(test_Option_structs_optional_fields_GeneralFields, value),
+    offsetof(test_Option_structs_optional_fields_GeneralFieldsRef, value),
 };
 
 const pp_type test_Option_structs_optional_fields_GeneralFields_type = {
@@ -8485,6 +8613,7 @@ const pp_type test_Option_structs_optional_fields_GeneralFields_type = {
 
 static const pp_option_info test_Option_structs_optional_values_Color_info = {
     &test_structs_optional_values_Color_type,
+    offsetof(test_Option_structs_optional_values_Color, value),
     offsetof(test_Option_structs_optional_values_Color, value),
 };
 
@@ -8500,6 +8629,7 @@ const pp_type test_Option_structs_optional_values_Color_type = {
 static const pp_option_info test_Option_structs_optional_values_Shape_info = {
     &test_structs_optional_values_Shape_type,
     offsetof(test_Option_structs_optional_values_Shape, value),
+    offsetof(test_Option_structs_optional_values_ShapeRef, value),
 };
 
 const pp_type test_Option_structs_optional_values_Shape_type = {
@@ -8514,6 +8644,7 @@ const pp_type test_Option_structs_optional_values_Shape_type = {
 static const pp_option_info test_Option_structs_types_SpecialTypes_info = {
     &test_structs_types_SpecialTypes_type,
     offsetof(test_Option_structs_types_SpecialTypes, value),
+    offsetof(test_Option_structs_types_SpecialTypesRef, value),
 };
 
 const pp_type test_Option_structs_types_SpecialTypes_type = {
@@ -8527,6 +8658,7 @@ const pp_type test_Option_structs_types_SpecialTypes_type = {
 
 static const pp_option_info test_Option_timeofday_info = {
     &pp_timeofday_type,
+    offsetof(test_Option_timeofday, value),
     offsetof(test_Option_timeofday, value),
 };
 
@@ -8542,6 +8674,7 @@ const pp_type test_Option_timeofday_type = {
 static const pp_option_info test_Option_u128_info = {
     &pp_u128_type,
     offsetof(test_Option_u128, value),
+    offsetof(test_Option_u128, value),
 };
 
 const pp_type test_Option_u128_type = {
@@ -8553,7 +8686,11 @@ const pp_type test_Option_u128_type = {
     &test_Option_u128_info,
 };
 
-static const pp_option_info test_Option_u16_info = {&pp_u16_type, offsetof(test_Option_u16, value)};
+static const pp_option_info test_Option_u16_info = {
+    &pp_u16_type,
+    offsetof(test_Option_u16, value),
+    offsetof(test_Option_u16, value),
+};
 
 const pp_type test_Option_u16_type = {
     PP_KIND_OPTION,
@@ -8564,7 +8701,11 @@ const pp_type test_Option_u16_type = {
     &test_Option_u16_info,
 };
 
-static const pp_option_info test_Option_u32_info = {&pp_u32_type, offsetof(test_Option_u32, value)};
+static const pp_option_info test_Option_u32_info = {
+    &pp_u32_type,
+    offsetof(test_Option_u32, value),
+    offsetof(test_Option_u32, value),
+};
 
 const pp_type test_Option_u32_type = {
     PP_KIND_OPTION,
@@ -8575,7 +8716,11 @@ const pp_type test_Option_u32_type = {
     &test_Option_u32_info,
 };
 
-static const pp_option_info test_Option_u64_info = {&pp_u64_type, offsetof(test_Option_u64, value)};
+static const pp_option_info test_Option_u64_info = {
+    &pp_u64_type,
+    offsetof(test_Option_u64, value),
+    offsetof(test_Option_u64, value),
+};
 
 const pp_type test_Option_u64_type = {
     PP_KIND_OPTION,
@@ -8586,7 +8731,11 @@ const pp_type test_Option_u64_type = {
     &test_Option_u64_info,
 };
 
-static const pp_option_info test_Option_u8_info = {&pp_u8_type, offsetof(test_Option_u8, value)};
+static const pp_option_info test_Option_u8_info = {
+    &pp_u8_type,
+    offsetof(test_Option_u8, value),
+    offsetof(test_Option_u8, value),
+};
 
 const pp_type test_Option_u8_type = {
     PP_KIND_OPTION,
@@ -8599,6 +8748,7 @@ const pp_type test_Option_u8_type = {
 
 static const pp_option_info test_Option_uuid_info = {
     &pp_uuid_type,
+    offsetof(test_Option_uuid, value),
     offsetof(test_Option_uuid, value),
 };
 
@@ -8614,6 +8764,7 @@ const pp_type test_Option_uuid_type = {
 static const pp_option_info test_Option_variants_optional_cases_GeneralCases_info = {
     &test_variants_optional_cases_GeneralCases_type,
     offsetof(test_Option_variants_optional_cases_GeneralCases, value),
+    offsetof(test_Option_variants_optional_cases_GeneralCasesRef, value),
 };
 
 const pp_type test_Option_variants_optional_cases_GeneralCases_type = {
@@ -8628,6 +8779,7 @@ const pp_type test_Option_variants_optional_cases_GeneralCases_type = {
 static const pp_option_info test_Option_variants_shapes_Shape_info = {
     &test_variants_shapes_Shape_type,
     offsetof(test_Option_variants_shapes_Shape, value),
+    offsetof(test_Option_variants_shapes_ShapeRef, value),
 };
 
 const pp_type test_Option_variants_shapes_Shape_type = {
@@ -9027,7 +9179,7 @@ const pp_type *const test_packet_types[] = {
     &test_messages_versions_VersionOne_type,
     &test_messages_versions_VersionTwo_type,
     &test_renames_Node_type,
-    &test_renames_NodeRef_type,
+    &test_renames_NodeLink_type,
     &test_renames_Coords_type,
     &test_renames_Labeled_type,
     &test_renames_Shade_type,

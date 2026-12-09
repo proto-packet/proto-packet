@@ -23,11 +23,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Leaf implements Packet, Comparable<Leaf> {
+public final class Leaf implements Packet, Comparable<Leaf>, LeafView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Leaf> CODEC = Named.struct(4, Leaf::decode, Leaf::readJson);
+    public static final Codec<Leaf> CODEC =
+            Named.struct(4, Leaf::decode, LeafRef::validate, Leaf::readJson);
 
     private int value;
 

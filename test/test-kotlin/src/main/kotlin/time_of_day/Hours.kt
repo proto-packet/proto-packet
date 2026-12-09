@@ -29,10 +29,10 @@ import io.github.protopacket.types.TimeOfDay
  */
 class Hours(
     /** The time it opens. */
-    val opens: TimeOfDay,
+    override val opens: TimeOfDay,
     /** The time it closes. */
-    val closes: TimeOfDay,
-) : Packet, Comparable<Hours> {
+    override val closes: TimeOfDay,
+) : Packet, Comparable<Hours>, HoursView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(opens: TimeOfDay = this.opens, closes: TimeOfDay = this.closes): Hours =
         Hours(opens, closes)
@@ -86,7 +86,14 @@ class Hours(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Hours> = Named.struct(16, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Hours> =
+            Named.struct(
+                16,
+                ::decode,
+                { bytes, start, end, levels_ -> HoursRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

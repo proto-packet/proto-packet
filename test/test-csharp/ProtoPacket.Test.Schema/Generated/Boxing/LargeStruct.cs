@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class LargeStruct : global::System.IEquatable<global::ProtoPacket.Test.Boxing.LargeStruct>, global::System.IComparable<global::ProtoPacket.Test.Boxing.LargeStruct>
+public sealed partial class LargeStruct : global::System.IEquatable<global::ProtoPacket.Test.Boxing.LargeStruct>, global::System.IComparable<global::ProtoPacket.Test.Boxing.LargeStruct>, global::ProtoPacket.Test.Boxing.ILargeStructView
 {
     /// <summary>
     /// An array of 4 MiB.
     /// </summary>
     public required byte[] Large { get; set; }
+
+    global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Boxing.ILargeStructView.Large => Large;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class LargeStruct : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="LargeStruct"/>.
 /// </summary>
-public readonly struct LargeStructCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.LargeStruct>
+public readonly struct LargeStructCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.LargeStruct, global::ProtoPacket.Test.Boxing.LargeStructRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -188,6 +190,24 @@ public readonly struct LargeStructCodec : global::ProtoPacket.Codecs.ICodec<glob
         {
             Large = global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>.Read(source.Slice(0, 4194304), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 4194304);
+        global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>.Validate(source.Slice(0, 4194304), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LargeStructRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.LargeStructRef(source);
     }
 
     /// <summary>
@@ -256,4 +276,263 @@ public readonly struct LargeStructCodec : global::ProtoPacket.Codecs.ICodec<glob
             Large = field0.Required("large"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="LargeStruct"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct LargeStructRef : global::ProtoPacket.Test.Boxing.ILargeStructView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LargeStructRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An array of 4 MiB.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Large => global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>.ReadRef(_bytes.Slice(0, 4194304));
+
+    global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Boxing.ILargeStructView.Large => Large;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LargeStructRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.LargeStruct, global::ProtoPacket.Test.Boxing.LargeStructRef, global::ProtoPacket.Test.Boxing.LargeStructCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LargeStruct Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.LargeStruct, global::ProtoPacket.Test.Boxing.LargeStructCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="LargeStruct"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class LargeStructBuf : global::ProtoPacket.Test.Boxing.ILargeStructView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private LargeStructBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Boxing.ILargeStructView.Large => AsRef().Large;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static LargeStructBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.LargeStruct, global::ProtoPacket.Test.Boxing.LargeStructRef, global::ProtoPacket.Test.Boxing.LargeStructCodec>(bytes);
+        return new LargeStructBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static LargeStructBuf From(global::ProtoPacket.Test.Boxing.LargeStruct value)
+    {
+        return new LargeStructBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.LargeStruct, global::ProtoPacket.Test.Boxing.LargeStructCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static LargeStructBuf From(global::ProtoPacket.Test.Boxing.LargeStructRef value)
+    {
+        return new LargeStructBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LargeStructRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.LargeStructRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LargeStructMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Boxing.LargeStructMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LargeStruct Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.LargeStruct, global::ProtoPacket.Test.Boxing.LargeStructCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLarge(byte[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>>(new global::System.Span<byte>(_bytes, 0, 4194304), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="LargeStruct"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct LargeStructMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LargeStructMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LargeStructMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.LargeStruct, global::ProtoPacket.Test.Boxing.LargeStructRef, global::ProtoPacket.Test.Boxing.LargeStructCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Boxing.LargeStructMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LargeStructRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.LargeStructRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLarge(byte[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>>(_bytes.Span.Slice(0, 4194304), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="LargeStruct"/>, from the values of the program.
+/// </summary>
+public readonly struct LargeStructBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LargeStructBuilder>
+{
+    /// <summary>
+    /// An array of 4 MiB.
+    /// </summary>
+    public required global::System.ReadOnlyMemory<byte> Large { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LargeStructBuilder>.Size => 4194304;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.LargeStructBuilder, global::ProtoPacket.Test.Boxing.LargeStructBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.LargeStructBuilder, global::ProtoPacket.Test.Boxing.LargeStructBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LargeStructBuilder From(global::ProtoPacket.Test.Boxing.LargeStruct value)
+    {
+        return new global::ProtoPacket.Test.Boxing.LargeStructBuilder
+        {
+            Large = value.Large,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LargeStructBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.LargeStructBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>>(ref writer, value.Large, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="LargeStruct"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ILargeStructView
+{
+    /// <summary>
+    /// An array of 4 MiB.
+    /// </summary>
+    global::System.ReadOnlyMemory<byte> Large { get; }
 }

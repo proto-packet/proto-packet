@@ -35,12 +35,13 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class FunctionNames implements Packet, Comparable<FunctionNames> {
+public final class FunctionNames implements Packet, Comparable<FunctionNames>, FunctionNamesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<FunctionNames> CODEC =
-            Named.struct(5, FunctionNames::decode, FunctionNames::readJson);
+            Named.struct(
+                    5, FunctionNames::decode, FunctionNamesRef::validate, FunctionNames::readJson);
 
     private byte new_;
     private byte decode_;

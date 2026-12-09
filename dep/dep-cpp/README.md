@@ -48,6 +48,51 @@ const proto_packet::Result<std::string> json = proto_packet::to_json(point);
 
 A function fails with a `proto_packet::Error`, & doesn't throw, but for an allocation that fails.
 
+## Forms
+
+A struct, a message & a variant `T` also have forms that work on its encoded bytes, in its header.
+
+| Form       | C++                                                                                   |
+|------------|---------------------------------------------------------------------------------------|
+| `TRef`     | A view of the bytes, with a getter for each field that reads it when it is called.    |
+| `TBuf`     | The bytes it owns, with a setter for each field that writes the bytes again.          |
+| `TMut`     | A view of the bytes of a struct, with a setter for each fixed-size field, in place.   |
+| `TBuilder` | The sources of the fields, which are encoded without making a `T`.                    |
+
+- A ref, a buf & a mut check their bytes like decoding: `from_bytes` fails like `proto_packet::decode`.
+- A getter gets text as a `std::string_view`, bytes as a `std::span`, & a nested type as its ref.
+- A list, a set & a map are views that are random-access ranges, & a set or a map finds a key.
+- A message ref lists the fields it doesn't know with `unknown_fields()`.
+- A setter that fails changes nothing, & can set a field from a view of the buf's own bytes.
+- A struct of numbers, enums & other such types is its own builder.
+
+```cpp
+#include <shapes/label.hpp>
+
+using app::model::shapes::Label;
+using app::model::shapes::LabelBuf;
+using app::model::shapes::LabelBuilder;
+using app::model::shapes::LabelRef;
+
+const proto_packet::Result<LabelRef> ref = LabelRef::from_bytes(bytes);
+const std::optional<std::string_view> text = ref->text();
+
+proto_packet::Result<LabelBuf> buf = LabelBuf::from(*ref);
+const proto_packet::Error error = buf->set_text("new text");
+
+const LabelBuilder builder{.text = "text"};
+const proto_packet::Result<std::vector<std::uint8_t>> encoded =
+    proto_packet::build::encode<Label>(builder);
+```
+
+A builder holds a list, a set & a map as a `proto_packet::build::List`, `Set` & `Map`:
+
+- Each holds a range of the program, which outlives it, of the sources of its elements.
+- `mapped(range, function)` maps each element of the range to its source as it is encoded.
+- The keys of a map & the elements of a set are in the order of the format, which is checked.
+
+A builder holds a boxed builder with a `std::reference_wrapper`, so a builder can hold itself.
+
 ## Services
 
 A `service` is an abstract class with a pure virtual function for each call, in the header of the service.

@@ -35,7 +35,36 @@ export type Value =
   | pp.UnknownCase;
 
 /** The codec of {@link Value}, with its binary & JSON functions. */
-export declare const Value: pp.Variant<Value>;
+export declare const Value: pp.Variant<Value, ValueRef, ValueBuf>;
+
+/** The read-only cases of {@link Value}, which its native value & its forms have. */
+export type ValueView =
+  | {
+      /** No value. */
+      readonly case: 'None';
+    }
+  | {
+      /** A number. */
+      readonly case: 'Number';
+      readonly value: number;
+    }
+  | {
+      /** A value that isn't known. */
+      readonly case: 'Unknown';
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Value}, with its case & the view of its value. */
+export type ValueRef = pp.VariantRef<Value> & ValueView;
+
+/** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */
+export type ValueBuf = pp.VariantBuf<Value> & ValueView;
+
+/** The class of the refs of {@link Value}. */
+export declare const ValueRef: pp.PacketClass<Value, ValueRef>;
+
+/** The class of the bufs of {@link Value}. */
+export declare const ValueBuf: pp.PacketClass<Value, ValueBuf>;
 
 /**
  * A signal, with only cases without values.
@@ -62,4 +91,28 @@ export type Signal =
   | pp.UnknownCase;
 
 /** The codec of {@link Signal}, with its binary & JSON functions. */
-export declare const Signal: pp.Variant<Signal>;
+export declare const Signal: pp.Variant<Signal, SignalRef, SignalBuf>;
+
+/** The read-only cases of {@link Signal}, which its native value & its forms have. */
+export type SignalView =
+  | {
+      /** A start. */
+      readonly case: 'Start';
+    }
+  | {
+      /** A stop. */
+      readonly case: 'Stop';
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Signal}, with its case & the view of its value. */
+export type SignalRef = pp.VariantRef<Signal> & SignalView;
+
+/** A buf of an encoded {@link Signal}, which owns its bytes & is set to a value. */
+export type SignalBuf = pp.VariantBuf<Signal> & SignalView;
+
+/** The class of the refs of {@link Signal}. */
+export declare const SignalRef: pp.PacketClass<Signal, SignalRef>;
+
+/** The class of the bufs of {@link Signal}. */
+export declare const SignalBuf: pp.PacketClass<Signal, SignalBuf>;

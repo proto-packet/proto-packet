@@ -322,6 +322,260 @@ func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// GeneralFieldsRef is a view of the encoded bytes of a [GeneralFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type GeneralFieldsRef []byte
+
+// NewGeneralFieldsRef checks the bytes of a message like its decoding, & views them.
+func NewGeneralFieldsRef(b []byte) (GeneralFieldsRef, error) {
+	if err := GeneralFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return GeneralFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r GeneralFieldsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if s0, ok0, err := protopacket.Optional(b, 1); err != nil {
+				return err
+			} else if ok0 {
+				if err := protopacket.CheckBool(s0); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if err := protopacket.CheckLen(b, 17); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 16); err != nil {
+				return err
+			}
+		case 3:
+			if err := protopacket.CheckLen(b, 5); err != nil {
+				return err
+			}
+			if s2, ok2, err := protopacket.Optional(b, 4); err != nil {
+				return err
+			} else if ok2 {
+				if err := protopacket.CheckChar(s2); err != nil {
+					return err
+				}
+			}
+		case 4:
+			if s3, ok3, err := protopacket.Optional(b, -1); err != nil {
+				return err
+			} else if ok3 {
+				if err := protopacket.CheckString(s3); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r GeneralFieldsRef) One() protopacket.Option[protopacket.Option[bool]] {
+	return protopacket.ReadField(r, 1, func(b0 []byte) protopacket.Option[bool] {
+		return protopacket.ReadOption(b0, protopacket.ReadBool)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r GeneralFieldsRef) Two() protopacket.Option[protopacket.Option[protopacket.UUID]] {
+	return protopacket.ReadField(r, 2, func(b0 []byte) protopacket.Option[protopacket.UUID] {
+		return protopacket.ReadOption(b0, protopacket.DecodeUUID)
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r GeneralFieldsRef) Three() protopacket.Option[protopacket.Option[rune]] {
+	return protopacket.ReadField(r, 3, func(b0 []byte) protopacket.Option[rune] {
+		return protopacket.ReadOption(b0, protopacket.ReadChar)
+	})
+}
+
+// Four gets the field `four`, if it is present.
+func (r GeneralFieldsRef) Four() protopacket.Option[protopacket.Option[string]] {
+	return protopacket.ReadField(r, 4, func(b0 []byte) protopacket.Option[string] {
+		return protopacket.ReadOption(b0, protopacket.ReadString)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r GeneralFieldsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4)
+}
+
+// Decode decodes the message.
+func (r GeneralFieldsRef) Decode() GeneralFields {
+	var v GeneralFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r GeneralFieldsRef) Buf() GeneralFieldsBuf {
+	return GeneralFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r GeneralFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r GeneralFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// GeneralFieldsBuf owns the encoded bytes of a [GeneralFields], which its setters change.
+type GeneralFieldsBuf struct {
+	b []byte
+}
+
+// NewGeneralFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewGeneralFieldsBuf(b []byte) (GeneralFieldsBuf, error) {
+	r, err := NewGeneralFieldsRef(b)
+	if err != nil {
+		return GeneralFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// GeneralFieldsBufOf encodes the message into a buf.
+func GeneralFieldsBufOf(v *GeneralFields) (GeneralFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return GeneralFieldsBuf{}, err
+	}
+	return GeneralFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *GeneralFieldsBuf) Ref() GeneralFieldsRef {
+	return GeneralFieldsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *GeneralFieldsBuf) Decode() GeneralFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *GeneralFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *GeneralFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *GeneralFieldsBuf) SetOne(v protopacket.Option[protopacket.Option[bool]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Bool(v.Value.Value)
+		} else {
+			e.Zeros(2)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *GeneralFieldsBuf) SetTwo(v protopacket.Option[protopacket.Option[protopacket.UUID]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.UUID(v.Value.Value)
+		} else {
+			e.Zeros(17)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *GeneralFieldsBuf) SetThree(v protopacket.Option[protopacket.Option[rune]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Char(v.Value.Value)
+		} else {
+			e.Zeros(5)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`, or removes it when it is absent.
+func (b *GeneralFieldsBuf) SetFour(v protopacket.Option[protopacket.Option[string]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.String(v.Value.Value)
+		} else {
+			e.Uint8(0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A message with optional integer fields.
 //
 //	message IntegerFields {
@@ -947,6 +1201,473 @@ func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// IntegerFieldsRef is a view of the encoded bytes of a [IntegerFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type IntegerFieldsRef []byte
+
+// NewIntegerFieldsRef checks the bytes of a message like its decoding, & views them.
+func NewIntegerFieldsRef(b []byte) (IntegerFieldsRef, error) {
+	if err := IntegerFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return IntegerFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r IntegerFieldsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 1); err != nil {
+				return err
+			}
+		case 2:
+			if err := protopacket.CheckLen(b, 3); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 2); err != nil {
+				return err
+			}
+		case 3:
+			if err := protopacket.CheckLen(b, 5); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 4); err != nil {
+				return err
+			}
+		case 4:
+			if err := protopacket.CheckLen(b, 9); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 8); err != nil {
+				return err
+			}
+		case 5:
+			if err := protopacket.CheckLen(b, 17); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 16); err != nil {
+				return err
+			}
+		case 6:
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 1); err != nil {
+				return err
+			}
+		case 7:
+			if err := protopacket.CheckLen(b, 3); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 2); err != nil {
+				return err
+			}
+		case 8:
+			if err := protopacket.CheckLen(b, 5); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 4); err != nil {
+				return err
+			}
+		case 9:
+			if err := protopacket.CheckLen(b, 9); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 8); err != nil {
+				return err
+			}
+		case 10:
+			if err := protopacket.CheckLen(b, 17); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 16); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r IntegerFieldsRef) One() protopacket.Option[protopacket.Option[uint8]] {
+	return protopacket.ReadField(r, 1, func(b0 []byte) protopacket.Option[uint8] {
+		return protopacket.ReadOption(b0, protopacket.ReadUint8)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r IntegerFieldsRef) Two() protopacket.Option[protopacket.Option[uint16]] {
+	return protopacket.ReadField(r, 2, func(b0 []byte) protopacket.Option[uint16] {
+		return protopacket.ReadOption(b0, protopacket.DecodeUint16)
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r IntegerFieldsRef) Three() protopacket.Option[protopacket.Option[uint32]] {
+	return protopacket.ReadField(r, 3, func(b0 []byte) protopacket.Option[uint32] {
+		return protopacket.ReadOption(b0, protopacket.DecodeUint32)
+	})
+}
+
+// Four gets the field `four`, if it is present.
+func (r IntegerFieldsRef) Four() protopacket.Option[protopacket.Option[uint64]] {
+	return protopacket.ReadField(r, 4, func(b0 []byte) protopacket.Option[uint64] {
+		return protopacket.ReadOption(b0, protopacket.DecodeUint64)
+	})
+}
+
+// Five gets the field `five`, if it is present.
+func (r IntegerFieldsRef) Five() protopacket.Option[protopacket.Option[protopacket.Uint128]] {
+	return protopacket.ReadField(r, 5, func(b0 []byte) protopacket.Option[protopacket.Uint128] {
+		return protopacket.ReadOption(b0, protopacket.DecodeUint128)
+	})
+}
+
+// Six gets the field `six`, if it is present.
+func (r IntegerFieldsRef) Six() protopacket.Option[protopacket.Option[int8]] {
+	return protopacket.ReadField(r, 6, func(b0 []byte) protopacket.Option[int8] {
+		return protopacket.ReadOption(b0, protopacket.ReadInt8)
+	})
+}
+
+// Seven gets the field `seven`, if it is present.
+func (r IntegerFieldsRef) Seven() protopacket.Option[protopacket.Option[int16]] {
+	return protopacket.ReadField(r, 7, func(b0 []byte) protopacket.Option[int16] {
+		return protopacket.ReadOption(b0, protopacket.DecodeInt16)
+	})
+}
+
+// Eight gets the field `eight`, if it is present.
+func (r IntegerFieldsRef) Eight() protopacket.Option[protopacket.Option[int32]] {
+	return protopacket.ReadField(r, 8, func(b0 []byte) protopacket.Option[int32] {
+		return protopacket.ReadOption(b0, protopacket.DecodeInt32)
+	})
+}
+
+// Nine gets the field `nine`, if it is present.
+func (r IntegerFieldsRef) Nine() protopacket.Option[protopacket.Option[int64]] {
+	return protopacket.ReadField(r, 9, func(b0 []byte) protopacket.Option[int64] {
+		return protopacket.ReadOption(b0, protopacket.DecodeInt64)
+	})
+}
+
+// Ten gets the field `ten`, if it is present.
+func (r IntegerFieldsRef) Ten() protopacket.Option[protopacket.Option[protopacket.Int128]] {
+	return protopacket.ReadField(r, 10, func(b0 []byte) protopacket.Option[protopacket.Int128] {
+		return protopacket.ReadOption(b0, protopacket.DecodeInt128)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r IntegerFieldsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+}
+
+// Decode decodes the message.
+func (r IntegerFieldsRef) Decode() IntegerFields {
+	var v IntegerFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r IntegerFieldsRef) Buf() IntegerFieldsBuf {
+	return IntegerFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r IntegerFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r IntegerFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// IntegerFieldsBuf owns the encoded bytes of a [IntegerFields], which its setters change.
+type IntegerFieldsBuf struct {
+	b []byte
+}
+
+// NewIntegerFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewIntegerFieldsBuf(b []byte) (IntegerFieldsBuf, error) {
+	r, err := NewIntegerFieldsRef(b)
+	if err != nil {
+		return IntegerFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// IntegerFieldsBufOf encodes the message into a buf.
+func IntegerFieldsBufOf(v *IntegerFields) (IntegerFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return IntegerFieldsBuf{}, err
+	}
+	return IntegerFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *IntegerFieldsBuf) Ref() IntegerFieldsRef {
+	return IntegerFieldsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *IntegerFieldsBuf) Decode() IntegerFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *IntegerFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *IntegerFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetOne(v protopacket.Option[protopacket.Option[uint8]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Uint8(v.Value.Value)
+		} else {
+			e.Zeros(2)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetTwo(v protopacket.Option[protopacket.Option[uint16]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Uint16(v.Value.Value)
+		} else {
+			e.Zeros(3)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetThree(v protopacket.Option[protopacket.Option[uint32]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Uint32(v.Value.Value)
+		} else {
+			e.Zeros(5)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetFour(v protopacket.Option[protopacket.Option[uint64]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Uint64(v.Value.Value)
+		} else {
+			e.Zeros(9)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFive sets the field `five`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetFive(v protopacket.Option[protopacket.Option[protopacket.Uint128]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Uint128(v.Value.Value)
+		} else {
+			e.Zeros(17)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSix sets the field `six`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetSix(v protopacket.Option[protopacket.Option[int8]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int8(v.Value.Value)
+		} else {
+			e.Zeros(2)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 6, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSeven sets the field `seven`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetSeven(v protopacket.Option[protopacket.Option[int16]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int16(v.Value.Value)
+		} else {
+			e.Zeros(3)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 7, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetEight sets the field `eight`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetEight(v protopacket.Option[protopacket.Option[int32]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int32(v.Value.Value)
+		} else {
+			e.Zeros(5)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 8, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNine sets the field `nine`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetNine(v protopacket.Option[protopacket.Option[int64]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int64(v.Value.Value)
+		} else {
+			e.Zeros(9)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 9, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTen sets the field `ten`, or removes it when it is absent.
+func (b *IntegerFieldsBuf) SetTen(v protopacket.Option[protopacket.Option[protopacket.Int128]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int128(v.Value.Value)
+		} else {
+			e.Zeros(17)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 10, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A message with optional float fields.
 //
 //	message FloatFields {
@@ -1158,6 +1879,185 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// FloatFieldsRef is a view of the encoded bytes of a [FloatFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type FloatFieldsRef []byte
+
+// NewFloatFieldsRef checks the bytes of a message like its decoding, & views them.
+func NewFloatFieldsRef(b []byte) (FloatFieldsRef, error) {
+	if err := FloatFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FloatFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r FloatFieldsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 5); err != nil {
+				return err
+			}
+			if s0, ok0, err := protopacket.Optional(b, 4); err != nil {
+				return err
+			} else if ok0 {
+				if err := protopacket.CheckFloat32(s0); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if err := protopacket.CheckLen(b, 9); err != nil {
+				return err
+			}
+			if s1, ok1, err := protopacket.Optional(b, 8); err != nil {
+				return err
+			} else if ok1 {
+				if err := protopacket.CheckFloat64(s1); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r FloatFieldsRef) One() protopacket.Option[protopacket.Option[float32]] {
+	return protopacket.ReadField(r, 1, func(b0 []byte) protopacket.Option[float32] {
+		return protopacket.ReadOption(b0, protopacket.ReadFloat32)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r FloatFieldsRef) Two() protopacket.Option[protopacket.Option[float64]] {
+	return protopacket.ReadField(r, 2, func(b0 []byte) protopacket.Option[float64] {
+		return protopacket.ReadOption(b0, protopacket.ReadFloat64)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r FloatFieldsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2)
+}
+
+// Decode decodes the message.
+func (r FloatFieldsRef) Decode() FloatFields {
+	var v FloatFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r FloatFieldsRef) Buf() FloatFieldsBuf {
+	return FloatFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r FloatFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r FloatFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// FloatFieldsBuf owns the encoded bytes of a [FloatFields], which its setters change.
+type FloatFieldsBuf struct {
+	b []byte
+}
+
+// NewFloatFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewFloatFieldsBuf(b []byte) (FloatFieldsBuf, error) {
+	r, err := NewFloatFieldsRef(b)
+	if err != nil {
+		return FloatFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// FloatFieldsBufOf encodes the message into a buf.
+func FloatFieldsBufOf(v *FloatFields) (FloatFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return FloatFieldsBuf{}, err
+	}
+	return FloatFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *FloatFieldsBuf) Ref() FloatFieldsRef {
+	return FloatFieldsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *FloatFieldsBuf) Decode() FloatFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *FloatFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *FloatFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *FloatFieldsBuf) SetOne(v protopacket.Option[protopacket.Option[float32]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Float32(v.Value.Value)
+		} else {
+			e.Zeros(5)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *FloatFieldsBuf) SetTwo(v protopacket.Option[protopacket.Option[float64]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Float64(v.Value.Value)
+		} else {
+			e.Zeros(9)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }
 
 // A message with optional time fields.
@@ -1525,6 +2425,288 @@ func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// TimeFieldsRef is a view of the encoded bytes of a [TimeFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type TimeFieldsRef []byte
+
+// NewTimeFieldsRef checks the bytes of a message like its decoding, & views them.
+func NewTimeFieldsRef(b []byte) (TimeFieldsRef, error) {
+	if err := TimeFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TimeFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r TimeFieldsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 9); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 8); err != nil {
+				return err
+			}
+		case 2:
+			if err := protopacket.CheckLen(b, 9); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 8); err != nil {
+				return err
+			}
+		case 3:
+			if err := protopacket.CheckLen(b, 9); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 8); err != nil {
+				return err
+			}
+		case 4:
+			if err := protopacket.CheckLen(b, 5); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 4); err != nil {
+				return err
+			}
+		case 5:
+			if err := protopacket.CheckLen(b, 9); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 8); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r TimeFieldsRef) One() protopacket.Option[protopacket.Option[protopacket.Nanotime]] {
+	return protopacket.ReadField(r, 1, func(b0 []byte) protopacket.Option[protopacket.Nanotime] {
+		return protopacket.ReadOption(b0, protopacket.ReadNanotime)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r TimeFieldsRef) Two() protopacket.Option[protopacket.Option[protopacket.Microtime]] {
+	return protopacket.ReadField(r, 2, func(b0 []byte) protopacket.Option[protopacket.Microtime] {
+		return protopacket.ReadOption(b0, protopacket.ReadMicrotime)
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r TimeFieldsRef) Three() protopacket.Option[protopacket.Option[protopacket.Millitime]] {
+	return protopacket.ReadField(r, 3, func(b0 []byte) protopacket.Option[protopacket.Millitime] {
+		return protopacket.ReadOption(b0, protopacket.ReadMillitime)
+	})
+}
+
+// Four gets the field `four`, if it is present.
+func (r TimeFieldsRef) Four() protopacket.Option[protopacket.Option[protopacket.Date]] {
+	return protopacket.ReadField(r, 4, func(b0 []byte) protopacket.Option[protopacket.Date] {
+		return protopacket.ReadOption(b0, protopacket.ReadDate)
+	})
+}
+
+// Five gets the field `five`, if it is present.
+func (r TimeFieldsRef) Five() protopacket.Option[protopacket.Option[protopacket.Duration]] {
+	return protopacket.ReadField(r, 5, func(b0 []byte) protopacket.Option[protopacket.Duration] {
+		return protopacket.ReadOption(b0, protopacket.ReadDuration)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r TimeFieldsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4, 5)
+}
+
+// Decode decodes the message.
+func (r TimeFieldsRef) Decode() TimeFields {
+	var v TimeFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r TimeFieldsRef) Buf() TimeFieldsBuf {
+	return TimeFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r TimeFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r TimeFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// TimeFieldsBuf owns the encoded bytes of a [TimeFields], which its setters change.
+type TimeFieldsBuf struct {
+	b []byte
+}
+
+// NewTimeFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewTimeFieldsBuf(b []byte) (TimeFieldsBuf, error) {
+	r, err := NewTimeFieldsRef(b)
+	if err != nil {
+		return TimeFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// TimeFieldsBufOf encodes the message into a buf.
+func TimeFieldsBufOf(v *TimeFields) (TimeFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return TimeFieldsBuf{}, err
+	}
+	return TimeFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *TimeFieldsBuf) Ref() TimeFieldsRef {
+	return TimeFieldsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *TimeFieldsBuf) Decode() TimeFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *TimeFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *TimeFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *TimeFieldsBuf) SetOne(v protopacket.Option[protopacket.Option[protopacket.Nanotime]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int64(int64(v.Value.Value))
+		} else {
+			e.Zeros(9)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *TimeFieldsBuf) SetTwo(v protopacket.Option[protopacket.Option[protopacket.Microtime]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int64(int64(v.Value.Value))
+		} else {
+			e.Zeros(9)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *TimeFieldsBuf) SetThree(v protopacket.Option[protopacket.Option[protopacket.Millitime]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int64(int64(v.Value.Value))
+		} else {
+			e.Zeros(9)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`, or removes it when it is absent.
+func (b *TimeFieldsBuf) SetFour(v protopacket.Option[protopacket.Option[protopacket.Date]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int32(int32(v.Value.Value))
+		} else {
+			e.Zeros(5)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFive sets the field `five`, or removes it when it is absent.
+func (b *TimeFieldsBuf) SetFive(v protopacket.Option[protopacket.Option[protopacket.Duration]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Int64(int64(v.Value.Value))
+		} else {
+			e.Zeros(9)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A message with optional list fields.
 //
 //	message ListFields {
@@ -1849,6 +3031,381 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// ListFieldsRef is a view of the encoded bytes of a [ListFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ListFieldsRef []byte
+
+// NewListFieldsRef checks the bytes of a message like its decoding, & views them.
+func NewListFieldsRef(b []byte) (ListFieldsRef, error) {
+	if err := ListFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ListFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r ListFieldsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			if _, _, err := protopacket.Optional(b, 3); err != nil {
+				return err
+			}
+		case 2:
+			if _, _, err := protopacket.Optional(b, -1); err != nil {
+				return err
+			}
+		case 3:
+			if s2, ok2, err := protopacket.Optional(b, -1); err != nil {
+				return err
+			} else if ok2 {
+				if s3 := s2; len(s3) > 0 {
+					keys3, values3, err := protopacket.MapKeys(s3)
+					if err != nil {
+						return err
+					}
+					var key3 []string
+					if s4 := keys3; len(s4) > 0 {
+						count4, err := protopacket.ListCount(s4)
+						if err != nil {
+							return err
+						}
+						key3 = make([]string, count4)
+						for i4 := range key3 {
+							if err := protopacket.DecodeString(protopacket.Element(s4[4:], count4, i4), &key3[i4]); err != nil {
+								return err
+							}
+						}
+					}
+					count3 := len(key3)
+					if err := protopacket.CheckLen(values3, count3*1); err != nil {
+						return err
+					}
+					if !protopacket.StrictlyIncreasing(key3, protopacket.Compare[string]) {
+						return protopacket.ErrInvalidMap
+					}
+				}
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r ListFieldsRef) One() protopacket.Option[protopacket.Option[[]byte]] {
+	return protopacket.ReadField(r, 1, func(b0 []byte) protopacket.Option[[]byte] {
+		return protopacket.ReadOption(b0, protopacket.ReadBytes)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r ListFieldsRef) Two() protopacket.Option[protopacket.Option[[]byte]] {
+	return protopacket.ReadField(r, 2, func(b0 []byte) protopacket.Option[[]byte] {
+		return protopacket.ReadOption(b0, protopacket.ReadBytes)
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r ListFieldsRef) Three() protopacket.Option[protopacket.Option[protopacket.MapRef[string, uint8]]] {
+	return protopacket.ReadField(r, 3, func(b0 []byte) protopacket.Option[protopacket.MapRef[string, uint8]] {
+		return protopacket.ReadOption(b0, func(b1 []byte) protopacket.MapRef[string, uint8] {
+			return protopacket.NewMapRef(b1, protopacket.SizeVariable, 1, protopacket.ReadString, protopacket.ReadUint8, protopacket.Compare[string])
+		})
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r ListFieldsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3)
+}
+
+// Decode decodes the message.
+func (r ListFieldsRef) Decode() ListFields {
+	var v ListFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ListFieldsRef) Buf() ListFieldsBuf {
+	return ListFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ListFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ListFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ListFieldsBuf owns the encoded bytes of a [ListFields], which its setters change.
+type ListFieldsBuf struct {
+	b []byte
+}
+
+// NewListFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewListFieldsBuf(b []byte) (ListFieldsBuf, error) {
+	r, err := NewListFieldsRef(b)
+	if err != nil {
+		return ListFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ListFieldsBufOf encodes the message into a buf.
+func ListFieldsBufOf(v *ListFields) (ListFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return ListFieldsBuf{}, err
+	}
+	return ListFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ListFieldsBuf) Ref() ListFieldsRef {
+	return ListFieldsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *ListFieldsBuf) Decode() ListFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ListFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ListFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *ListFieldsBuf) SetOne(v protopacket.Option[protopacket.Option[[3]byte]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Bytes(v.Value.Value[:])
+		} else {
+			e.Zeros(4)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *ListFieldsBuf) SetTwo(v protopacket.Option[protopacket.Option[[]byte]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Bytes(v.Value.Value)
+		} else {
+			e.Uint8(0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *ListFieldsBuf) SetThree(v protopacket.Option[protopacket.Option[map[string]uint8]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			ents0, ok0 := protopacket.SortedEntries(v.Value.Value, protopacket.Compare[string])
+			if !ok0 {
+				e.Fail(protopacket.ErrInvalidMap)
+			}
+			if count0 := len(ents0); count0 > 0 {
+				start0 := e.Reserve(4)
+				if count1 := count0; count1 > 0 {
+					start1 := e.Len()
+					e.Count(count1)
+					ends1 := e.Reserve(4 * (count1 - 1))
+					for i1 := range count1 {
+						if i1 > 0 {
+							e.End(ends1, i1-1)
+						}
+						e.String(ents0[i1].Key)
+					}
+					e.Limit(start1)
+				}
+				e.End(start0, 0)
+				for i0 := range ents0 {
+					e.Uint8(ents0[i0].Value)
+				}
+				e.Limit(start0)
+			}
+		} else {
+			e.Uint8(0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// ListFieldsBuilder has the fields of a [ListFields], to encode the message without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type ListFieldsBuilder struct {
+	// An optional array field.
+	One protopacket.Option[protopacket.Option[[3]byte]]
+
+	// An optional list field.
+	Two protopacket.Option[protopacket.Option[[]byte]]
+
+	// An optional map field.
+	Three protopacket.Option[protopacket.Option[protopacket.Entries[string, uint8]]]
+
+	// The fields of tags the schema doesn't have.
+	UnknownFields protopacket.UnknownFields
+}
+
+// MarshalBinary encodes the message.
+func (v *ListFieldsBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the message to the bytes.
+func (v *ListFieldsBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the message, with its unknown fields.
+func (v *ListFieldsBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	var tags [3]uint16
+	n := 0
+	if v.One.Valid {
+		tags[n] = 1
+		n++
+	}
+	if v.Two.Valid {
+		tags[n] = 2
+		n++
+	}
+	if v.Three.Valid {
+		tags[n] = 3
+		n++
+	}
+	m := e.Message(tags[:n], v.UnknownFields)
+	if v.One.Valid {
+		m.Field(1)
+		if v.One.Value.Valid {
+			e.Uint8(1)
+			e.Bytes(v.One.Value.Value[:])
+		} else {
+			e.Zeros(4)
+		}
+	}
+	if v.Two.Valid {
+		m.Field(2)
+		if v.Two.Value.Valid {
+			e.Uint8(1)
+			e.Bytes(v.Two.Value.Value)
+		} else {
+			e.Uint8(0)
+		}
+	}
+	if v.Three.Valid {
+		m.Field(3)
+		if v.Three.Value.Valid {
+			e.Uint8(1)
+			count2 := protopacket.Len(v.Three.Value.Value)
+			compare2 := protopacket.Compare[string]
+			order2, ok2 := protopacket.Order(count2, func(i, j int) int {
+				return compare2(v.Three.Value.Value.Key(i), v.Three.Value.Value.Key(j))
+			})
+			if !ok2 {
+				e.Fail(protopacket.ErrInvalidMap)
+			}
+			if count2 > 0 {
+				start2 := e.Reserve(4)
+				if count3 := count2; count3 > 0 {
+					start3 := e.Len()
+					e.Count(count3)
+					ends3 := e.Reserve(4 * (count3 - 1))
+					for i3 := range count3 {
+						if i3 > 0 {
+							e.End(ends3, i3-1)
+						}
+						el3 := v.Three.Value.Value.Key(protopacket.At(order2, i3))
+						e.String(el3)
+					}
+					e.Limit(start3)
+				}
+				e.End(start2, 0)
+				for i2 := range count2 {
+					el2 := v.Three.Value.Value.Value(protopacket.At(order2, i2))
+					e.Uint8(el2)
+				}
+				e.Limit(start2)
+			}
+		} else {
+			e.Uint8(0)
+		}
+	}
+	m.End()
+	e.Exit()
+}
+
+// ListFieldsBuilderOf gets the builder of the message, which reads its fields.
+func ListFieldsBuilderOf(v *ListFields) ListFieldsBuilder {
+	var b ListFieldsBuilder
+	b.One = v.One
+	b.Two = v.Two
+	b.Three = protopacket.MapOption(v.Three, func(e0 protopacket.Option[map[string]uint8]) protopacket.Option[protopacket.Entries[string, uint8]] {
+		return protopacket.MapOption(e0, func(e1 map[string]uint8) protopacket.Entries[string, uint8] {
+			return protopacket.EntriesOf(e1)
+		})
+	})
+	b.UnknownFields = v.UnknownFields
+	return b
+}
+
 // A message with optional named fields.
 //
 //	message NamedFields {
@@ -2003,4 +3560,139 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// NamedFieldsRef is a view of the encoded bytes of a [NamedFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type NamedFieldsRef []byte
+
+// NewNamedFieldsRef checks the bytes of a message like its decoding, & views them.
+func NewNamedFieldsRef(b []byte) (NamedFieldsRef, error) {
+	if err := NamedFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return NamedFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r NamedFieldsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if s0, ok0, err := protopacket.Optional(b, -1); err != nil {
+				return err
+			} else if ok0 {
+				if err := GeneralFieldsRef(s0).Validate(levels - 1); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r NamedFieldsRef) One() protopacket.Option[protopacket.Option[GeneralFieldsRef]] {
+	return protopacket.ReadField(r, 1, func(b0 []byte) protopacket.Option[GeneralFieldsRef] {
+		return protopacket.ReadOption(b0, protopacket.ReadRef[GeneralFieldsRef])
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r NamedFieldsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1)
+}
+
+// Decode decodes the message.
+func (r NamedFieldsRef) Decode() NamedFields {
+	var v NamedFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r NamedFieldsRef) Buf() NamedFieldsBuf {
+	return NamedFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r NamedFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r NamedFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// NamedFieldsBuf owns the encoded bytes of a [NamedFields], which its setters change.
+type NamedFieldsBuf struct {
+	b []byte
+}
+
+// NewNamedFieldsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewNamedFieldsBuf(b []byte) (NamedFieldsBuf, error) {
+	r, err := NewNamedFieldsRef(b)
+	if err != nil {
+		return NamedFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// NamedFieldsBufOf encodes the message into a buf.
+func NamedFieldsBufOf(v *NamedFields) (NamedFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return NamedFieldsBuf{}, err
+	}
+	return NamedFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *NamedFieldsBuf) Ref() NamedFieldsRef {
+	return NamedFieldsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *NamedFieldsBuf) Decode() NamedFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *NamedFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *NamedFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *NamedFieldsBuf) SetOne(v protopacket.Option[protopacket.Option[GeneralFields]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			v.Value.Value.EncodePacket(e)
+		} else {
+			e.Uint8(0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

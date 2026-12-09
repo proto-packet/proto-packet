@@ -1,10 +1,10 @@
-use crate::ProjectLayout;
 use crate::go::GoNames;
+use crate::{ProjectLayout, is_byte};
 use proto_packet_tree::{
     LinkedProject, ModPath, ModPathRef, QualifiedName, QualifiedNameRef, TypeDec, TypeTag,
     WithTypeName, WithTypeTag,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// The kind of a named type.
 #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
@@ -47,6 +47,7 @@ pub(crate) struct GoContext<'a> {
     layout: ProjectLayout,
     package: String,
     named: BTreeMap<QualifiedName, GoNamed>,
+    builders: BTreeSet<QualifiedName>,
 }
 
 impl<'a> GoContext<'a> {
@@ -78,7 +79,71 @@ impl<'a> GoContext<'a> {
             project,
             layout: ProjectLayout::new(project),
             package: package.trim_end_matches('/').to_string(),
+            builders: Self::builders(project),
             named,
+        }
+    }
+
+    /// Gets the names of the types of the `project` that have builders of their own.
+    ///
+    /// # Note
+    /// - A type has one when a member's builder isn't its Go type, until no more types do.
+    fn builders(project: &LinkedProject) -> BTreeSet<QualifiedName> {
+        let mut builders: BTreeSet<QualifiedName> = BTreeSet::default();
+        loop {
+            let mut changed: bool = false;
+            for (mod_path, schema_file) in project.schema_files() {
+                for type_dec in schema_file.type_decs() {
+                    let name: QualifiedName =
+                        QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+                    let members: Vec<&TypeTag> = match type_dec {
+                        TypeDec::Struct(structure) => structure
+                            .fields()
+                            .iter()
+                            .map(|field| field.type_tag())
+                            .collect(),
+                        TypeDec::Message(message) => message
+                            .fields()
+                            .iter()
+                            .map(|field| field.type_tag())
+                            .collect(),
+                        TypeDec::Variant(variant) => variant
+                            .cases()
+                            .iter()
+                            .filter_map(|case| case.type_tag())
+                            .collect(),
+                        TypeDec::Enum(_) | TypeDec::Service(_) => Vec::default(),
+                    };
+                    if !builders.contains(&name)
+                        && members
+                            .into_iter()
+                            .any(|type_tag: &TypeTag| Self::is_built_in(&builders, type_tag))
+                    {
+                        builders.insert(name);
+                        changed = true;
+                    }
+                }
+            }
+            if !changed {
+                return builders;
+            }
+        }
+    }
+
+    /// Checks if a value of the `type_tag` has a builder that isn't its Go type, when the
+    /// `builders` are the named types with builders.
+    ///
+    /// # Note
+    /// - A list that isn't of bytes, a set or a map is built from elements got by index.
+    fn is_built_in(builders: &BTreeSet<QualifiedName>, type_tag: &TypeTag) -> bool {
+        match type_tag {
+            TypeTag::List { base } => !is_byte(base),
+            TypeTag::Set { .. } | TypeTag::Map { .. } => true,
+            TypeTag::Array { base, .. } | TypeTag::Option { base } => {
+                Self::is_built_in(builders, base)
+            }
+            TypeTag::Named(name) => builders.contains(name.to_ref().value()),
+            _ => false,
         }
     }
 }
@@ -131,6 +196,11 @@ impl GoContext<'_> {
             _ => type_tag,
         };
         is_boxed && !self.layout.is_enum(base) && !self.layout.is_variant(base)
+    }
+
+    /// Checks if a value of the `type_tag` has a builder that isn't its Go type.
+    pub(crate) fn is_built(&self, type_tag: &TypeTag) -> bool {
+        Self::is_built_in(&self.builders, type_tag)
     }
 
     /// Checks if Go can compare values of the `type_tag` by value, so it can be a key of a map.

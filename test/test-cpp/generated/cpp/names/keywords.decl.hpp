@@ -6,6 +6,8 @@
 
 namespace app::model::names {
 
+class KeywordsBuf;
+
 /// A struct with fields named like C++ keywords & names of the standard library.
 ///
 /// ```pps
@@ -43,6 +45,152 @@ inline bool operator==(const Keywords& a, const Keywords& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Keywords& a, const Keywords& b);
 
+/// A view of an encoded `Keywords`, whose bytes were checked like decoding.
+class KeywordsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<KeywordsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    KeywordsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Keywords`.
+    Keywords decode() const;
+
+    /// Copies the bytes to a buf.
+    KeywordsBuf to_buf() const;
+
+    /// A field named like a keyword.
+    std::uint8_t class_() const noexcept;
+
+    /// A field named like a type.
+    std::uint8_t int_() const noexcept;
+
+    /// A field named like a namespace.
+    std::uint8_t std_() const noexcept;
+
+    /// A field named like a macro.
+    std::uint8_t assert_() const noexcept;
+
+private:
+    friend class proto_packet::Result<KeywordsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    KeywordsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Keywords` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class KeywordsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<KeywordsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    KeywordsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    KeywordsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Keywords`.
+    Keywords decode() const;
+
+    /// Sets the `class` field.
+    proto_packet::Error set_class(std::uint8_t value);
+
+    /// Sets the `int` field.
+    proto_packet::Error set_int(std::uint8_t value);
+
+    /// Sets the `std` field.
+    proto_packet::Error set_std(std::uint8_t value);
+
+    /// Sets the `assert` field.
+    proto_packet::Error set_assert(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<KeywordsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    KeywordsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Keywords` that owns its bytes, which were checked like decoding.
+class KeywordsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<KeywordsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Keywords`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<KeywordsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    KeywordsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    KeywordsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    KeywordsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Keywords`.
+    Keywords decode() const;
+
+    /// Sets the `class` field.
+    proto_packet::Error set_class(std::uint8_t value);
+
+    /// Sets the `int` field.
+    proto_packet::Error set_int(std::uint8_t value);
+
+    /// Sets the `std` field.
+    proto_packet::Error set_std(std::uint8_t value);
+
+    /// Sets the `assert` field.
+    proto_packet::Error set_assert(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<KeywordsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    KeywordsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {
@@ -51,6 +199,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::app::model::names::Keywords> : FixedTraits<4> {
     using Value = ::app::model::names::Keywords;
+    using Ref = ::app::model::names::KeywordsRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -58,6 +207,8 @@ struct Type<::app::model::names::Keywords> : FixedTraits<4> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

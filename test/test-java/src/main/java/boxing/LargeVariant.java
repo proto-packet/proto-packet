@@ -18,6 +18,7 @@ import io.github.protopacket.json.JsonWriter;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with a boxed array larger than the stack of a test thread.
@@ -29,11 +30,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface LargeVariant extends Packet, Comparable<LargeVariant> {
+public sealed interface LargeVariant extends Packet, Comparable<LargeVariant>, LargeVariantView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<LargeVariant> CODEC = Named.variant(LargeVariant::decode, LargeVariant::readJson);
+    Codec<LargeVariant> CODEC =
+            Named.variant(LargeVariant::decode, LargeVariantRef::validate, LargeVariant::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -41,6 +43,11 @@ public sealed interface LargeVariant extends Packet, Comparable<LargeVariant> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<ByteList> asLarge() {
+        return this instanceof Large that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(LargeVariant other) {

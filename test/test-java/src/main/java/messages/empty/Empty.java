@@ -24,11 +24,12 @@ import java.util.List;
  * message Empty {}
  * }</pre>
  */
-public final class Empty implements Packet, Comparable<Empty> {
+public final class Empty implements Packet, Comparable<Empty>, EmptyView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Empty> CODEC = Named.message(Empty::decode, Empty::readJson);
+    public static final Codec<Empty> CODEC =
+            Named.message(Empty::decode, EmptyRef::validate, Empty::readJson);
 
     private List<UnknownField> unknownFields = List.of();
 

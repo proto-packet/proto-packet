@@ -26,6 +26,165 @@ inline std::strong_ordering operator<=>(const Collections& a, const Collections&
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::collections::Collections>>(a, b);
 }
 
+inline proto_packet::Result<CollectionsRef> CollectionsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::collections::Collections>, CollectionsRef>(bytes);
+}
+
+inline Collections CollectionsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::collections::Collections>>(encoded_);
+}
+
+inline CollectionsBuf CollectionsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<CollectionsBuf>(encoded_);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::U32>> CollectionsRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::List<proto_packet::codec::U32>>(encoded_, 1);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::String>> CollectionsRef::two() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::List<proto_packet::codec::String>>(encoded_, 2);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::messages::collections::Entry>>> CollectionsRef::three() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::List<proto_packet::codec::Type<::messages::collections::Entry>>>(encoded_, 3);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::U16>> CollectionsRef::four() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Array<proto_packet::codec::U16, 3>>(encoded_, 4);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Bool>> CollectionsRef::five() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Array<proto_packet::codec::Bool, 10>>(encoded_, 5);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::String>> CollectionsRef::six() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Array<proto_packet::codec::String, 2>>(encoded_, 6);
+}
+
+inline std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U32>> CollectionsRef::seven() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U32>>(encoded_, 7);
+}
+
+inline std::optional<proto_packet::MapRef<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>> CollectionsRef::eight() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::MapCodec<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>>(encoded_, 8);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::messages::collections::Entry>>> CollectionsRef::nine() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::messages::collections::Entry>, 2>>>(encoded_, 9);
+}
+
+inline std::optional<proto_packet::SetRef<proto_packet::codec::Type<::messages::collections::Entry>>> CollectionsRef::ten() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>(encoded_, 10);
+}
+
+inline proto_packet::UnknownFieldsRef CollectionsRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::collections::Collections>::tags};
+}
+
+inline proto_packet::Result<CollectionsBuf> CollectionsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::collections::Collections>, CollectionsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<CollectionsBuf> CollectionsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::collections::Collections>, CollectionsBuf>(source);
+}
+
+inline Collections CollectionsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::U32>>(encoded_, 1, value);
+}
+
+inline void CollectionsBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::String>>(encoded_, 2, value);
+}
+
+inline void CollectionsBuf::clear_two() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::Type<::messages::collections::Entry>>>(encoded_, 3, value);
+}
+
+inline void CollectionsBuf::clear_three() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Array<proto_packet::codec::U16, 3>>(encoded_, 4, value);
+}
+
+inline void CollectionsBuf::clear_four() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_five(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Array<proto_packet::codec::Bool, 10>>(encoded_, 5, value);
+}
+
+inline void CollectionsBuf::clear_five() {
+    proto_packet::codec::clear_field(encoded_, 5);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_six(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Array<proto_packet::codec::String, 2>>(encoded_, 6, value);
+}
+
+inline void CollectionsBuf::clear_six() {
+    proto_packet::codec::clear_field(encoded_, 6);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_seven(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U32>>(encoded_, 7, value);
+}
+
+inline void CollectionsBuf::clear_seven() {
+    proto_packet::codec::clear_field(encoded_, 7);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_eight(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::MapCodec<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>>(encoded_, 8, value);
+}
+
+inline void CollectionsBuf::clear_eight() {
+    proto_packet::codec::clear_field(encoded_, 8);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_nine(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::messages::collections::Entry>, 2>>>(encoded_, 9, value);
+}
+
+inline void CollectionsBuf::clear_nine() {
+    proto_packet::codec::clear_field(encoded_, 9);
+}
+
+template <typename S>
+proto_packet::Error CollectionsBuf::set_ten(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>(encoded_, 10, value);
+}
+
+inline void CollectionsBuf::clear_ten() {
+    proto_packet::codec::clear_field(encoded_, 10);
+}
+
 } // namespace messages::collections
 
 namespace proto_packet::codec {
@@ -347,6 +506,153 @@ inline Error Type<::messages::collections::Collections>::read_json(JsonReader& i
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::collections::Collections>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<List<U32>>(field, levels);
+            }
+            case 2: {
+                return check_value<List<String>>(field, levels);
+            }
+            case 3: {
+                return check_value<List<Type<::messages::collections::Entry>>>(field, levels);
+            }
+            case 4: {
+                return check_value<Array<U16, 3>>(field, levels);
+            }
+            case 5: {
+                return check_value<Array<Bool, 10>>(field, levels);
+            }
+            case 6: {
+                return check_value<Array<String, 2>>(field, levels);
+            }
+            case 7: {
+                return check_value<MapCodec<String, U32>>(field, levels);
+            }
+            case 8: {
+                return check_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(field, levels);
+            }
+            case 9: {
+                return check_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(field, levels);
+            }
+            case 10: {
+                return check_value<SetCodec<Type<::messages::collections::Entry>>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::collections::Collections>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<List<U32>>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.two) {
+        if (const Error error = measure_source<List<String>>(*value.two, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.three) {
+        if (const Error error = measure_source<List<Type<::messages::collections::Entry>>>(*value.three, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.four) {
+        if (const Error error = measure_source<Array<U16, 3>>(*value.four, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.five) {
+        if (const Error error = measure_source<Array<Bool, 10>>(*value.five, size.add(5), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.six) {
+        if (const Error error = measure_source<Array<String, 2>>(*value.six, size.add(6), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.seven) {
+        if (const Error error = measure_source<MapCodec<String, U32>>(*value.seven, size.add(7), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.eight) {
+        if (const Error error = measure_source<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, size.add(8), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.nine) {
+        if (const Error error = measure_source<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, size.add(9), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.ten) {
+        if (const Error error = measure_source<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, size.add(10), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::collections::Collections>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.add(2, value.two.has_value());
+    writer.add(3, value.three.has_value());
+    writer.add(4, value.four.has_value());
+    writer.add(5, value.five.has_value());
+    writer.add(6, value.six.has_value());
+    writer.add(7, value.seven.has_value());
+    writer.add(8, value.eight.has_value());
+    writer.add(9, value.nine.has_value());
+    writer.add(10, value.ten.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<List<U32>>(*value.one, writer.begin(1)));
+    }
+    if (value.two) {
+        writer.end(write_source<List<String>>(*value.two, writer.begin(2)));
+    }
+    if (value.three) {
+        writer.end(write_source<List<Type<::messages::collections::Entry>>>(*value.three, writer.begin(3)));
+    }
+    if (value.four) {
+        writer.end(write_source<Array<U16, 3>>(*value.four, writer.begin(4)));
+    }
+    if (value.five) {
+        writer.end(write_source<Array<Bool, 10>>(*value.five, writer.begin(5)));
+    }
+    if (value.six) {
+        writer.end(write_source<Array<String, 2>>(*value.six, writer.begin(6)));
+    }
+    if (value.seven) {
+        writer.end(write_source<MapCodec<String, U32>>(*value.seven, writer.begin(7)));
+    }
+    if (value.eight) {
+        writer.end(write_source<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, writer.begin(8)));
+    }
+    if (value.nine) {
+        writer.end(write_source<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, writer.begin(9)));
+    }
+    if (value.ten) {
+        writer.end(write_source<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, writer.begin(10)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

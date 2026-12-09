@@ -30,11 +30,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Vector implements Packet, Comparable<Vector> {
+public final class Vector implements Packet, Comparable<Vector>, VectorView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Vector> CODEC = Named.struct(12, Vector::decode, Vector::readJson);
+    public static final Codec<Vector> CODEC =
+            Named.struct(12, Vector::decode, VectorRef::validate, Vector::readJson);
 
     private float x;
     private float y;

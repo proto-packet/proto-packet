@@ -11,6 +11,8 @@
 
 namespace imports {
 
+class AliasesBuf;
+
 /// A message of imported types with the same names, from different schema files.
 ///
 /// ```pps
@@ -51,14 +53,146 @@ inline bool operator==(const Aliases& a, const Aliases& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Aliases& a, const Aliases& b);
 
+/// A view of an encoded `Aliases`, whose bytes were checked like decoding.
+class AliasesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<AliasesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    AliasesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Aliases`.
+    Aliases decode() const;
+
+    /// Copies the bytes to a buf.
+    AliasesBuf to_buf() const;
+
+    /// An imported struct.
+    std::optional<::structs::empty::EmptyRef> empty_struct() const noexcept;
+
+    /// An imported message, by its alias.
+    std::optional<::messages::empty::EmptyRef> empty_message() const noexcept;
+
+    /// An imported struct.
+    std::optional<::structs::nested::PointRef> point() const noexcept;
+
+    /// An imported struct with the name of another, by its alias.
+    std::optional<::boxing::PointRef> boxing_point() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<AliasesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    AliasesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Aliases` that owns its bytes, which were checked like decoding.
+class AliasesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<AliasesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Aliases`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<AliasesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    AliasesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    AliasesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Aliases`.
+    Aliases decode() const;
+
+    /// Sets the `empty_struct` field.
+    template <typename S>
+    proto_packet::Error set_empty_struct(const S& value);
+
+    /// Clears the `empty_struct` field, so it is absent.
+    void clear_empty_struct();
+
+    /// Sets the `empty_message` field.
+    template <typename S>
+    proto_packet::Error set_empty_message(const S& value);
+
+    /// Clears the `empty_message` field, so it is absent.
+    void clear_empty_message();
+
+    /// Sets the `point` field.
+    template <typename S>
+    proto_packet::Error set_point(const S& value);
+
+    /// Clears the `point` field, so it is absent.
+    void clear_point();
+
+    /// Sets the `boxing_point` field.
+    template <typename S>
+    proto_packet::Error set_boxing_point(const S& value);
+
+    /// Clears the `boxing_point` field, so it is absent.
+    void clear_boxing_point();
+
+private:
+    friend class proto_packet::Result<AliasesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    AliasesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Aliases` to encode, whose values can be borrowed.
+struct AliasesBuilder {
+    /// An imported struct.
+    std::optional<::structs::empty::Empty> empty_struct;
+
+    /// An imported message, by its alias.
+    std::optional<::messages::empty::EmptyBuilder> empty_message;
+
+    /// An imported struct.
+    std::optional<::structs::nested::Point> point;
+
+    /// An imported struct with the name of another, by its alias.
+    std::optional<::boxing::Point> boxing_point;
+};
+
 } // namespace imports
 
 namespace proto_packet::codec {
 
 /// The codec of `Aliases`.
 template <>
-struct Type<::imports::Aliases> : Traits {
+struct Type<::imports::Aliases> : MessageTraits {
     using Value = ::imports::Aliases;
+    using Ref = ::imports::AliasesRef;
+    using Builder = ::imports::AliasesBuilder;
 
     static constexpr std::array<std::uint16_t, 4> tags = {1, 2, 3, 4};
 
@@ -67,6 +201,9 @@ struct Type<::imports::Aliases> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -15,6 +15,47 @@ inline std::strong_ordering operator<=>(const LargeMessage& a, const LargeMessag
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::LargeMessage>>(a, b);
 }
 
+inline proto_packet::Result<LargeMessageRef> LargeMessageRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::LargeMessage>, LargeMessageRef>(bytes);
+}
+
+inline LargeMessage LargeMessageRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::LargeMessage>>(encoded_);
+}
+
+inline LargeMessageBuf LargeMessageRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LargeMessageBuf>(encoded_);
+}
+
+inline std::optional<std::span<const std::uint8_t, 4194304>> LargeMessageRef::large() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 1);
+}
+
+inline proto_packet::UnknownFieldsRef LargeMessageRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::boxing::LargeMessage>::tags};
+}
+
+inline proto_packet::Result<LargeMessageBuf> LargeMessageBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::LargeMessage>, LargeMessageBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LargeMessageBuf> LargeMessageBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::LargeMessage>, LargeMessageBuf>(source);
+}
+
+inline LargeMessage LargeMessageBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LargeMessageBuf::set_large(std::span<const std::uint8_t, 4194304> value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 1, value);
+}
+
+inline void LargeMessageBuf::clear_large() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -93,6 +134,45 @@ inline Error Type<::boxing::LargeMessage>::read_json(JsonReader& in, Value& valu
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::boxing::LargeMessage>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<Boxed<Array<U8, 4194304>>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::boxing::LargeMessage>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.large) {
+        if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(*value.large, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::boxing::LargeMessage>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.large.has_value());
+    writer.start();
+    if (value.large) {
+        writer.end(write_source<Boxed<Array<U8, 4194304>>>(*value.large, writer.begin(1)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

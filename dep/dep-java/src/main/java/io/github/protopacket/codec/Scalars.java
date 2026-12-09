@@ -738,6 +738,12 @@ public final class Scalars {
                 }
 
                 @Override
+                public void validate(byte[] bytes, int start, int end, int levels)
+                        throws DecodeException {
+                    Read.checkString(bytes, start, end);
+                }
+
+                @Override
                 public int compare(String a, String b) {
                     return Strings.compare(a, b);
                 }

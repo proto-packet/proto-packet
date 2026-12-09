@@ -51,23 +51,23 @@ import java.util.SortedMap
 class OptionalValues
 private constructor(
     /** A list of optional fixed-size values. */
-    val one: List<Optional<Int>>,
+    override val one: List<Optional<Int>>,
     /** An array of optional variable-size values. */
-    val two: List<Optional<String>>,
+    override val two: List<Optional<String>>,
     /** A map of optional keys to optional values. */
-    val three: SortedMap<Optional<Byte>, Optional<String>>,
+    override val three: SortedMap<Optional<Byte>, Optional<String>>,
     /** An optional field of an optional fixed-size value. */
-    val four: Optional<Byte>?,
+    override val four: Optional<Byte>?,
     /** An optional field of an optional variable-size value. */
-    val five: Optional<String>?,
+    override val five: Optional<String>?,
     /** A list of optional enums. */
-    val six: List<Optional<Color>>,
+    override val six: List<Optional<Color>>,
     /** A list of optional variants. */
-    val seven: List<Optional<Shape>>,
+    override val seven: List<Optional<Shape>>,
     /** An array of optional `bool` values. */
-    val eight: List<Optional<Boolean>>,
+    override val eight: List<Optional<Boolean>>,
     unit: Unit,
-) : Packet, Comparable<OptionalValues> {
+) : Packet, Comparable<OptionalValues>, OptionalValuesView {
     /** Creates a new [OptionalValues]. */
     constructor(
         one: List<Optional<Int>>,
@@ -253,7 +253,15 @@ private constructor(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<OptionalValues> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<OptionalValues> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    OptionalValuesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val ONE_CODEC: Codec<List<Optional<Int>>> =
             Containers.list(Containers.option(Scalars.U32))

@@ -15,8 +15,9 @@ export interface Empty {
 }
 
 /** The codec of {@link Empty}, with its binary & JSON functions. */
-export const Empty: pp.Message<Empty> = pp.message({
+export const Empty: pp.Message<Empty, EmptyRef> = pp.message({
   fields: [],
+  ref: () => EmptyRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Empty.tags);
@@ -32,6 +33,11 @@ export const Empty: pp.Message<Empty> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {}
+  },
   toJson(value) {
     return pp.messageJson('', value.$unknown, Empty.tags);
   },
@@ -39,3 +45,24 @@ export const Empty: pp.Message<Empty> = pp.message({
     return {};
   },
 });
+
+/** The read-only fields of {@link Empty}, which its native value & its forms have. */
+export interface EmptyView {
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Empty}, which finds each field when it is got. */
+export class EmptyRef extends pp.MessageRef<Empty> implements EmptyView {
+  protected override get $type(): pp.Message<Empty, EmptyRef> {
+    return Empty;
+  }
+}
+
+/** A buf of an encoded {@link Empty}, which owns its bytes & sets each field. */
+export class EmptyBuf extends EmptyRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}

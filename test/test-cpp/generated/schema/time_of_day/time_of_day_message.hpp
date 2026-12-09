@@ -15,6 +15,47 @@ inline std::strong_ordering operator<=>(const TimeOfDayMessage& a, const TimeOfD
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::time_of_day::TimeOfDayMessage>>(a, b);
 }
 
+inline proto_packet::Result<TimeOfDayMessageRef> TimeOfDayMessageRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::time_of_day::TimeOfDayMessage>, TimeOfDayMessageRef>(bytes);
+}
+
+inline TimeOfDayMessage TimeOfDayMessageRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::time_of_day::TimeOfDayMessage>>(encoded_);
+}
+
+inline TimeOfDayMessageBuf TimeOfDayMessageRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TimeOfDayMessageBuf>(encoded_);
+}
+
+inline std::optional<proto_packet::TimeOfDay> TimeOfDayMessageRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::TimeOfDayCodec>(encoded_, 1);
+}
+
+inline proto_packet::UnknownFieldsRef TimeOfDayMessageRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::time_of_day::TimeOfDayMessage>::tags};
+}
+
+inline proto_packet::Result<TimeOfDayMessageBuf> TimeOfDayMessageBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::time_of_day::TimeOfDayMessage>, TimeOfDayMessageBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TimeOfDayMessageBuf> TimeOfDayMessageBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::time_of_day::TimeOfDayMessage>, TimeOfDayMessageBuf>(source);
+}
+
+inline TimeOfDayMessage TimeOfDayMessageBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TimeOfDayMessageBuf::set_one(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_field<proto_packet::codec::TimeOfDayCodec>(encoded_, 1, value);
+}
+
+inline void TimeOfDayMessageBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
 } // namespace time_of_day
 
 namespace proto_packet::codec {
@@ -93,6 +134,45 @@ inline Error Type<::time_of_day::TimeOfDayMessage>::read_json(JsonReader& in, Va
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::time_of_day::TimeOfDayMessage>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<TimeOfDayCodec>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::time_of_day::TimeOfDayMessage>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<TimeOfDayCodec>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::time_of_day::TimeOfDayMessage>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<TimeOfDayCodec>(*value.one, writer.begin(1)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

@@ -9,6 +9,9 @@
 namespace structs::optional_values {
 
 struct Shape;
+class ShapeRef;
+struct ShapeBuilder;
+class OptionalValuesBuf;
 
 /// A struct with optional values that aren't its own fields.
 ///
@@ -71,6 +74,213 @@ inline bool operator==(const OptionalValues& a, const OptionalValues& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const OptionalValues& a, const OptionalValues& b);
 
+/// A view of an encoded `OptionalValues`, whose bytes were checked like decoding.
+class OptionalValuesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OptionalValuesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OptionalValuesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `OptionalValues`.
+    OptionalValues decode() const;
+
+    /// Copies the bytes to a buf.
+    OptionalValuesBuf to_buf() const;
+
+    /// A list of optional fixed-size values.
+    proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::U32>> one() const noexcept;
+
+    /// An array of optional variable-size values.
+    proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::String>> two() const noexcept;
+
+    /// A map of optional keys to optional values.
+    proto_packet::MapRef<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>> three() const noexcept;
+
+    /// An optional field of an optional fixed-size value.
+    std::optional<std::optional<std::uint8_t>> four() const noexcept;
+
+    /// An optional field of an optional variable-size value.
+    std::optional<std::optional<std::string_view>> five() const noexcept;
+
+    /// A list of optional enums.
+    proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>> six() const noexcept;
+
+    /// A list of optional variants.
+    proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>> seven() const noexcept;
+
+    /// An array of optional `bool` values.
+    proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::Bool>> eight() const noexcept;
+
+private:
+    friend class proto_packet::Result<OptionalValuesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    OptionalValuesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `OptionalValues` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class OptionalValuesMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OptionalValuesMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OptionalValuesMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    OptionalValuesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `OptionalValues`.
+    OptionalValues decode() const;
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(std::optional<std::uint8_t> value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `eight` field.
+    template <typename S>
+    proto_packet::Error set_eight(const S& value);
+
+private:
+    friend class proto_packet::Result<OptionalValuesMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    OptionalValuesMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `OptionalValues` that owns its bytes, which were checked like decoding.
+class OptionalValuesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OptionalValuesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `OptionalValues`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<OptionalValuesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OptionalValuesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    OptionalValuesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    OptionalValuesMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `OptionalValues`.
+    OptionalValues decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(std::optional<std::uint8_t> value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(std::optional<std::string_view> value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+    /// Sets the `six` field.
+    template <typename S>
+    proto_packet::Error set_six(const S& value);
+
+    /// Sets the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven(const S& value);
+
+    /// Sets the `eight` field.
+    template <typename S>
+    proto_packet::Error set_eight(const S& value);
+
+private:
+    friend class proto_packet::Result<OptionalValuesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    OptionalValuesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `OptionalValues` to encode, whose values can be borrowed.
+struct OptionalValuesBuilder {
+    /// A list of optional fixed-size values.
+    proto_packet::build::List<std::optional<std::uint32_t>> one;
+
+    /// An array of optional variable-size values.
+    proto_packet::build::List<std::optional<std::string_view>> two;
+
+    /// A map of optional keys to optional values.
+    proto_packet::build::Map<std::optional<std::uint8_t>, std::optional<std::string_view>> three;
+
+    /// An optional field of an optional fixed-size value.
+    std::optional<std::optional<std::uint8_t>> four;
+
+    /// An optional field of an optional variable-size value.
+    std::optional<std::optional<std::string_view>> five;
+
+    /// A list of optional enums.
+    proto_packet::build::List<std::optional<::structs::optional_values::Color>> six;
+
+    /// A list of optional variants.
+    proto_packet::build::List<std::optional<::structs::optional_values::ShapeBuilder>> seven;
+
+    /// An array of optional `bool` values.
+    proto_packet::build::List<std::optional<bool>> eight;
+};
+
 } // namespace structs::optional_values
 
 namespace proto_packet::codec {
@@ -79,12 +289,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::optional_values::OptionalValues> : Traits {
     using Value = ::structs::optional_values::OptionalValues;
+    using Ref = ::structs::optional_values::OptionalValuesRef;
+    using Builder = ::structs::optional_values::OptionalValuesBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

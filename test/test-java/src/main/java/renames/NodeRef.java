@@ -5,194 +5,116 @@ package renames;
 import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
-import io.github.protopacket.codec.Codec;
-import io.github.protopacket.codec.Json;
-import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
-import io.github.protopacket.json.JsonException;
-import io.github.protopacket.json.JsonReader;
-import io.github.protopacket.json.JsonWriter;
+import io.github.protopacket.codec.Viewer;
+import io.github.protopacket.codec.Views;
 
+import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * A struct that has the name of the <code>Ref</code> form of <code>Node</code>, renamed in Rust.
- *
- * <pre>{@code
- * struct NodeRef {
- *     config rust.name = "NodeLink";
- *
- *     // The node.
- *     node: renames.Node;
- * }
- * }</pre>
+ * A ref of a {@link Node}: a view of its checked bytes, which reads a field when it is used.
  */
-public final class NodeRef implements Packet, Comparable<NodeRef> {
+public final class NodeRef implements NodeView {
     /**
-     * The codec of the values, for the collections and the options of them.
+     * Views checked bytes, for the getters of the refs that hold one.
      */
-    public static final Codec<NodeRef> CODEC = Named.struct(1, NodeRef::decode, NodeRef::readJson);
+    public static final Viewer<NodeRef> VIEWER = NodeRef::new;
 
-    private Node node;
+    private final byte[] bytes;
+    private final int start;
+    private final int end;
 
-    /**
-     * Creates a struct with its required fields.
-     *
-     * @param node the value of {@code node}
-     */
-    public NodeRef(Node node) {
-        this.node = Objects.requireNonNull(node);
-    }
-
-    private NodeRef() {}
-
-    /**
-     * The node.
-     *
-     * @return the value
-     */
-    public Node node() {
-        return this.node;
+    private NodeRef(byte[] bytes, int start, int end) {
+        this.bytes = bytes;
+        this.start = start;
+        this.end = end;
     }
 
     /**
-     * Sets {@code node}.
-     *
-     * @param node the value
-     */
-    public void setNode(Node node) {
-        this.node = Objects.requireNonNull(node);
-    }
-
-    /**
-     * Sets {@code node}.
-     *
-     * @param node the value
-     * @return this struct
-     */
-    public NodeRef withNode(Node node) {
-        this.setNode(node);
-        return this;
-    }
-
-    @Override
-    public void encodeTo(Writer writer) {
-        writer.enter();
-        this.node.encodeTo(writer);
-        writer.exit();
-    }
-
-    /**
-     * Decodes a value.
+     * Creates a ref of an encoded value, which it checks.
      *
      * @param bytes the encoded value
-     * @return the value
+     * @return the ref
      * @throws DecodeException if the bytes are not an encoding of a value
      */
-    public static NodeRef decode(byte[] bytes) throws DecodeException {
-        return decode(bytes, 0, bytes.length, Packet.MAX_NESTED_LEVELS);
+    public static NodeRef of(byte[] bytes) throws DecodeException {
+        return of(bytes, 0, bytes.length);
     }
 
     /**
-     * Decodes a value in the bytes.
+     * Creates a ref of an encoded value in the bytes, which it checks.
+     *
+     * @param bytes the bytes
+     * @param start the start of the value
+     * @param end the end of the value
+     * @return the ref
+     * @throws DecodeException if the bytes are not an encoding of a value
+     */
+    public static NodeRef of(byte[] bytes, int start, int end) throws DecodeException {
+        Objects.checkFromToIndex(start, end, bytes.length);
+        validate(bytes, start, end, Packet.MAX_NESTED_LEVELS);
+        return new NodeRef(bytes, start, end);
+    }
+
+    /**
+     * Checks the bytes are an encoding of a value, without decoding it.
      *
      * @param bytes the bytes
      * @param start the start of the value
      * @param end the end of the value
      * @param levels_ the levels left for the value
-     * @return the value
      * @throws DecodeException if the bytes are not an encoding of a value
      */
-    public static NodeRef decode(byte[] bytes, int start, int end, int levels_)
+    public static void validate(byte[] bytes, int start, int end, int levels_)
             throws DecodeException {
         Read.checkLevels(levels_);
         Read.checkSize(start, end, 1);
-        NodeRef value = new NodeRef();
-        value.node = Node.decode(bytes, start, start + 1, levels_ - 1);
-        return value;
     }
 
     @Override
-    public void writeJson(JsonWriter writer) {
-        writer.beginObject();
-        writer.name("node");
-        this.node.writeJson(writer);
-        writer.endObject();
+    public byte value() {
+        return Read.u8(this.bytes, this.start);
     }
 
     /**
-     * Reads a value from its JSON.
+     * Decodes the value.
      *
-     * @param json the JSON text
      * @return the value
-     * @throws JsonException if the text is not the JSON of a value
      */
-    public static NodeRef fromJson(String json) throws JsonException {
-        JsonReader reader = new JsonReader(json);
-        NodeRef value = readJson(reader);
-        reader.end();
-        return value;
+    public Node decode() {
+        return Views.decode(Node.CODEC, this.bytes, this.start, this.end);
     }
 
     /**
-     * Reads the JSON of a value.
+     * Copies the bytes to a buf.
      *
-     * @param reader the reader
-     * @return the value
-     * @throws JsonException if the JSON is not a value
+     * @return the buf
      */
-    public static NodeRef readJson(JsonReader reader) throws JsonException {
-        reader.enter();
-        reader.beginObject();
-        NodeRef value = new NodeRef();
-        long seen0 = 0;
-        while (reader.hasNext()) {
-            String name = reader.nextName();
-            switch (name) {
-                case "node" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
-                    value.node = Node.readJson(reader);
-                }
-                default -> {
-                    reader.skipValue();
-                }
-            }
-        }
-        reader.endObject();
-        if ((seen0 & 1L << 0) == 0) {
-            throw Json.missingField(reader, "node");
-        }
-        reader.exit();
-        return value;
+    public NodeBuf toBuf() {
+        return NodeBuf.from(this);
+    }
+
+    /**
+     * Copies the bytes.
+     *
+     * @return the encoded value
+     */
+    public byte[] encode() {
+        return Arrays.copyOfRange(this.bytes, this.start, this.end);
+    }
+
+    /**
+     * Gets the number of bytes.
+     *
+     * @return the length of the encoded value
+     */
+    public int encodedLength() {
+        return this.end - this.start;
     }
 
     @Override
-    public int compareTo(NodeRef other) {
-        int order;
-        order = this.node.compareTo(other.node);
-        if (order != 0) {
-            return order;
-        }
-        return 0;
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        return other instanceof NodeRef that && this.node.equals(that.node);
-    }
-
-    @Override
-    public int hashCode() {
-        int hash = 1;
-        hash = 31 * hash + this.node.hashCode();
-        return hash;
-    }
-
-    @Override
-    public String toString() {
-        StringBuilder text = new StringBuilder("NodeRef[");
-        text.append("node=");
-        text.append(this.node);
-        return text.append(']').toString();
+    public void encodeTo(Writer writer) {
+        writer.writeBytes(this.bytes, this.start, this.end - this.start);
     }
 }

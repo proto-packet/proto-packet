@@ -15,6 +15,48 @@ inline std::strong_ordering operator<=>(const BitsetMessage& a, const BitsetMess
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::structs::bitsets::BitsetMessage>>(a, b);
 }
 
+inline proto_packet::Result<BitsetMessageRef> BitsetMessageRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::bitsets::BitsetMessage>, BitsetMessageRef>(bytes);
+}
+
+inline BitsetMessage BitsetMessageRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::bitsets::BitsetMessage>>(encoded_);
+}
+
+inline BitsetMessageBuf BitsetMessageRef::to_buf() const {
+    return proto_packet::codec::copied_buf<BitsetMessageBuf>(encoded_);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Bool>> BitsetMessageRef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::BitsetCodec>(encoded_, 1);
+}
+
+inline proto_packet::UnknownFieldsRef BitsetMessageRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::structs::bitsets::BitsetMessage>::tags};
+}
+
+inline proto_packet::Result<BitsetMessageBuf> BitsetMessageBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::bitsets::BitsetMessage>, BitsetMessageBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<BitsetMessageBuf> BitsetMessageBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::bitsets::BitsetMessage>, BitsetMessageBuf>(source);
+}
+
+inline BitsetMessage BitsetMessageBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error BitsetMessageBuf::set_one(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::BitsetCodec>(encoded_, 1, value);
+}
+
+inline void BitsetMessageBuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
 } // namespace structs::bitsets
 
 namespace proto_packet::codec {
@@ -93,6 +135,45 @@ inline Error Type<::structs::bitsets::BitsetMessage>::read_json(JsonReader& in, 
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::structs::bitsets::BitsetMessage>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<BitsetCodec>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::structs::bitsets::BitsetMessage>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<BitsetCodec>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::structs::bitsets::BitsetMessage>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<BitsetCodec>(*value.one, writer.begin(1)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

@@ -6,6 +6,8 @@
 
 namespace generic_names::structs {
 
+class ABuf;
+
 /// A struct named like the generic param of a visitor.
 ///
 /// ```pps
@@ -25,6 +27,125 @@ inline bool operator==(const A& a, const A& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const A& a, const A& b);
 
+/// A view of an encoded `A`, whose bytes were checked like decoding.
+class ARef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ARef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ARef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `A`.
+    A decode() const;
+
+    /// Copies the bytes to a buf.
+    ABuf to_buf() const;
+
+    /// A field.
+    std::uint8_t one() const noexcept;
+
+private:
+    friend class proto_packet::Result<ARef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ARef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `A` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class AMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<AMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    AMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    ARef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `A`.
+    A decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<AMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    AMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `A` that owns its bytes, which were checked like decoding.
+class ABuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ABuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `A`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ABuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ABuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ARef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    AMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `A`.
+    A decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<ABuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ABuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace generic_names::structs
 
 namespace proto_packet::codec {
@@ -33,6 +154,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::generic_names::structs::A> : FixedTraits<1> {
     using Value = ::generic_names::structs::A;
+    using Ref = ::generic_names::structs::ARef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -40,6 +162,8 @@ struct Type<::generic_names::structs::A> : FixedTraits<1> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

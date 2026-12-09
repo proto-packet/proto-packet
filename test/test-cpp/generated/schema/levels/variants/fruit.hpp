@@ -39,6 +39,83 @@ inline std::strong_ordering operator<=>(const Fruit& a, const Fruit& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::levels::variants::Fruit>>(a, b);
 }
 
+inline proto_packet::Result<FruitRef> FruitRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::variants::Fruit>, FruitRef>(bytes);
+}
+
+inline Fruit FruitRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::levels::variants::Fruit>>(encoded_);
+}
+
+inline FruitBuf FruitRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FruitBuf>(encoded_);
+}
+
+inline std::uint16_t FruitRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes FruitRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::uint32_t> FruitRef::as_seed() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::U32>(encoded_, 1);
+}
+
+inline std::optional<::levels::structs::LeafRef> FruitRef::as_leaf() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 2);
+}
+
+inline std::optional<::levels::structs::BudRef> FruitRef::as_bud() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_, 3);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>>> FruitRef::as_buds() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 4);
+}
+
+inline std::optional<::levels::variants::FruitRef> FruitRef::as_inner() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::variants::Fruit>>>(encoded_, 5);
+}
+
+inline proto_packet::Result<FruitBuf> FruitBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::levels::variants::Fruit>, FruitBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FruitBuf> FruitBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::levels::variants::Fruit>, FruitBuf>(source);
+}
+
+inline Fruit FruitBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FruitBuf::set_seed(std::uint32_t value) {
+    return proto_packet::codec::set_case<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+template <typename S>
+proto_packet::Error FruitBuf::set_leaf(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 2, value);
+}
+
+template <typename S>
+proto_packet::Error FruitBuf::set_bud(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_, 3, value);
+}
+
+template <typename S>
+proto_packet::Error FruitBuf::set_buds(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 4, value);
+}
+
+template <typename S>
+proto_packet::Error FruitBuf::set_inner(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::variants::Fruit>>>(encoded_, 5, value);
+}
+
 } // namespace levels::variants
 
 namespace proto_packet::codec {
@@ -236,6 +313,104 @@ inline Error Type<::levels::variants::Fruit>::read_json(JsonReader& in, Value& v
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::levels::variants::Fruit>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<U32>(rest, levels);
+        }
+        case 2: {
+            return check_value<Type<::levels::structs::Leaf>>(rest, levels);
+        }
+        case 3: {
+            return check_value<Type<::levels::structs::Bud>>(rest, levels);
+        }
+        case 4: {
+            return check_value<List<Type<::levels::structs::Bud>>>(rest, levels);
+        }
+        case 5: {
+            return check_value<Boxed<Type<::levels::variants::Fruit>>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::levels::variants::Fruit>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<Type<::levels::structs::Leaf>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 2: {
+            if (const Error error = measure_source<Type<::levels::structs::Bud>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 3: {
+            if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 4: {
+            if (const Error error = measure_source<Boxed<Type<::levels::variants::Fruit>>>(std::get<4>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::levels::variants::Fruit>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<U32>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<Type<::levels::structs::Leaf>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        case 2: {
+            return write_source<Type<::levels::structs::Bud>>(std::get<2>(value.value).value, write_tag(out, 3));
+        }
+        case 3: {
+            return write_source<List<Type<::levels::structs::Bud>>>(std::get<3>(value.value).value, write_tag(out, 4));
+        }
+        default: {
+            return write_source<Boxed<Type<::levels::variants::Fruit>>>(std::get<4>(value.value).value, write_tag(out, 5));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

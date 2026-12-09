@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -215,6 +216,546 @@ class OddArrays(pp.Struct):
     """A `bool` field, in the bits of the struct."""
 
 
+class ManyBitsView(typing.Protocol):
+    """The fields of a `ManyBits`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> bool: ...
+
+    @property
+    def two(self) -> bool: ...
+
+    @property
+    def three(self) -> bool: ...
+
+    @property
+    def four(self) -> bool: ...
+
+    @property
+    def five(self) -> bool: ...
+
+    @property
+    def six(self) -> bool: ...
+
+    @property
+    def seven(self) -> bool: ...
+
+    @property
+    def eight(self) -> bool: ...
+
+    @property
+    def nine(self) -> bool: ...
+
+    @property
+    def ten(self) -> bool | None: ...
+
+
+class ManyBitsRef(pp.StructRef[ManyBits]):
+    """The encoded bytes of a `ManyBits`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> bool:
+        value: bool = self._get(0)
+        return value
+
+    @property
+    def two(self) -> bool:
+        value: bool = self._get(1)
+        return value
+
+    @property
+    def three(self) -> bool:
+        value: bool = self._get(2)
+        return value
+
+    @property
+    def four(self) -> bool:
+        value: bool = self._get(3)
+        return value
+
+    @property
+    def five(self) -> bool:
+        value: bool = self._get(4)
+        return value
+
+    @property
+    def six(self) -> bool:
+        value: bool = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> bool:
+        value: bool = self._get(6)
+        return value
+
+    @property
+    def eight(self) -> bool:
+        value: bool = self._get(7)
+        return value
+
+    @property
+    def nine(self) -> bool:
+        value: bool = self._get(8)
+        return value
+
+    @property
+    def ten(self) -> bool | None:
+        value: bool | None = self._get(9)
+        return value
+
+
+class ManyBitsMut(pp.StructMut[ManyBits], ManyBitsRef):
+    """The encoded bytes of a `ManyBits` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> bool:
+        value: bool = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: bool) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> bool:
+        value: bool = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: bool) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> bool:
+        value: bool = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: bool) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> bool:
+        value: bool = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: bool) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> bool:
+        value: bool = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: bool) -> None:
+        self._set(4, value)
+
+    @property
+    def six(self) -> bool:
+        value: bool = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: bool) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> bool:
+        value: bool = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: bool) -> None:
+        self._set(6, value)
+
+    @property
+    def eight(self) -> bool:
+        value: bool = self._get(7)
+        return value
+
+    @eight.setter
+    def eight(self, value: bool) -> None:
+        self._set(7, value)
+
+    @property
+    def nine(self) -> bool:
+        value: bool = self._get(8)
+        return value
+
+    @nine.setter
+    def nine(self, value: bool) -> None:
+        self._set(8, value)
+
+    @property
+    def ten(self) -> bool | None:
+        value: bool | None = self._get(9)
+        return value
+
+    @ten.setter
+    def ten(self, value: bool | None) -> None:
+        self._set(9, value)
+
+
+class ManyBitsBuf(pp.StructBuf[ManyBits, ManyBitsView], ManyBitsMut):
+    """The owned encoded bytes of a `ManyBits`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class FlagsView(typing.Protocol):
+    """The fields of a `Flags`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def set(self) -> bool: ...
+
+    @property
+    def count(self) -> int | None: ...
+
+
+class FlagsRef(pp.StructRef[Flags]):
+    """The encoded bytes of a `Flags`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def set(self) -> bool:
+        value: bool = self._get(0)
+        return value
+
+    @property
+    def count(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+
+class FlagsMut(pp.StructMut[Flags], FlagsRef):
+    """The encoded bytes of a `Flags` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def set(self) -> bool:
+        value: bool = self._get(0)
+        return value
+
+    @set.setter
+    def set(self, value: bool) -> None:
+        self._set(0, value)
+
+    @property
+    def count(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @count.setter
+    def count(self, value: int | None) -> None:
+        self._set(1, value)
+
+
+class FlagsBuf(pp.StructBuf[Flags, FlagsView], FlagsMut):
+    """The owned encoded bytes of a `Flags`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class FlagHolderView(typing.Protocol):
+    """The fields of a `FlagHolder`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def first(self) -> int: ...
+
+    @property
+    def flags(self) -> FlagsView: ...
+
+    @property
+    def last(self) -> bool: ...
+
+
+class FlagHolderRef(pp.StructRef[FlagHolder]):
+    """The encoded bytes of a `FlagHolder`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def first(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def flags(self) -> FlagsRef:
+        value: FlagsRef = self._get(1)
+        return value
+
+    @property
+    def last(self) -> bool:
+        value: bool = self._get(2)
+        return value
+
+
+class FlagHolderMut(pp.StructMut[FlagHolder], FlagHolderRef):
+    """The encoded bytes of a `FlagHolder` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def first(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @first.setter
+    def first(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def flags(self) -> FlagsRef:
+        value: FlagsRef = self._get(1)
+        return value
+
+    @flags.setter
+    def flags(self, value: FlagsView) -> None:
+        self._set(1, value)
+
+    @property
+    def last(self) -> bool:
+        value: bool = self._get(2)
+        return value
+
+    @last.setter
+    def last(self, value: bool) -> None:
+        self._set(2, value)
+
+
+class FlagHolderBuf(pp.StructBuf[FlagHolder, FlagHolderView], FlagHolderMut):
+    """The owned encoded bytes of a `FlagHolder`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class TextsView(typing.Protocol):
+    """The fields of a `Texts`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> str: ...
+
+    @property
+    def two(self) -> str: ...
+
+    @property
+    def three(self) -> str: ...
+
+
+class TextsRef(pp.StructRef[Texts]):
+    """The encoded bytes of a `Texts`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> str:
+        value: str = self._get(0)
+        return value
+
+    @property
+    def two(self) -> str:
+        value: str = self._get(1)
+        return value
+
+    @property
+    def three(self) -> str:
+        value: str = self._get(2)
+        return value
+
+
+class TextsMut(pp.StructMut[Texts], TextsRef):
+    """The encoded bytes of a `Texts` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class TextsBuf(pp.StructBuf[Texts, TextsView], TextsMut):
+    """The owned encoded bytes of a `Texts`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> str:
+        value: str = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: str) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> str:
+        value: str = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: str) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> str:
+        value: str = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: str) -> None:
+        self._set(2, value)
+
+
+class TextHolderView(typing.Protocol):
+    """The fields of a `TextHolder`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def id(self) -> int: ...
+
+    @property
+    def texts(self) -> TextsView: ...
+
+    @property
+    def note(self) -> str: ...
+
+
+class TextHolderRef(pp.StructRef[TextHolder]):
+    """The encoded bytes of a `TextHolder`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def id(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def texts(self) -> TextsRef:
+        value: TextsRef = self._get(1)
+        return value
+
+    @property
+    def note(self) -> str:
+        value: str = self._get(2)
+        return value
+
+
+class TextHolderMut(pp.StructMut[TextHolder], TextHolderRef):
+    """The encoded bytes of a `TextHolder` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def id(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @id.setter
+    def id(self, value: int) -> None:
+        self._set(0, value)
+
+
+class TextHolderBuf(pp.StructBuf[TextHolder, TextHolderView], TextHolderMut):
+    """The owned encoded bytes of a `TextHolder`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def texts(self) -> TextsRef:
+        value: TextsRef = self._get(1)
+        return value
+
+    @texts.setter
+    def texts(self, value: TextsView) -> None:
+        self._set(1, value)
+
+    @property
+    def note(self) -> str:
+        value: str = self._get(2)
+        return value
+
+    @note.setter
+    def note(self, value: str) -> None:
+        self._set(2, value)
+
+
+class OddArraysView(typing.Protocol):
+    """The fields of a `OddArrays`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def flags(self) -> pp.ListView[pp.ListView[bool]]: ...
+
+    @property
+    def empties(self) -> pp.ListView[_empty.EmptyView]: ...
+
+    @property
+    def last(self) -> bool: ...
+
+
+class OddArraysRef(pp.StructRef[OddArrays]):
+    """The encoded bytes of a `OddArrays`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def flags(self) -> pp.ListRef[pp.BitsRef]:
+        value: pp.ListRef[pp.BitsRef] = self._get(0)
+        return value
+
+    @property
+    def empties(self) -> pp.ListRef[_empty.EmptyRef]:
+        value: pp.ListRef[_empty.EmptyRef] = self._get(1)
+        return value
+
+    @property
+    def last(self) -> bool:
+        value: bool = self._get(2)
+        return value
+
+
+class OddArraysMut(pp.StructMut[OddArrays], OddArraysRef):
+    """The encoded bytes of a `OddArrays` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def flags(self) -> pp.ListRef[pp.BitsRef]:
+        value: pp.ListRef[pp.BitsRef] = self._get(0)
+        return value
+
+    @flags.setter
+    def flags(self, value: pp.ListView[pp.ListView[bool]]) -> None:
+        self._set(0, value)
+
+    @property
+    def empties(self) -> pp.ListRef[_empty.EmptyRef]:
+        value: pp.ListRef[_empty.EmptyRef] = self._get(1)
+        return value
+
+    @empties.setter
+    def empties(self, value: pp.ListView[_empty.EmptyView]) -> None:
+        self._set(1, value)
+
+    @property
+    def last(self) -> bool:
+        value: bool = self._get(2)
+        return value
+
+    @last.setter
+    def last(self, value: bool) -> None:
+        self._set(2, value)
+
+
+class OddArraysBuf(pp.StructBuf[OddArrays, OddArraysView], OddArraysMut):
+    """The owned encoded bytes of a `OddArrays`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _ManyBits__Codec(pps.StructCodec[ManyBits]):
     __slots__ = ()
 
@@ -393,12 +934,12 @@ class _OddArrays__Codec(pps.StructCodec[OddArrays]):
         _OddArrays__empties.encode(v.empties, out, levels - 1)
 
 
-_ManyBits = _ManyBits__Codec(ManyBits, 2)
-_Flags = _Flags__Codec(Flags, 2)
-_FlagHolder = _FlagHolder__Codec(FlagHolder, 4)
-_Texts = _Texts__Codec(Texts, None)
-_TextHolder = _TextHolder__Codec(TextHolder, None)
-_OddArrays = _OddArrays__Codec(OddArrays, 3)
+_ManyBits = _ManyBits__Codec(ManyBits, ManyBitsRef, 2)
+_Flags = _Flags__Codec(Flags, FlagsRef, 2)
+_FlagHolder = _FlagHolder__Codec(FlagHolder, FlagHolderRef, 4)
+_Texts = _Texts__Codec(Texts, TextsRef, None, 0)
+_TextHolder = _TextHolder__Codec(TextHolder, TextHolderRef, None, 1)
+_OddArrays = _OddArrays__Codec(OddArrays, OddArraysRef, 3)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 
@@ -415,38 +956,38 @@ _OddArrays__empties = pps.ArrayCodec(_empty__Empty, 2)
 _OddArrays__S0 = struct.Struct("<B")
 
 _ManyBits.define(
-    pps.Field("one", "one", pps.BOOL),
-    pps.Field("two", "two", pps.BOOL),
-    pps.Field("three", "three", pps.BOOL),
-    pps.Field("four", "four", pps.BOOL),
-    pps.Field("five", "five", pps.BOOL),
-    pps.Field("six", "six", pps.BOOL),
-    pps.Field("seven", "seven", pps.BOOL),
-    pps.Field("eight", "eight", pps.BOOL),
-    pps.Field("nine", "nine", pps.BOOL),
-    pps.Field("ten", "ten", pps.BOOL, optional=True),
+    pps.Field("one", "one", pps.BOOL, bit=0),
+    pps.Field("two", "two", pps.BOOL, bit=1),
+    pps.Field("three", "three", pps.BOOL, bit=2),
+    pps.Field("four", "four", pps.BOOL, bit=3),
+    pps.Field("five", "five", pps.BOOL, bit=4),
+    pps.Field("six", "six", pps.BOOL, bit=5),
+    pps.Field("seven", "seven", pps.BOOL, bit=6),
+    pps.Field("eight", "eight", pps.BOOL, bit=7),
+    pps.Field("nine", "nine", pps.BOOL, bit=8),
+    pps.Field("ten", "ten", pps.BOOL, optional=True, bit=10, flag=9),
 )
 _Flags.define(
-    pps.Field("set", "set", pps.BOOL),
-    pps.Field("count", "count", pps.U8, optional=True),
+    pps.Field("set", "set", pps.BOOL, bit=8),
+    pps.Field("count", "count", pps.U8, optional=True, at=0, flag=9),
 )
 _FlagHolder.define(
-    pps.Field("first", "first", pps.U8),
-    pps.Field("flags", "flags", _Flags),
-    pps.Field("last", "last", pps.BOOL),
+    pps.Field("first", "first", pps.U8, at=0),
+    pps.Field("flags", "flags", _Flags, at=1),
+    pps.Field("last", "last", pps.BOOL, bit=24),
 )
 _Texts.define(
-    pps.Field("one", "one", pps.STRING),
-    pps.Field("two", "two", pps.STRING),
-    pps.Field("three", "three", pps.STRING),
+    pps.Field("one", "one", pps.STRING, entry=0),
+    pps.Field("two", "two", pps.STRING, entry=1),
+    pps.Field("three", "three", pps.STRING, entry=2),
 )
 _TextHolder.define(
-    pps.Field("id", "id", pps.U8),
-    pps.Field("texts", "texts", _Texts),
-    pps.Field("note", "note", pps.STRING),
+    pps.Field("id", "id", pps.U8, at=0),
+    pps.Field("texts", "texts", _Texts, entry=0),
+    pps.Field("note", "note", pps.STRING, entry=1),
 )
 _OddArrays.define(
-    pps.Field("flags", "flags", _OddArrays__flags),
-    pps.Field("empties", "empties", _OddArrays__empties),
-    pps.Field("last", "last", pps.BOOL),
+    pps.Field("flags", "flags", _OddArrays__flags, at=0),
+    pps.Field("empties", "empties", _OddArrays__empties, at=2),
+    pps.Field("last", "last", pps.BOOL, bit=16),
 )

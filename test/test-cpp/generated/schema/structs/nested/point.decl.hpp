@@ -6,6 +6,8 @@
 
 namespace structs::nested {
 
+class PointBuf;
+
 /// A fixed-size struct.
 ///
 /// ```pps
@@ -31,6 +33,134 @@ inline bool operator==(const Point& a, const Point& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Point& a, const Point& b);
 
+/// A view of an encoded `Point`, whose bytes were checked like decoding.
+class PointRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PointRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PointRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Point`.
+    Point decode() const;
+
+    /// Copies the bytes to a buf.
+    PointBuf to_buf() const;
+
+    /// The `x` coordinate.
+    std::uint32_t x() const noexcept;
+
+    /// The `y` coordinate.
+    std::uint32_t y() const noexcept;
+
+private:
+    friend class proto_packet::Result<PointRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PointRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Point` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class PointMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PointMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PointMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    PointRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Point`.
+    Point decode() const;
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(std::uint32_t value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<PointMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PointMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Point` that owns its bytes, which were checked like decoding.
+class PointBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PointBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Point`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<PointBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PointBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    PointRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    PointMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Point`.
+    Point decode() const;
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(std::uint32_t value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<PointBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    PointBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::nested
 
 namespace proto_packet::codec {
@@ -39,6 +169,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::nested::Point> : FixedTraits<8> {
     using Value = ::structs::nested::Point;
+    using Ref = ::structs::nested::PointRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -46,6 +177,8 @@ struct Type<::structs::nested::Point> : FixedTraits<8> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

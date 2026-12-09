@@ -93,6 +93,43 @@ impl CSharpGenerator {
             .with_statement(switch)
     }
 
+    /// Generates the `Validate` function of the codec of a variant with the `cases`.
+    ///
+    /// # Note
+    /// - The bytes are checked like they are read, without reading the value.
+    /// - A case the type doesn't know is valid.
+    pub(super) fn gen_variant_validate(
+        &self,
+        context: &CSharpContext,
+        cases: &[VariantCaseContext],
+    ) -> Function {
+        let function: Function = self.codec_validate().with_semi(Self::BELOW);
+        if cases.is_empty() {
+            return function.with_semi(format!("_ = {}.Tag(source)", Self::VARIANTS));
+        }
+        let mut switch: SwitchStatement = SwitchStatement::from("tag");
+        for case in cases {
+            let validate: String = match case.value_tag() {
+                Some(value_tag) => format!(
+                    "{}.Validate(field, levels)",
+                    context.ref_codec_of(value_tag)
+                ),
+                None => "global::ProtoPacket.Codecs.Check.Exact(field, 0)".to_string(),
+            };
+            switch.add_switch_case(
+                SwitchCase::from(case.tag_number().to_string()).with_semi(validate),
+            );
+        }
+        function
+            .with_semi(format!("ushort tag = {}.Tag(source)", Self::VARIANTS))
+            .with_semi(format!(
+                "{} field = source[{}.TagSize..]",
+                Self::BYTES,
+                Self::VARIANTS
+            ))
+            .with_statement(switch)
+    }
+
     /// Generates the `AreEqual` function of the codec of a variant with the `cases`.
     pub(super) fn gen_variant_are_equal(
         &self,

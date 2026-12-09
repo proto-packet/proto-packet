@@ -38,14 +38,14 @@ import io.github.protopacket.json.JsonWriter
  */
 class Vec3(
     /** A renamed field. */
-    val first: kotlin.Int,
+    override val first: kotlin.Int,
     /** A field named like a keyword. */
-    val when_: kotlin.Int,
+    override val when_: kotlin.Int,
     /** A field named like a function of the struct. */
-    val copy_: kotlin.Int,
+    override val copy_: kotlin.Int,
     /** A field of a type named like a Kotlin type. */
-    val count: Int,
-) : Packet, Comparable<Vec3> {
+    override val count: Int,
+) : Packet, Comparable<Vec3>, Vec3View {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         first: kotlin.Int = this.first,
@@ -127,7 +127,14 @@ class Vec3(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Vec3> = Named.struct(16, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Vec3> =
+            Named.struct(
+                16,
+                ::decode,
+                { bytes, start, end, levels -> Vec3Ref.validate(bytes, start, end, levels) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

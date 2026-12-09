@@ -47,6 +47,7 @@ const array2Empty = pp.array(() => Empty, 2);
 export const ManyBits = pp.struct({
   size: 2,
   fields: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten?'],
+  ref: () => ManyBitsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     let bits = pp.bit(value.one);
@@ -78,6 +79,13 @@ export const ManyBits = pp.struct({
       nine: r.bit(start + 1, 0),
       ten: r.bit(start + 1, 1) ? r.bit(start + 1, 2) : r.absentBit(start + 1, 2),
     };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.unused(start + 1, 3);
+    if (!r.bit(start + 1, 1)) {
+      r.absentBit(start + 1, 2);
+    }
   },
   compare(a, b) {
     let c = pp.bool.compare(a.one, b.one);
@@ -132,6 +140,144 @@ export const ManyBits = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link ManyBits}, which reads each field when it is got. */
+export class ManyBitsRef extends pp.PacketRef {
+  get $type() {
+    return ManyBits;
+  }
+
+  get one() {
+    return this.$r.bit(this.$start, 0);
+  }
+
+  get two() {
+    return this.$r.bit(this.$start, 1);
+  }
+
+  get three() {
+    return this.$r.bit(this.$start, 2);
+  }
+
+  get four() {
+    return this.$r.bit(this.$start, 3);
+  }
+
+  get five() {
+    return this.$r.bit(this.$start, 4);
+  }
+
+  get six() {
+    return this.$r.bit(this.$start, 5);
+  }
+
+  get seven() {
+    return this.$r.bit(this.$start, 6);
+  }
+
+  get eight() {
+    return this.$r.bit(this.$start, 7);
+  }
+
+  get nine() {
+    return this.$r.bit(this.$start + 1, 0);
+  }
+
+  get ten() {
+    return this.$r.bit(this.$start + 1, 1) ? this.$r.bit(this.$start + 1, 2) : undefined;
+  }
+}
+
+/** A ref of an encoded {@link ManyBits} in the program's bytes, whose fixed-size fields are set in place. */
+export class ManyBitsMut extends ManyBitsRef {
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setBit(0, 0, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setBit(0, 1, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setBit(0, 2, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setBit(0, 3, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setBit(0, 4, value);
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$setBit(0, 5, value);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$setBit(0, 6, value);
+  }
+
+  get eight() {
+    return super.eight;
+  }
+
+  set eight(value) {
+    this.$setBit(0, 7, value);
+  }
+
+  get nine() {
+    return super.nine;
+  }
+
+  set nine(value) {
+    this.$setBit(1, 0, value);
+  }
+
+  get ten() {
+    return super.ten;
+  }
+
+  set ten(value) {
+    this.$setOptionBit(1, 2, value, 1, 1);
+  }
+}
+
+/** A buf of an encoded {@link ManyBits}, which owns its bytes & sets each field. */
+export class ManyBitsBuf extends ManyBitsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A fixed-size struct with bits of its own, & a presence bit.
  *
@@ -148,6 +294,7 @@ export const ManyBits = pp.struct({
 export const Flags = pp.struct({
   size: 2,
   fields: ['set', 'count?'],
+  ref: () => FlagsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     if (value.count !== undefined) {
@@ -163,6 +310,13 @@ export const Flags = pp.struct({
     pp.checkLevels(levels);
     r.unused(start + 1, 2);
     return { set: r.bit(start + 1, 0), count: r.bit(start + 1, 1) ? r.u8(start) : r.absent(start, 1) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.unused(start + 1, 2);
+    if (!r.bit(start + 1, 1)) {
+      r.absent(start, 1);
+    }
   },
   compare(a, b) {
     let c = pp.bool.compare(a.set, b.set);
@@ -181,6 +335,48 @@ export const Flags = pp.struct({
     return { set: pp.required(pp.bool, f[0], levels), count: pp.field(pp.u8, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Flags}, which reads each field when it is got. */
+export class FlagsRef extends pp.PacketRef {
+  get $type() {
+    return Flags;
+  }
+
+  get set() {
+    return this.$r.bit(this.$start + 1, 0);
+  }
+
+  get count() {
+    return this.$r.bit(this.$start + 1, 1) ? this.$r.u8(this.$start) : undefined;
+  }
+}
+
+/** A ref of an encoded {@link Flags} in the program's bytes, whose fixed-size fields are set in place. */
+export class FlagsMut extends FlagsRef {
+  get set() {
+    return super.set;
+  }
+
+  set set(value) {
+    this.$setBit(1, 0, value);
+  }
+
+  get count() {
+    return super.count;
+  }
+
+  set count(value) {
+    this.$setOption(0, pp.u8, value, 1, 1);
+  }
+}
+
+/** A buf of an encoded {@link Flags}, which owns its bytes & sets each field. */
+export class FlagsBuf extends FlagsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct that holds a fixed-size struct with bits in its header.
@@ -201,6 +397,7 @@ export const Flags = pp.struct({
 export const FlagHolder = pp.struct({
   size: 4,
   fields: ['first', 'flags', 'last'],
+  ref: () => FlagHolderRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.first);
@@ -211,6 +408,11 @@ export const FlagHolder = pp.struct({
     pp.checkLevels(levels);
     r.unused(start + 3, 1);
     return { first: r.u8(start), flags: Flags.read(r, start + 1, start + 3, levels - 1), last: r.bit(start + 3, 0) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.unused(start + 3, 1);
+    Flags.check(r, start + 1, start + 3, levels - 1);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.first, b.first);
@@ -235,6 +437,60 @@ export const FlagHolder = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link FlagHolder}, which reads each field when it is got. */
+export class FlagHolderRef extends pp.PacketRef {
+  get $type() {
+    return FlagHolder;
+  }
+
+  get first() {
+    return this.$r.u8(this.$start);
+  }
+
+  get flags() {
+    return Flags.view(this.$r, this.$start + 1, this.$start + 3);
+  }
+
+  get last() {
+    return this.$r.bit(this.$start + 3, 0);
+  }
+}
+
+/** A ref of an encoded {@link FlagHolder} in the program's bytes, whose fixed-size fields are set in place. */
+export class FlagHolderMut extends FlagHolderRef {
+  get first() {
+    return super.first;
+  }
+
+  set first(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  get flags() {
+    return super.flags;
+  }
+
+  set flags(value) {
+    this.$setBytes(1, Flags, value);
+  }
+
+  get last() {
+    return super.last;
+  }
+
+  set last(value) {
+    this.$setBit(3, 0, value);
+  }
+}
+
+/** A buf of an encoded {@link FlagHolder}, which owns its bytes & sets each field. */
+export class FlagHolderBuf extends FlagHolderMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct with three entries in its tail.
  *
@@ -254,6 +510,7 @@ export const FlagHolder = pp.struct({
 export const Texts = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three'],
+  ref: () => TextsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -271,6 +528,15 @@ export const Texts = pp.struct({
     const t1 = r.end(ends, 0);
     const t2 = r.end(ends, 1);
     return { one: r.string(start + 8, t1), two: r.string(t1, t2), three: r.string(t2, end) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 0, 2);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    r.utf8(start + 8, t1);
+    r.utf8(t1, t2);
+    r.utf8(t2, end);
   },
   compare(a, b) {
     let c = pp.string.compare(a.one, b.one);
@@ -295,6 +561,60 @@ export const Texts = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Texts}, which reads each field when it is got. */
+export class TextsRef extends pp.PacketRef {
+  get $type() {
+    return Texts;
+  }
+
+  get one() {
+    return this.$r.string(this.$start + 8, this.$r.end(this.$start, 0));
+  }
+
+  get two() {
+    return this.$r.string(this.$r.end(this.$start, 0), this.$r.end(this.$start, 1));
+  }
+
+  get three() {
+    return this.$r.string(this.$r.end(this.$start, 1), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link Texts} in the program's bytes, whose fixed-size fields are set in place. */
+export class TextsMut extends TextsRef {}
+
+/** A buf of an encoded {@link Texts}, which owns its bytes & sets each field. */
+export class TextsBuf extends TextsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(0, 2, 0, pp.string, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(0, 2, 1, pp.string, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(0, 2, 2, pp.string, value);
+  }
+}
+
 /**
  * A struct that holds a struct with ends in its tail.
  *
@@ -314,6 +634,7 @@ export const Texts = pp.struct({
 export const TextHolder = pp.struct({
   size: -1,
   fields: ['id', 'texts', 'note'],
+  ref: () => TextHolderRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -329,6 +650,13 @@ export const TextHolder = pp.struct({
     const ends = r.tail(start, end, 1, 1);
     const t1 = r.end(ends, 0);
     return { id: r.u8(start), texts: Texts.read(r, start + 5, t1, levels - 1), note: r.string(t1, end) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 1, 1);
+    const t1 = r.end(ends, 0);
+    Texts.check(r, start + 5, t1, levels - 1);
+    r.utf8(t1, end);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.id, b.id);
@@ -353,6 +681,60 @@ export const TextHolder = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link TextHolder}, which reads each field when it is got. */
+export class TextHolderRef extends pp.PacketRef {
+  get $type() {
+    return TextHolder;
+  }
+
+  get id() {
+    return this.$r.u8(this.$start);
+  }
+
+  get texts() {
+    return Texts.view(this.$r, this.$start + 5, this.$r.end(this.$start + 1, 0));
+  }
+
+  get note() {
+    return this.$r.string(this.$r.end(this.$start + 1, 0), this.$end);
+  }
+}
+
+/** A ref of an encoded {@link TextHolder} in the program's bytes, whose fixed-size fields are set in place. */
+export class TextHolderMut extends TextHolderRef {
+  get id() {
+    return super.id;
+  }
+
+  set id(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link TextHolder}, which owns its bytes & sets each field. */
+export class TextHolderBuf extends TextHolderMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get texts() {
+    return super.texts;
+  }
+
+  set texts(value) {
+    this.$setTail(1, 1, 0, Texts, value);
+  }
+
+  get note() {
+    return super.note;
+  }
+
+  set note(value) {
+    this.$setTail(1, 1, 1, pp.string, value);
+  }
+}
+
 /**
  * A struct with arrays of `bool` & of elements of no size.
  *
@@ -372,6 +754,7 @@ export const TextHolder = pp.struct({
 export const OddArrays = pp.struct({
   size: 3,
   fields: ['flags', 'empties', 'last'],
+  ref: () => OddArraysRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     array2Array3Bool.write(w, value.flags, levels - 1);
@@ -386,6 +769,12 @@ export const OddArrays = pp.struct({
       empties: array2Empty.read(r, start + 2, start + 2, levels - 1),
       last: r.bit(start + 2, 0),
     };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.unused(start + 2, 1);
+    array2Array3Bool.check(r, start, start + 2, levels - 1);
+    array2Empty.check(r, start + 2, start + 2, levels - 1);
   },
   compare(a, b) {
     let c = array2Array3Bool.compare(a.flags, b.flags);
@@ -409,3 +798,57 @@ export const OddArrays = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link OddArrays}, which reads each field when it is got. */
+export class OddArraysRef extends pp.PacketRef {
+  get $type() {
+    return OddArrays;
+  }
+
+  get flags() {
+    return array2Array3Bool.view(this.$r, this.$start, this.$start + 2);
+  }
+
+  get empties() {
+    return array2Empty.view(this.$r, this.$start + 2, this.$start + 2);
+  }
+
+  get last() {
+    return this.$r.bit(this.$start + 2, 0);
+  }
+}
+
+/** A ref of an encoded {@link OddArrays} in the program's bytes, whose fixed-size fields are set in place. */
+export class OddArraysMut extends OddArraysRef {
+  get flags() {
+    return super.flags;
+  }
+
+  set flags(value) {
+    this.$setBytes(0, array2Array3Bool, value);
+  }
+
+  get empties() {
+    return super.empties;
+  }
+
+  set empties(value) {
+    this.$setBytes(2, array2Empty, value);
+  }
+
+  get last() {
+    return super.last;
+  }
+
+  set last(value) {
+    this.$setBit(2, 0, value);
+  }
+}
+
+/** A buf of an encoded {@link OddArrays}, which owns its bytes & sets each field. */
+export class OddArraysBuf extends OddArraysMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}

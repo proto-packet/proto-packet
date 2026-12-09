@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Structs.Nested;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class StructFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Nested.StructFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Nested.StructFields>
+public sealed partial class StructFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Nested.StructFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Nested.StructFields>, global::ProtoPacket.Test.Structs.Nested.IStructFieldsView
 {
     /// <summary>
     /// A fixed-size struct field.
@@ -44,6 +44,11 @@ public sealed partial class StructFields : global::System.IEquatable<global::Pro
     /// An optional variable-size struct field of a type named with its mod path.
     /// </summary>
     public global::ProtoPacket.Test.Structs.Types.SpecialTypes? Four { get; set; }
+
+    global::ProtoPacket.Test.Structs.Nested.IPointView global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.One => One;
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Two => Two;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Three => Three;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Four => Four;
 
     /// <summary>
     /// Encodes the value.
@@ -185,7 +190,7 @@ public sealed partial class StructFields : global::System.IEquatable<global::Pro
 /// <summary>
 /// The codec of <see cref="StructFields"/>.
 /// </summary>
-public readonly struct StructFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Nested.StructFields>
+public readonly struct StructFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Nested.StructFields, global::ProtoPacket.Test.Structs.Nested.StructFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -229,6 +234,30 @@ public readonly struct StructFieldsCodec : global::ProtoPacket.Codecs.ICodec<glo
             Three = global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 0), levels),
             Four = global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 1), (bits0 & 0x02) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 17);
+        global::System.ReadOnlySpan<byte> tail = source[17..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 2);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[16], 2);
+        global::ProtoPacket.Test.Structs.Nested.PointCodec.Validate(source.Slice(0, 8), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec>(source.Slice(8, 8), (source[16] & 0x01) != 0, levels);
+        global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 0), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(global::ProtoPacket.Codecs.Ends.Value(tail, 2, 1), (source[16] & 0x02) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Nested.StructFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.StructFieldsRef(source);
     }
 
     /// <summary>
@@ -357,4 +386,386 @@ public readonly struct StructFieldsCodec : global::ProtoPacket.Codecs.ICodec<glo
             Four = field3.IsSet ? field3.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="StructFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct StructFieldsRef : global::ProtoPacket.Test.Structs.Nested.IStructFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal StructFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A fixed-size struct field.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointRef One => global::ProtoPacket.Test.Structs.Nested.PointCodec.ReadRef(_bytes.Slice(0, 8));
+
+    /// <summary>
+    /// An optional fixed-size struct field.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointRef? Two => (_bytes.Span[16] & 0x01) != 0 ? global::ProtoPacket.Test.Structs.Nested.PointCodec.ReadRef(_bytes.Slice(8, 8)) : null;
+
+    /// <summary>
+    /// A variable-size struct field of an imported type.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypesRef Three => global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[17..], 2, 0));
+
+    /// <summary>
+    /// An optional variable-size struct field of a type named with its mod path.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypesRef? Four => (_bytes.Span[16] & 0x02) != 0 ? global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[17..], 2, 1)) : null;
+
+    global::ProtoPacket.Test.Structs.Nested.IPointView global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.One => One;
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Two => Two;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Three => Three;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Four => Four;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Nested.StructFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Nested.StructFields, global::ProtoPacket.Test.Structs.Nested.StructFieldsRef, global::ProtoPacket.Test.Structs.Nested.StructFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.StructFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Nested.StructFields, global::ProtoPacket.Test.Structs.Nested.StructFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="StructFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class StructFieldsBuf : global::ProtoPacket.Test.Structs.Nested.IStructFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private StructFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Structs.Nested.IPointView global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.One => AsRef().One;
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Two => AsRef().Two;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Three => AsRef().Three;
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Four => AsRef().Four;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static StructFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Nested.StructFields, global::ProtoPacket.Test.Structs.Nested.StructFieldsRef, global::ProtoPacket.Test.Structs.Nested.StructFieldsCodec>(bytes);
+        return new StructFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static StructFieldsBuf From(global::ProtoPacket.Test.Structs.Nested.StructFields value)
+    {
+        return new StructFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Nested.StructFields, global::ProtoPacket.Test.Structs.Nested.StructFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static StructFieldsBuf From(global::ProtoPacket.Test.Structs.Nested.StructFieldsRef value)
+    {
+        return new StructFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.StructFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.StructFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.StructFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.StructFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.StructFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Nested.StructFields, global::ProtoPacket.Test.Structs.Nested.StructFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(new global::System.Span<byte>(_bytes, 0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Test.Structs.Nested.Point? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(new global::System.Span<byte>(_bytes, 8, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 16, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 8, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 16, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Test.Structs.Types.SpecialTypes value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(ref _bytes, 17, 2, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::ProtoPacket.Test.Structs.Types.SpecialTypes? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(ref _bytes, 17, 2, 1, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 16, 1, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 17, 2, 1);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 16, 1, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="StructFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct StructFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal StructFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Nested.StructFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Nested.StructFields, global::ProtoPacket.Test.Structs.Nested.StructFieldsRef, global::ProtoPacket.Test.Structs.Nested.StructFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Nested.StructFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.StructFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.StructFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(_bytes.Span.Slice(0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Test.Structs.Nested.Point? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(_bytes.Span.Slice(8, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 16, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(8, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 16, 0, false);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="StructFields"/>, from the values of the program.
+/// </summary>
+public readonly struct StructFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder>
+{
+    /// <summary>
+    /// A fixed-size struct field.
+    /// </summary>
+    public required global::ProtoPacket.Test.Structs.Nested.PointBuilder One { get; init; }
+
+    /// <summary>
+    /// An optional fixed-size struct field.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointBuilder? Two { get; init; }
+
+    /// <summary>
+    /// A variable-size struct field of an imported type.
+    /// </summary>
+    public required global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder Three { get; init; }
+
+    /// <summary>
+    /// An optional variable-size struct field of a type named with its mod path.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder? Four { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder, global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder, global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder From(global::ProtoPacket.Test.Structs.Nested.StructFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder
+        {
+            One = global::ProtoPacket.Test.Structs.Nested.PointBuilder.From(value.One),
+            Two = value.Two is { } x1_0 ? global::ProtoPacket.Test.Structs.Nested.PointBuilder.From(x1_0) : null,
+            Three = global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder.From(value.Three),
+            Four = value.Four is { } x3_0 ? global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder.From(x3_0) : null,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Nested.StructFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>(ref writer, value.One, levels);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>.WriteField(ref writer, value.Two, levels);
+        int bits0 = 0;
+        bits0 |= value.Two is not null ? 0x01 : 0;
+        bits0 |= value.Four is not null ? 0x02 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(4);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>(ref writer, value.Three, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder, global::ProtoPacket.Test.Structs.Types.SpecialTypesBuilder>.WriteField(ref writer, value.Four, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="StructFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IStructFieldsView
+{
+    /// <summary>
+    /// A fixed-size struct field.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Nested.IPointView One { get; }
+
+    /// <summary>
+    /// An optional fixed-size struct field.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Nested.IPointView? Two { get; }
+
+    /// <summary>
+    /// A variable-size struct field of an imported type.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView Three { get; }
+
+    /// <summary>
+    /// An optional variable-size struct field of a type named with its mod path.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? Four { get; }
 }

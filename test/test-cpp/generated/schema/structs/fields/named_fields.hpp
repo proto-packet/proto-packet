@@ -16,6 +16,48 @@ inline std::strong_ordering operator<=>(const NamedFields& a, const NamedFields&
     return proto_packet::compare(a.one, b.one);
 }
 
+inline proto_packet::Result<NamedFieldsRef> NamedFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::fields::NamedFields>, NamedFieldsRef>(bytes);
+}
+
+inline NamedFields NamedFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::fields::NamedFields>>(encoded_);
+}
+
+inline NamedFieldsBuf NamedFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<NamedFieldsBuf>(encoded_);
+}
+
+inline ::structs::fields::GeneralFieldsRef NamedFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::structs::fields::GeneralFields>>(proto_packet::codec::entry_at(encoded_.subspan(0), 1, 0));
+}
+
+inline proto_packet::Result<NamedFieldsMut> NamedFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::fields::NamedFields>, NamedFieldsMut>(bytes);
+}
+
+inline NamedFields NamedFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<NamedFieldsBuf> NamedFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::fields::NamedFields>, NamedFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<NamedFieldsBuf> NamedFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::fields::NamedFields>, NamedFieldsBuf>(source);
+}
+
+inline NamedFields NamedFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error NamedFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Type<::structs::fields::GeneralFields>>(encoded_, 0, 1, 0, value);
+}
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {
@@ -77,6 +119,38 @@ inline Error Type<::structs::fields::NamedFields>::read_json(JsonReader& in, Val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::fields::NamedFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(0), 1);
+    if (const Error error = check_entry<Type<::structs::fields::GeneralFields>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::fields::NamedFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<Type<::structs::fields::GeneralFields>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::fields::NamedFields>::write(const Builder& value, std::uint8_t* out) {
+    EntryWriter entries(out, 1);
+    entries.end(write_source<Type<::structs::fields::GeneralFields>>(value.one, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

@@ -21,6 +21,7 @@ import io.github.protopacket.types.IntList;
 import structs.nested.Point;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A later version of the shape, with one more case.
@@ -44,11 +45,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface ShapeTwo extends Packet, Comparable<ShapeTwo> {
+public sealed interface ShapeTwo extends Packet, Comparable<ShapeTwo>, ShapeTwoView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<ShapeTwo> CODEC = Named.variant(ShapeTwo::decode, ShapeTwo::readJson);
+    Codec<ShapeTwo> CODEC =
+            Named.variant(ShapeTwo::decode, ShapeTwoRef::validate, ShapeTwo::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -56,6 +58,31 @@ public sealed interface ShapeTwo extends Packet, Comparable<ShapeTwo> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Integer> asCircle() {
+        return this instanceof Circle that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Point> asSquare() {
+        return this instanceof Square that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<String> asText() {
+        return this instanceof Text that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Boolean> asFlag() {
+        return this instanceof Flag that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<IntList> asPolygon() {
+        return this instanceof Polygon that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(ShapeTwo other) {

@@ -25,11 +25,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Camel implements Packet, Comparable<Camel> {
+public final class Camel implements Packet, Comparable<Camel>, CamelView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Camel> CODEC = Named.struct(1, Camel::decode, Camel::readJson);
+    public static final Codec<Camel> CODEC =
+            Named.struct(1, Camel::decode, CamelRef::validate, Camel::readJson);
 
     private byte fooBar;
 

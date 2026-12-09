@@ -26,11 +26,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Bud implements Packet, Comparable<Bud> {
+public final class Bud implements Packet, Comparable<Bud>, BudView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Bud> CODEC = Named.struct(5, Bud::decode, Bud::readJson);
+    public static final Codec<Bud> CODEC =
+            Named.struct(5, Bud::decode, BudRef::validate, Bud::readJson);
 
     private Leaf leaf;
 

@@ -12,3 +12,4 @@ mod c_type_dec;
 
 mod c_name_checks;
 mod c_order;
+mod c_views;

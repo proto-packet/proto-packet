@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Enums.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class EnumMessage : global::System.IEquatable<global::ProtoPacket.Test.Enums.Fields.EnumMessage>, global::System.IComparable<global::ProtoPacket.Test.Enums.Fields.EnumMessage>
+public sealed partial class EnumMessage : global::System.IEquatable<global::ProtoPacket.Test.Enums.Fields.EnumMessage>, global::System.IComparable<global::ProtoPacket.Test.Enums.Fields.EnumMessage>, global::ProtoPacket.Test.Enums.Fields.IEnumMessageView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -43,6 +43,10 @@ public sealed partial class EnumMessage : global::System.IEquatable<global::Prot
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    global::ProtoPacket.Test.Enums.Colors.Color? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => Three;
 
     /// <summary>
     /// Encodes the value.
@@ -184,7 +188,7 @@ public sealed partial class EnumMessage : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="EnumMessage"/>.
 /// </summary>
-public readonly struct EnumMessageCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Enums.Fields.EnumMessage>
+public readonly struct EnumMessageCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Enums.Fields.EnumMessage, global::ProtoPacket.Test.Enums.Fields.EnumMessageRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -247,6 +251,38 @@ public readonly struct EnumMessageCodec : global::ProtoPacket.Codecs.ICodec<glob
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Enums.Fields.EnumMessageRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Enums.Fields.EnumMessageRef(source);
     }
 
     /// <summary>
@@ -373,4 +409,318 @@ public readonly struct EnumMessageCodec : global::ProtoPacket.Codecs.ICodec<glob
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="EnumMessage"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct EnumMessageRef : global::ProtoPacket.Test.Enums.Fields.IEnumMessageView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal EnumMessageRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An enum field.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Colors.Color? One => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A list of enums.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>? Two => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A map of enum keys &amp; values.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>>? Three => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    global::ProtoPacket.Test.Enums.Colors.Color? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => Three;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Enums.Fields.EnumMessageRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Enums.Fields.EnumMessage, global::ProtoPacket.Test.Enums.Fields.EnumMessageRef, global::ProtoPacket.Test.Enums.Fields.EnumMessageCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Fields.EnumMessage Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Enums.Fields.EnumMessage, global::ProtoPacket.Test.Enums.Fields.EnumMessageCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="EnumMessage"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class EnumMessageBuf : global::ProtoPacket.Test.Enums.Fields.IEnumMessageView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private EnumMessageBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Enums.Colors.Color? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.One => AsRef().One;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>>? global::ProtoPacket.Test.Enums.Fields.IEnumMessageView.Three => AsRef().Three;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static EnumMessageBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Enums.Fields.EnumMessage, global::ProtoPacket.Test.Enums.Fields.EnumMessageRef, global::ProtoPacket.Test.Enums.Fields.EnumMessageCodec>(bytes);
+        return new EnumMessageBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static EnumMessageBuf From(global::ProtoPacket.Test.Enums.Fields.EnumMessage value)
+    {
+        return new EnumMessageBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Enums.Fields.EnumMessage, global::ProtoPacket.Test.Enums.Fields.EnumMessageCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static EnumMessageBuf From(global::ProtoPacket.Test.Enums.Fields.EnumMessageRef value)
+    {
+        return new EnumMessageBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Fields.EnumMessageRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Enums.Fields.EnumMessageRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Fields.EnumMessage Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Enums.Fields.EnumMessage, global::ProtoPacket.Test.Enums.Fields.EnumMessageCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Enums.Colors.Color? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::System.Collections.Generic.List<global::ProtoPacket.Test.Enums.Colors.Color>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.List<global::ProtoPacket.Test.Enums.Colors.Color>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.ColorCodec, global::ProtoPacket.Test.Enums.Colors.LevelCodec>>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="EnumMessage"/>, from the values of the program.
+/// </summary>
+public readonly struct EnumMessageBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder>
+{
+    /// <summary>
+    /// An enum field.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Colors.Color? One { get; init; }
+
+    /// <summary>
+    /// A list of enums.
+    /// </summary>
+    public global::ProtoPacket.BuildList<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>? Two { get; init; }
+
+    /// <summary>
+    /// A map of enum keys &amp; values.
+    /// </summary>
+    public global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>? Three { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder, global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder, global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder From(global::ProtoPacket.Test.Enums.Fields.EnumMessage value)
+    {
+        return new global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder
+        {
+            One = value.One,
+            Two = value.Two is { } x1_0 ? global::ProtoPacket.BuildList<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>.Of(x1_0) : null,
+            Three = value.Three is { } x2_0 ? global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>.Of(x2_0) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Enums.Fields.EnumMessageBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.One is not null ? 1UL << 0 : 0;
+        bits |= value.Two is not null ? 1UL << 1 : 0;
+        bits |= value.Three is not null ? 1UL << 2 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.One is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>(ref writer, value0, levels);
+        }
+        if (value.Two is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>(ref writer, value1, levels);
+        }
+        if (value.Three is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>, global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>>(ref writer, value2, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="EnumMessage"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IEnumMessageView
+{
+    /// <summary>
+    /// An enum field.
+    /// </summary>
+    global::ProtoPacket.Test.Enums.Colors.Color? One { get; }
+
+    /// <summary>
+    /// A list of enums.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color>? Two { get; }
+
+    /// <summary>
+    /// A map of enum keys &amp; values.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>>? Three { get; }
 }

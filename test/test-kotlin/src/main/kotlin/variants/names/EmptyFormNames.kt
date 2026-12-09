@@ -28,16 +28,28 @@ import io.github.protopacket.types.ByteList
  * }
  * ```
  */
-sealed interface EmptyFormNames : Packet, Comparable<EmptyFormNames> {
+sealed interface EmptyFormNames : Packet, Comparable<EmptyFormNames>, EmptyFormNamesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun isRef(): Boolean = this is Ref
+
+    override fun isView(): Boolean = this is View
 
     override fun compareTo(other: EmptyFormNames): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<EmptyFormNames> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<EmptyFormNames> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    EmptyFormNamesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

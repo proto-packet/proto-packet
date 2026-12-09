@@ -30,11 +30,11 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface Signal extends Packet, Comparable<Signal> {
+public sealed interface Signal extends Packet, Comparable<Signal>, SignalView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<Signal> CODEC = Named.variant(Signal::decode, Signal::readJson);
+    Codec<Signal> CODEC = Named.variant(Signal::decode, SignalRef::validate, Signal::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -42,6 +42,16 @@ public sealed interface Signal extends Packet, Comparable<Signal> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default boolean isStart() {
+        return this instanceof Start;
+    }
+
+    @Override
+    default boolean isStop() {
+        return this instanceof Stop;
+    }
 
     @Override
     default int compareTo(Signal other) {

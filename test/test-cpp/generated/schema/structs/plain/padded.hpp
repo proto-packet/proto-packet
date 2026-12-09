@@ -18,6 +18,63 @@ inline std::strong_ordering operator<=>(const Padded& a, const Padded& b) {
     return proto_packet::compare(a.large, b.large);
 }
 
+inline proto_packet::Result<PaddedRef> PaddedRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Padded>, PaddedRef>(bytes);
+}
+
+inline Padded PaddedRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::plain::Padded>>(encoded_);
+}
+
+inline PaddedBuf PaddedRef::to_buf() const {
+    return proto_packet::codec::copied_buf<PaddedBuf>(encoded_);
+}
+
+inline std::uint8_t PaddedRef::small() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline std::uint32_t PaddedRef::large() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(1, 4));
+}
+
+inline proto_packet::Result<PaddedMut> PaddedMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::plain::Padded>, PaddedMut>(bytes);
+}
+
+inline Padded PaddedMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error PaddedMut::set_small(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error PaddedMut::set_large(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+inline proto_packet::Result<PaddedBuf> PaddedBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::plain::Padded>, PaddedBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<PaddedBuf> PaddedBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::plain::Padded>, PaddedBuf>(source);
+}
+
+inline Padded PaddedBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error PaddedBuf::set_small(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error PaddedBuf::set_large(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -93,6 +150,23 @@ inline Error Type<::structs::plain::Padded>::read_json(JsonReader& in, Value& va
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::plain::Padded>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U32>(p + 1, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::plain::Padded>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

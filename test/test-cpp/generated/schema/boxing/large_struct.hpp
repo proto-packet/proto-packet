@@ -14,6 +14,51 @@ inline std::strong_ordering operator<=>(const LargeStruct& a, const LargeStruct&
     return proto_packet::compare(a.large, b.large);
 }
 
+inline proto_packet::Result<LargeStructRef> LargeStructRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::LargeStruct>, LargeStructRef>(bytes);
+}
+
+inline LargeStruct LargeStructRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::LargeStruct>>(encoded_);
+}
+
+inline LargeStructBuf LargeStructRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LargeStructBuf>(encoded_);
+}
+
+inline std::span<const std::uint8_t, 4194304> LargeStructRef::large() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_.subspan(0, 4194304));
+}
+
+inline proto_packet::Result<LargeStructMut> LargeStructMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::LargeStruct>, LargeStructMut>(bytes);
+}
+
+inline LargeStruct LargeStructMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LargeStructMut::set_large(std::span<const std::uint8_t, 4194304> value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<LargeStructBuf> LargeStructBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::LargeStruct>, LargeStructBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LargeStructBuf> LargeStructBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::LargeStruct>, LargeStructBuf>(source);
+}
+
+inline LargeStruct LargeStructBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LargeStructBuf::set_large(std::span<const std::uint8_t, 4194304> value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 0, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -74,6 +119,37 @@ inline Error Type<::boxing::LargeStruct>::read_json(JsonReader& in, Value& value
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::boxing::LargeStruct>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Boxed<Array<U8, 4194304>>>(p, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::boxing::LargeStruct>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
+}
+
+inline Error Type<::boxing::LargeStruct>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(value.large, size, levels); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::LargeStruct>::write(const Builder& value, std::uint8_t* out) {
+    write_source<Boxed<Array<U8, 4194304>>>(value.large, out);
+    return out + 4194304;
 }
 
 } // namespace proto_packet::codec

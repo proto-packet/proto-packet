@@ -7,6 +7,9 @@
 namespace messages::collections {
 
 struct Entry;
+class EntryRef;
+struct EntryBuilder;
+class CollectionsBuf;
 
 /// A message with list, array, map & set fields.
 ///
@@ -84,14 +87,224 @@ inline bool operator==(const Collections& a, const Collections& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Collections& a, const Collections& b);
 
+/// A view of an encoded `Collections`, whose bytes were checked like decoding.
+class CollectionsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<CollectionsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    CollectionsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Collections`.
+    Collections decode() const;
+
+    /// Copies the bytes to a buf.
+    CollectionsBuf to_buf() const;
+
+    /// A list of fixed-size elements.
+    std::optional<proto_packet::ListRef<proto_packet::codec::U32>> one() const noexcept;
+
+    /// A list of variable-size elements.
+    std::optional<proto_packet::ListRef<proto_packet::codec::String>> two() const noexcept;
+
+    /// A list of messages.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Type<::messages::collections::Entry>>> three() const noexcept;
+
+    /// An array of fixed-size elements.
+    std::optional<proto_packet::ListRef<proto_packet::codec::U16>> four() const noexcept;
+
+    /// An array of `bool` elements.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Bool>> five() const noexcept;
+
+    /// An array of variable-size elements.
+    std::optional<proto_packet::ListRef<proto_packet::codec::String>> six() const noexcept;
+
+    /// A map.
+    std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U32>> seven() const noexcept;
+
+    /// A map of message keys & values.
+    std::optional<proto_packet::MapRef<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>> eight() const noexcept;
+
+    /// A boxed array of messages.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Type<::messages::collections::Entry>>> nine() const noexcept;
+
+    /// A set of messages.
+    std::optional<proto_packet::SetRef<proto_packet::codec::Type<::messages::collections::Entry>>> ten() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<CollectionsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    CollectionsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Collections` that owns its bytes, which were checked like decoding.
+class CollectionsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<CollectionsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Collections`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<CollectionsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    CollectionsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    CollectionsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Collections`.
+    Collections decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `five` field.
+    template <typename S>
+    proto_packet::Error set_five(const S& value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+    /// Sets the `six` field.
+    template <typename S>
+    proto_packet::Error set_six(const S& value);
+
+    /// Clears the `six` field, so it is absent.
+    void clear_six();
+
+    /// Sets the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven(const S& value);
+
+    /// Clears the `seven` field, so it is absent.
+    void clear_seven();
+
+    /// Sets the `eight` field.
+    template <typename S>
+    proto_packet::Error set_eight(const S& value);
+
+    /// Clears the `eight` field, so it is absent.
+    void clear_eight();
+
+    /// Sets the `nine` field.
+    template <typename S>
+    proto_packet::Error set_nine(const S& value);
+
+    /// Clears the `nine` field, so it is absent.
+    void clear_nine();
+
+    /// Sets the `ten` field.
+    template <typename S>
+    proto_packet::Error set_ten(const S& value);
+
+    /// Clears the `ten` field, so it is absent.
+    void clear_ten();
+
+private:
+    friend class proto_packet::Result<CollectionsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    CollectionsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Collections` to encode, whose values can be borrowed.
+struct CollectionsBuilder {
+    /// A list of fixed-size elements.
+    std::optional<proto_packet::build::List<std::uint32_t>> one;
+
+    /// A list of variable-size elements.
+    std::optional<proto_packet::build::List<std::string_view>> two;
+
+    /// A list of messages.
+    std::optional<proto_packet::build::List<::messages::collections::EntryBuilder>> three;
+
+    /// An array of fixed-size elements.
+    std::optional<proto_packet::build::List<std::uint16_t>> four;
+
+    /// An array of `bool` elements.
+    std::optional<proto_packet::build::List<bool>> five;
+
+    /// An array of variable-size elements.
+    std::optional<proto_packet::build::List<std::string_view>> six;
+
+    /// A map.
+    std::optional<proto_packet::build::Map<std::string_view, std::uint32_t>> seven;
+
+    /// A map of message keys & values.
+    std::optional<proto_packet::build::Map<::messages::collections::EntryBuilder, ::messages::collections::EntryBuilder>> eight;
+
+    /// A boxed array of messages.
+    std::optional<proto_packet::build::List<::messages::collections::EntryBuilder>> nine;
+
+    /// A set of messages.
+    std::optional<proto_packet::build::Set<::messages::collections::EntryBuilder>> ten;
+};
+
 } // namespace messages::collections
 
 namespace proto_packet::codec {
 
 /// The codec of `Collections`.
 template <>
-struct Type<::messages::collections::Collections> : Traits {
+struct Type<::messages::collections::Collections> : MessageTraits {
     using Value = ::messages::collections::Collections;
+    using Ref = ::messages::collections::CollectionsRef;
+    using Builder = ::messages::collections::CollectionsBuilder;
 
     static constexpr std::array<std::uint16_t, 10> tags = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
 
@@ -100,6 +313,9 @@ struct Type<::messages::collections::Collections> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

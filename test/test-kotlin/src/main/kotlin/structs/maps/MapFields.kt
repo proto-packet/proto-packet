@@ -54,21 +54,21 @@ import structs.types.SpecialTypes
 class MapFields
 private constructor(
     /** A map of fixed-size keys & values. */
-    val one: SortedMap<Int, Long>,
+    override val one: SortedMap<Int, Long>,
     /** A map of variable-size keys & values. */
-    val two: SortedMap<String, String>,
+    override val two: SortedMap<String, String>,
     /** A map of struct keys & values. */
-    val three: SortedMap<Point, SpecialTypes>,
+    override val three: SortedMap<Point, SpecialTypes>,
     /** A map of lists. */
-    val four: SortedMap<ByteList, List<String>>,
+    override val four: SortedMap<ByteList, List<String>>,
     /** A map of maps. */
-    val five: SortedMap<Byte, SortedMap<Byte, Boolean>>,
+    override val five: SortedMap<Byte, SortedMap<Byte, Boolean>>,
     /** An optional map. */
-    val six: SortedMap<UUID, FloatList>?,
+    override val six: SortedMap<UUID, FloatList>?,
     /** A map of values of no size. */
-    val seven: SortedMap<Int, Empty>,
+    override val seven: SortedMap<Int, Empty>,
     unit: Unit,
-) : Packet, Comparable<MapFields> {
+) : Packet, Comparable<MapFields>, MapFieldsView {
     /** Creates a new [MapFields]. */
     constructor(
         one: Map<Int, Long>,
@@ -226,7 +226,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<MapFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<MapFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> MapFieldsRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val ONE_CODEC: Codec<SortedMap<Int, Long>> =
             Containers.map(Scalars.U32, Scalars.U64)

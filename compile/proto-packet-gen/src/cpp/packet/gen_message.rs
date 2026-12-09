@@ -1,6 +1,6 @@
 use crate::cpp::{
-    Check, CppGenerator, FunctionDef, Indented, LambdaCall, ProjectContext, Specialization,
-    TypeCode,
+    Check, CppGenerator, FormsCode, FunctionDef, Indented, LambdaCall, ProjectContext,
+    Specialization, TypeCode,
 };
 use code_gen::cpp::{Access, Class, Field, SwitchCase, SwitchStatement, WithAccess, WithComments};
 use code_gen::{Block, Statement, WithStatements};
@@ -9,18 +9,24 @@ use proto_packet_tree::{
 };
 
 /// A field of a message, with what its code needs.
-struct MessageMember<'a> {
+pub(super) struct MessageMember<'a> {
     /// The C++ identifier.
-    ident: String,
+    pub(super) ident: String,
 
     /// The name in the schema, which is its name in JSON.
-    name: &'a str,
+    pub(super) name: &'a str,
 
     /// The tag number.
-    tag: u16,
+    pub(super) tag: u16,
 
     /// The codec of its value.
-    codec: String,
+    pub(super) codec: String,
+
+    /// The codec of its value, in the namespace of the type.
+    pub(super) form_codec: String,
+
+    /// The field.
+    pub(super) field: &'a MessageField,
 }
 
 impl CppGenerator {
@@ -44,6 +50,13 @@ impl CppGenerator {
                 name: field.field_name().value(),
                 tag: field.tag_number().get(),
                 codec: self.member_codec(cx, field.type_tag(), field.is_boxed()),
+                form_codec: self.scoped_member_codec(
+                    cx,
+                    field.type_tag(),
+                    field.is_boxed(),
+                    Self::CODEC_SCOPE,
+                ),
+                field,
             })
             .collect();
         let mut native: Vec<Box<dyn Statement>> =
@@ -56,21 +69,25 @@ impl CppGenerator {
         tags.sort_unstable();
         let codec: Specialization = Specialization::new(format!("Type<{cpp_type}>"))
             .with_comment(format!(" The codec of `{cpp_name}`."))
-            .with_base("Traits")
-            .with_body(self.tagged_codec_body(cpp_type.as_str(), &tags));
+            .with_base("MessageTraits")
+            .with_body(self.codec_body(cx, name, Some(&tags), false, true));
         let operators: Vec<Box<dyn Statement>> = vec![
             Box::new(self.equal_operator(cpp_name, self.message_equal(&members))),
             Box::new(self.compare_operator(cpp_name, self.compare_by_bytes(cpp_type.as_str()))),
         ];
         let json_write: Block = self.message_write_json(&members);
         let json_read: Block = self.message_read_json(&members);
+        let forms: FormsCode = self.message_forms(cx, name, &members);
         members.sort_by_key(|member: &MessageMember<'_>| member.tag);
         let functions: Vec<Box<dyn Statement>> = vec![
-            self.codec_function(&cpp_type, "measure", self.message_measure(&members)),
-            self.codec_function(&cpp_type, "write", self.message_write(&members)),
+            self.codec_function(&cpp_type, "measure", self.message_measure(&members, false)),
+            self.codec_function(&cpp_type, "write", self.message_write(&members, false)),
             self.codec_function(&cpp_type, "read", self.message_read(&members)),
             self.codec_function(&cpp_type, "write_json", json_write),
             self.codec_function(&cpp_type, "read_json", json_read),
+            self.validate_function(&cpp_type, "validate", self.message_validate(&members)),
+            self.builder_function(&cpp_type, "measure", self.message_measure(&members, true)),
+            self.builder_function(&cpp_type, "write", self.message_write(&members, true)),
         ]
         .into_iter()
         .map(|function: FunctionDef| Box::new(function) as Box<dyn Statement>)
@@ -80,6 +97,8 @@ impl CppGenerator {
             codec,
             operators: self.spaced(operators),
             functions: self.spaced(functions),
+            forms: self.spaced(forms.classes),
+            form_functions: self.spaced(forms.definitions),
         }
     }
 
@@ -112,21 +131,6 @@ impl CppGenerator {
         class
     }
 
-    /// Gets the body of the declaration of the codec of a message or a variant with the `tags`.
-    pub(crate) fn tagged_codec_body(&self, cpp_type: &str, tags: &[u16]) -> Block {
-        let tags: Vec<String> = tags.iter().map(u16::to_string).collect();
-        Block::default()
-            .with_semi(format!("using Value = {cpp_type}"))
-            .with_empty_line()
-            .with_semi(format!(
-                "static constexpr std::array<std::uint16_t, {}> tags = {{{}}}",
-                tags.len(),
-                tags.join(", ")
-            ))
-            .with_empty_line()
-            .with_statement(self.codec_function_decs(false))
-    }
-
     /// Gets the body of the `==` operator of a message with the `members`.
     fn message_equal(&self, members: &[MessageMember<'_>]) -> Block {
         let mut block: Block = Block::default();
@@ -150,38 +154,51 @@ impl CppGenerator {
 impl CppGenerator {
     //! Message Codec Functions
 
-    /// Gets the body of the `measure` function of a message, with its `members` by tag.
-    fn message_measure(&self, members: &[MessageMember<'_>]) -> Block {
-        let mut block: Block = Block::default()
-            .with_statement(Check::new("enter_level(levels)"))
-            .with_semi("MessageSize size");
+    /// Gets the body of the `measure` function of a message, or of its builder if `is_source`.
+    ///
+    /// # Note
+    /// - The `members` are by tag.
+    /// - A builder has no unknown fields, so a builder of no fields is no bytes.
+    fn message_measure(&self, members: &[MessageMember<'_>], is_source: bool) -> Block {
+        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+        if is_source && members.is_empty() {
+            return block.with_semi("return Error::None");
+        }
+        block.add_semi("MessageSize size");
         for member in members {
             let ident: &str = member.ident.as_str();
+            let len: String = format!("size.add({})", member.tag);
             block.add_literal(format!("if (value.{ident}) {{"));
             block.add_statement(Indented(Block::default().with_statement(Check::new(
-                format!(
-                    "{}::measure(*value.{ident}, size.add({}), levels)",
-                    member.codec, member.tag
-                ),
+                self.measure_call(&member.codec, &format!("*value.{ident}"), &len, is_source),
             ))));
             block.add_literal("}");
         }
-        block.add_statement(Check::new(format!(
-            "size.add_unknown(value.{}, tags)",
-            Self::UNKNOWN_FIELDS
-        )));
+        if !is_source {
+            block.add_statement(Check::new(format!(
+                "size.add_unknown(value.{}, tags)",
+                Self::UNKNOWN_FIELDS
+            )));
+        }
         block.with_semi("return size.finish(len)")
     }
 
-    /// Gets the body of the `write` function of a message, with its `members` by tag.
+    /// Gets the body of the `write` function of a message, or of its builder if `is_source`.
     ///
     /// # Note
+    /// - The `members` are by tag.
     /// - Each field is counted, then the header is written, then the fields in tag order.
-    fn message_write(&self, members: &[MessageMember<'_>]) -> Block {
-        let mut block: Block = Block::default().with_semi(format!(
-            "MessageWriter writer(out, value.{})",
-            Self::UNKNOWN_FIELDS
-        ));
+    fn message_write(&self, members: &[MessageMember<'_>], is_source: bool) -> Block {
+        if is_source && members.is_empty() {
+            return Block::default().with_semi("return out");
+        }
+        let unknown: String = if is_source {
+            "no_unknown_fields()".to_string()
+        } else {
+            format!("value.{}", Self::UNKNOWN_FIELDS)
+        };
+        let mut block: Block =
+            Block::default().with_semi(format!("MessageWriter writer(out, {unknown})"));
         for member in members {
             block.add_semi(format!(
                 "writer.add({}, value.{}.has_value())",
@@ -191,14 +208,39 @@ impl CppGenerator {
         block.add_semi("writer.start()");
         for member in members {
             let ident: &str = member.ident.as_str();
+            let out: String = format!("writer.begin({})", member.tag);
             block.add_literal(format!("if (value.{ident}) {{"));
             block.add_semi(format!(
-                "    writer.end({}::write(*value.{ident}, writer.begin({})))",
-                member.codec, member.tag
+                "    writer.end({})",
+                self.write_call(&member.codec, &format!("*value.{ident}"), &out, is_source)
             ));
             block.add_literal("}");
         }
         block.with_semi("return writer.finish()")
+    }
+
+    /// Gets the body of the `validate` function of a message, with its `members` by tag.
+    ///
+    /// # Note
+    /// - A field with a tag the message doesn't know can be any bytes.
+    fn message_validate(&self, members: &[MessageMember<'_>]) -> Block {
+        let cases: Vec<(String, String)> = members
+            .iter()
+            .map(|member: &MessageMember<'_>| {
+                (
+                    member.tag.to_string(),
+                    format!("return check_value<{}>(field, levels)", member.codec),
+                )
+            })
+            .collect();
+        let body: Block = self.merged_switch("tag", cases, "return Error::None");
+        Block::default()
+            .with_statement(Check::new("enter_level(levels)"))
+            .with_statement(
+                LambdaCall::new("return read_message(bytes, ", body)
+                    .with_param("std::uint16_t", "tag")
+                    .with_param("Bytes", "field"),
+            )
     }
 
     /// Gets the body of the `read` function of a message, with its `members` by tag.

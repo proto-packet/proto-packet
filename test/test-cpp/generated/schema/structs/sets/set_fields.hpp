@@ -45,6 +45,118 @@ inline std::strong_ordering operator<=>(const SetFields& a, const SetFields& b) 
     return proto_packet::compare(a.eight, b.eight);
 }
 
+inline proto_packet::Result<SetFieldsRef> SetFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::sets::SetFields>, SetFieldsRef>(bytes);
+}
+
+inline SetFields SetFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::sets::SetFields>>(encoded_);
+}
+
+inline SetFieldsBuf SetFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<SetFieldsBuf>(encoded_);
+}
+
+inline proto_packet::SetRef<proto_packet::codec::U32> SetFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::SetCodec<proto_packet::codec::U32>>(proto_packet::codec::entry_at(encoded_.subspan(1), 8, 0));
+}
+
+inline proto_packet::SetRef<proto_packet::codec::String> SetFieldsRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::SetCodec<proto_packet::codec::String>>(proto_packet::codec::entry_at(encoded_.subspan(1), 8, 1));
+}
+
+inline proto_packet::SetRef<proto_packet::codec::Type<::structs::nested::Point>> SetFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::nested::Point>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 8, 2));
+}
+
+inline proto_packet::SetRef<proto_packet::codec::List<proto_packet::codec::U8>> SetFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::SetCodec<proto_packet::codec::List<proto_packet::codec::U8>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 8, 3));
+}
+
+inline proto_packet::SetRef<proto_packet::codec::SetCodec<proto_packet::codec::U8>> SetFieldsRef::five() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::SetCodec<proto_packet::codec::SetCodec<proto_packet::codec::U8>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 8, 4));
+}
+
+inline std::optional<proto_packet::SetRef<proto_packet::codec::UuidCodec>> SetFieldsRef::six() const noexcept {
+    if ((encoded_[0] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::SetCodec<proto_packet::codec::UuidCodec>>(proto_packet::codec::entry_at(encoded_.subspan(1), 8, 5));
+}
+
+inline proto_packet::SetRef<proto_packet::codec::Type<::structs::empty::Empty>> SetFieldsRef::seven() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::entry_at(encoded_.subspan(1), 8, 6));
+}
+
+inline proto_packet::SetRef<proto_packet::codec::Bool> SetFieldsRef::eight() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::SetCodec<proto_packet::codec::Bool>>(proto_packet::codec::entry_at(encoded_.subspan(1), 8, 7));
+}
+
+inline proto_packet::Result<SetFieldsMut> SetFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::sets::SetFields>, SetFieldsMut>(bytes);
+}
+
+inline SetFields SetFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<SetFieldsBuf> SetFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::sets::SetFields>, SetFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<SetFieldsBuf> SetFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::sets::SetFields>, SetFieldsBuf>(source);
+}
+
+inline SetFields SetFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error SetFieldsBuf::set_one(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::U32>>(encoded_, 1, 8, 0, value);
+}
+
+template <typename S>
+proto_packet::Error SetFieldsBuf::set_two(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::String>>(encoded_, 1, 8, 1, value);
+}
+
+template <typename S>
+proto_packet::Error SetFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_, 1, 8, 2, value);
+}
+
+template <typename S>
+proto_packet::Error SetFieldsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::List<proto_packet::codec::U8>>>(encoded_, 1, 8, 3, value);
+}
+
+template <typename S>
+proto_packet::Error SetFieldsBuf::set_five(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::SetCodec<proto_packet::codec::U8>>>(encoded_, 1, 8, 4, value);
+}
+
+template <typename S>
+proto_packet::Error SetFieldsBuf::set_six(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::UuidCodec>>(encoded_, 1, 8, 5, value, 0, 1U);
+}
+
+inline void SetFieldsBuf::clear_six() {
+    proto_packet::codec::clear_entry(encoded_, 1, 8, 5, 0, 1U);
+}
+
+template <typename S>
+proto_packet::Error SetFieldsBuf::set_seven(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_, 1, 8, 6, value);
+}
+
+template <typename S>
+proto_packet::Error SetFieldsBuf::set_eight(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::Bool>>(encoded_, 1, 8, 7, value);
+}
+
 } // namespace structs::sets
 
 namespace proto_packet::codec {
@@ -222,6 +334,95 @@ inline Error Type<::structs::sets::SetFields>::read_json(JsonReader& in, Value& 
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::sets::SetFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 29); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_padding(p[0], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(1), 8);
+    if (const Error error = check_entry<SetCodec<U32>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<SetCodec<String>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<SetCodec<Type<::structs::nested::Point>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<SetCodec<List<U8>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<SetCodec<SetCodec<U8>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<SetCodec<UuidCodec>>(entries, (p[0] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<SetCodec<Type<::structs::empty::Empty>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<SetCodec<Bool>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::sets::SetFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 29;
+    if (const Error error = measure_source<SetCodec<U32>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<SetCodec<String>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<SetCodec<Type<::structs::nested::Point>>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<SetCodec<List<U8>>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<SetCodec<SetCodec<U8>>>(value.five, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<SetCodec<UuidCodec>>(value.six, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<SetCodec<Type<::structs::empty::Empty>>>(value.seven, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<SetCodec<Bool>>(value.eight, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::sets::SetFields>::write(const Builder& value, std::uint8_t* out) {
+    out[0] = static_cast<std::uint8_t>((value.six ? 1U : 0U));
+    EntryWriter entries(out + 1, 8);
+    entries.end(write_source<SetCodec<U32>>(value.one, entries.out()));
+    entries.end(write_source<SetCodec<String>>(value.two, entries.out()));
+    entries.end(write_source<SetCodec<Type<::structs::nested::Point>>>(value.three, entries.out()));
+    entries.end(write_source<SetCodec<List<U8>>>(value.four, entries.out()));
+    entries.end(write_source<SetCodec<SetCodec<U8>>>(value.five, entries.out()));
+    entries.end(write_slot_source<SetCodec<UuidCodec>>(value.six, entries.out()));
+    entries.end(write_source<SetCodec<Type<::structs::empty::Empty>>>(value.seven, entries.out()));
+    entries.end(write_source<SetCodec<Bool>>(value.eight, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

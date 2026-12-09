@@ -6,6 +6,8 @@
 
 namespace app::model::names {
 
+class FieldsBuf;
+
 /// A message with a field named like its unknown fields & a field named like a keyword.
 ///
 /// ```pps
@@ -34,14 +36,118 @@ inline bool operator==(const Fields& a, const Fields& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Fields& a, const Fields& b);
 
+/// A view of an encoded `Fields`, whose bytes were checked like decoding.
+class FieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Fields`.
+    Fields decode() const;
+
+    /// Copies the bytes to a buf.
+    FieldsBuf to_buf() const;
+
+    /// A field named like the unknown fields.
+    std::optional<std::uint8_t> unknown_fields_() const noexcept;
+
+    /// A field named like a keyword.
+    std::optional<std::string_view> delete_() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<FieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Fields` that owns its bytes, which were checked like decoding.
+class FieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Fields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<FieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    FieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Fields`.
+    Fields decode() const;
+
+    /// Sets the `unknown_fields` field.
+    proto_packet::Error set_unknown_fields(std::uint8_t value);
+
+    /// Clears the `unknown_fields` field, so it is absent.
+    void clear_unknown_fields();
+
+    /// Sets the `delete` field.
+    proto_packet::Error set_delete(std::string_view value);
+
+    /// Clears the `delete` field, so it is absent.
+    void clear_delete();
+
+private:
+    friend class proto_packet::Result<FieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    FieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Fields` to encode, whose values can be borrowed.
+struct FieldsBuilder {
+    /// A field named like the unknown fields.
+    std::optional<std::uint8_t> unknown_fields_;
+
+    /// A field named like a keyword.
+    std::optional<std::string_view> delete_;
+};
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {
 
 /// The codec of `Fields`.
 template <>
-struct Type<::app::model::names::Fields> : Traits {
+struct Type<::app::model::names::Fields> : MessageTraits {
     using Value = ::app::model::names::Fields;
+    using Ref = ::app::model::names::FieldsRef;
+    using Builder = ::app::model::names::FieldsBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
 
@@ -50,6 +156,9 @@ struct Type<::app::model::names::Fields> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

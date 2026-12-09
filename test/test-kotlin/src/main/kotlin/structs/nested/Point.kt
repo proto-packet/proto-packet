@@ -28,10 +28,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class Point(
     /** The `x` coordinate. */
-    val x: Int,
+    override val x: Int,
     /** The `y` coordinate. */
-    val y: Int,
-) : Packet, Comparable<Point> {
+    override val y: Int,
+) : Packet, Comparable<Point>, PointView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(x: Int = this.x, y: Int = this.y): Point = Point(x, y)
 
@@ -84,7 +84,14 @@ class Point(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Point> = Named.struct(8, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Point> =
+            Named.struct(
+                8,
+                ::decode,
+                { bytes, start, end, levels_ -> PointRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

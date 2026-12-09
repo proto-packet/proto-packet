@@ -1,5 +1,6 @@
 package io.github.protopacket.codec;
 
+import io.github.protopacket.DecodeException;
 import io.github.protopacket.EncodeException;
 import io.github.protopacket.Writer;
 import io.github.protopacket.json.JsonException;
@@ -173,6 +174,192 @@ public final class Messages {
             }
         }
         return index + 1;
+    }
+
+    //
+    // Fields
+    //
+
+    /**
+     * Finds the field with the tag number in an encoded message.
+     *
+     * @param bytes the bytes
+     * @param start the start of the message
+     * @param end the end of the message
+     * @param tagNumber the tag number
+     * @return the range of the value, or -1 if the field is absent
+     * @see Read#range(int, int)
+     */
+    public static long find(byte[] bytes, int start, int end, int tagNumber) {
+        if (start == end) {
+            return -1;
+        }
+        int highCount = Short.toUnsignedInt(Read.u16(bytes, start));
+        long bits = Read.u64(bytes, start + 2);
+        int high = start + 10;
+        int ends = high + 2 * highCount;
+        int count = Long.bitCount(bits) + highCount;
+        int index;
+        if (tagNumber <= 64) {
+            long bit = 1L << (tagNumber - 1);
+            if ((bits & bit) == 0) {
+                return -1;
+            }
+            index = Long.bitCount(bits & (bit - 1));
+        } else {
+            index = -1;
+            int low = 0;
+            int top = highCount - 1;
+            while (low <= top) {
+                int middle = (low + top) >>> 1;
+                int tag = Short.toUnsignedInt(Read.u16(bytes, high + 2 * middle));
+                if (tag < tagNumber) {
+                    low = middle + 1;
+                } else if (tag > tagNumber) {
+                    top = middle - 1;
+                } else {
+                    index = Long.bitCount(bits) + middle;
+                    break;
+                }
+            }
+            if (index < 0) {
+                return -1;
+            }
+        }
+        int fieldStart =
+                index == 0
+                        ? ends + 4 * (count - 1)
+                        : ends + Read.u32(bytes, ends + 4 * (index - 1));
+        int fieldEnd = index + 1 < count ? ends + Read.u32(bytes, ends + 4 * index) : end;
+        return Read.range(fieldStart, fieldEnd);
+    }
+
+    /**
+     * Reads the unknown fields of a valid encoded message.
+     *
+     * @param bytes the bytes
+     * @param start the start of the message
+     * @param end the end of the message
+     * @param known the tag numbers the message knows, in order
+     * @return the immutable fields, in the order of their tag numbers
+     */
+    public static List<UnknownField> unknownFields(byte[] bytes, int start, int end, int[] known) {
+        try {
+            MessageReader fields = new MessageReader(bytes, start, end);
+            List<UnknownField> unknown = null;
+            while (fields.next()) {
+                if (Arrays.binarySearch(known, fields.tagNumber()) < 0) {
+                    unknown =
+                            addUnknownField(
+                                    unknown,
+                                    fields.tagNumber(),
+                                    bytes,
+                                    fields.start(),
+                                    fields.end());
+                }
+            }
+            return freeze(unknown);
+        } catch (DecodeException error) {
+            throw new IllegalStateException("the bytes of a ref are not valid", error);
+        }
+    }
+
+    /**
+     * Sets the field with the tag number of a valid encoded message.
+     *
+     * <p>A present field is set in place if its value has the same size. Else the message is written
+     * again around the field, with the bytes of the other fields copied.
+     *
+     * @param bytes the bytes of the message
+     * @param tagNumber the tag number
+     * @param value the encoded value, or {@code null} to clear the field
+     * @return the bytes of the message, which are the same array if the field was set in place
+     * @throws EncodeException if the message would be too large
+     */
+    public static byte[] setField(byte[] bytes, int tagNumber, Writer value) {
+        long found = find(bytes, 0, bytes.length, tagNumber);
+        if (found < 0 && value == null) {
+            return bytes;
+        }
+        if (found >= 0
+                && value != null
+                && value.length() == Read.rangeEnd(found) - Read.rangeStart(found)) {
+            value.copyTo(bytes, Read.rangeStart(found));
+            return bytes;
+        }
+        int[] tags = new int[0];
+        long[] ranges = new long[0];
+        try {
+            MessageReader fields = new MessageReader(bytes, 0, bytes.length);
+            int count = 0;
+            while (fields.next()) {
+                if (count == tags.length) {
+                    tags = Arrays.copyOf(tags, Math.max(2 * count, 4));
+                    ranges = Arrays.copyOf(ranges, tags.length);
+                }
+                tags[count] = fields.tagNumber();
+                ranges[count] = Read.range(fields.start(), fields.end());
+                count++;
+            }
+            tags = Arrays.copyOf(tags, count);
+            ranges = Arrays.copyOf(ranges, count);
+        } catch (DecodeException error) {
+            throw new IllegalStateException("the bytes of a buf are not valid", error);
+        }
+        long bits = 0;
+        int high = 0;
+        int count = 0;
+        for (int tag : tags) {
+            if (tag != tagNumber) {
+                bits |= tag <= 64 ? 1L << (tag - 1) : 0;
+                high += tag > 64 ? 1 : 0;
+                count++;
+            }
+        }
+        if (value != null) {
+            bits |= tagNumber <= 64 ? 1L << (tagNumber - 1) : 0;
+            high += tagNumber > 64 ? 1 : 0;
+            count++;
+        }
+        if (count == 0) {
+            return new byte[0];
+        }
+        Writer writer = new Writer(bytes.length + (value == null ? 0 : value.length()) + 6);
+        writer.writeShort(high);
+        writer.writeLong(bits);
+        boolean isWritten = value == null || tagNumber <= 64;
+        for (int tag : tags) {
+            if (!isWritten && tag > tagNumber) {
+                writer.writeShort(tagNumber);
+                isWritten = true;
+            }
+            if (tag > 64 && tag != tagNumber) {
+                writer.writeShort(tag);
+            }
+        }
+        if (!isWritten) {
+            writer.writeShort(tagNumber);
+        }
+        int ends = writer.reserve(4 * (count - 1));
+        int index = 0;
+        isWritten = value == null;
+        for (int field = 0; field < tags.length; field++) {
+            if (!isWritten && tags[field] > tagNumber) {
+                index = startField(writer, ends, index);
+                writer.writeBytes(value.toByteArray());
+                isWritten = true;
+            }
+            if (tags[field] != tagNumber) {
+                index = startField(writer, ends, index);
+                int start = Read.rangeStart(ranges[field]);
+                writer.writeBytes(bytes, start, Read.rangeEnd(ranges[field]) - start);
+            }
+        }
+        if (!isWritten) {
+            startField(writer, ends, index);
+            writer.writeBytes(value.toByteArray());
+        }
+        return writer.toByteArray();
     }
 
     //

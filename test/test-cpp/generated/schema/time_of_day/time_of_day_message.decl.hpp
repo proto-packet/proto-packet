@@ -6,6 +6,8 @@
 
 namespace time_of_day {
 
+class TimeOfDayMessageBuf;
+
 /// A message with a `timeofday` field.
 ///
 /// ```pps
@@ -28,14 +30,106 @@ inline bool operator==(const TimeOfDayMessage& a, const TimeOfDayMessage& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const TimeOfDayMessage& a, const TimeOfDayMessage& b);
 
+/// A view of an encoded `TimeOfDayMessage`, whose bytes were checked like decoding.
+class TimeOfDayMessageRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeOfDayMessageRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeOfDayMessageRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `TimeOfDayMessage`.
+    TimeOfDayMessage decode() const;
+
+    /// Copies the bytes to a buf.
+    TimeOfDayMessageBuf to_buf() const;
+
+    /// A `timeofday` field.
+    std::optional<proto_packet::TimeOfDay> one() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<TimeOfDayMessageRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TimeOfDayMessageRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `TimeOfDayMessage` that owns its bytes, which were checked like decoding.
+class TimeOfDayMessageBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TimeOfDayMessageBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `TimeOfDayMessage`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TimeOfDayMessageBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TimeOfDayMessageBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TimeOfDayMessageRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TimeOfDayMessage`.
+    TimeOfDayMessage decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::TimeOfDay value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+private:
+    friend class proto_packet::Result<TimeOfDayMessageBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TimeOfDayMessageBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `TimeOfDayMessage` to encode, whose values can be borrowed.
+struct TimeOfDayMessageBuilder {
+    /// A `timeofday` field.
+    std::optional<proto_packet::TimeOfDay> one;
+};
+
 } // namespace time_of_day
 
 namespace proto_packet::codec {
 
 /// The codec of `TimeOfDayMessage`.
 template <>
-struct Type<::time_of_day::TimeOfDayMessage> : Traits {
+struct Type<::time_of_day::TimeOfDayMessage> : MessageTraits {
     using Value = ::time_of_day::TimeOfDayMessage;
+    using Ref = ::time_of_day::TimeOfDayMessageRef;
+    using Builder = ::time_of_day::TimeOfDayMessageBuilder;
 
     static constexpr std::array<std::uint16_t, 1> tags = {1};
 
@@ -44,6 +138,9 @@ struct Type<::time_of_day::TimeOfDayMessage> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

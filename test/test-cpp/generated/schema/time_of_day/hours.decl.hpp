@@ -6,6 +6,8 @@
 
 namespace time_of_day {
 
+class HoursBuf;
+
 /// The hours of a shop, a plain struct of times of day.
 ///
 /// ```pps
@@ -31,6 +33,134 @@ inline bool operator==(const Hours& a, const Hours& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Hours& a, const Hours& b);
 
+/// A view of an encoded `Hours`, whose bytes were checked like decoding.
+class HoursRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<HoursRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    HoursRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Hours`.
+    Hours decode() const;
+
+    /// Copies the bytes to a buf.
+    HoursBuf to_buf() const;
+
+    /// The time it opens.
+    proto_packet::TimeOfDay opens() const noexcept;
+
+    /// The time it closes.
+    proto_packet::TimeOfDay closes() const noexcept;
+
+private:
+    friend class proto_packet::Result<HoursRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    HoursRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Hours` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class HoursMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<HoursMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    HoursMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    HoursRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Hours`.
+    Hours decode() const;
+
+    /// Sets the `opens` field.
+    proto_packet::Error set_opens(proto_packet::TimeOfDay value);
+
+    /// Sets the `closes` field.
+    proto_packet::Error set_closes(proto_packet::TimeOfDay value);
+
+private:
+    friend class proto_packet::Result<HoursMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    HoursMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Hours` that owns its bytes, which were checked like decoding.
+class HoursBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<HoursBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Hours`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<HoursBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    HoursBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    HoursRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    HoursMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Hours`.
+    Hours decode() const;
+
+    /// Sets the `opens` field.
+    proto_packet::Error set_opens(proto_packet::TimeOfDay value);
+
+    /// Sets the `closes` field.
+    proto_packet::Error set_closes(proto_packet::TimeOfDay value);
+
+private:
+    friend class proto_packet::Result<HoursBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    HoursBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace time_of_day
 
 namespace proto_packet::codec {
@@ -39,6 +169,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::time_of_day::Hours> : FixedTraits<16> {
     using Value = ::time_of_day::Hours;
+    using Ref = ::time_of_day::HoursRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -46,6 +177,8 @@ struct Type<::time_of_day::Hours> : FixedTraits<16> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

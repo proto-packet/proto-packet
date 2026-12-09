@@ -36,13 +36,13 @@ import structs.empty.Empty
 class OddArrays
 private constructor(
     /** An array of arrays of `bool`, which is a byte for each inner array. */
-    val flags: List<BooleanList>,
+    override val flags: List<BooleanList>,
     /** An array of elements of no size, which is no bytes. */
-    val empties: List<Empty>,
+    override val empties: List<Empty>,
     /** A `bool` field, in the bits of the struct. */
-    val last: Boolean,
+    override val last: Boolean,
     unit: Unit,
-) : Packet, Comparable<OddArrays> {
+) : Packet, Comparable<OddArrays>, OddArraysView {
     /** Creates a new [OddArrays]. */
     constructor(
         flags: List<BooleanList>,
@@ -119,7 +119,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<OddArrays> = Named.struct(3, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<OddArrays> =
+            Named.struct(
+                3,
+                ::decode,
+                { bytes, start, end, levels_ -> OddArraysRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val FLAGS_CODEC: Codec<List<BooleanList>> = Containers.array(Lists.boolList(3), 2)
         private val EMPTIES_CODEC: Codec<List<Empty>> = Containers.array(Empty.CODEC, 2)

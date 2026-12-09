@@ -85,6 +85,36 @@ public final class Bits {
     }
 
     /**
+     * Checks the bytes are a bitset or a list of {@code bool} values.
+     *
+     * @param bytes the bytes
+     * @param start the start
+     * @param end the end
+     * @return the number of bits
+     * @throws DecodeException if the bytes are not a list
+     */
+    public static int checkList(byte[] bytes, int start, int end) throws DecodeException {
+        return bitCount(bytes, start, end);
+    }
+
+    /**
+     * Checks the bytes are an array of {@code bool} values.
+     *
+     * @param bytes the bytes
+     * @param start the start
+     * @param end the end
+     * @param length the length of the array
+     * @throws DecodeException if the bytes are not an array of the length
+     */
+    public static void checkArray(byte[] bytes, int start, int end, int length)
+            throws DecodeException {
+        Read.checkSize(start, end, (length + 7) >>> 3);
+        if ((length & 7) != 0) {
+            Read.checkBitPadding(bytes, end - 1, length & 7);
+        }
+    }
+
+    /**
      * Encodes an array of {@code bool} values.
      *
      * @param value the array
@@ -108,10 +138,7 @@ public final class Bits {
      */
     public static BooleanList decodeArray(byte[] bytes, int start, int end, int length)
             throws DecodeException {
-        Read.checkSize(start, end, (length + 7) >>> 3);
-        if ((length & 7) != 0) {
-            Read.checkBitPadding(bytes, end - 1, length & 7);
-        }
+        checkArray(bytes, start, end, length);
         return unpack(bytes, start, length);
     }
 

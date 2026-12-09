@@ -169,9 +169,120 @@ class ShapeTwoUnrecognized(ShapeTwo):
     """The encoded value."""
 
 
-_Empty = pps.VariantCodec(Empty, EmptyUnrecognized)
-_Shape = pps.VariantCodec(Shape, ShapeUnrecognized)
-_ShapeTwo = pps.VariantCodec(ShapeTwo, ShapeTwoUnrecognized)
+type EmptyView = Empty | EmptyRef
+"""A `Empty`, or its encoded bytes."""
+
+
+class EmptyRef(pp.VariantRef[Empty]):
+    """The encoded bytes of a `Empty`, read in place."""
+
+    __slots__ = ()
+
+
+class EmptyBuf(pp.VariantBuf[Empty, EmptyView], EmptyRef):
+    """The owned encoded bytes of a `Empty`, whose case is set."""
+
+    __slots__ = ()
+
+
+type ShapeView = Shape | ShapeRef
+"""A `Shape`, or its encoded bytes."""
+
+
+class ShapeRef(pp.VariantRef[Shape]):
+    """The encoded bytes of a `Shape`, read in place."""
+
+    __slots__ = ()
+
+    def as_circle(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_square(self) -> _nested.PointRef | None:
+        value: _nested.PointRef | None = self._case(2)
+        return value
+
+    def as_text(self) -> str | None:
+        value: str | None = self._case(3)
+        return value
+
+    def as_flag(self) -> bool | None:
+        value: bool | None = self._case(4)
+        return value
+
+
+class ShapeBuf(pp.VariantBuf[Shape, ShapeView], ShapeRef):
+    """The owned encoded bytes of a `Shape`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_circle(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_square(self, value: _nested.PointView) -> None:
+        self._set_case(2, value)
+
+    def set_text(self, value: str) -> None:
+        self._set_case(3, value)
+
+    def set_flag(self, value: bool) -> None:
+        self._set_case(4, value)
+
+
+type ShapeTwoView = ShapeTwo | ShapeTwoRef
+"""A `ShapeTwo`, or its encoded bytes."""
+
+
+class ShapeTwoRef(pp.VariantRef[ShapeTwo]):
+    """The encoded bytes of a `ShapeTwo`, read in place."""
+
+    __slots__ = ()
+
+    def as_circle(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_square(self) -> _nested.PointRef | None:
+        value: _nested.PointRef | None = self._case(2)
+        return value
+
+    def as_text(self) -> str | None:
+        value: str | None = self._case(3)
+        return value
+
+    def as_flag(self) -> bool | None:
+        value: bool | None = self._case(4)
+        return value
+
+    def as_polygon(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._case(5)
+        return value
+
+
+class ShapeTwoBuf(pp.VariantBuf[ShapeTwo, ShapeTwoView], ShapeTwoRef):
+    """The owned encoded bytes of a `ShapeTwo`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_circle(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_square(self, value: _nested.PointView) -> None:
+        self._set_case(2, value)
+
+    def set_text(self, value: str) -> None:
+        self._set_case(3, value)
+
+    def set_flag(self, value: bool) -> None:
+        self._set_case(4, value)
+
+    def set_polygon(self, value: pp.ListView[int]) -> None:
+        self._set_case(5, value)
+
+
+_Empty = pps.VariantCodec(Empty, EmptyUnrecognized, EmptyRef)
+_Shape = pps.VariantCodec(Shape, ShapeUnrecognized, ShapeRef)
+_ShapeTwo = pps.VariantCodec(ShapeTwo, ShapeTwoUnrecognized, ShapeTwoRef)
 
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 

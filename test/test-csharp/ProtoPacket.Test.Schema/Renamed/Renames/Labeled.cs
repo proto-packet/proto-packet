@@ -19,7 +19,7 @@ namespace ProtoPacket.Renamed.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Labeled : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.Labeled>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.Labeled>
+public sealed partial class Labeled : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.Labeled>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.Labeled>, global::ProtoPacket.Renamed.Renames.ILabeledView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -37,6 +37,9 @@ public sealed partial class Labeled : global::System.IEquatable<global::ProtoPac
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    string? global::ProtoPacket.Renamed.Renames.ILabeledView.Title => Title;
+    global::ProtoPacket.Renamed.Renames.IVec3View? global::ProtoPacket.Renamed.Renames.ILabeledView.Coords => Coords;
 
     /// <summary>
     /// Encodes the value.
@@ -178,7 +181,7 @@ public sealed partial class Labeled : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Labeled"/>.
 /// </summary>
-public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Renamed.Renames.Labeled>
+public readonly struct LabeledCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Renamed.Renames.Labeled, global::ProtoPacket.Renamed.Renames.LabeledRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -232,6 +235,35 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Renamed.Renames.Vec3Codec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.LabeledRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Renamed.Renames.LabeledRef(source);
     }
 
     /// <summary>
@@ -339,4 +371,279 @@ public readonly struct LabeledCodec : global::ProtoPacket.Codecs.ICodec<global::
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Labeled"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct LabeledRef : global::ProtoPacket.Renamed.Renames.ILabeledView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LabeledRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field renamed in C#.
+    /// </summary>
+    public string? Title => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.StringCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field of a renamed type.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Vec3Ref? Coords => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Renamed.Renames.Vec3Codec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    string? global::ProtoPacket.Renamed.Renames.ILabeledView.Title => Title;
+    global::ProtoPacket.Renamed.Renames.IVec3View? global::ProtoPacket.Renamed.Renames.ILabeledView.Coords => Coords;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.LabeledRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Renamed.Renames.Labeled, global::ProtoPacket.Renamed.Renames.LabeledRef, global::ProtoPacket.Renamed.Renames.LabeledCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Labeled Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Renamed.Renames.Labeled, global::ProtoPacket.Renamed.Renames.LabeledCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Labeled"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class LabeledBuf : global::ProtoPacket.Renamed.Renames.ILabeledView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private LabeledBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    string? global::ProtoPacket.Renamed.Renames.ILabeledView.Title => AsRef().Title;
+    global::ProtoPacket.Renamed.Renames.IVec3View? global::ProtoPacket.Renamed.Renames.ILabeledView.Coords => AsRef().Coords;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static LabeledBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Renamed.Renames.Labeled, global::ProtoPacket.Renamed.Renames.LabeledRef, global::ProtoPacket.Renamed.Renames.LabeledCodec>(bytes);
+        return new LabeledBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static LabeledBuf From(global::ProtoPacket.Renamed.Renames.Labeled value)
+    {
+        return new LabeledBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.Labeled, global::ProtoPacket.Renamed.Renames.LabeledCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static LabeledBuf From(global::ProtoPacket.Renamed.Renames.LabeledRef value)
+    {
+        return new LabeledBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.LabeledRef AsRef()
+    {
+        return new global::ProtoPacket.Renamed.Renames.LabeledRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Labeled Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Renamed.Renames.Labeled, global::ProtoPacket.Renamed.Renames.LabeledCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTitle(string? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>coords</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCoords(global::ProtoPacket.Renamed.Renames.Vec3? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Renamed.Renames.Vec3, global::ProtoPacket.Renamed.Renames.Vec3Codec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Labeled"/>, from the values of the program.
+/// </summary>
+public readonly struct LabeledBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.LabeledBuilder>
+{
+    /// <summary>
+    /// A field renamed in C#.
+    /// </summary>
+    public string? Title { get; init; }
+
+    /// <summary>
+    /// A field of a renamed type.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.Vec3Builder? Coords { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.LabeledBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.LabeledBuilder, global::ProtoPacket.Renamed.Renames.LabeledBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Renamed.Renames.LabeledBuilder, global::ProtoPacket.Renamed.Renames.LabeledBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Renamed.Renames.LabeledBuilder From(global::ProtoPacket.Renamed.Renames.Labeled value)
+    {
+        return new global::ProtoPacket.Renamed.Renames.LabeledBuilder
+        {
+            Title = value.Title,
+            Coords = value.Coords is { } x1_0 ? global::ProtoPacket.Renamed.Renames.Vec3Builder.From(x1_0) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Renamed.Renames.LabeledBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Renamed.Renames.LabeledBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Title is not null ? 1UL << 0 : 0;
+        bits |= value.Coords is not null ? 1UL << 1 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Title is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value0, levels);
+        }
+        if (value.Coords is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Renamed.Renames.Vec3Builder, global::ProtoPacket.Renamed.Renames.Vec3Builder>(ref writer, value1, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Labeled"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ILabeledView
+{
+    /// <summary>
+    /// A field renamed in C#.
+    /// </summary>
+    string? Title { get; }
+
+    /// <summary>
+    /// A field of a renamed type.
+    /// </summary>
+    global::ProtoPacket.Renamed.Renames.IVec3View? Coords { get; }
 }

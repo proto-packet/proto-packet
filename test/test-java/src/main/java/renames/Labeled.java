@@ -36,14 +36,15 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Labeled implements Packet, Comparable<Labeled> {
+public final class Labeled implements Packet, Comparable<Labeled>, LabeledView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Labeled> CODEC = Named.message(Labeled::decode, Labeled::readJson);
+    public static final Codec<Labeled> CODEC =
+            Named.message(Labeled::decode, LabeledRef::validate, Labeled::readJson);
 
     private String name;
-    private NodeRef link;
+    private NodeLink link;
     private List<UnknownField> unknownFields = List.of();
 
     /**
@@ -111,7 +112,7 @@ public final class Labeled implements Packet, Comparable<Labeled> {
      *
      * @return the value, if it is present
      */
-    public Optional<NodeRef> link() {
+    public Optional<NodeLink> link() {
         return Optional.ofNullable(this.link);
     }
 
@@ -129,7 +130,7 @@ public final class Labeled implements Packet, Comparable<Labeled> {
      *
      * @param link the value
      */
-    public void setLink(NodeRef link) {
+    public void setLink(NodeLink link) {
         this.link = Objects.requireNonNull(link);
     }
 
@@ -139,7 +140,7 @@ public final class Labeled implements Packet, Comparable<Labeled> {
      * @param link the value
      * @return this message
      */
-    public Labeled withLink(NodeRef link) {
+    public Labeled withLink(NodeLink link) {
         this.setLink(link);
         return this;
     }
@@ -241,7 +242,7 @@ public final class Labeled implements Packet, Comparable<Labeled> {
                     value.name = Read.string(bytes, fields.start(), fields.end());
                 }
                 case 2 -> {
-                    value.link = NodeRef.decode(bytes, fields.start(), fields.end(), levels_ - 1);
+                    value.link = NodeLink.decode(bytes, fields.start(), fields.end(), levels_ - 1);
                 }
                 default -> {
                     unknownFields =
@@ -319,7 +320,7 @@ public final class Labeled implements Packet, Comparable<Labeled> {
                         if (value.link != null) {
                             throw Json.repeatedField(reader, name);
                         }
-                        value.link = NodeRef.readJson(reader);
+                        value.link = NodeLink.readJson(reader);
                     }
                 }
                 case "1" -> {
@@ -332,7 +333,7 @@ public final class Labeled implements Packet, Comparable<Labeled> {
                     if (value.link != null) {
                         throw Json.repeatedField(reader, name);
                     }
-                    value.link = Json.decodeBytes(reader, NodeRef.CODEC);
+                    value.link = Json.decodeBytes(reader, NodeLink.CODEC);
                 }
                 default -> {
                     unknownFields = Messages.readUnknownJson(unknownFields, name, reader);

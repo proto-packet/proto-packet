@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -90,6 +91,210 @@ class ClearNames(pp.Message):
     """A field named like the clear function of `name`."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class FunctionNamesView(typing.Protocol):
+    """The fields of a `FunctionNames`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def default(self) -> int | None: ...
+
+    @property
+    def new(self) -> int | None: ...
+
+    @property
+    def validate(self) -> int | None: ...
+
+    @property
+    def as_bytes(self) -> int | None: ...
+
+    @property
+    def unknown_fields_(self) -> int | None: ...
+
+    @property
+    def encode_to_vec(self) -> int | None: ...
+
+    @property
+    def min(self) -> int | None: ...
+
+    @property
+    def into(self) -> int | None: ...
+
+
+class FunctionNamesRef(pp.MessageRef[FunctionNames]):
+    """The encoded bytes of a `FunctionNames`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def default(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @property
+    def new(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @property
+    def validate(self) -> int | None:
+        value: int | None = self._get(2)
+        return value
+
+    @property
+    def as_bytes(self) -> int | None:
+        value: int | None = self._get(3)
+        return value
+
+    @property
+    def unknown_fields_(self) -> int | None:
+        value: int | None = self._get(4)
+        return value
+
+    @property
+    def encode_to_vec(self) -> int | None:
+        value: int | None = self._get(5)
+        return value
+
+    @property
+    def min(self) -> int | None:
+        value: int | None = self._get(6)
+        return value
+
+    @property
+    def into(self) -> int | None:
+        value: int | None = self._get(7)
+        return value
+
+
+class FunctionNamesBuf(
+    pp.MessageBuf[FunctionNames, FunctionNamesView], FunctionNamesRef
+):
+    """The owned encoded bytes of a `FunctionNames`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def default(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @default.setter
+    def default(self, value: int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def new(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @new.setter
+    def new(self, value: int | None) -> None:
+        self._set(1, value)
+
+    @property
+    def validate(self) -> int | None:
+        value: int | None = self._get(2)
+        return value
+
+    @validate.setter
+    def validate(self, value: int | None) -> None:
+        self._set(2, value)
+
+    @property
+    def as_bytes(self) -> int | None:
+        value: int | None = self._get(3)
+        return value
+
+    @as_bytes.setter
+    def as_bytes(self, value: int | None) -> None:
+        self._set(3, value)
+
+    @property
+    def unknown_fields_(self) -> int | None:
+        value: int | None = self._get(4)
+        return value
+
+    @unknown_fields_.setter
+    def unknown_fields_(self, value: int | None) -> None:
+        self._set(4, value)
+
+    @property
+    def encode_to_vec(self) -> int | None:
+        value: int | None = self._get(5)
+        return value
+
+    @encode_to_vec.setter
+    def encode_to_vec(self, value: int | None) -> None:
+        self._set(5, value)
+
+    @property
+    def min(self) -> int | None:
+        value: int | None = self._get(6)
+        return value
+
+    @min.setter
+    def min(self, value: int | None) -> None:
+        self._set(6, value)
+
+    @property
+    def into(self) -> int | None:
+        value: int | None = self._get(7)
+        return value
+
+    @into.setter
+    def into(self, value: int | None) -> None:
+        self._set(7, value)
+
+
+class ClearNamesView(typing.Protocol):
+    """The fields of a `ClearNames`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def name(self) -> int | None: ...
+
+    @property
+    def clear_name(self) -> int | None: ...
+
+
+class ClearNamesRef(pp.MessageRef[ClearNames]):
+    """The encoded bytes of a `ClearNames`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def name(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @property
+    def clear_name(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+
+class ClearNamesBuf(pp.MessageBuf[ClearNames, ClearNamesView], ClearNamesRef):
+    """The owned encoded bytes of a `ClearNames`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def name(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @name.setter
+    def name(self, value: int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def clear_name(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @clear_name.setter
+    def clear_name(self, value: int | None) -> None:
+        self._set(1, value)
 
 
 class _FunctionNames__Codec(pps.MessageCodec[FunctionNames]):
@@ -222,8 +427,8 @@ class _ClearNames__Codec(pps.MessageCodec[ClearNames]):
         w.finish()
 
 
-_FunctionNames = _FunctionNames__Codec(FunctionNames)
-_ClearNames = _ClearNames__Codec(ClearNames)
+_FunctionNames = _FunctionNames__Codec(FunctionNames, FunctionNamesRef)
+_ClearNames = _ClearNames__Codec(ClearNames, ClearNamesRef)
 
 _FunctionNames.define(
     pps.Field("default", "default", pps.U8, tag=1),

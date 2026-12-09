@@ -1,6 +1,6 @@
 use crate::cpp::{
-    Check, CppGenerator, FunctionDef, Indented, LambdaCall, ProjectContext, Specialization,
-    TypeCode,
+    Check, CppGenerator, FormsCode, FunctionDef, Indented, LambdaCall, ProjectContext,
+    Specialization, TypeCode, uses,
 };
 use crate::{FieldLayout, FieldPresence, StructBit, StructLayout};
 use code_gen::cpp::{Access, Class, Field, WithAccess, WithComments};
@@ -10,24 +10,33 @@ use proto_packet_tree::{
 };
 
 /// A field of a struct, with what its code needs.
-struct StructMember<'a> {
+pub(super) struct StructMember<'a> {
     /// The C++ identifier.
-    ident: String,
+    pub(super) ident: String,
 
     /// The name in the schema, which is its name in JSON.
-    name: &'a str,
+    pub(super) name: &'a str,
 
     /// The codec of its value, without its outer option.
-    codec: String,
+    pub(super) codec: String,
 
     /// The codec of its optional value, with its outer option.
-    slot_codec: String,
+    pub(super) slot_codec: String,
+
+    /// The codec of its value, in the namespace of the type.
+    pub(super) form_codec: String,
+
+    /// The codec of its optional value, in the namespace of the type.
+    pub(super) form_slot_codec: String,
 
     /// The layout.
-    layout: FieldLayout,
+    pub(super) layout: FieldLayout,
 
     /// How it tells that it is present.
-    presence: FieldPresence,
+    pub(super) presence: FieldPresence,
+
+    /// The field.
+    pub(super) field: &'a StructField,
 }
 
 impl CppGenerator {
@@ -45,6 +54,7 @@ impl CppGenerator {
         let cpp_type: String = self.qualified_name(cx, name);
         let layout: StructLayout = StructLayout::new(cx.layout(), structure);
         let members: Vec<StructMember<'_>> = self.struct_members(cx, structure, &layout);
+        let is_plain: bool = cx.is_self_built(name);
         let mut native: Vec<Box<dyn Statement>> =
             vec![Box::new(self.struct_class(cx, type_dec, structure))];
         native.extend(self.operator_decs(cpp_name, false));
@@ -56,18 +66,33 @@ impl CppGenerator {
         let codec: Specialization = Specialization::new(format!("Type<{cpp_type}>"))
             .with_comment(format!(" The codec of `{cpp_name}`."))
             .with_base(base)
-            .with_body(self.struct_codec_body(cpp_type.as_str(), layout.is_fixed_size()));
+            .with_body(self.codec_body(cx, name, None, layout.is_fixed_size(), !is_plain));
         let operators: Vec<Box<dyn Statement>> = vec![
             Box::new(self.equal_operator(cpp_name, self.struct_equal(&members))),
             Box::new(self.compare_operator(cpp_name, self.struct_compare(&members))),
         ];
-        let functions: Vec<Box<dyn Statement>> =
+        let mut functions: Vec<Box<dyn Statement>> =
             self.struct_functions(cpp_type.as_str(), &layout, &members);
+        if !is_plain {
+            functions.push(Box::new(self.builder_function(
+                &cpp_type,
+                "measure",
+                self.struct_measure(&layout, &members, true),
+            )));
+            functions.push(Box::new(self.builder_function(
+                &cpp_type,
+                "write",
+                self.struct_write(&layout, &members, true),
+            )));
+        }
+        let forms: FormsCode = self.struct_forms(cx, name, &members);
         TypeCode {
             native: self.spaced(native),
             codec,
             operators: self.spaced(operators),
             functions: self.spaced(functions),
+            forms: self.spaced(forms.classes),
+            form_functions: self.spaced(forms.definitions),
         }
     }
 
@@ -83,24 +108,38 @@ impl CppGenerator {
             .iter()
             .enumerate()
             .map(|(index, field): (usize, &'a StructField)| {
-                let is_boxed: bool = cx
-                    .layout()
-                    .is_held_boxed(field.is_boxed(), field.type_tag());
-                let base: String = self.codec(cx, field.base_type_tag());
+                let scope: &str = Self::CODEC_SCOPE;
                 StructMember {
                     ident: self.field_ident(field),
                     name: field.field_name().value(),
-                    codec: if is_boxed {
-                        format!("Boxed<{base}>")
-                    } else {
-                        base
-                    },
+                    codec: self.field_codec(cx, field, ""),
                     slot_codec: self.member_codec(cx, field.type_tag(), field.is_boxed()),
+                    form_codec: self.field_codec(cx, field, scope),
+                    form_slot_codec: self.scoped_member_codec(
+                        cx,
+                        field.type_tag(),
+                        field.is_boxed(),
+                        scope,
+                    ),
                     layout: layout.fields()[index],
                     presence: layout.presences()[index],
+                    field,
                 }
             })
             .collect()
+    }
+
+    /// Gets the codec of the value of the `field`, without its outer option, after the `scope`.
+    fn field_codec(&self, cx: &ProjectContext, field: &StructField, scope: &str) -> String {
+        let base: String = self.scoped_codec(cx, field.base_type_tag(), scope);
+        if cx
+            .layout()
+            .is_held_boxed(field.is_boxed(), field.type_tag())
+        {
+            format!("{scope}Boxed<{base}>")
+        } else {
+            base
+        }
     }
 
     /// Gets the C++ struct of the `structure`.
@@ -122,14 +161,6 @@ impl CppGenerator {
             class.add_field(member);
         }
         class
-    }
-
-    /// Gets the body of the declaration of the codec of a struct with the `cpp_type`.
-    fn struct_codec_body(&self, cpp_type: &str, is_fixed: bool) -> Block {
-        Block::default()
-            .with_semi(format!("using Value = {cpp_type}"))
-            .with_empty_line()
-            .with_statement(self.codec_function_decs(is_fixed))
     }
 }
 
@@ -193,8 +224,12 @@ impl CppGenerator {
         members: &[StructMember<'_>],
     ) -> Vec<Box<dyn Statement>> {
         let mut functions: Vec<FunctionDef> = vec![
-            self.codec_function(cpp_type, "measure", self.struct_measure(layout, members)),
-            self.codec_function(cpp_type, "write", self.struct_write(layout, members)),
+            self.codec_function(
+                cpp_type,
+                "measure",
+                self.struct_measure(layout, members, false),
+            ),
+            self.codec_function(cpp_type, "write", self.struct_write(layout, members, false)),
         ];
         if layout.is_fixed_size() {
             functions.push(self.codec_function(
@@ -220,19 +255,43 @@ impl CppGenerator {
             self.struct_write_json(members),
         ));
         functions.push(self.codec_function(cpp_type, "read_json", self.struct_read_json(members)));
+        if layout.is_fixed_size() {
+            functions.push(self.validate_function(
+                cpp_type,
+                "validate_fixed",
+                self.struct_validate(layout, members),
+            ));
+            functions.push(self.validate_function(
+                cpp_type,
+                "validate",
+                Block::default().with_semi("return check_exact<Type>(bytes, levels)"),
+            ));
+        } else {
+            functions.push(self.validate_function(
+                cpp_type,
+                "validate",
+                self.struct_validate(layout, members),
+            ));
+        }
         functions
             .into_iter()
             .map(|function: FunctionDef| Box::new(function) as Box<dyn Statement>)
             .collect()
     }
 
-    /// Gets the body of the `measure` function of a struct.
+    /// Gets the body of the `measure` function of a struct, or of its builder if `is_source`.
     ///
     /// # Note
     /// - The size starts as the bits & the end list, & each field adds its own size.
     /// - A `bool` field is a bit, so it adds nothing.
     /// - A struct of only bits has the size of its layout.
-    fn struct_measure(&self, layout: &StructLayout, members: &[StructMember<'_>]) -> Block {
+    /// - A builder's field is any source of its value. (see `proto_packet::codec::measure_source`)
+    pub(super) fn struct_measure(
+        &self,
+        layout: &StructLayout,
+        members: &[StructMember<'_>],
+        is_source: bool,
+    ) -> Block {
         let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
         if members
             .iter()
@@ -253,22 +312,21 @@ impl CppGenerator {
             if matches!(member.layout, FieldLayout::Bit { .. }) {
                 continue;
             }
-            let ident: &str = member.ident.as_str();
+            let value: String = format!("value.{}", member.ident);
             block.add_statement(Check::new(match member.presence {
                 FieldPresence::Required => {
-                    format!("{}::measure(value.{ident}, size, levels)", member.codec)
+                    self.measure_call(&member.codec, &value, "size", is_source)
                 }
                 FieldPresence::Bit { .. } => {
-                    format!(
-                        "measure_slot<{}>(value.{ident}, size, levels)",
-                        member.codec
-                    )
+                    let function: &str = if is_source {
+                        "measure_slot_source"
+                    } else {
+                        "measure_slot"
+                    };
+                    format!("{function}<{}>({value}, size, levels)", member.codec)
                 }
                 FieldPresence::Zero | FieldPresence::Empty => {
-                    format!(
-                        "{}::measure(value.{ident}, size, levels)",
-                        member.slot_codec
-                    )
+                    self.measure_call(&member.slot_codec, &value, "size", is_source)
                 }
             }));
         }
@@ -279,25 +337,35 @@ impl CppGenerator {
         block.with_semi("return Error::None")
     }
 
-    /// Gets the body of the `write` function of a struct.
+    /// Gets the body of the `write` function of a struct, or of its builder if `is_source`.
     ///
     /// # Note
     /// - The fixed-size fields are written at their offsets, then the bits, then the tail.
-    fn struct_write(&self, layout: &StructLayout, members: &[StructMember<'_>]) -> Block {
+    pub(super) fn struct_write(
+        &self,
+        layout: &StructLayout,
+        members: &[StructMember<'_>],
+        is_source: bool,
+    ) -> Block {
         let mut block: Block = Block::default();
+        let slot: &str = if is_source {
+            "write_slot_source"
+        } else {
+            "write_slot"
+        };
         for member in members {
             if let FieldLayout::Bytes { offset, .. } = member.layout {
-                let ident: &str = member.ident.as_str();
+                let value: String = format!("value.{}", member.ident);
                 let at: String = self.at("out", offset);
                 block.add_semi(match member.presence {
                     FieldPresence::Required => {
-                        format!("{}::write(value.{ident}, {at})", member.codec)
+                        self.write_call(&member.codec, &value, &at, is_source)
                     }
                     FieldPresence::Bit { .. } => {
-                        format!("write_slot<{}>(value.{ident}, {at})", member.codec)
+                        format!("{slot}<{}>({value}, {at})", member.codec)
                     }
                     FieldPresence::Zero | FieldPresence::Empty => {
-                        format!("{}::write(value.{ident}, {at})", member.slot_codec)
+                        self.write_call(&member.slot_codec, &value, &at, is_source)
                     }
                 });
             }
@@ -322,23 +390,19 @@ impl CppGenerator {
             tail.len()
         ));
         for member in tail {
-            let ident: &str = member.ident.as_str();
-            block.add_semi(match member.presence {
+            let value: String = format!("value.{}", member.ident);
+            let write: String = match member.presence {
                 FieldPresence::Required => {
-                    format!(
-                        "entries.end({}::write(value.{ident}, entries.out()))",
-                        member.codec
-                    )
+                    self.write_call(&member.codec, &value, "entries.out()", is_source)
                 }
-                FieldPresence::Bit { .. } => format!(
-                    "entries.end(write_slot<{}>(value.{ident}, entries.out()))",
-                    member.codec
-                ),
-                FieldPresence::Zero | FieldPresence::Empty => format!(
-                    "entries.end({}::write(value.{ident}, entries.out()))",
-                    member.slot_codec
-                ),
-            });
+                FieldPresence::Bit { .. } => {
+                    format!("{slot}<{}>({value}, entries.out())", member.codec)
+                }
+                FieldPresence::Zero | FieldPresence::Empty => {
+                    self.write_call(&member.slot_codec, &value, "entries.out()", is_source)
+                }
+            };
+            block.add_semi(format!("entries.end({write})"));
         }
         block.with_semi("return entries.out()")
     }
@@ -455,8 +519,90 @@ impl CppGenerator {
         block.with_semi("return Error::None")
     }
 
+    /// Gets the body of the function that checks the bytes of a struct, as reading them does.
+    ///
+    /// # Note
+    /// - A fixed-size struct is checked at the pointer `p`, & any other in its `bytes`.
+    fn struct_validate(&self, layout: &StructLayout, members: &[StructMember<'_>]) -> Block {
+        let is_fixed: bool = layout.is_fixed_size();
+        let mut checks: Block = Block::default();
+        for member in members {
+            if let Some(check) = self.header_check(member) {
+                checks.add_statement(check);
+            }
+        }
+        if let Some((offset, used)) = layout.partial_bits_byte() {
+            checks.add_statement(Check::new(format!("check_padding(p[{offset}], {used})")));
+        }
+        if !is_fixed {
+            checks.add_semi(format!(
+                "EntryReader entries(bytes.subspan({}), {})",
+                layout.ends_offset(),
+                layout.ends_count() + 1
+            ));
+            for member in members {
+                if matches!(member.layout, FieldLayout::Tail { .. }) {
+                    checks.add_statement(Check::new(match member.presence {
+                        FieldPresence::Required => {
+                            format!("check_entry<{}>(entries, levels)", member.codec)
+                        }
+                        FieldPresence::Bit { offset, bit } => format!(
+                            "check_entry_slot<{}>(entries, {}, levels)",
+                            member.codec,
+                            self.bit_test(offset, bit)
+                        ),
+                        FieldPresence::Zero | FieldPresence::Empty => {
+                            format!("check_entry<{}>(entries, levels)", member.slot_codec)
+                        }
+                    }));
+                }
+            }
+        }
+        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+        if !is_fixed && layout.size() > 0 {
+            block.add_statement(Check::new(format!(
+                "check_header(bytes, {})",
+                layout.size()
+            )));
+        }
+        if !is_fixed && uses(checks.to_code().as_str(), "p") {
+            block.add_semi("const std::uint8_t* p = bytes.data()");
+        }
+        block.with_statement(checks).with_semi("return Error::None")
+    }
+
+    /// Gets the check of the `member` in the header of a struct, if it has one.
+    fn header_check(&self, member: &StructMember<'_>) -> Option<Check> {
+        match (member.layout, member.presence) {
+            (FieldLayout::Bytes { offset, .. }, presence) => {
+                let at: String = self.at("p", offset);
+                Some(Check::new(match presence {
+                    FieldPresence::Required => {
+                        format!("check_fixed<{}>({at}, levels)", member.codec)
+                    }
+                    FieldPresence::Bit { offset, bit } => format!(
+                        "check_fixed_slot<{}>({at}, {}, levels)",
+                        member.codec,
+                        self.bit_test(offset, bit)
+                    ),
+                    FieldPresence::Zero | FieldPresence::Empty => {
+                        format!("check_fixed<{}>({at}, levels)", member.slot_codec)
+                    }
+                }))
+            }
+            (FieldLayout::Bit { offset, bit }, FieldPresence::Bit { offset: o, bit: b }) => {
+                Some(Check::new(format!(
+                    "check_bit_slot({}, {})",
+                    self.bit_test(o, b),
+                    self.bit_test(offset, bit)
+                )))
+            }
+            (FieldLayout::Bit { .. } | FieldLayout::Tail { .. }, _) => None,
+        }
+    }
+
     /// Gets the expression of the `pointer` at the `offset`. (ex: `out + 4`)
-    fn at(&self, pointer: &str, offset: usize) -> String {
+    pub(super) fn at(&self, pointer: &str, offset: usize) -> String {
         if offset == 0 {
             pointer.to_string()
         } else {
@@ -465,7 +611,7 @@ impl CppGenerator {
     }
 
     /// Gets the test of the `bit` of the byte at the `offset` of `p`.
-    fn bit_test(&self, offset: usize, bit: u8) -> String {
+    pub(super) fn bit_test(&self, offset: usize, bit: u8) -> String {
         format!("(p[{offset}] & {}) != 0", 1 << bit)
     }
 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -102,6 +103,242 @@ class Collections(pp.Message):
     """A set of messages."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class EntryView(typing.Protocol):
+    """The fields of a `Entry`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def key(self) -> str | None: ...
+
+    @property
+    def value(self) -> int | None: ...
+
+
+class EntryRef(pp.MessageRef[Entry]):
+    """The encoded bytes of a `Entry`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def key(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @property
+    def value(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+
+class EntryBuf(pp.MessageBuf[Entry, EntryView], EntryRef):
+    """The owned encoded bytes of a `Entry`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def key(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @key.setter
+    def key(self, value: str | None) -> None:
+        self._set(0, value)
+
+    @property
+    def value(self) -> int | None:
+        value: int | None = self._get(1)
+        return value
+
+    @value.setter
+    def value(self, value: int | None) -> None:
+        self._set(1, value)
+
+
+class CollectionsView(typing.Protocol):
+    """The fields of a `Collections`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> pp.ListView[int] | None: ...
+
+    @property
+    def two(self) -> pp.ListView[str] | None: ...
+
+    @property
+    def three(self) -> pp.ListView[EntryView] | None: ...
+
+    @property
+    def four(self) -> pp.ListView[int] | None: ...
+
+    @property
+    def five(self) -> pp.ListView[bool] | None: ...
+
+    @property
+    def six(self) -> pp.ListView[str] | None: ...
+
+    @property
+    def seven(self) -> pp.MapView[str, int] | None: ...
+
+    @property
+    def eight(self) -> pp.MapView[Entry, EntryView] | None: ...
+
+    @property
+    def nine(self) -> pp.ListView[EntryView] | None: ...
+
+    @property
+    def ten(self) -> pp.SetView[Entry] | None: ...
+
+
+class CollectionsRef(pp.MessageRef[Collections]):
+    """The encoded bytes of a `Collections`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._get(0)
+        return value
+
+    @property
+    def two(self) -> pp.ListRef[str] | None:
+        value: pp.ListRef[str] | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> pp.ListRef[EntryRef] | None:
+        value: pp.ListRef[EntryRef] | None = self._get(2)
+        return value
+
+    @property
+    def four(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._get(3)
+        return value
+
+    @property
+    def five(self) -> pp.BitsRef | None:
+        value: pp.BitsRef | None = self._get(4)
+        return value
+
+    @property
+    def six(self) -> pp.ListRef[str] | None:
+        value: pp.ListRef[str] | None = self._get(5)
+        return value
+
+    @property
+    def seven(self) -> pp.MapRef[str, int] | None:
+        value: pp.MapRef[str, int] | None = self._get(6)
+        return value
+
+    @property
+    def eight(self) -> pp.MapRef[Entry, EntryRef] | None:
+        value: pp.MapRef[Entry, EntryRef] | None = self._get(7)
+        return value
+
+    @property
+    def nine(self) -> pp.ListRef[EntryRef] | None:
+        value: pp.ListRef[EntryRef] | None = self._get(8)
+        return value
+
+    @property
+    def ten(self) -> pp.SetRef[Entry] | None:
+        value: pp.SetRef[Entry] | None = self._get(9)
+        return value
+
+
+class CollectionsBuf(pp.MessageBuf[Collections, CollectionsView], CollectionsRef):
+    """The owned encoded bytes of a `Collections`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: pp.ListView[int] | None) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> pp.ListRef[str] | None:
+        value: pp.ListRef[str] | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: pp.ListView[str] | None) -> None:
+        self._set(1, value)
+
+    @property
+    def three(self) -> pp.ListRef[EntryRef] | None:
+        value: pp.ListRef[EntryRef] | None = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: pp.ListView[EntryView] | None) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> pp.ListRef[int] | None:
+        value: pp.ListRef[int] | None = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: pp.ListView[int] | None) -> None:
+        self._set(3, value)
+
+    @property
+    def five(self) -> pp.BitsRef | None:
+        value: pp.BitsRef | None = self._get(4)
+        return value
+
+    @five.setter
+    def five(self, value: pp.ListView[bool] | None) -> None:
+        self._set(4, value)
+
+    @property
+    def six(self) -> pp.ListRef[str] | None:
+        value: pp.ListRef[str] | None = self._get(5)
+        return value
+
+    @six.setter
+    def six(self, value: pp.ListView[str] | None) -> None:
+        self._set(5, value)
+
+    @property
+    def seven(self) -> pp.MapRef[str, int] | None:
+        value: pp.MapRef[str, int] | None = self._get(6)
+        return value
+
+    @seven.setter
+    def seven(self, value: pp.MapView[str, int] | None) -> None:
+        self._set(6, value)
+
+    @property
+    def eight(self) -> pp.MapRef[Entry, EntryRef] | None:
+        value: pp.MapRef[Entry, EntryRef] | None = self._get(7)
+        return value
+
+    @eight.setter
+    def eight(self, value: pp.MapView[Entry, EntryView] | None) -> None:
+        self._set(7, value)
+
+    @property
+    def nine(self) -> pp.ListRef[EntryRef] | None:
+        value: pp.ListRef[EntryRef] | None = self._get(8)
+        return value
+
+    @nine.setter
+    def nine(self, value: pp.ListView[EntryView] | None) -> None:
+        self._set(8, value)
+
+    @property
+    def ten(self) -> pp.SetRef[Entry] | None:
+        value: pp.SetRef[Entry] | None = self._get(9)
+        return value
+
+    @ten.setter
+    def ten(self, value: pp.SetView[Entry] | None) -> None:
+        self._set(9, value)
 
 
 class _Entry__Codec(pps.MessageCodec[Entry]):
@@ -252,8 +489,8 @@ class _Collections__Codec(pps.MessageCodec[Collections]):
         w.finish()
 
 
-_Entry = _Entry__Codec(Entry)
-_Collections = _Collections__Codec(Collections)
+_Entry = _Entry__Codec(Entry, EntryRef)
+_Collections = _Collections__Codec(Collections, CollectionsRef)
 
 _Collections__one = pps.ListCodec(pps.U32)
 _Collections__two = pps.ListCodec(pps.STRING)

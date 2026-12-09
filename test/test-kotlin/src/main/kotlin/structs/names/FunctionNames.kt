@@ -37,16 +37,16 @@ import io.github.protopacket.json.JsonWriter
  */
 class FunctionNames(
     /** A field named like a constructor. */
-    val new: Byte,
+    override val new: Byte,
     /** A field named like the function that decodes an encoded struct. */
-    val decode: Byte,
+    override val decode: Byte,
     /** A field named like the function that gets the bytes of an encoded struct. */
-    val asBytes: Byte,
+    override val asBytes: Byte,
     /** A field named like the function that gets the smaller of two values. */
-    val min: Byte,
+    override val min: Byte,
     /** A field named like the function that converts a value. */
-    val into: Byte,
-) : Packet, Comparable<FunctionNames> {
+    override val into: Byte,
+) : Packet, Comparable<FunctionNames>, FunctionNamesView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         new: Byte = this.new,
@@ -140,7 +140,16 @@ class FunctionNames(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<FunctionNames> = Named.struct(5, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<FunctionNames> =
+            Named.struct(
+                5,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    FunctionNamesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

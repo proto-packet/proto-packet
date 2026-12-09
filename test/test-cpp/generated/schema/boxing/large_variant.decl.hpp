@@ -6,6 +6,8 @@
 
 namespace boxing {
 
+class LargeVariantBuf;
+
 /// A variant with a boxed array larger than the stack of a test thread.
 ///
 /// ```pps
@@ -30,6 +32,101 @@ inline bool operator==(const LargeVariant& a, const LargeVariant& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const LargeVariant& a, const LargeVariant& b);
 
+/// A view of an encoded `LargeVariant`, whose bytes were checked like decoding.
+class LargeVariantRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LargeVariantRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LargeVariantRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `LargeVariant`.
+    LargeVariant decode() const;
+
+    /// Copies the bytes to a buf.
+    LargeVariantBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `Large` case, if the variant is it.
+    std::optional<std::span<const std::uint8_t, 4194304>> as_large() const noexcept;
+
+private:
+    friend class proto_packet::Result<LargeVariantRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    LargeVariantRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `LargeVariant` that owns its bytes, which were checked like decoding.
+class LargeVariantBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<LargeVariantBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `LargeVariant`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<LargeVariantBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    LargeVariantBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    LargeVariantRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `LargeVariant`.
+    LargeVariant decode() const;
+
+    /// Sets the variant to the `Large` case.
+    proto_packet::Error set_large(std::span<const std::uint8_t, 4194304> value);
+
+private:
+    friend class proto_packet::Result<LargeVariantBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    LargeVariantBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `LargeVariant` to encode, whose values can be borrowed.
+struct LargeVariantBuilder {
+    /// An array of 4 MiB.
+    struct Large {
+        std::span<const std::uint8_t, 4194304> value;
+    };
+
+    /// The case.
+    std::variant<Large> value;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -38,6 +135,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::boxing::LargeVariant> : VariantTraits {
     using Value = ::boxing::LargeVariant;
+    using Ref = ::boxing::LargeVariantRef;
+    using Builder = ::boxing::LargeVariantBuilder;
 
     static constexpr std::array<std::uint16_t, 1> tags = {1};
 
@@ -46,6 +145,9 @@ struct Type<::boxing::LargeVariant> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -32,12 +32,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class LargeMessage implements Packet, Comparable<LargeMessage> {
+public final class LargeMessage implements Packet, Comparable<LargeMessage>, LargeMessageView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<LargeMessage> CODEC =
-            Named.message(LargeMessage::decode, LargeMessage::readJson);
+            Named.message(LargeMessage::decode, LargeMessageRef::validate, LargeMessage::readJson);
 
     private static final Codec<ByteList> LARGE_CODEC = Lists.u8List(4194304);
     private ByteList large;

@@ -1,6 +1,9 @@
 mod gen_enum;
+mod gen_forms;
 mod gen_members;
 mod gen_message;
+mod gen_message_forms;
 mod gen_service;
 mod gen_struct;
+mod gen_struct_forms;
 mod gen_variant;

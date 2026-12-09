@@ -18,6 +18,67 @@ inline std::strong_ordering operator<=>(const Node& a, const Node& b) {
     return proto_packet::compare(a.next, b.next);
 }
 
+inline proto_packet::Result<NodeRef> NodeRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::Node>, NodeRef>(bytes);
+}
+
+inline Node NodeRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::Node>>(encoded_);
+}
+
+inline NodeBuf NodeRef::to_buf() const {
+    return proto_packet::codec::copied_buf<NodeBuf>(encoded_);
+}
+
+inline std::uint32_t NodeRef::value() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(0, 4));
+}
+
+inline std::optional<::boxing::NodeRef> NodeRef::next() const noexcept {
+    if ((encoded_[4] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Node>>>(proto_packet::codec::entry_at(encoded_.subspan(5), 1, 0));
+}
+
+inline proto_packet::Result<NodeMut> NodeMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::Node>, NodeMut>(bytes);
+}
+
+inline Node NodeMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error NodeMut::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<NodeBuf> NodeBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::Node>, NodeBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<NodeBuf> NodeBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::Node>, NodeBuf>(source);
+}
+
+inline Node NodeBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error NodeBuf::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error NodeBuf::set_next(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Node>>>(encoded_, 5, 1, 0, value, 4, 1U);
+}
+
+inline void NodeBuf::clear_next() {
+    proto_packet::codec::clear_entry(encoded_, 5, 1, 0, 4, 1U);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -105,6 +166,53 @@ inline Error Type<::boxing::Node>::read_json(JsonReader& in, Value& value, int l
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::boxing::Node>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 5); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[4], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(5), 1);
+    if (const Error error = check_entry_slot<Boxed<Type<::boxing::Node>>>(entries, (p[4] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::boxing::Node>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 1;
+    if (const Error error = measure_source<U32>(value.value, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<Boxed<Type<::boxing::Node>>>(value.next, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::Node>::write(const Builder& value, std::uint8_t* out) {
+    write_source<U32>(value.value, out);
+    out[4] = static_cast<std::uint8_t>((value.next ? 1U : 0U));
+    EntryWriter entries(out + 5, 1);
+    entries.end(write_slot_source<Boxed<Type<::boxing::Node>>>(value.next, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

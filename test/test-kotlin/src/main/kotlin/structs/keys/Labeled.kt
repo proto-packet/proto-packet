@@ -29,10 +29,10 @@ import messages.nested.Label
  */
 class Labeled(
     /** The message field, which is in the tail. */
-    val label: Label,
+    override val label: Label,
     /** The field in the header, which comes first in the bytes. */
-    val number: Byte,
-) : Packet, Comparable<Labeled> {
+    override val number: Byte,
+) : Packet, Comparable<Labeled>, LabeledView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(label: Label = this.label, number: Byte = this.number): Labeled =
         Labeled(label, number)
@@ -86,7 +86,14 @@ class Labeled(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Labeled> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Labeled> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> LabeledRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

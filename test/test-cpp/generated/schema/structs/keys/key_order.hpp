@@ -53,6 +53,129 @@ inline std::strong_ordering operator<=>(const KeyOrder& a, const KeyOrder& b) {
     return proto_packet::compare(a.labeled, b.labeled);
 }
 
+inline proto_packet::Result<KeyOrderRef> KeyOrderRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::keys::KeyOrder>, KeyOrderRef>(bytes);
+}
+
+inline KeyOrder KeyOrderRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::keys::KeyOrder>>(encoded_);
+}
+
+inline KeyOrderBuf KeyOrderRef::to_buf() const {
+    return proto_packet::codec::copied_buf<KeyOrderBuf>(encoded_);
+}
+
+inline proto_packet::MapRef<proto_packet::codec::I32, proto_packet::codec::U8> KeyOrderRef::signed_() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::I32, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 0));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::Char, proto_packet::codec::U8> KeyOrderRef::chars() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::Char, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 1));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::F32, proto_packet::codec::U8> KeyOrderRef::floats() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::F32, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 2));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::DateCodec, proto_packet::codec::U8> KeyOrderRef::dates() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::DateCodec, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 3));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::UuidCodec, proto_packet::codec::U8> KeyOrderRef::ids() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 4));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8> KeyOrderRef::lists() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 5));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8> KeyOrderRef::arrays() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 6));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8> KeyOrderRef::maps() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 7));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8> KeyOrderRef::pairs() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 8));
+}
+
+inline proto_packet::MapRef<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8> KeyOrderRef::labeled() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(0), 10, 9));
+}
+
+inline proto_packet::Result<KeyOrderMut> KeyOrderMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::keys::KeyOrder>, KeyOrderMut>(bytes);
+}
+
+inline KeyOrder KeyOrderMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Result<KeyOrderBuf> KeyOrderBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::keys::KeyOrder>, KeyOrderBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<KeyOrderBuf> KeyOrderBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::keys::KeyOrder>, KeyOrderBuf>(source);
+}
+
+inline KeyOrder KeyOrderBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_signed(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::I32, proto_packet::codec::U8>>(encoded_, 0, 10, 0, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_chars(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Char, proto_packet::codec::U8>>(encoded_, 0, 10, 1, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_floats(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::F32, proto_packet::codec::U8>>(encoded_, 0, 10, 2, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_dates(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::DateCodec, proto_packet::codec::U8>>(encoded_, 0, 10, 3, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_ids(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::U8>>(encoded_, 0, 10, 4, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_lists(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8>>(encoded_, 0, 10, 5, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_arrays(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8>>(encoded_, 0, 10, 6, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_maps(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8>>(encoded_, 0, 10, 7, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_pairs(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8>>(encoded_, 0, 10, 8, value);
+}
+
+template <typename S>
+proto_packet::Error KeyOrderBuf::set_labeled(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8>>(encoded_, 0, 10, 9, value);
+}
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {
@@ -252,6 +375,104 @@ inline Error Type<::structs::keys::KeyOrder>::read_json(JsonReader& in, Value& v
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::keys::KeyOrder>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 36); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(0), 10);
+    if (const Error error = check_entry<MapCodec<I32, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<Char, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<F32, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<DateCodec, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<UuidCodec, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<List<U8>, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<Array<U16, 2>, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<MapCodec<U8, U8>, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<Type<::structs::keys::Pair>, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<MapCodec<Type<::structs::keys::Labeled>, U8>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::keys::KeyOrder>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 36;
+    if (const Error error = measure_source<MapCodec<I32, U8>>(value.signed_, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<Char, U8>>(value.chars, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<F32, U8>>(value.floats, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<DateCodec, U8>>(value.dates, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<UuidCodec, U8>>(value.ids, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<List<U8>, U8>>(value.lists, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<Array<U16, 2>, U8>>(value.arrays, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<MapCodec<U8, U8>, U8>>(value.maps, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<Type<::structs::keys::Pair>, U8>>(value.pairs, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<MapCodec<Type<::structs::keys::Labeled>, U8>>(value.labeled, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::keys::KeyOrder>::write(const Builder& value, std::uint8_t* out) {
+    EntryWriter entries(out, 10);
+    entries.end(write_source<MapCodec<I32, U8>>(value.signed_, entries.out()));
+    entries.end(write_source<MapCodec<Char, U8>>(value.chars, entries.out()));
+    entries.end(write_source<MapCodec<F32, U8>>(value.floats, entries.out()));
+    entries.end(write_source<MapCodec<DateCodec, U8>>(value.dates, entries.out()));
+    entries.end(write_source<MapCodec<UuidCodec, U8>>(value.ids, entries.out()));
+    entries.end(write_source<MapCodec<List<U8>, U8>>(value.lists, entries.out()));
+    entries.end(write_source<MapCodec<Array<U16, 2>, U8>>(value.arrays, entries.out()));
+    entries.end(write_source<MapCodec<MapCodec<U8, U8>, U8>>(value.maps, entries.out()));
+    entries.end(write_source<MapCodec<Type<::structs::keys::Pair>, U8>>(value.pairs, entries.out()));
+    entries.end(write_source<MapCodec<Type<::structs::keys::Labeled>, U8>>(value.labeled, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

@@ -293,6 +293,397 @@ func (v *BitsetFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// BitsetFieldsRef is a view of the encoded bytes of a [BitsetFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type BitsetFieldsRef []byte
+
+// NewBitsetFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewBitsetFieldsRef(b []byte) (BitsetFieldsRef, error) {
+	if err := BitsetFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return BitsetFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r BitsetFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 1, 3); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[0], 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckBits(protopacket.Element(r[1:], 4, 0)); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[0], 0) {
+		if err := protopacket.CheckBits(protopacket.Element(r[1:], 4, 1)); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckEmpty(protopacket.Element(r[1:], 4, 1)); err != nil {
+		return err
+	}
+	if s0 := protopacket.Element(r[1:], 4, 2); len(s0) > 0 {
+		count0, err := protopacket.ListCount(s0)
+		if err != nil {
+			return err
+		}
+		for i0 := range count0 {
+			if err := protopacket.CheckBits(protopacket.Element(s0[4:], count0, i0)); err != nil {
+				return err
+			}
+		}
+	}
+	if s1 := protopacket.Element(r[1:], 4, 3); len(s1) > 0 {
+		keys1, values1, err := protopacket.MapKeys(s1)
+		if err != nil {
+			return err
+		}
+		var key1 []protopacket.Bitset
+		if s2 := keys1; len(s2) > 0 {
+			count2, err := protopacket.ListCount(s2)
+			if err != nil {
+				return err
+			}
+			key1 = make([]protopacket.Bitset, count2)
+			for i2 := range key1 {
+				if err := protopacket.DecodeBitset(protopacket.Element(s2[4:], count2, i2), &key1[i2]); err != nil {
+					return err
+				}
+			}
+		}
+		count1 := len(key1)
+		if err := protopacket.CheckEnds(values1, count1); err != nil {
+			return err
+		}
+		for i1 := range count1 {
+			if err := protopacket.CheckBits(protopacket.Element(values1, count1, i1)); err != nil {
+				return err
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key1, protopacket.Bitset.Compare) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r BitsetFieldsRef) One() protopacket.Bitset {
+	return protopacket.ReadBitset(protopacket.Element(r[1:], 4, 0))
+}
+
+// Two gets the field `two`, if it is present.
+func (r BitsetFieldsRef) Two() protopacket.Option[protopacket.Bitset] {
+	if !protopacket.GetBit(r[0], 0) {
+		return protopacket.None[protopacket.Bitset]()
+	}
+	return protopacket.Some(protopacket.ReadBitset(protopacket.Element(r[1:], 4, 1)))
+}
+
+// Three gets the field `three`.
+func (r BitsetFieldsRef) Three() protopacket.ListRef[protopacket.Bitset] {
+	return protopacket.NewListRef(protopacket.Element(r[1:], 4, 2), protopacket.SizeVariable, protopacket.ReadBitset)
+}
+
+// Four gets the field `four`.
+func (r BitsetFieldsRef) Four() protopacket.MapRef[protopacket.Bitset, protopacket.Bitset] {
+	return protopacket.NewMapRef(protopacket.Element(r[1:], 4, 3), protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadBitset, protopacket.ReadBitset, protopacket.Bitset.Compare)
+}
+
+// Decode decodes the struct.
+func (r BitsetFieldsRef) Decode() BitsetFields {
+	var v BitsetFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r BitsetFieldsRef) Buf() BitsetFieldsBuf {
+	return BitsetFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r BitsetFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r BitsetFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// BitsetFieldsBuf owns the encoded bytes of a [BitsetFields], which its setters change.
+type BitsetFieldsBuf struct {
+	b []byte
+}
+
+// NewBitsetFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewBitsetFieldsBuf(b []byte) (BitsetFieldsBuf, error) {
+	r, err := NewBitsetFieldsRef(b)
+	if err != nil {
+		return BitsetFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// BitsetFieldsBufOf encodes the struct into a buf.
+func BitsetFieldsBufOf(v *BitsetFields) (BitsetFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return BitsetFieldsBuf{}, err
+	}
+	return BitsetFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *BitsetFieldsBuf) Ref() BitsetFieldsRef {
+	return BitsetFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *BitsetFieldsBuf) Decode() BitsetFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *BitsetFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *BitsetFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *BitsetFieldsBuf) SetOne(v protopacket.Bitset) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bitset(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 3, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *BitsetFieldsBuf) SetTwo(v protopacket.Option[protopacket.Bitset]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Bitset(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 3, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 0, v.Valid)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *BitsetFieldsBuf) SetThree(v []protopacket.Bitset) error {
+	e := protopacket.FieldEncoder(nil)
+	if count0 := len(v); count0 > 0 {
+		start0 := e.Len()
+		e.Count(count0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range count0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			e.Bitset(v[i0])
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 3, 2, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *BitsetFieldsBuf) SetFour(v map[protopacket.Bitset]protopacket.Bitset) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Bitset.Compare)
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		if count1 := count0; count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				e.Bitset(ents0[i1].Key)
+			}
+			e.Limit(start1)
+		}
+		e.End(start0, 0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range ents0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			e.Bitset(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 3, 3, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// BitsetFieldsMut is a view of the encoded bytes of a [BitsetFields], which sets its fixed-size fields in place.
+type BitsetFieldsMut []byte
+
+// NewBitsetFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewBitsetFieldsMut(b []byte) (BitsetFieldsMut, error) {
+	if err := BitsetFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return BitsetFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m BitsetFieldsMut) Ref() BitsetFieldsRef {
+	return BitsetFieldsRef(m)
+}
+
+// BitsetFieldsBuilder has the fields of a [BitsetFields], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type BitsetFieldsBuilder struct {
+	// A bitset field.
+	One protopacket.Bitset
+
+	// An optional bitset field.
+	Two protopacket.Option[protopacket.Bitset]
+
+	// A list of bitsets.
+	Three protopacket.Elements[protopacket.Bitset]
+
+	// A map of bitset keys & values.
+	Four protopacket.Entries[protopacket.Bitset, protopacket.Bitset]
+}
+
+// MarshalBinary encodes the struct.
+func (v *BitsetFieldsBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *BitsetFieldsBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *BitsetFieldsBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	e.Uint8(protopacket.Bit(v.Two.Valid, 0))
+	ends := e.Reserve(12)
+	e.Bitset(v.One)
+	e.End(ends, 0)
+	if v.Two.Valid {
+		e.Bitset(v.Two.Value)
+	}
+	e.End(ends, 1)
+	if count0 := protopacket.Len(v.Three); count0 > 0 {
+		start0 := e.Len()
+		e.Count(count0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range count0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			el0 := v.Three.At(i0)
+			e.Bitset(el0)
+		}
+		e.Limit(start0)
+	}
+	e.End(ends, 2)
+	count1 := protopacket.Len(v.Four)
+	compare1 := protopacket.Bitset.Compare
+	order1, ok1 := protopacket.Order(count1, func(i, j int) int {
+		return compare1(v.Four.Key(i), v.Four.Key(j))
+	})
+	if !ok1 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count1 > 0 {
+		start1 := e.Reserve(4)
+		if count2 := count1; count2 > 0 {
+			start2 := e.Len()
+			e.Count(count2)
+			ends2 := e.Reserve(4 * (count2 - 1))
+			for i2 := range count2 {
+				if i2 > 0 {
+					e.End(ends2, i2-1)
+				}
+				el2 := v.Four.Key(protopacket.At(order1, i2))
+				e.Bitset(el2)
+			}
+			e.Limit(start2)
+		}
+		e.End(start1, 0)
+		ends1 := e.Reserve(4 * (count1 - 1))
+		for i1 := range count1 {
+			if i1 > 0 {
+				e.End(ends1, i1-1)
+			}
+			el1 := v.Four.Value(protopacket.At(order1, i1))
+			e.Bitset(el1)
+		}
+		e.Limit(start1)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// BitsetFieldsBuilderOf gets the builder of the struct, which reads its fields.
+func BitsetFieldsBuilderOf(v *BitsetFields) BitsetFieldsBuilder {
+	var b BitsetFieldsBuilder
+	b.One = v.One
+	b.Two = v.Two
+	b.Three = protopacket.Slice[protopacket.Bitset](v.Three)
+	b.Four = protopacket.EntriesOf(v.Four)
+	return b
+}
+
 // A message with a bitset field.
 //
 //	message BitsetMessage {
@@ -430,6 +821,130 @@ func (v *BitsetMessage) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// BitsetMessageRef is a view of the encoded bytes of a [BitsetMessage], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type BitsetMessageRef []byte
+
+// NewBitsetMessageRef checks the bytes of a message like its decoding, & views them.
+func NewBitsetMessageRef(b []byte) (BitsetMessageRef, error) {
+	if err := BitsetMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return BitsetMessageRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r BitsetMessageRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckBits(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r BitsetMessageRef) One() protopacket.Option[protopacket.Bitset] {
+	return protopacket.ReadField(r, 1, protopacket.ReadBitset)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r BitsetMessageRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1)
+}
+
+// Decode decodes the message.
+func (r BitsetMessageRef) Decode() BitsetMessage {
+	var v BitsetMessage
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r BitsetMessageRef) Buf() BitsetMessageBuf {
+	return BitsetMessageBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r BitsetMessageRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r BitsetMessageRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// BitsetMessageBuf owns the encoded bytes of a [BitsetMessage], which its setters change.
+type BitsetMessageBuf struct {
+	b []byte
+}
+
+// NewBitsetMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewBitsetMessageBuf(b []byte) (BitsetMessageBuf, error) {
+	r, err := NewBitsetMessageRef(b)
+	if err != nil {
+		return BitsetMessageBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// BitsetMessageBufOf encodes the message into a buf.
+func BitsetMessageBufOf(v *BitsetMessage) (BitsetMessageBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return BitsetMessageBuf{}, err
+	}
+	return BitsetMessageBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *BitsetMessageBuf) Ref() BitsetMessageRef {
+	return BitsetMessageRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *BitsetMessageBuf) Decode() BitsetMessage {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *BitsetMessageBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *BitsetMessageBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *BitsetMessageBuf) SetOne(v protopacket.Option[protopacket.Bitset]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Bitset(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }
 
 // A variant with a bitset case.
@@ -583,4 +1098,125 @@ func DecodeBitsetVariantJSON(r *protopacket.JSONReader, dst *BitsetVariant) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// BitsetVariantRef is a view of the encoded bytes of a [BitsetVariant], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type BitsetVariantRef []byte
+
+// NewBitsetVariantRef checks the bytes of a variant like its decoding, & views them.
+func NewBitsetVariantRef(b []byte) (BitsetVariantRef, error) {
+	if err := BitsetVariantRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return BitsetVariantRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r BitsetVariantRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckBits(b); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r BitsetVariantRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r BitsetVariantRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Bits gets the value of the case `Bits`, if it is the case.
+func (r BitsetVariantRef) Bits() (value protopacket.Bitset, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadBitset(r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r BitsetVariantRef) Decode() BitsetVariant {
+	var v BitsetVariant
+	protopacket.Must(DecodeBitsetVariantPacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r BitsetVariantRef) Buf() BitsetVariantBuf {
+	return BitsetVariantBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r BitsetVariantRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r BitsetVariantRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// BitsetVariantBuf owns the encoded bytes of a [BitsetVariant], which its setters change.
+type BitsetVariantBuf struct {
+	b []byte
+}
+
+// NewBitsetVariantBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewBitsetVariantBuf(b []byte) (BitsetVariantBuf, error) {
+	r, err := NewBitsetVariantRef(b)
+	if err != nil {
+		return BitsetVariantBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// BitsetVariantBufOf encodes the variant into a buf.
+func BitsetVariantBufOf(v BitsetVariant) (BitsetVariantBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return BitsetVariantBuf{}, err
+	}
+	return BitsetVariantBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *BitsetVariantBuf) Ref() BitsetVariantRef {
+	return BitsetVariantRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *BitsetVariantBuf) Decode() BitsetVariant {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *BitsetVariantBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *BitsetVariantBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetBits sets the case `Bits`.
+func (b *BitsetVariantBuf) SetBits(v protopacket.Bitset) error {
+	set, err := protopacket.MarshalVariant(&BitsetVariantBits{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

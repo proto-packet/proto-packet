@@ -3,21 +3,21 @@ use crate::{Docs, FieldLayout, FieldPresence, StructBit, StructLayout};
 use proto_packet_tree::{Struct, StructField, TypeTag, WithFieldName, WithTypeTag};
 
 /// A field of a struct, while its code is generated.
-struct Member<'a> {
+pub(super) struct Member<'a> {
     /// The field.
-    field: &'a StructField,
+    pub(super) field: &'a StructField,
 
     /// The name in the code.
-    name: String,
+    pub(super) name: String,
 
     /// The type, without the `option` of an optional field.
-    type_tag: &'a TypeTag,
+    pub(super) type_tag: &'a TypeTag,
 
     /// The layout.
-    layout: FieldLayout,
+    pub(super) layout: FieldLayout,
 
     /// How it tells that it is present.
-    presence: FieldPresence,
+    pub(super) presence: FieldPresence,
 }
 
 impl Member<'_> {
@@ -94,8 +94,11 @@ impl FileContext<'_> {
             })
             .collect();
         code.array("fields: ", fields.as_slice(), ",");
+        let reference: String = self.generator().form_name(structure, "Ref");
+        code.line(format!("ref: () => {reference},"));
         self.gen_struct_write(&mut code, members.as_slice(), &layout);
         self.gen_struct_read(&mut code, members.as_slice(), &layout);
+        self.gen_struct_check(&mut code, members.as_slice(), &layout);
         self.gen_struct_compare(&mut code, members.as_slice());
         self.gen_struct_to_json(&mut code, members.as_slice());
         self.gen_struct_read_fields(&mut code, members.as_slice());
@@ -104,7 +107,11 @@ impl FileContext<'_> {
     }
 
     /// Gets the members of the fields of the `structure` with its `layout`.
-    fn struct_members<'a>(&self, structure: &'a Struct, layout: &StructLayout) -> Vec<Member<'a>> {
+    pub(super) fn struct_members<'a>(
+        &self,
+        structure: &'a Struct,
+        layout: &StructLayout,
+    ) -> Vec<Member<'a>> {
         structure
             .fields()
             .iter()
@@ -350,6 +357,188 @@ impl FileContext<'_> {
             format!("t{}", index + 1)
         };
         (start, end)
+    }
+}
+
+/// A statement of the `check` function of a struct: a check, & what is checked when it is false.
+struct CheckStatement {
+    /// The test of an `if`, when there is one.
+    test: Option<String>,
+
+    /// The check when the test is true, or always when there is no test.
+    then: Option<ScriptExpr>,
+
+    /// The check when the test is false.
+    otherwise: Option<ScriptExpr>,
+}
+
+impl CheckStatement {
+    //! Properties
+
+    /// Gets the text of the statement on one line, to find the names it uses.
+    fn flat(&self) -> String {
+        [
+            self.test.clone(),
+            self.then.as_ref().map(ScriptExpr::flat),
+            self.otherwise.as_ref().map(ScriptExpr::flat),
+        ]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<String>>()
+        .join(" ")
+    }
+}
+
+impl FileContext<'_> {
+    //! Struct Checks
+
+    /// Writes the `check` function of a struct with the `members` & the `layout`.
+    ///
+    /// # Note
+    /// - The bytes are checked like `read` checks them, without reading the values.
+    /// - A value that every value of its size is valid for isn't checked.
+    fn gen_struct_check(
+        &mut self,
+        code: &mut ScriptCode,
+        members: &[Member],
+        layout: &StructLayout,
+    ) {
+        let statements: Vec<CheckStatement> = members
+            .iter()
+            .filter_map(|member: &Member| self.check_field(member, layout))
+            .collect();
+        let flat: Vec<String> = statements.iter().map(CheckStatement::flat).collect();
+        let is_fixed: bool = layout.is_fixed_size();
+        let ends_count: usize = layout.ends_count();
+        let used_ends: Vec<usize> = (1..=ends_count)
+            .filter(|index: &usize| {
+                let name: String = format!("t{index}");
+                flat.iter()
+                    .any(|text: &String| Self::uses(text.as_str(), name.as_str()))
+            })
+            .collect();
+        let unused_bits: Option<(usize, usize)> = layout.partial_bits_byte();
+        let has_checks: bool = !statements.is_empty() || !is_fixed || unused_bits.is_some();
+        code.open(format!(
+            "check({}, {}, {}, levels) {{",
+            Self::param("r", has_checks),
+            Self::param("start", has_checks),
+            Self::param("end", !is_fixed),
+        ));
+        code.line("pp.checkLevels(levels);");
+        if !is_fixed {
+            let ends_offset: usize = layout.ends_offset();
+            if used_ends.is_empty() {
+                code.line(format!("r.tail(start, end, {ends_offset}, {ends_count});"));
+            } else {
+                code.line(format!(
+                    "const ends = r.tail(start, end, {ends_offset}, {ends_count});"
+                ));
+            }
+            for index in used_ends {
+                code.line(format!("const t{index} = r.end(ends, {});", index - 1));
+            }
+        }
+        if let Some((last, used)) = unused_bits {
+            code.line(format!(
+                "r.unused({}, {used});",
+                Self::offset("start", last)
+            ));
+        }
+        for statement in statements {
+            match (statement.test, statement.then, statement.otherwise) {
+                (None, Some(then), _) => code.expr("", &then, ";"),
+                (Some(test), then, otherwise) => {
+                    let test: String = match &then {
+                        Some(_) => test,
+                        None => format!("!{test}"),
+                    };
+                    code.open_if(test.as_str());
+                    if let Some(then) = &then {
+                        code.expr("", then, ";");
+                    }
+                    if let Some(otherwise) = &otherwise {
+                        if then.is_some() {
+                            code.reopen("} else {");
+                        }
+                        code.expr("", otherwise, ";");
+                    }
+                    code.close("}");
+                }
+                (None, None, _) => {}
+            }
+        }
+        code.close("},");
+    }
+
+    /// Checks if the `text` uses the `name`, as a whole word.
+    fn uses(text: &str, name: &str) -> bool {
+        text.match_indices(name).any(|(index, _): (usize, &str)| {
+            let before: Option<char> = text[..index].chars().next_back();
+            let after: Option<char> = text[index + name.len()..].chars().next();
+            let is_part = |c: Option<char>| -> bool {
+                c.is_some_and(|c: char| c.is_ascii_alphanumeric() || c == '_' || c == '$')
+            };
+            !is_part(before) && !is_part(after)
+        })
+    }
+
+    /// Gets the statement that checks the field of the `member` of a struct with the `layout`.
+    ///
+    /// # Note
+    /// - A present field is checked like `read`, & an absent one to be zeros, a 0 bit or empty.
+    fn check_field(&mut self, member: &Member, layout: &StructLayout) -> Option<CheckStatement> {
+        let type_tag: &TypeTag = member.type_tag;
+        let (start, end, check, absent): (String, String, Option<ScriptExpr>, String) =
+            match member.layout {
+                FieldLayout::Bytes { offset, size } => {
+                    let start: String = Self::offset("start", offset);
+                    let end: String = Self::offset("start", offset + size);
+                    let check: Option<ScriptExpr> =
+                        self.check_value(type_tag, start.as_str(), end.as_str());
+                    let absent: String = format!("r.absent({start}, {size})");
+                    (start, end, check, absent)
+                }
+                FieldLayout::Bit { offset, bit } => {
+                    let start: String = Self::offset("start", offset);
+                    let absent: String = format!("r.absentBit({start}, {bit})");
+                    (start.clone(), start, None, absent)
+                }
+                FieldLayout::Tail { index, .. } => {
+                    let (start, end): (String, String) = Self::entry(layout, index);
+                    let check: Option<ScriptExpr> =
+                        self.check_value(type_tag, start.as_str(), end.as_str());
+                    let absent: String = format!("r.empty({start}, {end})");
+                    (start, end, check, absent)
+                }
+            };
+        let (test, then, otherwise): (String, Option<ScriptExpr>, Option<ScriptExpr>) =
+            match member.presence {
+                FieldPresence::Required => {
+                    return check.map(|check: ScriptExpr| CheckStatement {
+                        test: None,
+                        then: Some(check),
+                        otherwise: None,
+                    });
+                }
+                FieldPresence::Bit { offset, bit } => {
+                    let test: String = format!("r.bit({}, {bit})", Self::offset("start", offset));
+                    (test, check, Some(ScriptExpr::text(absent)))
+                }
+                FieldPresence::Zero => {
+                    check.as_ref()?;
+                    (format!("!r.isZero({start}, {end})"), check, None)
+                }
+                FieldPresence::Empty => {
+                    check.as_ref()?;
+                    (format!("{start} !== {end}"), check, None)
+                }
+            };
+        Some(CheckStatement {
+            test: Some(test),
+            then,
+            otherwise,
+        })
     }
 }
 

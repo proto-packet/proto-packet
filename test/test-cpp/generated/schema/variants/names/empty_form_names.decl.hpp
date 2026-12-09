@@ -6,6 +6,8 @@
 
 namespace variants::names {
 
+class EmptyFormNamesBuf;
+
 /// A variant with cases without values named like the forms of a type.
 ///
 /// ```pps
@@ -34,6 +36,108 @@ inline bool operator==(const EmptyFormNames& a, const EmptyFormNames& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const EmptyFormNames& a, const EmptyFormNames& b);
 
+/// A view of an encoded `EmptyFormNames`, whose bytes were checked like decoding.
+class EmptyFormNamesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EmptyFormNamesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EmptyFormNamesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `EmptyFormNames`.
+    EmptyFormNames decode() const;
+
+    /// Copies the bytes to a buf.
+    EmptyFormNamesBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Checks if the variant is the `Ref` case.
+    bool is_ref() const noexcept;
+
+    /// Checks if the variant is the `View` case.
+    bool is_view() const noexcept;
+
+private:
+    friend class proto_packet::Result<EmptyFormNamesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EmptyFormNamesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `EmptyFormNames` that owns its bytes, which were checked like decoding.
+class EmptyFormNamesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EmptyFormNamesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `EmptyFormNames`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<EmptyFormNamesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EmptyFormNamesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    EmptyFormNamesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `EmptyFormNames`.
+    EmptyFormNames decode() const;
+
+    /// Sets the variant to the `Ref` case.
+    void set_ref();
+
+    /// Sets the variant to the `View` case.
+    void set_view();
+
+private:
+    friend class proto_packet::Result<EmptyFormNamesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    EmptyFormNamesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `EmptyFormNames` to encode, whose values can be borrowed.
+struct EmptyFormNamesBuilder {
+    /// A case named like the ref of a type.
+    struct Ref {};
+
+    /// A case named like the view of a type.
+    struct View {};
+
+    /// The case.
+    std::variant<Ref, View> value;
+};
+
 } // namespace variants::names
 
 namespace proto_packet::codec {
@@ -42,6 +146,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::names::EmptyFormNames> : VariantTraits {
     using Value = ::variants::names::EmptyFormNames;
+    using Ref = ::variants::names::EmptyFormNamesRef;
+    using Builder = ::variants::names::EmptyFormNamesBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
 
@@ -50,6 +156,9 @@ struct Type<::variants::names::EmptyFormNames> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

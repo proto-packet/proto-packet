@@ -9,6 +9,8 @@
 
 namespace enums::fields {
 
+class EnumMessageBuf;
+
 /// A message with enum fields.
 ///
 /// ```pps
@@ -43,14 +45,132 @@ inline bool operator==(const EnumMessage& a, const EnumMessage& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const EnumMessage& a, const EnumMessage& b);
 
+/// A view of an encoded `EnumMessage`, whose bytes were checked like decoding.
+class EnumMessageRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EnumMessageRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EnumMessageRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `EnumMessage`.
+    EnumMessage decode() const;
+
+    /// Copies the bytes to a buf.
+    EnumMessageBuf to_buf() const;
+
+    /// An enum field.
+    std::optional<::enums::colors::Color> one() const noexcept;
+
+    /// A list of enums.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Color>>> two() const noexcept;
+
+    /// A map of enum keys & values.
+    std::optional<proto_packet::MapRef<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<EnumMessageRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EnumMessageRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `EnumMessage` that owns its bytes, which were checked like decoding.
+class EnumMessageBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EnumMessageBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `EnumMessage`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<EnumMessageBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EnumMessageBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    EnumMessageRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `EnumMessage`.
+    EnumMessage decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(::enums::colors::Color value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+private:
+    friend class proto_packet::Result<EnumMessageBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    EnumMessageBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `EnumMessage` to encode, whose values can be borrowed.
+struct EnumMessageBuilder {
+    /// An enum field.
+    std::optional<::enums::colors::Color> one;
+
+    /// A list of enums.
+    std::optional<proto_packet::build::List<::enums::colors::Color>> two;
+
+    /// A map of enum keys & values.
+    std::optional<proto_packet::build::Map<::enums::colors::Color, ::enums::colors::Level>> three;
+};
+
 } // namespace enums::fields
 
 namespace proto_packet::codec {
 
 /// The codec of `EnumMessage`.
 template <>
-struct Type<::enums::fields::EnumMessage> : Traits {
+struct Type<::enums::fields::EnumMessage> : MessageTraits {
     using Value = ::enums::fields::EnumMessage;
+    using Ref = ::enums::fields::EnumMessageRef;
+    using Builder = ::enums::fields::EnumMessageBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
 
@@ -59,6 +179,9 @@ struct Type<::enums::fields::EnumMessage> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

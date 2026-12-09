@@ -30,11 +30,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Vec3 implements Packet, Comparable<Vec3> {
+public final class Vec3 implements Packet, Comparable<Vec3>, Vec3View {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Vec3> CODEC = Named.struct(8, Vec3::decode, Vec3::readJson);
+    public static final Codec<Vec3> CODEC =
+            Named.struct(8, Vec3::decode, Vec3Ref::validate, Vec3::readJson);
 
     private int first;
     private int default_;

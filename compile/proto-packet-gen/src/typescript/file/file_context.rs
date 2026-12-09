@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 ///
 /// # Note
 /// - It holds the names of the module: its types, its imports & the codecs of its composite types.
-/// - The names of its types include the interface & the class of each service.
+/// - The names of its types include the interface & the class of each service, & the forms.
 /// - An imported type has its own name, or its mod path & its name when that is taken.
 #[must_use]
 #[derive(Debug)]
@@ -21,10 +21,20 @@ pub(crate) struct FileContext<'a> {
     pub(super) schema_file: &'a SchemaFile,
     pub(super) local_names: BTreeMap<&'a str, String>,
     pub(super) names: BTreeSet<String>,
-    pub(super) imports: BTreeMap<String, BTreeMap<String, String>>,
+    pub(super) imports: BTreeMap<String, BTreeMap<String, Import>>,
     pub(super) import_names: BTreeMap<String, String>,
     pub(super) codecs: Vec<(String, &'static str, Vec<String>)>,
     pub(super) codec_names: HashMap<TypeTag, String>,
+}
+
+/// A name imported from another module.
+#[derive(Clone, Debug)]
+pub(crate) struct Import {
+    /// The name in this module.
+    pub(super) alias: String,
+
+    /// Whether only its type is used. (ex: a view interface)
+    pub(super) is_type: bool,
 }
 
 impl<'a> FileContext<'a> {
@@ -109,12 +119,49 @@ impl FileContext<'_> {
         };
         let alias: String = self.import_alias(mod_path, type_name.as_str());
         let path: String = self.generator.import_path(self.mod_path, mod_path);
+        let import: Import = Import {
+            alias: alias.clone(),
+            is_type: false,
+        };
         self.imports
             .entry(path)
             .or_default()
-            .insert(type_name, alias.clone());
+            .insert(type_name, import);
         self.import_names
             .insert(name.value().to_string(), alias.clone());
+        alias
+    }
+
+    /// Gets the name in this module of the form with the `suffix` of the type with the `name`.
+    ///
+    /// # Note
+    /// - The form of a type of another module is imported for its type only. (ex: `PointRef`)
+    pub(crate) fn named_form(&mut self, name: QualifiedNameRef<'_>, suffix: &str) -> String {
+        let form_name: String = match self.project.type_dec_with_name(name) {
+            Some(type_dec) => self.generator.form_name(type_dec, suffix),
+            None => format!("{}{suffix}", name.type_name().value()),
+        };
+        let Some(mod_path) = name.mod_path() else {
+            return form_name;
+        };
+        if mod_path.value() == self.mod_path.value() {
+            return form_name;
+        }
+        let key: String = format!("{}#{suffix}", name.value());
+        if let Some(imported) = self.import_names.get(key.as_str()) {
+            return imported.clone();
+        }
+        let alias: String = self.import_alias(mod_path, form_name.as_str());
+        let path: String = self.generator.import_path(self.mod_path, mod_path);
+        let import: Import = Import {
+            alias: alias.clone(),
+            is_type: true,
+        };
+        self.imports
+            .entry(path)
+            .or_default()
+            .insert(form_name, import);
+        self.import_names.insert(key, alias.clone());
         alias
     }
 

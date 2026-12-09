@@ -29,12 +29,12 @@ import java.util.List;
  * }
  * }</pre>
  */
-public final class Tree implements Packet, Comparable<Tree> {
+public final class Tree implements Packet, Comparable<Tree>, TreeView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Tree> CODEC =
-            Named.struct(Codec.VARIABLE, Tree::decode, Tree::readJson);
+            Named.struct(Codec.VARIABLE, Tree::decode, TreeRef::validate, Tree::readJson);
 
     private static final Codec<List<Tree>> CHILDREN_CODEC = Containers.list(Tree.CODEC);
     private int value;

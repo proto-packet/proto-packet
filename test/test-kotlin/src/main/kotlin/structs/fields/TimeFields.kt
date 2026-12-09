@@ -42,16 +42,16 @@ import io.github.protopacket.types.Nanotime
  */
 class TimeFields(
     /** A `nanotime` field. */
-    val one: Nanotime,
+    override val one: Nanotime,
     /** A `microtime` field. */
-    val two: Microtime,
+    override val two: Microtime,
     /** A `millitime` field. */
-    val three: Millitime,
+    override val three: Millitime,
     /** A `date` field. */
-    val four: Date,
+    override val four: Date,
     /** A `duration` field. */
-    val five: Duration,
-) : Packet, Comparable<TimeFields> {
+    override val five: Duration,
+) : Packet, Comparable<TimeFields>, TimeFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Nanotime = this.one,
@@ -145,7 +145,16 @@ class TimeFields(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<TimeFields> = Named.struct(36, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<TimeFields> =
+            Named.struct(
+                36,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    TimeFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

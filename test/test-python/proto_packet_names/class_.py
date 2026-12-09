@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -25,6 +26,45 @@ class None_(pp.Struct):
     """A field named like a Python keyword."""
 
 
+class None_View(typing.Protocol):
+    """The fields of a `None_`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def from_(self) -> int: ...
+
+
+class None_Ref(pp.StructRef[None_]):
+    """The encoded bytes of a `None_`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def from_(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class None_Mut(pp.StructMut[None_], None_Ref):
+    """The encoded bytes of a `None_` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def from_(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @from_.setter
+    def from_(self, value: int) -> None:
+        self._set(0, value)
+
+
+class None_Buf(pp.StructBuf[None_, None_View], None_Mut):
+    """The owned encoded bytes of a `None_`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _None___Codec(pps.StructCodec[None_]):
     __slots__ = ()
 
@@ -39,10 +79,10 @@ class _None___Codec(pps.StructCodec[None_]):
         out += _None___S0.pack(v.from_)
 
 
-_None_ = _None___Codec(None_, 1)
+_None_ = _None___Codec(None_, None_Ref, 1)
 
 _None___S0 = struct.Struct("<B")
 
 _None_.define(
-    pps.Field("from", "from_", pps.U8),
+    pps.Field("from", "from_", pps.U8, at=0),
 )

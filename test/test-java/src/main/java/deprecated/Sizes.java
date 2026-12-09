@@ -33,12 +33,12 @@ import java.util.List;
  * }
  * }</pre>
  */
-public final class Sizes implements Packet, Comparable<Sizes> {
+public final class Sizes implements Packet, Comparable<Sizes>, SizesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Sizes> CODEC =
-            Named.struct(Codec.VARIABLE, Sizes::decode, Sizes::readJson);
+            Named.struct(Codec.VARIABLE, Sizes::decode, SizesRef::validate, Sizes::readJson);
 
     private static final Codec<List<String>> OLD_NAMES_CODEC = Containers.list(Scalars.STRING);
     private byte width;

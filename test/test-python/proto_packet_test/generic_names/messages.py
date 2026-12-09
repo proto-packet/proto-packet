@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -24,6 +25,39 @@ class A(pp.Message):
     """A field."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class AView(typing.Protocol):
+    """The fields of a `A`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> int | None: ...
+
+
+class ARef(pp.MessageRef[A]):
+    """The encoded bytes of a `A`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+
+class ABuf(pp.MessageBuf[A, AView], ARef):
+    """The owned encoded bytes of a `A`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: int | None) -> None:
+        self._set(0, value)
 
 
 class _A__Codec(pps.MessageCodec[A]):
@@ -55,7 +89,7 @@ class _A__Codec(pps.MessageCodec[A]):
         w.finish()
 
 
-_A = _A__Codec(A)
+_A = _A__Codec(A, ARef)
 
 _A.define(
     pps.Field("one", "one", pps.U8, tag=1),

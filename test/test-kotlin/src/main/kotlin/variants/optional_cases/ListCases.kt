@@ -36,16 +36,31 @@ import java.util.SortedMap
  * }
  * ```
  */
-sealed interface ListCases : Packet, Comparable<ListCases> {
+sealed interface ListCases : Packet, Comparable<ListCases>, ListCasesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asOne(): Optional<ByteList>? =
+        (this as? One)?.let { Optional.ofNullable(it.value) }
+
+    override fun asTwo(): Optional<ByteList>? =
+        (this as? Two)?.let { Optional.ofNullable(it.value) }
+
+    override fun asThree(): Optional<SortedMap<String, Byte>>? =
+        (this as? Three)?.let { Optional.ofNullable(it.value) }
 
     override fun compareTo(other: ListCases): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ListCases> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ListCases> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> ListCasesRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

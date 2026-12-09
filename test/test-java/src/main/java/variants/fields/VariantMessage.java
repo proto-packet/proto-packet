@@ -41,12 +41,14 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class VariantMessage implements Packet, Comparable<VariantMessage> {
+public final class VariantMessage
+        implements Packet, Comparable<VariantMessage>, VariantMessageView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<VariantMessage> CODEC =
-            Named.message(VariantMessage::decode, VariantMessage::readJson);
+            Named.message(
+                    VariantMessage::decode, VariantMessageRef::validate, VariantMessage::readJson);
 
     private static final Codec<List<Shape>> TWO_CODEC = Containers.list(Shape.CODEC);
     private static final Codec<SortedMap<Shape, Shape>> THREE_CODEC =

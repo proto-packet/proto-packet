@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Structs.Keys;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class KeyOrder : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.KeyOrder>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.KeyOrder>
+public sealed partial class KeyOrder : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.KeyOrder>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.KeyOrder>, global::ProtoPacket.Test.Structs.Keys.IKeyOrderView
 {
     /// <summary>
     /// Signed integers, by number.
@@ -92,6 +92,17 @@ public sealed partial class KeyOrder : global::System.IEquatable<global::ProtoPa
     /// Structs with a message field.
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Labeled, byte> Labeled { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<int, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => Signed;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Text.Rune, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => Chars;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<float, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => Floats;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Date, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => Dates;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => Ids;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte[], byte>, global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>>(Lists, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<ushort[], byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>>(Arrays, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.SortedDictionary<byte, byte>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>>(Maps, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.Pair, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>>(Pairs, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.Labeled, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>>(Labeled, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(e0.Key, e0.Value));
 
     /// <summary>
     /// Encodes the value.
@@ -233,7 +244,7 @@ public sealed partial class KeyOrder : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="KeyOrder"/>.
 /// </summary>
-public readonly struct KeyOrderCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Keys.KeyOrder>
+public readonly struct KeyOrderCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Keys.KeyOrder, global::ProtoPacket.Test.Structs.Keys.KeyOrderRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -291,6 +302,35 @@ public readonly struct KeyOrderCodec : global::ProtoPacket.Codecs.ICodec<global:
             Pairs = global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Keys.Pair, byte, global::ProtoPacket.Test.Structs.Keys.PairCodec, global::ProtoPacket.Codecs.U8Codec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 8), levels),
             Labeled = global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Keys.Labeled, byte, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, global::ProtoPacket.Codecs.U8Codec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 9), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 0);
+        global::System.ReadOnlySpan<byte> tail = source[0..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 10);
+        global::ProtoPacket.Codecs.MapRefCodec<int, int, global::ProtoPacket.Codecs.DecodedRefCodec<int, global::ProtoPacket.Codecs.I32Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 0), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::System.Text.Rune, global::System.Text.Rune, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 1), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 2), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Date, global::ProtoPacket.Date, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 3), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 4), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 5), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<ushort[], global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit2>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 6), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 7), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 8), levels);
+        global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 10, 9), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.KeyOrderRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.KeyOrderRef(source);
     }
 
     /// <summary>
@@ -521,4 +561,509 @@ public readonly struct KeyOrderCodec : global::ProtoPacket.Codecs.ICodec<global:
             Labeled = field9.Required("labeled"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="KeyOrder"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct KeyOrderRef : global::ProtoPacket.Test.Structs.Keys.IKeyOrderView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal KeyOrderRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Signed integers, by number.
+    /// </summary>
+    public global::ProtoPacket.MapRef<int, int, global::ProtoPacket.Codecs.DecodedRefCodec<int, global::ProtoPacket.Codecs.I32Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Signed => global::ProtoPacket.Codecs.MapRefCodec<int, int, global::ProtoPacket.Codecs.DecodedRefCodec<int, global::ProtoPacket.Codecs.I32Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 0));
+
+    /// <summary>
+    /// Chars, by number.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::System.Text.Rune, global::System.Text.Rune, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Chars => global::ProtoPacket.Codecs.MapRefCodec<global::System.Text.Rune, global::System.Text.Rune, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 1));
+
+    /// <summary>
+    /// Floats, by number with the NaN last.
+    /// </summary>
+    public global::ProtoPacket.MapRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Floats => global::ProtoPacket.Codecs.MapRefCodec<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 2));
+
+    /// <summary>
+    /// Dates, by number.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::ProtoPacket.Date, global::ProtoPacket.Date, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Dates => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Date, global::ProtoPacket.Date, global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 3));
+
+    /// <summary>
+    /// UUIDs, by bytes.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Ids => global::ProtoPacket.Codecs.MapRefCodec<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 4));
+
+    /// <summary>
+    /// Lists, by the elements, with a list after the lists it extends.
+    /// </summary>
+    public global::ProtoPacket.MapRef<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Lists => global::ProtoPacket.Codecs.MapRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 5));
+
+    /// <summary>
+    /// Arrays, by the elements.
+    /// </summary>
+    public global::ProtoPacket.MapRef<ushort[], global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit2>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Arrays => global::ProtoPacket.Codecs.MapRefCodec<ushort[], global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit2>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 6));
+
+    /// <summary>
+    /// Maps, by the entries, with a map after the maps it extends.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Maps => global::ProtoPacket.Codecs.MapRefCodec<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.Codecs.MapRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 7));
+
+    /// <summary>
+    /// Structs with an optional field.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Pairs => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 8));
+
+    /// <summary>
+    /// Structs with a message field.
+    /// </summary>
+    public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Labeled => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 9));
+
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<int, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => Signed;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Text.Rune, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => Chars;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<float, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => Floats;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Date, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => Dates;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => Ids;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => Lists;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>>(Arrays, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>>(Maps, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.PairRef, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>>(Pairs, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.LabeledRef, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>>(Labeled, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(e0.Key, e0.Value));
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.KeyOrderRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Keys.KeyOrder, global::ProtoPacket.Test.Structs.Keys.KeyOrderRef, global::ProtoPacket.Test.Structs.Keys.KeyOrderCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.KeyOrder Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Keys.KeyOrder, global::ProtoPacket.Test.Structs.Keys.KeyOrderCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="KeyOrder"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class KeyOrderBuf : global::ProtoPacket.Test.Structs.Keys.IKeyOrderView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private KeyOrderBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<int, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => AsRef().Signed;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Text.Rune, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => AsRef().Chars;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<float, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => AsRef().Floats;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Date, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => AsRef().Dates;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => AsRef().Ids;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => AsRef().Lists;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>>(AsRef().Arrays, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>>(AsRef().Maps, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.PairRef, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>>(AsRef().Pairs, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(e0.Key, e0.Value));
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.LabeledRef, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>>(AsRef().Labeled, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(e0.Key, e0.Value));
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static KeyOrderBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Keys.KeyOrder, global::ProtoPacket.Test.Structs.Keys.KeyOrderRef, global::ProtoPacket.Test.Structs.Keys.KeyOrderCodec>(bytes);
+        return new KeyOrderBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static KeyOrderBuf From(global::ProtoPacket.Test.Structs.Keys.KeyOrder value)
+    {
+        return new KeyOrderBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.KeyOrder, global::ProtoPacket.Test.Structs.Keys.KeyOrderCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static KeyOrderBuf From(global::ProtoPacket.Test.Structs.Keys.KeyOrderRef value)
+    {
+        return new KeyOrderBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.KeyOrderRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.KeyOrderRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.KeyOrderMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.KeyOrderMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.KeyOrder Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Keys.KeyOrder, global::ProtoPacket.Test.Structs.Keys.KeyOrderCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>signed</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSigned(global::System.Collections.Generic.SortedDictionary<int, byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<int, byte>, global::ProtoPacket.Codecs.MapCodec<int, byte, global::ProtoPacket.Codecs.I32Codec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>chars</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetChars(global::System.Collections.Generic.SortedDictionary<global::System.Text.Rune, byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::System.Text.Rune, byte>, global::ProtoPacket.Codecs.MapCodec<global::System.Text.Rune, byte, global::ProtoPacket.Codecs.CharCodec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>floats</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFloats(global::System.Collections.Generic.SortedDictionary<float, byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<float, byte>, global::ProtoPacket.Codecs.MapCodec<float, byte, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>dates</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetDates(global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Date, byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Date, byte>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Date, byte, global::ProtoPacket.Codecs.DateCodec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>ids</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetIds(global::System.Collections.Generic.SortedDictionary<global::System.Guid, byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::System.Guid, byte>, global::ProtoPacket.Codecs.MapCodec<global::System.Guid, byte, global::ProtoPacket.Codecs.UuidCodec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>lists</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLists(global::System.Collections.Generic.SortedDictionary<byte[], byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<byte[], byte>, global::ProtoPacket.Codecs.MapCodec<byte[], byte, global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 5, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>arrays</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetArrays(global::System.Collections.Generic.SortedDictionary<ushort[], byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<ushort[], byte>, global::ProtoPacket.Codecs.MapCodec<ushort[], byte, global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 6, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>maps</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetMaps(global::System.Collections.Generic.SortedDictionary<global::System.Collections.Generic.SortedDictionary<byte, byte>, byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::System.Collections.Generic.SortedDictionary<byte, byte>, byte>, global::ProtoPacket.Codecs.MapCodec<global::System.Collections.Generic.SortedDictionary<byte, byte>, byte, global::ProtoPacket.Codecs.MapCodec<byte, byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 7, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>pairs</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPairs(global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Pair, byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Pair, byte>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Keys.Pair, byte, global::ProtoPacket.Test.Structs.Keys.PairCodec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 8, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>labeled</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLabeled(global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Labeled, byte> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Labeled, byte>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Keys.Labeled, byte, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 9, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="KeyOrder"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct KeyOrderMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal KeyOrderMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.KeyOrderMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Keys.KeyOrder, global::ProtoPacket.Test.Structs.Keys.KeyOrderRef, global::ProtoPacket.Test.Structs.Keys.KeyOrderCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Keys.KeyOrderMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.KeyOrderRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.KeyOrderRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="KeyOrder"/>, from the values of the program.
+/// </summary>
+public readonly struct KeyOrderBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder>
+{
+    /// <summary>
+    /// Signed integers, by number.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<int, global::ProtoPacket.Codecs.I32Codec, byte, global::ProtoPacket.Codecs.U8Codec> Signed { get; init; }
+
+    /// <summary>
+    /// Chars, by number.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec, byte, global::ProtoPacket.Codecs.U8Codec> Chars { get; init; }
+
+    /// <summary>
+    /// Floats, by number with the NaN last.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<float, global::ProtoPacket.Codecs.F32Codec, byte, global::ProtoPacket.Codecs.U8Codec> Floats { get; init; }
+
+    /// <summary>
+    /// Dates, by number.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec, byte, global::ProtoPacket.Codecs.U8Codec> Dates { get; init; }
+
+    /// <summary>
+    /// UUIDs, by bytes.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, byte, global::ProtoPacket.Codecs.U8Codec> Ids { get; init; }
+
+    /// <summary>
+    /// Lists, by the elements, with a list after the lists it extends.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<byte[], global::ProtoPacket.Codecs.BytesCodec, byte, global::ProtoPacket.Codecs.U8Codec> Lists { get; init; }
+
+    /// <summary>
+    /// Arrays, by the elements.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit2>, byte, global::ProtoPacket.Codecs.U8Codec> Arrays { get; init; }
+
+    /// <summary>
+    /// Maps, by the entries, with a map after the maps it extends.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.Codecs.MapCodec<byte, byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.U8Codec>, byte, global::ProtoPacket.Codecs.U8Codec> Maps { get; init; }
+
+    /// <summary>
+    /// Structs with an optional field.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, global::ProtoPacket.Codecs.U8Codec> Pairs { get; init; }
+
+    /// <summary>
+    /// Structs with a message field.
+    /// </summary>
+    public required global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, global::ProtoPacket.Codecs.U8Codec> Labeled { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder, global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder, global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder From(global::ProtoPacket.Test.Structs.Keys.KeyOrder value)
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder
+        {
+            Signed = global::ProtoPacket.BuildMap<int, global::ProtoPacket.Codecs.I32Codec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Signed),
+            Chars = global::ProtoPacket.BuildMap<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Chars),
+            Floats = global::ProtoPacket.BuildMap<float, global::ProtoPacket.Codecs.F32Codec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Floats),
+            Dates = global::ProtoPacket.BuildMap<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Dates),
+            Ids = global::ProtoPacket.BuildMap<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Ids),
+            Lists = global::ProtoPacket.BuildMap<byte[], global::ProtoPacket.Codecs.BytesCodec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Lists),
+            Arrays = global::ProtoPacket.BuildMap<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit2>, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Arrays),
+            Maps = global::ProtoPacket.BuildMap<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.Codecs.MapCodec<byte, byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.U8Codec>, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Maps),
+            Pairs = global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Pairs),
+            Labeled = global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, global::ProtoPacket.Codecs.U8Codec>.Of(value.Labeled),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Keys.KeyOrderBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int ends = writer.Position;
+        writer.WriteZeros(36);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<int, global::ProtoPacket.Codecs.I32Codec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<int, global::ProtoPacket.Codecs.I32Codec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Signed, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Chars, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<float, global::ProtoPacket.Codecs.F32Codec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<float, global::ProtoPacket.Codecs.F32Codec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Floats, levels);
+        writer.SetEnd(ends, 2);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Dates, levels);
+        writer.SetEnd(ends, 3);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Ids, levels);
+        writer.SetEnd(ends, 4);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<byte[], global::ProtoPacket.Codecs.BytesCodec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<byte[], global::ProtoPacket.Codecs.BytesCodec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Lists, levels);
+        writer.SetEnd(ends, 5);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit2>, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit2>, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Arrays, levels);
+        writer.SetEnd(ends, 6);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.Codecs.MapCodec<byte, byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.U8Codec>, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.Codecs.MapCodec<byte, byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.U8Codec>, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Maps, levels);
+        writer.SetEnd(ends, 7);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Pairs, levels);
+        writer.SetEnd(ends, 8);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, global::ProtoPacket.Codecs.U8Codec>, global::ProtoPacket.BuildMap<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, global::ProtoPacket.Codecs.U8Codec>>(ref writer, value.Labeled, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="KeyOrder"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IKeyOrderView
+{
+    /// <summary>
+    /// Signed integers, by number.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<int, byte>> Signed { get; }
+
+    /// <summary>
+    /// Chars, by number.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Text.Rune, byte>> Chars { get; }
+
+    /// <summary>
+    /// Floats, by number with the NaN last.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<float, byte>> Floats { get; }
+
+    /// <summary>
+    /// Dates, by number.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Date, byte>> Dates { get; }
+
+    /// <summary>
+    /// UUIDs, by bytes.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, byte>> Ids { get; }
+
+    /// <summary>
+    /// Lists, by the elements, with a list after the lists it extends.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>> Lists { get; }
+
+    /// <summary>
+    /// Arrays, by the elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>> Arrays { get; }
+
+    /// <summary>
+    /// Maps, by the entries, with a map after the maps it extends.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>> Maps { get; }
+
+    /// <summary>
+    /// Structs with an optional field.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>> Pairs { get; }
+
+    /// <summary>
+    /// Structs with a message field.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> Labeled { get; }
 }

@@ -26,11 +26,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Point implements Packet, Comparable<Point> {
+public final class Point implements Packet, Comparable<Point>, PointView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Point> CODEC = Named.struct(8, Point::decode, Point::readJson);
+    public static final Codec<Point> CODEC =
+            Named.struct(8, Point::decode, PointRef::validate, Point::readJson);
 
     private int x;
     private int y;

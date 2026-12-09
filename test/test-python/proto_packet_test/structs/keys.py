@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 import uuid
 
 import proto_packet as pp
@@ -126,6 +127,310 @@ class KeyOrder(pp.Struct):
     """Structs with a message field."""
 
 
+class PairView(typing.Protocol):
+    """The fields of a `Pair`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def first(self) -> int | None: ...
+
+    @property
+    def second(self) -> int: ...
+
+
+class PairRef(pp.StructRef[Pair]):
+    """The encoded bytes of a `Pair`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def first(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @property
+    def second(self) -> int:
+        value: int = self._get(1)
+        return value
+
+
+class PairMut(pp.StructMut[Pair], PairRef):
+    """The encoded bytes of a `Pair` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def first(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @first.setter
+    def first(self, value: int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def second(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @second.setter
+    def second(self, value: int) -> None:
+        self._set(1, value)
+
+
+class PairBuf(pp.StructBuf[Pair, PairView], PairMut):
+    """The owned encoded bytes of a `Pair`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class LabeledView(typing.Protocol):
+    """The fields of a `Labeled`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def label(self) -> _nested.LabelView: ...
+
+    @property
+    def number(self) -> int: ...
+
+
+class LabeledRef(pp.StructRef[Labeled]):
+    """The encoded bytes of a `Labeled`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def label(self) -> _nested.LabelRef:
+        value: _nested.LabelRef = self._get(0)
+        return value
+
+    @property
+    def number(self) -> int:
+        value: int = self._get(1)
+        return value
+
+
+class LabeledMut(pp.StructMut[Labeled], LabeledRef):
+    """The encoded bytes of a `Labeled` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def number(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @number.setter
+    def number(self, value: int) -> None:
+        self._set(1, value)
+
+
+class LabeledBuf(pp.StructBuf[Labeled, LabeledView], LabeledMut):
+    """The owned encoded bytes of a `Labeled`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def label(self) -> _nested.LabelRef:
+        value: _nested.LabelRef = self._get(0)
+        return value
+
+    @label.setter
+    def label(self, value: _nested.LabelView) -> None:
+        self._set(0, value)
+
+
+class KeyOrderView(typing.Protocol):
+    """The fields of a `KeyOrder`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def signed(self) -> pp.MapView[int, int]: ...
+
+    @property
+    def chars(self) -> pp.MapView[str, int]: ...
+
+    @property
+    def floats(self) -> pp.MapView[float, int]: ...
+
+    @property
+    def dates(self) -> pp.MapView[pp.Date, int]: ...
+
+    @property
+    def ids(self) -> pp.MapView[uuid.UUID, int]: ...
+
+    @property
+    def lists(self) -> pp.MapView[bytes, int]: ...
+
+    @property
+    def arrays(self) -> pp.MapView[tuple[int, ...], int]: ...
+
+    @property
+    def maps(self) -> pp.MapView[pp.FrozenMap[int, int], int]: ...
+
+    @property
+    def pairs(self) -> pp.MapView[Pair, int]: ...
+
+    @property
+    def labeled(self) -> pp.MapView[Labeled, int]: ...
+
+
+class KeyOrderRef(pp.StructRef[KeyOrder]):
+    """The encoded bytes of a `KeyOrder`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def signed(self) -> pp.MapRef[int, int]:
+        value: pp.MapRef[int, int] = self._get(0)
+        return value
+
+    @property
+    def chars(self) -> pp.MapRef[str, int]:
+        value: pp.MapRef[str, int] = self._get(1)
+        return value
+
+    @property
+    def floats(self) -> pp.MapRef[float, int]:
+        value: pp.MapRef[float, int] = self._get(2)
+        return value
+
+    @property
+    def dates(self) -> pp.MapRef[pp.Date, int]:
+        value: pp.MapRef[pp.Date, int] = self._get(3)
+        return value
+
+    @property
+    def ids(self) -> pp.MapRef[uuid.UUID, int]:
+        value: pp.MapRef[uuid.UUID, int] = self._get(4)
+        return value
+
+    @property
+    def lists(self) -> pp.MapRef[bytes, int]:
+        value: pp.MapRef[bytes, int] = self._get(5)
+        return value
+
+    @property
+    def arrays(self) -> pp.MapRef[tuple[int, ...], int]:
+        value: pp.MapRef[tuple[int, ...], int] = self._get(6)
+        return value
+
+    @property
+    def maps(self) -> pp.MapRef[pp.FrozenMap[int, int], int]:
+        value: pp.MapRef[pp.FrozenMap[int, int], int] = self._get(7)
+        return value
+
+    @property
+    def pairs(self) -> pp.MapRef[Pair, int]:
+        value: pp.MapRef[Pair, int] = self._get(8)
+        return value
+
+    @property
+    def labeled(self) -> pp.MapRef[Labeled, int]:
+        value: pp.MapRef[Labeled, int] = self._get(9)
+        return value
+
+
+class KeyOrderMut(pp.StructMut[KeyOrder], KeyOrderRef):
+    """The encoded bytes of a `KeyOrder` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+
+class KeyOrderBuf(pp.StructBuf[KeyOrder, KeyOrderView], KeyOrderMut):
+    """The owned encoded bytes of a `KeyOrder`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def signed(self) -> pp.MapRef[int, int]:
+        value: pp.MapRef[int, int] = self._get(0)
+        return value
+
+    @signed.setter
+    def signed(self, value: pp.MapView[int, int]) -> None:
+        self._set(0, value)
+
+    @property
+    def chars(self) -> pp.MapRef[str, int]:
+        value: pp.MapRef[str, int] = self._get(1)
+        return value
+
+    @chars.setter
+    def chars(self, value: pp.MapView[str, int]) -> None:
+        self._set(1, value)
+
+    @property
+    def floats(self) -> pp.MapRef[float, int]:
+        value: pp.MapRef[float, int] = self._get(2)
+        return value
+
+    @floats.setter
+    def floats(self, value: pp.MapView[float, int]) -> None:
+        self._set(2, value)
+
+    @property
+    def dates(self) -> pp.MapRef[pp.Date, int]:
+        value: pp.MapRef[pp.Date, int] = self._get(3)
+        return value
+
+    @dates.setter
+    def dates(self, value: pp.MapView[pp.Date, int]) -> None:
+        self._set(3, value)
+
+    @property
+    def ids(self) -> pp.MapRef[uuid.UUID, int]:
+        value: pp.MapRef[uuid.UUID, int] = self._get(4)
+        return value
+
+    @ids.setter
+    def ids(self, value: pp.MapView[uuid.UUID, int]) -> None:
+        self._set(4, value)
+
+    @property
+    def lists(self) -> pp.MapRef[bytes, int]:
+        value: pp.MapRef[bytes, int] = self._get(5)
+        return value
+
+    @lists.setter
+    def lists(self, value: pp.MapView[bytes, int]) -> None:
+        self._set(5, value)
+
+    @property
+    def arrays(self) -> pp.MapRef[tuple[int, ...], int]:
+        value: pp.MapRef[tuple[int, ...], int] = self._get(6)
+        return value
+
+    @arrays.setter
+    def arrays(self, value: pp.MapView[tuple[int, ...], int]) -> None:
+        self._set(6, value)
+
+    @property
+    def maps(self) -> pp.MapRef[pp.FrozenMap[int, int], int]:
+        value: pp.MapRef[pp.FrozenMap[int, int], int] = self._get(7)
+        return value
+
+    @maps.setter
+    def maps(self, value: pp.MapView[pp.FrozenMap[int, int], int]) -> None:
+        self._set(7, value)
+
+    @property
+    def pairs(self) -> pp.MapRef[Pair, int]:
+        value: pp.MapRef[Pair, int] = self._get(8)
+        return value
+
+    @pairs.setter
+    def pairs(self, value: pp.MapView[Pair, int]) -> None:
+        self._set(8, value)
+
+    @property
+    def labeled(self) -> pp.MapRef[Labeled, int]:
+        value: pp.MapRef[Labeled, int] = self._get(9)
+        return value
+
+    @labeled.setter
+    def labeled(self, value: pp.MapView[Labeled, int]) -> None:
+        self._set(9, value)
+
+
 class _Pair__Codec(pps.StructCodec[Pair]):
     __slots__ = ()
 
@@ -213,9 +518,9 @@ class _KeyOrder__Codec(pps.StructCodec[KeyOrder]):
         pps.check_len(out, start)
 
 
-_Pair = _Pair__Codec(Pair, 4)
-_Labeled = _Labeled__Codec(Labeled, None)
-_KeyOrder = _KeyOrder__Codec(KeyOrder, None)
+_Pair = _Pair__Codec(Pair, PairRef, 4)
+_Labeled = _Labeled__Codec(Labeled, LabeledRef, None, 1)
+_KeyOrder = _KeyOrder__Codec(KeyOrder, KeyOrderRef, None, 0)
 
 _nested__Label = pps.Lazy(lambda: _nested.Label, None)
 
@@ -235,22 +540,22 @@ _KeyOrder__S0 = struct.Struct("<IIIIIIIII")
 _KeyOrder__E = struct.Struct("<9I")
 
 _Pair.define(
-    pps.Field("first", "first", pps.U8, optional=True),
-    pps.Field("second", "second", pps.U16),
+    pps.Field("first", "first", pps.U8, optional=True, at=0, flag=24),
+    pps.Field("second", "second", pps.U16, at=1),
 )
 _Labeled.define(
-    pps.Field("label", "label", _nested__Label),
-    pps.Field("number", "number", pps.U8),
+    pps.Field("label", "label", _nested__Label, entry=0),
+    pps.Field("number", "number", pps.U8, at=0),
 )
 _KeyOrder.define(
-    pps.Field("signed", "signed", _KeyOrder__signed),
-    pps.Field("chars", "chars", _KeyOrder__chars),
-    pps.Field("floats", "floats", _KeyOrder__floats),
-    pps.Field("dates", "dates", _KeyOrder__dates),
-    pps.Field("ids", "ids", _KeyOrder__ids),
-    pps.Field("lists", "lists", _KeyOrder__lists),
-    pps.Field("arrays", "arrays", _KeyOrder__arrays),
-    pps.Field("maps", "maps", _KeyOrder__maps),
-    pps.Field("pairs", "pairs", _KeyOrder__pairs),
-    pps.Field("labeled", "labeled", _KeyOrder__labeled),
+    pps.Field("signed", "signed", _KeyOrder__signed, entry=0),
+    pps.Field("chars", "chars", _KeyOrder__chars, entry=1),
+    pps.Field("floats", "floats", _KeyOrder__floats, entry=2),
+    pps.Field("dates", "dates", _KeyOrder__dates, entry=3),
+    pps.Field("ids", "ids", _KeyOrder__ids, entry=4),
+    pps.Field("lists", "lists", _KeyOrder__lists, entry=5),
+    pps.Field("arrays", "arrays", _KeyOrder__arrays, entry=6),
+    pps.Field("maps", "maps", _KeyOrder__maps, entry=7),
+    pps.Field("pairs", "pairs", _KeyOrder__pairs, entry=8),
+    pps.Field("labeled", "labeled", _KeyOrder__labeled, entry=9),
 )

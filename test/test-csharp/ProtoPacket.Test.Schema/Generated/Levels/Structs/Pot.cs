@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Pot : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Pot>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Pot>
+public sealed partial class Pot : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Pot>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Pot>, global::ProtoPacket.Test.Levels.Structs.IPotView
 {
     /// <summary>
     /// A struct of one or two levels.
@@ -28,6 +28,9 @@ public sealed partial class Pot : global::System.IEquatable<global::ProtoPacket.
     /// A list of structs of one or two levels.
     /// </summary>
     public required global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud> Buds { get; set; }
+
+    global::ProtoPacket.Test.Levels.Structs.IBudView global::ProtoPacket.Test.Levels.Structs.IPotView.Bud => Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IPotView.Buds => Buds;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Pot : global::System.IEquatable<global::ProtoPacket.
 /// <summary>
 /// The codec of <see cref="Pot"/>.
 /// </summary>
-public readonly struct PotCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Levels.Structs.Pot>
+public readonly struct PotCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Levels.Structs.Pot, global::ProtoPacket.Test.Levels.Structs.PotRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -200,6 +203,27 @@ public readonly struct PotCodec : global::ProtoPacket.Codecs.ICodec<global::Prot
             Bud = global::ProtoPacket.Test.Levels.Structs.BudCodec.Read(source.Slice(0, 5), levels),
             Buds = global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 5);
+        global::System.ReadOnlySpan<byte> tail = source[5..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Test.Levels.Structs.BudCodec.Validate(source.Slice(0, 5), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.PotRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.PotRef(source);
     }
 
     /// <summary>
@@ -286,4 +310,290 @@ public readonly struct PotCodec : global::ProtoPacket.Codecs.ICodec<global::Prot
             Buds = field1.Required("buds"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Pot"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct PotRef : global::ProtoPacket.Test.Levels.Structs.IPotView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PotRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A struct of one or two levels.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.BudRef Bud => global::ProtoPacket.Test.Levels.Structs.BudCodec.ReadRef(_bytes.Slice(0, 5));
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec> Buds => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[5..], 1, 0));
+
+    global::ProtoPacket.Test.Levels.Structs.IBudView global::ProtoPacket.Test.Levels.Structs.IPotView.Bud => Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IPotView.Buds => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(Buds, static e0 => e0);
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.PotRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Levels.Structs.Pot, global::ProtoPacket.Test.Levels.Structs.PotRef, global::ProtoPacket.Test.Levels.Structs.PotCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.Pot Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Structs.Pot, global::ProtoPacket.Test.Levels.Structs.PotCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Pot"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class PotBuf : global::ProtoPacket.Test.Levels.Structs.IPotView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private PotBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Levels.Structs.IBudView global::ProtoPacket.Test.Levels.Structs.IPotView.Bud => AsRef().Bud;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IPotView.Buds => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(AsRef().Buds, static e0 => e0);
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static PotBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Structs.Pot, global::ProtoPacket.Test.Levels.Structs.PotRef, global::ProtoPacket.Test.Levels.Structs.PotCodec>(bytes);
+        return new PotBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static PotBuf From(global::ProtoPacket.Test.Levels.Structs.Pot value)
+    {
+        return new PotBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.Pot, global::ProtoPacket.Test.Levels.Structs.PotCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static PotBuf From(global::ProtoPacket.Test.Levels.Structs.PotRef value)
+    {
+        return new PotBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.PotRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.PotRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.PotMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.PotMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.Pot Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Structs.Pot, global::ProtoPacket.Test.Levels.Structs.PotCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>bud</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(new global::System.Span<byte>(_bytes, 0, 5), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>buds</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBuds(global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref _bytes, 5, 1, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Pot"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct PotMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PotMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.PotMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Structs.Pot, global::ProtoPacket.Test.Levels.Structs.PotRef, global::ProtoPacket.Test.Levels.Structs.PotCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Levels.Structs.PotMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.PotRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.PotRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>bud</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(_bytes.Span.Slice(0, 5), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Pot"/>, from the values of the program.
+/// </summary>
+public readonly struct PotBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.PotBuilder>
+{
+    /// <summary>
+    /// A struct of one or two levels.
+    /// </summary>
+    public required global::ProtoPacket.Test.Levels.Structs.BudBuilder Bud { get; init; }
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder> Buds { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.PotBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.PotBuilder, global::ProtoPacket.Test.Levels.Structs.PotBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Structs.PotBuilder, global::ProtoPacket.Test.Levels.Structs.PotBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Structs.PotBuilder From(global::ProtoPacket.Test.Levels.Structs.Pot value)
+    {
+        return new global::ProtoPacket.Test.Levels.Structs.PotBuilder
+        {
+            Bud = global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(value.Bud),
+            Buds = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>.Map(value.Buds, static x1_0 => global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(x1_0)),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Structs.PotBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Levels.Structs.PotBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>(ref writer, value.Bud, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>>(ref writer, value.Buds, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Pot"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IPotView
+{
+    /// <summary>
+    /// A struct of one or two levels.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.IBudView Bud { get; }
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> Buds { get; }
 }

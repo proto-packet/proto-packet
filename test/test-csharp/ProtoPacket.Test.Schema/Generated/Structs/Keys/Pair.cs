@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Keys;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Pair : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.Pair>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.Pair>
+public sealed partial class Pair : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.Pair>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.Pair>, global::ProtoPacket.Test.Structs.Keys.IPairView
 {
     /// <summary>
     /// The optional field.
@@ -28,6 +28,9 @@ public sealed partial class Pair : global::System.IEquatable<global::ProtoPacket
     /// The field after it.
     /// </summary>
     public required ushort Second { get; set; }
+
+    byte? global::ProtoPacket.Test.Structs.Keys.IPairView.First => First;
+    ushort global::ProtoPacket.Test.Structs.Keys.IPairView.Second => Second;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Pair : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Pair"/>.
 /// </summary>
-public readonly struct PairCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Keys.Pair>
+public readonly struct PairCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -203,6 +206,26 @@ public readonly struct PairCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             First = global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadField(source.Slice(0, 1), (bits0 & 0x01) != 0, levels),
             Second = global::ProtoPacket.Codecs.U16Codec.Read(source.Slice(1, 2), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 4);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[3], 1);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>(source.Slice(0, 1), (source[3] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>.Validate(source.Slice(1, 2), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.PairRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.PairRef(source);
     }
 
     /// <summary>
@@ -292,4 +315,319 @@ public readonly struct PairCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Second = field1.Required("second"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Pair"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct PairRef : global::ProtoPacket.Test.Structs.Keys.IPairView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PairRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The optional field.
+    /// </summary>
+    public byte? First => (_bytes.Span[3] & 0x01) != 0 ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1)) : null;
+
+    /// <summary>
+    /// The field after it.
+    /// </summary>
+    public ushort Second => global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>.ReadRef(_bytes.Slice(1, 2));
+
+    byte? global::ProtoPacket.Test.Structs.Keys.IPairView.First => First;
+    ushort global::ProtoPacket.Test.Structs.Keys.IPairView.Second => Second;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.PairRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef, global::ProtoPacket.Test.Structs.Keys.PairCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.Pair Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Pair"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class PairBuf : global::ProtoPacket.Test.Structs.Keys.IPairView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private PairBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte? global::ProtoPacket.Test.Structs.Keys.IPairView.First => AsRef().First;
+    ushort global::ProtoPacket.Test.Structs.Keys.IPairView.Second => AsRef().Second;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static PairBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef, global::ProtoPacket.Test.Structs.Keys.PairCodec>(bytes);
+        return new PairBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static PairBuf From(global::ProtoPacket.Test.Structs.Keys.Pair value)
+    {
+        return new PairBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static PairBuf From(global::ProtoPacket.Test.Structs.Keys.PairRef value)
+    {
+        return new PairBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.PairRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.PairRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.PairMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.PairMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.Pair Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>first</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFirst(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 3, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 0, 1).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 3, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>second</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSecond(ushort value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<ushort, global::ProtoPacket.Codecs.U16Codec>(new global::System.Span<byte>(_bytes, 1, 2), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Pair"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct PairMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PairMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.PairMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef, global::ProtoPacket.Test.Structs.Keys.PairCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Keys.PairMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.PairRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.PairRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>first</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFirst(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 3, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(0, 1).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 3, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>second</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSecond(ushort value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<ushort, global::ProtoPacket.Codecs.U16Codec>(_bytes.Span.Slice(1, 2), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Pair"/>, from the values of the program.
+/// </summary>
+public readonly struct PairBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.PairBuilder>
+{
+    /// <summary>
+    /// The optional field.
+    /// </summary>
+    public byte? First { get; init; }
+
+    /// <summary>
+    /// The field after it.
+    /// </summary>
+    public required ushort Second { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.PairBuilder>.Size => 4;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.PairBuilder, global::ProtoPacket.Test.Structs.Keys.PairBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Keys.PairBuilder, global::ProtoPacket.Test.Structs.Keys.PairBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Keys.PairBuilder From(global::ProtoPacket.Test.Structs.Keys.Pair value)
+    {
+        return new global::ProtoPacket.Test.Structs.Keys.PairBuilder
+        {
+            First = value.First,
+            Second = value.Second,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Keys.PairBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Keys.PairBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.ValueNullableCodec<byte, global::ProtoPacket.Codecs.U8Codec>.WriteField(ref writer, value.First, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<ushort, global::ProtoPacket.Codecs.U16Codec>(ref writer, value.Second, levels);
+        int bits0 = 0;
+        bits0 |= value.First is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Pair"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IPairView
+{
+    /// <summary>
+    /// The optional field.
+    /// </summary>
+    byte? First { get; }
+
+    /// <summary>
+    /// The field after it.
+    /// </summary>
+    ushort Second { get; }
 }

@@ -1,7 +1,9 @@
 mod c_text;
 mod gen_definitions;
 mod gen_descriptors;
+mod gen_forms;
 mod gen_functions;
 mod gen_header;
 mod gen_services;
 mod gen_source;
+mod gen_views;

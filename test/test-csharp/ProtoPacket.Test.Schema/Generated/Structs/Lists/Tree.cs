@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Lists;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket.Test.Structs.Lists.Tree>, global::System.IComparable<global::ProtoPacket.Test.Structs.Lists.Tree>
+public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket.Test.Structs.Lists.Tree>, global::System.IComparable<global::ProtoPacket.Test.Structs.Lists.Tree>, global::ProtoPacket.Test.Structs.Lists.ITreeView
 {
     /// <summary>
     /// The value.
@@ -28,6 +28,9 @@ public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket
     /// The child trees.
     /// </summary>
     public required global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Lists.Tree> Children { get; set; }
+
+    uint global::ProtoPacket.Test.Structs.Lists.ITreeView.Value => Value;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Lists.ITreeView> global::ProtoPacket.Test.Structs.Lists.ITreeView.Children => Children;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Tree"/>.
 /// </summary>
-public readonly struct TreeCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Lists.Tree>
+public readonly struct TreeCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -200,6 +203,27 @@ public readonly struct TreeCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Value = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(0, 4), levels),
             Children = global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 4);
+        global::System.ReadOnlySpan<byte> tail = source[4..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeRef, global::ProtoPacket.Test.Structs.Lists.TreeCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Lists.TreeRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Lists.TreeRef(source);
     }
 
     /// <summary>
@@ -286,4 +310,290 @@ public readonly struct TreeCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Children = field1.Required("children"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Tree"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TreeRef : global::ProtoPacket.Test.Structs.Lists.ITreeView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TreeRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public uint Value => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// The child trees.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeRef, global::ProtoPacket.Test.Structs.Lists.TreeCodec> Children => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeRef, global::ProtoPacket.Test.Structs.Lists.TreeCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[4..], 1, 0));
+
+    uint global::ProtoPacket.Test.Structs.Lists.ITreeView.Value => Value;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Lists.ITreeView> global::ProtoPacket.Test.Structs.Lists.ITreeView.Children => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Lists.TreeRef, global::ProtoPacket.Test.Structs.Lists.ITreeView>(Children, static e0 => e0);
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Lists.TreeRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeRef, global::ProtoPacket.Test.Structs.Lists.TreeCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.Tree Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Tree"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TreeBuf : global::ProtoPacket.Test.Structs.Lists.ITreeView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TreeBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint global::ProtoPacket.Test.Structs.Lists.ITreeView.Value => AsRef().Value;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Lists.ITreeView> global::ProtoPacket.Test.Structs.Lists.ITreeView.Children => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Lists.TreeRef, global::ProtoPacket.Test.Structs.Lists.ITreeView>(AsRef().Children, static e0 => e0);
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TreeBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeRef, global::ProtoPacket.Test.Structs.Lists.TreeCodec>(bytes);
+        return new TreeBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TreeBuf From(global::ProtoPacket.Test.Structs.Lists.Tree value)
+    {
+        return new TreeBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TreeBuf From(global::ProtoPacket.Test.Structs.Lists.TreeRef value)
+    {
+        return new TreeBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.TreeRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Lists.TreeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.TreeMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Lists.TreeMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.Tree Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>children</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetChildren(global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Lists.Tree> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Lists.Tree>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeCodec>>(ref _bytes, 4, 1, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Tree"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct TreeMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TreeMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Lists.TreeMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeRef, global::ProtoPacket.Test.Structs.Lists.TreeCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Lists.TreeMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.TreeRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Lists.TreeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Tree"/>, from the values of the program.
+/// </summary>
+public readonly struct TreeBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Lists.TreeBuilder>
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public required uint Value { get; init; }
+
+    /// <summary>
+    /// The child trees.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Lists.TreeBuilder, global::ProtoPacket.Test.Structs.Lists.TreeBuilder> Children { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Lists.TreeBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Lists.TreeBuilder, global::ProtoPacket.Test.Structs.Lists.TreeBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Lists.TreeBuilder, global::ProtoPacket.Test.Structs.Lists.TreeBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Lists.TreeBuilder From(global::ProtoPacket.Test.Structs.Lists.Tree value)
+    {
+        return new global::ProtoPacket.Test.Structs.Lists.TreeBuilder
+        {
+            Value = value.Value,
+            Children = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Lists.TreeBuilder, global::ProtoPacket.Test.Structs.Lists.TreeBuilder>.Map(value.Children, static x1_0 => global::ProtoPacket.Test.Structs.Lists.TreeBuilder.From(x1_0)),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Lists.TreeBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Lists.TreeBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.Value, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Lists.TreeBuilder, global::ProtoPacket.Test.Structs.Lists.TreeBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Structs.Lists.TreeBuilder, global::ProtoPacket.Test.Structs.Lists.TreeBuilder>>(ref writer, value.Children, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Tree"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITreeView
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    uint Value { get; }
+
+    /// <summary>
+    /// The child trees.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Lists.ITreeView> Children { get; }
 }

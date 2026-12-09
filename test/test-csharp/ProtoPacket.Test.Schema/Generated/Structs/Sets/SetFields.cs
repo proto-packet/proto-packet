@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.Sets;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class SetFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Sets.SetFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Sets.SetFields>
+public sealed partial class SetFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Sets.SetFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Sets.SetFields>, global::ProtoPacket.Test.Structs.Sets.ISetFieldsView
 {
     /// <summary>
     /// A set of fixed-size elements.
@@ -76,6 +76,15 @@ public sealed partial class SetFields : global::System.IEquatable<global::ProtoP
     /// A set of `bool` elements.
     /// </summary>
     public required global::System.Collections.Generic.SortedSet<bool> Eight { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyCollection<uint> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.One => One;
+    global::System.Collections.Generic.IReadOnlyCollection<string> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.ReadOnlyMemory<byte>> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Four => new global::ProtoPacket.ViewCollection<byte[], global::System.ReadOnlyMemory<byte>>(Four, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.IReadOnlyCollection<byte>> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Five => Five;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Guid>? global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Six => Six;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Seven => Seven;
+    global::System.Collections.Generic.IReadOnlyCollection<bool> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Eight => Eight;
 
     /// <summary>
     /// Encodes the value.
@@ -217,7 +226,7 @@ public sealed partial class SetFields : global::System.IEquatable<global::ProtoP
 /// <summary>
 /// The codec of <see cref="SetFields"/>.
 /// </summary>
-public readonly struct SetFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Sets.SetFields>
+public readonly struct SetFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Sets.SetFields, global::ProtoPacket.Test.Structs.Sets.SetFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -274,6 +283,34 @@ public readonly struct SetFieldsCodec : global::ProtoPacket.Codecs.ICodec<global
             Seven = global::ProtoPacket.Codecs.SetCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 6), levels),
             Eight = global::ProtoPacket.Codecs.SetCodec<bool, global::ProtoPacket.Codecs.BoolCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 7), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 1);
+        global::System.ReadOnlySpan<byte> tail = source[1..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 8);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[0], 1);
+        global::ProtoPacket.Codecs.SetRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 0), levels);
+        global::ProtoPacket.Codecs.SetRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 1), levels);
+        global::ProtoPacket.Codecs.SetRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 2), levels);
+        global::ProtoPacket.Codecs.SetRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 3), levels);
+        global::ProtoPacket.Codecs.SetRefCodec<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.SetRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.Codecs.SetRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 4), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::System.Collections.Generic.SortedSet<global::System.Guid>, global::ProtoPacket.SetRef<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>>, global::ProtoPacket.Codecs.SetRefCodec<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>>>(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 5), (source[0] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.SetRefCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 6), levels);
+        global::ProtoPacket.Codecs.SetRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 8, 7), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Sets.SetFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Sets.SetFieldsRef(source);
     }
 
     /// <summary>
@@ -471,4 +508,465 @@ public readonly struct SetFieldsCodec : global::ProtoPacket.Codecs.ICodec<global
             Eight = field7.Required("eight"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="SetFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct SetFieldsRef : global::ProtoPacket.Test.Structs.Sets.ISetFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal SetFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A set of fixed-size elements.
+    /// </summary>
+    public global::ProtoPacket.SetRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>> One => global::ProtoPacket.Codecs.SetRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 8, 0));
+
+    /// <summary>
+    /// A set of variable-size elements.
+    /// </summary>
+    public global::ProtoPacket.SetRef<string, string, global::ProtoPacket.Codecs.StringCodec> Two => global::ProtoPacket.Codecs.SetRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 8, 1));
+
+    /// <summary>
+    /// A set of structs.
+    /// </summary>
+    public global::ProtoPacket.SetRef<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec> Three => global::ProtoPacket.Codecs.SetRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 8, 2));
+
+    /// <summary>
+    /// A set of lists.
+    /// </summary>
+    public global::ProtoPacket.SetRef<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec> Four => global::ProtoPacket.Codecs.SetRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 8, 3));
+
+    /// <summary>
+    /// A set of sets.
+    /// </summary>
+    public global::ProtoPacket.SetRef<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.SetRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.Codecs.SetRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>> Five => global::ProtoPacket.Codecs.SetRefCodec<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.SetRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.Codecs.SetRefCodec<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 8, 4));
+
+    /// <summary>
+    /// An optional set.
+    /// </summary>
+    public global::ProtoPacket.SetRef<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>>? Six => (_bytes.Span[0] & 0x01) != 0 ? global::ProtoPacket.Codecs.SetRefCodec<global::System.Guid, global::System.Guid, global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 8, 5)) : null;
+
+    /// <summary>
+    /// A set of elements of no size.
+    /// </summary>
+    public global::ProtoPacket.SetRef<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec> Seven => global::ProtoPacket.Codecs.SetRefCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 8, 6));
+
+    /// <summary>
+    /// A set of `bool` elements.
+    /// </summary>
+    public global::ProtoPacket.SetRef<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>> Eight => global::ProtoPacket.Codecs.SetRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 8, 7));
+
+    global::System.Collections.Generic.IReadOnlyCollection<uint> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.One => One;
+    global::System.Collections.Generic.IReadOnlyCollection<string> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Three => new global::ProtoPacket.ViewCollection<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.IPointView>(Three, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.ReadOnlyMemory<byte>> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Four => Four;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.IReadOnlyCollection<byte>> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Five => new global::ProtoPacket.ViewCollection<global::ProtoPacket.SetRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::System.Collections.Generic.IReadOnlyCollection<byte>>(Five, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Guid>? global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Six => Six;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Seven => new global::ProtoPacket.ViewCollection<global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(Seven, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<bool> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Eight => Eight;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Sets.SetFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Sets.SetFields, global::ProtoPacket.Test.Structs.Sets.SetFieldsRef, global::ProtoPacket.Test.Structs.Sets.SetFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Sets.SetFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Sets.SetFields, global::ProtoPacket.Test.Structs.Sets.SetFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="SetFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class SetFieldsBuf : global::ProtoPacket.Test.Structs.Sets.ISetFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private SetFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyCollection<uint> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.One => AsRef().One;
+    global::System.Collections.Generic.IReadOnlyCollection<string> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Three => new global::ProtoPacket.ViewCollection<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.IPointView>(AsRef().Three, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.ReadOnlyMemory<byte>> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Four => AsRef().Four;
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.IReadOnlyCollection<byte>> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Five => new global::ProtoPacket.ViewCollection<global::ProtoPacket.SetRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::System.Collections.Generic.IReadOnlyCollection<byte>>(AsRef().Five, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Guid>? global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Six => AsRef().Six;
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Seven => new global::ProtoPacket.ViewCollection<global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(AsRef().Seven, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyCollection<bool> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Eight => AsRef().Eight;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static SetFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Sets.SetFields, global::ProtoPacket.Test.Structs.Sets.SetFieldsRef, global::ProtoPacket.Test.Structs.Sets.SetFieldsCodec>(bytes);
+        return new SetFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static SetFieldsBuf From(global::ProtoPacket.Test.Structs.Sets.SetFields value)
+    {
+        return new SetFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Sets.SetFields, global::ProtoPacket.Test.Structs.Sets.SetFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static SetFieldsBuf From(global::ProtoPacket.Test.Structs.Sets.SetFieldsRef value)
+    {
+        return new SetFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Sets.SetFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Sets.SetFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Sets.SetFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Sets.SetFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Sets.SetFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Sets.SetFields, global::ProtoPacket.Test.Structs.Sets.SetFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::System.Collections.Generic.SortedSet<uint> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<uint>, global::ProtoPacket.Codecs.SetCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(ref _bytes, 1, 8, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::System.Collections.Generic.SortedSet<string> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<string>, global::ProtoPacket.Codecs.SetCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref _bytes, 1, 8, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Structs.Nested.Point> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Structs.Nested.Point>, global::ProtoPacket.Codecs.SetCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>>(ref _bytes, 1, 8, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(global::System.Collections.Generic.SortedSet<byte[]> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<byte[]>, global::ProtoPacket.Codecs.SetCodec<byte[], global::ProtoPacket.Codecs.BytesCodec>>(ref _bytes, 1, 8, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::System.Collections.Generic.SortedSet<global::System.Collections.Generic.SortedSet<byte>> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<global::System.Collections.Generic.SortedSet<byte>>, global::ProtoPacket.Codecs.SetCodec<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.Codecs.SetCodec<byte, global::ProtoPacket.Codecs.U8Codec>>>(ref _bytes, 1, 8, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(global::System.Collections.Generic.SortedSet<global::System.Guid>? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<global::System.Guid>, global::ProtoPacket.Codecs.SetCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>>(ref _bytes, 1, 8, 5, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 1, 8, 5);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Structs.Empty_.Empty> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Codecs.SetCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>>(ref _bytes, 1, 8, 6, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(global::System.Collections.Generic.SortedSet<bool> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<bool>, global::ProtoPacket.Codecs.SetCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>(ref _bytes, 1, 8, 7, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="SetFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct SetFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal SetFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Sets.SetFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Sets.SetFields, global::ProtoPacket.Test.Structs.Sets.SetFieldsRef, global::ProtoPacket.Test.Structs.Sets.SetFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Sets.SetFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Sets.SetFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Sets.SetFieldsRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="SetFields"/>, from the values of the program.
+/// </summary>
+public readonly struct SetFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder>
+{
+    /// <summary>
+    /// A set of fixed-size elements.
+    /// </summary>
+    public required global::ProtoPacket.BuildSet<uint, global::ProtoPacket.Codecs.U32Codec> One { get; init; }
+
+    /// <summary>
+    /// A set of variable-size elements.
+    /// </summary>
+    public required global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec> Two { get; init; }
+
+    /// <summary>
+    /// A set of structs.
+    /// </summary>
+    public required global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec> Three { get; init; }
+
+    /// <summary>
+    /// A set of lists.
+    /// </summary>
+    public required global::ProtoPacket.BuildSet<byte[], global::ProtoPacket.Codecs.BytesCodec> Four { get; init; }
+
+    /// <summary>
+    /// A set of sets.
+    /// </summary>
+    public required global::ProtoPacket.BuildSet<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.Codecs.SetCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Five { get; init; }
+
+    /// <summary>
+    /// An optional set.
+    /// </summary>
+    public global::ProtoPacket.BuildSet<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>? Six { get; init; }
+
+    /// <summary>
+    /// A set of elements of no size.
+    /// </summary>
+    public required global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec> Seven { get; init; }
+
+    /// <summary>
+    /// A set of `bool` elements.
+    /// </summary>
+    public required global::ProtoPacket.BuildSet<bool, global::ProtoPacket.Codecs.BoolCodec> Eight { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder, global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder, global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder From(global::ProtoPacket.Test.Structs.Sets.SetFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder
+        {
+            One = global::ProtoPacket.BuildSet<uint, global::ProtoPacket.Codecs.U32Codec>.Of(value.One),
+            Two = global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec>.Of(value.Two),
+            Three = global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>.Of(value.Three),
+            Four = global::ProtoPacket.BuildSet<byte[], global::ProtoPacket.Codecs.BytesCodec>.Of(value.Four),
+            Five = global::ProtoPacket.BuildSet<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.Codecs.SetCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.Of(value.Five),
+            Six = value.Six is { } x5_0 ? global::ProtoPacket.BuildSet<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.Of(x5_0) : null,
+            Seven = global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>.Of(value.Seven),
+            Eight = global::ProtoPacket.BuildSet<bool, global::ProtoPacket.Codecs.BoolCodec>.Of(value.Eight),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Sets.SetFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        int bits0 = 0;
+        bits0 |= value.Six is not null ? 0x01 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(28);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.BuildSet<uint, global::ProtoPacket.Codecs.U32Codec>>(ref writer, value.One, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.BuildSet<string, global::ProtoPacket.Codecs.StringCodec>>(ref writer, value.Two, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>, global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>>(ref writer, value.Three, levels);
+        writer.SetEnd(ends, 2);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<byte[], global::ProtoPacket.Codecs.BytesCodec>, global::ProtoPacket.BuildSet<byte[], global::ProtoPacket.Codecs.BytesCodec>>(ref writer, value.Four, levels);
+        writer.SetEnd(ends, 3);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.Codecs.SetCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, global::ProtoPacket.BuildSet<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.Codecs.SetCodec<byte, global::ProtoPacket.Codecs.U8Codec>>>(ref writer, value.Five, levels);
+        writer.SetEnd(ends, 4);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.BuildSet<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>, global::ProtoPacket.BuildSet<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>>.WriteField(ref writer, value.Six, levels);
+        writer.SetEnd(ends, 5);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>, global::ProtoPacket.BuildSet<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>>(ref writer, value.Seven, levels);
+        writer.SetEnd(ends, 6);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildSet<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.BuildSet<bool, global::ProtoPacket.Codecs.BoolCodec>>(ref writer, value.Eight, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="SetFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ISetFieldsView
+{
+    /// <summary>
+    /// A set of fixed-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<uint> One { get; }
+
+    /// <summary>
+    /// A set of variable-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<string> Two { get; }
+
+    /// <summary>
+    /// A set of structs.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Nested.IPointView> Three { get; }
+
+    /// <summary>
+    /// A set of lists.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.ReadOnlyMemory<byte>> Four { get; }
+
+    /// <summary>
+    /// A set of sets.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.IReadOnlyCollection<byte>> Five { get; }
+
+    /// <summary>
+    /// An optional set.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::System.Guid>? Six { get; }
+
+    /// <summary>
+    /// A set of elements of no size.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> Seven { get; }
+
+    /// <summary>
+    /// A set of `bool` elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyCollection<bool> Eight { get; }
 }

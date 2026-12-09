@@ -9,6 +9,8 @@
 
 namespace levels::variants {
 
+class FruitBuf;
+
 /// A variant that holds itself, with a case of each kind that is a level below it.
 ///
 /// ```pps
@@ -65,6 +67,149 @@ inline bool operator==(const Fruit& a, const Fruit& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Fruit& a, const Fruit& b);
 
+/// A view of an encoded `Fruit`, whose bytes were checked like decoding.
+class FruitRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FruitRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FruitRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Fruit`.
+    Fruit decode() const;
+
+    /// Copies the bytes to a buf.
+    FruitBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `Seed` case, if the variant is it.
+    std::optional<std::uint32_t> as_seed() const noexcept;
+
+    /// Gets the value of the `Leaf` case, if the variant is it.
+    std::optional<::levels::structs::LeafRef> as_leaf() const noexcept;
+
+    /// Gets the value of the `Bud` case, if the variant is it.
+    std::optional<::levels::structs::BudRef> as_bud() const noexcept;
+
+    /// Gets the value of the `Buds` case, if the variant is it.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>>> as_buds() const noexcept;
+
+    /// Gets the value of the `Inner` case, if the variant is it.
+    std::optional<::levels::variants::FruitRef> as_inner() const noexcept;
+
+private:
+    friend class proto_packet::Result<FruitRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    FruitRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Fruit` that owns its bytes, which were checked like decoding.
+class FruitBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<FruitBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Fruit`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<FruitBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    FruitBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    FruitRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Fruit`.
+    Fruit decode() const;
+
+    /// Sets the variant to the `Seed` case.
+    proto_packet::Error set_seed(std::uint32_t value);
+
+    /// Sets the variant to the `Leaf` case.
+    template <typename S>
+    proto_packet::Error set_leaf(const S& value);
+
+    /// Sets the variant to the `Bud` case.
+    template <typename S>
+    proto_packet::Error set_bud(const S& value);
+
+    /// Sets the variant to the `Buds` case.
+    template <typename S>
+    proto_packet::Error set_buds(const S& value);
+
+    /// Sets the variant to the `Inner` case.
+    template <typename S>
+    proto_packet::Error set_inner(const S& value);
+
+private:
+    friend class proto_packet::Result<FruitBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    FruitBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `Fruit` to encode, whose values can be borrowed.
+struct FruitBuilder {
+    /// A number, which has no levels.
+    struct Seed {
+        std::uint32_t value = {};
+    };
+
+    /// A struct of one level.
+    struct Leaf {
+        ::levels::structs::Leaf value;
+    };
+
+    /// A struct of one or two levels.
+    struct Bud {
+        ::levels::structs::Bud value;
+    };
+
+    /// A list of structs of one or two levels.
+    struct Buds {
+        proto_packet::build::List<::levels::structs::Bud> value;
+    };
+
+    /// The fruit in this one.
+    struct Inner {
+        std::reference_wrapper<const ::levels::variants::FruitBuilder> value;
+    };
+
+    /// The case.
+    std::variant<Seed, Leaf, Bud, Buds, Inner> value = Seed{};
+};
+
 } // namespace levels::variants
 
 namespace proto_packet::codec {
@@ -73,6 +218,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::levels::variants::Fruit> : VariantTraits {
     using Value = ::levels::variants::Fruit;
+    using Ref = ::levels::variants::FruitRef;
+    using Builder = ::levels::variants::FruitBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
 
@@ -81,6 +228,9 @@ struct Type<::levels::variants::Fruit> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

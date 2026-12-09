@@ -61,27 +61,27 @@ import java.util.UUID
 class KeyOrder
 private constructor(
     /** Signed integers, by number. */
-    val signed: SortedMap<Int, Byte>,
+    override val signed: SortedMap<Int, Byte>,
     /** Chars, by number. */
-    val chars: SortedMap<Int, Byte>,
+    override val chars: SortedMap<Int, Byte>,
     /** Floats, by number with the NaN last. */
-    val floats: SortedMap<Float, Byte>,
+    override val floats: SortedMap<Float, Byte>,
     /** Dates, by number. */
-    val dates: SortedMap<Date, Byte>,
+    override val dates: SortedMap<Date, Byte>,
     /** UUIDs, by bytes. */
-    val ids: SortedMap<UUID, Byte>,
+    override val ids: SortedMap<UUID, Byte>,
     /** Lists, by the elements, with a list after the lists it extends. */
-    val lists: SortedMap<ByteList, Byte>,
+    override val lists: SortedMap<ByteList, Byte>,
     /** Arrays, by the elements. */
-    val arrays: SortedMap<ShortList, Byte>,
+    override val arrays: SortedMap<ShortList, Byte>,
     /** Maps, by the entries, with a map after the maps it extends. */
-    val maps: SortedMap<SortedMap<Byte, Byte>, Byte>,
+    override val maps: SortedMap<SortedMap<Byte, Byte>, Byte>,
     /** Structs with an optional field. */
-    val pairs: SortedMap<Pair, Byte>,
+    override val pairs: SortedMap<Pair, Byte>,
     /** Structs with a message field. */
-    val labeled: SortedMap<Labeled, Byte>,
+    override val labeled: SortedMap<Labeled, Byte>,
     unit: Unit,
-) : Packet, Comparable<KeyOrder> {
+) : Packet, Comparable<KeyOrder>, KeyOrderView {
     /** Creates a new [KeyOrder]. */
     constructor(
         signed: Map<Int, Byte>,
@@ -271,7 +271,14 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<KeyOrder> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<KeyOrder> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ -> KeyOrderRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val SIGNED_CODEC: Codec<SortedMap<Int, Byte>> =
             Containers.map(Scalars.I32, Scalars.U8)

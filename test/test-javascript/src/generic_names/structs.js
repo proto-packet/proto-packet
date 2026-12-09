@@ -15,6 +15,7 @@ import * as pp from 'proto-packet';
 export const A = pp.struct({
   size: 1,
   fields: ['one'],
+  ref: () => ARef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.one);
@@ -22,6 +23,9 @@ export const A = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { one: r.u8(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return pp.u8.compare(a.one, b.one);
@@ -35,3 +39,33 @@ export const A = pp.struct({
     return { one: pp.required(pp.u8, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link A}, which reads each field when it is got. */
+export class ARef extends pp.PacketRef {
+  get $type() {
+    return A;
+  }
+
+  get one() {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link A} in the program's bytes, whose fixed-size fields are set in place. */
+export class AMut extends ARef {
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+export class ABuf extends AMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}

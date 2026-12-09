@@ -7,7 +7,11 @@
 namespace structs::keys {
 
 struct Labeled;
+class LabeledRef;
+struct LabeledBuilder;
 struct Pair;
+class PairRef;
+class KeyOrderBuf;
 
 /// A struct with maps of the keys whose order isn't the order of their bytes.
 ///
@@ -82,6 +86,219 @@ inline bool operator==(const KeyOrder& a, const KeyOrder& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const KeyOrder& a, const KeyOrder& b);
 
+/// A view of an encoded `KeyOrder`, whose bytes were checked like decoding.
+class KeyOrderRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<KeyOrderRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    KeyOrderRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `KeyOrder`.
+    KeyOrder decode() const;
+
+    /// Copies the bytes to a buf.
+    KeyOrderBuf to_buf() const;
+
+    /// Signed integers, by number.
+    proto_packet::MapRef<proto_packet::codec::I32, proto_packet::codec::U8> signed_() const noexcept;
+
+    /// Chars, by number.
+    proto_packet::MapRef<proto_packet::codec::Char, proto_packet::codec::U8> chars() const noexcept;
+
+    /// Floats, by number with the NaN last.
+    proto_packet::MapRef<proto_packet::codec::F32, proto_packet::codec::U8> floats() const noexcept;
+
+    /// Dates, by number.
+    proto_packet::MapRef<proto_packet::codec::DateCodec, proto_packet::codec::U8> dates() const noexcept;
+
+    /// UUIDs, by bytes.
+    proto_packet::MapRef<proto_packet::codec::UuidCodec, proto_packet::codec::U8> ids() const noexcept;
+
+    /// Lists, by the elements, with a list after the lists it extends.
+    proto_packet::MapRef<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8> lists() const noexcept;
+
+    /// Arrays, by the elements.
+    proto_packet::MapRef<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8> arrays() const noexcept;
+
+    /// Maps, by the entries, with a map after the maps it extends.
+    proto_packet::MapRef<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8> maps() const noexcept;
+
+    /// Structs with an optional field.
+    proto_packet::MapRef<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8> pairs() const noexcept;
+
+    /// Structs with a message field.
+    proto_packet::MapRef<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8> labeled() const noexcept;
+
+private:
+    friend class proto_packet::Result<KeyOrderRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    KeyOrderRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `KeyOrder` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class KeyOrderMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<KeyOrderMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    KeyOrderMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    KeyOrderRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `KeyOrder`.
+    KeyOrder decode() const;
+
+private:
+    friend class proto_packet::Result<KeyOrderMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    KeyOrderMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `KeyOrder` that owns its bytes, which were checked like decoding.
+class KeyOrderBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<KeyOrderBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `KeyOrder`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<KeyOrderBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    KeyOrderBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    KeyOrderRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    KeyOrderMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `KeyOrder`.
+    KeyOrder decode() const;
+
+    /// Sets the `signed` field.
+    template <typename S>
+    proto_packet::Error set_signed(const S& value);
+
+    /// Sets the `chars` field.
+    template <typename S>
+    proto_packet::Error set_chars(const S& value);
+
+    /// Sets the `floats` field.
+    template <typename S>
+    proto_packet::Error set_floats(const S& value);
+
+    /// Sets the `dates` field.
+    template <typename S>
+    proto_packet::Error set_dates(const S& value);
+
+    /// Sets the `ids` field.
+    template <typename S>
+    proto_packet::Error set_ids(const S& value);
+
+    /// Sets the `lists` field.
+    template <typename S>
+    proto_packet::Error set_lists(const S& value);
+
+    /// Sets the `arrays` field.
+    template <typename S>
+    proto_packet::Error set_arrays(const S& value);
+
+    /// Sets the `maps` field.
+    template <typename S>
+    proto_packet::Error set_maps(const S& value);
+
+    /// Sets the `pairs` field.
+    template <typename S>
+    proto_packet::Error set_pairs(const S& value);
+
+    /// Sets the `labeled` field.
+    template <typename S>
+    proto_packet::Error set_labeled(const S& value);
+
+private:
+    friend class proto_packet::Result<KeyOrderBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    KeyOrderBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `KeyOrder` to encode, whose values can be borrowed.
+struct KeyOrderBuilder {
+    /// Signed integers, by number.
+    proto_packet::build::Map<std::int32_t, std::uint8_t> signed_;
+
+    /// Chars, by number.
+    proto_packet::build::Map<char32_t, std::uint8_t> chars;
+
+    /// Floats, by number with the NaN last.
+    proto_packet::build::Map<float, std::uint8_t> floats;
+
+    /// Dates, by number.
+    proto_packet::build::Map<proto_packet::Date, std::uint8_t> dates;
+
+    /// UUIDs, by bytes.
+    proto_packet::build::Map<proto_packet::Uuid, std::uint8_t> ids;
+
+    /// Lists, by the elements, with a list after the lists it extends.
+    proto_packet::build::Map<proto_packet::Bytes, std::uint8_t> lists;
+
+    /// Arrays, by the elements.
+    proto_packet::build::Map<proto_packet::build::List<std::uint16_t>, std::uint8_t> arrays;
+
+    /// Maps, by the entries, with a map after the maps it extends.
+    proto_packet::build::Map<proto_packet::build::Map<std::uint8_t, std::uint8_t>, std::uint8_t> maps;
+
+    /// Structs with an optional field.
+    proto_packet::build::Map<::structs::keys::Pair, std::uint8_t> pairs;
+
+    /// Structs with a message field.
+    proto_packet::build::Map<::structs::keys::LabeledBuilder, std::uint8_t> labeled;
+};
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {
@@ -90,12 +307,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::keys::KeyOrder> : Traits {
     using Value = ::structs::keys::KeyOrder;
+    using Ref = ::structs::keys::KeyOrderRef;
+    using Builder = ::structs::keys::KeyOrderBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

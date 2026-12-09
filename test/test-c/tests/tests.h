@@ -37,4 +37,10 @@ extern const size_t memory_test_count;
 extern const test_case service_tests[];
 extern const size_t service_test_count;
 
+extern const test_case form_tests[];
+extern const size_t form_test_count;
+
+extern const test_case builder_tests[];
+extern const size_t builder_test_count;
+
 #endif

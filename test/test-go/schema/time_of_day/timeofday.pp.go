@@ -126,6 +126,175 @@ func (v *Hours) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// HoursRef is a view of the encoded bytes of a [Hours], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type HoursRef []byte
+
+// NewHoursRef checks the bytes of a struct like its decoding, & views them.
+func NewHoursRef(b []byte) (HoursRef, error) {
+	if err := HoursRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return HoursRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r HoursRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 16); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTimeOfDay(r[0:8]); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTimeOfDay(r[8:16]); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Opens gets the field `opens`.
+func (r HoursRef) Opens() protopacket.TimeOfDay {
+	return protopacket.ReadTimeOfDay(r[0:8])
+}
+
+// Closes gets the field `closes`.
+func (r HoursRef) Closes() protopacket.TimeOfDay {
+	return protopacket.ReadTimeOfDay(r[8:16])
+}
+
+// Decode decodes the struct.
+func (r HoursRef) Decode() Hours {
+	var v Hours
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r HoursRef) Buf() HoursBuf {
+	return HoursBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r HoursRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r HoursRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// HoursBuf owns the encoded bytes of a [Hours], which its setters change.
+type HoursBuf struct {
+	b []byte
+}
+
+// NewHoursBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewHoursBuf(b []byte) (HoursBuf, error) {
+	r, err := NewHoursRef(b)
+	if err != nil {
+		return HoursBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// HoursBufOf encodes the struct into a buf.
+func HoursBufOf(v *Hours) (HoursBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return HoursBuf{}, err
+	}
+	return HoursBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *HoursBuf) Ref() HoursRef {
+	return HoursRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *HoursBuf) Decode() Hours {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *HoursBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *HoursBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOpens sets the field `opens`.
+func (b *HoursBuf) SetOpens(v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:8], value)
+	return nil
+}
+
+// SetCloses sets the field `closes`.
+func (b *HoursBuf) SetCloses(v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[8:16], value)
+	return nil
+}
+
+// HoursMut is a view of the encoded bytes of a [Hours], which sets its fixed-size fields in place.
+type HoursMut []byte
+
+// NewHoursMut checks the bytes of a struct, & views them to set fields.
+func NewHoursMut(b []byte) (HoursMut, error) {
+	if err := HoursRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return HoursMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m HoursMut) Ref() HoursRef {
+	return HoursRef(m)
+}
+
+// SetOpens sets the field `opens`.
+func (m HoursMut) SetOpens(v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:8], value)
+	return nil
+}
+
+// SetCloses sets the field `closes`.
+func (m HoursMut) SetCloses(v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[8:16], value)
+	return nil
+}
+
 // A struct with `timeofday` fields of each kind.
 //
 //	struct TimeOfDayFields {
@@ -382,6 +551,372 @@ func (v *TimeOfDayFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// TimeOfDayFieldsRef is a view of the encoded bytes of a [TimeOfDayFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type TimeOfDayFieldsRef []byte
+
+// NewTimeOfDayFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewTimeOfDayFieldsRef(b []byte) (TimeOfDayFieldsRef, error) {
+	if err := TimeOfDayFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TimeOfDayFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r TimeOfDayFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 33, 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[32], 1); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTimeOfDay(r[0:8]); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[32], 0) {
+		if err := protopacket.CheckTimeOfDay(r[8:16]); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckZeros(r[8:16]); err != nil {
+		return err
+	}
+	if s0 := protopacket.Element(r[33:], 2, 0); len(s0) > 0 {
+		count0, err := protopacket.PackedCount(s0, 8)
+		if err != nil {
+			return err
+		}
+		for i0 := range count0 {
+			if err := protopacket.CheckTimeOfDay(protopacket.Slot(s0, 8, i0)); err != nil {
+				return err
+			}
+		}
+	}
+	for i1 := range 2 {
+		if err := protopacket.CheckTimeOfDay(protopacket.Slot(r[16:32], 8, i1)); err != nil {
+			return err
+		}
+	}
+	if s2 := protopacket.Element(r[33:], 2, 1); len(s2) > 0 {
+		count2, err := protopacket.PackedCount(s2, 16)
+		if err != nil {
+			return err
+		}
+		for i2 := range count2 {
+			if err := HoursRef(protopacket.Slot(s2, 16, i2)).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r TimeOfDayFieldsRef) One() protopacket.TimeOfDay {
+	return protopacket.ReadTimeOfDay(r[0:8])
+}
+
+// Two gets the field `two`, if it is present.
+func (r TimeOfDayFieldsRef) Two() protopacket.Option[protopacket.TimeOfDay] {
+	if !protopacket.GetBit(r[32], 0) {
+		return protopacket.None[protopacket.TimeOfDay]()
+	}
+	return protopacket.Some(protopacket.ReadTimeOfDay(r[8:16]))
+}
+
+// Three gets the field `three`.
+func (r TimeOfDayFieldsRef) Three() protopacket.ListRef[protopacket.TimeOfDay] {
+	return protopacket.NewListRef(protopacket.Element(r[33:], 2, 0), 8, protopacket.ReadTimeOfDay)
+}
+
+// Four gets the field `four`.
+func (r TimeOfDayFieldsRef) Four() protopacket.ListRef[protopacket.TimeOfDay] {
+	return protopacket.NewArrayRef(r[16:32], 2, 8, protopacket.ReadTimeOfDay)
+}
+
+// Five gets the field `five`.
+func (r TimeOfDayFieldsRef) Five() protopacket.ListRef[HoursRef] {
+	return protopacket.NewListRef(protopacket.Element(r[33:], 2, 1), 16, protopacket.ReadRef[HoursRef])
+}
+
+// Decode decodes the struct.
+func (r TimeOfDayFieldsRef) Decode() TimeOfDayFields {
+	var v TimeOfDayFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r TimeOfDayFieldsRef) Buf() TimeOfDayFieldsBuf {
+	return TimeOfDayFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r TimeOfDayFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r TimeOfDayFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// TimeOfDayFieldsBuf owns the encoded bytes of a [TimeOfDayFields], which its setters change.
+type TimeOfDayFieldsBuf struct {
+	b []byte
+}
+
+// NewTimeOfDayFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewTimeOfDayFieldsBuf(b []byte) (TimeOfDayFieldsBuf, error) {
+	r, err := NewTimeOfDayFieldsRef(b)
+	if err != nil {
+		return TimeOfDayFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// TimeOfDayFieldsBufOf encodes the struct into a buf.
+func TimeOfDayFieldsBufOf(v *TimeOfDayFields) (TimeOfDayFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return TimeOfDayFieldsBuf{}, err
+	}
+	return TimeOfDayFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *TimeOfDayFieldsBuf) Ref() TimeOfDayFieldsRef {
+	return TimeOfDayFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *TimeOfDayFieldsBuf) Decode() TimeOfDayFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *TimeOfDayFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *TimeOfDayFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *TimeOfDayFieldsBuf) SetOne(v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:8], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *TimeOfDayFieldsBuf) SetTwo(v protopacket.Option[protopacket.TimeOfDay]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.TimeOfDay(v.Value)
+	} else {
+		e.Zeros(8)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[8:16], value)
+	protopacket.SetBit(b.b, 32, 0, v.Valid)
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *TimeOfDayFieldsBuf) SetThree(v []protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		e.TimeOfDay(v[i0])
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 33, 1, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *TimeOfDayFieldsBuf) SetFour(v [2]protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		e.TimeOfDay(v[i0])
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[16:32], value)
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (b *TimeOfDayFieldsBuf) SetFive(v []Hours) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		v[i0].EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 33, 1, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// TimeOfDayFieldsMut is a view of the encoded bytes of a [TimeOfDayFields], which sets its fixed-size fields in place.
+type TimeOfDayFieldsMut []byte
+
+// NewTimeOfDayFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewTimeOfDayFieldsMut(b []byte) (TimeOfDayFieldsMut, error) {
+	if err := TimeOfDayFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TimeOfDayFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m TimeOfDayFieldsMut) Ref() TimeOfDayFieldsRef {
+	return TimeOfDayFieldsRef(m)
+}
+
+// SetOne sets the field `one`.
+func (m TimeOfDayFieldsMut) SetOne(v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:8], value)
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (m TimeOfDayFieldsMut) SetTwo(v protopacket.Option[protopacket.TimeOfDay]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.TimeOfDay(v.Value)
+	} else {
+		e.Zeros(8)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[8:16], value)
+	protopacket.SetBit(m, 32, 0, v.Valid)
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (m TimeOfDayFieldsMut) SetFour(v [2]protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		e.TimeOfDay(v[i0])
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[16:32], value)
+	return nil
+}
+
+// TimeOfDayFieldsBuilder has the fields of a [TimeOfDayFields], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type TimeOfDayFieldsBuilder struct {
+	// A `timeofday` field.
+	One protopacket.TimeOfDay
+
+	// An optional `timeofday` field.
+	Two protopacket.Option[protopacket.TimeOfDay]
+
+	// A list of times of day.
+	Three protopacket.Elements[protopacket.TimeOfDay]
+
+	// An array of times of day.
+	Four [2]protopacket.TimeOfDay
+
+	// A list of plain structs of times of day.
+	Five protopacket.Elements[Hours]
+}
+
+// MarshalBinary encodes the struct.
+func (v *TimeOfDayFieldsBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *TimeOfDayFieldsBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *TimeOfDayFieldsBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	e.TimeOfDay(v.One)
+	if v.Two.Valid {
+		e.TimeOfDay(v.Two.Value)
+	} else {
+		e.Zeros(8)
+	}
+	for i0 := range v.Four {
+		e.TimeOfDay(v.Four[i0])
+	}
+	e.Uint8(protopacket.Bit(v.Two.Valid, 0))
+	ends := e.Reserve(4)
+	for i1 := range protopacket.Len(v.Three) {
+		el1 := v.Three.At(i1)
+		e.TimeOfDay(el1)
+	}
+	e.End(ends, 0)
+	for i2 := range protopacket.Len(v.Five) {
+		el2 := v.Five.At(i2)
+		el2.EncodePacket(e)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// TimeOfDayFieldsBuilderOf gets the builder of the struct, which reads its fields.
+func TimeOfDayFieldsBuilderOf(v *TimeOfDayFields) TimeOfDayFieldsBuilder {
+	var b TimeOfDayFieldsBuilder
+	b.One = v.One
+	b.Two = v.Two
+	b.Three = protopacket.Slice[protopacket.TimeOfDay](v.Three)
+	b.Four = v.Four
+	b.Five = protopacket.Slice[Hours](v.Five)
+	return b
+}
+
 // A message with a `timeofday` field.
 //
 //	message TimeOfDayMessage {
@@ -522,6 +1057,133 @@ func (v *TimeOfDayMessage) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// TimeOfDayMessageRef is a view of the encoded bytes of a [TimeOfDayMessage], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type TimeOfDayMessageRef []byte
+
+// NewTimeOfDayMessageRef checks the bytes of a message like its decoding, & views them.
+func NewTimeOfDayMessageRef(b []byte) (TimeOfDayMessageRef, error) {
+	if err := TimeOfDayMessageRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TimeOfDayMessageRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r TimeOfDayMessageRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			if err := protopacket.CheckTimeOfDay(b); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r TimeOfDayMessageRef) One() protopacket.Option[protopacket.TimeOfDay] {
+	return protopacket.ReadField(r, 1, protopacket.ReadTimeOfDay)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r TimeOfDayMessageRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1)
+}
+
+// Decode decodes the message.
+func (r TimeOfDayMessageRef) Decode() TimeOfDayMessage {
+	var v TimeOfDayMessage
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r TimeOfDayMessageRef) Buf() TimeOfDayMessageBuf {
+	return TimeOfDayMessageBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r TimeOfDayMessageRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r TimeOfDayMessageRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// TimeOfDayMessageBuf owns the encoded bytes of a [TimeOfDayMessage], which its setters change.
+type TimeOfDayMessageBuf struct {
+	b []byte
+}
+
+// NewTimeOfDayMessageBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewTimeOfDayMessageBuf(b []byte) (TimeOfDayMessageBuf, error) {
+	r, err := NewTimeOfDayMessageRef(b)
+	if err != nil {
+		return TimeOfDayMessageBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// TimeOfDayMessageBufOf encodes the message into a buf.
+func TimeOfDayMessageBufOf(v *TimeOfDayMessage) (TimeOfDayMessageBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return TimeOfDayMessageBuf{}, err
+	}
+	return TimeOfDayMessageBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *TimeOfDayMessageBuf) Ref() TimeOfDayMessageRef {
+	return TimeOfDayMessageRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *TimeOfDayMessageBuf) Decode() TimeOfDayMessage {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *TimeOfDayMessageBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *TimeOfDayMessageBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *TimeOfDayMessageBuf) SetOne(v protopacket.Option[protopacket.TimeOfDay]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.TimeOfDay(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }
 
 // A variant with a `timeofday` case.
@@ -678,4 +1340,128 @@ func DecodeTimeOfDayCaseJSON(r *protopacket.JSONReader, dst *TimeOfDayCase) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// TimeOfDayCaseRef is a view of the encoded bytes of a [TimeOfDayCase], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type TimeOfDayCaseRef []byte
+
+// NewTimeOfDayCaseRef checks the bytes of a variant like its decoding, & views them.
+func NewTimeOfDayCaseRef(b []byte) (TimeOfDayCaseRef, error) {
+	if err := TimeOfDayCaseRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return TimeOfDayCaseRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r TimeOfDayCaseRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 8); err != nil {
+			return err
+		}
+		if err := protopacket.CheckTimeOfDay(b); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r TimeOfDayCaseRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r TimeOfDayCaseRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r TimeOfDayCaseRef) One() (value protopacket.TimeOfDay, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.ReadTimeOfDay(r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r TimeOfDayCaseRef) Decode() TimeOfDayCase {
+	var v TimeOfDayCase
+	protopacket.Must(DecodeTimeOfDayCasePacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r TimeOfDayCaseRef) Buf() TimeOfDayCaseBuf {
+	return TimeOfDayCaseBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r TimeOfDayCaseRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r TimeOfDayCaseRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// TimeOfDayCaseBuf owns the encoded bytes of a [TimeOfDayCase], which its setters change.
+type TimeOfDayCaseBuf struct {
+	b []byte
+}
+
+// NewTimeOfDayCaseBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewTimeOfDayCaseBuf(b []byte) (TimeOfDayCaseBuf, error) {
+	r, err := NewTimeOfDayCaseRef(b)
+	if err != nil {
+		return TimeOfDayCaseBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// TimeOfDayCaseBufOf encodes the variant into a buf.
+func TimeOfDayCaseBufOf(v TimeOfDayCase) (TimeOfDayCaseBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return TimeOfDayCaseBuf{}, err
+	}
+	return TimeOfDayCaseBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *TimeOfDayCaseBuf) Ref() TimeOfDayCaseRef {
+	return TimeOfDayCaseRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *TimeOfDayCaseBuf) Decode() TimeOfDayCase {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *TimeOfDayCaseBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *TimeOfDayCaseBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the case `One`.
+func (b *TimeOfDayCaseBuf) SetOne(v protopacket.TimeOfDay) error {
+	set, err := protopacket.MarshalVariant(&TimeOfDayCaseOne{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

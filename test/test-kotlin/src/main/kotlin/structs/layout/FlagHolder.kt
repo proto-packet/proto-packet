@@ -31,12 +31,12 @@ import io.github.protopacket.json.JsonWriter
  */
 class FlagHolder(
     /** A field before the struct. */
-    val first: Byte,
+    override val first: Byte,
     /** The struct, with its own bits inside it. */
-    val flags: Flags,
+    override val flags: Flags,
     /** A `bool` field, in the bits of this struct. */
-    val last: Boolean,
-) : Packet, Comparable<FlagHolder> {
+    override val last: Boolean,
+) : Packet, Comparable<FlagHolder>, FlagHolderView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         first: Byte = this.first,
@@ -106,7 +106,16 @@ class FlagHolder(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<FlagHolder> = Named.struct(4, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<FlagHolder> =
+            Named.struct(
+                4,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    FlagHolderRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

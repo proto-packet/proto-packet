@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Nested;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Point : global::System.IEquatable<global::ProtoPacket.Test.Structs.Nested.Point>, global::System.IComparable<global::ProtoPacket.Test.Structs.Nested.Point>
+public sealed partial class Point : global::System.IEquatable<global::ProtoPacket.Test.Structs.Nested.Point>, global::System.IComparable<global::ProtoPacket.Test.Structs.Nested.Point>, global::ProtoPacket.Test.Structs.Nested.IPointView
 {
     /// <summary>
     /// The `x` coordinate.
@@ -28,6 +28,9 @@ public sealed partial class Point : global::System.IEquatable<global::ProtoPacke
     /// The `y` coordinate.
     /// </summary>
     public required uint Y { get; set; }
+
+    uint global::ProtoPacket.Test.Structs.Nested.IPointView.X => X;
+    uint global::ProtoPacket.Test.Structs.Nested.IPointView.Y => Y;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Point : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Point"/>.
 /// </summary>
-public readonly struct PointCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Nested.Point>
+public readonly struct PointCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -198,6 +201,25 @@ public readonly struct PointCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             X = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(0, 4), levels),
             Y = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(4, 4), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 8);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(4, 4), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Nested.PointRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.PointRef(source);
     }
 
     /// <summary>
@@ -284,4 +306,298 @@ public readonly struct PointCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Y = field1.Required("y"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Point"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct PointRef : global::ProtoPacket.Test.Structs.Nested.IPointView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PointRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    public uint X => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    public uint Y => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(4, 4));
+
+    uint global::ProtoPacket.Test.Structs.Nested.IPointView.X => X;
+    uint global::ProtoPacket.Test.Structs.Nested.IPointView.Y => Y;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Nested.PointRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.Point Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Point"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class PointBuf : global::ProtoPacket.Test.Structs.Nested.IPointView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private PointBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint global::ProtoPacket.Test.Structs.Nested.IPointView.X => AsRef().X;
+    uint global::ProtoPacket.Test.Structs.Nested.IPointView.Y => AsRef().Y;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static PointBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec>(bytes);
+        return new PointBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static PointBuf From(global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        return new PointBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static PointBuf From(global::ProtoPacket.Test.Structs.Nested.PointRef value)
+    {
+        return new PointBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.PointRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.PointMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.Point Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetX(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetY(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 4, 4), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Point"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct PointMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PointMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Nested.PointMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Nested.PointMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.PointRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetX(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetY(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(4, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Point"/>, from the values of the program.
+/// </summary>
+public readonly struct PointBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Nested.PointBuilder>
+{
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    public required uint X { get; init; }
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    public required uint Y { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Nested.PointBuilder>.Size => 8;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Nested.PointBuilder From(global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        return new global::ProtoPacket.Test.Structs.Nested.PointBuilder
+        {
+            X = value.X,
+            Y = value.Y,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Nested.PointBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Nested.PointBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.X, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.Y, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Point"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IPointView
+{
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    uint X { get; }
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    uint Y { get; }
 }

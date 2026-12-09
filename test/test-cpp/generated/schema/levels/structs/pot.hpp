@@ -20,6 +20,62 @@ inline std::strong_ordering operator<=>(const Pot& a, const Pot& b) {
     return proto_packet::compare(a.buds, b.buds);
 }
 
+inline proto_packet::Result<PotRef> PotRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Pot>, PotRef>(bytes);
+}
+
+inline Pot PotRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::levels::structs::Pot>>(encoded_);
+}
+
+inline PotBuf PotRef::to_buf() const {
+    return proto_packet::codec::copied_buf<PotBuf>(encoded_);
+}
+
+inline ::levels::structs::BudRef PotRef::bud() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_.subspan(0, 5));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>> PotRef::buds() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::entry_at(encoded_.subspan(5), 1, 0));
+}
+
+inline proto_packet::Result<PotMut> PotMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Pot>, PotMut>(bytes);
+}
+
+inline Pot PotMut::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error PotMut::set_bud(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<PotBuf> PotBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::levels::structs::Pot>, PotBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<PotBuf> PotBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::levels::structs::Pot>, PotBuf>(source);
+}
+
+inline Pot PotBuf::decode() const {
+    return as_ref().decode();
+}
+
+template <typename S>
+proto_packet::Error PotBuf::set_bud(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error PotBuf::set_buds(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 5, 1, 0, value);
+}
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {
@@ -100,6 +156,49 @@ inline Error Type<::levels::structs::Pot>::read_json(JsonReader& in, Value& valu
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::levels::structs::Pot>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 5); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<Type<::levels::structs::Bud>>(p, levels); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(5), 1);
+    if (const Error error = check_entry<List<Type<::levels::structs::Bud>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::levels::structs::Pot>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<Type<::levels::structs::Bud>>(value.bud, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(value.buds, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::levels::structs::Pot>::write(const Builder& value, std::uint8_t* out) {
+    write_source<Type<::levels::structs::Bud>>(value.bud, out);
+    EntryWriter entries(out + 5, 1);
+    entries.end(write_source<List<Type<::levels::structs::Bud>>>(value.buds, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

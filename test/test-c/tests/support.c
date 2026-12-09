@@ -245,6 +245,7 @@ void support_check_encodings(
     if (CHECK_OK(pp_decode(type, bytes, len, &arena, decoded))) {
         support_check_bytes(type, decoded, bytes, len);
         support_check_writes(type, decoded, json);
+        support_check_forms(type, bytes, len, decoded);
         if (value != NULL) {
             support_check_same(type, value, decoded);
         }
@@ -261,7 +262,18 @@ void support_check_encodings(
     free(bytes);
 }
 
-/** Checks that the `len` `changed` bytes fail to decode, or encode to themselves. */
+/** The number of changes to bytes that were checked. */
+static size_t support_changes = 0;
+
+size_t support_change_count(void) {
+    return support_changes;
+}
+
+/**
+ * Checks that the `len` `changed` bytes fail to decode, or encode to themselves.
+ *
+ * A ref & a buf are made of them only when they decode, & otherwise fail with the same error.
+ */
 static void support_check_change(
     const pp_type *type,
     const uint8_t *changed,
@@ -269,9 +281,26 @@ static void support_check_change(
     void *value,
     pp_arena *arena
 ) {
-    if (pp_decode(type, changed, len, arena, value) == PP_OK) {
-        support_check_bytes(type, value, changed, len);
+    pp_error error = pp_decode(type, changed, len, arena, value);
+    pp_bytes ref = {NULL, 0};
+
+    struct {
+        uint8_t *data;
+        size_t len;
+        size_t capacity;
+    } buf = {NULL, 0, 0};
+
+    bool is_same = CHECK_ERROR(pp_ref_new(type, changed, len, &ref), error);
+    is_same = CHECK_ERROR(pp_buf_new(type, changed, len, &buf), error) && is_same;
+    if (!is_same) {
+        (void)fprintf(stderr, "  %s: a change of %zu bytes\n", type->name, len);
     }
+    pp_buf_free(&buf);
+    if (error == PP_OK) {
+        support_check_bytes(type, value, changed, len);
+        support_check_forms(type, changed, len, value);
+    }
+    support_changes++;
     pp_arena_free(arena);
 }
 

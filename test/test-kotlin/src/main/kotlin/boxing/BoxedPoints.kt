@@ -27,9 +27,9 @@ import io.github.protopacket.json.JsonWriter
 class BoxedPoints
 private constructor(
     /** The points. */
-    val points: List<BoxedPoint>,
+    override val points: List<BoxedPoint>,
     unit: Unit,
-) : Packet, Comparable<BoxedPoints> {
+) : Packet, Comparable<BoxedPoints>, BoxedPointsView {
     /** Creates a new [BoxedPoints]. */
     constructor(points: List<BoxedPoint>) : this(Containers.copyList(points), Unit)
 
@@ -75,7 +75,16 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<BoxedPoints> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<BoxedPoints> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    BoxedPointsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val POINTS_CODEC: Codec<List<BoxedPoint>> = Containers.list(BoxedPoint.CODEC)
 

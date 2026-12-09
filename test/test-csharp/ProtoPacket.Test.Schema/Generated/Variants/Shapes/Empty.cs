@@ -11,11 +11,13 @@ namespace ProtoPacket.Test.Variants.Shapes;
 /// variant Empty {}
 /// </code>
 /// </summary>
-public abstract partial class Empty : global::System.IEquatable<global::ProtoPacket.Test.Variants.Shapes.Empty>, global::System.IComparable<global::ProtoPacket.Test.Variants.Shapes.Empty>
+public abstract partial class Empty : global::System.IEquatable<global::ProtoPacket.Test.Variants.Shapes.Empty>, global::System.IComparable<global::ProtoPacket.Test.Variants.Shapes.Empty>, global::ProtoPacket.Test.Variants.Shapes.IEmptyView
 {
     private Empty()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.Shapes.IEmptyView.TagNumber => this switch { global::ProtoPacket.Test.Variants.Shapes.Empty.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -182,7 +184,7 @@ public abstract partial class Empty : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Empty"/>.
 /// </summary>
-public readonly struct EmptyCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.Shapes.Empty>
+public readonly struct EmptyCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.Shapes.Empty, global::ProtoPacket.Test.Variants.Shapes.EmptyRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -223,6 +225,23 @@ public readonly struct EmptyCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             default:
                 return new global::ProtoPacket.Test.Variants.Shapes.Empty.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        _ = global::ProtoPacket.Codecs.Variants.Tag(source);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Shapes.EmptyRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.Shapes.EmptyRef(source);
     }
 
     /// <summary>
@@ -308,4 +327,236 @@ public readonly struct EmptyCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Empty"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct EmptyRef : global::ProtoPacket.Test.Variants.Shapes.IEmptyView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal EmptyRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Variants.Shapes.IEmptyView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Shapes.EmptyRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.Shapes.Empty, global::ProtoPacket.Test.Variants.Shapes.EmptyRef, global::ProtoPacket.Test.Variants.Shapes.EmptyCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.Empty Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Shapes.Empty, global::ProtoPacket.Test.Variants.Shapes.EmptyCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Empty"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class EmptyBuf : global::ProtoPacket.Test.Variants.Shapes.IEmptyView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private EmptyBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.Shapes.IEmptyView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static EmptyBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.Shapes.Empty, global::ProtoPacket.Test.Variants.Shapes.EmptyRef, global::ProtoPacket.Test.Variants.Shapes.EmptyCodec>(bytes);
+        return new EmptyBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static EmptyBuf From(global::ProtoPacket.Test.Variants.Shapes.Empty value)
+    {
+        return new EmptyBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Shapes.Empty, global::ProtoPacket.Test.Variants.Shapes.EmptyCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static EmptyBuf From(global::ProtoPacket.Test.Variants.Shapes.EmptyRef value)
+    {
+        return new EmptyBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.EmptyRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.Shapes.EmptyRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.Empty Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Shapes.Empty, global::ProtoPacket.Test.Variants.Shapes.EmptyCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Empty"/>, from the values of the program.
+/// </summary>
+public abstract class EmptyBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder>
+{
+    private EmptyBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder, global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder, global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder From(global::ProtoPacket.Test.Variants.Shapes.Empty value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Shapes.Empty.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.Shapes.EmptyBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Empty"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IEmptyView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
 }

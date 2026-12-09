@@ -32,6 +32,12 @@ impl CSharpGenerator {
     /// - `Unrecognized` is the case of an unknown tag, with the `TagNumber` & `Value` properties.
     /// - A case with a value has the `Value` property, which would hide a case class.
     const VARIANT_MEMBERS: [&str; 3] = ["TagNumber", "Unrecognized", "Value"];
+
+    /// The members of a ref, beside the members of every generated class.
+    const REF_MEMBERS: [&str; 2] = ["Bytes", "Create"];
+
+    /// The members of a builder, beside the members of every generated class.
+    const BUILDER_MEMBERS: [&str; 1] = ["From"];
 }
 
 impl CSharpGenerator {
@@ -63,20 +69,59 @@ impl CSharpGenerator {
         format!("{type_ident}Service")
     }
 
-    /// Gets the C# identifiers of the two types of the `type_dec`.
+    /// Gets the C# identifier of the ref of the type with the C# `type_ident`.
+    pub(crate) fn ref_ident(&self, type_ident: &str) -> String {
+        format!("{type_ident}Ref")
+    }
+
+    /// Gets the C# identifier of the buffer of the type with the C# `type_ident`.
+    pub(crate) fn buf_ident(&self, type_ident: &str) -> String {
+        format!("{type_ident}Buf")
+    }
+
+    /// Gets the C# identifier of the mutable ref of the struct with the C# `type_ident`.
+    pub(crate) fn mut_ident(&self, type_ident: &str) -> String {
+        format!("{type_ident}Mut")
+    }
+
+    /// Gets the C# identifier of the builder of the type with the C# `type_ident`.
+    pub(crate) fn builder_ident(&self, type_ident: &str) -> String {
+        format!("{type_ident}Builder")
+    }
+
+    /// Gets the C# identifier of the view of the type with the C# `type_ident`.
+    pub(crate) fn view_ident(&self, type_ident: &str) -> String {
+        format!("I{type_ident}View")
+    }
+
+    /// Gets the C# identifiers of the types of the `type_dec`.
     ///
     /// # Note
     /// - A service has an interface & a dispatcher. (ex: `IGreeter` & `GreeterService`)
-    /// - Any other type has a class or an enum, & a codec. (ex: `Point` & `PointCodec`)
-    pub(crate) fn type_dec_idents(&self, type_dec: &TypeDec) -> [String; 2] {
+    /// - An enum has an enum & a codec. (ex: `Color` & `ColorCodec`)
+    /// - A struct, a message or a variant also has its forms. (ex: `PointRef` & `IPointView`)
+    /// - Only a struct has a mutable ref.
+    pub(crate) fn type_dec_idents(&self, type_dec: &TypeDec) -> Vec<String> {
         let type_ident: &str = self.type_ident(type_dec);
-        match type_dec {
-            TypeDec::Service(_) => [
-                self.interface_ident(type_ident),
-                self.dispatcher_ident(type_ident),
-            ],
-            _ => [type_ident.to_string(), self.codec_ident(type_ident)],
+        let mut idents: Vec<String> = match type_dec {
+            TypeDec::Service(_) => {
+                return vec![
+                    self.interface_ident(type_ident),
+                    self.dispatcher_ident(type_ident),
+                ];
+            }
+            _ => vec![type_ident.to_string(), self.codec_ident(type_ident)],
+        };
+        if !matches!(type_dec, TypeDec::Enum(_)) {
+            idents.push(self.ref_ident(type_ident));
+            idents.push(self.buf_ident(type_ident));
+            idents.push(self.builder_ident(type_ident));
+            idents.push(self.view_ident(type_ident));
         }
+        if matches!(type_dec, TypeDec::Struct(_)) {
+            idents.push(self.mut_ident(type_ident));
+        }
+        idents
     }
 
     /// Gets the C# property of the `field`.
@@ -113,6 +158,31 @@ impl CSharpGenerator {
             type_ident,
             &Self::VARIANT_MEMBERS,
         )
+    }
+
+    /// Gets the C# property of the forms of a field with the C# property `ident`.
+    ///
+    /// # Note
+    /// - The field is in the type with the C# `type_ident`.
+    /// - A property with the name of a form or of a member of a form gets a trailing `_`.
+    pub(crate) fn form_field_ident(&self, ident: &str, type_ident: &str) -> String {
+        let is_reserved: bool = Self::REF_MEMBERS.contains(&ident)
+            || Self::BUILDER_MEMBERS.contains(&ident)
+            || ident == self.ref_ident(type_ident)
+            || ident == self.builder_ident(type_ident)
+            || ident == self.view_ident(type_ident);
+        escape(ident, is_reserved)
+    }
+
+    /// Gets the C# class of the builder of a case with the C# `case_ident`.
+    ///
+    /// # Note
+    /// - The case is in the variant with the C# `type_ident`.
+    /// - A class with the name of the builder or of a member of it gets a trailing `_`.
+    pub(crate) fn builder_case_ident(&self, case_ident: &str, type_ident: &str) -> String {
+        let is_reserved: bool = Self::BUILDER_MEMBERS.contains(&case_ident)
+            || case_ident == self.builder_ident(type_ident);
+        escape(case_ident, is_reserved)
     }
 
     /// Gets the C# enum case of the enum `case`.

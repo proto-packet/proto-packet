@@ -4,7 +4,7 @@
 
 #include "labeled.decl.hpp"
 
-#include "node_ref.hpp"
+#include "node_link.hpp"
 
 namespace renames {
 
@@ -16,6 +16,60 @@ inline bool operator==(const Labeled& a, const Labeled& b) {
 
 inline std::strong_ordering operator<=>(const Labeled& a, const Labeled& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::renames::Labeled>>(a, b);
+}
+
+inline proto_packet::Result<LabeledRef> LabeledRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::renames::Labeled>, LabeledRef>(bytes);
+}
+
+inline Labeled LabeledRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::renames::Labeled>>(encoded_);
+}
+
+inline LabeledBuf LabeledRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LabeledBuf>(encoded_);
+}
+
+inline std::optional<std::string_view> LabeledRef::name() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 1);
+}
+
+inline std::optional<::renames::NodeLinkRef> LabeledRef::link() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Type<::renames::NodeLink>>(encoded_, 2);
+}
+
+inline proto_packet::UnknownFieldsRef LabeledRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::renames::Labeled>::tags};
+}
+
+inline proto_packet::Result<LabeledBuf> LabeledBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::renames::Labeled>, LabeledBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LabeledBuf> LabeledBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::renames::Labeled>, LabeledBuf>(source);
+}
+
+inline Labeled LabeledBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LabeledBuf::set_name(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 1, value);
+}
+
+inline void LabeledBuf::clear_name() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+template <typename S>
+proto_packet::Error LabeledBuf::set_link(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Type<::renames::NodeLink>>(encoded_, 2, value);
+}
+
+inline void LabeledBuf::clear_link() {
+    proto_packet::codec::clear_field(encoded_, 2);
 }
 
 } // namespace renames
@@ -33,7 +87,7 @@ inline Error Type<::renames::Labeled>::measure(const Value& value, std::size_t& 
         }
     }
     if (value.link) {
-        if (const Error error = Type<::renames::NodeRef>::measure(*value.link, size.add(2), levels); error != Error::None) {
+        if (const Error error = Type<::renames::NodeLink>::measure(*value.link, size.add(2), levels); error != Error::None) {
             return error;
         }
     }
@@ -52,7 +106,7 @@ inline std::uint8_t* Type<::renames::Labeled>::write(const Value& value, std::ui
         writer.end(String::write(*value.name, writer.begin(1)));
     }
     if (value.link) {
-        writer.end(Type<::renames::NodeRef>::write(*value.link, writer.begin(2)));
+        writer.end(Type<::renames::NodeLink>::write(*value.link, writer.begin(2)));
     }
     return writer.finish();
 }
@@ -70,7 +124,7 @@ inline Error Type<::renames::Labeled>::read(Bytes bytes, Value& value, int level
                 return String::read(field, value.name.emplace(), levels);
             }
             case 2: {
-                return Type<::renames::NodeRef>::read(field, value.link.emplace(), levels);
+                return Type<::renames::NodeLink>::read(field, value.link.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -92,7 +146,7 @@ inline Error Type<::renames::Labeled>::write_json(JsonWriter& out, const Value& 
     if (value.link) {
         out.comma(first);
         out.key("link");
-        if (const Error error = Type<::renames::NodeRef>::write_json(out, *value.link); error != Error::None) {
+        if (const Error error = Type<::renames::NodeLink>::write_json(out, *value.link); error != Error::None) {
             return error;
         }
     }
@@ -116,13 +170,64 @@ inline Error Type<::renames::Labeled>::read_json(JsonReader& in, Value& value, i
             return read_json_encoded_slot<String>(in, value.name, levels);
         }
         if (key == "link") {
-            return read_json_slot<Type<::renames::NodeRef>>(in, value.link, levels);
+            return read_json_slot<Type<::renames::NodeLink>>(in, value.link, levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Type<::renames::NodeRef>>(in, value.link, levels);
+            return read_json_encoded_slot<Type<::renames::NodeLink>>(in, value.link, levels);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::renames::Labeled>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<String>(field, levels);
+            }
+            case 2: {
+                return check_value<Type<::renames::NodeLink>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::renames::Labeled>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.name) {
+        if (const Error error = measure_source<String>(*value.name, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.link) {
+        if (const Error error = measure_source<Type<::renames::NodeLink>>(*value.link, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::renames::Labeled>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.name.has_value());
+    writer.add(2, value.link.has_value());
+    writer.start();
+    if (value.name) {
+        writer.end(write_source<String>(*value.name, writer.begin(1)));
+    }
+    if (value.link) {
+        writer.end(write_source<Type<::renames::NodeLink>>(*value.link, writer.begin(2)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

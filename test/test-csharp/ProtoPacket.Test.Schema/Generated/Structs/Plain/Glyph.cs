@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Glyph : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Glyph>
+public sealed partial class Glyph : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::ProtoPacket.Test.Structs.Plain.IGlyphView
 {
     /// <summary>
     /// The character.
@@ -36,6 +36,10 @@ public sealed partial class Glyph : global::System.IEquatable<global::ProtoPacke
     /// The id.
     /// </summary>
     public required global::System.Guid Id { get; set; }
+
+    global::System.Text.Rune global::ProtoPacket.Test.Structs.Plain.IGlyphView.Character => Character;
+    double global::ProtoPacket.Test.Structs.Plain.IGlyphView.Width => Width;
+    global::System.Guid global::ProtoPacket.Test.Structs.Plain.IGlyphView.Id => Id;
 
     /// <summary>
     /// Encodes the value.
@@ -177,7 +181,7 @@ public sealed partial class Glyph : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Glyph"/>.
 /// </summary>
-public readonly struct GlyphCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Plain.Glyph>
+public readonly struct GlyphCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -208,6 +212,26 @@ public readonly struct GlyphCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Width = global::ProtoPacket.Codecs.F64Codec.Read(source.Slice(4, 8), levels),
             Id = global::ProtoPacket.Codecs.UuidCodec.Read(source.Slice(12, 16), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 28);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>.Validate(source.Slice(0, 4), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>.Validate(source.Slice(4, 8), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.Validate(source.Slice(12, 16), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.GlyphRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.GlyphRef(source);
     }
 
     /// <summary>
@@ -312,4 +336,333 @@ public readonly struct GlyphCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             Id = field2.Required("id"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Glyph"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct GlyphRef : global::ProtoPacket.Test.Structs.Plain.IGlyphView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal GlyphRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The character.
+    /// </summary>
+    public global::System.Text.Rune Character => global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>.ReadRef(_bytes.Slice(0, 4));
+
+    /// <summary>
+    /// The width.
+    /// </summary>
+    public double Width => global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>.ReadRef(_bytes.Slice(4, 8));
+
+    /// <summary>
+    /// The id.
+    /// </summary>
+    public global::System.Guid Id => global::ProtoPacket.Codecs.DecodedRefCodec<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>.ReadRef(_bytes.Slice(12, 16));
+
+    global::System.Text.Rune global::ProtoPacket.Test.Structs.Plain.IGlyphView.Character => Character;
+    double global::ProtoPacket.Test.Structs.Plain.IGlyphView.Width => Width;
+    global::System.Guid global::ProtoPacket.Test.Structs.Plain.IGlyphView.Id => Id;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.GlyphRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphRef, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Glyph Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Glyph"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class GlyphBuf : global::ProtoPacket.Test.Structs.Plain.IGlyphView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private GlyphBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Text.Rune global::ProtoPacket.Test.Structs.Plain.IGlyphView.Character => AsRef().Character;
+    double global::ProtoPacket.Test.Structs.Plain.IGlyphView.Width => AsRef().Width;
+    global::System.Guid global::ProtoPacket.Test.Structs.Plain.IGlyphView.Id => AsRef().Id;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static GlyphBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphRef, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>(bytes);
+        return new GlyphBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static GlyphBuf From(global::ProtoPacket.Test.Structs.Plain.Glyph value)
+    {
+        return new GlyphBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static GlyphBuf From(global::ProtoPacket.Test.Structs.Plain.GlyphRef value)
+    {
+        return new GlyphBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.GlyphRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.GlyphRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.GlyphMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.GlyphMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Glyph Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>character</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCharacter(global::System.Text.Rune value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(new global::System.Span<byte>(_bytes, 0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetWidth(double value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<double, global::ProtoPacket.Codecs.F64Codec>(new global::System.Span<byte>(_bytes, 4, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetId(global::System.Guid value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(new global::System.Span<byte>(_bytes, 12, 16), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Glyph"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct GlyphMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal GlyphMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.GlyphMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphRef, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Plain.GlyphMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.GlyphRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.GlyphRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>character</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCharacter(global::System.Text.Rune value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(_bytes.Span.Slice(0, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetWidth(double value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<double, global::ProtoPacket.Codecs.F64Codec>(_bytes.Span.Slice(4, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetId(global::System.Guid value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(_bytes.Span.Slice(12, 16), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Glyph"/>, from the values of the program.
+/// </summary>
+public readonly struct GlyphBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder>
+{
+    /// <summary>
+    /// The character.
+    /// </summary>
+    public required global::System.Text.Rune Character { get; init; }
+
+    /// <summary>
+    /// The width.
+    /// </summary>
+    public required double Width { get; init; }
+
+    /// <summary>
+    /// The id.
+    /// </summary>
+    public required global::System.Guid Id { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder>.Size => 28;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder, global::ProtoPacket.Test.Structs.Plain.GlyphBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder, global::ProtoPacket.Test.Structs.Plain.GlyphBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.GlyphBuilder From(global::ProtoPacket.Test.Structs.Plain.Glyph value)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.GlyphBuilder
+        {
+            Character = value.Character,
+            Width = value.Width,
+            Id = value.Id,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.GlyphBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Plain.GlyphBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(ref writer, value.Character, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<double, global::ProtoPacket.Codecs.F64Codec>(ref writer, value.Width, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(ref writer, value.Id, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Glyph"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IGlyphView
+{
+    /// <summary>
+    /// The character.
+    /// </summary>
+    global::System.Text.Rune Character { get; }
+
+    /// <summary>
+    /// The width.
+    /// </summary>
+    double Width { get; }
+
+    /// <summary>
+    /// The id.
+    /// </summary>
+    global::System.Guid Id { get; }
 }

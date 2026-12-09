@@ -8,6 +8,8 @@
 
 namespace structs::layout {
 
+class OddArraysBuf;
+
 /// A struct with arrays of `bool` & of elements of no size.
 ///
 /// ```pps
@@ -39,6 +41,147 @@ inline bool operator==(const OddArrays& a, const OddArrays& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const OddArrays& a, const OddArrays& b);
 
+/// A view of an encoded `OddArrays`, whose bytes were checked like decoding.
+class OddArraysRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OddArraysRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OddArraysRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `OddArrays`.
+    OddArrays decode() const;
+
+    /// Copies the bytes to a buf.
+    OddArraysBuf to_buf() const;
+
+    /// An array of arrays of `bool`, which is a byte for each inner array.
+    proto_packet::ListRef<proto_packet::codec::Array<proto_packet::codec::Bool, 3>> flags() const noexcept;
+
+    /// An array of elements of no size, which is no bytes.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::empty::Empty>> empties() const noexcept;
+
+    /// A `bool` field, in the bits of the struct.
+    bool last() const noexcept;
+
+private:
+    friend class proto_packet::Result<OddArraysRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    OddArraysRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `OddArrays` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class OddArraysMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OddArraysMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OddArraysMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    OddArraysRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `OddArrays`.
+    OddArrays decode() const;
+
+    /// Sets the `flags` field.
+    template <typename S>
+    proto_packet::Error set_flags(const S& value);
+
+    /// Sets the `empties` field.
+    template <typename S>
+    proto_packet::Error set_empties(const S& value);
+
+    /// Sets the `last` field.
+    proto_packet::Error set_last(bool value);
+
+private:
+    friend class proto_packet::Result<OddArraysMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    OddArraysMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `OddArrays` that owns its bytes, which were checked like decoding.
+class OddArraysBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OddArraysBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `OddArrays`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<OddArraysBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OddArraysBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    OddArraysRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    OddArraysMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `OddArrays`.
+    OddArrays decode() const;
+
+    /// Sets the `flags` field.
+    template <typename S>
+    proto_packet::Error set_flags(const S& value);
+
+    /// Sets the `empties` field.
+    template <typename S>
+    proto_packet::Error set_empties(const S& value);
+
+    /// Sets the `last` field.
+    proto_packet::Error set_last(bool value);
+
+private:
+    friend class proto_packet::Result<OddArraysBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    OddArraysBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -47,6 +190,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::layout::OddArrays> : FixedTraits<3> {
     using Value = ::structs::layout::OddArrays;
+    using Ref = ::structs::layout::OddArraysRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -54,6 +198,8 @@ struct Type<::structs::layout::OddArrays> : FixedTraits<3> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

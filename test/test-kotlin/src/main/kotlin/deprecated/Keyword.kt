@@ -25,8 +25,8 @@ import io.github.protopacket.json.JsonWriter
  */
 class Keyword(
     /** The field. */
-    val deprecated_: Boolean
-) : Packet, Comparable<Keyword> {
+    override val deprecated_: Boolean
+) : Packet, Comparable<Keyword>, KeywordView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(deprecated_: Boolean = this.deprecated_): Keyword = Keyword(deprecated_)
 
@@ -69,7 +69,14 @@ class Keyword(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Keyword> = Named.struct(1, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Keyword> =
+            Named.struct(
+                1,
+                ::decode,
+                { bytes, start, end, levels_ -> KeywordRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

@@ -26,11 +26,13 @@ namespace ProtoPacket.Test.Levels.Variants;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class Fruit : global::System.IEquatable<global::ProtoPacket.Test.Levels.Variants.Fruit>, global::System.IComparable<global::ProtoPacket.Test.Levels.Variants.Fruit>
+public abstract partial class Fruit : global::System.IEquatable<global::ProtoPacket.Test.Levels.Variants.Fruit>, global::System.IComparable<global::ProtoPacket.Test.Levels.Variants.Fruit>, global::ProtoPacket.Test.Levels.Variants.IFruitView
 {
     private Fruit()
     {
     }
+
+    ushort global::ProtoPacket.Test.Levels.Variants.IFruitView.TagNumber => this switch { global::ProtoPacket.Test.Levels.Variants.Fruit.Seed => 1, global::ProtoPacket.Test.Levels.Variants.Fruit.Leaf => 2, global::ProtoPacket.Test.Levels.Variants.Fruit.Bud => 3, global::ProtoPacket.Test.Levels.Variants.Fruit.Buds => 4, global::ProtoPacket.Test.Levels.Variants.Fruit.Inner => 5, global::ProtoPacket.Test.Levels.Variants.Fruit.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -168,6 +170,61 @@ public abstract partial class Fruit : global::System.IEquatable<global::ProtoPac
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetSeed([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (this is global::ProtoPacket.Test.Levels.Variants.Fruit.Seed item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetLeaf([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.ILeafView value)
+    {
+        if (this is global::ProtoPacket.Test.Levels.Variants.Fruit.Leaf item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetBud([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.IBudView value)
+    {
+        if (this is global::ProtoPacket.Test.Levels.Variants.Fruit.Bud item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetBuds([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> value)
+    {
+        if (this is global::ProtoPacket.Test.Levels.Variants.Fruit.Buds item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetInner([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Variants.IFruitView value)
+    {
+        if (this is global::ProtoPacket.Test.Levels.Variants.Fruit.Inner item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A number, which has no levels.
     /// </summary>
@@ -292,7 +349,7 @@ public abstract partial class Fruit : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Fruit"/>.
 /// </summary>
-public readonly struct FruitCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Levels.Variants.Fruit>
+public readonly struct FruitCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Levels.Variants.Fruit, global::ProtoPacket.Test.Levels.Variants.FruitRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -363,6 +420,42 @@ public readonly struct FruitCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             default:
                 return new global::ProtoPacket.Test.Levels.Variants.Fruit.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Test.Levels.Structs.LeafCodec.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Test.Levels.Structs.BudCodec.Validate(field, levels);
+                break;
+            case 4:
+                global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.Validate(field, levels);
+                break;
+            case 5:
+                global::ProtoPacket.Test.Levels.Variants.FruitCodec.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Variants.FruitRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Levels.Variants.FruitRef(source);
     }
 
     /// <summary>
@@ -536,4 +629,594 @@ public readonly struct FruitCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Fruit"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct FruitRef : global::ProtoPacket.Test.Levels.Variants.IFruitView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FruitRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Levels.Variants.IFruitView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Variants.FruitRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Levels.Variants.Fruit, global::ProtoPacket.Test.Levels.Variants.FruitRef, global::ProtoPacket.Test.Levels.Variants.FruitCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Variants.Fruit Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Variants.Fruit, global::ProtoPacket.Test.Levels.Variants.FruitCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Seed</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetSeed([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Leaf</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetLeaf([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.LeafRef value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Test.Levels.Structs.LeafCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Bud</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetBud([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.BudRef value)
+    {
+        if (TagNumber != 3)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Test.Levels.Structs.BudCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Buds</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetBuds([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec> value)
+    {
+        if (TagNumber != 4)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Inner</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetInner([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Variants.FruitRef value)
+    {
+        if (TagNumber != 5)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Test.Levels.Variants.FruitCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetSeed([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return TryGetSeed(out value);
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetLeaf([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.ILeafView value)
+    {
+        if (TryGetLeaf(out global::ProtoPacket.Test.Levels.Structs.LeafRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetBud([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.IBudView value)
+    {
+        if (TryGetBud(out global::ProtoPacket.Test.Levels.Structs.BudRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetBuds([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> value)
+    {
+        if (TryGetBuds(out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec> item))
+        {
+            value = new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(item, static e0 => e0);
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetInner([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Variants.IFruitView value)
+    {
+        if (TryGetInner(out global::ProtoPacket.Test.Levels.Variants.FruitRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Fruit"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class FruitBuf : global::ProtoPacket.Test.Levels.Variants.IFruitView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private FruitBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Levels.Variants.IFruitView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static FruitBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Levels.Variants.Fruit, global::ProtoPacket.Test.Levels.Variants.FruitRef, global::ProtoPacket.Test.Levels.Variants.FruitCodec>(bytes);
+        return new FruitBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static FruitBuf From(global::ProtoPacket.Test.Levels.Variants.Fruit value)
+    {
+        return new FruitBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Variants.Fruit, global::ProtoPacket.Test.Levels.Variants.FruitCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static FruitBuf From(global::ProtoPacket.Test.Levels.Variants.FruitRef value)
+    {
+        return new FruitBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Variants.FruitRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Levels.Variants.FruitRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Variants.Fruit Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Levels.Variants.Fruit, global::ProtoPacket.Test.Levels.Variants.FruitCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Seed</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeed(uint value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Leaf</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Test.Levels.Structs.Leaf, global::ProtoPacket.Test.Levels.Structs.LeafCodec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Bud</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(ref _bytes, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Buds</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetBuds(global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud> value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref _bytes, 4, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Inner</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetInner(global::ProtoPacket.Test.Levels.Variants.Fruit value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Test.Levels.Variants.Fruit, global::ProtoPacket.Test.Levels.Variants.FruitCodec>(ref _bytes, 5, value);
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetSeed([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return AsRef().TryGetSeed(out value);
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetLeaf([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.ILeafView value)
+    {
+        if (AsRef().TryGetLeaf(out global::ProtoPacket.Test.Levels.Structs.LeafRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetBud([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.IBudView value)
+    {
+        if (AsRef().TryGetBud(out global::ProtoPacket.Test.Levels.Structs.BudRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetBuds([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> value)
+    {
+        if (AsRef().TryGetBuds(out global::ProtoPacket.ListRef<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.BudCodec> item))
+        {
+            value = new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(item, static e0 => e0);
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Levels.Variants.IFruitView.TryGetInner([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Variants.IFruitView value)
+    {
+        if (AsRef().TryGetInner(out global::ProtoPacket.Test.Levels.Variants.FruitRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Fruit"/>, from the values of the program.
+/// </summary>
+public abstract class FruitBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Variants.FruitBuilder>
+{
+    private FruitBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Variants.FruitBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Variants.FruitBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Variants.FruitBuilder, global::ProtoPacket.Test.Levels.Variants.FruitBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Levels.Variants.FruitBuilder, global::ProtoPacket.Test.Levels.Variants.FruitBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Levels.Variants.FruitBuilder From(global::ProtoPacket.Test.Levels.Variants.Fruit value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Levels.Variants.Fruit.Seed item:
+                return new global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Seed(item.Value);
+            case global::ProtoPacket.Test.Levels.Variants.Fruit.Leaf item:
+                return new global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Leaf(global::ProtoPacket.Test.Levels.Structs.LeafBuilder.From(item.Value));
+            case global::ProtoPacket.Test.Levels.Variants.Fruit.Bud item:
+                return new global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Bud(global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(item.Value));
+            case global::ProtoPacket.Test.Levels.Variants.Fruit.Buds item:
+                return new global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Buds(global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>.Map(item.Value, static x3_0 => global::ProtoPacket.Test.Levels.Structs.BudBuilder.From(x3_0)));
+            case global::ProtoPacket.Test.Levels.Variants.Fruit.Inner item:
+                return new global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Inner(global::ProtoPacket.Test.Levels.Variants.FruitBuilder.From(item.Value));
+            case global::ProtoPacket.Test.Levels.Variants.Fruit.Unrecognized item:
+                return new global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Levels.Variants.FruitBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Levels.Variants.FruitBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Seed item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Leaf item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Levels.Structs.LeafBuilder, global::ProtoPacket.Test.Levels.Structs.LeafBuilder>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Bud item:
+                writer.WriteU16(3);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Buds item:
+                writer.WriteU16(4);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Inner item:
+                writer.WriteU16(5);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Levels.Variants.FruitBuilder, global::ProtoPacket.Test.Levels.Variants.FruitBuilder>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Levels.Variants.FruitBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A number, which has no levels.
+    /// </summary>
+    public sealed class Seed : global::ProtoPacket.Test.Levels.Variants.FruitBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Seed(uint value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public uint Value { get; }
+    }
+
+    /// <summary>
+    /// A struct of one level.
+    /// </summary>
+    public sealed class Leaf : global::ProtoPacket.Test.Levels.Variants.FruitBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Leaf(global::ProtoPacket.Test.Levels.Structs.LeafBuilder value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Test.Levels.Structs.LeafBuilder Value { get; }
+    }
+
+    /// <summary>
+    /// A struct of one or two levels.
+    /// </summary>
+    public sealed class Bud : global::ProtoPacket.Test.Levels.Variants.FruitBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Bud(global::ProtoPacket.Test.Levels.Structs.BudBuilder value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Test.Levels.Structs.BudBuilder Value { get; }
+    }
+
+    /// <summary>
+    /// A list of structs of one or two levels.
+    /// </summary>
+    public sealed class Buds : global::ProtoPacket.Test.Levels.Variants.FruitBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Buds(global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.BuildList<global::ProtoPacket.Test.Levels.Structs.BudBuilder, global::ProtoPacket.Test.Levels.Structs.BudBuilder> Value { get; }
+    }
+
+    /// <summary>
+    /// The fruit in this one.
+    /// </summary>
+    public sealed class Inner : global::ProtoPacket.Test.Levels.Variants.FruitBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Inner(global::ProtoPacket.Test.Levels.Variants.FruitBuilder value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Test.Levels.Variants.FruitBuilder Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Levels.Variants.FruitBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Fruit"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IFruitView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Seed</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetSeed([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value);
+
+    /// <summary>
+    /// Gets the value of the <c>Leaf</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetLeaf([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.ILeafView value);
+
+    /// <summary>
+    /// Gets the value of the <c>Bud</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetBud([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Structs.IBudView value);
+
+    /// <summary>
+    /// Gets the value of the <c>Buds</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetBuds([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> value);
+
+    /// <summary>
+    /// Gets the value of the <c>Inner</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetInner([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Levels.Variants.IFruitView value);
 }

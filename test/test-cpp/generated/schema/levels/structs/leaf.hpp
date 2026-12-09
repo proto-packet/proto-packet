@@ -14,6 +14,51 @@ inline std::strong_ordering operator<=>(const Leaf& a, const Leaf& b) {
     return proto_packet::compare(a.value, b.value);
 }
 
+inline proto_packet::Result<LeafRef> LeafRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Leaf>, LeafRef>(bytes);
+}
+
+inline Leaf LeafRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_);
+}
+
+inline LeafBuf LeafRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LeafBuf>(encoded_);
+}
+
+inline std::uint32_t LeafRef::value() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(0, 4));
+}
+
+inline proto_packet::Result<LeafMut> LeafMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::levels::structs::Leaf>, LeafMut>(bytes);
+}
+
+inline Leaf LeafMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LeafMut::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<LeafBuf> LeafBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::levels::structs::Leaf>, LeafBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LeafBuf> LeafBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::levels::structs::Leaf>, LeafBuf>(source);
+}
+
+inline Leaf LeafBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LeafBuf::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {
@@ -74,6 +119,20 @@ inline Error Type<::levels::structs::Leaf>::read_json(JsonReader& in, Value& val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::levels::structs::Leaf>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::levels::structs::Leaf>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

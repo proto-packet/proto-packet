@@ -54,16 +54,44 @@ import io.github.protopacket.types.Int128
  * }
  * ```
  */
-sealed interface IntegerCases : Packet, Comparable<IntegerCases> {
+sealed interface IntegerCases : Packet, Comparable<IntegerCases>, IntegerCasesView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asOne(): Byte? = (this as? One)?.value
+
+    override fun asTwo(): Short? = (this as? Two)?.value
+
+    override fun asThree(): Int? = (this as? Three)?.value
+
+    override fun asFour(): Long? = (this as? Four)?.value
+
+    override fun asFive(): Int128? = (this as? Five)?.value
+
+    override fun asSix(): Byte? = (this as? Six)?.value
+
+    override fun asSeven(): Short? = (this as? Seven)?.value
+
+    override fun asEight(): Int? = (this as? Eight)?.value
+
+    override fun asNine(): Long? = (this as? Nine)?.value
+
+    override fun asTen(): Int128? = (this as? Ten)?.value
 
     override fun compareTo(other: IntegerCases): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<IntegerCases> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<IntegerCases> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    IntegerCasesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

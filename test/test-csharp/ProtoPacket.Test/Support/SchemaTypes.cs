@@ -16,6 +16,14 @@ internal static class SchemaTypes
 {
     private const string Package = "ProtoPacket.Test.";
 
+    /// <summary>
+    /// The names in the schema of the types that C# renames, by their names in C#.
+    /// </summary>
+    private static readonly Dictionary<string, string> Renamed = new()
+    {
+        ["renames.NodeLink"] = "renames.NodeRef",
+    };
+
     private static readonly Dictionary<string, (Type Type, Type Codec)> Types = Load();
 
     /// <summary>
@@ -27,11 +35,57 @@ internal static class SchemaTypes
     public static void Call(Type owner, string name, string type, params object[] args)
     {
         (Type value, Type codec) = Types[type];
+        Invoke(owner, name, [value, codec], args);
+    }
+
+    /// <summary>
+    /// Calls a generic method of the <paramref name="owner"/> with a type, its ref and its codec.
+    /// </summary>
+    /// <remarks>
+    /// The <paramref name="type"/> is the name of the type in the schema.
+    /// </remarks>
+    public static void CallWithRef(Type owner, string name, string type, params object[] args)
+    {
+        (Type value, Type codec) = Types[type];
+        Type reference = Form(value, "Ref");
+        Invoke(owner, name, [value, reference, codec], args);
+    }
+
+    /// <summary>
+    /// Gets the type of the form of the <paramref name="type"/> with the <paramref name="suffix"/>, or <c>null</c> if it has none.
+    /// </summary>
+    public static Type? FindForm(Type type, string suffix)
+    {
+        return type.Assembly.GetType($"{type.FullName}{suffix}");
+    }
+
+    /// <summary>
+    /// Gets the type of the form of the <paramref name="type"/> with the <paramref name="suffix"/>.
+    /// </summary>
+    public static Type Form(Type type, string suffix)
+    {
+        return FindForm(type, suffix) ?? throw new InvalidOperationException($"{type} has no {suffix}");
+    }
+
+    /// <summary>
+    /// Gets the type of the view of the <paramref name="type"/>.
+    /// </summary>
+    public static Type View(Type type)
+    {
+        string name = $"{type.Namespace}.I{type.Name}View";
+        return type.Assembly.GetType(name) ?? throw new InvalidOperationException(name);
+    }
+
+    /// <summary>
+    /// Calls the generic method with the <paramref name="name"/> of the <paramref name="owner"/> with the <paramref name="types"/>.
+    /// </summary>
+    private static void Invoke(Type owner, string name, Type[] types, object[] args)
+    {
         BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static;
         MethodInfo method = owner.GetMethod(name, flags)!;
         try
         {
-            method.MakeGenericMethod(value, codec).Invoke(null, args);
+            method.MakeGenericMethod(types).Invoke(null, args);
         }
         catch (TargetInvocationException exception) when (exception.InnerException is not null)
         {
@@ -55,7 +109,8 @@ internal static class SchemaTypes
                 continue;
             }
             IEnumerable<string> mods = ns[Package.Length..].Split('.').Select(SnakeCase);
-            types[$"{string.Join('.', mods)}.{type.Name}"] = (type, codec);
+            string name = $"{string.Join('.', mods)}.{type.Name}";
+            types[Renamed.GetValueOrDefault(name, name)] = (type, codec);
         }
         return types;
     }

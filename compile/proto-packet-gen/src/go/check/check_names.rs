@@ -73,6 +73,7 @@ impl GoGenerator {
     ///
     /// # Note
     /// - A case that makes the name of a fn or a type of its own enum or variant is reserved.
+    /// - The forms of a type are named after it. (ex: `PointRef` & `PointBuf` for `Point`)
     fn check_package_names(
         errors: NameErrors<'_>,
         schema_file: &SchemaFile,
@@ -99,7 +100,13 @@ impl GoGenerator {
         let name: String = GoNames.type_name(type_dec);
         let mut names: Vec<(MadeName<'_>, String)> = Vec::default();
         match type_dec {
-            TypeDec::Struct(_) | TypeDec::Message(_) => names.push(((type_name, None), name)),
+            TypeDec::Struct(_) | TypeDec::Message(_) => {
+                let is_struct: bool = matches!(type_dec, TypeDec::Struct(_));
+                for made in GoNames.form_names(name.as_str(), is_struct) {
+                    names.push(((type_name, None), made));
+                }
+                names.push(((type_name, None), name));
+            }
             TypeDec::Enum(enumeration) => {
                 names.push(((type_name, None), format!("Parse{name}")));
                 for case in enumeration.cases() {
@@ -122,8 +129,15 @@ impl GoGenerator {
                 ] {
                     names.push(((type_name, None), made));
                 }
+                for made in GoNames.form_names(name.as_str(), false) {
+                    names.push(((type_name, None), made));
+                }
                 for case in variant.cases() {
                     let case_type: String = GoFile::case_type_name(name.as_str(), case);
+                    if case.type_tag().is_some() {
+                        let builder: String = GoNames.builder_name(case_type.as_str());
+                        names.push(((type_name, Some(case.case_name())), builder));
+                    }
                     names.push(((type_name, Some(case.case_name())), case_type));
                 }
                 names.push(((type_name, None), name));

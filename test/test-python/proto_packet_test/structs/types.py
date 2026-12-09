@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 import uuid
 
 import proto_packet as pp
@@ -32,6 +33,62 @@ class SpecialTypes(pp.Struct):
     """A `string` field."""
 
 
+class SpecialTypesView(typing.Protocol):
+    """The fields of a `SpecialTypes`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> uuid.UUID: ...
+
+    @property
+    def two(self) -> str: ...
+
+
+class SpecialTypesRef(pp.StructRef[SpecialTypes]):
+    """The encoded bytes of a `SpecialTypes`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> uuid.UUID:
+        value: uuid.UUID = self._get(0)
+        return value
+
+    @property
+    def two(self) -> str:
+        value: str = self._get(1)
+        return value
+
+
+class SpecialTypesMut(pp.StructMut[SpecialTypes], SpecialTypesRef):
+    """The encoded bytes of a `SpecialTypes` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> uuid.UUID:
+        value: uuid.UUID = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: uuid.UUID) -> None:
+        self._set(0, value)
+
+
+class SpecialTypesBuf(pp.StructBuf[SpecialTypes, SpecialTypesView], SpecialTypesMut):
+    """The owned encoded bytes of a `SpecialTypes`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def two(self) -> str:
+        value: str = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: str) -> None:
+        self._set(1, value)
+
+
 class _SpecialTypes__Codec(pps.StructCodec[SpecialTypes]):
     __slots__ = ()
 
@@ -49,11 +106,11 @@ class _SpecialTypes__Codec(pps.StructCodec[SpecialTypes]):
         pps.check_len(out, start)
 
 
-_SpecialTypes = _SpecialTypes__Codec(SpecialTypes, None)
+_SpecialTypes = _SpecialTypes__Codec(SpecialTypes, SpecialTypesRef, None, 16)
 
 _SpecialTypes__S0 = struct.Struct("<16s")
 
 _SpecialTypes.define(
-    pps.Field("one", "one", pps.UUID),
-    pps.Field("two", "two", pps.STRING),
+    pps.Field("one", "one", pps.UUID, at=0),
+    pps.Field("two", "two", pps.STRING, entry=0),
 )

@@ -20,6 +20,60 @@ inline std::strong_ordering operator<=>(const Link& a, const Link& b) {
     return proto_packet::compare(a.rest, b.rest);
 }
 
+inline proto_packet::Result<LinkRef> LinkRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::Link>, LinkRef>(bytes);
+}
+
+inline Link LinkRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::Link>>(encoded_);
+}
+
+inline LinkBuf LinkRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LinkBuf>(encoded_);
+}
+
+inline std::uint32_t LinkRef::value() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U32>(encoded_.subspan(0, 4));
+}
+
+inline ::boxing::ChainRef LinkRef::rest() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Type<::boxing::Chain>>(proto_packet::codec::entry_at(encoded_.subspan(4), 1, 0));
+}
+
+inline proto_packet::Result<LinkMut> LinkMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::Link>, LinkMut>(bytes);
+}
+
+inline Link LinkMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LinkMut::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<LinkBuf> LinkBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::Link>, LinkBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LinkBuf> LinkBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::Link>, LinkBuf>(source);
+}
+
+inline Link LinkBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LinkBuf::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
+}
+
+template <typename S>
+proto_packet::Error LinkBuf::set_rest(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::Type<::boxing::Chain>>(encoded_, 4, 1, 0, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -100,6 +154,49 @@ inline Error Type<::boxing::Link>::read_json(JsonReader& in, Value& value, int l
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::boxing::Link>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 4); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(4), 1);
+    if (const Error error = check_entry<Type<::boxing::Chain>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::boxing::Link>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<U32>(value.value, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Type<::boxing::Chain>>(value.rest, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::boxing::Link>::write(const Builder& value, std::uint8_t* out) {
+    write_source<U32>(value.value, out);
+    EntryWriter entries(out + 4, 1);
+    entries.end(write_source<Type<::boxing::Chain>>(value.rest, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

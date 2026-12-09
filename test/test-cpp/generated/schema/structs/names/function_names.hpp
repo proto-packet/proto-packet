@@ -30,6 +30,99 @@ inline std::strong_ordering operator<=>(const FunctionNames& a, const FunctionNa
     return proto_packet::compare(a.into, b.into);
 }
 
+inline proto_packet::Result<FunctionNamesRef> FunctionNamesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::names::FunctionNames>, FunctionNamesRef>(bytes);
+}
+
+inline FunctionNames FunctionNamesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::names::FunctionNames>>(encoded_);
+}
+
+inline FunctionNamesBuf FunctionNamesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FunctionNamesBuf>(encoded_);
+}
+
+inline std::uint8_t FunctionNamesRef::new_() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline std::uint8_t FunctionNamesRef::decode_() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(1, 1));
+}
+
+inline std::uint8_t FunctionNamesRef::as_bytes() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(2, 1));
+}
+
+inline std::uint8_t FunctionNamesRef::min() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(3, 1));
+}
+
+inline std::uint8_t FunctionNamesRef::into() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(4, 1));
+}
+
+inline proto_packet::Result<FunctionNamesMut> FunctionNamesMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::names::FunctionNames>, FunctionNamesMut>(bytes);
+}
+
+inline FunctionNames FunctionNamesMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FunctionNamesMut::set_new(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error FunctionNamesMut::set_decode(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline proto_packet::Error FunctionNamesMut::set_as_bytes(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 2, value);
+}
+
+inline proto_packet::Error FunctionNamesMut::set_min(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 3, value);
+}
+
+inline proto_packet::Error FunctionNamesMut::set_into(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 4, value);
+}
+
+inline proto_packet::Result<FunctionNamesBuf> FunctionNamesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::names::FunctionNames>, FunctionNamesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FunctionNamesBuf> FunctionNamesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::names::FunctionNames>, FunctionNamesBuf>(source);
+}
+
+inline FunctionNames FunctionNamesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_new(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_decode(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_as_bytes(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 2, value);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_min(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 3, value);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_into(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 4, value);
+}
+
 } // namespace structs::names
 
 namespace proto_packet::codec {
@@ -150,6 +243,32 @@ inline Error Type<::structs::names::FunctionNames>::read_json(JsonReader& in, Va
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::names::FunctionNames>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 1, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 2, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 3, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p + 4, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::names::FunctionNames>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

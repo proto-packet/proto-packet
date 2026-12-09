@@ -299,6 +299,149 @@ func DecodeShapeJSON(r *protopacket.JSONReader, dst *Shape) {
 	r.Exit()
 }
 
+// ShapeRef is a view of the encoded bytes of a [Shape], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ShapeRef []byte
+
+// NewShapeRef checks the bytes of a variant like its decoding, & views them.
+func NewShapeRef(b []byte) (ShapeRef, error) {
+	if err := ShapeRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ShapeRef(b), nil
+}
+
+// Validate checks the bytes of the variant like its decoding, with the levels left for it.
+func (r ShapeRef) Validate(levels int) error {
+	tag, b, err := protopacket.DecodeCase(r, levels)
+	if err != nil {
+		return err
+	}
+	switch tag {
+	case 1:
+		if err := protopacket.CheckLen(b, 4); err != nil {
+			return err
+		}
+	case 2:
+		if err := protopacket.CheckString(b); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// Tag gets the tag number of the case.
+func (r ShapeRef) Tag() uint16 {
+	return protopacket.DecodeUint16(r)
+}
+
+// Value gets the bytes of the value of the case.
+func (r ShapeRef) Value() []byte {
+	return protopacket.ReadBytes(r[2:])
+}
+
+// Circle gets the value of the case `Circle`, if it is the case.
+func (r ShapeRef) Circle() (value uint32, ok bool) {
+	if r.Tag() != 1 {
+		return value, false
+	}
+	return protopacket.DecodeUint32(r[2:]), true
+}
+
+// Name gets the value of the case `Name`, if it is the case.
+func (r ShapeRef) Name() (value string, ok bool) {
+	if r.Tag() != 2 {
+		return value, false
+	}
+	return protopacket.ReadString(r[2:]), true
+}
+
+// Decode decodes the variant.
+func (r ShapeRef) Decode() Shape {
+	var v Shape
+	protopacket.Must(DecodeShapePacket(r, protopacket.MaxLevels, &v))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ShapeRef) Buf() ShapeBuf {
+	return ShapeBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ShapeRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ShapeRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ShapeBuf owns the encoded bytes of a [Shape], which its setters change.
+type ShapeBuf struct {
+	b []byte
+}
+
+// NewShapeBuf checks the bytes of a variant, & gets a buf of a copy of them.
+func NewShapeBuf(b []byte) (ShapeBuf, error) {
+	r, err := NewShapeRef(b)
+	if err != nil {
+		return ShapeBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ShapeBufOf encodes the variant into a buf.
+func ShapeBufOf(v Shape) (ShapeBuf, error) {
+	b, err := protopacket.MarshalVariant(v)
+	if err != nil {
+		return ShapeBuf{}, err
+	}
+	return ShapeBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ShapeBuf) Ref() ShapeRef {
+	return ShapeRef(b.b)
+}
+
+// Decode decodes the variant.
+func (b *ShapeBuf) Decode() Shape {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ShapeBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ShapeBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetCircle sets the case `Circle`.
+func (b *ShapeBuf) SetCircle(v uint32) error {
+	set, err := protopacket.MarshalVariant(&ShapeCircle{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetName sets the case `Name`.
+func (b *ShapeBuf) SetName(v string) error {
+	set, err := protopacket.MarshalVariant(&ShapeName{Value: v})
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A struct with optional values that aren't its own fields.
 //
 //	struct OptionalValues {
@@ -910,4 +1053,725 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[4], "seven")
 	r.Require(seen[5], "eight")
 	r.Exit()
+}
+
+// OptionalValuesRef is a view of the encoded bytes of a [OptionalValues], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type OptionalValuesRef []byte
+
+// NewOptionalValuesRef checks the bytes of a struct like its decoding, & views them.
+func NewOptionalValuesRef(b []byte) (OptionalValuesRef, error) {
+	if err := OptionalValuesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return OptionalValuesRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r OptionalValuesRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 7, 5); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[6], 2); err != nil {
+		return err
+	}
+	if s0 := protopacket.Element(r[7:], 6, 0); len(s0) > 0 {
+		count0, err := protopacket.PackedCount(s0, 5)
+		if err != nil {
+			return err
+		}
+		for i0 := range count0 {
+			if _, _, err := protopacket.Optional(protopacket.Slot(s0, 5, i0), 4); err != nil {
+				return err
+			}
+		}
+	}
+	s2 := protopacket.Element(r[7:], 6, 1)
+	if err := protopacket.CheckEnds(s2, 3); err != nil {
+		return err
+	}
+	for i2 := range 3 {
+		if s3, ok3, err := protopacket.Optional(protopacket.Element(s2, 3, i2), -1); err != nil {
+			return err
+		} else if ok3 {
+			if err := protopacket.CheckString(s3); err != nil {
+				return err
+			}
+		}
+	}
+	if s4 := protopacket.Element(r[7:], 6, 2); len(s4) > 0 {
+		keys4, values4, err := protopacket.MapKeys(s4)
+		if err != nil {
+			return err
+		}
+		var key4 []protopacket.Option[uint8]
+		if s5 := keys4; len(s5) > 0 {
+			count5, err := protopacket.PackedCount(s5, 2)
+			if err != nil {
+				return err
+			}
+			key4 = make([]protopacket.Option[uint8], count5)
+			for i5 := range key4 {
+				if s6, ok6, err := protopacket.Optional(protopacket.Slot(s5, 2, i5), 1); err != nil {
+					return err
+				} else if ok6 {
+					key4[i5].Value = s6[0]
+					key4[i5].Valid = true
+				}
+			}
+		}
+		count4 := len(key4)
+		if err := protopacket.CheckEnds(values4, count4); err != nil {
+			return err
+		}
+		for i4 := range count4 {
+			if s7, ok7, err := protopacket.Optional(protopacket.Element(values4, count4, i4), -1); err != nil {
+				return err
+			} else if ok7 {
+				if err := protopacket.CheckString(s7); err != nil {
+					return err
+				}
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key4, func(a0, b0 protopacket.Option[uint8]) int {
+			return protopacket.CompareOptions(a0, b0, protopacket.Compare[uint8])
+		}) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if protopacket.GetBit(r[6], 0) {
+		if _, _, err := protopacket.Optional(r[0:2], 1); err != nil {
+			return err
+		}
+	} else if err := protopacket.CheckZeros(r[0:2]); err != nil {
+		return err
+	}
+	if protopacket.GetBit(r[6], 1) {
+		if s9, ok9, err := protopacket.Optional(protopacket.Element(r[7:], 6, 3), -1); err != nil {
+			return err
+		} else if ok9 {
+			if err := protopacket.CheckString(s9); err != nil {
+				return err
+			}
+		}
+	} else if err := protopacket.CheckEmpty(protopacket.Element(r[7:], 6, 3)); err != nil {
+		return err
+	}
+	if s10 := protopacket.Element(r[7:], 6, 4); len(s10) > 0 {
+		if _, err := protopacket.PackedCount(s10, 2); err != nil {
+			return err
+		}
+	}
+	if s11 := protopacket.Element(r[7:], 6, 5); len(s11) > 0 {
+		count11, err := protopacket.ListCount(s11)
+		if err != nil {
+			return err
+		}
+		for i11 := range count11 {
+			if len(protopacket.Element(s11[4:], count11, i11)) > 0 {
+				if err := ShapeRef(protopacket.Element(s11[4:], count11, i11)).Validate(levels - 1); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	for i12 := range 2 {
+		if s13, ok13, err := protopacket.Optional(protopacket.Slot(r[2:6], 2, i12), 1); err != nil {
+			return err
+		} else if ok13 {
+			if err := protopacket.CheckBool(s13); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r OptionalValuesRef) One() protopacket.ListRef[protopacket.Option[uint32]] {
+	return protopacket.NewListRef(protopacket.Element(r[7:], 6, 0), 5, func(b1 []byte) protopacket.Option[uint32] {
+		return protopacket.ReadOption(b1, protopacket.DecodeUint32)
+	})
+}
+
+// Two gets the field `two`.
+func (r OptionalValuesRef) Two() protopacket.ListRef[protopacket.Option[string]] {
+	return protopacket.NewArrayRef(protopacket.Element(r[7:], 6, 1), 3, protopacket.SizeVariable, func(b1 []byte) protopacket.Option[string] {
+		return protopacket.ReadOption(b1, protopacket.ReadString)
+	})
+}
+
+// Three gets the field `three`.
+func (r OptionalValuesRef) Three() protopacket.MapRef[protopacket.Option[uint8], protopacket.Option[string]] {
+	return protopacket.NewMapRef(protopacket.Element(r[7:], 6, 2), 2, protopacket.SizeVariable, protopacket.Checked(func(b1 []byte) (protopacket.Option[uint8], error) {
+		var v1 protopacket.Option[uint8]
+		if err := protopacket.CheckLen(b1, 2); err != nil {
+			return v1, err
+		}
+		if s0, ok0, err := protopacket.Optional(b1, 1); err != nil {
+			return v1, err
+		} else if ok0 {
+			v1.Value = s0[0]
+			v1.Valid = true
+		}
+		return v1, nil
+	}), func(b1 []byte) protopacket.Option[string] {
+		return protopacket.ReadOption(b1, protopacket.ReadString)
+	}, func(a1, b1 protopacket.Option[uint8]) int {
+		return protopacket.CompareOptions(a1, b1, protopacket.Compare[uint8])
+	})
+}
+
+// Four gets the field `four`, if it is present.
+func (r OptionalValuesRef) Four() protopacket.Option[protopacket.Option[uint8]] {
+	if !protopacket.GetBit(r[6], 0) {
+		return protopacket.None[protopacket.Option[uint8]]()
+	}
+	return protopacket.Some(protopacket.ReadOption(r[0:2], protopacket.ReadUint8))
+}
+
+// Five gets the field `five`, if it is present.
+func (r OptionalValuesRef) Five() protopacket.Option[protopacket.Option[string]] {
+	if !protopacket.GetBit(r[6], 1) {
+		return protopacket.None[protopacket.Option[string]]()
+	}
+	return protopacket.Some(protopacket.ReadOption(protopacket.Element(r[7:], 6, 3), protopacket.ReadString))
+}
+
+// Six gets the field `six`.
+func (r OptionalValuesRef) Six() protopacket.ListRef[protopacket.Option[Color]] {
+	return protopacket.NewListRef(protopacket.Element(r[7:], 6, 4), 2, func(b1 []byte) protopacket.Option[Color] {
+		return protopacket.ReadEnumOption[Color](b1)
+	})
+}
+
+// Seven gets the field `seven`.
+func (r OptionalValuesRef) Seven() protopacket.ListRef[protopacket.Option[ShapeRef]] {
+	return protopacket.NewListRef(protopacket.Element(r[7:], 6, 5), protopacket.SizeVariable, func(b1 []byte) protopacket.Option[ShapeRef] {
+		return protopacket.ReadVariantOption[ShapeRef](b1)
+	})
+}
+
+// Eight gets the field `eight`.
+func (r OptionalValuesRef) Eight() protopacket.ListRef[protopacket.Option[bool]] {
+	return protopacket.NewArrayRef(r[2:6], 2, 2, func(b1 []byte) protopacket.Option[bool] {
+		return protopacket.ReadOption(b1, protopacket.ReadBool)
+	})
+}
+
+// Decode decodes the struct.
+func (r OptionalValuesRef) Decode() OptionalValues {
+	var v OptionalValues
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r OptionalValuesRef) Buf() OptionalValuesBuf {
+	return OptionalValuesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r OptionalValuesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r OptionalValuesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// OptionalValuesBuf owns the encoded bytes of a [OptionalValues], which its setters change.
+type OptionalValuesBuf struct {
+	b []byte
+}
+
+// NewOptionalValuesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewOptionalValuesBuf(b []byte) (OptionalValuesBuf, error) {
+	r, err := NewOptionalValuesRef(b)
+	if err != nil {
+		return OptionalValuesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// OptionalValuesBufOf encodes the struct into a buf.
+func OptionalValuesBufOf(v *OptionalValues) (OptionalValuesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return OptionalValuesBuf{}, err
+	}
+	return OptionalValuesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *OptionalValuesBuf) Ref() OptionalValuesRef {
+	return OptionalValuesRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *OptionalValuesBuf) Decode() OptionalValues {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *OptionalValuesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *OptionalValuesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *OptionalValuesBuf) SetOne(v []protopacket.Option[uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		if v[i0].Valid {
+			e.Uint8(1)
+			e.Uint32(v[i0].Value)
+		} else {
+			e.Zeros(5)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *OptionalValuesBuf) SetTwo(v [3]protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	ends0 := e.Reserve(8)
+	for i0 := range v {
+		if i0 > 0 {
+			e.End(ends0, i0-1)
+		}
+		if v[i0].Valid {
+			e.Uint8(1)
+			e.String(v[i0].Value)
+		} else {
+			e.Uint8(0)
+		}
+	}
+	e.Limit(ends0)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *OptionalValuesBuf) SetThree(v map[protopacket.Option[uint8]]protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, func(a0, b0 protopacket.Option[uint8]) int {
+		return protopacket.CompareOptions(a0, b0, protopacket.Compare[uint8])
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			if ents0[i1].Key.Valid {
+				e.Uint8(1)
+				e.Uint8(ents0[i1].Key.Value)
+			} else {
+				e.Zeros(2)
+			}
+		}
+		e.End(start0, 0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range ents0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			if ents0[i0].Value.Valid {
+				e.Uint8(1)
+				e.String(ents0[i0].Value.Value)
+			} else {
+				e.Uint8(0)
+			}
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 2, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *OptionalValuesBuf) SetFour(v protopacket.Option[protopacket.Option[uint8]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Uint8(v.Value.Value)
+		} else {
+			e.Zeros(2)
+		}
+	} else {
+		e.Zeros(2)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:2], value)
+	protopacket.SetBit(b.b, 6, 0, v.Valid)
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (b *OptionalValuesBuf) SetFive(v protopacket.Option[protopacket.Option[string]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.String(v.Value.Value)
+		} else {
+			e.Uint8(0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 3, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 6, 1, v.Valid)
+	return nil
+}
+
+// SetSix sets the field `six`.
+func (b *OptionalValuesBuf) SetSix(v []protopacket.Option[Color]) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		if v[i0].Valid {
+			e.Enum(uint16(v[i0].Value))
+		} else {
+			e.Uint16(0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 4, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSeven sets the field `seven`.
+func (b *OptionalValuesBuf) SetSeven(v []protopacket.Option[Shape]) error {
+	e := protopacket.FieldEncoder(nil)
+	if count0 := len(v); count0 > 0 {
+		start0 := e.Len()
+		e.Count(count0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range count0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			if v[i0].Valid {
+				e.Variant(v[i0].Value)
+			}
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 5, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetEight sets the field `eight`.
+func (b *OptionalValuesBuf) SetEight(v [2]protopacket.Option[bool]) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		if v[i0].Valid {
+			e.Uint8(1)
+			e.Bool(v[i0].Value)
+		} else {
+			e.Zeros(2)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[2:6], value)
+	return nil
+}
+
+// OptionalValuesMut is a view of the encoded bytes of a [OptionalValues], which sets its fixed-size fields in place.
+type OptionalValuesMut []byte
+
+// NewOptionalValuesMut checks the bytes of a struct, & views them to set fields.
+func NewOptionalValuesMut(b []byte) (OptionalValuesMut, error) {
+	if err := OptionalValuesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return OptionalValuesMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m OptionalValuesMut) Ref() OptionalValuesRef {
+	return OptionalValuesRef(m)
+}
+
+// SetFour sets the field `four`.
+func (m OptionalValuesMut) SetFour(v protopacket.Option[protopacket.Option[uint8]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if v.Value.Valid {
+			e.Uint8(1)
+			e.Uint8(v.Value.Value)
+		} else {
+			e.Zeros(2)
+		}
+	} else {
+		e.Zeros(2)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:2], value)
+	protopacket.SetBit(m, 6, 0, v.Valid)
+	return nil
+}
+
+// SetEight sets the field `eight`.
+func (m OptionalValuesMut) SetEight(v [2]protopacket.Option[bool]) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		if v[i0].Valid {
+			e.Uint8(1)
+			e.Bool(v[i0].Value)
+		} else {
+			e.Zeros(2)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[2:6], value)
+	return nil
+}
+
+// OptionalValuesBuilder has the fields of a [OptionalValues], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type OptionalValuesBuilder struct {
+	// A list of optional fixed-size values.
+	One protopacket.Elements[protopacket.Option[uint32]]
+
+	// An array of optional variable-size values.
+	Two [3]protopacket.Option[string]
+
+	// A map of optional keys to optional values.
+	Three protopacket.Entries[protopacket.Option[uint8], protopacket.Option[string]]
+
+	// An optional field of an optional fixed-size value.
+	Four protopacket.Option[protopacket.Option[uint8]]
+
+	// An optional field of an optional variable-size value.
+	Five protopacket.Option[protopacket.Option[string]]
+
+	// A list of optional enums.
+	Six protopacket.Elements[protopacket.Option[Color]]
+
+	// A list of optional variants.
+	Seven protopacket.Elements[protopacket.Option[Shape]]
+
+	// An array of optional `bool` values.
+	Eight [2]protopacket.Option[bool]
+}
+
+// MarshalBinary encodes the struct.
+func (v *OptionalValuesBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *OptionalValuesBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *OptionalValuesBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	if v.Four.Valid {
+		if v.Four.Value.Valid {
+			e.Uint8(1)
+			e.Uint8(v.Four.Value.Value)
+		} else {
+			e.Zeros(2)
+		}
+	} else {
+		e.Zeros(2)
+	}
+	for i0 := range v.Eight {
+		if v.Eight[i0].Valid {
+			e.Uint8(1)
+			e.Bool(v.Eight[i0].Value)
+		} else {
+			e.Zeros(2)
+		}
+	}
+	e.Uint8(protopacket.Bit(v.Four.Valid, 0) | protopacket.Bit(v.Five.Valid, 1))
+	ends := e.Reserve(20)
+	for i1 := range protopacket.Len(v.One) {
+		el1 := v.One.At(i1)
+		if el1.Valid {
+			e.Uint8(1)
+			e.Uint32(el1.Value)
+		} else {
+			e.Zeros(5)
+		}
+	}
+	e.End(ends, 0)
+	ends2 := e.Reserve(8)
+	for i2 := range v.Two {
+		if i2 > 0 {
+			e.End(ends2, i2-1)
+		}
+		if v.Two[i2].Valid {
+			e.Uint8(1)
+			e.String(v.Two[i2].Value)
+		} else {
+			e.Uint8(0)
+		}
+	}
+	e.Limit(ends2)
+	e.End(ends, 1)
+	count3 := protopacket.Len(v.Three)
+	compare3 := func(a0, b0 protopacket.Option[uint8]) int {
+		return protopacket.CompareOptions(a0, b0, protopacket.Compare[uint8])
+	}
+	order3, ok3 := protopacket.Order(count3, func(i, j int) int {
+		return compare3(v.Three.Key(i), v.Three.Key(j))
+	})
+	if !ok3 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count3 > 0 {
+		start3 := e.Reserve(4)
+		for i4 := range count3 {
+			el4 := v.Three.Key(protopacket.At(order3, i4))
+			if el4.Valid {
+				e.Uint8(1)
+				e.Uint8(el4.Value)
+			} else {
+				e.Zeros(2)
+			}
+		}
+		e.End(start3, 0)
+		ends3 := e.Reserve(4 * (count3 - 1))
+		for i3 := range count3 {
+			if i3 > 0 {
+				e.End(ends3, i3-1)
+			}
+			el3 := v.Three.Value(protopacket.At(order3, i3))
+			if el3.Valid {
+				e.Uint8(1)
+				e.String(el3.Value)
+			} else {
+				e.Uint8(0)
+			}
+		}
+		e.Limit(start3)
+	}
+	e.End(ends, 2)
+	if v.Five.Valid {
+		if v.Five.Value.Valid {
+			e.Uint8(1)
+			e.String(v.Five.Value.Value)
+		} else {
+			e.Uint8(0)
+		}
+	}
+	e.End(ends, 3)
+	for i5 := range protopacket.Len(v.Six) {
+		el5 := v.Six.At(i5)
+		if el5.Valid {
+			e.Enum(uint16(el5.Value))
+		} else {
+			e.Uint16(0)
+		}
+	}
+	e.End(ends, 4)
+	if count6 := protopacket.Len(v.Seven); count6 > 0 {
+		start6 := e.Len()
+		e.Count(count6)
+		ends6 := e.Reserve(4 * (count6 - 1))
+		for i6 := range count6 {
+			if i6 > 0 {
+				e.End(ends6, i6-1)
+			}
+			el6 := v.Seven.At(i6)
+			if el6.Valid {
+				e.Variant(el6.Value)
+			}
+		}
+		e.Limit(start6)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// OptionalValuesBuilderOf gets the builder of the struct, which reads its fields.
+func OptionalValuesBuilderOf(v *OptionalValues) OptionalValuesBuilder {
+	var b OptionalValuesBuilder
+	b.One = protopacket.Slice[protopacket.Option[uint32]](v.One)
+	b.Two = v.Two
+	b.Three = protopacket.EntriesOf(v.Three)
+	b.Four = v.Four
+	b.Five = v.Five
+	b.Six = protopacket.Slice[protopacket.Option[Color]](v.Six)
+	b.Seven = protopacket.Slice[protopacket.Option[Shape]](v.Seven)
+	b.Eight = v.Eight
+	return b
 }

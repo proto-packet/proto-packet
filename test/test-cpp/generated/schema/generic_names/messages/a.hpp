@@ -15,6 +15,47 @@ inline std::strong_ordering operator<=>(const A& a, const A& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::generic_names::messages::A>>(a, b);
 }
 
+inline proto_packet::Result<ARef> ARef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::generic_names::messages::A>, ARef>(bytes);
+}
+
+inline A ARef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::generic_names::messages::A>>(encoded_);
+}
+
+inline ABuf ARef::to_buf() const {
+    return proto_packet::codec::copied_buf<ABuf>(encoded_);
+}
+
+inline std::optional<std::uint8_t> ARef::one() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 1);
+}
+
+inline proto_packet::UnknownFieldsRef ARef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::generic_names::messages::A>::tags};
+}
+
+inline proto_packet::Result<ABuf> ABuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::generic_names::messages::A>, ABuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ABuf> ABuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::generic_names::messages::A>, ABuf>(source);
+}
+
+inline A ABuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ABuf::set_one(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline void ABuf::clear_one() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
 } // namespace generic_names::messages
 
 namespace proto_packet::codec {
@@ -93,6 +134,45 @@ inline Error Type<::generic_names::messages::A>::read_json(JsonReader& in, Value
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::generic_names::messages::A>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<U8>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::generic_names::messages::A>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.one) {
+        if (const Error error = measure_source<U8>(*value.one, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::generic_names::messages::A>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.one.has_value());
+    writer.start();
+    if (value.one) {
+        writer.end(write_source<U8>(*value.one, writer.begin(1)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

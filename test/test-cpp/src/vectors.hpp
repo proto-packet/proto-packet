@@ -4,6 +4,7 @@
 #include <string_view>
 #include <vector>
 
+#include "forms.hpp"
 #include "test.hpp"
 
 namespace test {
@@ -11,14 +12,28 @@ namespace test {
 /// A check of a vector of a type: its encoded bytes & its JSON.
 using VectorCheck = void (*)(const std::vector<std::uint8_t>& bytes, std::string_view json);
 
-/// Gets the check of the vectors of the type with the qualified schema `name`, or null.
-VectorCheck vector_check(std::string_view name);
+/// A check of two vectors of a type: the encoded bytes of each.
+using PairCheck = void (*)(const std::vector<std::uint8_t>& first,
+                           const std::vector<std::uint8_t>& second);
+
+/// The checks of the vectors of a type.
+struct Checks {
+    /// The check of each vector.
+    VectorCheck vector = nullptr;
+
+    /// The check of each two vectors. (see [check_setters])
+    PairCheck pair = nullptr;
+};
+
+/// Gets the checks of the vectors of the type with the qualified schema `name`, or none.
+const Checks* vector_checks(std::string_view name);
 
 /// Checks that each change of the encoded `bytes` of a `T` fails to decode, or is one encoding.
 ///
 /// # Note
 /// - The changes are each flipped bit, each shorter prefix & an appended 0 byte.
 /// - Changed bytes that decode encode back to exactly themselves.
+/// - The forms of a `T` are made of the changed bytes iff they decode.
 template <typename T>
 void check_one_encoding(const std::vector<std::uint8_t>& bytes) {
     const auto check = [](const std::vector<std::uint8_t>& changed) {
@@ -29,6 +44,7 @@ void check_one_encoding(const std::vector<std::uint8_t>& bytes) {
             CHECK_OK(encoded);
             CHECK_EQ(*encoded, changed);
         }
+        check_forms_accept<T>(changed, value.has_value());
     };
     for (std::size_t i = 0; i < 8 * bytes.size(); ++i) {
         std::vector<std::uint8_t> changed = bytes;
@@ -50,6 +66,7 @@ void check_one_encoding(const std::vector<std::uint8_t>& bytes) {
 /// - The bytes decode to a value with the JSON, which encodes to the bytes.
 /// - The JSON reads to the same value.
 /// - The bytes are the one encoding of the value. (see [check_one_encoding])
+/// - Every form of a `T` agrees with the value. (see [check_forms])
 template <typename T>
 void check_vector(const std::vector<std::uint8_t>& bytes, std::string_view json) {
     const proto_packet::Result<T> value = proto_packet::decode<T>(bytes);
@@ -63,6 +80,11 @@ void check_vector(const std::vector<std::uint8_t>& bytes, std::string_view json)
     CHECK(*read == *value);
     CHECK_EQ(*proto_packet::encode(*read), bytes);
     check_one_encoding<T>(bytes);
+    check_forms<T>(bytes);
 }
+
+/// The checks of the vectors of a `T`.
+template <typename T>
+inline constexpr Checks checks = {.vector = &check_vector<T>, .pair = &check_setters<T>};
 
 } // namespace test

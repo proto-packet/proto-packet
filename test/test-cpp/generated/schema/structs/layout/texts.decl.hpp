@@ -6,6 +6,8 @@
 
 namespace structs::layout {
 
+class TextsBuf;
+
 /// A struct with three entries in its tail.
 ///
 /// ```pps
@@ -37,6 +39,146 @@ inline bool operator==(const Texts& a, const Texts& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Texts& a, const Texts& b);
 
+/// A view of an encoded `Texts`, whose bytes were checked like decoding.
+class TextsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TextsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TextsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Texts`.
+    Texts decode() const;
+
+    /// Copies the bytes to a buf.
+    TextsBuf to_buf() const;
+
+    /// The first entry.
+    std::string_view one() const noexcept;
+
+    /// The second entry.
+    std::string_view two() const noexcept;
+
+    /// The third entry.
+    std::string_view three() const noexcept;
+
+private:
+    friend class proto_packet::Result<TextsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TextsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Texts` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class TextsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TextsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TextsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    TextsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Texts`.
+    Texts decode() const;
+
+private:
+    friend class proto_packet::Result<TextsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TextsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Texts` that owns its bytes, which were checked like decoding.
+class TextsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TextsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Texts`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TextsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TextsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TextsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    TextsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Texts`.
+    Texts decode() const;
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::string_view value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(std::string_view value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::string_view value);
+
+private:
+    friend class proto_packet::Result<TextsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TextsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Texts` to encode, whose values can be borrowed.
+struct TextsBuilder {
+    /// The first entry.
+    std::string_view one;
+
+    /// The second entry.
+    std::string_view two;
+
+    /// The third entry.
+    std::string_view three;
+};
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -45,12 +187,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::layout::Texts> : Traits {
     using Value = ::structs::layout::Texts;
+    using Ref = ::structs::layout::TextsRef;
+    using Builder = ::structs::layout::TextsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -45,23 +45,23 @@ import levels.structs.Leaf
 class Vine
 private constructor(
     /** A number, which has no levels. */
-    val length: Int?,
+    override val length: Int?,
     /** A struct of one level. */
-    val leaf: Leaf?,
+    override val leaf: Leaf?,
     /** A struct of one or two levels. */
-    val bud: Bud?,
+    override val bud: Bud?,
     /** A list of structs of one or two levels. */
-    val buds: List<Bud>?,
+    override val buds: List<Bud>?,
     /** The next vine. */
-    val next: Vine?,
+    override val next: Vine?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<Vine> {
+) : Packet, Comparable<Vine>, VineView {
     /** Creates a new [Vine]. */
     constructor(
         length: Int? = null,
@@ -234,7 +234,13 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Vine> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Vine> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ -> VineRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5)
         private val BUDS_CODEC: Codec<List<Bud>> = Containers.list(Bud.CODEC)

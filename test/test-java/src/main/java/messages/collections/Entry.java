@@ -34,11 +34,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Entry implements Packet, Comparable<Entry> {
+public final class Entry implements Packet, Comparable<Entry>, EntryView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Entry> CODEC = Named.message(Entry::decode, Entry::readJson);
+    public static final Codec<Entry> CODEC =
+            Named.message(Entry::decode, EntryRef::validate, Entry::readJson);
 
     private String key;
     private int value;

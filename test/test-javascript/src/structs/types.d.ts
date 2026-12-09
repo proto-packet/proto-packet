@@ -24,4 +24,39 @@ export interface SpecialTypes {
 }
 
 /** The codec of {@link SpecialTypes}, with its binary & JSON functions. */
-export declare const SpecialTypes: pp.Struct<SpecialTypes>;
+export declare const SpecialTypes: pp.Struct<SpecialTypes, SpecialTypesRef>;
+
+/** The read-only fields of {@link SpecialTypes}, which its native value & its forms have. */
+export interface SpecialTypesView {
+  /** A `uuid` field. */
+  readonly one: string;
+
+  /** A `string` field. */
+  readonly two: string;
+}
+
+/** A ref of an encoded {@link SpecialTypes}, which reads each field when it is got. */
+export declare class SpecialTypesRef extends pp.PacketRef<SpecialTypes> implements SpecialTypesView {
+  protected get $type(): pp.Struct<SpecialTypes, SpecialTypesRef>;
+
+  /** A `uuid` field. */
+  get one(): string;
+
+  /** A `string` field. */
+  get two(): string;
+}
+
+/** A ref of an encoded {@link SpecialTypes} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class SpecialTypesMut extends SpecialTypesRef {
+  get one(): string;
+  set one(value: string);
+}
+
+/** A buf of an encoded {@link SpecialTypes}, which owns its bytes & sets each field. */
+export declare class SpecialTypesBuf extends SpecialTypesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get two(): string;
+  set two(value: string);
+}

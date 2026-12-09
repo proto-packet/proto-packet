@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -87,6 +88,210 @@ class ClearNames(pp.Struct):
     """A field named like the clear function of `name`."""
 
 
+class FunctionNamesView(typing.Protocol):
+    """The fields of a `FunctionNames`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def new(self) -> int: ...
+
+    @property
+    def decode_(self) -> int: ...
+
+    @property
+    def as_bytes(self) -> int: ...
+
+    @property
+    def min(self) -> int: ...
+
+    @property
+    def into(self) -> int: ...
+
+
+class FunctionNamesRef(pp.StructRef[FunctionNames]):
+    """The encoded bytes of a `FunctionNames`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def new(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def decode_(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @property
+    def as_bytes(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @property
+    def min(self) -> int:
+        value: int = self._get(3)
+        return value
+
+    @property
+    def into(self) -> int:
+        value: int = self._get(4)
+        return value
+
+
+class FunctionNamesMut(pp.StructMut[FunctionNames], FunctionNamesRef):
+    """The encoded bytes of a `FunctionNames` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def new(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @new.setter
+    def new(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def decode_(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @decode_.setter
+    def decode_(self, value: int) -> None:
+        self._set(1, value)
+
+    @property
+    def as_bytes(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @as_bytes.setter
+    def as_bytes(self, value: int) -> None:
+        self._set(2, value)
+
+    @property
+    def min(self) -> int:
+        value: int = self._get(3)
+        return value
+
+    @min.setter
+    def min(self, value: int) -> None:
+        self._set(3, value)
+
+    @property
+    def into(self) -> int:
+        value: int = self._get(4)
+        return value
+
+    @into.setter
+    def into(self, value: int) -> None:
+        self._set(4, value)
+
+
+class FunctionNamesBuf(
+    pp.StructBuf[FunctionNames, FunctionNamesView], FunctionNamesMut
+):
+    """The owned encoded bytes of a `FunctionNames`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class KeywordNamesView(typing.Protocol):
+    """The fields of a `KeywordNames`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def option(self) -> int: ...
+
+
+class KeywordNamesRef(pp.StructRef[KeywordNames]):
+    """The encoded bytes of a `KeywordNames`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def option(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class KeywordNamesMut(pp.StructMut[KeywordNames], KeywordNamesRef):
+    """The encoded bytes of a `KeywordNames` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def option(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @option.setter
+    def option(self, value: int) -> None:
+        self._set(0, value)
+
+
+class KeywordNamesBuf(pp.StructBuf[KeywordNames, KeywordNamesView], KeywordNamesMut):
+    """The owned encoded bytes of a `KeywordNames`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class ClearNamesView(typing.Protocol):
+    """The fields of a `ClearNames`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def name(self) -> int: ...
+
+    @property
+    def clear_name(self) -> int: ...
+
+
+class ClearNamesRef(pp.StructRef[ClearNames]):
+    """The encoded bytes of a `ClearNames`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def name(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def clear_name(self) -> int:
+        value: int = self._get(1)
+        return value
+
+
+class ClearNamesMut(pp.StructMut[ClearNames], ClearNamesRef):
+    """The encoded bytes of a `ClearNames` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def name(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @name.setter
+    def name(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def clear_name(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @clear_name.setter
+    def clear_name(self, value: int) -> None:
+        self._set(1, value)
+
+
+class ClearNamesBuf(pp.StructBuf[ClearNames, ClearNamesView], ClearNamesMut):
+    """The owned encoded bytes of a `ClearNames`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _FunctionNames__Codec(pps.StructCodec[FunctionNames]):
     __slots__ = ()
 
@@ -129,25 +334,25 @@ class _ClearNames__Codec(pps.StructCodec[ClearNames]):
         out += _ClearNames__S0.pack(v.name, v.clear_name)
 
 
-_FunctionNames = _FunctionNames__Codec(FunctionNames, 5)
-_KeywordNames = _KeywordNames__Codec(KeywordNames, 1)
-_ClearNames = _ClearNames__Codec(ClearNames, 2)
+_FunctionNames = _FunctionNames__Codec(FunctionNames, FunctionNamesRef, 5)
+_KeywordNames = _KeywordNames__Codec(KeywordNames, KeywordNamesRef, 1)
+_ClearNames = _ClearNames__Codec(ClearNames, ClearNamesRef, 2)
 
 _FunctionNames__S0 = struct.Struct("<BBBBB")
 _KeywordNames__S0 = struct.Struct("<B")
 _ClearNames__S0 = struct.Struct("<BB")
 
 _FunctionNames.define(
-    pps.Field("new", "new", pps.U8),
-    pps.Field("decode", "decode_", pps.U8),
-    pps.Field("as_bytes", "as_bytes", pps.U8),
-    pps.Field("min", "min", pps.U8),
-    pps.Field("into", "into", pps.U8),
+    pps.Field("new", "new", pps.U8, at=0),
+    pps.Field("decode", "decode_", pps.U8, at=1),
+    pps.Field("as_bytes", "as_bytes", pps.U8, at=2),
+    pps.Field("min", "min", pps.U8, at=3),
+    pps.Field("into", "into", pps.U8, at=4),
 )
 _KeywordNames.define(
-    pps.Field("option", "option", pps.U8),
+    pps.Field("option", "option", pps.U8, at=0),
 )
 _ClearNames.define(
-    pps.Field("name", "name", pps.U8),
-    pps.Field("clear_name", "clear_name", pps.U8),
+    pps.Field("name", "name", pps.U8, at=0),
+    pps.Field("clear_name", "clear_name", pps.U8, at=1),
 )

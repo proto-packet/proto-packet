@@ -15,12 +15,14 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.OldPoint>
+public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::ProtoPacket.Test.Deprecated.IOldPointView
 {
     /// <summary>
     /// The x coordinate.
     /// </summary>
     public required byte X { get; set; }
+
+    byte global::ProtoPacket.Test.Deprecated.IOldPointView.X => X;
 
     /// <summary>
     /// Encodes the value.
@@ -162,7 +164,7 @@ public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="OldPoint"/>.
 /// </summary>
-public readonly struct OldPointCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Deprecated.OldPoint>
+public readonly struct OldPointCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -189,6 +191,24 @@ public readonly struct OldPointCodec : global::ProtoPacket.Codecs.ICodec<global:
         {
             X = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.OldPointRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Deprecated.OldPointRef(source);
     }
 
     /// <summary>
@@ -257,4 +277,263 @@ public readonly struct OldPointCodec : global::ProtoPacket.Codecs.ICodec<global:
             X = field0.Required("x"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="OldPoint"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct OldPointRef : global::ProtoPacket.Test.Deprecated.IOldPointView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal OldPointRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The x coordinate.
+    /// </summary>
+    public byte X => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    byte global::ProtoPacket.Test.Deprecated.IOldPointView.X => X;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.OldPointRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointRef, global::ProtoPacket.Test.Deprecated.OldPointCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.OldPoint Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="OldPoint"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class OldPointBuf : global::ProtoPacket.Test.Deprecated.IOldPointView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private OldPointBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.Deprecated.IOldPointView.X => AsRef().X;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static OldPointBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointRef, global::ProtoPacket.Test.Deprecated.OldPointCodec>(bytes);
+        return new OldPointBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static OldPointBuf From(global::ProtoPacket.Test.Deprecated.OldPoint value)
+    {
+        return new OldPointBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static OldPointBuf From(global::ProtoPacket.Test.Deprecated.OldPointRef value)
+    {
+        return new OldPointBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.OldPointRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Deprecated.OldPointRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.OldPointMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Deprecated.OldPointMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.OldPoint Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetX(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="OldPoint"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct OldPointMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal OldPointMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.OldPointMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointRef, global::ProtoPacket.Test.Deprecated.OldPointCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Deprecated.OldPointMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.OldPointRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Deprecated.OldPointRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetX(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="OldPoint"/>, from the values of the program.
+/// </summary>
+public readonly struct OldPointBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.OldPointBuilder>
+{
+    /// <summary>
+    /// The x coordinate.
+    /// </summary>
+    public required byte X { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.OldPointBuilder>.Size => 1;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.OldPointBuilder, global::ProtoPacket.Test.Deprecated.OldPointBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.OldPointBuilder, global::ProtoPacket.Test.Deprecated.OldPointBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.OldPointBuilder From(global::ProtoPacket.Test.Deprecated.OldPoint value)
+    {
+        return new global::ProtoPacket.Test.Deprecated.OldPointBuilder
+        {
+            X = value.X,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.OldPointBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Deprecated.OldPointBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.X, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="OldPoint"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IOldPointView
+{
+    /// <summary>
+    /// The x coordinate.
+    /// </summary>
+    byte X { get; }
 }

@@ -23,11 +23,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Keyword implements Packet, Comparable<Keyword> {
+public final class Keyword implements Packet, Comparable<Keyword>, KeywordView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Keyword> CODEC = Named.struct(1, Keyword::decode, Keyword::readJson);
+    public static final Codec<Keyword> CODEC =
+            Named.struct(1, Keyword::decode, KeywordRef::validate, Keyword::readJson);
 
     private boolean deprecated_;
 

@@ -8,6 +8,8 @@
 
 namespace structs::layout {
 
+class TextHolderBuf;
+
 /// A struct that holds a struct with ends in its tail.
 ///
 /// ```pps
@@ -39,6 +41,150 @@ inline bool operator==(const TextHolder& a, const TextHolder& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const TextHolder& a, const TextHolder& b);
 
+/// A view of an encoded `TextHolder`, whose bytes were checked like decoding.
+class TextHolderRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TextHolderRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TextHolderRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `TextHolder`.
+    TextHolder decode() const;
+
+    /// Copies the bytes to a buf.
+    TextHolderBuf to_buf() const;
+
+    /// A fixed-size field.
+    std::uint8_t id() const noexcept;
+
+    /// The struct, whose ends count from its own start.
+    ::structs::layout::TextsRef texts() const noexcept;
+
+    /// An entry after the struct.
+    std::string_view note() const noexcept;
+
+private:
+    friend class proto_packet::Result<TextHolderRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TextHolderRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `TextHolder` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class TextHolderMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TextHolderMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TextHolderMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    TextHolderRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TextHolder`.
+    TextHolder decode() const;
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<TextHolderMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TextHolderMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `TextHolder` that owns its bytes, which were checked like decoding.
+class TextHolderBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TextHolderBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `TextHolder`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TextHolderBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TextHolderBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TextHolderRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    TextHolderMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `TextHolder`.
+    TextHolder decode() const;
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(std::uint8_t value);
+
+    /// Sets the `texts` field.
+    template <typename S>
+    proto_packet::Error set_texts(const S& value);
+
+    /// Sets the `note` field.
+    proto_packet::Error set_note(std::string_view value);
+
+private:
+    friend class proto_packet::Result<TextHolderBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TextHolderBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `TextHolder` to encode, whose values can be borrowed.
+struct TextHolderBuilder {
+    /// A fixed-size field.
+    std::uint8_t id = {};
+
+    /// The struct, whose ends count from its own start.
+    ::structs::layout::TextsBuilder texts;
+
+    /// An entry after the struct.
+    std::string_view note;
+};
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {
@@ -47,12 +193,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::layout::TextHolder> : Traits {
     using Value = ::structs::layout::TextHolder;
+    using Ref = ::structs::layout::TextHolderRef;
+    using Builder = ::structs::layout::TextHolderBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

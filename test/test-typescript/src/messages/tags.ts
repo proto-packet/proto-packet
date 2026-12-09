@@ -27,8 +27,9 @@ export interface EdgeTags {
 }
 
 /** The codec of {@link EdgeTags}, with its binary & JSON functions. */
-export const EdgeTags: pp.Message<EdgeTags> = pp.message({
+export const EdgeTags: pp.Message<EdgeTags, EdgeTagsRef> = pp.message({
   fields: ['min:1?', 'max:65535?'],
+  ref: () => EdgeTagsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, EdgeTags.tags);
@@ -63,6 +64,20 @@ export const EdgeTags: pp.Message<EdgeTags> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(4);
+          break;
+        case 65535:
+          m.fixed(4);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.min !== undefined) {
@@ -77,6 +92,59 @@ export const EdgeTags: pp.Message<EdgeTags> = pp.message({
     return { min: pp.field(pp.u32, f[0], levels), max: pp.field(pp.u32, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link EdgeTags}, which its native value & its forms have. */
+export interface EdgeTagsView {
+  /** The field with the smallest tag number. */
+  readonly min?: number | undefined;
+
+  /** The field with the largest tag number. */
+  readonly max?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link EdgeTags}, which finds each field when it is got. */
+export class EdgeTagsRef extends pp.MessageRef<EdgeTags> implements EdgeTagsView {
+  protected override get $type(): pp.Message<EdgeTags, EdgeTagsRef> {
+    return EdgeTags;
+  }
+
+  /** The field with the smallest tag number. */
+  get min(): number | undefined {
+    return this.$get(1, pp.u32);
+  }
+
+  /** The field with the largest tag number. */
+  get max(): number | undefined {
+    return this.$get(65535, pp.u32);
+  }
+}
+
+/** A buf of an encoded {@link EdgeTags}, which owns its bytes & sets each field. */
+export class EdgeTagsBuf extends EdgeTagsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get min(): number | undefined {
+    return super.min;
+  }
+
+  override set min(value: number | undefined) {
+    this.$set(1, pp.u32, value);
+  }
+
+  override get max(): number | undefined {
+    return super.max;
+  }
+
+  override set max(value: number | undefined) {
+    this.$set(65535, pp.u32, value);
+  }
+}
 
 /**
  * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
@@ -113,8 +181,9 @@ export interface UnorderedTags {
 }
 
 /** The codec of {@link UnorderedTags}, with its binary & JSON functions. */
-export const UnorderedTags: pp.Message<UnorderedTags> = pp.message({
+export const UnorderedTags: pp.Message<UnorderedTags, UnorderedTagsRef> = pp.message({
   fields: ['three:3?', 'one:1?', 'two:2?'],
+  ref: () => UnorderedTagsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, UnorderedTags.tags);
@@ -157,6 +226,23 @@ export const UnorderedTags: pp.Message<UnorderedTags> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+        case 2:
+          r.utf8(m.start, m.end);
+          break;
+        case 3:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.three !== undefined) {
@@ -178,3 +264,72 @@ export const UnorderedTags: pp.Message<UnorderedTags> = pp.message({
     };
   },
 });
+
+/** The read-only fields of {@link UnorderedTags}, which its native value & its forms have. */
+export interface UnorderedTagsView {
+  /** The field with the largest tag number. */
+  readonly three?: string | undefined;
+
+  /** The field with the smallest tag number. */
+  readonly one?: string | undefined;
+
+  /** The field with the tag number in between. */
+  readonly two?: string | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link UnorderedTags}, which finds each field when it is got. */
+export class UnorderedTagsRef extends pp.MessageRef<UnorderedTags> implements UnorderedTagsView {
+  protected override get $type(): pp.Message<UnorderedTags, UnorderedTagsRef> {
+    return UnorderedTags;
+  }
+
+  /** The field with the largest tag number. */
+  get three(): string | undefined {
+    return this.$get(3, pp.string);
+  }
+
+  /** The field with the smallest tag number. */
+  get one(): string | undefined {
+    return this.$get(1, pp.string);
+  }
+
+  /** The field with the tag number in between. */
+  get two(): string | undefined {
+    return this.$get(2, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link UnorderedTags}, which owns its bytes & sets each field. */
+export class UnorderedTagsBuf extends UnorderedTagsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get three(): string | undefined {
+    return super.three;
+  }
+
+  override set three(value: string | undefined) {
+    this.$set(3, pp.string, value);
+  }
+
+  override get one(): string | undefined {
+    return super.one;
+  }
+
+  override set one(value: string | undefined) {
+    this.$set(1, pp.string, value);
+  }
+
+  override get two(): string | undefined {
+    return super.two;
+  }
+
+  override set two(value: string | undefined) {
+    this.$set(2, pp.string, value);
+  }
+}

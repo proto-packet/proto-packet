@@ -51,6 +51,119 @@ inline std::strong_ordering operator<=>(const IntegerCases& a, const IntegerCase
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::optional_cases::IntegerCases>>(a, b);
 }
 
+inline proto_packet::Result<IntegerCasesRef> IntegerCasesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::variants::optional_cases::IntegerCases>, IntegerCasesRef>(bytes);
+}
+
+inline IntegerCases IntegerCasesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::variants::optional_cases::IntegerCases>>(encoded_);
+}
+
+inline IntegerCasesBuf IntegerCasesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<IntegerCasesBuf>(encoded_);
+}
+
+inline std::uint16_t IntegerCasesRef::tag() const noexcept {
+    return proto_packet::detail::load_u16(encoded_.data());
+}
+
+inline proto_packet::Bytes IntegerCasesRef::value_bytes() const noexcept {
+    return encoded_.subspan(2);
+}
+
+inline std::optional<std::optional<std::uint8_t>> IntegerCasesRef::as_one() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_, 1);
+}
+
+inline std::optional<std::optional<std::uint16_t>> IntegerCasesRef::as_two() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::U16>>(encoded_, 2);
+}
+
+inline std::optional<std::optional<std::uint32_t>> IntegerCasesRef::as_three() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_, 3);
+}
+
+inline std::optional<std::optional<std::uint64_t>> IntegerCasesRef::as_four() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::U64>>(encoded_, 4);
+}
+
+inline std::optional<std::optional<proto_packet::u128>> IntegerCasesRef::as_five() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::U128>>(encoded_, 5);
+}
+
+inline std::optional<std::optional<std::int8_t>> IntegerCasesRef::as_six() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::I8>>(encoded_, 6);
+}
+
+inline std::optional<std::optional<std::int16_t>> IntegerCasesRef::as_seven() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::I16>>(encoded_, 7);
+}
+
+inline std::optional<std::optional<std::int32_t>> IntegerCasesRef::as_eight() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::I32>>(encoded_, 8);
+}
+
+inline std::optional<std::optional<std::int64_t>> IntegerCasesRef::as_nine() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::I64>>(encoded_, 9);
+}
+
+inline std::optional<std::optional<proto_packet::i128>> IntegerCasesRef::as_ten() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Option<proto_packet::codec::I128>>(encoded_, 10);
+}
+
+inline proto_packet::Result<IntegerCasesBuf> IntegerCasesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::variants::optional_cases::IntegerCases>, IntegerCasesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<IntegerCasesBuf> IntegerCasesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::variants::optional_cases::IntegerCases>, IntegerCasesBuf>(source);
+}
+
+inline IntegerCases IntegerCasesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_one(std::optional<std::uint8_t> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_, 1, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_two(std::optional<std::uint16_t> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::U16>>(encoded_, 2, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_three(std::optional<std::uint32_t> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_, 3, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_four(std::optional<std::uint64_t> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::U64>>(encoded_, 4, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_five(std::optional<proto_packet::u128> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::U128>>(encoded_, 5, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_six(std::optional<std::int8_t> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::I8>>(encoded_, 6, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_seven(std::optional<std::int16_t> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::I16>>(encoded_, 7, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_eight(std::optional<std::int32_t> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::I32>>(encoded_, 8, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_nine(std::optional<std::int64_t> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::I64>>(encoded_, 9, value);
+}
+
+inline proto_packet::Error IntegerCasesBuf::set_ten(std::optional<proto_packet::i128> value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::I128>>(encoded_, 10, value);
+}
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {
@@ -368,6 +481,164 @@ inline Error Type<::variants::optional_cases::IntegerCases>::read_json(JsonReade
         return error;
     }
     return reader.close();
+}
+
+inline Error Type<::variants::optional_cases::IntegerCases>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::uint16_t tag = 0;
+    if (const Error error = read_tag(bytes, tag); error != Error::None) {
+        return error;
+    }
+    const Bytes rest = bytes.subspan(2);
+    switch (tag) {
+        case 1: {
+            return check_value<Option<U8>>(rest, levels);
+        }
+        case 2: {
+            return check_value<Option<U16>>(rest, levels);
+        }
+        case 3: {
+            return check_value<Option<U32>>(rest, levels);
+        }
+        case 4: {
+            return check_value<Option<U64>>(rest, levels);
+        }
+        case 5: {
+            return check_value<Option<U128>>(rest, levels);
+        }
+        case 6: {
+            return check_value<Option<I8>>(rest, levels);
+        }
+        case 7: {
+            return check_value<Option<I16>>(rest, levels);
+        }
+        case 8: {
+            return check_value<Option<I32>>(rest, levels);
+        }
+        case 9: {
+            return check_value<Option<I64>>(rest, levels);
+        }
+        case 10: {
+            return check_value<Option<I128>>(rest, levels);
+        }
+        default: {
+            return check_unknown_case(tag);
+        }
+    }
+}
+
+inline Error Type<::variants::optional_cases::IntegerCases>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 2;
+    switch (value.value.index()) {
+        case 0: {
+            if (const Error error = measure_source<Option<U8>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 1: {
+            if (const Error error = measure_source<Option<U16>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 2: {
+            if (const Error error = measure_source<Option<U32>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 3: {
+            if (const Error error = measure_source<Option<U64>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 4: {
+            if (const Error error = measure_source<Option<U128>>(std::get<4>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 5: {
+            if (const Error error = measure_source<Option<I8>>(std::get<5>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 6: {
+            if (const Error error = measure_source<Option<I16>>(std::get<6>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 7: {
+            if (const Error error = measure_source<Option<I32>>(std::get<7>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 8: {
+            if (const Error error = measure_source<Option<I64>>(std::get<8>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        case 9: {
+            if (const Error error = measure_source<Option<I128>>(std::get<9>(value.value).value, size, levels); error != Error::None) {
+                return error;
+            }
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::variants::optional_cases::IntegerCases>::write(const Builder& value, std::uint8_t* out) {
+    switch (value.value.index()) {
+        case 0: {
+            return write_source<Option<U8>>(std::get<0>(value.value).value, write_tag(out, 1));
+        }
+        case 1: {
+            return write_source<Option<U16>>(std::get<1>(value.value).value, write_tag(out, 2));
+        }
+        case 2: {
+            return write_source<Option<U32>>(std::get<2>(value.value).value, write_tag(out, 3));
+        }
+        case 3: {
+            return write_source<Option<U64>>(std::get<3>(value.value).value, write_tag(out, 4));
+        }
+        case 4: {
+            return write_source<Option<U128>>(std::get<4>(value.value).value, write_tag(out, 5));
+        }
+        case 5: {
+            return write_source<Option<I8>>(std::get<5>(value.value).value, write_tag(out, 6));
+        }
+        case 6: {
+            return write_source<Option<I16>>(std::get<6>(value.value).value, write_tag(out, 7));
+        }
+        case 7: {
+            return write_source<Option<I32>>(std::get<7>(value.value).value, write_tag(out, 8));
+        }
+        case 8: {
+            return write_source<Option<I64>>(std::get<8>(value.value).value, write_tag(out, 9));
+        }
+        default: {
+            return write_source<Option<I128>>(std::get<9>(value.value).value, write_tag(out, 10));
+        }
+    }
 }
 
 } // namespace proto_packet::codec

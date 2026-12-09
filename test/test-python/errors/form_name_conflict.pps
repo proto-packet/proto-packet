@@ -1,0 +1,7 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct.
+struct Point {}
+
+// A struct with the name of the `Ref` of `Point`.
+struct PointRef {}

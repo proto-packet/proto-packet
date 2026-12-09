@@ -826,3 +826,954 @@ func (v *MapFields) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[5], "seven")
 	r.Exit()
 }
+
+// MapFieldsRef is a view of the encoded bytes of a [MapFields], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type MapFieldsRef []byte
+
+// NewMapFieldsRef checks the bytes of a struct like its decoding, & views them.
+func NewMapFieldsRef(b []byte) (MapFieldsRef, error) {
+	if err := MapFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return MapFieldsRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r MapFieldsRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckTail(r, 1, 6); err != nil {
+		return err
+	}
+	if err := protopacket.CheckUnusedBits(r[0], 1); err != nil {
+		return err
+	}
+	if s0 := protopacket.Element(r[1:], 7, 0); len(s0) > 0 {
+		keys0, values0, err := protopacket.MapKeys(s0)
+		if err != nil {
+			return err
+		}
+		var key0 []uint32
+		if s1 := keys0; len(s1) > 0 {
+			count1, err := protopacket.PackedCount(s1, 4)
+			if err != nil {
+				return err
+			}
+			key0 = make([]uint32, count1)
+			for i1 := range key0 {
+				key0[i1] = protopacket.DecodeUint32(protopacket.Slot(s1, 4, i1))
+			}
+		}
+		count0 := len(key0)
+		if err := protopacket.CheckLen(values0, count0*8); err != nil {
+			return err
+		}
+		if !protopacket.StrictlyIncreasing(key0, protopacket.Compare[uint32]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s2 := protopacket.Element(r[1:], 7, 1); len(s2) > 0 {
+		keys2, values2, err := protopacket.MapKeys(s2)
+		if err != nil {
+			return err
+		}
+		var key2 []string
+		if s3 := keys2; len(s3) > 0 {
+			count3, err := protopacket.ListCount(s3)
+			if err != nil {
+				return err
+			}
+			key2 = make([]string, count3)
+			for i3 := range key2 {
+				if err := protopacket.DecodeString(protopacket.Element(s3[4:], count3, i3), &key2[i3]); err != nil {
+					return err
+				}
+			}
+		}
+		count2 := len(key2)
+		if err := protopacket.CheckEnds(values2, count2); err != nil {
+			return err
+		}
+		for i2 := range count2 {
+			if err := protopacket.CheckString(protopacket.Element(values2, count2, i2)); err != nil {
+				return err
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key2, protopacket.Compare[string]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s4 := protopacket.Element(r[1:], 7, 2); len(s4) > 0 {
+		keys4, values4, err := protopacket.MapKeys(s4)
+		if err != nil {
+			return err
+		}
+		var key4 []nested.Point
+		if s5 := keys4; len(s5) > 0 {
+			count5, err := protopacket.PackedCount(s5, 8)
+			if err != nil {
+				return err
+			}
+			key4 = make([]nested.Point, count5)
+			for i5 := range key4 {
+				if err := key4[i5].DecodePacket(protopacket.Slot(s5, 8, i5), levels-1); err != nil {
+					return err
+				}
+			}
+		}
+		count4 := len(key4)
+		if err := protopacket.CheckEnds(values4, count4); err != nil {
+			return err
+		}
+		for i4 := range count4 {
+			if err := types.SpecialTypesRef(protopacket.Element(values4, count4, i4)).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key4, func(a0, b0 nested.Point) int {
+			return a0.Compare(&b0)
+		}) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s6 := protopacket.Element(r[1:], 7, 3); len(s6) > 0 {
+		keys6, values6, err := protopacket.MapKeys(s6)
+		if err != nil {
+			return err
+		}
+		var key6 [][]byte
+		if s7 := keys6; len(s7) > 0 {
+			count7, err := protopacket.ListCount(s7)
+			if err != nil {
+				return err
+			}
+			key6 = make([][]byte, count7)
+			for i7 := range key6 {
+				key6[i7] = protopacket.DecodeBytes(protopacket.Element(s7[4:], count7, i7))
+			}
+		}
+		count6 := len(key6)
+		if err := protopacket.CheckEnds(values6, count6); err != nil {
+			return err
+		}
+		for i6 := range count6 {
+			if s9 := protopacket.Element(values6, count6, i6); len(s9) > 0 {
+				count9, err := protopacket.ListCount(s9)
+				if err != nil {
+					return err
+				}
+				for i9 := range count9 {
+					if err := protopacket.CheckString(protopacket.Element(s9[4:], count9, i9)); err != nil {
+						return err
+					}
+				}
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key6, protopacket.CompareBytes) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if s10 := protopacket.Element(r[1:], 7, 4); len(s10) > 0 {
+		keys10, values10, err := protopacket.MapKeys(s10)
+		if err != nil {
+			return err
+		}
+		var key10 []byte
+		key10 = protopacket.DecodeBytes(keys10)
+		count10 := len(key10)
+		if err := protopacket.CheckEnds(values10, count10); err != nil {
+			return err
+		}
+		for i10 := range count10 {
+			if s12 := protopacket.Element(values10, count10, i10); len(s12) > 0 {
+				keys12, values12, err := protopacket.MapKeys(s12)
+				if err != nil {
+					return err
+				}
+				var key12 []byte
+				key12 = protopacket.DecodeBytes(keys12)
+				count12 := len(key12)
+				if err := protopacket.CheckLen(values12, (count12+7)/8); err != nil {
+					return err
+				}
+				if err := protopacket.CheckBitArray(values12, count12); err != nil {
+					return err
+				}
+				if !protopacket.StrictlyIncreasing(key12, protopacket.Compare[uint8]) {
+					return protopacket.ErrInvalidMap
+				}
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key10, protopacket.Compare[uint8]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	if protopacket.GetBit(r[0], 0) {
+		if s14 := protopacket.Element(r[1:], 7, 5); len(s14) > 0 {
+			keys14, values14, err := protopacket.MapKeys(s14)
+			if err != nil {
+				return err
+			}
+			var key14 []protopacket.UUID
+			if s15 := keys14; len(s15) > 0 {
+				count15, err := protopacket.PackedCount(s15, 16)
+				if err != nil {
+					return err
+				}
+				key14 = make([]protopacket.UUID, count15)
+				for i15 := range key14 {
+					key14[i15] = protopacket.DecodeUUID(protopacket.Slot(s15, 16, i15))
+				}
+			}
+			count14 := len(key14)
+			if err := protopacket.CheckLen(values14, count14*8); err != nil {
+				return err
+			}
+			for i14 := range count14 {
+				for i16 := range 2 {
+					if err := protopacket.CheckFloat32(protopacket.Slot(protopacket.Slot(values14, 8, i14), 4, i16)); err != nil {
+						return err
+					}
+				}
+			}
+			if !protopacket.StrictlyIncreasing(key14, protopacket.CompareUUID) {
+				return protopacket.ErrInvalidMap
+			}
+		}
+	} else if err := protopacket.CheckEmpty(protopacket.Element(r[1:], 7, 5)); err != nil {
+		return err
+	}
+	if s17 := protopacket.Element(r[1:], 7, 6); len(s17) > 0 {
+		keys17, values17, err := protopacket.MapKeys(s17)
+		if err != nil {
+			return err
+		}
+		var key17 []uint32
+		if s18 := keys17; len(s18) > 0 {
+			count18, err := protopacket.PackedCount(s18, 4)
+			if err != nil {
+				return err
+			}
+			key17 = make([]uint32, count18)
+			for i18 := range key17 {
+				key17[i18] = protopacket.DecodeUint32(protopacket.Slot(s18, 4, i18))
+			}
+		}
+		count17 := len(key17)
+		if err := protopacket.CheckLen(values17, count17*0); err != nil {
+			return err
+		}
+		for i17 := range count17 {
+			if err := empty.EmptyRef(protopacket.Slot(values17, 0, i17)).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+		if !protopacket.StrictlyIncreasing(key17, protopacket.Compare[uint32]) {
+			return protopacket.ErrInvalidMap
+		}
+	}
+	return nil
+}
+
+// One gets the field `one`.
+func (r MapFieldsRef) One() protopacket.MapRef[uint32, uint64] {
+	return protopacket.NewMapRef(protopacket.Element(r[1:], 7, 0), 4, 8, protopacket.DecodeUint32, protopacket.DecodeUint64, protopacket.Compare[uint32])
+}
+
+// Two gets the field `two`.
+func (r MapFieldsRef) Two() protopacket.MapRef[string, string] {
+	return protopacket.NewMapRef(protopacket.Element(r[1:], 7, 1), protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadString, protopacket.ReadString, protopacket.Compare[string])
+}
+
+// Three gets the field `three`.
+func (r MapFieldsRef) Three() protopacket.MapRef[nested.Point, types.SpecialTypesRef] {
+	return protopacket.NewMapRef(protopacket.Element(r[1:], 7, 2), 8, protopacket.SizeVariable, func(b1 []byte) nested.Point {
+		return nested.PointRef(b1).Decode()
+	}, protopacket.ReadRef[types.SpecialTypesRef], func(a1, b1 nested.Point) int {
+		return a1.Compare(&b1)
+	})
+}
+
+// Four gets the field `four`.
+func (r MapFieldsRef) Four() protopacket.MapRef[[]byte, protopacket.ListRef[string]] {
+	return protopacket.NewMapRef(protopacket.Element(r[1:], 7, 3), protopacket.SizeVariable, protopacket.SizeVariable, protopacket.DecodeBytes, func(b1 []byte) protopacket.ListRef[string] {
+		return protopacket.NewListRef(b1, protopacket.SizeVariable, protopacket.ReadString)
+	}, protopacket.CompareBytes)
+}
+
+// Five gets the field `five`.
+func (r MapFieldsRef) Five() protopacket.MapRef[uint8, protopacket.MapRef[uint8, bool]] {
+	return protopacket.NewMapRef(protopacket.Element(r[1:], 7, 4), 1, protopacket.SizeVariable, protopacket.ReadUint8, func(b1 []byte) protopacket.MapRef[uint8, bool] {
+		return protopacket.NewMapRef(b1, 1, protopacket.SizeBit, protopacket.ReadUint8, protopacket.ReadBool, protopacket.Compare[uint8])
+	}, protopacket.Compare[uint8])
+}
+
+// Six gets the field `six`, if it is present.
+func (r MapFieldsRef) Six() protopacket.Option[protopacket.MapRef[protopacket.UUID, protopacket.ListRef[float32]]] {
+	if !protopacket.GetBit(r[0], 0) {
+		return protopacket.None[protopacket.MapRef[protopacket.UUID, protopacket.ListRef[float32]]]()
+	}
+	return protopacket.Some(protopacket.NewMapRef(protopacket.Element(r[1:], 7, 5), 16, 8, protopacket.DecodeUUID, func(b1 []byte) protopacket.ListRef[float32] {
+		return protopacket.NewArrayRef(b1, 2, 4, protopacket.ReadFloat32)
+	}, protopacket.CompareUUID))
+}
+
+// Seven gets the field `seven`.
+func (r MapFieldsRef) Seven() protopacket.MapRef[uint32, empty.EmptyRef] {
+	return protopacket.NewMapRef(protopacket.Element(r[1:], 7, 6), 4, 0, protopacket.DecodeUint32, protopacket.ReadRef[empty.EmptyRef], protopacket.Compare[uint32])
+}
+
+// Decode decodes the struct.
+func (r MapFieldsRef) Decode() MapFields {
+	var v MapFields
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r MapFieldsRef) Buf() MapFieldsBuf {
+	return MapFieldsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r MapFieldsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r MapFieldsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// MapFieldsBuf owns the encoded bytes of a [MapFields], which its setters change.
+type MapFieldsBuf struct {
+	b []byte
+}
+
+// NewMapFieldsBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewMapFieldsBuf(b []byte) (MapFieldsBuf, error) {
+	r, err := NewMapFieldsRef(b)
+	if err != nil {
+		return MapFieldsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// MapFieldsBufOf encodes the struct into a buf.
+func MapFieldsBufOf(v *MapFields) (MapFieldsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return MapFieldsBuf{}, err
+	}
+	return MapFieldsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *MapFieldsBuf) Ref() MapFieldsRef {
+	return MapFieldsRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *MapFieldsBuf) Decode() MapFields {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *MapFieldsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *MapFieldsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`.
+func (b *MapFieldsBuf) SetOne(v map[uint32]uint64) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[uint32])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Uint32(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			e.Uint64(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 0, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (b *MapFieldsBuf) SetTwo(v map[string]string) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[string])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		if count1 := count0; count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				e.String(ents0[i1].Key)
+			}
+			e.Limit(start1)
+		}
+		e.End(start0, 0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range ents0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			e.String(ents0[i0].Value)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 1, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (b *MapFieldsBuf) SetThree(v map[nested.Point]types.SpecialTypes) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, func(a0, b0 nested.Point) int {
+		return a0.Compare(&b0)
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			ents0[i1].Key.EncodePacket(e)
+		}
+		e.End(start0, 0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range ents0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			ents0[i0].Value.EncodePacket(e)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 2, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (b *MapFieldsBuf) SetFour(v []protopacket.Entry[[]byte, []string]) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortEntries(v, protopacket.CompareBytes)
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		if count1 := count0; count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				e.Bytes(ents0[i1].Key)
+			}
+			e.Limit(start1)
+		}
+		e.End(start0, 0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range ents0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			if count3 := len(ents0[i0].Value); count3 > 0 {
+				start3 := e.Len()
+				e.Count(count3)
+				ends3 := e.Reserve(4 * (count3 - 1))
+				for i3 := range count3 {
+					if i3 > 0 {
+						e.End(ends3, i3-1)
+					}
+					e.String(ents0[i0].Value[i3])
+				}
+				e.Limit(start3)
+			}
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 3, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (b *MapFieldsBuf) SetFive(v map[uint8]map[uint8]bool) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[uint8])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Uint8(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		ends0 := e.Reserve(4 * (count0 - 1))
+		for i0 := range ents0 {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			ents2, ok2 := protopacket.SortedEntries(ents0[i0].Value, protopacket.Compare[uint8])
+			if !ok2 {
+				e.Fail(protopacket.ErrInvalidMap)
+			}
+			if count2 := len(ents2); count2 > 0 {
+				start2 := e.Reserve(4)
+				for i3 := range count2 {
+					e.Uint8(ents2[i3].Key)
+				}
+				e.End(start2, 0)
+				bits2 := make([]bool, count2)
+				for i2 := range ents2 {
+					bits2[i2] = ents2[i2].Value
+				}
+				e.BitArray(bits2)
+				e.Limit(start2)
+			}
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 4, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSix sets the field `six`.
+func (b *MapFieldsBuf) SetSix(v protopacket.Option[map[protopacket.UUID][2]float32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		ents0, ok0 := protopacket.SortedEntries(v.Value, protopacket.CompareUUID)
+		if !ok0 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count0 := len(ents0); count0 > 0 {
+			start0 := e.Reserve(4)
+			for i1 := range count0 {
+				e.UUID(ents0[i1].Key)
+			}
+			e.End(start0, 0)
+			for i0 := range ents0 {
+				for i2 := range ents0[i0].Value {
+					e.Float32(ents0[i0].Value[i2])
+				}
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 5, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 0, v.Valid)
+	return nil
+}
+
+// SetSeven sets the field `seven`.
+func (b *MapFieldsBuf) SetSeven(v map[uint32]empty.Empty) error {
+	e := protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[uint32])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Uint32(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		for i0 := range ents0 {
+			ents0[i0].Value.EncodePacket(e)
+		}
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 6, value)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// MapFieldsMut is a view of the encoded bytes of a [MapFields], which sets its fixed-size fields in place.
+type MapFieldsMut []byte
+
+// NewMapFieldsMut checks the bytes of a struct, & views them to set fields.
+func NewMapFieldsMut(b []byte) (MapFieldsMut, error) {
+	if err := MapFieldsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return MapFieldsMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m MapFieldsMut) Ref() MapFieldsRef {
+	return MapFieldsRef(m)
+}
+
+// MapFieldsBuilder has the fields of a [MapFields], to encode the struct without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type MapFieldsBuilder struct {
+	// A map of fixed-size keys & values.
+	One protopacket.Entries[uint32, uint64]
+
+	// A map of variable-size keys & values.
+	Two protopacket.Entries[string, string]
+
+	// A map of struct keys & values.
+	Three protopacket.Entries[nested.Point, types.SpecialTypes]
+
+	// A map of lists.
+	Four protopacket.Entries[[]byte, protopacket.Elements[string]]
+
+	// A map of maps.
+	Five protopacket.Entries[uint8, protopacket.Entries[uint8, bool]]
+
+	// An optional map.
+	Six protopacket.Option[protopacket.Entries[protopacket.UUID, [2]float32]]
+
+	// A map of values of no size.
+	Seven protopacket.Entries[uint32, empty.Empty]
+}
+
+// MarshalBinary encodes the struct.
+func (v *MapFieldsBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the struct to the bytes.
+func (v *MapFieldsBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the struct.
+func (v *MapFieldsBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	start := e.Len()
+	e.Uint8(protopacket.Bit(v.Six.Valid, 0))
+	ends := e.Reserve(24)
+	count0 := protopacket.Len(v.One)
+	compare0 := protopacket.Compare[uint32]
+	order0, ok0 := protopacket.Order(count0, func(i, j int) int {
+		return compare0(v.One.Key(i), v.One.Key(j))
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			el1 := v.One.Key(protopacket.At(order0, i1))
+			e.Uint32(el1)
+		}
+		e.End(start0, 0)
+		for i0 := range count0 {
+			el0 := v.One.Value(protopacket.At(order0, i0))
+			e.Uint64(el0)
+		}
+		e.Limit(start0)
+	}
+	e.End(ends, 0)
+	count2 := protopacket.Len(v.Two)
+	compare2 := protopacket.Compare[string]
+	order2, ok2 := protopacket.Order(count2, func(i, j int) int {
+		return compare2(v.Two.Key(i), v.Two.Key(j))
+	})
+	if !ok2 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count2 > 0 {
+		start2 := e.Reserve(4)
+		if count3 := count2; count3 > 0 {
+			start3 := e.Len()
+			e.Count(count3)
+			ends3 := e.Reserve(4 * (count3 - 1))
+			for i3 := range count3 {
+				if i3 > 0 {
+					e.End(ends3, i3-1)
+				}
+				el3 := v.Two.Key(protopacket.At(order2, i3))
+				e.String(el3)
+			}
+			e.Limit(start3)
+		}
+		e.End(start2, 0)
+		ends2 := e.Reserve(4 * (count2 - 1))
+		for i2 := range count2 {
+			if i2 > 0 {
+				e.End(ends2, i2-1)
+			}
+			el2 := v.Two.Value(protopacket.At(order2, i2))
+			e.String(el2)
+		}
+		e.Limit(start2)
+	}
+	e.End(ends, 1)
+	count4 := protopacket.Len(v.Three)
+	compare4 := func(a0, b0 nested.Point) int {
+		return a0.Compare(&b0)
+	}
+	order4, ok4 := protopacket.Order(count4, func(i, j int) int {
+		return compare4(v.Three.Key(i), v.Three.Key(j))
+	})
+	if !ok4 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count4 > 0 {
+		start4 := e.Reserve(4)
+		for i5 := range count4 {
+			el5 := v.Three.Key(protopacket.At(order4, i5))
+			el5.EncodePacket(e)
+		}
+		e.End(start4, 0)
+		ends4 := e.Reserve(4 * (count4 - 1))
+		for i4 := range count4 {
+			if i4 > 0 {
+				e.End(ends4, i4-1)
+			}
+			el4 := v.Three.Value(protopacket.At(order4, i4))
+			el4.EncodePacket(e)
+		}
+		e.Limit(start4)
+	}
+	e.End(ends, 2)
+	count6 := protopacket.Len(v.Four)
+	compare6 := protopacket.CompareBytes
+	order6, ok6 := protopacket.Order(count6, func(i, j int) int {
+		return compare6(v.Four.Key(i), v.Four.Key(j))
+	})
+	if !ok6 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count6 > 0 {
+		start6 := e.Reserve(4)
+		if count7 := count6; count7 > 0 {
+			start7 := e.Len()
+			e.Count(count7)
+			ends7 := e.Reserve(4 * (count7 - 1))
+			for i7 := range count7 {
+				if i7 > 0 {
+					e.End(ends7, i7-1)
+				}
+				el7 := v.Four.Key(protopacket.At(order6, i7))
+				e.Bytes(el7)
+			}
+			e.Limit(start7)
+		}
+		e.End(start6, 0)
+		ends6 := e.Reserve(4 * (count6 - 1))
+		for i6 := range count6 {
+			if i6 > 0 {
+				e.End(ends6, i6-1)
+			}
+			el6 := v.Four.Value(protopacket.At(order6, i6))
+			if count9 := protopacket.Len(el6); count9 > 0 {
+				start9 := e.Len()
+				e.Count(count9)
+				ends9 := e.Reserve(4 * (count9 - 1))
+				for i9 := range count9 {
+					if i9 > 0 {
+						e.End(ends9, i9-1)
+					}
+					el9 := el6.At(i9)
+					e.String(el9)
+				}
+				e.Limit(start9)
+			}
+		}
+		e.Limit(start6)
+	}
+	e.End(ends, 3)
+	count10 := protopacket.Len(v.Five)
+	compare10 := protopacket.Compare[uint8]
+	order10, ok10 := protopacket.Order(count10, func(i, j int) int {
+		return compare10(v.Five.Key(i), v.Five.Key(j))
+	})
+	if !ok10 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count10 > 0 {
+		start10 := e.Reserve(4)
+		for i11 := range count10 {
+			el11 := v.Five.Key(protopacket.At(order10, i11))
+			e.Uint8(el11)
+		}
+		e.End(start10, 0)
+		ends10 := e.Reserve(4 * (count10 - 1))
+		for i10 := range count10 {
+			if i10 > 0 {
+				e.End(ends10, i10-1)
+			}
+			el10 := v.Five.Value(protopacket.At(order10, i10))
+			count12 := protopacket.Len(el10)
+			compare12 := protopacket.Compare[uint8]
+			order12, ok12 := protopacket.Order(count12, func(i, j int) int {
+				return compare12(el10.Key(i), el10.Key(j))
+			})
+			if !ok12 {
+				e.Fail(protopacket.ErrInvalidMap)
+			}
+			if count12 > 0 {
+				start12 := e.Reserve(4)
+				for i13 := range count12 {
+					el13 := el10.Key(protopacket.At(order12, i13))
+					e.Uint8(el13)
+				}
+				e.End(start12, 0)
+				bits12 := make([]bool, count12)
+				for i12 := range bits12 {
+					bits12[i12] = el10.Value(protopacket.At(order12, i12))
+				}
+				e.BitArray(bits12)
+				e.Limit(start12)
+			}
+		}
+		e.Limit(start10)
+	}
+	e.End(ends, 4)
+	if v.Six.Valid {
+		count14 := protopacket.Len(v.Six.Value)
+		compare14 := protopacket.CompareUUID
+		order14, ok14 := protopacket.Order(count14, func(i, j int) int {
+			return compare14(v.Six.Value.Key(i), v.Six.Value.Key(j))
+		})
+		if !ok14 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count14 > 0 {
+			start14 := e.Reserve(4)
+			for i15 := range count14 {
+				el15 := v.Six.Value.Key(protopacket.At(order14, i15))
+				e.UUID(el15)
+			}
+			e.End(start14, 0)
+			for i14 := range count14 {
+				el14 := v.Six.Value.Value(protopacket.At(order14, i14))
+				for i16 := range el14 {
+					e.Float32(el14[i16])
+				}
+			}
+			e.Limit(start14)
+		}
+	}
+	e.End(ends, 5)
+	count17 := protopacket.Len(v.Seven)
+	compare17 := protopacket.Compare[uint32]
+	order17, ok17 := protopacket.Order(count17, func(i, j int) int {
+		return compare17(v.Seven.Key(i), v.Seven.Key(j))
+	})
+	if !ok17 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count17 > 0 {
+		start17 := e.Reserve(4)
+		for i18 := range count17 {
+			el18 := v.Seven.Key(protopacket.At(order17, i18))
+			e.Uint32(el18)
+		}
+		e.End(start17, 0)
+		for i17 := range count17 {
+			el17 := v.Seven.Value(protopacket.At(order17, i17))
+			el17.EncodePacket(e)
+		}
+		e.Limit(start17)
+	}
+	e.Limit(start)
+	e.Exit()
+}
+
+// MapFieldsBuilderOf gets the builder of the struct, which reads its fields.
+func MapFieldsBuilderOf(v *MapFields) MapFieldsBuilder {
+	var b MapFieldsBuilder
+	b.One = protopacket.EntriesOf(v.One)
+	b.Two = protopacket.EntriesOf(v.Two)
+	b.Three = protopacket.EntriesOf(v.Three)
+	b.Four = protopacket.MapEntries(v.Four, func(e0 []string) protopacket.Elements[string] {
+		return protopacket.Slice[string](e0)
+	})
+	b.Five = protopacket.MapEntries(protopacket.EntriesOf(v.Five), func(e0 map[uint8]bool) protopacket.Entries[uint8, bool] {
+		return protopacket.EntriesOf(e0)
+	})
+	b.Six = protopacket.MapOption(v.Six, func(e0 map[protopacket.UUID][2]float32) protopacket.Entries[protopacket.UUID, [2]float32] {
+		return protopacket.EntriesOf(e0)
+	})
+	b.Seven = protopacket.EntriesOf(v.Seven)
+	return b
+}

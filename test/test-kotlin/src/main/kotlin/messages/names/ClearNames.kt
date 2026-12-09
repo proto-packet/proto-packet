@@ -33,17 +33,17 @@ import io.github.protopacket.types.UnknownField
 class ClearNames
 private constructor(
     /** A field without a clear function, since a buf sets it from its value. */
-    val name: Byte?,
+    override val name: Byte?,
     /** A field named like the clear function of `name`. */
-    val clearName: Byte?,
+    override val clearName: Byte?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<ClearNames> {
+) : Packet, Comparable<ClearNames>, ClearNamesView {
     /** Creates a new [ClearNames]. */
     constructor(
         name: Byte? = null,
@@ -149,7 +149,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<ClearNames> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<ClearNames> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    ClearNamesRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2)
 

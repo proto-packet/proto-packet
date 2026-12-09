@@ -176,6 +176,256 @@ func (v *FunctionNames) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// FunctionNamesRef is a view of the encoded bytes of a [FunctionNames], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type FunctionNamesRef []byte
+
+// NewFunctionNamesRef checks the bytes of a struct like its decoding, & views them.
+func NewFunctionNamesRef(b []byte) (FunctionNamesRef, error) {
+	if err := FunctionNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FunctionNamesRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r FunctionNamesRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 5); err != nil {
+		return err
+	}
+	return nil
+}
+
+// New gets the field `new`.
+func (r FunctionNamesRef) New() uint8 {
+	return protopacket.ReadUint8(r[0:1])
+}
+
+// Decode_ gets the field `decode`.
+func (r FunctionNamesRef) Decode_() uint8 {
+	return protopacket.ReadUint8(r[1:2])
+}
+
+// AsBytes gets the field `as_bytes`.
+func (r FunctionNamesRef) AsBytes() uint8 {
+	return protopacket.ReadUint8(r[2:3])
+}
+
+// Min gets the field `min`.
+func (r FunctionNamesRef) Min() uint8 {
+	return protopacket.ReadUint8(r[3:4])
+}
+
+// Into gets the field `into`.
+func (r FunctionNamesRef) Into() uint8 {
+	return protopacket.ReadUint8(r[4:5])
+}
+
+// Decode decodes the struct.
+func (r FunctionNamesRef) Decode() FunctionNames {
+	var v FunctionNames
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r FunctionNamesRef) Buf() FunctionNamesBuf {
+	return FunctionNamesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r FunctionNamesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r FunctionNamesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// FunctionNamesBuf owns the encoded bytes of a [FunctionNames], which its setters change.
+type FunctionNamesBuf struct {
+	b []byte
+}
+
+// NewFunctionNamesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewFunctionNamesBuf(b []byte) (FunctionNamesBuf, error) {
+	r, err := NewFunctionNamesRef(b)
+	if err != nil {
+		return FunctionNamesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// FunctionNamesBufOf encodes the struct into a buf.
+func FunctionNamesBufOf(v *FunctionNames) (FunctionNamesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return FunctionNamesBuf{}, err
+	}
+	return FunctionNamesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *FunctionNamesBuf) Ref() FunctionNamesRef {
+	return FunctionNamesRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *FunctionNamesBuf) Decode() FunctionNames {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *FunctionNamesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *FunctionNamesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetNew sets the field `new`.
+func (b *FunctionNamesBuf) SetNew(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// SetDecode sets the field `decode`.
+func (b *FunctionNamesBuf) SetDecode(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[1:2], value)
+	return nil
+}
+
+// SetAsBytes sets the field `as_bytes`.
+func (b *FunctionNamesBuf) SetAsBytes(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[2:3], value)
+	return nil
+}
+
+// SetMin sets the field `min`.
+func (b *FunctionNamesBuf) SetMin(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[3:4], value)
+	return nil
+}
+
+// SetInto sets the field `into`.
+func (b *FunctionNamesBuf) SetInto(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[4:5], value)
+	return nil
+}
+
+// FunctionNamesMut is a view of the encoded bytes of a [FunctionNames], which sets its fixed-size fields in place.
+type FunctionNamesMut []byte
+
+// NewFunctionNamesMut checks the bytes of a struct, & views them to set fields.
+func NewFunctionNamesMut(b []byte) (FunctionNamesMut, error) {
+	if err := FunctionNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FunctionNamesMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m FunctionNamesMut) Ref() FunctionNamesRef {
+	return FunctionNamesRef(m)
+}
+
+// SetNew sets the field `new`.
+func (m FunctionNamesMut) SetNew(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
+}
+
+// SetDecode sets the field `decode`.
+func (m FunctionNamesMut) SetDecode(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[1:2], value)
+	return nil
+}
+
+// SetAsBytes sets the field `as_bytes`.
+func (m FunctionNamesMut) SetAsBytes(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[2:3], value)
+	return nil
+}
+
+// SetMin sets the field `min`.
+func (m FunctionNamesMut) SetMin(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[3:4], value)
+	return nil
+}
+
+// SetInto sets the field `into`.
+func (m FunctionNamesMut) SetInto(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[4:5], value)
+	return nil
+}
+
 // A struct with a field named like the keyword of an option.
 //
 //	struct KeywordNames {
@@ -272,6 +522,140 @@ func (v *KeywordNames) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Require(seen[0], "option")
 	r.Exit()
+}
+
+// KeywordNamesRef is a view of the encoded bytes of a [KeywordNames], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type KeywordNamesRef []byte
+
+// NewKeywordNamesRef checks the bytes of a struct like its decoding, & views them.
+func NewKeywordNamesRef(b []byte) (KeywordNamesRef, error) {
+	if err := KeywordNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return KeywordNamesRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r KeywordNamesRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 1); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Option gets the field `option`.
+func (r KeywordNamesRef) Option() uint8 {
+	return protopacket.ReadUint8(r[0:1])
+}
+
+// Decode decodes the struct.
+func (r KeywordNamesRef) Decode() KeywordNames {
+	var v KeywordNames
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r KeywordNamesRef) Buf() KeywordNamesBuf {
+	return KeywordNamesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r KeywordNamesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r KeywordNamesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// KeywordNamesBuf owns the encoded bytes of a [KeywordNames], which its setters change.
+type KeywordNamesBuf struct {
+	b []byte
+}
+
+// NewKeywordNamesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewKeywordNamesBuf(b []byte) (KeywordNamesBuf, error) {
+	r, err := NewKeywordNamesRef(b)
+	if err != nil {
+		return KeywordNamesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// KeywordNamesBufOf encodes the struct into a buf.
+func KeywordNamesBufOf(v *KeywordNames) (KeywordNamesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return KeywordNamesBuf{}, err
+	}
+	return KeywordNamesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *KeywordNamesBuf) Ref() KeywordNamesRef {
+	return KeywordNamesRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *KeywordNamesBuf) Decode() KeywordNames {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *KeywordNamesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *KeywordNamesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOption sets the field `option`.
+func (b *KeywordNamesBuf) SetOption(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// KeywordNamesMut is a view of the encoded bytes of a [KeywordNames], which sets its fixed-size fields in place.
+type KeywordNamesMut []byte
+
+// NewKeywordNamesMut checks the bytes of a struct, & views them to set fields.
+func NewKeywordNamesMut(b []byte) (KeywordNamesMut, error) {
+	if err := KeywordNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return KeywordNamesMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m KeywordNamesMut) Ref() KeywordNamesRef {
+	return KeywordNamesRef(m)
+}
+
+// SetOption sets the field `option`.
+func (m KeywordNamesMut) SetOption(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
 }
 
 // A struct with a field named like the clear function another field doesn't have.
@@ -388,4 +772,167 @@ func (v *ClearNames) DecodeJSON(r *protopacket.JSONReader) {
 	r.Require(seen[0], "name")
 	r.Require(seen[1], "clear_name")
 	r.Exit()
+}
+
+// ClearNamesRef is a view of the encoded bytes of a [ClearNames], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ClearNamesRef []byte
+
+// NewClearNamesRef checks the bytes of a struct like its decoding, & views them.
+func NewClearNamesRef(b []byte) (ClearNamesRef, error) {
+	if err := ClearNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ClearNamesRef(b), nil
+}
+
+// Validate checks the bytes of the struct like its decoding, with the levels left for it.
+func (r ClearNamesRef) Validate(levels int) error {
+	if err := protopacket.CheckLevels(levels); err != nil {
+		return err
+	}
+	if err := protopacket.CheckLen(r, 2); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Name gets the field `name`.
+func (r ClearNamesRef) Name() uint8 {
+	return protopacket.ReadUint8(r[0:1])
+}
+
+// ClearName gets the field `clear_name`.
+func (r ClearNamesRef) ClearName() uint8 {
+	return protopacket.ReadUint8(r[1:2])
+}
+
+// Decode decodes the struct.
+func (r ClearNamesRef) Decode() ClearNames {
+	var v ClearNames
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ClearNamesRef) Buf() ClearNamesBuf {
+	return ClearNamesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ClearNamesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ClearNamesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ClearNamesBuf owns the encoded bytes of a [ClearNames], which its setters change.
+type ClearNamesBuf struct {
+	b []byte
+}
+
+// NewClearNamesBuf checks the bytes of a struct, & gets a buf of a copy of them.
+func NewClearNamesBuf(b []byte) (ClearNamesBuf, error) {
+	r, err := NewClearNamesRef(b)
+	if err != nil {
+		return ClearNamesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ClearNamesBufOf encodes the struct into a buf.
+func ClearNamesBufOf(v *ClearNames) (ClearNamesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return ClearNamesBuf{}, err
+	}
+	return ClearNamesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ClearNamesBuf) Ref() ClearNamesRef {
+	return ClearNamesRef(b.b)
+}
+
+// Decode decodes the struct.
+func (b *ClearNamesBuf) Decode() ClearNames {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ClearNamesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ClearNamesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetName sets the field `name`.
+func (b *ClearNamesBuf) SetName(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[0:1], value)
+	return nil
+}
+
+// SetClearName sets the field `clear_name`.
+func (b *ClearNamesBuf) SetClearName(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(b.b[1:2], value)
+	return nil
+}
+
+// ClearNamesMut is a view of the encoded bytes of a [ClearNames], which sets its fixed-size fields in place.
+type ClearNamesMut []byte
+
+// NewClearNamesMut checks the bytes of a struct, & views them to set fields.
+func NewClearNamesMut(b []byte) (ClearNamesMut, error) {
+	if err := ClearNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ClearNamesMut(b), nil
+}
+
+// Ref gets a read-only view of the bytes.
+func (m ClearNamesMut) Ref() ClearNamesRef {
+	return ClearNamesRef(m)
+}
+
+// SetName sets the field `name`.
+func (m ClearNamesMut) SetName(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[0:1], value)
+	return nil
+}
+
+// SetClearName sets the field `clear_name`.
+func (m ClearNamesMut) SetClearName(v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	copy(m[1:2], value)
+	return nil
 }

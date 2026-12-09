@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ClearNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.ClearNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.ClearNames>
+public sealed partial class ClearNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.ClearNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.ClearNames>, global::ProtoPacket.Test.Structs.Names.IClearNamesView
 {
     /// <summary>
     /// A field without a clear function, since it isn't optional.
@@ -28,6 +28,9 @@ public sealed partial class ClearNames : global::System.IEquatable<global::Proto
     /// A field named like the clear function of `name`.
     /// </summary>
     public required byte ClearName { get; set; }
+
+    byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.Name => Name;
+    byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.ClearName => ClearName;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class ClearNames : global::System.IEquatable<global::Proto
 /// <summary>
 /// The codec of <see cref="ClearNames"/>.
 /// </summary>
-public readonly struct ClearNamesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Names.ClearNames>
+public readonly struct ClearNamesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Names.ClearNames, global::ProtoPacket.Test.Structs.Names.ClearNamesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -198,6 +201,25 @@ public readonly struct ClearNamesCodec : global::ProtoPacket.Codecs.ICodec<globa
             Name = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
             ClearName = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(1, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 2);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(1, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.ClearNamesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Names.ClearNamesRef(source);
     }
 
     /// <summary>
@@ -284,4 +306,298 @@ public readonly struct ClearNamesCodec : global::ProtoPacket.Codecs.ICodec<globa
             ClearName = field1.Required("clear_name"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="ClearNames"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ClearNamesRef : global::ProtoPacket.Test.Structs.Names.IClearNamesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ClearNamesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field without a clear function, since it isn't optional.
+    /// </summary>
+    public byte Name => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    /// <summary>
+    /// A field named like the clear function of `name`.
+    /// </summary>
+    public byte ClearName => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(1, 1));
+
+    byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.Name => Name;
+    byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.ClearName => ClearName;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.ClearNamesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Names.ClearNames, global::ProtoPacket.Test.Structs.Names.ClearNamesRef, global::ProtoPacket.Test.Structs.Names.ClearNamesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.ClearNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Names.ClearNames, global::ProtoPacket.Test.Structs.Names.ClearNamesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="ClearNames"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ClearNamesBuf : global::ProtoPacket.Test.Structs.Names.IClearNamesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ClearNamesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.Name => AsRef().Name;
+    byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.ClearName => AsRef().ClearName;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ClearNamesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Names.ClearNames, global::ProtoPacket.Test.Structs.Names.ClearNamesRef, global::ProtoPacket.Test.Structs.Names.ClearNamesCodec>(bytes);
+        return new ClearNamesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ClearNamesBuf From(global::ProtoPacket.Test.Structs.Names.ClearNames value)
+    {
+        return new ClearNamesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.ClearNames, global::ProtoPacket.Test.Structs.Names.ClearNamesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ClearNamesBuf From(global::ProtoPacket.Test.Structs.Names.ClearNamesRef value)
+    {
+        return new ClearNamesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.ClearNamesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.ClearNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.ClearNamesMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.ClearNamesMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.ClearNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Names.ClearNames, global::ProtoPacket.Test.Structs.Names.ClearNamesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetName(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>clear_name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetClearName(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 1, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="ClearNames"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct ClearNamesMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ClearNamesMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.ClearNamesMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Names.ClearNames, global::ProtoPacket.Test.Structs.Names.ClearNamesRef, global::ProtoPacket.Test.Structs.Names.ClearNamesCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Names.ClearNamesMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.ClearNamesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Names.ClearNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetName(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>clear_name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetClearName(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(1, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="ClearNames"/>, from the values of the program.
+/// </summary>
+public readonly struct ClearNamesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder>
+{
+    /// <summary>
+    /// A field without a clear function, since it isn't optional.
+    /// </summary>
+    public required byte Name { get; init; }
+
+    /// <summary>
+    /// A field named like the clear function of `name`.
+    /// </summary>
+    public required byte ClearName { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder>.Size => 2;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder, global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder, global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder From(global::ProtoPacket.Test.Structs.Names.ClearNames value)
+    {
+        return new global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder
+        {
+            Name = value.Name,
+            ClearName = value.ClearName,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Names.ClearNamesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Name, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.ClearName, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="ClearNames"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IClearNamesView
+{
+    /// <summary>
+    /// A field without a clear function, since it isn't optional.
+    /// </summary>
+    byte Name { get; }
+
+    /// <summary>
+    /// A field named like the clear function of `name`.
+    /// </summary>
+    byte ClearName { get; }
 }

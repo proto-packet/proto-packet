@@ -14,11 +14,13 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class LargeVariant : global::System.IEquatable<global::ProtoPacket.Test.Boxing.LargeVariant>, global::System.IComparable<global::ProtoPacket.Test.Boxing.LargeVariant>
+public abstract partial class LargeVariant : global::System.IEquatable<global::ProtoPacket.Test.Boxing.LargeVariant>, global::System.IComparable<global::ProtoPacket.Test.Boxing.LargeVariant>, global::ProtoPacket.Test.Boxing.ILargeVariantView
 {
     private LargeVariant()
     {
     }
+
+    ushort global::ProtoPacket.Test.Boxing.ILargeVariantView.TagNumber => this switch { global::ProtoPacket.Test.Boxing.LargeVariant.Large => 1, global::ProtoPacket.Test.Boxing.LargeVariant.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -156,6 +158,17 @@ public abstract partial class LargeVariant : global::System.IEquatable<global::P
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Boxing.ILargeVariantView.TryGetLarge([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        if (this is global::ProtoPacket.Test.Boxing.LargeVariant.Large item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// An array of 4 MiB.
     /// </summary>
@@ -204,7 +217,7 @@ public abstract partial class LargeVariant : global::System.IEquatable<global::P
 /// <summary>
 /// The codec of <see cref="LargeVariant"/>.
 /// </summary>
-public readonly struct LargeVariantCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.LargeVariant>
+public readonly struct LargeVariantCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.LargeVariant, global::ProtoPacket.Test.Boxing.LargeVariantRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -251,6 +264,30 @@ public readonly struct LargeVariantCodec : global::ProtoPacket.Codecs.ICodec<glo
             default:
                 return new global::ProtoPacket.Test.Boxing.LargeVariant.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LargeVariantRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.LargeVariantRef(source);
     }
 
     /// <summary>
@@ -356,4 +393,298 @@ public readonly struct LargeVariantCodec : global::ProtoPacket.Codecs.ICodec<glo
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="LargeVariant"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct LargeVariantRef : global::ProtoPacket.Test.Boxing.ILargeVariantView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LargeVariantRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Boxing.ILargeVariantView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LargeVariantRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.LargeVariant, global::ProtoPacket.Test.Boxing.LargeVariantRef, global::ProtoPacket.Test.Boxing.LargeVariantCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LargeVariant Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.LargeVariant, global::ProtoPacket.Test.Boxing.LargeVariantCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Large</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetLarge([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Boxing.ILargeVariantView.TryGetLarge([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        return TryGetLarge(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="LargeVariant"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class LargeVariantBuf : global::ProtoPacket.Test.Boxing.ILargeVariantView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private LargeVariantBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Boxing.ILargeVariantView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static LargeVariantBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.LargeVariant, global::ProtoPacket.Test.Boxing.LargeVariantRef, global::ProtoPacket.Test.Boxing.LargeVariantCodec>(bytes);
+        return new LargeVariantBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static LargeVariantBuf From(global::ProtoPacket.Test.Boxing.LargeVariant value)
+    {
+        return new LargeVariantBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.LargeVariant, global::ProtoPacket.Test.Boxing.LargeVariantCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static LargeVariantBuf From(global::ProtoPacket.Test.Boxing.LargeVariantRef value)
+    {
+        return new LargeVariantBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LargeVariantRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.LargeVariantRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.LargeVariant Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.LargeVariant, global::ProtoPacket.Test.Boxing.LargeVariantCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Large</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetLarge(byte[] value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>>(ref _bytes, 1, value);
+    }
+
+    bool global::ProtoPacket.Test.Boxing.ILargeVariantView.TryGetLarge([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value)
+    {
+        return AsRef().TryGetLarge(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="LargeVariant"/>, from the values of the program.
+/// </summary>
+public abstract class LargeVariantBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LargeVariantBuilder>
+{
+    private LargeVariantBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LargeVariantBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LargeVariantBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.LargeVariantBuilder, global::ProtoPacket.Test.Boxing.LargeVariantBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.LargeVariantBuilder, global::ProtoPacket.Test.Boxing.LargeVariantBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.LargeVariantBuilder From(global::ProtoPacket.Test.Boxing.LargeVariant value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Boxing.LargeVariant.Large item:
+                return new global::ProtoPacket.Test.Boxing.LargeVariantBuilder.Large(item.Value);
+            case global::ProtoPacket.Test.Boxing.LargeVariant.Unrecognized item:
+                return new global::ProtoPacket.Test.Boxing.LargeVariantBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.LargeVariantBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.LargeVariantBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Boxing.LargeVariantBuilder.Large item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Boxing.LargeVariantBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// An array of 4 MiB.
+    /// </summary>
+    public sealed class Large : global::ProtoPacket.Test.Boxing.LargeVariantBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Large(global::System.ReadOnlyMemory<byte> value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Boxing.LargeVariantBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="LargeVariant"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ILargeVariantView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Large</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetLarge([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::System.ReadOnlyMemory<byte> value);
 }

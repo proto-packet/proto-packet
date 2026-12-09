@@ -19,6 +19,7 @@ const mapU8Bud = pp.map(pp.u8, () => Bud);
 export const Leaf = pp.struct({
   size: 4,
   fields: ['value'],
+  ref: () => LeafRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u32(value.value);
@@ -26,6 +27,9 @@ export const Leaf = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { value: r.u32(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return pp.u32.compare(a.value, b.value);
@@ -40,6 +44,36 @@ export const Leaf = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Leaf}, which reads each field when it is got. */
+export class LeafRef extends pp.PacketRef {
+  get $type() {
+    return Leaf;
+  }
+
+  get value() {
+    return this.$r.u32(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link Leaf} in the program's bytes, whose fixed-size fields are set in place. */
+export class LeafMut extends LeafRef {
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link Leaf}, which owns its bytes & sets each field. */
+export class LeafBuf extends LeafMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct whose values all have two levels.
  *
@@ -53,6 +87,7 @@ export const Leaf = pp.struct({
 export const Twig = pp.struct({
   size: 4,
   fields: ['leaf'],
+  ref: () => TwigRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     Leaf.write(w, value.leaf, levels - 1);
@@ -60,6 +95,10 @@ export const Twig = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { leaf: Leaf.read(r, start, start + 4, levels - 1) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    Leaf.check(r, start, start + 4, levels - 1);
   },
   compare(a, b) {
     return Leaf.compare(a.leaf, b.leaf);
@@ -74,6 +113,36 @@ export const Twig = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link Twig}, which reads each field when it is got. */
+export class TwigRef extends pp.PacketRef {
+  get $type() {
+    return Twig;
+  }
+
+  get leaf() {
+    return Leaf.view(this.$r, this.$start, this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link Twig} in the program's bytes, whose fixed-size fields are set in place. */
+export class TwigMut extends TwigRef {
+  get leaf() {
+    return super.leaf;
+  }
+
+  set leaf(value) {
+    this.$setBytes(0, Leaf, value);
+  }
+}
+
+/** A buf of an encoded {@link Twig}, which owns its bytes & sets each field. */
+export class TwigBuf extends TwigMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct whose values have one or two levels.
  *
@@ -87,6 +156,7 @@ export const Twig = pp.struct({
 export const Bud = pp.struct({
   size: 5,
   fields: ['leaf?'],
+  ref: () => BudRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     if (value.leaf !== undefined) {
@@ -100,6 +170,15 @@ export const Bud = pp.struct({
     pp.checkLevels(levels);
     r.unused(start + 4, 1);
     return { leaf: r.bit(start + 4, 0) ? Leaf.read(r, start, start + 4, levels - 1) : r.absent(start, 4) };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    r.unused(start + 4, 1);
+    if (r.bit(start + 4, 0)) {
+      Leaf.check(r, start, start + 4, levels - 1);
+    } else {
+      r.absent(start, 4);
+    }
   },
   compare(a, b) {
     return pp.compareOptional(Leaf, a.leaf, b.leaf);
@@ -115,6 +194,36 @@ export const Bud = pp.struct({
     return { leaf: pp.field(Leaf, f[0], levels) };
   },
 });
+
+/** A ref of an encoded {@link Bud}, which reads each field when it is got. */
+export class BudRef extends pp.PacketRef {
+  get $type() {
+    return Bud;
+  }
+
+  get leaf() {
+    return this.$r.bit(this.$start + 4, 0) ? Leaf.view(this.$r, this.$start, this.$start + 4) : undefined;
+  }
+}
+
+/** A ref of an encoded {@link Bud} in the program's bytes, whose fixed-size fields are set in place. */
+export class BudMut extends BudRef {
+  get leaf() {
+    return super.leaf;
+  }
+
+  set leaf(value) {
+    this.$setOption(0, Leaf, value, 4, 0);
+  }
+}
+
+/** A buf of an encoded {@link Bud}, which owns its bytes & sets each field. */
+export class BudBuf extends BudMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct that doesn't hold itself, with structs of one or two levels.
@@ -132,6 +241,7 @@ export const Bud = pp.struct({
 export const Pot = pp.struct({
   size: -1,
   fields: ['bud', 'buds'],
+  ref: () => PotRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -143,6 +253,12 @@ export const Pot = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 5, 0);
     return { bud: Bud.read(r, start, start + 5, levels - 1), buds: listBud.read(r, start + 5, end, levels - 1) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 5, 0);
+    Bud.check(r, start, start + 5, levels - 1);
+    listBud.check(r, start + 5, end, levels - 1);
   },
   compare(a, b) {
     let c = Bud.compare(a.bud, b.bud);
@@ -159,6 +275,48 @@ export const Pot = pp.struct({
     return { bud: pp.required(Bud, f[0], levels), buds: pp.required(listBud, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link Pot}, which reads each field when it is got. */
+export class PotRef extends pp.PacketRef {
+  get $type() {
+    return Pot;
+  }
+
+  get bud() {
+    return Bud.view(this.$r, this.$start, this.$start + 5);
+  }
+
+  get buds() {
+    return listBud.view(this.$r, this.$start + 5, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link Pot} in the program's bytes, whose fixed-size fields are set in place. */
+export class PotMut extends PotRef {
+  get bud() {
+    return super.bud;
+  }
+
+  set bud(value) {
+    this.$setBytes(0, Bud, value);
+  }
+}
+
+/** A buf of an encoded {@link Pot}, which owns its bytes & sets each field. */
+export class PotBuf extends PotMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get buds() {
+    return super.buds;
+  }
+
+  set buds(value) {
+    this.$setTail(5, 0, 0, listBud, value);
+  }
+}
 
 /**
  * A struct that holds itself, with a field of each kind that is a level below it.
@@ -191,6 +349,7 @@ export const Pot = pp.struct({
 export const Branch = pp.struct({
   size: -1,
   fields: ['leaf?', 'twig?', 'bud?', 'pair?', 'buds', 'labels', 'next?'],
+  ref: () => BranchRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -246,6 +405,40 @@ export const Branch = pp.struct({
       next: r.bit(start + 23, 4) ? Branch.read(r, t2, end, levels - 1) : r.empty(t2, end),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 24, 2);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    r.unused(start + 23, 5);
+    if (r.bit(start + 23, 0)) {
+      Leaf.check(r, start, start + 4, levels - 1);
+    } else {
+      r.absent(start, 4);
+    }
+    if (r.bit(start + 23, 1)) {
+      Twig.check(r, start + 4, start + 8, levels - 1);
+    } else {
+      r.absent(start + 4, 4);
+    }
+    if (r.bit(start + 23, 2)) {
+      Bud.check(r, start + 8, start + 13, levels - 1);
+    } else {
+      r.absent(start + 8, 5);
+    }
+    if (r.bit(start + 23, 3)) {
+      array2Bud.check(r, start + 13, start + 23, levels - 1);
+    } else {
+      r.absent(start + 13, 10);
+    }
+    listBud.check(r, start + 32, t1, levels - 1);
+    mapU8Bud.check(r, t1, t2, levels - 1);
+    if (r.bit(start + 23, 4)) {
+      Branch.check(r, t2, end, levels - 1);
+    } else {
+      r.empty(t2, end);
+    }
+  },
   compare(a, b) {
     let c = pp.compareOptional(Leaf, a.leaf, b.leaf);
     if (c !== 0) return c;
@@ -294,3 +487,107 @@ export const Branch = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link Branch}, which reads each field when it is got. */
+export class BranchRef extends pp.PacketRef {
+  get $type() {
+    return Branch;
+  }
+
+  get leaf() {
+    return this.$r.bit(this.$start + 23, 0) ? Leaf.view(this.$r, this.$start, this.$start + 4) : undefined;
+  }
+
+  get twig() {
+    return this.$r.bit(this.$start + 23, 1) ? Twig.view(this.$r, this.$start + 4, this.$start + 8) : undefined;
+  }
+
+  get bud() {
+    return this.$r.bit(this.$start + 23, 2) ? Bud.view(this.$r, this.$start + 8, this.$start + 13) : undefined;
+  }
+
+  get pair() {
+    return this.$r.bit(this.$start + 23, 3) ? array2Bud.view(this.$r, this.$start + 13, this.$start + 23) : undefined;
+  }
+
+  get buds() {
+    return listBud.view(this.$r, this.$start + 32, this.$r.end(this.$start + 24, 0));
+  }
+
+  get labels() {
+    return mapU8Bud.view(this.$r, this.$r.end(this.$start + 24, 0), this.$r.end(this.$start + 24, 1));
+  }
+
+  get next() {
+    return this.$r.bit(this.$start + 23, 4)
+      ? Branch.view(this.$r, this.$r.end(this.$start + 24, 1), this.$end)
+      : undefined;
+  }
+}
+
+/** A ref of an encoded {@link Branch} in the program's bytes, whose fixed-size fields are set in place. */
+export class BranchMut extends BranchRef {
+  get leaf() {
+    return super.leaf;
+  }
+
+  set leaf(value) {
+    this.$setOption(0, Leaf, value, 23, 0);
+  }
+
+  get twig() {
+    return super.twig;
+  }
+
+  set twig(value) {
+    this.$setOption(4, Twig, value, 23, 1);
+  }
+
+  get bud() {
+    return super.bud;
+  }
+
+  set bud(value) {
+    this.$setOption(8, Bud, value, 23, 2);
+  }
+
+  get pair() {
+    return super.pair;
+  }
+
+  set pair(value) {
+    this.$setOption(13, array2Bud, value, 23, 3);
+  }
+}
+
+/** A buf of an encoded {@link Branch}, which owns its bytes & sets each field. */
+export class BranchBuf extends BranchMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get buds() {
+    return super.buds;
+  }
+
+  set buds(value) {
+    this.$setTail(24, 2, 0, listBud, value);
+  }
+
+  get labels() {
+    return super.labels;
+  }
+
+  set labels(value) {
+    this.$setTail(24, 2, 1, mapU8Bud, value);
+  }
+
+  get next() {
+    return super.next;
+  }
+
+  set next(value) {
+    this.$setTail(24, 2, 2, Branch, value, 23, 4);
+  }
+}

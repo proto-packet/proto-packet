@@ -26,12 +26,13 @@ import io.github.protopacket.types.ByteList;
  * }
  * }</pre>
  */
-public final class LargeStruct implements Packet, Comparable<LargeStruct> {
+public final class LargeStruct implements Packet, Comparable<LargeStruct>, LargeStructView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<LargeStruct> CODEC =
-            Named.struct(4194304, LargeStruct::decode, LargeStruct::readJson);
+            Named.struct(
+                    4194304, LargeStruct::decode, LargeStructRef::validate, LargeStruct::readJson);
 
     private static final Codec<ByteList> LARGE_CODEC = Lists.u8List(4194304);
     private ByteList large;

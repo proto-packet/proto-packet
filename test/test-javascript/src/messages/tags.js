@@ -17,6 +17,7 @@ import * as pp from 'proto-packet';
  */
 export const EdgeTags = pp.message({
   fields: ['min:1?', 'max:65535?'],
+  ref: () => EdgeTagsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, EdgeTags.tags);
@@ -51,6 +52,20 @@ export const EdgeTags = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(4);
+          break;
+        case 65535:
+          m.fixed(4);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.min !== undefined) {
@@ -65,6 +80,45 @@ export const EdgeTags = pp.message({
     return { min: pp.field(pp.u32, f[0], levels), max: pp.field(pp.u32, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link EdgeTags}, which finds each field when it is got. */
+export class EdgeTagsRef extends pp.MessageRef {
+  get $type() {
+    return EdgeTags;
+  }
+
+  get min() {
+    return this.$get(1, pp.u32);
+  }
+
+  get max() {
+    return this.$get(65535, pp.u32);
+  }
+}
+
+/** A buf of an encoded {@link EdgeTags}, which owns its bytes & sets each field. */
+export class EdgeTagsBuf extends EdgeTagsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get min() {
+    return super.min;
+  }
+
+  set min(value) {
+    this.$set(1, pp.u32, value);
+  }
+
+  get max() {
+    return super.max;
+  }
+
+  set max(value) {
+    this.$set(65535, pp.u32, value);
+  }
+}
 
 /**
  * A message whose fields aren't declared in the order of their tag numbers, with the tag numbers
@@ -88,6 +142,7 @@ export const EdgeTags = pp.message({
  */
 export const UnorderedTags = pp.message({
   fields: ['three:3?', 'one:1?', 'two:2?'],
+  ref: () => UnorderedTagsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, UnorderedTags.tags);
@@ -130,6 +185,23 @@ export const UnorderedTags = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.utf8(m.start, m.end);
+          break;
+        case 2:
+          r.utf8(m.start, m.end);
+          break;
+        case 3:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.three !== undefined) {
@@ -151,3 +223,54 @@ export const UnorderedTags = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link UnorderedTags}, which finds each field when it is got. */
+export class UnorderedTagsRef extends pp.MessageRef {
+  get $type() {
+    return UnorderedTags;
+  }
+
+  get three() {
+    return this.$get(3, pp.string);
+  }
+
+  get one() {
+    return this.$get(1, pp.string);
+  }
+
+  get two() {
+    return this.$get(2, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link UnorderedTags}, which owns its bytes & sets each field. */
+export class UnorderedTagsBuf extends UnorderedTagsRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, pp.string, value);
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, pp.string, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, pp.string, value);
+  }
+}

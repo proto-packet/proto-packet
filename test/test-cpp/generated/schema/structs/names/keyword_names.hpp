@@ -14,6 +14,51 @@ inline std::strong_ordering operator<=>(const KeywordNames& a, const KeywordName
     return proto_packet::compare(a.option, b.option);
 }
 
+inline proto_packet::Result<KeywordNamesRef> KeywordNamesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::names::KeywordNames>, KeywordNamesRef>(bytes);
+}
+
+inline KeywordNames KeywordNamesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::names::KeywordNames>>(encoded_);
+}
+
+inline KeywordNamesBuf KeywordNamesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<KeywordNamesBuf>(encoded_);
+}
+
+inline std::uint8_t KeywordNamesRef::option() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::U8>(encoded_.subspan(0, 1));
+}
+
+inline proto_packet::Result<KeywordNamesMut> KeywordNamesMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::names::KeywordNames>, KeywordNamesMut>(bytes);
+}
+
+inline KeywordNames KeywordNamesMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error KeywordNamesMut::set_option(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<KeywordNamesBuf> KeywordNamesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::names::KeywordNames>, KeywordNamesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<KeywordNamesBuf> KeywordNamesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::names::KeywordNames>, KeywordNamesBuf>(source);
+}
+
+inline KeywordNames KeywordNamesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error KeywordNamesBuf::set_option(std::uint8_t value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
+}
+
 } // namespace structs::names
 
 namespace proto_packet::codec {
@@ -74,6 +119,20 @@ inline Error Type<::structs::names::KeywordNames>::read_json(JsonReader& in, Val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::names::KeywordNames>::validate_fixed(const std::uint8_t* p, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::names::KeywordNames>::validate(Bytes bytes, int levels) {
+    return check_exact<Type>(bytes, levels);
 }
 
 } // namespace proto_packet::codec

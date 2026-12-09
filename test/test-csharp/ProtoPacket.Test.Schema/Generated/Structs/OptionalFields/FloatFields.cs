@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FloatFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>
+public sealed partial class FloatFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>, global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView
 {
     /// <summary>
     /// An optional `f32` field.
@@ -28,6 +28,9 @@ public sealed partial class FloatFields : global::System.IEquatable<global::Prot
     /// An optional `f64` field.
     /// </summary>
     public double? Two { get; set; }
+
+    float? global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView.One => One;
+    double? global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView.Two => Two;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class FloatFields : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="FloatFields"/>.
 /// </summary>
-public readonly struct FloatFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>
+public readonly struct FloatFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -204,6 +207,26 @@ public readonly struct FloatFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             One = global::ProtoPacket.Codecs.ValueNullableCodec<float, global::ProtoPacket.Codecs.F32Codec>.ReadField(source.Slice(0, 4), (bits0 & 0x01) != 0, levels),
             Two = global::ProtoPacket.Codecs.ValueNullableCodec<double, global::ProtoPacket.Codecs.F64Codec>.ReadField(source.Slice(4, 8), (bits0 & 0x02) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 13);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[12], 2);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>(source.Slice(0, 4), (source[12] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<double, double, global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>>(source.Slice(4, 8), (source[12] & 0x02) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef(source);
     }
 
     /// <summary>
@@ -296,4 +319,338 @@ public readonly struct FloatFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             Two = field1.IsSet ? field1.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="FloatFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct FloatFieldsRef : global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FloatFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An optional `f32` field.
+    /// </summary>
+    public float? One => (_bytes.Span[12] & 0x01) != 0 ? global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>.ReadRef(_bytes.Slice(0, 4)) : null;
+
+    /// <summary>
+    /// An optional `f64` field.
+    /// </summary>
+    public double? Two => (_bytes.Span[12] & 0x02) != 0 ? global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>.ReadRef(_bytes.Slice(4, 8)) : null;
+
+    float? global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView.One => One;
+    double? global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView.Two => Two;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.FloatFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="FloatFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private FloatFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    float? global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView.One => AsRef().One;
+    double? global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView.Two => AsRef().Two;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static FloatFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsCodec>(bytes);
+        return new FloatFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static FloatFieldsBuf From(global::ProtoPacket.Test.Structs.OptionalFields.FloatFields value)
+    {
+        return new FloatFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static FloatFieldsBuf From(global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef value)
+    {
+        return new FloatFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.FloatFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(float? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(new global::System.Span<byte>(_bytes, 0, 4), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 12, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 0, 4).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 12, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(double? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<double, global::ProtoPacket.Codecs.F64Codec>(new global::System.Span<byte>(_bytes, 4, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 12, 1, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 4, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 12, 1, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="FloatFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct FloatFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FloatFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(float? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<float, global::ProtoPacket.Codecs.F32Codec>(_bytes.Span.Slice(0, 4), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 12, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(0, 4).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 12, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(double? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<double, global::ProtoPacket.Codecs.F64Codec>(_bytes.Span.Slice(4, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 12, 1, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(4, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 12, 1, false);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="FloatFields"/>, from the values of the program.
+/// </summary>
+public readonly struct FloatFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder>
+{
+    /// <summary>
+    /// An optional `f32` field.
+    /// </summary>
+    public float? One { get; init; }
+
+    /// <summary>
+    /// An optional `f64` field.
+    /// </summary>
+    public double? Two { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder>.Size => 13;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder From(global::ProtoPacket.Test.Structs.OptionalFields.FloatFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder
+        {
+            One = value.One,
+            Two = value.Two,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.OptionalFields.FloatFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.ValueNullableCodec<float, global::ProtoPacket.Codecs.F32Codec>.WriteField(ref writer, value.One, levels);
+        global::ProtoPacket.Codecs.ValueNullableCodec<double, global::ProtoPacket.Codecs.F64Codec>.WriteField(ref writer, value.Two, levels);
+        int bits0 = 0;
+        bits0 |= value.One is not null ? 0x01 : 0;
+        bits0 |= value.Two is not null ? 0x02 : 0;
+        writer.WriteByte((byte)bits0);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="FloatFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IFloatFieldsView
+{
+    /// <summary>
+    /// An optional `f32` field.
+    /// </summary>
+    float? One { get; }
+
+    /// <summary>
+    /// An optional `f64` field.
+    /// </summary>
+    double? Two { get; }
 }

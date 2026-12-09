@@ -82,7 +82,58 @@ class FruitUnrecognized(Fruit):
     """The encoded value."""
 
 
-_Fruit = pps.VariantCodec(Fruit, FruitUnrecognized)
+type FruitView = Fruit | FruitRef
+"""A `Fruit`, or its encoded bytes."""
+
+
+class FruitRef(pp.VariantRef[Fruit]):
+    """The encoded bytes of a `Fruit`, read in place."""
+
+    __slots__ = ()
+
+    def as_seed(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_leaf(self) -> _structs.LeafRef | None:
+        value: _structs.LeafRef | None = self._case(2)
+        return value
+
+    def as_bud(self) -> _structs.BudRef | None:
+        value: _structs.BudRef | None = self._case(3)
+        return value
+
+    def as_buds(self) -> pp.ListRef[_structs.BudRef] | None:
+        value: pp.ListRef[_structs.BudRef] | None = self._case(4)
+        return value
+
+    def as_inner(self) -> FruitRef | None:
+        value: FruitRef | None = self._case(5)
+        return value
+
+
+class FruitBuf(pp.VariantBuf[Fruit, FruitView], FruitRef):
+    """The owned encoded bytes of a `Fruit`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_seed(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_leaf(self, value: _structs.LeafView) -> None:
+        self._set_case(2, value)
+
+    def set_bud(self, value: _structs.BudView) -> None:
+        self._set_case(3, value)
+
+    def set_buds(self, value: pp.ListView[_structs.BudView]) -> None:
+        self._set_case(4, value)
+
+    def set_inner(self, value: FruitView) -> None:
+        self._set_case(5, value)
+
+
+_Fruit = pps.VariantCodec(Fruit, FruitUnrecognized, FruitRef)
 
 _structs__Bud = pps.Lazy(lambda: _structs.Bud, 5)
 _structs__Leaf = pps.Lazy(lambda: _structs.Leaf, 4)

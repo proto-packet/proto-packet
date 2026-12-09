@@ -20,11 +20,15 @@ namespace ProtoPacket.Test.Variants.EmptyCases;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class Value : global::System.IEquatable<global::ProtoPacket.Test.Variants.EmptyCases.Value>, global::System.IComparable<global::ProtoPacket.Test.Variants.EmptyCases.Value>
+public abstract partial class Value : global::System.IEquatable<global::ProtoPacket.Test.Variants.EmptyCases.Value>, global::System.IComparable<global::ProtoPacket.Test.Variants.EmptyCases.Value>, global::ProtoPacket.Test.Variants.EmptyCases.IValueView
 {
     private Value()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.EmptyCases.IValueView.TagNumber => this switch { global::ProtoPacket.Test.Variants.EmptyCases.Value.None => 1, global::ProtoPacket.Test.Variants.EmptyCases.Value.Number => 2, global::ProtoPacket.Test.Variants.EmptyCases.Value.Unknown => 3, global::ProtoPacket.Test.Variants.EmptyCases.Value.Unrecognized item => item.TagNumber, _ => 0 };
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.IsNone => this is global::ProtoPacket.Test.Variants.EmptyCases.Value.None;
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.IsUnknown => this is global::ProtoPacket.Test.Variants.EmptyCases.Value.Unknown;
 
     /// <summary>
     /// Encodes the value.
@@ -162,6 +166,17 @@ public abstract partial class Value : global::System.IEquatable<global::ProtoPac
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.EmptyCases.Value.Number item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// No value.
     /// </summary>
@@ -224,7 +239,7 @@ public abstract partial class Value : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Value"/>.
 /// </summary>
-public readonly struct ValueCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.EmptyCases.Value>
+public readonly struct ValueCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.EmptyCases.Value, global::ProtoPacket.Test.Variants.EmptyCases.ValueRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -283,6 +298,36 @@ public readonly struct ValueCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             default:
                 return new global::ProtoPacket.Test.Variants.EmptyCases.Value.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.Check.Exact(field, 0);
+                break;
+            case 2:
+                global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.Check.Exact(field, 0);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.EmptyCases.ValueRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.EmptyCases.ValueRef(source);
     }
 
     /// <summary>
@@ -430,4 +475,362 @@ public readonly struct ValueCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Value"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ValueRef : global::ProtoPacket.Test.Variants.EmptyCases.IValueView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ValueRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    /// <summary>
+    /// Checks if it is the <c>None</c> case.
+    /// </summary>
+    public bool IsNone => TagNumber == 1;
+
+    /// <summary>
+    /// Checks if it is the <c>Unknown</c> case.
+    /// </summary>
+    public bool IsUnknown => TagNumber == 3;
+
+    ushort global::ProtoPacket.Test.Variants.EmptyCases.IValueView.TagNumber => TagNumber;
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.IsNone => IsNone;
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.IsUnknown => IsUnknown;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.EmptyCases.ValueRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.EmptyCases.Value, global::ProtoPacket.Test.Variants.EmptyCases.ValueRef, global::ProtoPacket.Test.Variants.EmptyCases.ValueCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.EmptyCases.Value Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.EmptyCases.Value, global::ProtoPacket.Test.Variants.EmptyCases.ValueCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return TryGetNumber(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Value"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ValueBuf : global::ProtoPacket.Test.Variants.EmptyCases.IValueView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ValueBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.EmptyCases.IValueView.TagNumber => AsRef().TagNumber;
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.IsNone => AsRef().IsNone;
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.IsUnknown => AsRef().IsUnknown;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ValueBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.EmptyCases.Value, global::ProtoPacket.Test.Variants.EmptyCases.ValueRef, global::ProtoPacket.Test.Variants.EmptyCases.ValueCodec>(bytes);
+        return new ValueBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ValueBuf From(global::ProtoPacket.Test.Variants.EmptyCases.Value value)
+    {
+        return new ValueBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.EmptyCases.Value, global::ProtoPacket.Test.Variants.EmptyCases.ValueCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ValueBuf From(global::ProtoPacket.Test.Variants.EmptyCases.ValueRef value)
+    {
+        return new ValueBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.EmptyCases.ValueRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.EmptyCases.ValueRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.EmptyCases.Value Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.EmptyCases.Value, global::ProtoPacket.Test.Variants.EmptyCases.ValueCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>None</c> case.
+    /// </summary>
+    public void SetNone()
+    {
+        global::ProtoPacket.Codecs.Variants.SetEmptyCase(ref _bytes, 1);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Number</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetNumber(uint value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Unknown</c> case.
+    /// </summary>
+    public void SetUnknown()
+    {
+        global::ProtoPacket.Codecs.Variants.SetEmptyCase(ref _bytes, 3);
+    }
+
+    bool global::ProtoPacket.Test.Variants.EmptyCases.IValueView.TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return AsRef().TryGetNumber(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Value"/>, from the values of the program.
+/// </summary>
+public abstract class ValueBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder>
+{
+    private ValueBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder, global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder, global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder From(global::ProtoPacket.Test.Variants.EmptyCases.Value value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.EmptyCases.Value.None:
+                return new global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder.None();
+            case global::ProtoPacket.Test.Variants.EmptyCases.Value.Number item:
+                return new global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder.Number(item.Value);
+            case global::ProtoPacket.Test.Variants.EmptyCases.Value.Unknown:
+                return new global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder.Unknown();
+            case global::ProtoPacket.Test.Variants.EmptyCases.Value.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder.None:
+                writer.WriteU16(1);
+                break;
+            case global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder.Number item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder.Unknown:
+                writer.WriteU16(3);
+                break;
+            case global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// No value.
+    /// </summary>
+    public sealed class None : global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder
+    {
+    }
+
+    /// <summary>
+    /// A number.
+    /// </summary>
+    public sealed class Number : global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Number(uint value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public uint Value { get; }
+    }
+
+    /// <summary>
+    /// A value that isn't known.
+    /// </summary>
+    public sealed class Unknown : global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder
+    {
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.EmptyCases.ValueBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Value"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IValueView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Checks if it is the <c>None</c> case.
+    /// </summary>
+    bool IsNone { get; }
+
+    /// <summary>
+    /// Checks if it is the <c>Unknown</c> case.
+    /// </summary>
+    bool IsUnknown { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Number</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetNumber([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value);
 }

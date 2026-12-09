@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Wide>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Wide>
+public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Wide>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Wide>, global::ProtoPacket.Test.Structs.Plain.IWideView
 {
     /// <summary>
     /// The `x` coordinate.
@@ -28,6 +28,9 @@ public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket
     /// The `y` coordinate.
     /// </summary>
     public required double Y { get; set; }
+
+    double global::ProtoPacket.Test.Structs.Plain.IWideView.X => X;
+    double global::ProtoPacket.Test.Structs.Plain.IWideView.Y => Y;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Wide"/>.
 /// </summary>
-public readonly struct WideCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Plain.Wide>
+public readonly struct WideCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Plain.Wide, global::ProtoPacket.Test.Structs.Plain.WideRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -198,6 +201,25 @@ public readonly struct WideCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             X = global::ProtoPacket.Codecs.F64Codec.Read(source.Slice(0, 8), levels),
             Y = global::ProtoPacket.Codecs.F64Codec.Read(source.Slice(8, 8), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 16);
+        global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>.Validate(source.Slice(0, 8), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>.Validate(source.Slice(8, 8), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.WideRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WideRef(source);
     }
 
     /// <summary>
@@ -284,4 +306,298 @@ public readonly struct WideCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             Y = field1.Required("y"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Wide"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct WideRef : global::ProtoPacket.Test.Structs.Plain.IWideView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal WideRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    public double X => global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>.ReadRef(_bytes.Slice(0, 8));
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    public double Y => global::ProtoPacket.Codecs.DecodedRefCodec<double, global::ProtoPacket.Codecs.F64Codec>.ReadRef(_bytes.Slice(8, 8));
+
+    double global::ProtoPacket.Test.Structs.Plain.IWideView.X => X;
+    double global::ProtoPacket.Test.Structs.Plain.IWideView.Y => Y;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.WideRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Plain.Wide, global::ProtoPacket.Test.Structs.Plain.WideRef, global::ProtoPacket.Test.Structs.Plain.WideCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Wide Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Wide, global::ProtoPacket.Test.Structs.Plain.WideCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Wide"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class WideBuf : global::ProtoPacket.Test.Structs.Plain.IWideView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private WideBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    double global::ProtoPacket.Test.Structs.Plain.IWideView.X => AsRef().X;
+    double global::ProtoPacket.Test.Structs.Plain.IWideView.Y => AsRef().Y;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static WideBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Wide, global::ProtoPacket.Test.Structs.Plain.WideRef, global::ProtoPacket.Test.Structs.Plain.WideCodec>(bytes);
+        return new WideBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static WideBuf From(global::ProtoPacket.Test.Structs.Plain.Wide value)
+    {
+        return new WideBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.Wide, global::ProtoPacket.Test.Structs.Plain.WideCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static WideBuf From(global::ProtoPacket.Test.Structs.Plain.WideRef value)
+    {
+        return new WideBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.WideRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WideRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.WideMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WideMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Wide Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Wide, global::ProtoPacket.Test.Structs.Plain.WideCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetX(double value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<double, global::ProtoPacket.Codecs.F64Codec>(new global::System.Span<byte>(_bytes, 0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetY(double value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<double, global::ProtoPacket.Codecs.F64Codec>(new global::System.Span<byte>(_bytes, 8, 8), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Wide"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct WideMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal WideMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.WideMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Wide, global::ProtoPacket.Test.Structs.Plain.WideRef, global::ProtoPacket.Test.Structs.Plain.WideCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Plain.WideMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.WideRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WideRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetX(double value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<double, global::ProtoPacket.Codecs.F64Codec>(_bytes.Span.Slice(0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetY(double value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<double, global::ProtoPacket.Codecs.F64Codec>(_bytes.Span.Slice(8, 8), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Wide"/>, from the values of the program.
+/// </summary>
+public readonly struct WideBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.WideBuilder>
+{
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    public required double X { get; init; }
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    public required double Y { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.WideBuilder>.Size => 16;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.WideBuilder, global::ProtoPacket.Test.Structs.Plain.WideBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.WideBuilder, global::ProtoPacket.Test.Structs.Plain.WideBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.WideBuilder From(global::ProtoPacket.Test.Structs.Plain.Wide value)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.WideBuilder
+        {
+            X = value.X,
+            Y = value.Y,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.WideBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Plain.WideBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<double, global::ProtoPacket.Codecs.F64Codec>(ref writer, value.X, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<double, global::ProtoPacket.Codecs.F64Codec>(ref writer, value.Y, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Wide"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IWideView
+{
+    /// <summary>
+    /// The `x` coordinate.
+    /// </summary>
+    double X { get; }
+
+    /// <summary>
+    /// The `y` coordinate.
+    /// </summary>
+    double Y { get; }
 }

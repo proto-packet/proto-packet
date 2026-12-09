@@ -56,12 +56,13 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class SetFields implements Packet, Comparable<SetFields> {
+public final class SetFields implements Packet, Comparable<SetFields>, SetFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<SetFields> CODEC =
-            Named.struct(Codec.VARIABLE, SetFields::decode, SetFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE, SetFields::decode, SetFieldsRef::validate, SetFields::readJson);
 
     private static final Codec<SortedSet<Integer>> ONE_CODEC = Containers.set(Scalars.U32);
     private static final Codec<SortedSet<String>> TWO_CODEC = Containers.set(Scalars.STRING);

@@ -42,9 +42,10 @@ export interface FunctionNames {
 }
 
 /** The codec of {@link FunctionNames}, with its binary & JSON functions. */
-export const FunctionNames: pp.Struct<FunctionNames> = pp.struct({
+export const FunctionNames: pp.Struct<FunctionNames, FunctionNamesRef> = pp.struct({
   size: 5,
   fields: ['new', 'decode', 'as_bytes', 'min', 'into'],
+  ref: () => FunctionNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.new);
@@ -62,6 +63,9 @@ export const FunctionNames: pp.Struct<FunctionNames> = pp.struct({
       min: r.u8(start + 3),
       into: r.u8(start + 4),
     };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.new, b.new);
@@ -94,6 +98,107 @@ export const FunctionNames: pp.Struct<FunctionNames> = pp.struct({
   },
 });
 
+/** The read-only fields of {@link FunctionNames}, which its native value & its forms have. */
+export interface FunctionNamesView {
+  /** A field named like a constructor. */
+  readonly new: number;
+
+  /** A field named like the function that decodes an encoded struct. */
+  readonly decode: number;
+
+  /** A field named like the function that gets the bytes of an encoded struct. */
+  readonly asBytes: number;
+
+  /** A field named like the function that gets the smaller of two values. */
+  readonly min: number;
+
+  /** A field named like the function that converts a value. */
+  readonly into: number;
+}
+
+/** A ref of an encoded {@link FunctionNames}, which reads each field when it is got. */
+export class FunctionNamesRef extends pp.PacketRef<FunctionNames> implements FunctionNamesView {
+  protected override get $type(): pp.Struct<FunctionNames, FunctionNamesRef> {
+    return FunctionNames;
+  }
+
+  /** A field named like a constructor. */
+  get new(): number {
+    return this.$r.u8(this.$start);
+  }
+
+  /** A field named like the function that decodes an encoded struct. */
+  get decode(): number {
+    return this.$r.u8(this.$start + 1);
+  }
+
+  /** A field named like the function that gets the bytes of an encoded struct. */
+  get asBytes(): number {
+    return this.$r.u8(this.$start + 2);
+  }
+
+  /** A field named like the function that gets the smaller of two values. */
+  get min(): number {
+    return this.$r.u8(this.$start + 3);
+  }
+
+  /** A field named like the function that converts a value. */
+  get into(): number {
+    return this.$r.u8(this.$start + 4);
+  }
+}
+
+/** A ref of an encoded {@link FunctionNames} in the program's bytes, whose fixed-size fields are set in place. */
+export class FunctionNamesMut extends FunctionNamesRef {
+  override get new(): number {
+    return super.new;
+  }
+
+  override set new(value: number) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  override get decode(): number {
+    return super.decode;
+  }
+
+  override set decode(value: number) {
+    this.$setBytes(1, pp.u8, value);
+  }
+
+  override get asBytes(): number {
+    return super.asBytes;
+  }
+
+  override set asBytes(value: number) {
+    this.$setBytes(2, pp.u8, value);
+  }
+
+  override get min(): number {
+    return super.min;
+  }
+
+  override set min(value: number) {
+    this.$setBytes(3, pp.u8, value);
+  }
+
+  override get into(): number {
+    return super.into;
+  }
+
+  override set into(value: number) {
+    this.$setBytes(4, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes & sets each field. */
+export class FunctionNamesBuf extends FunctionNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct with a field named like the keyword of an option.
  *
@@ -110,9 +215,10 @@ export interface KeywordNames {
 }
 
 /** The codec of {@link KeywordNames}, with its binary & JSON functions. */
-export const KeywordNames: pp.Struct<KeywordNames> = pp.struct({
+export const KeywordNames: pp.Struct<KeywordNames, KeywordNamesRef> = pp.struct({
   size: 1,
   fields: ['option'],
+  ref: () => KeywordNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.option);
@@ -120,6 +226,9 @@ export const KeywordNames: pp.Struct<KeywordNames> = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { option: r.u8(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     return pp.u8.compare(a.option, b.option);
@@ -133,6 +242,43 @@ export const KeywordNames: pp.Struct<KeywordNames> = pp.struct({
     return { option: pp.required(pp.u8, f[0], levels) };
   },
 });
+
+/** The read-only fields of {@link KeywordNames}, which its native value & its forms have. */
+export interface KeywordNamesView {
+  /** A field named like the keyword of an option. */
+  readonly option: number;
+}
+
+/** A ref of an encoded {@link KeywordNames}, which reads each field when it is got. */
+export class KeywordNamesRef extends pp.PacketRef<KeywordNames> implements KeywordNamesView {
+  protected override get $type(): pp.Struct<KeywordNames, KeywordNamesRef> {
+    return KeywordNames;
+  }
+
+  /** A field named like the keyword of an option. */
+  get option(): number {
+    return this.$r.u8(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link KeywordNames} in the program's bytes, whose fixed-size fields are set in place. */
+export class KeywordNamesMut extends KeywordNamesRef {
+  override get option(): number {
+    return super.option;
+  }
+
+  override set option(value: number) {
+    this.$setBytes(0, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link KeywordNames}, which owns its bytes & sets each field. */
+export class KeywordNamesBuf extends KeywordNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
 
 /**
  * A struct with a field named like the clear function another field doesn't have.
@@ -156,9 +302,10 @@ export interface ClearNames {
 }
 
 /** The codec of {@link ClearNames}, with its binary & JSON functions. */
-export const ClearNames: pp.Struct<ClearNames> = pp.struct({
+export const ClearNames: pp.Struct<ClearNames, ClearNamesRef> = pp.struct({
   size: 2,
   fields: ['name', 'clear_name'],
+  ref: () => ClearNamesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     w.u8(value.name);
@@ -167,6 +314,9 @@ export const ClearNames: pp.Struct<ClearNames> = pp.struct({
   read(r, start, _end, levels) {
     pp.checkLevels(levels);
     return { name: r.u8(start), clearName: r.u8(start + 1) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
   },
   compare(a, b) {
     let c = pp.u8.compare(a.name, b.name);
@@ -183,3 +333,56 @@ export const ClearNames: pp.Struct<ClearNames> = pp.struct({
     return { name: pp.required(pp.u8, f[0], levels), clearName: pp.required(pp.u8, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link ClearNames}, which its native value & its forms have. */
+export interface ClearNamesView {
+  /** A field without a clear function, since it isn't optional. */
+  readonly name: number;
+
+  /** A field named like the clear function of `name`. */
+  readonly clearName: number;
+}
+
+/** A ref of an encoded {@link ClearNames}, which reads each field when it is got. */
+export class ClearNamesRef extends pp.PacketRef<ClearNames> implements ClearNamesView {
+  protected override get $type(): pp.Struct<ClearNames, ClearNamesRef> {
+    return ClearNames;
+  }
+
+  /** A field without a clear function, since it isn't optional. */
+  get name(): number {
+    return this.$r.u8(this.$start);
+  }
+
+  /** A field named like the clear function of `name`. */
+  get clearName(): number {
+    return this.$r.u8(this.$start + 1);
+  }
+}
+
+/** A ref of an encoded {@link ClearNames} in the program's bytes, whose fixed-size fields are set in place. */
+export class ClearNamesMut extends ClearNamesRef {
+  override get name(): number {
+    return super.name;
+  }
+
+  override set name(value: number) {
+    this.$setBytes(0, pp.u8, value);
+  }
+
+  override get clearName(): number {
+    return super.clearName;
+  }
+
+  override set clearName(value: number) {
+    this.$setBytes(1, pp.u8, value);
+  }
+}
+
+/** A buf of an encoded {@link ClearNames}, which owns its bytes & sets each field. */
+export class ClearNamesBuf extends ClearNamesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}

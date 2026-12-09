@@ -7,16 +7,23 @@
 namespace structs::nested {
 
 struct Point;
+class PointRef;
 
 } // namespace structs::nested
 
 namespace structs::plain {
 
 struct Glyph;
+class GlyphRef;
 struct Padded;
+class PaddedRef;
 struct Triangle;
+class TriangleRef;
 struct Vector;
+class VectorRef;
 struct Weighted;
+class WeightedRef;
+class PlainListsBuf;
 
 /// A struct with lists of structs that are decoded together.
 ///
@@ -79,6 +86,199 @@ inline bool operator==(const PlainLists& a, const PlainLists& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const PlainLists& a, const PlainLists& b);
 
+/// A view of an encoded `PlainLists`, whose bytes were checked like decoding.
+class PlainListsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PlainListsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PlainListsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `PlainLists`.
+    PlainLists decode() const;
+
+    /// Copies the bytes to a buf.
+    PlainListsBuf to_buf() const;
+
+    /// A list of structs of numbers that are always valid.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::nested::Point>> one() const noexcept;
+
+    /// A list of structs of only `f32` fields.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Vector>> two() const noexcept;
+
+    /// A list of structs of structs.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Triangle>> three() const noexcept;
+
+    /// A list of structs that are checked field by field.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Weighted>> four() const noexcept;
+
+    /// A list of structs with more than one check.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Glyph>> five() const noexcept;
+
+    /// A list of structs with padding in memory.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Padded>> six() const noexcept;
+
+    /// A list of `f64` values.
+    proto_packet::ListRef<proto_packet::codec::F64> seven() const noexcept;
+
+    /// A list of `char` values.
+    proto_packet::ListRef<proto_packet::codec::Char> eight() const noexcept;
+
+private:
+    friend class proto_packet::Result<PlainListsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PlainListsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `PlainLists` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class PlainListsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PlainListsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PlainListsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    PlainListsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `PlainLists`.
+    PlainLists decode() const;
+
+private:
+    friend class proto_packet::Result<PlainListsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PlainListsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `PlainLists` that owns its bytes, which were checked like decoding.
+class PlainListsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PlainListsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `PlainLists`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<PlainListsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PlainListsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    PlainListsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    PlainListsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `PlainLists`.
+    PlainLists decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Sets the `five` field.
+    template <typename S>
+    proto_packet::Error set_five(const S& value);
+
+    /// Sets the `six` field.
+    template <typename S>
+    proto_packet::Error set_six(const S& value);
+
+    /// Sets the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven(const S& value);
+
+    /// Sets the `eight` field.
+    template <typename S>
+    proto_packet::Error set_eight(const S& value);
+
+private:
+    friend class proto_packet::Result<PlainListsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    PlainListsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `PlainLists` to encode, whose values can be borrowed.
+struct PlainListsBuilder {
+    /// A list of structs of numbers that are always valid.
+    proto_packet::build::List<::structs::nested::Point> one;
+
+    /// A list of structs of only `f32` fields.
+    proto_packet::build::List<::structs::plain::Vector> two;
+
+    /// A list of structs of structs.
+    proto_packet::build::List<::structs::plain::Triangle> three;
+
+    /// A list of structs that are checked field by field.
+    proto_packet::build::List<::structs::plain::Weighted> four;
+
+    /// A list of structs with more than one check.
+    proto_packet::build::List<::structs::plain::Glyph> five;
+
+    /// A list of structs with padding in memory.
+    proto_packet::build::List<::structs::plain::Padded> six;
+
+    /// A list of `f64` values.
+    proto_packet::build::List<double> seven;
+
+    /// A list of `char` values.
+    proto_packet::build::List<char32_t> eight;
+};
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -87,12 +287,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::plain::PlainLists> : Traits {
     using Value = ::structs::plain::PlainLists;
+    using Ref = ::structs::plain::PlainListsRef;
+    using Builder = ::structs::plain::PlainListsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

@@ -1,8 +1,8 @@
 use crate::cpp::CppGenerator;
 use crate::{GenError, NameErrors, snake_case};
 use proto_packet_tree::{
-    EnumCase, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField, TypeDec,
-    TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
+    EnumCase, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
+    TypeDec, TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
 };
 
 impl CppGenerator {
@@ -25,6 +25,8 @@ impl CppGenerator {
     /// # Note
     /// - A header is named by the snake case of its type, so `HTTPServer` & `HttpServer` conflict.
     /// - A service also makes its dispatcher. (ex: `GreeterService`)
+    /// - A struct, a message or a variant also makes its forms. (ex: `PointRef`)
+    /// - A builder is named even for a type that is its own builder, so a change doesn't rename.
     fn check_type_names(
         &self,
         errors: NameErrors<'_>,
@@ -40,6 +42,14 @@ impl CppGenerator {
                         cpp_name.to_string(),
                         format!("{}.hpp", snake_case(cpp_name)),
                     ];
+                    let forms: &[&str] = match type_dec {
+                        TypeDec::Struct(_) => &["Ref", "Mut", "Buf", "Builder"],
+                        TypeDec::Message(_) | TypeDec::Variant(_) => &["Ref", "Buf", "Builder"],
+                        TypeDec::Enum(_) | TypeDec::Service(_) => &[],
+                    };
+                    for form in forms {
+                        names.push(format!("{cpp_name}{form}"));
+                    }
                     if matches!(type_dec, TypeDec::Service(_)) {
                         names.push(self.dispatcher_name(cpp_name));
                     }
@@ -53,7 +63,10 @@ impl CppGenerator {
     /// Checks that the members of the `type_dec` don't make the same name.
     ///
     /// # Note
+    /// - A field is a member of the type & a getter of its ref, which can be escaped differently.
     /// - A case of a variant is a struct in it, so it can't have the name of the variant.
+    /// - A case is a struct in the builder of the variant too, so it can't have its name either.
+    /// - A case is in the names of the functions of the forms. (ex: `as_circle`)
     fn check_member_names(
         &self,
         errors: NameErrors<'_>,
@@ -61,19 +74,24 @@ impl CppGenerator {
     ) -> Result<(), GenError> {
         let type_name: TypeNameRef<'_> = type_dec.type_name();
         match type_dec {
-            TypeDec::Struct(structure) => errors.check_fields(
-                type_name,
-                structure
+            TypeDec::Struct(structure) => {
+                let fields: Vec<(FieldNameRef<'_>, String)> = structure
                     .fields()
                     .iter()
-                    .map(|field: &StructField| (field.field_name(), self.field_ident(field))),
-            ),
-            TypeDec::Message(message) => errors.check_fields(
-                type_name,
-                message.fields().iter().map(|field: &MessageField| {
-                    (field.field_name(), self.message_field_ident(field))
-                }),
-            ),
+                    .map(|field: &StructField| (field.field_name(), self.field_ident(field)))
+                    .collect();
+                self.check_field_names(errors, type_name, fields)
+            }
+            TypeDec::Message(message) => {
+                let fields: Vec<(FieldNameRef<'_>, String)> = message
+                    .fields()
+                    .iter()
+                    .map(|field: &MessageField| {
+                        (field.field_name(), self.message_field_ident(field))
+                    })
+                    .collect();
+                self.check_field_names(errors, type_name, fields)
+            }
             TypeDec::Enum(enumeration) => errors.check_cases(
                 type_name,
                 enumeration
@@ -83,7 +101,11 @@ impl CppGenerator {
             ),
             TypeDec::Variant(variant) => {
                 let cpp_name: &str = Self::LANGUAGE.type_name(variant);
-                let is_reserved = |case: &&VariantCase| self.case_ident(*case) == cpp_name;
+                let builder: String = format!("{cpp_name}Builder");
+                let is_reserved = |case: &&VariantCase| {
+                    let ident: String = self.case_ident(*case);
+                    ident == cpp_name || ident == builder
+                };
                 if let Some(case) = variant.cases().iter().find(is_reserved) {
                     return Err(errors.reserved_case(type_name, case.case_name()));
                 }
@@ -93,6 +115,13 @@ impl CppGenerator {
                         .cases()
                         .iter()
                         .map(|case: &VariantCase| (case.case_name(), self.case_ident(case))),
+                )?;
+                errors.check_cases(
+                    type_name,
+                    variant.cases().iter().map(|case: &VariantCase| {
+                        let name: &str = Self::LANGUAGE.case_name(case);
+                        (case.case_name(), self.prefixed_ident("as", name))
+                    }),
                 )
             }
             TypeDec::Service(service) => errors.check_calls(
@@ -103,5 +132,24 @@ impl CppGenerator {
                     .map(|call: &ServiceCall| (call.call_name(), self.call_ident(call))),
             ),
         }
+    }
+
+    /// Checks that the `fields` of the type with the `type_name` don't make the same name.
+    ///
+    /// # Note
+    /// - Each of the `fields` is its name & its C++ identifier.
+    /// - A field makes its identifier & the getter of its ref.
+    fn check_field_names(
+        &self,
+        errors: NameErrors<'_>,
+        type_name: TypeNameRef<'_>,
+        fields: Vec<(FieldNameRef<'_>, String)>,
+    ) -> Result<(), GenError> {
+        let getters: Vec<(FieldNameRef<'_>, String)> = fields
+            .iter()
+            .map(|(name, ident): &(FieldNameRef<'_>, String)| (*name, self.getter_ident(ident)))
+            .collect();
+        errors.check_fields(type_name, fields)?;
+        errors.check_fields(type_name, getters)
     }
 }

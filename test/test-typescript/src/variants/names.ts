@@ -49,7 +49,7 @@ export type FunctionNames =
   | pp.UnknownCase;
 
 /** The codec of {@link FunctionNames}, with its binary & JSON functions. */
-export const FunctionNames: pp.Variant<FunctionNames> = pp.variant({
+export const FunctionNames: pp.Variant<FunctionNames, FunctionNamesRef, FunctionNamesBuf> = pp.variant({
   cases: ['Bytes:1', 'Ref:2', 'Variant:3', 'View:4'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -90,6 +90,37 @@ export const FunctionNames: pp.Variant<FunctionNames> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 1);
+        break;
+      case 2:
+        r.exact(start + 2, end, 1);
+        break;
+      case 3:
+        r.exact(start + 2, end, 1);
+        break;
+      case 4:
+        r.exact(start + 2, end, 1);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Bytes', value: r.u8(start + 2) };
+      case 2:
+        return { case: 'Ref', value: r.u8(start + 2) };
+      case 3:
+        return { case: 'Variant', value: r.u8(start + 2) };
+      case 4:
+        return { case: 'View', value: r.u8(start + 2) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Bytes':
@@ -118,6 +149,45 @@ export const FunctionNames: pp.Variant<FunctionNames> = pp.variant({
   },
 });
 
+/** The read-only cases of {@link FunctionNames}, which its native value & its forms have. */
+export type FunctionNamesView =
+  | {
+      /** A case whose getter is named like the function that gets the bytes of an encoded variant. */
+      readonly case: 'Bytes';
+      readonly value: number;
+    }
+  | {
+      /**
+       * A case named like the ref of a type, whose getter is named like the function that borrows an
+       * owned encoded variant.
+       */
+      readonly case: 'Ref';
+      readonly value: number;
+    }
+  | {
+      /** A case whose getter is named like the function that gets the variant of a ref. */
+      readonly case: 'Variant';
+      readonly value: number;
+    }
+  | {
+      /** A case named like the view of a type. */
+      readonly case: 'View';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link FunctionNames}, with its case & the view of its value. */
+export type FunctionNamesRef = pp.VariantRef<FunctionNames> & FunctionNamesView;
+
+/** A buf of an encoded {@link FunctionNames}, which owns its bytes & is set to a value. */
+export type FunctionNamesBuf = pp.VariantBuf<FunctionNames> & FunctionNamesView;
+
+/** The class of the refs of {@link FunctionNames}. */
+export const FunctionNamesRef: pp.PacketClass<FunctionNames, FunctionNamesRef> = FunctionNames.Ref;
+
+/** The class of the bufs of {@link FunctionNames}. */
+export const FunctionNamesBuf: pp.PacketClass<FunctionNames, FunctionNamesBuf> = FunctionNames.Buf;
+
 /**
  * A variant with cases without values named like the forms of a type.
  *
@@ -143,7 +213,7 @@ export type EmptyFormNames =
   | pp.UnknownCase;
 
 /** The codec of {@link EmptyFormNames}, with its binary & JSON functions. */
-export const EmptyFormNames: pp.Variant<EmptyFormNames> = pp.variant({
+export const EmptyFormNames: pp.Variant<EmptyFormNames, EmptyFormNamesRef, EmptyFormNamesBuf> = pp.variant({
   cases: ['Ref:1', 'View:2'],
   write(w, value, levels) {
     pp.checkValue(value, levels);
@@ -172,6 +242,27 @@ export const EmptyFormNames: pp.Variant<EmptyFormNames> = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 0);
+        break;
+      case 2:
+        r.exact(start + 2, end, 0);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Ref' };
+      case 2:
+        return { case: 'View' };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Ref':
@@ -193,3 +284,27 @@ export const EmptyFormNames: pp.Variant<EmptyFormNames> = pp.variant({
     }
   },
 });
+
+/** The read-only cases of {@link EmptyFormNames}, which its native value & its forms have. */
+export type EmptyFormNamesView =
+  | {
+      /** A case named like the ref of a type. */
+      readonly case: 'Ref';
+    }
+  | {
+      /** A case named like the view of a type. */
+      readonly case: 'View';
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link EmptyFormNames}, with its case & the view of its value. */
+export type EmptyFormNamesRef = pp.VariantRef<EmptyFormNames> & EmptyFormNamesView;
+
+/** A buf of an encoded {@link EmptyFormNames}, which owns its bytes & is set to a value. */
+export type EmptyFormNamesBuf = pp.VariantBuf<EmptyFormNames> & EmptyFormNamesView;
+
+/** The class of the refs of {@link EmptyFormNames}. */
+export const EmptyFormNamesRef: pp.PacketClass<EmptyFormNames, EmptyFormNamesRef> = EmptyFormNames.Ref;
+
+/** The class of the bufs of {@link EmptyFormNames}. */
+export const EmptyFormNamesBuf: pp.PacketClass<EmptyFormNames, EmptyFormNamesBuf> = EmptyFormNames.Buf;

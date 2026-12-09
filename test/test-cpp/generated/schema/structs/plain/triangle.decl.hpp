@@ -8,6 +8,8 @@
 
 namespace structs::plain {
 
+class TriangleBuf;
+
 /// A struct of plain structs & an array of them.
 ///
 /// ```pps
@@ -33,6 +35,138 @@ inline bool operator==(const Triangle& a, const Triangle& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Triangle& a, const Triangle& b);
 
+/// A view of an encoded `Triangle`, whose bytes were checked like decoding.
+class TriangleRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TriangleRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TriangleRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Triangle`.
+    Triangle decode() const;
+
+    /// Copies the bytes to a buf.
+    TriangleBuf to_buf() const;
+
+    /// The corners.
+    proto_packet::ListRef<proto_packet::codec::Type<::structs::plain::Vector>> corners() const noexcept;
+
+    /// The normal.
+    ::structs::plain::VectorRef normal() const noexcept;
+
+private:
+    friend class proto_packet::Result<TriangleRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TriangleRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Triangle` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class TriangleMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TriangleMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TriangleMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    TriangleRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Triangle`.
+    Triangle decode() const;
+
+    /// Sets the `corners` field.
+    template <typename S>
+    proto_packet::Error set_corners(const S& value);
+
+    /// Sets the `normal` field.
+    template <typename S>
+    proto_packet::Error set_normal(const S& value);
+
+private:
+    friend class proto_packet::Result<TriangleMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    TriangleMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Triangle` that owns its bytes, which were checked like decoding.
+class TriangleBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<TriangleBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Triangle`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<TriangleBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    TriangleBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    TriangleRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    TriangleMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Triangle`.
+    Triangle decode() const;
+
+    /// Sets the `corners` field.
+    template <typename S>
+    proto_packet::Error set_corners(const S& value);
+
+    /// Sets the `normal` field.
+    template <typename S>
+    proto_packet::Error set_normal(const S& value);
+
+private:
+    friend class proto_packet::Result<TriangleBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    TriangleBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -41,6 +175,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::plain::Triangle> : FixedTraits<48> {
     using Value = ::structs::plain::Triangle;
+    using Ref = ::structs::plain::TriangleRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -48,6 +183,8 @@ struct Type<::structs::plain::Triangle> : FixedTraits<48> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

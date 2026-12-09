@@ -3,13 +3,13 @@
 import * as pp from 'proto-packet';
 import { Color, Level } from './colors.js';
 
-const array3Color = pp.array(() => Color, 3);
-const array2Level = pp.array(() => Level, 2);
 const listColor = pp.list(() => Color);
+const array3Color = pp.array(() => Color, 3);
 const mapLevelColor = pp.map(
   () => Level,
   () => Color,
 );
+const array2Level = pp.array(() => Level, 2);
 const mapColorLevel = pp.map(
   () => Color,
   () => Level,
@@ -37,6 +37,7 @@ const mapColorLevel = pp.map(
 export const EnumFields = pp.struct({
   size: 7,
   fields: ['one', 'two?', 'three', 'four'],
+  ref: () => EnumFieldsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     Color.write(w, value.one, levels - 1);
@@ -56,6 +57,14 @@ export const EnumFields = pp.struct({
       three: r.u8(start + 4),
       four: Level.read(r, start + 5, start + 7, levels - 1),
     };
+  },
+  check(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    Color.check(r, start, start + 2, levels - 1);
+    if (!r.isZero(start + 2, start + 4)) {
+      Color.check(r, start + 2, start + 4, levels - 1);
+    }
+    Level.check(r, start + 5, start + 7, levels - 1);
   },
   compare(a, b) {
     let c = Color.compare(a.one, b.one);
@@ -86,6 +95,74 @@ export const EnumFields = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link EnumFields}, which reads each field when it is got. */
+export class EnumFieldsRef extends pp.PacketRef {
+  get $type() {
+    return EnumFields;
+  }
+
+  get one() {
+    return Color.view(this.$r, this.$start, this.$start + 2);
+  }
+
+  get two() {
+    return this.$r.isZero(this.$start + 2, this.$start + 4)
+      ? undefined
+      : Color.view(this.$r, this.$start + 2, this.$start + 4);
+  }
+
+  get three() {
+    return this.$r.u8(this.$start + 4);
+  }
+
+  get four() {
+    return Level.view(this.$r, this.$start + 5, this.$start + 7);
+  }
+}
+
+/** A ref of an encoded {@link EnumFields} in the program's bytes, whose fixed-size fields are set in place. */
+export class EnumFieldsMut extends EnumFieldsRef {
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setBytes(0, Color, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setOption(2, Color, value, -1, 0);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setBytes(4, pp.u8, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setBytes(5, Level, value);
+  }
+}
+
+/** A buf of an encoded {@link EnumFields}, which owns its bytes & sets each field. */
+export class EnumFieldsBuf extends EnumFieldsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
 /**
  * A struct with collections of enums.
  *
@@ -108,6 +185,7 @@ export const EnumFields = pp.struct({
 export const EnumCollections = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four?'],
+  ref: () => EnumCollectionsRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -135,6 +213,20 @@ export const EnumCollections = pp.struct({
       three: mapLevelColor.read(r, t1, end, levels - 1),
       four: r.bit(start + 10, 0) ? array2Level.read(r, start + 6, start + 10, levels - 1) : r.absent(start + 6, 4),
     };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 11, 1);
+    const t1 = r.end(ends, 0);
+    r.unused(start + 10, 1);
+    listColor.check(r, start + 15, t1, levels - 1);
+    array3Color.check(r, start, start + 6, levels - 1);
+    mapLevelColor.check(r, t1, end, levels - 1);
+    if (r.bit(start + 10, 0)) {
+      array2Level.check(r, start + 6, start + 10, levels - 1);
+    } else {
+      r.absent(start + 6, 4);
+    }
   },
   compare(a, b) {
     let c = listColor.compare(a.one, b.one);
@@ -165,6 +257,72 @@ export const EnumCollections = pp.struct({
   },
 });
 
+/** A ref of an encoded {@link EnumCollections}, which reads each field when it is got. */
+export class EnumCollectionsRef extends pp.PacketRef {
+  get $type() {
+    return EnumCollections;
+  }
+
+  get one() {
+    return listColor.view(this.$r, this.$start + 15, this.$r.end(this.$start + 11, 0));
+  }
+
+  get two() {
+    return array3Color.view(this.$r, this.$start, this.$start + 6);
+  }
+
+  get three() {
+    return mapLevelColor.view(this.$r, this.$r.end(this.$start + 11, 0), this.$end);
+  }
+
+  get four() {
+    return this.$r.bit(this.$start + 10, 0) ? array2Level.view(this.$r, this.$start + 6, this.$start + 10) : undefined;
+  }
+}
+
+/** A ref of an encoded {@link EnumCollections} in the program's bytes, whose fixed-size fields are set in place. */
+export class EnumCollectionsMut extends EnumCollectionsRef {
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setBytes(0, array3Color, value);
+  }
+
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setOption(6, array2Level, value, 10, 0);
+  }
+}
+
+/** A buf of an encoded {@link EnumCollections}, which owns its bytes & sets each field. */
+export class EnumCollectionsBuf extends EnumCollectionsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(11, 1, 0, listColor, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(11, 1, 1, mapLevelColor, value);
+  }
+}
+
 /**
  * A message with enum fields.
  *
@@ -183,6 +341,7 @@ export const EnumCollections = pp.struct({
  */
 export const EnumMessage = pp.message({
   fields: ['one:1?', 'two:2?', 'three:3?'],
+  ref: () => EnumMessageRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, EnumMessage.tags);
@@ -225,6 +384,23 @@ export const EnumMessage = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          Color.check(r, m.fixed(2), m.end, levels - 1);
+          break;
+        case 2:
+          listColor.check(r, m.start, m.end, levels - 1);
+          break;
+        case 3:
+          mapColorLevel.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -246,3 +422,54 @@ export const EnumMessage = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link EnumMessage}, which finds each field when it is got. */
+export class EnumMessageRef extends pp.MessageRef {
+  get $type() {
+    return EnumMessage;
+  }
+
+  get one() {
+    return this.$get(1, Color);
+  }
+
+  get two() {
+    return this.$get(2, listColor);
+  }
+
+  get three() {
+    return this.$get(3, mapColorLevel);
+  }
+}
+
+/** A buf of an encoded {@link EnumMessage}, which owns its bytes & sets each field. */
+export class EnumMessageBuf extends EnumMessageRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$set(1, Color, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$set(2, listColor, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$set(3, mapColorLevel, value);
+  }
+}

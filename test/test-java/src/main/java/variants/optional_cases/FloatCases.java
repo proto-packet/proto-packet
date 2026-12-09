@@ -33,11 +33,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public sealed interface FloatCases extends Packet, Comparable<FloatCases> {
+public sealed interface FloatCases extends Packet, Comparable<FloatCases>, FloatCasesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<FloatCases> CODEC = Named.variant(FloatCases::decode, FloatCases::readJson);
+    Codec<FloatCases> CODEC =
+            Named.variant(FloatCases::decode, FloatCasesRef::validate, FloatCases::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -45,6 +46,16 @@ public sealed interface FloatCases extends Packet, Comparable<FloatCases> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Optional<Float>> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<Double>> asTwo() {
+        return this instanceof Two that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(FloatCases other) {

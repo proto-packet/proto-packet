@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Messages.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FunctionNames : global::System.IEquatable<global::ProtoPacket.Test.Messages.Names.FunctionNames>, global::System.IComparable<global::ProtoPacket.Test.Messages.Names.FunctionNames>
+public sealed partial class FunctionNames : global::System.IEquatable<global::ProtoPacket.Test.Messages.Names.FunctionNames>, global::System.IComparable<global::ProtoPacket.Test.Messages.Names.FunctionNames>, global::ProtoPacket.Test.Messages.Names.IFunctionNamesView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -83,6 +83,15 @@ public sealed partial class FunctionNames : global::System.IEquatable<global::Pr
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Default => Default;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.New => New;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Validate => Validate;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.AsBytes => AsBytes;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.UnknownFields_ => UnknownFields_;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.EncodeToVec => EncodeToVec;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Min => Min;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Into => Into;
 
     /// <summary>
     /// Encodes the value.
@@ -224,7 +233,7 @@ public sealed partial class FunctionNames : global::System.IEquatable<global::Pr
 /// <summary>
 /// The codec of <see cref="FunctionNames"/>.
 /// </summary>
-public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Names.FunctionNames>
+public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Names.FunctionNames, global::ProtoPacket.Test.Messages.Names.FunctionNamesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -332,6 +341,53 @@ public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.ICodec<gl
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+                case 5:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+                case 6:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+                case 7:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+                case 8:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Names.FunctionNamesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Names.FunctionNamesRef(source);
     }
 
     /// <summary>
@@ -553,4 +609,513 @@ public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.ICodec<gl
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="FunctionNames"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct FunctionNamesRef : global::ProtoPacket.Test.Messages.Names.IFunctionNamesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal FunctionNamesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field named like the function that creates a native message.
+    /// </summary>
+    public byte? Default => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field named like a constructor.
+    /// </summary>
+    public byte? New => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field named like the function that validates an encoded message.
+    /// </summary>
+    public byte? Validate => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field named like the function that gets the bytes of an encoded message.
+    /// </summary>
+    public byte? AsBytes => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field named like the function that gets the unknown fields of a native message.
+    /// </summary>
+    public byte? UnknownFields_ => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field named like the function that encodes a value to new bytes.
+    /// </summary>
+    public byte? EncodeToVec => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 6, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field named like the function that gets the smaller of two values.
+    /// </summary>
+    public byte? Min => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 7, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// A field named like the function that converts a value.
+    /// </summary>
+    public byte? Into => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 8, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Default => Default;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.New => New;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Validate => Validate;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.AsBytes => AsBytes;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.UnknownFields_ => UnknownFields_;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.EncodeToVec => EncodeToVec;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Min => Min;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Into => Into;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Names.FunctionNamesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Names.FunctionNames, global::ProtoPacket.Test.Messages.Names.FunctionNamesRef, global::ProtoPacket.Test.Messages.Names.FunctionNamesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Names.FunctionNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Names.FunctionNames, global::ProtoPacket.Test.Messages.Names.FunctionNamesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="FunctionNames"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Messages.Names.IFunctionNamesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private FunctionNamesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Default => AsRef().Default;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.New => AsRef().New;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Validate => AsRef().Validate;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.AsBytes => AsRef().AsBytes;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.UnknownFields_ => AsRef().UnknownFields_;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.EncodeToVec => AsRef().EncodeToVec;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Min => AsRef().Min;
+    byte? global::ProtoPacket.Test.Messages.Names.IFunctionNamesView.Into => AsRef().Into;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static FunctionNamesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Names.FunctionNames, global::ProtoPacket.Test.Messages.Names.FunctionNamesRef, global::ProtoPacket.Test.Messages.Names.FunctionNamesCodec>(bytes);
+        return new FunctionNamesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static FunctionNamesBuf From(global::ProtoPacket.Test.Messages.Names.FunctionNames value)
+    {
+        return new FunctionNamesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Names.FunctionNames, global::ProtoPacket.Test.Messages.Names.FunctionNamesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static FunctionNamesBuf From(global::ProtoPacket.Test.Messages.Names.FunctionNamesRef value)
+    {
+        return new FunctionNamesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Names.FunctionNamesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Names.FunctionNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Names.FunctionNames Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Names.FunctionNames, global::ProtoPacket.Test.Messages.Names.FunctionNamesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>default</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetDefault(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>new</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNew(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>validate</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValidate(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>as_bytes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetAsBytes(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>unknown_fields</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetUnknownFields_(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 5, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>encode_to_vec</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEncodeToVec(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 6, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 6);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>min</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetMin(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 7, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 7);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>into</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetInto(byte? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<byte, global::ProtoPacket.Codecs.U8Codec>(ref _bytes, 8, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 8);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="FunctionNames"/>, from the values of the program.
+/// </summary>
+public readonly struct FunctionNamesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder>
+{
+    /// <summary>
+    /// A field named like the function that creates a native message.
+    /// </summary>
+    public byte? Default { get; init; }
+
+    /// <summary>
+    /// A field named like a constructor.
+    /// </summary>
+    public byte? New { get; init; }
+
+    /// <summary>
+    /// A field named like the function that validates an encoded message.
+    /// </summary>
+    public byte? Validate { get; init; }
+
+    /// <summary>
+    /// A field named like the function that gets the bytes of an encoded message.
+    /// </summary>
+    public byte? AsBytes { get; init; }
+
+    /// <summary>
+    /// A field named like the function that gets the unknown fields of a native message.
+    /// </summary>
+    public byte? UnknownFields_ { get; init; }
+
+    /// <summary>
+    /// A field named like the function that encodes a value to new bytes.
+    /// </summary>
+    public byte? EncodeToVec { get; init; }
+
+    /// <summary>
+    /// A field named like the function that gets the smaller of two values.
+    /// </summary>
+    public byte? Min { get; init; }
+
+    /// <summary>
+    /// A field named like the function that converts a value.
+    /// </summary>
+    public byte? Into { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder, global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder, global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder From(global::ProtoPacket.Test.Messages.Names.FunctionNames value)
+    {
+        return new global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder
+        {
+            Default = value.Default,
+            New = value.New,
+            Validate = value.Validate,
+            AsBytes = value.AsBytes,
+            UnknownFields_ = value.UnknownFields_,
+            EncodeToVec = value.EncodeToVec,
+            Min = value.Min,
+            Into = value.Into,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Names.FunctionNamesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Default is not null ? 1UL << 0 : 0;
+        bits |= value.New is not null ? 1UL << 1 : 0;
+        bits |= value.Validate is not null ? 1UL << 2 : 0;
+        bits |= value.AsBytes is not null ? 1UL << 3 : 0;
+        bits |= value.UnknownFields_ is not null ? 1UL << 4 : 0;
+        bits |= value.EncodeToVec is not null ? 1UL << 5 : 0;
+        bits |= value.Min is not null ? 1UL << 6 : 0;
+        bits |= value.Into is not null ? 1UL << 7 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Default is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value0, levels);
+        }
+        if (value.New is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value1, levels);
+        }
+        if (value.Validate is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value2, levels);
+        }
+        if (value.AsBytes is { } value3)
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value3, levels);
+        }
+        if (value.UnknownFields_ is { } value4)
+        {
+            message.Field(ref writer, 5);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value4, levels);
+        }
+        if (value.EncodeToVec is { } value5)
+        {
+            message.Field(ref writer, 6);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value5, levels);
+        }
+        if (value.Min is { } value6)
+        {
+            message.Field(ref writer, 7);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value6, levels);
+        }
+        if (value.Into is { } value7)
+        {
+            message.Field(ref writer, 8);
+            global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value7, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="FunctionNames"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IFunctionNamesView
+{
+    /// <summary>
+    /// A field named like the function that creates a native message.
+    /// </summary>
+    byte? Default { get; }
+
+    /// <summary>
+    /// A field named like a constructor.
+    /// </summary>
+    byte? New { get; }
+
+    /// <summary>
+    /// A field named like the function that validates an encoded message.
+    /// </summary>
+    byte? Validate { get; }
+
+    /// <summary>
+    /// A field named like the function that gets the bytes of an encoded message.
+    /// </summary>
+    byte? AsBytes { get; }
+
+    /// <summary>
+    /// A field named like the function that gets the unknown fields of a native message.
+    /// </summary>
+    byte? UnknownFields_ { get; }
+
+    /// <summary>
+    /// A field named like the function that encodes a value to new bytes.
+    /// </summary>
+    byte? EncodeToVec { get; }
+
+    /// <summary>
+    /// A field named like the function that gets the smaller of two values.
+    /// </summary>
+    byte? Min { get; }
+
+    /// <summary>
+    /// A field named like the function that converts a value.
+    /// </summary>
+    byte? Into { get; }
 }

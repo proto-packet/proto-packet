@@ -17,6 +17,73 @@ inline std::strong_ordering operator<=>(const Tree& a, const Tree& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::Tree>>(a, b);
 }
 
+inline proto_packet::Result<TreeRef> TreeRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::boxing::Tree>, TreeRef>(bytes);
+}
+
+inline Tree TreeRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::boxing::Tree>>(encoded_);
+}
+
+inline TreeBuf TreeRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TreeBuf>(encoded_);
+}
+
+inline std::optional<std::uint32_t> TreeRef::value() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U32>(encoded_, 1);
+}
+
+inline std::optional<::boxing::TreeRef> TreeRef::left() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Tree>>>(encoded_, 2);
+}
+
+inline std::optional<::boxing::TreeRef> TreeRef::right() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Tree>>>(encoded_, 3);
+}
+
+inline proto_packet::UnknownFieldsRef TreeRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::boxing::Tree>::tags};
+}
+
+inline proto_packet::Result<TreeBuf> TreeBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::Tree>, TreeBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TreeBuf> TreeBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::boxing::Tree>, TreeBuf>(source);
+}
+
+inline Tree TreeBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TreeBuf::set_value(std::uint32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U32>(encoded_, 1, value);
+}
+
+inline void TreeBuf::clear_value() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+template <typename S>
+proto_packet::Error TreeBuf::set_left(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Tree>>>(encoded_, 2, value);
+}
+
+inline void TreeBuf::clear_left() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+template <typename S>
+proto_packet::Error TreeBuf::set_right(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Tree>>>(encoded_, 3, value);
+}
+
+inline void TreeBuf::clear_right() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -149,6 +216,67 @@ inline Error Type<::boxing::Tree>::read_json(JsonReader& in, Value& value, int l
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::boxing::Tree>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<U32>(field, levels);
+            }
+            case 2:
+            case 3: {
+                return check_value<Boxed<Type<::boxing::Tree>>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::boxing::Tree>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.value) {
+        if (const Error error = measure_source<U32>(*value.value, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.left) {
+        if (const Error error = measure_source<Boxed<Type<::boxing::Tree>>>(*value.left, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.right) {
+        if (const Error error = measure_source<Boxed<Type<::boxing::Tree>>>(*value.right, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::boxing::Tree>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.value.has_value());
+    writer.add(2, value.left.has_value());
+    writer.add(3, value.right.has_value());
+    writer.start();
+    if (value.value) {
+        writer.end(write_source<U32>(*value.value, writer.begin(1)));
+    }
+    if (value.left) {
+        writer.end(write_source<Boxed<Type<::boxing::Tree>>>(*value.left, writer.begin(2)));
+    }
+    if (value.right) {
+        writer.end(write_source<Boxed<Type<::boxing::Tree>>>(*value.right, writer.begin(3)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

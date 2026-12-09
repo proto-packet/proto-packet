@@ -55,8 +55,11 @@ impl PythonGenerator {
             ),
             TypeDec::Variant(variant) => errors.check_cases(
                 type_name,
-                variant.cases().iter().map(|case: &VariantCase| {
-                    (case.case_name(), self.case_class_name(variant, case))
+                variant.cases().iter().flat_map(|case: &VariantCase| {
+                    [
+                        (case.case_name(), self.case_class_name(variant, case)),
+                        (case.case_name(), self.case_method(case, "set_")),
+                    ]
                 }),
             ),
             TypeDec::Service(service) => errors.check_calls(
@@ -93,18 +96,23 @@ impl PythonGenerator {
     /// Gets the classes the `type_dec` makes.
     ///
     /// # Note
+    /// - A struct, a message & a variant make the classes of their forms. (ex: `PointRef`)
     /// - A variant makes a class for each of its cases, & one for its unrecognized case.
     /// - A service makes its class & the class of its wrapper.
     fn class_names(&self, type_dec: &TypeDec) -> Vec<String> {
+        let class: String = self.class_name(type_dec);
+        let forms = |forms: &[&str]| -> Vec<String> {
+            let mut classes: Vec<String> = vec![class.clone()];
+            classes.extend(forms.iter().map(|form: &&str| format!("{class}{form}")));
+            classes
+        };
         match type_dec {
-            TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Enum(_) => {
-                vec![self.class_name(type_dec)]
-            }
+            TypeDec::Struct(_) => forms(Self::STRUCT_FORMS),
+            TypeDec::Message(_) => forms(Self::FORMS),
+            TypeDec::Enum(_) => vec![class.clone()],
             TypeDec::Variant(variant) => {
-                let mut classes: Vec<String> = vec![
-                    self.class_name(variant),
-                    self.unrecognized_class_name(variant),
-                ];
+                let mut classes: Vec<String> = forms(Self::FORMS);
+                classes.push(self.unrecognized_class_name(variant));
                 for case in variant.cases() {
                     classes.push(self.case_class_name(variant, case));
                 }

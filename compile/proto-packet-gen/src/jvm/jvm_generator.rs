@@ -1,6 +1,52 @@
 use proto_packet_tree::{ModNameRef, ModPathRef, Service, TypeDec};
 use std::path::PathBuf;
 
+/// A form of a struct, a message or a variant, which is a type of its own.
+#[derive(Copy, Clone, Eq, PartialEq, Debug)]
+pub(crate) enum Form {
+    /// The read-only view of the checked bytes of a value.
+    Ref,
+
+    /// The owned bytes of a value, with setters that rewrite them.
+    Buf,
+
+    /// The view of the bytes of a struct, with setters of its fixed-size fields.
+    Mut,
+
+    /// The fields of a value, which it encodes without creating the value.
+    Builder,
+
+    /// The interface of the getters, which the value, its ref & its buf share.
+    View,
+}
+
+impl Form {
+    //! Forms
+
+    /// Gets the forms of the `type_dec`.
+    pub(crate) fn of(type_dec: &TypeDec) -> &'static [Self] {
+        match type_dec {
+            TypeDec::Struct(_) => &[Self::Ref, Self::Buf, Self::Mut, Self::Builder, Self::View],
+            TypeDec::Message(_) | TypeDec::Variant(_) => {
+                &[Self::Ref, Self::Buf, Self::Builder, Self::View]
+            }
+            TypeDec::Enum(_) | TypeDec::Service(_) => &[],
+        }
+    }
+
+    /// Gets the name of the form of the type with the `type_name`. (ex: `PointRef`)
+    pub(crate) fn name(self, type_name: &str) -> String {
+        let suffix: &str = match self {
+            Self::Ref => "Ref",
+            Self::Buf => "Buf",
+            Self::Mut => "Mut",
+            Self::Builder => "Builder",
+            Self::View => "View",
+        };
+        format!("{type_name}{suffix}")
+    }
+}
+
 /// A generator of a JVM language, which names packages & types the same way as the others.
 pub(crate) trait JvmGenerator {
     /// The first names of the packages the generated code names in full. (ex: `java`)
@@ -42,10 +88,15 @@ pub(crate) trait JvmGenerator {
     ///
     /// # Note
     /// - A service makes its interface & its class that is a runtime service.
+    /// - A struct, a message or a variant makes its forms. (ex: `PointRef`)
     fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
-        let mut names: Vec<String> = vec![self.type_dec_name(type_dec)];
+        let name: String = self.type_dec_name(type_dec);
+        let mut names: Vec<String> = vec![name.clone()];
         if let TypeDec::Service(service) = type_dec {
             names.push(self.service_class_name(service));
+        }
+        for form in Form::of(type_dec) {
+            names.push(form.name(name.as_str()));
         }
         names
     }

@@ -39,19 +39,19 @@ import java.util.SortedMap
 class EnumMessage
 private constructor(
     /** An enum field. */
-    val one: Color?,
+    override val one: Color?,
     /** A list of enums. */
-    val two: List<Color>?,
+    override val two: List<Color>?,
     /** A map of enum keys & values. */
-    val three: SortedMap<Color, Level>?,
+    override val three: SortedMap<Color, Level>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<EnumMessage> {
+) : Packet, Comparable<EnumMessage>, EnumMessageView {
     /** Creates a new [EnumMessage]. */
     constructor(
         one: Color? = null,
@@ -182,7 +182,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<EnumMessage> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<EnumMessage> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    EnumMessageRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3)
         private val TWO_CODEC: Codec<List<Color>> = Containers.list(Color.CODEC)

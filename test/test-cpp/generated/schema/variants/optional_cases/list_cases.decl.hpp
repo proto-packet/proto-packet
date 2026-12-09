@@ -6,6 +6,8 @@
 
 namespace variants::optional_cases {
 
+class ListCasesBuf;
+
 /// A variant with optional list cases.
 ///
 /// ```pps
@@ -46,6 +48,124 @@ inline bool operator==(const ListCases& a, const ListCases& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const ListCases& a, const ListCases& b);
 
+/// A view of an encoded `ListCases`, whose bytes were checked like decoding.
+class ListCasesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ListCasesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ListCasesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `ListCases`.
+    ListCases decode() const;
+
+    /// Copies the bytes to a buf.
+    ListCasesBuf to_buf() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the encoded value of the case, after its tag number.
+    proto_packet::Bytes value_bytes() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<std::optional<std::span<const std::uint8_t, 3>>> as_one() const noexcept;
+
+    /// Gets the value of the `Two` case, if the variant is it.
+    std::optional<std::optional<proto_packet::Bytes>> as_two() const noexcept;
+
+    /// Gets the value of the `Three` case, if the variant is it.
+    std::optional<std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U8>>> as_three() const noexcept;
+
+private:
+    friend class proto_packet::Result<ListCasesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ListCasesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `ListCases` that owns its bytes, which were checked like decoding.
+class ListCasesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ListCasesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `ListCases`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ListCasesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ListCasesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ListCasesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `ListCases`.
+    ListCases decode() const;
+
+    /// Sets the variant to the `One` case.
+    proto_packet::Error set_one(std::optional<std::span<const std::uint8_t, 3>> value);
+
+    /// Sets the variant to the `Two` case.
+    proto_packet::Error set_two(std::optional<proto_packet::Bytes> value);
+
+    /// Sets the variant to the `Three` case.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+private:
+    friend class proto_packet::Result<ListCasesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ListCasesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// A case of a `ListCases` to encode, whose values can be borrowed.
+struct ListCasesBuilder {
+    /// An optional array case.
+    struct One {
+        std::optional<std::span<const std::uint8_t, 3>> value;
+    };
+
+    /// An optional list case.
+    struct Two {
+        std::optional<proto_packet::Bytes> value;
+    };
+
+    /// An optional map case.
+    struct Three {
+        std::optional<proto_packet::build::Map<std::string_view, std::uint8_t>> value;
+    };
+
+    /// The case.
+    std::variant<One, Two, Three> value;
+};
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {
@@ -54,6 +174,8 @@ namespace proto_packet::codec {
 template <>
 struct Type<::variants::optional_cases::ListCases> : VariantTraits {
     using Value = ::variants::optional_cases::ListCases;
+    using Ref = ::variants::optional_cases::ListCasesRef;
+    using Builder = ::variants::optional_cases::ListCasesBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
 
@@ -62,6 +184,9 @@ struct Type<::variants::optional_cases::ListCases> : VariantTraits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

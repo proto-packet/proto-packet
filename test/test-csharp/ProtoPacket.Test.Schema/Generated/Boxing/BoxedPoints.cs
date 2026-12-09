@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BoxedPoints : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedPoints>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedPoints>
+public sealed partial class BoxedPoints : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedPoints>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedPoints>, global::ProtoPacket.Test.Boxing.IBoxedPointsView
 {
     /// <summary>
     /// The points.
     /// </summary>
     public required global::System.Collections.Generic.List<global::ProtoPacket.Test.Boxing.BoxedPoint> Points { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IBoxedPointView> global::ProtoPacket.Test.Boxing.IBoxedPointsView.Points => Points;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class BoxedPoints : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="BoxedPoints"/>.
 /// </summary>
-public readonly struct BoxedPointsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.BoxedPoints>
+public readonly struct BoxedPointsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.BoxedPoints, global::ProtoPacket.Test.Boxing.BoxedPointsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -190,6 +192,26 @@ public readonly struct BoxedPointsCodec : global::ProtoPacket.Codecs.ICodec<glob
         {
             Points = global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Boxing.BoxedPoint, global::ProtoPacket.Test.Boxing.BoxedPointCodec>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 0);
+        global::System.ReadOnlySpan<byte> tail = source[0..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Boxing.BoxedPoint, global::ProtoPacket.Test.Boxing.BoxedPointRef, global::ProtoPacket.Test.Boxing.BoxedPointCodec>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedPointsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedPointsRef(source);
     }
 
     /// <summary>
@@ -258,4 +280,255 @@ public readonly struct BoxedPointsCodec : global::ProtoPacket.Codecs.ICodec<glob
             Points = field0.Required("points"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="BoxedPoints"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct BoxedPointsRef : global::ProtoPacket.Test.Boxing.IBoxedPointsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BoxedPointsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The points.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Boxing.BoxedPoint, global::ProtoPacket.Test.Boxing.BoxedPointRef, global::ProtoPacket.Test.Boxing.BoxedPointCodec> Points => global::ProtoPacket.Codecs.ListRefCodec<global::ProtoPacket.Test.Boxing.BoxedPoint, global::ProtoPacket.Test.Boxing.BoxedPointRef, global::ProtoPacket.Test.Boxing.BoxedPointCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 1, 0));
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IBoxedPointView> global::ProtoPacket.Test.Boxing.IBoxedPointsView.Points => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Boxing.BoxedPointRef, global::ProtoPacket.Test.Boxing.IBoxedPointView>(Points, static e0 => e0);
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedPointsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.BoxedPoints, global::ProtoPacket.Test.Boxing.BoxedPointsRef, global::ProtoPacket.Test.Boxing.BoxedPointsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedPoints Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.BoxedPoints, global::ProtoPacket.Test.Boxing.BoxedPointsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="BoxedPoints"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class BoxedPointsBuf : global::ProtoPacket.Test.Boxing.IBoxedPointsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private BoxedPointsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IBoxedPointView> global::ProtoPacket.Test.Boxing.IBoxedPointsView.Points => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Boxing.BoxedPointRef, global::ProtoPacket.Test.Boxing.IBoxedPointView>(AsRef().Points, static e0 => e0);
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static BoxedPointsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.BoxedPoints, global::ProtoPacket.Test.Boxing.BoxedPointsRef, global::ProtoPacket.Test.Boxing.BoxedPointsCodec>(bytes);
+        return new BoxedPointsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static BoxedPointsBuf From(global::ProtoPacket.Test.Boxing.BoxedPoints value)
+    {
+        return new BoxedPointsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedPoints, global::ProtoPacket.Test.Boxing.BoxedPointsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static BoxedPointsBuf From(global::ProtoPacket.Test.Boxing.BoxedPointsRef value)
+    {
+        return new BoxedPointsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedPointsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedPointsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedPointsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedPointsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedPoints Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.BoxedPoints, global::ProtoPacket.Test.Boxing.BoxedPointsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>points</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPoints(global::System.Collections.Generic.List<global::ProtoPacket.Test.Boxing.BoxedPoint> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Boxing.BoxedPoint>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Boxing.BoxedPoint, global::ProtoPacket.Test.Boxing.BoxedPointCodec>>(ref _bytes, 0, 1, 0, value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="BoxedPoints"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct BoxedPointsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BoxedPointsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedPointsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.BoxedPoints, global::ProtoPacket.Test.Boxing.BoxedPointsRef, global::ProtoPacket.Test.Boxing.BoxedPointsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Boxing.BoxedPointsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedPointsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedPointsRef(_bytes);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="BoxedPoints"/>, from the values of the program.
+/// </summary>
+public readonly struct BoxedPointsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedPointsBuilder>
+{
+    /// <summary>
+    /// The points.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.BoxedPointBuilder, global::ProtoPacket.Test.Boxing.BoxedPointBuilder> Points { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedPointsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedPointsBuilder, global::ProtoPacket.Test.Boxing.BoxedPointsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedPointsBuilder, global::ProtoPacket.Test.Boxing.BoxedPointsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedPointsBuilder From(global::ProtoPacket.Test.Boxing.BoxedPoints value)
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedPointsBuilder
+        {
+            Points = global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.BoxedPointBuilder, global::ProtoPacket.Test.Boxing.BoxedPointBuilder>.Map(value.Points, static x0_0 => global::ProtoPacket.Test.Boxing.BoxedPointBuilder.From(x0_0)),
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedPointsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.BoxedPointsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.BoxedPointBuilder, global::ProtoPacket.Test.Boxing.BoxedPointBuilder>, global::ProtoPacket.BuildList<global::ProtoPacket.Test.Boxing.BoxedPointBuilder, global::ProtoPacket.Test.Boxing.BoxedPointBuilder>>(ref writer, value.Points, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="BoxedPoints"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IBoxedPointsView
+{
+    /// <summary>
+    /// The points.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IBoxedPointView> Points { get; }
 }

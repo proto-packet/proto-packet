@@ -302,3 +302,349 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 	}
 	r.Exit()
 }
+
+// VineRef is a view of the encoded bytes of a [Vine], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type VineRef []byte
+
+// NewVineRef checks the bytes of a message like its decoding, & views them.
+func NewVineRef(b []byte) (VineRef, error) {
+	if err := VineRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return VineRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r VineRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		case 2:
+			if err := structs.LeafRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 3:
+			if err := structs.BudRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		case 4:
+			if s0 := b; len(s0) > 0 {
+				count0, err := protopacket.PackedCount(s0, 5)
+				if err != nil {
+					return err
+				}
+				for i0 := range count0 {
+					if err := structs.BudRef(protopacket.Slot(s0, 5, i0)).Validate(levels - 1); err != nil {
+						return err
+					}
+				}
+			}
+		case 5:
+			if err := VineRef(b).Validate(levels - 1); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Length gets the field `length`, if it is present.
+func (r VineRef) Length() protopacket.Option[uint32] {
+	return protopacket.ReadField(r, 1, protopacket.DecodeUint32)
+}
+
+// Leaf gets the field `leaf`, if it is present.
+func (r VineRef) Leaf() protopacket.Option[structs.LeafRef] {
+	return protopacket.ReadField(r, 2, protopacket.ReadRef[structs.LeafRef])
+}
+
+// Bud gets the field `bud`, if it is present.
+func (r VineRef) Bud() protopacket.Option[structs.BudRef] {
+	return protopacket.ReadField(r, 3, protopacket.ReadRef[structs.BudRef])
+}
+
+// Buds gets the field `buds`, if it is present.
+func (r VineRef) Buds() protopacket.Option[protopacket.ListRef[structs.BudRef]] {
+	return protopacket.ReadField(r, 4, func(b0 []byte) protopacket.ListRef[structs.BudRef] {
+		return protopacket.NewListRef(b0, 5, protopacket.ReadRef[structs.BudRef])
+	})
+}
+
+// Next gets the field `next`, if it is present.
+func (r VineRef) Next() protopacket.Option[VineRef] {
+	return protopacket.ReadField(r, 5, protopacket.ReadRef[VineRef])
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r VineRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4, 5)
+}
+
+// Decode decodes the message.
+func (r VineRef) Decode() Vine {
+	var v Vine
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r VineRef) Buf() VineBuf {
+	return VineBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r VineRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r VineRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// VineBuf owns the encoded bytes of a [Vine], which its setters change.
+type VineBuf struct {
+	b []byte
+}
+
+// NewVineBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewVineBuf(b []byte) (VineBuf, error) {
+	r, err := NewVineRef(b)
+	if err != nil {
+		return VineBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// VineBufOf encodes the message into a buf.
+func VineBufOf(v *Vine) (VineBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return VineBuf{}, err
+	}
+	return VineBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *VineBuf) Ref() VineRef {
+	return VineRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *VineBuf) Decode() Vine {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *VineBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *VineBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetLength sets the field `length`, or removes it when it is absent.
+func (b *VineBuf) SetLength(v protopacket.Option[uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint32(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetLeaf sets the field `leaf`, or removes it when it is absent.
+func (b *VineBuf) SetLeaf(v protopacket.Option[structs.Leaf]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetBud sets the field `bud`, or removes it when it is absent.
+func (b *VineBuf) SetBud(v protopacket.Option[structs.Bud]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		v.Value.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetBuds sets the field `buds`, or removes it when it is absent.
+func (b *VineBuf) SetBuds(v protopacket.Option[[]structs.Bud]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		for i0 := range v.Value {
+			v.Value[i0].EncodePacket(e)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNext sets the field `next`, or removes it when it is absent.
+func (b *VineBuf) SetNext(v *Vine) error {
+	e := protopacket.FieldEncoder(nil)
+	if v != nil {
+		v.EncodePacket(e)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, value, v != nil)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// VineBuilder has the fields of a [Vine], to encode the message without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type VineBuilder struct {
+	// A number, which has no levels.
+	Length protopacket.Option[uint32]
+
+	// A struct of one level.
+	Leaf protopacket.Option[structs.Leaf]
+
+	// A struct of one or two levels.
+	Bud protopacket.Option[structs.Bud]
+
+	// A list of structs of one or two levels.
+	Buds protopacket.Option[protopacket.Elements[structs.Bud]]
+
+	// The next vine.
+	Next *VineBuilder
+
+	// The fields of tags the schema doesn't have.
+	UnknownFields protopacket.UnknownFields
+}
+
+// MarshalBinary encodes the message.
+func (v *VineBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the message to the bytes.
+func (v *VineBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the message, with its unknown fields.
+func (v *VineBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	var tags [5]uint16
+	n := 0
+	if v.Length.Valid {
+		tags[n] = 1
+		n++
+	}
+	if v.Leaf.Valid {
+		tags[n] = 2
+		n++
+	}
+	if v.Bud.Valid {
+		tags[n] = 3
+		n++
+	}
+	if v.Buds.Valid {
+		tags[n] = 4
+		n++
+	}
+	if v.Next != nil {
+		tags[n] = 5
+		n++
+	}
+	m := e.Message(tags[:n], v.UnknownFields)
+	if v.Length.Valid {
+		m.Field(1)
+		e.Uint32(v.Length.Value)
+	}
+	if v.Leaf.Valid {
+		m.Field(2)
+		v.Leaf.Value.EncodePacket(e)
+	}
+	if v.Bud.Valid {
+		m.Field(3)
+		v.Bud.Value.EncodePacket(e)
+	}
+	if v.Buds.Valid {
+		m.Field(4)
+		for i0 := range protopacket.Len(v.Buds.Value) {
+			el0 := v.Buds.Value.At(i0)
+			el0.EncodePacket(e)
+		}
+	}
+	if v.Next != nil {
+		m.Field(5)
+		v.Next.EncodePacket(e)
+	}
+	m.End()
+	e.Exit()
+}
+
+// VineBuilderOf gets the builder of the message, which reads its fields.
+func VineBuilderOf(v *Vine) VineBuilder {
+	var b VineBuilder
+	b.Length = v.Length
+	b.Leaf = v.Leaf
+	b.Bud = v.Bud
+	b.Buds = protopacket.MapOption(v.Buds, func(e0 []structs.Bud) protopacket.Elements[structs.Bud] {
+		return protopacket.Slice[structs.Bud](e0)
+	})
+	b.Next = protopacket.MapPointer(v.Next, VineBuilderOf)
+	b.UnknownFields = v.UnknownFields
+	return b
+}

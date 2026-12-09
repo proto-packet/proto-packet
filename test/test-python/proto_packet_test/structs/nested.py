@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -65,6 +66,152 @@ class StructFields(pp.Struct):
 
     four: _types.SpecialTypes | None
     """An optional variable-size struct field of a type named with its mod path."""
+
+
+class PointView(typing.Protocol):
+    """The fields of a `Point`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def x(self) -> int: ...
+
+    @property
+    def y(self) -> int: ...
+
+
+class PointRef(pp.StructRef[Point]):
+    """The encoded bytes of a `Point`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def y(self) -> int:
+        value: int = self._get(1)
+        return value
+
+
+class PointMut(pp.StructMut[Point], PointRef):
+    """The encoded bytes of a `Point` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @x.setter
+    def x(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def y(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @y.setter
+    def y(self, value: int) -> None:
+        self._set(1, value)
+
+
+class PointBuf(pp.StructBuf[Point, PointView], PointMut):
+    """The owned encoded bytes of a `Point`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class StructFieldsView(typing.Protocol):
+    """The fields of a `StructFields`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def one(self) -> PointView: ...
+
+    @property
+    def two(self) -> PointView | None: ...
+
+    @property
+    def three(self) -> _types.SpecialTypesView: ...
+
+    @property
+    def four(self) -> _types.SpecialTypesView | None: ...
+
+
+class StructFieldsRef(pp.StructRef[StructFields]):
+    """The encoded bytes of a `StructFields`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> PointRef:
+        value: PointRef = self._get(0)
+        return value
+
+    @property
+    def two(self) -> PointRef | None:
+        value: PointRef | None = self._get(1)
+        return value
+
+    @property
+    def three(self) -> _types.SpecialTypesRef:
+        value: _types.SpecialTypesRef = self._get(2)
+        return value
+
+    @property
+    def four(self) -> _types.SpecialTypesRef | None:
+        value: _types.SpecialTypesRef | None = self._get(3)
+        return value
+
+
+class StructFieldsMut(pp.StructMut[StructFields], StructFieldsRef):
+    """The encoded bytes of a `StructFields` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def one(self) -> PointRef:
+        value: PointRef = self._get(0)
+        return value
+
+    @one.setter
+    def one(self, value: PointView) -> None:
+        self._set(0, value)
+
+    @property
+    def two(self) -> PointRef | None:
+        value: PointRef | None = self._get(1)
+        return value
+
+    @two.setter
+    def two(self, value: PointView | None) -> None:
+        self._set(1, value)
+
+
+class StructFieldsBuf(pp.StructBuf[StructFields, StructFieldsView], StructFieldsMut):
+    """The owned encoded bytes of a `StructFields`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def three(self) -> _types.SpecialTypesRef:
+        value: _types.SpecialTypesRef = self._get(2)
+        return value
+
+    @three.setter
+    def three(self, value: _types.SpecialTypesView) -> None:
+        self._set(2, value)
+
+    @property
+    def four(self) -> _types.SpecialTypesRef | None:
+        value: _types.SpecialTypesRef | None = self._get(3)
+        return value
+
+    @four.setter
+    def four(self, value: _types.SpecialTypesView | None) -> None:
+        self._set(3, value)
 
 
 class _Point__Codec(pps.StructCodec[Point]):
@@ -129,8 +276,8 @@ class _StructFields__Codec(pps.StructCodec[StructFields]):
         pps.check_len(out, start)
 
 
-_Point = _Point__Codec(Point, 8)
-_StructFields = _StructFields__Codec(StructFields, None)
+_Point = _Point__Codec(Point, PointRef, 8)
+_StructFields = _StructFields__Codec(StructFields, StructFieldsRef, None, 17)
 
 _types__SpecialTypes = pps.Lazy(lambda: _types.SpecialTypes, None)
 
@@ -139,12 +286,12 @@ _StructFields__S0 = struct.Struct("<BI")
 _StructFields__E = struct.Struct("<1I")
 
 _Point.define(
-    pps.Field("x", "x", pps.U32),
-    pps.Field("y", "y", pps.U32),
+    pps.Field("x", "x", pps.U32, at=0),
+    pps.Field("y", "y", pps.U32, at=4),
 )
 _StructFields.define(
-    pps.Field("one", "one", _Point),
-    pps.Field("two", "two", _Point, optional=True),
-    pps.Field("three", "three", _types__SpecialTypes),
-    pps.Field("four", "four", _types__SpecialTypes, optional=True),
+    pps.Field("one", "one", _Point, at=0),
+    pps.Field("two", "two", _Point, optional=True, at=8, flag=128),
+    pps.Field("three", "three", _types__SpecialTypes, entry=0),
+    pps.Field("four", "four", _types__SpecialTypes, optional=True, entry=1, flag=129),
 )

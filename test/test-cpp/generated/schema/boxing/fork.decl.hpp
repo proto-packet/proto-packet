@@ -6,6 +6,8 @@
 
 namespace boxing {
 
+class ForkBuf;
+
 /// A struct that holds an array of itself.
 ///
 /// ```pps
@@ -31,6 +33,144 @@ inline bool operator==(const Fork& a, const Fork& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Fork& a, const Fork& b);
 
+/// A view of an encoded `Fork`, whose bytes were checked like decoding.
+class ForkRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ForkRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ForkRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Fork`.
+    Fork decode() const;
+
+    /// Copies the bytes to a buf.
+    ForkBuf to_buf() const;
+
+    /// The value.
+    std::uint32_t value() const noexcept;
+
+    /// The two branches.
+    std::optional<proto_packet::ListRef<proto_packet::codec::Type<::boxing::Fork>>> branches() const noexcept;
+
+private:
+    friend class proto_packet::Result<ForkRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ForkRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Fork` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class ForkMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ForkMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ForkMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    ForkRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Fork`.
+    Fork decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<ForkMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    ForkMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Fork` that owns its bytes, which were checked like decoding.
+class ForkBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<ForkBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Fork`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<ForkBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    ForkBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    ForkRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    ForkMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Fork`.
+    Fork decode() const;
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+    /// Sets the `branches` field.
+    template <typename S>
+    proto_packet::Error set_branches(const S& value);
+
+    /// Clears the `branches` field, so it is absent.
+    void clear_branches();
+
+private:
+    friend class proto_packet::Result<ForkBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    ForkBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Fork` to encode, whose values can be borrowed.
+struct ForkBuilder {
+    /// The value.
+    std::uint32_t value = {};
+
+    /// The two branches.
+    std::optional<proto_packet::build::List<::boxing::ForkBuilder>> branches;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -39,12 +179,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::boxing::Fork> : Traits {
     using Value = ::boxing::Fork;
+    using Ref = ::boxing::ForkRef;
+    using Builder = ::boxing::ForkBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

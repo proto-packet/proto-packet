@@ -45,7 +45,43 @@ export type GeneralCases =
   | pp.UnknownCase;
 
 /** The codec of {@link GeneralCases}, with its binary & JSON functions. */
-export declare const GeneralCases: pp.Variant<GeneralCases>;
+export declare const GeneralCases: pp.Variant<GeneralCases, GeneralCasesRef, GeneralCasesBuf>;
+
+/** The read-only cases of {@link GeneralCases}, which its native value & its forms have. */
+export type GeneralCasesView =
+  | {
+      /** A `bool` case. */
+      readonly case: 'One';
+      readonly value: boolean;
+    }
+  | {
+      /** A `uuid` case. */
+      readonly case: 'Two';
+      readonly value: string;
+    }
+  | {
+      /** A `char` case. */
+      readonly case: 'Three';
+      readonly value: string;
+    }
+  | {
+      /** A `string` case. */
+      readonly case: 'Four';
+      readonly value: string;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link GeneralCases}, with its case & the view of its value. */
+export type GeneralCasesRef = pp.VariantRef<GeneralCases> & GeneralCasesView;
+
+/** A buf of an encoded {@link GeneralCases}, which owns its bytes & is set to a value. */
+export type GeneralCasesBuf = pp.VariantBuf<GeneralCases> & GeneralCasesView;
+
+/** The class of the refs of {@link GeneralCases}. */
+export declare const GeneralCasesRef: pp.PacketClass<GeneralCases, GeneralCasesRef>;
+
+/** The class of the bufs of {@link GeneralCases}. */
+export declare const GeneralCasesBuf: pp.PacketClass<GeneralCases, GeneralCasesBuf>;
 
 /**
  * A variant with integer cases.
@@ -138,7 +174,73 @@ export type IntegerCases =
   | pp.UnknownCase;
 
 /** The codec of {@link IntegerCases}, with its binary & JSON functions. */
-export declare const IntegerCases: pp.Variant<IntegerCases>;
+export declare const IntegerCases: pp.Variant<IntegerCases, IntegerCasesRef, IntegerCasesBuf>;
+
+/** The read-only cases of {@link IntegerCases}, which its native value & its forms have. */
+export type IntegerCasesView =
+  | {
+      /** A `u8` case. */
+      readonly case: 'One';
+      readonly value: number;
+    }
+  | {
+      /** A `u16` case. */
+      readonly case: 'Two';
+      readonly value: number;
+    }
+  | {
+      /** A `u32` case. */
+      readonly case: 'Three';
+      readonly value: number;
+    }
+  | {
+      /** A `u64` case. */
+      readonly case: 'Four';
+      readonly value: bigint;
+    }
+  | {
+      /** A `u128` case. */
+      readonly case: 'Five';
+      readonly value: bigint;
+    }
+  | {
+      /** An `i8` case. */
+      readonly case: 'Six';
+      readonly value: number;
+    }
+  | {
+      /** An `i16` case. */
+      readonly case: 'Seven';
+      readonly value: number;
+    }
+  | {
+      /** An `i32` case. */
+      readonly case: 'Eight';
+      readonly value: number;
+    }
+  | {
+      /** An `i64` case. */
+      readonly case: 'Nine';
+      readonly value: bigint;
+    }
+  | {
+      /** An `i128` case. */
+      readonly case: 'Ten';
+      readonly value: bigint;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link IntegerCases}, with its case & the view of its value. */
+export type IntegerCasesRef = pp.VariantRef<IntegerCases> & IntegerCasesView;
+
+/** A buf of an encoded {@link IntegerCases}, which owns its bytes & is set to a value. */
+export type IntegerCasesBuf = pp.VariantBuf<IntegerCases> & IntegerCasesView;
+
+/** The class of the refs of {@link IntegerCases}. */
+export declare const IntegerCasesRef: pp.PacketClass<IntegerCases, IntegerCasesRef>;
+
+/** The class of the bufs of {@link IntegerCases}. */
+export declare const IntegerCasesBuf: pp.PacketClass<IntegerCases, IntegerCasesBuf>;
 
 /**
  * A variant with float cases.
@@ -167,7 +269,33 @@ export type FloatCases =
   | pp.UnknownCase;
 
 /** The codec of {@link FloatCases}, with its binary & JSON functions. */
-export declare const FloatCases: pp.Variant<FloatCases>;
+export declare const FloatCases: pp.Variant<FloatCases, FloatCasesRef, FloatCasesBuf>;
+
+/** The read-only cases of {@link FloatCases}, which its native value & its forms have. */
+export type FloatCasesView =
+  | {
+      /** An `f32` case. */
+      readonly case: 'One';
+      readonly value: number;
+    }
+  | {
+      /** An `f64` case. */
+      readonly case: 'Two';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link FloatCases}, with its case & the view of its value. */
+export type FloatCasesRef = pp.VariantRef<FloatCases> & FloatCasesView;
+
+/** A buf of an encoded {@link FloatCases}, which owns its bytes & is set to a value. */
+export type FloatCasesBuf = pp.VariantBuf<FloatCases> & FloatCasesView;
+
+/** The class of the refs of {@link FloatCases}. */
+export declare const FloatCasesRef: pp.PacketClass<FloatCases, FloatCasesRef>;
+
+/** The class of the bufs of {@link FloatCases}. */
+export declare const FloatCasesBuf: pp.PacketClass<FloatCases, FloatCasesBuf>;
 
 /**
  * A variant with time cases.
@@ -220,7 +348,48 @@ export type TimeCases =
   | pp.UnknownCase;
 
 /** The codec of {@link TimeCases}, with its binary & JSON functions. */
-export declare const TimeCases: pp.Variant<TimeCases>;
+export declare const TimeCases: pp.Variant<TimeCases, TimeCasesRef, TimeCasesBuf>;
+
+/** The read-only cases of {@link TimeCases}, which its native value & its forms have. */
+export type TimeCasesView =
+  | {
+      /** A `nanotime` case. */
+      readonly case: 'One';
+      readonly value: bigint;
+    }
+  | {
+      /** A `microtime` case. */
+      readonly case: 'Two';
+      readonly value: bigint;
+    }
+  | {
+      /** A `millitime` case. */
+      readonly case: 'Three';
+      readonly value: bigint;
+    }
+  | {
+      /** A `date` case. */
+      readonly case: 'Four';
+      readonly value: number;
+    }
+  | {
+      /** A `duration` case. */
+      readonly case: 'Five';
+      readonly value: bigint;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link TimeCases}, with its case & the view of its value. */
+export type TimeCasesRef = pp.VariantRef<TimeCases> & TimeCasesView;
+
+/** A buf of an encoded {@link TimeCases}, which owns its bytes & is set to a value. */
+export type TimeCasesBuf = pp.VariantBuf<TimeCases> & TimeCasesView;
+
+/** The class of the refs of {@link TimeCases}. */
+export declare const TimeCasesRef: pp.PacketClass<TimeCases, TimeCasesRef>;
+
+/** The class of the bufs of {@link TimeCases}. */
+export declare const TimeCasesBuf: pp.PacketClass<TimeCases, TimeCasesBuf>;
 
 /**
  * A variant with list cases.
@@ -265,7 +434,43 @@ export type ListCases =
   | pp.UnknownCase;
 
 /** The codec of {@link ListCases}, with its binary & JSON functions. */
-export declare const ListCases: pp.Variant<ListCases>;
+export declare const ListCases: pp.Variant<ListCases, ListCasesRef, ListCasesBuf>;
+
+/** The read-only cases of {@link ListCases}, which its native value & its forms have. */
+export type ListCasesView =
+  | {
+      /** An array case. */
+      readonly case: 'One';
+      readonly value: Uint8Array;
+    }
+  | {
+      /** A list case. */
+      readonly case: 'Two';
+      readonly value: Uint8Array;
+    }
+  | {
+      /** A map case. */
+      readonly case: 'Three';
+      readonly value: pp.MapView<string, number>;
+    }
+  | {
+      /** A set case. */
+      readonly case: 'Four';
+      readonly value: pp.SetView<string>;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link ListCases}, with its case & the view of its value. */
+export type ListCasesRef = pp.VariantRef<ListCases> & ListCasesView;
+
+/** A buf of an encoded {@link ListCases}, which owns its bytes & is set to a value. */
+export type ListCasesBuf = pp.VariantBuf<ListCases> & ListCasesView;
+
+/** The class of the refs of {@link ListCases}. */
+export declare const ListCasesRef: pp.PacketClass<ListCases, ListCasesRef>;
+
+/** The class of the bufs of {@link ListCases}. */
+export declare const ListCasesBuf: pp.PacketClass<ListCases, ListCasesBuf>;
 
 /**
  * A variant with named cases.
@@ -286,4 +491,25 @@ export type NamedCases =
   | pp.UnknownCase;
 
 /** The codec of {@link NamedCases}, with its binary & JSON functions. */
-export declare const NamedCases: pp.Variant<NamedCases>;
+export declare const NamedCases: pp.Variant<NamedCases, NamedCasesRef, NamedCasesBuf>;
+
+/** The read-only cases of {@link NamedCases}, which its native value & its forms have. */
+export type NamedCasesView =
+  | {
+      /** A same-file case. */
+      readonly case: 'One';
+      readonly value: GeneralCasesView;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link NamedCases}, with its case & the view of its value. */
+export type NamedCasesRef = pp.VariantRef<NamedCases> & NamedCasesView;
+
+/** A buf of an encoded {@link NamedCases}, which owns its bytes & is set to a value. */
+export type NamedCasesBuf = pp.VariantBuf<NamedCases> & NamedCasesView;
+
+/** The class of the refs of {@link NamedCases}. */
+export declare const NamedCasesRef: pp.PacketClass<NamedCases, NamedCasesRef>;
+
+/** The class of the bufs of {@link NamedCases}. */
+export declare const NamedCasesBuf: pp.PacketClass<NamedCases, NamedCasesBuf>;

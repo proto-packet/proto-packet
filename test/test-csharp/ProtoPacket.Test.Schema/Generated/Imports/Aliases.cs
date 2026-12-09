@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Imports;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Aliases : global::System.IEquatable<global::ProtoPacket.Test.Imports.Aliases>, global::System.IComparable<global::ProtoPacket.Test.Imports.Aliases>
+public sealed partial class Aliases : global::System.IEquatable<global::ProtoPacket.Test.Imports.Aliases>, global::System.IComparable<global::ProtoPacket.Test.Imports.Aliases>, global::ProtoPacket.Test.Imports.IAliasesView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -51,6 +51,11 @@ public sealed partial class Aliases : global::System.IEquatable<global::ProtoPac
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView? global::ProtoPacket.Test.Imports.IAliasesView.EmptyStruct => EmptyStruct;
+    global::ProtoPacket.Test.Messages.Empty_.IEmptyView? global::ProtoPacket.Test.Imports.IAliasesView.EmptyMessage => EmptyMessage;
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Imports.IAliasesView.Point => Point;
+    global::ProtoPacket.Test.Boxing.IPointView? global::ProtoPacket.Test.Imports.IAliasesView.BoxingPoint => BoxingPoint;
 
     /// <summary>
     /// Encodes the value.
@@ -192,7 +197,7 @@ public sealed partial class Aliases : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Aliases"/>.
 /// </summary>
-public readonly struct AliasesCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Imports.Aliases>
+public readonly struct AliasesCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Imports.Aliases, global::ProtoPacket.Test.Imports.AliasesRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -264,6 +269,41 @@ public readonly struct AliasesCodec : global::ProtoPacket.Codecs.ICodec<global::
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Test.Structs.Empty_.EmptyCodec.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Test.Messages.Empty_.EmptyCodec.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Test.Structs.Nested.PointCodec.Validate(field, levels);
+                    break;
+                case 4:
+                    global::ProtoPacket.Test.Boxing.PointCodec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Imports.AliasesRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Imports.AliasesRef(source);
     }
 
     /// <summary>
@@ -409,4 +449,357 @@ public readonly struct AliasesCodec : global::ProtoPacket.Codecs.ICodec<global::
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Aliases"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct AliasesRef : global::ProtoPacket.Test.Imports.IAliasesView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3, 4];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal AliasesRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An imported struct.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.EmptyRef? EmptyStruct => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Structs.Empty_.EmptyCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// An imported message, by its alias.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Empty_.EmptyRef? EmptyMessage => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Messages.Empty_.EmptyCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// An imported struct.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointRef? Point => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Structs.Nested.PointCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// An imported struct with the name of another, by its alias.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.PointRef? BoxingPoint => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Boxing.PointCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView? global::ProtoPacket.Test.Imports.IAliasesView.EmptyStruct => EmptyStruct;
+    global::ProtoPacket.Test.Messages.Empty_.IEmptyView? global::ProtoPacket.Test.Imports.IAliasesView.EmptyMessage => EmptyMessage;
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Imports.IAliasesView.Point => Point;
+    global::ProtoPacket.Test.Boxing.IPointView? global::ProtoPacket.Test.Imports.IAliasesView.BoxingPoint => BoxingPoint;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Imports.AliasesRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Imports.Aliases, global::ProtoPacket.Test.Imports.AliasesRef, global::ProtoPacket.Test.Imports.AliasesCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Imports.Aliases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Imports.Aliases, global::ProtoPacket.Test.Imports.AliasesCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Aliases"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class AliasesBuf : global::ProtoPacket.Test.Imports.IAliasesView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private AliasesBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView? global::ProtoPacket.Test.Imports.IAliasesView.EmptyStruct => AsRef().EmptyStruct;
+    global::ProtoPacket.Test.Messages.Empty_.IEmptyView? global::ProtoPacket.Test.Imports.IAliasesView.EmptyMessage => AsRef().EmptyMessage;
+    global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Imports.IAliasesView.Point => AsRef().Point;
+    global::ProtoPacket.Test.Boxing.IPointView? global::ProtoPacket.Test.Imports.IAliasesView.BoxingPoint => AsRef().BoxingPoint;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static AliasesBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Imports.Aliases, global::ProtoPacket.Test.Imports.AliasesRef, global::ProtoPacket.Test.Imports.AliasesCodec>(bytes);
+        return new AliasesBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static AliasesBuf From(global::ProtoPacket.Test.Imports.Aliases value)
+    {
+        return new AliasesBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Imports.Aliases, global::ProtoPacket.Test.Imports.AliasesCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static AliasesBuf From(global::ProtoPacket.Test.Imports.AliasesRef value)
+    {
+        return new AliasesBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Imports.AliasesRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Imports.AliasesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Imports.Aliases Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Imports.Aliases, global::ProtoPacket.Test.Imports.AliasesCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>empty_struct</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEmptyStruct(global::ProtoPacket.Test.Structs.Empty_.Empty? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>empty_message</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEmptyMessage(global::ProtoPacket.Test.Messages.Empty_.Empty? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Messages.Empty_.Empty, global::ProtoPacket.Test.Messages.Empty_.EmptyCodec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>point</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPoint(global::ProtoPacket.Test.Structs.Nested.Point? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>boxing_point</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBoxingPoint(global::ProtoPacket.Test.Boxing.Point? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>(ref _bytes, 4, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 4);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Aliases"/>, from the values of the program.
+/// </summary>
+public readonly struct AliasesBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Imports.AliasesBuilder>
+{
+    /// <summary>
+    /// An imported struct.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder? EmptyStruct { get; init; }
+
+    /// <summary>
+    /// An imported message, by its alias.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Empty_.EmptyBuilder? EmptyMessage { get; init; }
+
+    /// <summary>
+    /// An imported struct.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.PointBuilder? Point { get; init; }
+
+    /// <summary>
+    /// An imported struct with the name of another, by its alias.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.PointBuilder? BoxingPoint { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Imports.AliasesBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Imports.AliasesBuilder, global::ProtoPacket.Test.Imports.AliasesBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Imports.AliasesBuilder, global::ProtoPacket.Test.Imports.AliasesBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Imports.AliasesBuilder From(global::ProtoPacket.Test.Imports.Aliases value)
+    {
+        return new global::ProtoPacket.Test.Imports.AliasesBuilder
+        {
+            EmptyStruct = value.EmptyStruct is { } x0_0 ? global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder.From(x0_0) : null,
+            EmptyMessage = value.EmptyMessage is { } x1_0 ? global::ProtoPacket.Test.Messages.Empty_.EmptyBuilder.From(x1_0) : null,
+            Point = value.Point is { } x2_0 ? global::ProtoPacket.Test.Structs.Nested.PointBuilder.From(x2_0) : null,
+            BoxingPoint = value.BoxingPoint is { } x3_0 ? global::ProtoPacket.Test.Boxing.PointBuilder.From(x3_0) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Imports.AliasesBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Imports.AliasesBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.EmptyStruct is not null ? 1UL << 0 : 0;
+        bits |= value.EmptyMessage is not null ? 1UL << 1 : 0;
+        bits |= value.Point is not null ? 1UL << 2 : 0;
+        bits |= value.BoxingPoint is not null ? 1UL << 3 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.EmptyStruct is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder, global::ProtoPacket.Test.Structs.Empty_.EmptyBuilder>(ref writer, value0, levels);
+        }
+        if (value.EmptyMessage is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Messages.Empty_.EmptyBuilder, global::ProtoPacket.Test.Messages.Empty_.EmptyBuilder>(ref writer, value1, levels);
+        }
+        if (value.Point is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>(ref writer, value2, levels);
+        }
+        if (value.BoxingPoint is { } value3)
+        {
+            message.Field(ref writer, 4);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Boxing.PointBuilder, global::ProtoPacket.Test.Boxing.PointBuilder>(ref writer, value3, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Aliases"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IAliasesView
+{
+    /// <summary>
+    /// An imported struct.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Empty_.IEmptyView? EmptyStruct { get; }
+
+    /// <summary>
+    /// An imported message, by its alias.
+    /// </summary>
+    global::ProtoPacket.Test.Messages.Empty_.IEmptyView? EmptyMessage { get; }
+
+    /// <summary>
+    /// An imported struct.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Nested.IPointView? Point { get; }
+
+    /// <summary>
+    /// An imported struct with the name of another, by its alias.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.IPointView? BoxingPoint { get; }
 }

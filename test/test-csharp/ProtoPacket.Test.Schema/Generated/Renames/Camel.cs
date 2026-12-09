@@ -16,12 +16,14 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Camel : global::System.IEquatable<global::ProtoPacket.Test.Renames.Camel>, global::System.IComparable<global::ProtoPacket.Test.Renames.Camel>
+public sealed partial class Camel : global::System.IEquatable<global::ProtoPacket.Test.Renames.Camel>, global::System.IComparable<global::ProtoPacket.Test.Renames.Camel>, global::ProtoPacket.Test.Renames.ICamelView
 {
     /// <summary>
     /// A field renamed to snake case.
     /// </summary>
     public required byte FooBar { get; set; }
+
+    byte global::ProtoPacket.Test.Renames.ICamelView.FooBar => FooBar;
 
     /// <summary>
     /// Encodes the value.
@@ -163,7 +165,7 @@ public sealed partial class Camel : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Camel"/>.
 /// </summary>
-public readonly struct CamelCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Renames.Camel>
+public readonly struct CamelCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Renames.Camel, global::ProtoPacket.Test.Renames.CamelRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -190,6 +192,24 @@ public readonly struct CamelCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
         {
             FooBar = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.CamelRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Renames.CamelRef(source);
     }
 
     /// <summary>
@@ -258,4 +278,263 @@ public readonly struct CamelCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             FooBar = field0.Required("fooBar"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Camel"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct CamelRef : global::ProtoPacket.Test.Renames.ICamelView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal CamelRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field renamed to snake case.
+    /// </summary>
+    public byte FooBar => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    byte global::ProtoPacket.Test.Renames.ICamelView.FooBar => FooBar;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.CamelRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Renames.Camel, global::ProtoPacket.Test.Renames.CamelRef, global::ProtoPacket.Test.Renames.CamelCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.Camel Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Renames.Camel, global::ProtoPacket.Test.Renames.CamelCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Camel"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class CamelBuf : global::ProtoPacket.Test.Renames.ICamelView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private CamelBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.Renames.ICamelView.FooBar => AsRef().FooBar;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static CamelBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Renames.Camel, global::ProtoPacket.Test.Renames.CamelRef, global::ProtoPacket.Test.Renames.CamelCodec>(bytes);
+        return new CamelBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static CamelBuf From(global::ProtoPacket.Test.Renames.Camel value)
+    {
+        return new CamelBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.Camel, global::ProtoPacket.Test.Renames.CamelCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static CamelBuf From(global::ProtoPacket.Test.Renames.CamelRef value)
+    {
+        return new CamelBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.CamelRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Renames.CamelRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.CamelMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Renames.CamelMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.Camel Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Renames.Camel, global::ProtoPacket.Test.Renames.CamelCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>fooBar</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFooBar(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Camel"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct CamelMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal CamelMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.CamelMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Renames.Camel, global::ProtoPacket.Test.Renames.CamelRef, global::ProtoPacket.Test.Renames.CamelCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Renames.CamelMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.CamelRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Renames.CamelRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>fooBar</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFooBar(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Camel"/>, from the values of the program.
+/// </summary>
+public readonly struct CamelBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.CamelBuilder>
+{
+    /// <summary>
+    /// A field renamed to snake case.
+    /// </summary>
+    public required byte FooBar { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.CamelBuilder>.Size => 1;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.CamelBuilder, global::ProtoPacket.Test.Renames.CamelBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Renames.CamelBuilder, global::ProtoPacket.Test.Renames.CamelBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Renames.CamelBuilder From(global::ProtoPacket.Test.Renames.Camel value)
+    {
+        return new global::ProtoPacket.Test.Renames.CamelBuilder
+        {
+            FooBar = value.FooBar,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Renames.CamelBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Renames.CamelBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.FooBar, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Camel"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ICamelView
+{
+    /// <summary>
+    /// A field renamed to snake case.
+    /// </summary>
+    byte FooBar { get; }
 }

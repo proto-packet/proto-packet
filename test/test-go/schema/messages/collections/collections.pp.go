@@ -180,6 +180,157 @@ func (v *Entry) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// EntryRef is a view of the encoded bytes of a [Entry], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type EntryRef []byte
+
+// NewEntryRef checks the bytes of a message like its decoding, & views them.
+func NewEntryRef(b []byte) (EntryRef, error) {
+	if err := EntryRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return EntryRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r EntryRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckString(b); err != nil {
+				return err
+			}
+		case 2:
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Key gets the field `key`, if it is present.
+func (r EntryRef) Key() protopacket.Option[string] {
+	return protopacket.ReadField(r, 1, protopacket.ReadString)
+}
+
+// Value gets the field `value`, if it is present.
+func (r EntryRef) Value() protopacket.Option[uint32] {
+	return protopacket.ReadField(r, 2, protopacket.DecodeUint32)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r EntryRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2)
+}
+
+// Decode decodes the message.
+func (r EntryRef) Decode() Entry {
+	var v Entry
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r EntryRef) Buf() EntryBuf {
+	return EntryBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r EntryRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r EntryRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// EntryBuf owns the encoded bytes of a [Entry], which its setters change.
+type EntryBuf struct {
+	b []byte
+}
+
+// NewEntryBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewEntryBuf(b []byte) (EntryBuf, error) {
+	r, err := NewEntryRef(b)
+	if err != nil {
+		return EntryBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// EntryBufOf encodes the message into a buf.
+func EntryBufOf(v *Entry) (EntryBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return EntryBuf{}, err
+	}
+	return EntryBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *EntryBuf) Ref() EntryRef {
+	return EntryRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *EntryBuf) Decode() Entry {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *EntryBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *EntryBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetKey sets the field `key`, or removes it when it is absent.
+func (b *EntryBuf) SetKey(v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.String(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetValue sets the field `value`, or removes it when it is absent.
+func (b *EntryBuf) SetValue(v protopacket.Option[uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint32(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A message with list, array, map & set fields.
 //
 //	message Collections {
@@ -971,4 +1122,907 @@ func (v *Collections) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// CollectionsRef is a view of the encoded bytes of a [Collections], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type CollectionsRef []byte
+
+// NewCollectionsRef checks the bytes of a message like its decoding, & views them.
+func NewCollectionsRef(b []byte) (CollectionsRef, error) {
+	if err := CollectionsRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return CollectionsRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r CollectionsRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if s0 := b; len(s0) > 0 {
+				if _, err := protopacket.PackedCount(s0, 4); err != nil {
+					return err
+				}
+			}
+		case 2:
+			if s1 := b; len(s1) > 0 {
+				count1, err := protopacket.ListCount(s1)
+				if err != nil {
+					return err
+				}
+				for i1 := range count1 {
+					if err := protopacket.CheckString(protopacket.Element(s1[4:], count1, i1)); err != nil {
+						return err
+					}
+				}
+			}
+		case 3:
+			if s2 := b; len(s2) > 0 {
+				count2, err := protopacket.ListCount(s2)
+				if err != nil {
+					return err
+				}
+				for i2 := range count2 {
+					if err := EntryRef(protopacket.Element(s2[4:], count2, i2)).Validate(levels - 1); err != nil {
+						return err
+					}
+				}
+			}
+		case 4:
+			if err := protopacket.CheckLen(b, 6); err != nil {
+				return err
+			}
+		case 5:
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if err := protopacket.CheckBitArray(b, 10); err != nil {
+				return err
+			}
+		case 6:
+			s5 := b
+			if err := protopacket.CheckEnds(s5, 2); err != nil {
+				return err
+			}
+			for i5 := range 2 {
+				if err := protopacket.CheckString(protopacket.Element(s5, 2, i5)); err != nil {
+					return err
+				}
+			}
+		case 7:
+			if s6 := b; len(s6) > 0 {
+				keys6, values6, err := protopacket.MapKeys(s6)
+				if err != nil {
+					return err
+				}
+				var key6 []string
+				if s7 := keys6; len(s7) > 0 {
+					count7, err := protopacket.ListCount(s7)
+					if err != nil {
+						return err
+					}
+					key6 = make([]string, count7)
+					for i7 := range key6 {
+						if err := protopacket.DecodeString(protopacket.Element(s7[4:], count7, i7), &key6[i7]); err != nil {
+							return err
+						}
+					}
+				}
+				count6 := len(key6)
+				if err := protopacket.CheckLen(values6, count6*4); err != nil {
+					return err
+				}
+				if !protopacket.StrictlyIncreasing(key6, protopacket.Compare[string]) {
+					return protopacket.ErrInvalidMap
+				}
+			}
+		case 8:
+			if s8 := b; len(s8) > 0 {
+				keys8, values8, err := protopacket.MapKeys(s8)
+				if err != nil {
+					return err
+				}
+				var key8 []Entry
+				if s9 := keys8; len(s9) > 0 {
+					count9, err := protopacket.ListCount(s9)
+					if err != nil {
+						return err
+					}
+					key8 = make([]Entry, count9)
+					for i9 := range key8 {
+						if err := key8[i9].DecodePacket(protopacket.Element(s9[4:], count9, i9), levels-1); err != nil {
+							return err
+						}
+					}
+				}
+				count8 := len(key8)
+				if err := protopacket.CheckEnds(values8, count8); err != nil {
+					return err
+				}
+				for i8 := range count8 {
+					if err := EntryRef(protopacket.Element(values8, count8, i8)).Validate(levels - 1); err != nil {
+						return err
+					}
+				}
+				if !protopacket.StrictlyIncreasing(key8, func(a0, b0 Entry) int {
+					return protopacket.CompareEncoded(&a0, &b0)
+				}) {
+					return protopacket.ErrInvalidMap
+				}
+			}
+		case 9:
+			s10 := b
+			if err := protopacket.CheckEnds(s10, 2); err != nil {
+				return err
+			}
+			for i10 := range 2 {
+				if err := EntryRef(protopacket.Element(s10, 2, i10)).Validate(levels - 1); err != nil {
+					return err
+				}
+			}
+		case 10:
+			var set11 []Entry
+			if s12 := b; len(s12) > 0 {
+				count12, err := protopacket.ListCount(s12)
+				if err != nil {
+					return err
+				}
+				set11 = make([]Entry, count12)
+				for i12 := range set11 {
+					if err := set11[i12].DecodePacket(protopacket.Element(s12[4:], count12, i12), levels-1); err != nil {
+						return err
+					}
+				}
+			}
+			if !protopacket.StrictlyIncreasing(set11, func(a0, b0 Entry) int {
+				return protopacket.CompareEncoded(&a0, &b0)
+			}) {
+				return protopacket.ErrInvalidSet
+			}
+		}
+	}
+	return m.Err()
+}
+
+// One gets the field `one`, if it is present.
+func (r CollectionsRef) One() protopacket.Option[protopacket.ListRef[uint32]] {
+	return protopacket.ReadField(r, 1, func(b0 []byte) protopacket.ListRef[uint32] {
+		return protopacket.NewListRef(b0, 4, protopacket.DecodeUint32)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r CollectionsRef) Two() protopacket.Option[protopacket.ListRef[string]] {
+	return protopacket.ReadField(r, 2, func(b0 []byte) protopacket.ListRef[string] {
+		return protopacket.NewListRef(b0, protopacket.SizeVariable, protopacket.ReadString)
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r CollectionsRef) Three() protopacket.Option[protopacket.ListRef[EntryRef]] {
+	return protopacket.ReadField(r, 3, func(b0 []byte) protopacket.ListRef[EntryRef] {
+		return protopacket.NewListRef(b0, protopacket.SizeVariable, protopacket.ReadRef[EntryRef])
+	})
+}
+
+// Four gets the field `four`, if it is present.
+func (r CollectionsRef) Four() protopacket.Option[protopacket.ListRef[uint16]] {
+	return protopacket.ReadField(r, 4, func(b0 []byte) protopacket.ListRef[uint16] {
+		return protopacket.NewArrayRef(b0, 3, 2, protopacket.DecodeUint16)
+	})
+}
+
+// Five gets the field `five`, if it is present.
+func (r CollectionsRef) Five() protopacket.Option[protopacket.ListRef[bool]] {
+	return protopacket.ReadField(r, 5, func(b0 []byte) protopacket.ListRef[bool] {
+		return protopacket.NewArrayRef(b0, 10, protopacket.SizeBit, protopacket.ReadBool)
+	})
+}
+
+// Six gets the field `six`, if it is present.
+func (r CollectionsRef) Six() protopacket.Option[protopacket.ListRef[string]] {
+	return protopacket.ReadField(r, 6, func(b0 []byte) protopacket.ListRef[string] {
+		return protopacket.NewArrayRef(b0, 2, protopacket.SizeVariable, protopacket.ReadString)
+	})
+}
+
+// Seven gets the field `seven`, if it is present.
+func (r CollectionsRef) Seven() protopacket.Option[protopacket.MapRef[string, uint32]] {
+	return protopacket.ReadField(r, 7, func(b0 []byte) protopacket.MapRef[string, uint32] {
+		return protopacket.NewMapRef(b0, protopacket.SizeVariable, 4, protopacket.ReadString, protopacket.DecodeUint32, protopacket.Compare[string])
+	})
+}
+
+// Eight gets the field `eight`, if it is present.
+func (r CollectionsRef) Eight() protopacket.Option[protopacket.MapRef[Entry, EntryRef]] {
+	return protopacket.ReadField(r, 8, func(b0 []byte) protopacket.MapRef[Entry, EntryRef] {
+		return protopacket.NewMapRef(b0, protopacket.SizeVariable, protopacket.SizeVariable, func(b1 []byte) Entry {
+			return EntryRef(b1).Decode()
+		}, protopacket.ReadRef[EntryRef], func(a1, b1 Entry) int {
+			return protopacket.CompareEncoded(&a1, &b1)
+		})
+	})
+}
+
+// Nine gets the field `nine`, if it is present.
+func (r CollectionsRef) Nine() protopacket.Option[protopacket.ListRef[EntryRef]] {
+	return protopacket.ReadField(r, 9, func(b0 []byte) protopacket.ListRef[EntryRef] {
+		return protopacket.NewArrayRef(b0, 2, protopacket.SizeVariable, protopacket.ReadRef[EntryRef])
+	})
+}
+
+// Ten gets the field `ten`, if it is present.
+func (r CollectionsRef) Ten() protopacket.Option[protopacket.SetRef[Entry]] {
+	return protopacket.ReadField(r, 10, func(b0 []byte) protopacket.SetRef[Entry] {
+		return protopacket.NewSetRef(b0, protopacket.SizeVariable, func(b1 []byte) Entry {
+			return EntryRef(b1).Decode()
+		}, func(a1, b1 Entry) int {
+			return protopacket.CompareEncoded(&a1, &b1)
+		})
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r CollectionsRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+}
+
+// Decode decodes the message.
+func (r CollectionsRef) Decode() Collections {
+	var v Collections
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r CollectionsRef) Buf() CollectionsBuf {
+	return CollectionsBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r CollectionsRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r CollectionsRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// CollectionsBuf owns the encoded bytes of a [Collections], which its setters change.
+type CollectionsBuf struct {
+	b []byte
+}
+
+// NewCollectionsBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewCollectionsBuf(b []byte) (CollectionsBuf, error) {
+	r, err := NewCollectionsRef(b)
+	if err != nil {
+		return CollectionsBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// CollectionsBufOf encodes the message into a buf.
+func CollectionsBufOf(v *Collections) (CollectionsBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return CollectionsBuf{}, err
+	}
+	return CollectionsBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *CollectionsBuf) Ref() CollectionsRef {
+	return CollectionsRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *CollectionsBuf) Decode() Collections {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *CollectionsBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *CollectionsBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetOne sets the field `one`, or removes it when it is absent.
+func (b *CollectionsBuf) SetOne(v protopacket.Option[[]uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		for i0 := range v.Value {
+			e.Uint32(v.Value[i0])
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwo sets the field `two`, or removes it when it is absent.
+func (b *CollectionsBuf) SetTwo(v protopacket.Option[[]string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if count0 := len(v.Value); count0 > 0 {
+			start0 := e.Len()
+			e.Count(count0)
+			ends0 := e.Reserve(4 * (count0 - 1))
+			for i0 := range count0 {
+				if i0 > 0 {
+					e.End(ends0, i0-1)
+				}
+				e.String(v.Value[i0])
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThree sets the field `three`, or removes it when it is absent.
+func (b *CollectionsBuf) SetThree(v protopacket.Option[[]Entry]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		if count0 := len(v.Value); count0 > 0 {
+			start0 := e.Len()
+			e.Count(count0)
+			ends0 := e.Reserve(4 * (count0 - 1))
+			for i0 := range count0 {
+				if i0 > 0 {
+					e.End(ends0, i0-1)
+				}
+				v.Value[i0].EncodePacket(e)
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFour sets the field `four`, or removes it when it is absent.
+func (b *CollectionsBuf) SetFour(v protopacket.Option[[3]uint16]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		for i0 := range v.Value {
+			e.Uint16(v.Value[i0])
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFive sets the field `five`, or removes it when it is absent.
+func (b *CollectionsBuf) SetFive(v protopacket.Option[[10]bool]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.BitArray(v.Value[:])
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSix sets the field `six`, or removes it when it is absent.
+func (b *CollectionsBuf) SetSix(v protopacket.Option[[2]string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		ends0 := e.Reserve(4)
+		for i0 := range v.Value {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			e.String(v.Value[i0])
+		}
+		e.Limit(ends0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 6, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSeven sets the field `seven`, or removes it when it is absent.
+func (b *CollectionsBuf) SetSeven(v protopacket.Option[map[string]uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		ents0, ok0 := protopacket.SortedEntries(v.Value, protopacket.Compare[string])
+		if !ok0 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count0 := len(ents0); count0 > 0 {
+			start0 := e.Reserve(4)
+			if count1 := count0; count1 > 0 {
+				start1 := e.Len()
+				e.Count(count1)
+				ends1 := e.Reserve(4 * (count1 - 1))
+				for i1 := range count1 {
+					if i1 > 0 {
+						e.End(ends1, i1-1)
+					}
+					e.String(ents0[i1].Key)
+				}
+				e.Limit(start1)
+			}
+			e.End(start0, 0)
+			for i0 := range ents0 {
+				e.Uint32(ents0[i0].Value)
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 7, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetEight sets the field `eight`, or removes it when it is absent.
+func (b *CollectionsBuf) SetEight(v protopacket.Option[[]protopacket.Entry[Entry, Entry]]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		ents0, ok0 := protopacket.SortEntries(v.Value, func(a0, b0 Entry) int {
+			return protopacket.CompareEncoded(&a0, &b0)
+		})
+		if !ok0 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count0 := len(ents0); count0 > 0 {
+			start0 := e.Reserve(4)
+			if count1 := count0; count1 > 0 {
+				start1 := e.Len()
+				e.Count(count1)
+				ends1 := e.Reserve(4 * (count1 - 1))
+				for i1 := range count1 {
+					if i1 > 0 {
+						e.End(ends1, i1-1)
+					}
+					ents0[i1].Key.EncodePacket(e)
+				}
+				e.Limit(start1)
+			}
+			e.End(start0, 0)
+			ends0 := e.Reserve(4 * (count0 - 1))
+			for i0 := range ents0 {
+				if i0 > 0 {
+					e.End(ends0, i0-1)
+				}
+				ents0[i0].Value.EncodePacket(e)
+			}
+			e.Limit(start0)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 8, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNine sets the field `nine`, or removes it when it is absent.
+func (b *CollectionsBuf) SetNine(v *[2]Entry) error {
+	e := protopacket.FieldEncoder(nil)
+	if v != nil {
+		ends0 := e.Reserve(4)
+		for i0 := range *v {
+			if i0 > 0 {
+				e.End(ends0, i0-1)
+			}
+			(*v)[i0].EncodePacket(e)
+		}
+		e.Limit(ends0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 9, value, v != nil)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTen sets the field `ten`, or removes it when it is absent.
+func (b *CollectionsBuf) SetTen(v protopacket.Option[[]Entry]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		order0, ok0 := protopacket.Order(len(v.Value), func(i, j int) int {
+			return protopacket.CompareEncoded(&v.Value[i], &v.Value[j])
+		})
+		if !ok0 {
+			e.Fail(protopacket.ErrInvalidSet)
+		}
+		if count1 := len(v.Value); count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				v.Value[protopacket.At(order0, i1)].EncodePacket(e)
+			}
+			e.Limit(start1)
+		}
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 10, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// CollectionsBuilder has the fields of a [Collections], to encode the message without making one.
+//
+// A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)
+type CollectionsBuilder struct {
+	// A list of fixed-size elements.
+	One protopacket.Option[protopacket.Elements[uint32]]
+
+	// A list of variable-size elements.
+	Two protopacket.Option[protopacket.Elements[string]]
+
+	// A list of messages.
+	Three protopacket.Option[protopacket.Elements[Entry]]
+
+	// An array of fixed-size elements.
+	Four protopacket.Option[[3]uint16]
+
+	// An array of `bool` elements.
+	Five protopacket.Option[[10]bool]
+
+	// An array of variable-size elements.
+	Six protopacket.Option[[2]string]
+
+	// A map.
+	Seven protopacket.Option[protopacket.Entries[string, uint32]]
+
+	// A map of message keys & values.
+	Eight protopacket.Option[protopacket.Entries[Entry, Entry]]
+
+	// A boxed array of messages.
+	Nine *[2]Entry
+
+	// A set of messages.
+	Ten protopacket.Option[protopacket.Elements[Entry]]
+
+	// The fields of tags the schema doesn't have.
+	UnknownFields protopacket.UnknownFields
+}
+
+// MarshalBinary encodes the message.
+func (v *CollectionsBuilder) MarshalBinary() ([]byte, error) {
+	return protopacket.Marshal(v)
+}
+
+// AppendBinary appends the encoding of the message to the bytes.
+func (v *CollectionsBuilder) AppendBinary(b []byte) ([]byte, error) {
+	return protopacket.AppendBinary(b, v)
+}
+
+// EncodePacket writes the message, with its unknown fields.
+func (v *CollectionsBuilder) EncodePacket(e *protopacket.Encoder) {
+	if !e.Enter() {
+		return
+	}
+	var tags [10]uint16
+	n := 0
+	if v.One.Valid {
+		tags[n] = 1
+		n++
+	}
+	if v.Two.Valid {
+		tags[n] = 2
+		n++
+	}
+	if v.Three.Valid {
+		tags[n] = 3
+		n++
+	}
+	if v.Four.Valid {
+		tags[n] = 4
+		n++
+	}
+	if v.Five.Valid {
+		tags[n] = 5
+		n++
+	}
+	if v.Six.Valid {
+		tags[n] = 6
+		n++
+	}
+	if v.Seven.Valid {
+		tags[n] = 7
+		n++
+	}
+	if v.Eight.Valid {
+		tags[n] = 8
+		n++
+	}
+	if v.Nine != nil {
+		tags[n] = 9
+		n++
+	}
+	if v.Ten.Valid {
+		tags[n] = 10
+		n++
+	}
+	m := e.Message(tags[:n], v.UnknownFields)
+	if v.One.Valid {
+		m.Field(1)
+		for i0 := range protopacket.Len(v.One.Value) {
+			el0 := v.One.Value.At(i0)
+			e.Uint32(el0)
+		}
+	}
+	if v.Two.Valid {
+		m.Field(2)
+		if count1 := protopacket.Len(v.Two.Value); count1 > 0 {
+			start1 := e.Len()
+			e.Count(count1)
+			ends1 := e.Reserve(4 * (count1 - 1))
+			for i1 := range count1 {
+				if i1 > 0 {
+					e.End(ends1, i1-1)
+				}
+				el1 := v.Two.Value.At(i1)
+				e.String(el1)
+			}
+			e.Limit(start1)
+		}
+	}
+	if v.Three.Valid {
+		m.Field(3)
+		if count2 := protopacket.Len(v.Three.Value); count2 > 0 {
+			start2 := e.Len()
+			e.Count(count2)
+			ends2 := e.Reserve(4 * (count2 - 1))
+			for i2 := range count2 {
+				if i2 > 0 {
+					e.End(ends2, i2-1)
+				}
+				el2 := v.Three.Value.At(i2)
+				el2.EncodePacket(e)
+			}
+			e.Limit(start2)
+		}
+	}
+	if v.Four.Valid {
+		m.Field(4)
+		for i3 := range v.Four.Value {
+			e.Uint16(v.Four.Value[i3])
+		}
+	}
+	if v.Five.Valid {
+		m.Field(5)
+		e.BitArray(v.Five.Value[:])
+	}
+	if v.Six.Valid {
+		m.Field(6)
+		ends5 := e.Reserve(4)
+		for i5 := range v.Six.Value {
+			if i5 > 0 {
+				e.End(ends5, i5-1)
+			}
+			e.String(v.Six.Value[i5])
+		}
+		e.Limit(ends5)
+	}
+	if v.Seven.Valid {
+		m.Field(7)
+		count6 := protopacket.Len(v.Seven.Value)
+		compare6 := protopacket.Compare[string]
+		order6, ok6 := protopacket.Order(count6, func(i, j int) int {
+			return compare6(v.Seven.Value.Key(i), v.Seven.Value.Key(j))
+		})
+		if !ok6 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count6 > 0 {
+			start6 := e.Reserve(4)
+			if count7 := count6; count7 > 0 {
+				start7 := e.Len()
+				e.Count(count7)
+				ends7 := e.Reserve(4 * (count7 - 1))
+				for i7 := range count7 {
+					if i7 > 0 {
+						e.End(ends7, i7-1)
+					}
+					el7 := v.Seven.Value.Key(protopacket.At(order6, i7))
+					e.String(el7)
+				}
+				e.Limit(start7)
+			}
+			e.End(start6, 0)
+			for i6 := range count6 {
+				el6 := v.Seven.Value.Value(protopacket.At(order6, i6))
+				e.Uint32(el6)
+			}
+			e.Limit(start6)
+		}
+	}
+	if v.Eight.Valid {
+		m.Field(8)
+		count8 := protopacket.Len(v.Eight.Value)
+		compare8 := func(a0, b0 Entry) int {
+			return protopacket.CompareEncoded(&a0, &b0)
+		}
+		order8, ok8 := protopacket.Order(count8, func(i, j int) int {
+			return compare8(v.Eight.Value.Key(i), v.Eight.Value.Key(j))
+		})
+		if !ok8 {
+			e.Fail(protopacket.ErrInvalidMap)
+		}
+		if count8 > 0 {
+			start8 := e.Reserve(4)
+			if count9 := count8; count9 > 0 {
+				start9 := e.Len()
+				e.Count(count9)
+				ends9 := e.Reserve(4 * (count9 - 1))
+				for i9 := range count9 {
+					if i9 > 0 {
+						e.End(ends9, i9-1)
+					}
+					el9 := v.Eight.Value.Key(protopacket.At(order8, i9))
+					el9.EncodePacket(e)
+				}
+				e.Limit(start9)
+			}
+			e.End(start8, 0)
+			ends8 := e.Reserve(4 * (count8 - 1))
+			for i8 := range count8 {
+				if i8 > 0 {
+					e.End(ends8, i8-1)
+				}
+				el8 := v.Eight.Value.Value(protopacket.At(order8, i8))
+				el8.EncodePacket(e)
+			}
+			e.Limit(start8)
+		}
+	}
+	if v.Nine != nil {
+		m.Field(9)
+		ends10 := e.Reserve(4)
+		for i10 := range *v.Nine {
+			if i10 > 0 {
+				e.End(ends10, i10-1)
+			}
+			(*v.Nine)[i10].EncodePacket(e)
+		}
+		e.Limit(ends10)
+	}
+	if v.Ten.Valid {
+		m.Field(10)
+		count11 := protopacket.Len(v.Ten.Value)
+		compare11 := func(a0, b0 Entry) int {
+			return protopacket.CompareEncoded(&a0, &b0)
+		}
+		order11, ok11 := protopacket.Order(count11, func(i, j int) int {
+			return compare11(v.Ten.Value.At(i), v.Ten.Value.At(j))
+		})
+		if !ok11 {
+			e.Fail(protopacket.ErrInvalidSet)
+		}
+		if count12 := count11; count12 > 0 {
+			start12 := e.Len()
+			e.Count(count12)
+			ends12 := e.Reserve(4 * (count12 - 1))
+			for i12 := range count12 {
+				if i12 > 0 {
+					e.End(ends12, i12-1)
+				}
+				el12 := v.Ten.Value.At(protopacket.At(order11, i12))
+				el12.EncodePacket(e)
+			}
+			e.Limit(start12)
+		}
+	}
+	m.End()
+	e.Exit()
+}
+
+// CollectionsBuilderOf gets the builder of the message, which reads its fields.
+func CollectionsBuilderOf(v *Collections) CollectionsBuilder {
+	var b CollectionsBuilder
+	b.One = protopacket.MapOption(v.One, func(e0 []uint32) protopacket.Elements[uint32] {
+		return protopacket.Slice[uint32](e0)
+	})
+	b.Two = protopacket.MapOption(v.Two, func(e0 []string) protopacket.Elements[string] {
+		return protopacket.Slice[string](e0)
+	})
+	b.Three = protopacket.MapOption(v.Three, func(e0 []Entry) protopacket.Elements[Entry] {
+		return protopacket.Slice[Entry](e0)
+	})
+	b.Four = v.Four
+	b.Five = v.Five
+	b.Six = v.Six
+	b.Seven = protopacket.MapOption(v.Seven, func(e0 map[string]uint32) protopacket.Entries[string, uint32] {
+		return protopacket.EntriesOf(e0)
+	})
+	b.Eight = protopacket.MapOption(v.Eight, func(e0 []protopacket.Entry[Entry, Entry]) protopacket.Entries[Entry, Entry] {
+		return protopacket.EntrySlice[Entry, Entry](e0)
+	})
+	b.Nine = v.Nine
+	b.Ten = protopacket.MapOption(v.Ten, func(e0 []Entry) protopacket.Elements[Entry] {
+		return protopacket.Slice[Entry](e0)
+	})
+	b.UnknownFields = v.UnknownFields
+	return b
 }

@@ -31,12 +31,12 @@ import io.github.protopacket.json.JsonWriter
  */
 class MessageFields(
     /** A message field. */
-    val one: Label,
+    override val one: Label,
     /** An optional message field. */
-    val two: Label? = null,
+    override val two: Label? = null,
     /** A fixed-size field, after the message fields. */
-    val three: Int,
-) : Packet, Comparable<MessageFields> {
+    override val three: Int,
+) : Packet, Comparable<MessageFields>, MessageFieldsView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(
         one: Label = this.one,
@@ -121,7 +121,15 @@ class MessageFields(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<MessageFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<MessageFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    MessageFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

@@ -9,6 +9,8 @@
 namespace boxing {
 
 struct Point;
+class PointRef;
+class BoxedFieldsBuf;
 
 /// A struct with boxed fields.
 ///
@@ -53,6 +55,192 @@ inline bool operator==(const BoxedFields& a, const BoxedFields& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const BoxedFields& a, const BoxedFields& b);
 
+/// A view of an encoded `BoxedFields`, whose bytes were checked like decoding.
+class BoxedFieldsRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BoxedFieldsRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BoxedFieldsRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `BoxedFields`.
+    BoxedFields decode() const;
+
+    /// Copies the bytes to a buf.
+    BoxedFieldsBuf to_buf() const;
+
+    /// A boxed struct field.
+    ::boxing::PointRef one() const noexcept;
+
+    /// An optional boxed struct field.
+    std::optional<::boxing::PointRef> two() const noexcept;
+
+    /// A boxed array field.
+    proto_packet::ListRef<proto_packet::codec::U16> three() const noexcept;
+
+    /// An optional boxed array field.
+    std::optional<proto_packet::ListRef<proto_packet::codec::String>> four() const noexcept;
+
+    /// A boxed enum field.
+    ::boxing::Color five() const noexcept;
+
+private:
+    friend class proto_packet::Result<BoxedFieldsRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    BoxedFieldsRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `BoxedFields` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class BoxedFieldsMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BoxedFieldsMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BoxedFieldsMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    BoxedFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `BoxedFields`.
+    BoxedFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(::boxing::Color value);
+
+private:
+    friend class proto_packet::Result<BoxedFieldsMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    BoxedFieldsMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `BoxedFields` that owns its bytes, which were checked like decoding.
+class BoxedFieldsBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<BoxedFieldsBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `BoxedFields`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<BoxedFieldsBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    BoxedFieldsBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    BoxedFieldsRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    BoxedFieldsMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `BoxedFields`.
+    BoxedFields decode() const;
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(::boxing::Color value);
+
+private:
+    friend class proto_packet::Result<BoxedFieldsBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    BoxedFieldsBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `BoxedFields` to encode, whose values can be borrowed.
+struct BoxedFieldsBuilder {
+    /// A boxed struct field.
+    std::reference_wrapper<const ::boxing::Point> one;
+
+    /// An optional boxed struct field.
+    std::optional<std::reference_wrapper<const ::boxing::Point>> two;
+
+    /// A boxed array field.
+    proto_packet::build::List<std::uint16_t> three;
+
+    /// An optional boxed array field.
+    std::optional<proto_packet::build::List<std::string_view>> four;
+
+    /// A boxed enum field.
+    ::boxing::Color five = ::boxing::Color::Red;
+};
+
 } // namespace boxing
 
 namespace proto_packet::codec {
@@ -61,12 +249,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::boxing::BoxedFields> : Traits {
     using Value = ::boxing::BoxedFields;
+    using Ref = ::boxing::BoxedFieldsRef;
+    using Builder = ::boxing::BoxedFieldsBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

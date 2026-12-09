@@ -19,6 +19,96 @@ inline std::strong_ordering operator<=>(const VersionTwo& a, const VersionTwo& b
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::versions::VersionTwo>>(a, b);
 }
 
+inline proto_packet::Result<VersionTwoRef> VersionTwoRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::versions::VersionTwo>, VersionTwoRef>(bytes);
+}
+
+inline VersionTwo VersionTwoRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::versions::VersionTwo>>(encoded_);
+}
+
+inline VersionTwoBuf VersionTwoRef::to_buf() const {
+    return proto_packet::codec::copied_buf<VersionTwoBuf>(encoded_);
+}
+
+inline std::optional<bool> VersionTwoRef::is_new() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::Bool>(encoded_, 1);
+}
+
+inline std::optional<std::uint32_t> VersionTwoRef::id() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U32>(encoded_, 2);
+}
+
+inline std::optional<float> VersionTwoRef::score() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::F32>(encoded_, 3);
+}
+
+inline std::optional<std::string_view> VersionTwoRef::name() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 4);
+}
+
+inline std::optional<proto_packet::ListRef<proto_packet::codec::String>> VersionTwoRef::notes() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::List<proto_packet::codec::String>>(encoded_, 5);
+}
+
+inline proto_packet::UnknownFieldsRef VersionTwoRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::versions::VersionTwo>::tags};
+}
+
+inline proto_packet::Result<VersionTwoBuf> VersionTwoBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::versions::VersionTwo>, VersionTwoBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<VersionTwoBuf> VersionTwoBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::versions::VersionTwo>, VersionTwoBuf>(source);
+}
+
+inline VersionTwo VersionTwoBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error VersionTwoBuf::set_is_new(bool value) {
+    return proto_packet::codec::set_field<proto_packet::codec::Bool>(encoded_, 1, value);
+}
+
+inline void VersionTwoBuf::clear_is_new() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error VersionTwoBuf::set_id(std::uint32_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U32>(encoded_, 2, value);
+}
+
+inline void VersionTwoBuf::clear_id() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline proto_packet::Error VersionTwoBuf::set_score(float value) {
+    return proto_packet::codec::set_field<proto_packet::codec::F32>(encoded_, 3, value);
+}
+
+inline void VersionTwoBuf::clear_score() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
+inline proto_packet::Error VersionTwoBuf::set_name(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 4, value);
+}
+
+inline void VersionTwoBuf::clear_name() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
+template <typename S>
+proto_packet::Error VersionTwoBuf::set_notes(const S& value) {
+    return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::String>>(encoded_, 5, value);
+}
+
+inline void VersionTwoBuf::clear_notes() {
+    proto_packet::codec::clear_field(encoded_, 5);
+}
+
 } // namespace messages::versions
 
 namespace proto_packet::codec {
@@ -205,6 +295,93 @@ inline Error Type<::messages::versions::VersionTwo>::read_json(JsonReader& in, V
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::versions::VersionTwo>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1: {
+                return check_value<Bool>(field, levels);
+            }
+            case 2: {
+                return check_value<U32>(field, levels);
+            }
+            case 3: {
+                return check_value<F32>(field, levels);
+            }
+            case 4: {
+                return check_value<String>(field, levels);
+            }
+            case 5: {
+                return check_value<List<String>>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.is_new) {
+        if (const Error error = measure_source<Bool>(*value.is_new, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.id) {
+        if (const Error error = measure_source<U32>(*value.id, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.score) {
+        if (const Error error = measure_source<F32>(*value.score, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.name) {
+        if (const Error error = measure_source<String>(*value.name, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.notes) {
+        if (const Error error = measure_source<List<String>>(*value.notes, size.add(5), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::versions::VersionTwo>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.is_new.has_value());
+    writer.add(2, value.id.has_value());
+    writer.add(3, value.score.has_value());
+    writer.add(4, value.name.has_value());
+    writer.add(5, value.notes.has_value());
+    writer.start();
+    if (value.is_new) {
+        writer.end(write_source<Bool>(*value.is_new, writer.begin(1)));
+    }
+    if (value.id) {
+        writer.end(write_source<U32>(*value.id, writer.begin(2)));
+    }
+    if (value.score) {
+        writer.end(write_source<F32>(*value.score, writer.begin(3)));
+    }
+    if (value.name) {
+        writer.end(write_source<String>(*value.name, writer.begin(4)));
+    }
+    if (value.notes) {
+        writer.end(write_source<List<String>>(*value.notes, writer.begin(5)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.Arrays;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ArrayFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>
+public sealed partial class ArrayFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>, global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView
 {
     /// <summary>
     /// An array of fixed-size elements.
@@ -76,6 +76,15 @@ public sealed partial class ArrayFields : global::System.IEquatable<global::Prot
     /// An optional array of variable-size elements.
     /// </summary>
     public byte[][]? Eight { get; set; }
+
+    global::System.Collections.Generic.IReadOnlyList<float> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<bool> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Four => new global::ProtoPacket.ViewList<byte[], global::System.ReadOnlyMemory<byte>>(Four, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<ushort>? global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Five => Five;
+    global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<uint>> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Six => Six;
+    global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Seven => Seven;
+    global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>? global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Eight => Eight is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>)new global::ProtoPacket.ViewList<byte[], global::System.ReadOnlyMemory<byte>>(v0, static e1 => e1) : null;
 
     /// <summary>
     /// Encodes the value.
@@ -217,7 +226,7 @@ public sealed partial class ArrayFields : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="ArrayFields"/>.
 /// </summary>
-public readonly struct ArrayFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>
+public readonly struct ArrayFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Arrays.ArrayFields, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -270,6 +279,34 @@ public readonly struct ArrayFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             Seven = global::ProtoPacket.Codecs.ArrayCodec<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.Read(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 1), levels),
             Eight = global::ProtoPacket.Codecs.NullableCodec<byte[][], global::ProtoPacket.Codecs.ArrayCodec<byte[], global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.Digit2>>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 2), (bits0 & 0x02) != 0, levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 44);
+        global::System.ReadOnlySpan<byte> tail = source[44..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 3);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[43], 2);
+        global::ProtoPacket.Codecs.ArrayRefCodec<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, global::ProtoPacket.Codecs.Digit3>.Validate(source.Slice(0, 12), levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>.Validate(source.Slice(12, 1), levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Codecs.Digit2>.Validate(source.Slice(13, 16), levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>.Validate(source.Slice(29, 6), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<ushort[], global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit4>>(source.Slice(35, 8), (source[43] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.ListRefCodec<uint[], global::ProtoPacket.ListRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.Codecs.Digit2>>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 0), levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.Validate(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 1), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<byte[][], global::ProtoPacket.ListRef<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec>, global::ProtoPacket.Codecs.ArrayRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.Digit2>>(global::ProtoPacket.Codecs.Ends.Value(tail, 3, 2), (source[43] & 0x02) != 0, levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef(source);
     }
 
     /// <summary>
@@ -470,4 +507,519 @@ public readonly struct ArrayFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             Eight = field7.IsSet ? field7.Value : null,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="ArrayFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ArrayFieldsRef : global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ArrayFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// An array of fixed-size elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>> One => global::ProtoPacket.Codecs.ArrayRefCodec<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>, global::ProtoPacket.Codecs.Digit3>.ReadRef(_bytes.Slice(0, 12));
+
+    /// <summary>
+    /// An array of `bool` elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>> Two => global::ProtoPacket.Codecs.ArrayRefCodec<bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes.Slice(12, 1));
+
+    /// <summary>
+    /// An array of structs.
+    /// </summary>
+    public global::ProtoPacket.ListRef<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec> Three => global::ProtoPacket.Codecs.ArrayRefCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes.Slice(13, 16));
+
+    /// <summary>
+    /// An array of arrays.
+    /// </summary>
+    public global::ProtoPacket.ListRef<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>> Four => global::ProtoPacket.Codecs.ArrayRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>.ReadRef(_bytes.Slice(29, 6));
+
+    /// <summary>
+    /// An optional array.
+    /// </summary>
+    public global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>? Five => (_bytes.Span[43] & 0x01) != 0 ? global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit4>.ReadRef(_bytes.Slice(35, 8)) : null;
+
+    /// <summary>
+    /// A list of arrays.
+    /// </summary>
+    public global::ProtoPacket.ListRef<uint[], global::ProtoPacket.ListRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.Codecs.Digit2>> Six => global::ProtoPacket.Codecs.ListRefCodec<uint[], global::ProtoPacket.ListRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>, global::ProtoPacket.Codecs.ArrayRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.Codecs.Digit2>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[44..], 3, 0));
+
+    /// <summary>
+    /// An array of variable-size elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec> Seven => global::ProtoPacket.Codecs.ArrayRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[44..], 3, 1));
+
+    /// <summary>
+    /// An optional array of variable-size elements.
+    /// </summary>
+    public global::ProtoPacket.ListRef<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec>? Eight => (_bytes.Span[43] & 0x02) != 0 ? global::ProtoPacket.Codecs.ArrayRefCodec<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[44..], 3, 2)) : null;
+
+    global::System.Collections.Generic.IReadOnlyList<float> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.One => One;
+    global::System.Collections.Generic.IReadOnlyList<bool> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Three => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.IPointView>(Three, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Four => Four;
+    global::System.Collections.Generic.IReadOnlyList<ushort>? global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Five => Five;
+    global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<uint>> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Six => new global::ProtoPacket.ViewList<global::ProtoPacket.ListRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>, global::System.Collections.Generic.IReadOnlyList<uint>>(Six, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Seven => Seven;
+    global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>? global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Eight => Eight;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Arrays.ArrayFields, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Arrays.ArrayFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Arrays.ArrayFields, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="ArrayFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ArrayFieldsBuf : global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ArrayFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::System.Collections.Generic.IReadOnlyList<float> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.One => AsRef().One;
+    global::System.Collections.Generic.IReadOnlyList<bool> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Nested.IPointView> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Three => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Nested.IPointView>(AsRef().Three, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Four => AsRef().Four;
+    global::System.Collections.Generic.IReadOnlyList<ushort>? global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Five => AsRef().Five;
+    global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<uint>> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Six => new global::ProtoPacket.ViewList<global::ProtoPacket.ListRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>>, global::System.Collections.Generic.IReadOnlyList<uint>>(AsRef().Six, static e0 => e0);
+    global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Seven => AsRef().Seven;
+    global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>? global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Eight => AsRef().Eight;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ArrayFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Arrays.ArrayFields, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsCodec>(bytes);
+        return new ArrayFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ArrayFieldsBuf From(global::ProtoPacket.Test.Structs.Arrays.ArrayFields value)
+    {
+        return new ArrayFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Arrays.ArrayFields, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ArrayFieldsBuf From(global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef value)
+    {
+        return new ArrayFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Arrays.ArrayFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Arrays.ArrayFields, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(float[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float[], global::ProtoPacket.Codecs.ArrayCodec<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit3>>(new global::System.Span<byte>(_bytes, 0, 12), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(bool[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 12, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Test.Structs.Nested.Point[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Nested.Point[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 13, 16), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(byte[][] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte[][], global::ProtoPacket.Codecs.ArrayCodec<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 29, 6), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(ushort[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit4>>(new global::System.Span<byte>(_bytes, 35, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 43, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 35, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 43, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSix(global::System.Collections.Generic.List<uint[]> value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<uint[]>, global::ProtoPacket.Codecs.ListCodec<uint[], global::ProtoPacket.Codecs.ArrayCodec<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>>>(ref _bytes, 44, 3, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSeven(string[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetEntry<string[], global::ProtoPacket.Codecs.ArrayCodec<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>(ref _bytes, 44, 3, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEight(byte[][]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<byte[][], global::ProtoPacket.Codecs.ArrayCodec<byte[], global::ProtoPacket.Codecs.BytesCodec, global::ProtoPacket.Codecs.Digit2>>(ref _bytes, 44, 3, 2, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 43, 1, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 44, 3, 2);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 43, 1, false);
+        }
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="ArrayFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct ArrayFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ArrayFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Arrays.ArrayFields, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(float[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<float[], global::ProtoPacket.Codecs.ArrayCodec<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit3>>(_bytes.Span.Slice(0, 12), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(bool[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(12, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(global::ProtoPacket.Test.Structs.Nested.Point[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Nested.Point[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(13, 16), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(byte[][] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte[][], global::ProtoPacket.Codecs.ArrayCodec<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(29, 6), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(ushort[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit4>>(_bytes.Span.Slice(35, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 43, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(35, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 43, 0, false);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="ArrayFields"/>, from the values of the program.
+/// </summary>
+public readonly struct ArrayFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder>
+{
+    /// <summary>
+    /// An array of fixed-size elements.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit3> One { get; init; }
+
+    /// <summary>
+    /// An array of `bool` elements.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit2> Two { get; init; }
+
+    /// <summary>
+    /// An array of structs.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Codecs.Digit2> Three { get; init; }
+
+    /// <summary>
+    /// An array of arrays.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2> Four { get; init; }
+
+    /// <summary>
+    /// An optional array.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit4>? Five { get; init; }
+
+    /// <summary>
+    /// A list of arrays.
+    /// </summary>
+    public required global::ProtoPacket.BuildList<global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>> Six { get; init; }
+
+    /// <summary>
+    /// An array of variable-size elements.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2> Seven { get; init; }
+
+    /// <summary>
+    /// An optional array of variable-size elements.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesEncoder, global::ProtoPacket.Codecs.Digit2>? Eight { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder From(global::ProtoPacket.Test.Structs.Arrays.ArrayFields value)
+    {
+        return new global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder
+        {
+            One = global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit3>.Of(value.One),
+            Two = global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit2>.Of(value.Two),
+            Three = global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Codecs.Digit2>.Map(value.Three, static x2_0 => global::ProtoPacket.Test.Structs.Nested.PointBuilder.From(x2_0)),
+            Four = global::ProtoPacket.BuildArray<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>.Map(value.Four, static x3_0 => x3_0),
+            Five = value.Five is { } x4_0 ? global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit4>.Of(x4_0) : null,
+            Six = global::ProtoPacket.BuildList<global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>>.Map(value.Six, static x5_0 => global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>.Of(x5_0)),
+            Seven = global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.Of(value.Seven),
+            Eight = value.Eight is { } x7_0 ? global::ProtoPacket.BuildArray<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesEncoder, global::ProtoPacket.Codecs.Digit2>.Map(x7_0, static x7_1 => x7_1) : null,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<float, global::ProtoPacket.Codecs.F32Codec, global::ProtoPacket.Codecs.Digit3>>(ref writer, value.One, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit2>>(ref writer, value.Two, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Codecs.Digit2>>(ref writer, value.Three, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.ByteArrayEncoder<global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit2>>(ref writer, value.Four, levels);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit4>>.WriteField(ref writer, value.Five, levels);
+        int bits0 = 0;
+        bits0 |= value.Five is not null ? 0x01 : 0;
+        bits0 |= value.Eight is not null ? 0x02 : 0;
+        writer.WriteByte((byte)bits0);
+        int ends = writer.Position;
+        writer.WriteZeros(8);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildList<global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>>, global::ProtoPacket.BuildList<global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>>>(ref writer, value.Six, levels);
+        writer.SetEnd(ends, 0);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>(ref writer, value.Seven, levels);
+        writer.SetEnd(ends, 1);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.BuildArray<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesEncoder, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.Codecs.BytesEncoder, global::ProtoPacket.Codecs.Digit2>>.WriteField(ref writer, value.Eight, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="ArrayFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IArrayFieldsView
+{
+    /// <summary>
+    /// An array of fixed-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<float> One { get; }
+
+    /// <summary>
+    /// An array of `bool` elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<bool> Two { get; }
+
+    /// <summary>
+    /// An array of structs.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Nested.IPointView> Three { get; }
+
+    /// <summary>
+    /// An array of arrays.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>> Four { get; }
+
+    /// <summary>
+    /// An optional array.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<ushort>? Five { get; }
+
+    /// <summary>
+    /// A list of arrays.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<uint>> Six { get; }
+
+    /// <summary>
+    /// An array of variable-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<string> Seven { get; }
+
+    /// <summary>
+    /// An optional array of variable-size elements.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>? Eight { get; }
 }

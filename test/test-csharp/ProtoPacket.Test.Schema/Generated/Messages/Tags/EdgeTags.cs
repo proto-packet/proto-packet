@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Messages.Tags;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class EdgeTags : global::System.IEquatable<global::ProtoPacket.Test.Messages.Tags.EdgeTags>, global::System.IComparable<global::ProtoPacket.Test.Messages.Tags.EdgeTags>
+public sealed partial class EdgeTags : global::System.IEquatable<global::ProtoPacket.Test.Messages.Tags.EdgeTags>, global::System.IComparable<global::ProtoPacket.Test.Messages.Tags.EdgeTags>, global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -35,6 +35,9 @@ public sealed partial class EdgeTags : global::System.IEquatable<global::ProtoPa
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    uint? global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView.Min => Min;
+    uint? global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView.Max => Max;
 
     /// <summary>
     /// Encodes the value.
@@ -176,7 +179,7 @@ public sealed partial class EdgeTags : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="EdgeTags"/>.
 /// </summary>
-public readonly struct EdgeTagsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Messages.Tags.EdgeTags>
+public readonly struct EdgeTagsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Messages.Tags.EdgeTags, global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -235,6 +238,35 @@ public readonly struct EdgeTagsCodec : global::ProtoPacket.Codecs.ICodec<global:
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                    break;
+                case 65535:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef(source);
     }
 
     /// <summary>
@@ -342,4 +374,284 @@ public readonly struct EdgeTagsCodec : global::ProtoPacket.Codecs.ICodec<global:
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="EdgeTags"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct EdgeTagsRef : global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 65535];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal EdgeTagsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The field with the smallest tag number.
+    /// </summary>
+    public uint? Min => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// The field with the largest tag number.
+    /// </summary>
+    public uint? Max => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 65535, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    uint? global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView.Min => Min;
+    uint? global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView.Max => Max;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Messages.Tags.EdgeTags, global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef, global::ProtoPacket.Test.Messages.Tags.EdgeTagsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Tags.EdgeTags Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Tags.EdgeTags, global::ProtoPacket.Test.Messages.Tags.EdgeTagsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="EdgeTags"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class EdgeTagsBuf : global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private EdgeTagsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint? global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView.Min => AsRef().Min;
+    uint? global::ProtoPacket.Test.Messages.Tags.IEdgeTagsView.Max => AsRef().Max;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static EdgeTagsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Messages.Tags.EdgeTags, global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef, global::ProtoPacket.Test.Messages.Tags.EdgeTagsCodec>(bytes);
+        return new EdgeTagsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static EdgeTagsBuf From(global::ProtoPacket.Test.Messages.Tags.EdgeTags value)
+    {
+        return new EdgeTagsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Tags.EdgeTags, global::ProtoPacket.Test.Messages.Tags.EdgeTagsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static EdgeTagsBuf From(global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef value)
+    {
+        return new EdgeTagsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Messages.Tags.EdgeTagsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Tags.EdgeTags Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Messages.Tags.EdgeTags, global::ProtoPacket.Test.Messages.Tags.EdgeTagsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>min</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetMin(uint? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>max</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetMax(uint? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 65535, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 65535);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="EdgeTags"/>, from the values of the program.
+/// </summary>
+public readonly struct EdgeTagsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder>
+{
+    /// <summary>
+    /// The field with the smallest tag number.
+    /// </summary>
+    public uint? Min { get; init; }
+
+    /// <summary>
+    /// The field with the largest tag number.
+    /// </summary>
+    public uint? Max { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder, global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder, global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder From(global::ProtoPacket.Test.Messages.Tags.EdgeTags value)
+    {
+        return new global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder
+        {
+            Min = value.Min,
+            Max = value.Max,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Messages.Tags.EdgeTagsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Min is not null ? 1UL << 0 : 0;
+        global::System.Span<ushort> highTags = stackalloc ushort[1];
+        int highCount = 0;
+        if (value.Max is not null)
+        {
+            highTags[highCount++] = 65535;
+        }
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, highTags[..highCount], value.UnknownFields);
+        if (value.Min is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value0, levels);
+        }
+        if (value.Max is { } value1)
+        {
+            message.Field(ref writer, 65535);
+            global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value1, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="EdgeTags"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IEdgeTagsView
+{
+    /// <summary>
+    /// The field with the smallest tag number.
+    /// </summary>
+    uint? Min { get; }
+
+    /// <summary>
+    /// The field with the largest tag number.
+    /// </summary>
+    uint? Max { get; }
 }

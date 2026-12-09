@@ -251,6 +251,77 @@ impl PyCode {
         self.line(format!("){suffix}"));
     }
 
+    /// Adds the header of the method with the `name`, which returns the `returns` type.
+    ///
+    /// # Note
+    /// - The method has `self`, & then a parameter `value` of the `value` type if it has one.
+    /// - The `suffix` ends the header. (ex: `:` or `: ...`)
+    /// - The header is split as `ruff format` splits it:
+    /// - The parameters are on their own line, & then each on its own line with a trailing comma.
+    /// - A lone `self` has a trailing comma, & a long return annotation is split after it.
+    pub(crate) fn method_header(
+        &mut self,
+        name: &str,
+        value: Option<&PyType>,
+        returns: &PyType,
+        suffix: &str,
+    ) {
+        let params: String = match value {
+            Some(value) => format!("self, value: {}", value.flat()),
+            None => "self".to_string(),
+        };
+        let returns_flat: String = format!(") -> {}{suffix}", returns.flat());
+        if self.fits(format!("def {name}({params}{returns_flat}").as_str()) {
+            self.line(format!("def {name}({params}{returns_flat}"));
+            return;
+        }
+        self.line(format!("def {name}("));
+        self.indent();
+        match value {
+            Some(value) if !self.fits(params.as_str()) || !self.fits_outside(&returns_flat) => {
+                self.line("self,");
+                for line in value.param_lines(self.width(), "value: ") {
+                    self.line(line);
+                }
+            }
+            Some(_) => self.line(params),
+            None => self.line("self,"),
+        }
+        self.dedent();
+        for line in returns.wrapped(self.width(), ") -> ", suffix) {
+            self.line(line);
+        }
+    }
+
+    /// Adds the header of the class with the `name` & the `bases`.
+    ///
+    /// # Note
+    /// - The header is split as `ruff format` splits it:
+    /// - The bases are on their own line, & then each on its own line with a trailing comma.
+    pub(crate) fn class_header(&mut self, name: &str, bases: &[String]) {
+        let flat: String = bases.join(", ");
+        if self.fits(format!("class {name}({flat}):").as_str()) {
+            self.line(format!("class {name}({flat}):"));
+            return;
+        }
+        self.line(format!("class {name}("));
+        self.indent();
+        if self.fits(flat.as_str()) {
+            self.line(flat);
+        } else {
+            for base in bases {
+                self.line(format!("{base},"));
+            }
+        }
+        self.dedent();
+        self.line("):");
+    }
+
+    /// Checks if the `line` fits one level of indentation out from the current one.
+    fn fits_outside(&self, line: &str) -> bool {
+        self.width() - Self::INDENT.len() + line.chars().count() <= Self::LINE_LENGTH
+    }
+
     /// Adds the block of the `header`, with the `body` indented under it.
     pub(crate) fn block<F>(&mut self, header: &str, body: F)
     where

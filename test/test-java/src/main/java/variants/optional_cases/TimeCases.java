@@ -47,11 +47,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public sealed interface TimeCases extends Packet, Comparable<TimeCases> {
+public sealed interface TimeCases extends Packet, Comparable<TimeCases>, TimeCasesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<TimeCases> CODEC = Named.variant(TimeCases::decode, TimeCases::readJson);
+    Codec<TimeCases> CODEC =
+            Named.variant(TimeCases::decode, TimeCasesRef::validate, TimeCases::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -59,6 +60,31 @@ public sealed interface TimeCases extends Packet, Comparable<TimeCases> {
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Optional<Nanotime>> asOne() {
+        return this instanceof One that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<Microtime>> asTwo() {
+        return this instanceof Two that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<Millitime>> asThree() {
+        return this instanceof Three that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<Date>> asFour() {
+        return this instanceof Four that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Optional<Duration>> asFive() {
+        return this instanceof Five that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(TimeCases other) {

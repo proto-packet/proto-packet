@@ -47,11 +47,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Vine implements Packet, Comparable<Vine> {
+public final class Vine implements Packet, Comparable<Vine>, VineView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Vine> CODEC = Named.message(Vine::decode, Vine::readJson);
+    public static final Codec<Vine> CODEC =
+            Named.message(Vine::decode, VineRef::validate, Vine::readJson);
 
     private static final Codec<List<Bud>> BUDS_CODEC = Containers.list(Bud.CODEC);
     private int length;

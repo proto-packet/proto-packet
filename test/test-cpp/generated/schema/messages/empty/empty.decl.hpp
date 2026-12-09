@@ -6,6 +6,8 @@
 
 namespace messages::empty {
 
+class EmptyBuf;
+
 /// A message without fields.
 ///
 /// ```pps
@@ -22,14 +24,94 @@ inline bool operator==(const Empty& a, const Empty& b);
 /// Compares `a` & `b`, by their encoded bytes.
 inline std::strong_ordering operator<=>(const Empty& a, const Empty& b);
 
+/// A view of an encoded `Empty`, whose bytes were checked like decoding.
+class EmptyRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EmptyRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EmptyRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Empty`.
+    Empty decode() const;
+
+    /// Copies the bytes to a buf.
+    EmptyBuf to_buf() const;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
+
+private:
+    friend class proto_packet::Result<EmptyRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    EmptyRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// An encoded `Empty` that owns its bytes, which were checked like decoding.
+class EmptyBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<EmptyBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Empty`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<EmptyBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    EmptyBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    EmptyRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Empty`.
+    Empty decode() const;
+
+private:
+    friend class proto_packet::Result<EmptyBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    EmptyBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Empty` to encode, whose values can be borrowed.
+struct EmptyBuilder {};
+
 } // namespace messages::empty
 
 namespace proto_packet::codec {
 
 /// The codec of `Empty`.
 template <>
-struct Type<::messages::empty::Empty> : Traits {
+struct Type<::messages::empty::Empty> : MessageTraits {
     using Value = ::messages::empty::Empty;
+    using Ref = ::messages::empty::EmptyRef;
+    using Builder = ::messages::empty::EmptyBuilder;
 
     static constexpr std::array<std::uint16_t, 0> tags = {};
 
@@ -38,6 +120,9 @@ struct Type<::messages::empty::Empty> : Traits {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

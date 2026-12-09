@@ -1,5 +1,5 @@
-use crate::TypeLayout;
 use crate::typescript::{FileContext, ScriptCode, ScriptExpr};
+use crate::{TypeLayout, is_byte};
 use proto_packet_tree::{GeneralType, TimeType, TypeTag};
 
 impl FileContext<'_> {
@@ -33,6 +33,57 @@ impl FileContext<'_> {
             None => {
                 let callee: String = format!("{}.read", self.codec(type_tag));
                 ScriptExpr::call(callee, &["r", start, end, "levels - 1"])
+            }
+        }
+    }
+
+    /// Gets the expression that checks a value of the `type_tag` like `read_value`, if it has one.
+    ///
+    /// # Note
+    /// - A scalar that every value of its size is valid for, & the bytes of `u8` values, have none.
+    /// - A scalar is checked by its method of the reader, & any other value by its codec.
+    pub(crate) fn check_value(
+        &mut self,
+        type_tag: &TypeTag,
+        start: &str,
+        end: &str,
+    ) -> Option<ScriptExpr> {
+        let method: Option<&str> = match type_tag {
+            TypeTag::General(GeneralType::Uuid) | TypeTag::Integer(_) => return None,
+            TypeTag::General(GeneralType::String) => {
+                return Some(ScriptExpr::call("r.utf8", &[start, end]));
+            }
+            TypeTag::Time(TimeType::TimeOfDay) => Some("timeOfDay"),
+            TypeTag::Time(_) => return None,
+            TypeTag::List { base } | TypeTag::Array { base, .. } if is_byte(base) => return None,
+            _ => Self::scalar_method(type_tag),
+        };
+        Some(match method {
+            Some(method) => ScriptExpr::call(format!("r.{method}"), &[start]),
+            None => {
+                let callee: String = format!("{}.check", self.codec(type_tag));
+                ScriptExpr::call(callee, &["r", start, end, "levels - 1"])
+            }
+        })
+    }
+
+    /// Gets the expression that gets the view of a value of the `type_tag` with the `reader`.
+    ///
+    /// # Note
+    /// - A scalar is read by its method of the reader, & any other value is viewed by its codec.
+    pub(crate) fn view_value(
+        &mut self,
+        type_tag: &TypeTag,
+        reader: &str,
+        start: &str,
+        end: &str,
+    ) -> ScriptExpr {
+        match Self::scalar_method(type_tag) {
+            Some("string") => ScriptExpr::call(format!("{reader}.string"), &[start, end]),
+            Some(method) => ScriptExpr::call(format!("{reader}.{method}"), &[start]),
+            None => {
+                let callee: String = format!("{}.view", self.codec(type_tag));
+                ScriptExpr::call(callee, &[reader, start, end])
             }
         }
     }

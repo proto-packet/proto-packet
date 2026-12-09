@@ -32,6 +32,106 @@ inline std::strong_ordering operator<=>(const TimeOfDayFields& a, const TimeOfDa
     return proto_packet::compare(a.five, b.five);
 }
 
+inline proto_packet::Result<TimeOfDayFieldsRef> TimeOfDayFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::time_of_day::TimeOfDayFields>, TimeOfDayFieldsRef>(bytes);
+}
+
+inline TimeOfDayFields TimeOfDayFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::time_of_day::TimeOfDayFields>>(encoded_);
+}
+
+inline TimeOfDayFieldsBuf TimeOfDayFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<TimeOfDayFieldsBuf>(encoded_);
+}
+
+inline proto_packet::TimeOfDay TimeOfDayFieldsRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::TimeOfDayCodec>(encoded_.subspan(0, 8));
+}
+
+inline std::optional<proto_packet::TimeOfDay> TimeOfDayFieldsRef::two() const noexcept {
+    if ((encoded_[32] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::TimeOfDayCodec>(encoded_.subspan(8, 8));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::TimeOfDayCodec> TimeOfDayFieldsRef::three() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::TimeOfDayCodec>>(proto_packet::codec::entry_at(encoded_.subspan(33), 2, 0));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::TimeOfDayCodec> TimeOfDayFieldsRef::four() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(encoded_.subspan(16, 16));
+}
+
+inline proto_packet::ListRef<proto_packet::codec::Type<::time_of_day::Hours>> TimeOfDayFieldsRef::five() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::Type<::time_of_day::Hours>>>(proto_packet::codec::entry_at(encoded_.subspan(33), 2, 1));
+}
+
+inline proto_packet::Result<TimeOfDayFieldsMut> TimeOfDayFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::time_of_day::TimeOfDayFields>, TimeOfDayFieldsMut>(bytes);
+}
+
+inline TimeOfDayFields TimeOfDayFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TimeOfDayFieldsMut::set_one(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 0, value);
+}
+
+inline proto_packet::Error TimeOfDayFieldsMut::set_two(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 8, value, 32, 1U);
+}
+
+inline void TimeOfDayFieldsMut::clear_two() {
+    proto_packet::codec::clear_fixed(encoded_, 8, 8, 32, 1U);
+}
+
+template <typename S>
+proto_packet::Error TimeOfDayFieldsMut::set_four(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(encoded_, 16, value);
+}
+
+inline proto_packet::Result<TimeOfDayFieldsBuf> TimeOfDayFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::time_of_day::TimeOfDayFields>, TimeOfDayFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<TimeOfDayFieldsBuf> TimeOfDayFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::time_of_day::TimeOfDayFields>, TimeOfDayFieldsBuf>(source);
+}
+
+inline TimeOfDayFields TimeOfDayFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error TimeOfDayFieldsBuf::set_one(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 0, value);
+}
+
+inline proto_packet::Error TimeOfDayFieldsBuf::set_two(proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 8, value, 32, 1U);
+}
+
+inline void TimeOfDayFieldsBuf::clear_two() {
+    proto_packet::codec::clear_fixed(encoded_, 8, 8, 32, 1U);
+}
+
+template <typename S>
+proto_packet::Error TimeOfDayFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::TimeOfDayCodec>>(encoded_, 33, 2, 0, value);
+}
+
+template <typename S>
+proto_packet::Error TimeOfDayFieldsBuf::set_four(const S& value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(encoded_, 16, value);
+}
+
+template <typename S>
+proto_packet::Error TimeOfDayFieldsBuf::set_five(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::time_of_day::Hours>>>(encoded_, 33, 2, 1, value);
+}
+
 } // namespace time_of_day
 
 namespace proto_packet::codec {
@@ -164,6 +264,74 @@ inline Error Type<::time_of_day::TimeOfDayFields>::read_json(JsonReader& in, Val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::time_of_day::TimeOfDayFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 37); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<TimeOfDayCodec>(p, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed_slot<TimeOfDayCodec>(p + 8, (p[32] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_fixed<Array<TimeOfDayCodec, 2>>(p + 16, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[32], 1); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(33), 2);
+    if (const Error error = check_entry<List<TimeOfDayCodec>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry<List<Type<::time_of_day::Hours>>>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::time_of_day::TimeOfDayFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 5;
+    if (const Error error = measure_source<TimeOfDayCodec>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<TimeOfDayCodec>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<TimeOfDayCodec>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<Array<TimeOfDayCodec, 2>>(value.four, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<List<Type<::time_of_day::Hours>>>(value.five, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::time_of_day::TimeOfDayFields>::write(const Builder& value, std::uint8_t* out) {
+    write_source<TimeOfDayCodec>(value.one, out);
+    write_slot_source<TimeOfDayCodec>(value.two, out + 8);
+    write_source<Array<TimeOfDayCodec, 2>>(value.four, out + 16);
+    out[32] = static_cast<std::uint8_t>((value.two ? 1U : 0U));
+    EntryWriter entries(out + 33, 2);
+    entries.end(write_source<List<TimeOfDayCodec>>(value.three, entries.out()));
+    entries.end(write_source<List<Type<::time_of_day::Hours>>>(value.five, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

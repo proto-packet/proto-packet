@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Label : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Label>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Label>
+public sealed partial class Label : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Label>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Label>, global::ProtoPacket.Test.Deprecated.ILabelView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -36,6 +36,9 @@ public sealed partial class Label : global::System.IEquatable<global::ProtoPacke
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    string? global::ProtoPacket.Test.Deprecated.ILabelView.Text => Text;
+    string? global::ProtoPacket.Test.Deprecated.ILabelView.OldText => OldText;
 
     /// <summary>
     /// Encodes the value.
@@ -177,7 +180,7 @@ public sealed partial class Label : global::System.IEquatable<global::ProtoPacke
 /// <summary>
 /// The codec of <see cref="Label"/>.
 /// </summary>
-public readonly struct LabelCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Deprecated.Label>
+public readonly struct LabelCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Deprecated.Label, global::ProtoPacket.Test.Deprecated.LabelRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -231,6 +234,35 @@ public readonly struct LabelCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.LabelRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Deprecated.LabelRef(source);
     }
 
     /// <summary>
@@ -338,4 +370,282 @@ public readonly struct LabelCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Label"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct LabelRef : global::ProtoPacket.Test.Deprecated.ILabelView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal LabelRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The text.
+    /// </summary>
+    public string? Text => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.StringCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// The old text. Use the text instead.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public string? OldText => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.StringCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    string? global::ProtoPacket.Test.Deprecated.ILabelView.Text => Text;
+    string? global::ProtoPacket.Test.Deprecated.ILabelView.OldText => OldText;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.LabelRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Deprecated.Label, global::ProtoPacket.Test.Deprecated.LabelRef, global::ProtoPacket.Test.Deprecated.LabelCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.Label Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.Label, global::ProtoPacket.Test.Deprecated.LabelCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Label"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class LabelBuf : global::ProtoPacket.Test.Deprecated.ILabelView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private LabelBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    string? global::ProtoPacket.Test.Deprecated.ILabelView.Text => AsRef().Text;
+    string? global::ProtoPacket.Test.Deprecated.ILabelView.OldText => AsRef().OldText;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static LabelBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Deprecated.Label, global::ProtoPacket.Test.Deprecated.LabelRef, global::ProtoPacket.Test.Deprecated.LabelCodec>(bytes);
+        return new LabelBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static LabelBuf From(global::ProtoPacket.Test.Deprecated.Label value)
+    {
+        return new LabelBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.Label, global::ProtoPacket.Test.Deprecated.LabelCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static LabelBuf From(global::ProtoPacket.Test.Deprecated.LabelRef value)
+    {
+        return new LabelBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.LabelRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Deprecated.LabelRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.Label Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Deprecated.Label, global::ProtoPacket.Test.Deprecated.LabelCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>text</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetText(string? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>old_text</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOldText(string? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Label"/>, from the values of the program.
+/// </summary>
+public readonly struct LabelBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.LabelBuilder>
+{
+    /// <summary>
+    /// The text.
+    /// </summary>
+    public string? Text { get; init; }
+
+    /// <summary>
+    /// The old text. Use the text instead.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public string? OldText { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.LabelBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.LabelBuilder, global::ProtoPacket.Test.Deprecated.LabelBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Deprecated.LabelBuilder, global::ProtoPacket.Test.Deprecated.LabelBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Deprecated.LabelBuilder From(global::ProtoPacket.Test.Deprecated.Label value)
+    {
+        return new global::ProtoPacket.Test.Deprecated.LabelBuilder
+        {
+            Text = value.Text,
+            OldText = value.OldText,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.LabelBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Deprecated.LabelBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Text is not null ? 1UL << 0 : 0;
+        bits |= value.OldText is not null ? 1UL << 1 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Text is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value0, levels);
+        }
+        if (value.OldText is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, value1, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Label"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ILabelView
+{
+    /// <summary>
+    /// The text.
+    /// </summary>
+    string? Text { get; }
+
+    /// <summary>
+    /// The old text. Use the text instead.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    string? OldText { get; }
 }

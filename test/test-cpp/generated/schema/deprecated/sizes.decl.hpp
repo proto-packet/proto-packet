@@ -6,6 +6,8 @@
 
 namespace deprecated {
 
+class SizesBuf;
+
 /// A struct with deprecated fields.
 ///
 /// ```pps
@@ -41,6 +43,161 @@ inline bool operator==(const Sizes& a, const Sizes& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Sizes& a, const Sizes& b);
 
+/// A view of an encoded `Sizes`, whose bytes were checked like decoding.
+class SizesRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<SizesRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    SizesRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Sizes`.
+    Sizes decode() const;
+
+    /// Copies the bytes to a buf.
+    SizesBuf to_buf() const;
+
+    /// The width.
+    std::uint8_t width() const noexcept;
+
+    /// The old width. Use the width instead.
+    ///
+    /// @deprecated
+    std::uint8_t old_width() const noexcept;
+
+    /// The old names, with element setters.
+    ///
+    /// @deprecated
+    proto_packet::ListRef<proto_packet::codec::String> old_names() const noexcept;
+
+private:
+    friend class proto_packet::Result<SizesRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    SizesRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Sizes` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class SizesMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<SizesMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    SizesMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    SizesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Sizes`.
+    Sizes decode() const;
+
+    /// Sets the `width` field.
+    proto_packet::Error set_width(std::uint8_t value);
+
+    /// Sets the `old_width` field.
+    proto_packet::Error set_old_width(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<SizesMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    SizesMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Sizes` that owns its bytes, which were checked like decoding.
+class SizesBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<SizesBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Sizes`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<SizesBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    SizesBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    SizesRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    SizesMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Sizes`.
+    Sizes decode() const;
+
+    /// Sets the `width` field.
+    proto_packet::Error set_width(std::uint8_t value);
+
+    /// Sets the `old_width` field.
+    proto_packet::Error set_old_width(std::uint8_t value);
+
+    /// Sets the `old_names` field.
+    template <typename S>
+    proto_packet::Error set_old_names(const S& value);
+
+private:
+    friend class proto_packet::Result<SizesBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    SizesBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
+/// The fields of a `Sizes` to encode, whose values can be borrowed.
+struct SizesBuilder {
+    /// The width.
+    std::uint8_t width = {};
+
+    /// The old width. Use the width instead.
+    ///
+    /// @deprecated
+    std::uint8_t old_width = {};
+
+    /// The old names, with element setters.
+    ///
+    /// @deprecated
+    proto_packet::build::List<std::string_view> old_names;
+};
+
 } // namespace deprecated
 
 namespace proto_packet::codec {
@@ -49,12 +206,17 @@ namespace proto_packet::codec {
 template <>
 struct Type<::deprecated::Sizes> : Traits {
     using Value = ::deprecated::Sizes;
+    using Ref = ::deprecated::SizesRef;
+    using Builder = ::deprecated::SizesBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate(Bytes bytes, int levels);
+    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec

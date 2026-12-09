@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -50,6 +51,107 @@ class Vine(pp.Message):
     """The next vine."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class VineView(typing.Protocol):
+    """The fields of a `Vine`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def length(self) -> int | None: ...
+
+    @property
+    def leaf(self) -> _structs.LeafView | None: ...
+
+    @property
+    def bud(self) -> _structs.BudView | None: ...
+
+    @property
+    def buds(self) -> pp.ListView[_structs.BudView] | None: ...
+
+    @property
+    def next(self) -> VineView | None: ...
+
+
+class VineRef(pp.MessageRef[Vine]):
+    """The encoded bytes of a `Vine`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def length(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @property
+    def leaf(self) -> _structs.LeafRef | None:
+        value: _structs.LeafRef | None = self._get(1)
+        return value
+
+    @property
+    def bud(self) -> _structs.BudRef | None:
+        value: _structs.BudRef | None = self._get(2)
+        return value
+
+    @property
+    def buds(self) -> pp.ListRef[_structs.BudRef] | None:
+        value: pp.ListRef[_structs.BudRef] | None = self._get(3)
+        return value
+
+    @property
+    def next(self) -> VineRef | None:
+        value: VineRef | None = self._get(4)
+        return value
+
+
+class VineBuf(pp.MessageBuf[Vine, VineView], VineRef):
+    """The owned encoded bytes of a `Vine`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def length(self) -> int | None:
+        value: int | None = self._get(0)
+        return value
+
+    @length.setter
+    def length(self, value: int | None) -> None:
+        self._set(0, value)
+
+    @property
+    def leaf(self) -> _structs.LeafRef | None:
+        value: _structs.LeafRef | None = self._get(1)
+        return value
+
+    @leaf.setter
+    def leaf(self, value: _structs.LeafView | None) -> None:
+        self._set(1, value)
+
+    @property
+    def bud(self) -> _structs.BudRef | None:
+        value: _structs.BudRef | None = self._get(2)
+        return value
+
+    @bud.setter
+    def bud(self, value: _structs.BudView | None) -> None:
+        self._set(2, value)
+
+    @property
+    def buds(self) -> pp.ListRef[_structs.BudRef] | None:
+        value: pp.ListRef[_structs.BudRef] | None = self._get(3)
+        return value
+
+    @buds.setter
+    def buds(self, value: pp.ListView[_structs.BudView] | None) -> None:
+        self._set(3, value)
+
+    @property
+    def next(self) -> VineRef | None:
+        value: VineRef | None = self._get(4)
+        return value
+
+    @next.setter
+    def next(self, value: VineView | None) -> None:
+        self._set(4, value)
 
 
 class _Vine__Codec(pps.MessageCodec[Vine]):
@@ -117,7 +219,7 @@ class _Vine__Codec(pps.MessageCodec[Vine]):
         w.finish()
 
 
-_Vine = _Vine__Codec(Vine)
+_Vine = _Vine__Codec(Vine, VineRef)
 
 _structs__Bud = pps.Lazy(lambda: _structs.Bud, 5)
 _structs__Leaf = pps.Lazy(lambda: _structs.Leaf, 4)

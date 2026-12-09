@@ -82,6 +82,67 @@ impl GoNames {
 }
 
 impl GoNames {
+    //! Forms
+
+    /// Gets the names a struct, a message or a variant with the Go `type_name` makes for its
+    /// forms, in its package. (ex: `PointRef` & `NewPointRef`)
+    ///
+    /// # Note
+    /// - A builder's names are made whether or not the type has one, so a change of its fields
+    ///   never makes a conflict.
+    pub(crate) fn form_names(&self, type_name: &str, is_struct: bool) -> Vec<String> {
+        let mut names: Vec<String> = vec![
+            self.ref_name(type_name),
+            format!("New{type_name}Ref"),
+            self.buf_name(type_name),
+            format!("New{type_name}Buf"),
+            format!("{type_name}BufOf"),
+            self.builder_name(type_name),
+            self.builder_of_name(type_name),
+        ];
+        if is_struct {
+            names.push(self.mut_name(type_name));
+            names.push(format!("New{type_name}Mut"));
+        }
+        names
+    }
+
+    /// Gets the name of the ref of the type with the Go `type_name`. (ex: `PointRef`)
+    pub(crate) fn ref_name(&self, type_name: &str) -> String {
+        format!("{type_name}Ref")
+    }
+
+    /// Gets the name of the buf of the type with the Go `type_name`. (ex: `PointBuf`)
+    pub(crate) fn buf_name(&self, type_name: &str) -> String {
+        format!("{type_name}Buf")
+    }
+
+    /// Gets the name of the mut of the struct with the Go `type_name`. (ex: `PointMut`)
+    pub(crate) fn mut_name(&self, type_name: &str) -> String {
+        format!("{type_name}Mut")
+    }
+
+    /// Gets the name of the builder of the type with the Go `type_name`. (ex: `PointBuilder`)
+    pub(crate) fn builder_name(&self, type_name: &str) -> String {
+        format!("{type_name}Builder")
+    }
+
+    /// Gets the name of the fn that gets the builder of a value of the type with the Go
+    /// `type_name`. (ex: `PointBuilderOf`)
+    pub(crate) fn builder_of_name(&self, type_name: &str) -> String {
+        format!("{type_name}BuilderOf")
+    }
+
+    /// Gets the name of the getter of a ref, from the Go `name` of its field or its case.
+    ///
+    /// # Note
+    /// - A name of a method of the ref, which are the `methods`, gets a trailing `_`.
+    pub(crate) fn getter_name(&self, name: &str, methods: &[&str]) -> String {
+        escape(name, methods.contains(&name))
+    }
+}
+
+impl GoNames {
     //! Services
 
     /// Gets the Go name of the method of the `call`.

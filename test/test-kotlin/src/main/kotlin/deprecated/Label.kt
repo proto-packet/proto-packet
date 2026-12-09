@@ -34,17 +34,17 @@ import io.github.protopacket.types.UnknownField
 class Label
 private constructor(
     /** The text. */
-    val text: String?,
+    override val text: String?,
     /** The old text. Use the text instead. */
-    @Deprecated("Deprecated in the schema.") val oldText: String?,
+    @Deprecated("Deprecated in the schema.") override val oldText: String?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<Label> {
+) : Packet, Comparable<Label>, LabelView {
     /** Creates a new [Label]. */
     constructor(
         text: String? = null,
@@ -149,7 +149,13 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Label> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Label> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ -> LabelRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2)
 

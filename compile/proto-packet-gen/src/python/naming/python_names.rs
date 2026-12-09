@@ -1,5 +1,5 @@
 use crate::python::PythonGenerator;
-use crate::{escape, upper_snake_case};
+use crate::{escape, snake_case, upper_snake_case};
 use proto_packet_tree::{
     ModNameRef, ModPathRef, Service, ServiceCall, Variant, VariantCase, WithCaseName, WithConfig,
     WithFieldName, WithTypeName,
@@ -38,11 +38,19 @@ impl PythonGenerator {
     /// Gets the class name of the `case` of the `variant`. (ex: `ShapeCircle`)
     ///
     /// # Note
-    /// - A case named like the unrecognized case gets a trailing `_`.
+    /// - A case named like the unrecognized case or a form gets a trailing `_`. (ex: `ShapeRef_`)
     pub(crate) fn case_class_name(&self, variant: &Variant, case: &VariantCase) -> String {
         let name: &str = Self::LANGUAGE.case_name(case);
         let class_name: String = format!("{}{name}", self.class_name(variant));
-        escape(class_name.as_str(), name == Self::UNRECOGNIZED)
+        escape(
+            class_name.as_str(),
+            name == Self::UNRECOGNIZED || Self::FORMS.contains(&name),
+        )
+    }
+
+    /// Gets the name of a method of the `case` with the `prefix`. (ex: `as_circle`)
+    pub(crate) fn case_method(&self, case: &VariantCase, prefix: &str) -> String {
+        format!("{prefix}{}", snake_case(Self::LANGUAGE.case_name(case)))
     }
 
     /// Gets the class name of the unrecognized case of the `variant`.

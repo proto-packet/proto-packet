@@ -33,16 +33,29 @@ import io.github.protopacket.types.ByteList
  * ```
  */
 @Suppress("DEPRECATION")
-sealed interface Amount : Packet, Comparable<Amount> {
+sealed interface Amount : Packet, Comparable<Amount>, AmountView {
     /** Gets the tag number of the case. */
-    fun tagNumber(): Int
+    override fun tagNumber(): Int
+
+    override fun asNumber(): Int? = (this as? Number)?.value
+
+    @Deprecated("Deprecated in the schema.")
+    override fun asOldNumber(): Short? = (this as? OldNumber)?.value
+
+    @Deprecated("Deprecated in the schema.") override fun isNothing(): Boolean = this is Nothing
 
     override fun compareTo(other: Amount): Int =
         Messages.compareBytes(this.encode(), other.encode())
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Amount> = Named.variant(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Amount> =
+            Named.variant(
+                ::decode,
+                { bytes, start, end, levels_ -> AmountRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

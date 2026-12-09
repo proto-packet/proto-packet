@@ -29,6 +29,7 @@ const listBud = pp.list(() => Bud);
  */
 export const Vine = pp.message({
   fields: ['length:1?', 'leaf:2?', 'bud:3?', 'buds:4?', 'next:5?'],
+  ref: () => VineRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, Vine.tags);
@@ -87,6 +88,29 @@ export const Vine = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(4);
+          break;
+        case 2:
+          Leaf.check(r, m.fixed(4), m.end, levels - 1);
+          break;
+        case 3:
+          Bud.check(r, m.fixed(5), m.end, levels - 1);
+          break;
+        case 4:
+          listBud.check(r, m.start, m.end, levels - 1);
+          break;
+        case 5:
+          Vine.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.length !== undefined) {
@@ -116,3 +140,78 @@ export const Vine = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link Vine}, which finds each field when it is got. */
+export class VineRef extends pp.MessageRef {
+  get $type() {
+    return Vine;
+  }
+
+  get length() {
+    return this.$get(1, pp.u32);
+  }
+
+  get leaf() {
+    return this.$get(2, Leaf);
+  }
+
+  get bud() {
+    return this.$get(3, Bud);
+  }
+
+  get buds() {
+    return this.$get(4, listBud);
+  }
+
+  get next() {
+    return this.$get(5, Vine);
+  }
+}
+
+/** A buf of an encoded {@link Vine}, which owns its bytes & sets each field. */
+export class VineBuf extends VineRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get length() {
+    return super.length;
+  }
+
+  set length(value) {
+    this.$set(1, pp.u32, value);
+  }
+
+  get leaf() {
+    return super.leaf;
+  }
+
+  set leaf(value) {
+    this.$set(2, Leaf, value);
+  }
+
+  get bud() {
+    return super.bud;
+  }
+
+  set bud(value) {
+    this.$set(3, Bud, value);
+  }
+
+  get buds() {
+    return super.buds;
+  }
+
+  set buds(value) {
+    this.$set(4, listBud, value);
+  }
+
+  get next() {
+    return super.next;
+  }
+
+  set next(value) {
+    this.$set(5, Vine, value);
+  }
+}

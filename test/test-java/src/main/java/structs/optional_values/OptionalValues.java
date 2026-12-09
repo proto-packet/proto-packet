@@ -52,12 +52,17 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class OptionalValues implements Packet, Comparable<OptionalValues> {
+public final class OptionalValues
+        implements Packet, Comparable<OptionalValues>, OptionalValuesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<OptionalValues> CODEC =
-            Named.struct(Codec.VARIABLE, OptionalValues::decode, OptionalValues::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    OptionalValues::decode,
+                    OptionalValuesRef::validate,
+                    OptionalValues::readJson);
 
     private static final Codec<List<Optional<Integer>>> ONE_CODEC =
             Containers.list(Containers.option(Scalars.U32));

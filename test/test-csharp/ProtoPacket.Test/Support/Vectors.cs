@@ -28,6 +28,32 @@ internal static class Vectors
     }
 
     /// <summary>
+    /// Gets the vectors of each type, as the type and the hex of the bytes of each of its values.
+    /// </summary>
+    public static TheoryData<string, string[]> ByType()
+    {
+        Dictionary<string, List<string>> types = [];
+        foreach (string line in File.ReadAllLines(Path("encodings.jsonl")))
+        {
+            using JsonDocument document = JsonDocument.Parse(line);
+            JsonElement root = document.RootElement;
+            string type = Text(root, "type");
+            if (!types.TryGetValue(type, out List<string>? hexes))
+            {
+                hexes = [];
+                types.Add(type, hexes);
+            }
+            hexes.Add(Text(root, "hex"));
+        }
+        TheoryData<string, string[]> data = [];
+        foreach (KeyValuePair<string, List<string>> type in types)
+        {
+            data.Add(type.Key, [.. type.Value]);
+        }
+        return data;
+    }
+
+    /// <summary>
     /// Gets each vector of a call, as its service, its call, its format and its request.
     /// </summary>
     /// <remarks>

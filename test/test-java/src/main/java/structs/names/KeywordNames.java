@@ -23,12 +23,13 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class KeywordNames implements Packet, Comparable<KeywordNames> {
+public final class KeywordNames implements Packet, Comparable<KeywordNames>, KeywordNamesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<KeywordNames> CODEC =
-            Named.struct(1, KeywordNames::decode, KeywordNames::readJson);
+            Named.struct(
+                    1, KeywordNames::decode, KeywordNamesRef::validate, KeywordNames::readJson);
 
     private byte option;
 

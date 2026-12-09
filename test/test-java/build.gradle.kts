@@ -23,9 +23,10 @@ sourceSets.main {
 }
 
 // The code is compiled by the Java that runs Gradle, for Java 21.
+// - The names of the parameters are kept, for the tests of the builders.
 tasks.withType<JavaCompile>().configureEach {
     options.release = 21
-    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
+    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror", "-parameters"))
 }
 
 // The docs of the generated code are checked.

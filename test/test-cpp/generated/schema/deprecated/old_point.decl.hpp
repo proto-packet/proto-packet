@@ -6,6 +6,8 @@
 
 namespace deprecated {
 
+class OldPointBuf;
+
 /// A deprecated struct. Use a point instead.
 ///
 /// @deprecated
@@ -27,6 +29,125 @@ inline bool operator==(const OldPoint& a, const OldPoint& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const OldPoint& a, const OldPoint& b);
 
+/// A view of an encoded `OldPoint`, whose bytes were checked like decoding.
+class OldPointRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OldPointRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OldPointRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `OldPoint`.
+    OldPoint decode() const;
+
+    /// Copies the bytes to a buf.
+    OldPointBuf to_buf() const;
+
+    /// The x coordinate.
+    std::uint8_t x() const noexcept;
+
+private:
+    friend class proto_packet::Result<OldPointRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    OldPointRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `OldPoint` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class OldPointMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OldPointMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OldPointMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    OldPointRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `OldPoint`.
+    OldPoint decode() const;
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<OldPointMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    OldPointMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `OldPoint` that owns its bytes, which were checked like decoding.
+class OldPointBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<OldPointBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `OldPoint`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<OldPointBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    OldPointBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    OldPointRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    OldPointMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `OldPoint`.
+    OldPoint decode() const;
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(std::uint8_t value);
+
+private:
+    friend class proto_packet::Result<OldPointBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    OldPointBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace deprecated
 
 namespace proto_packet::codec {
@@ -35,6 +156,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::deprecated::OldPoint> : FixedTraits<1> {
     using Value = ::deprecated::OldPoint;
+    using Ref = ::deprecated::OldPointRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -42,6 +164,8 @@ struct Type<::deprecated::OldPoint> : FixedTraits<1> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

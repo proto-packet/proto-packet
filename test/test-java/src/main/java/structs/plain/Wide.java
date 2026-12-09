@@ -27,11 +27,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Wide implements Packet, Comparable<Wide> {
+public final class Wide implements Packet, Comparable<Wide>, WideView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Wide> CODEC = Named.struct(16, Wide::decode, Wide::readJson);
+    public static final Codec<Wide> CODEC =
+            Named.struct(16, Wide::decode, WideRef::validate, Wide::readJson);
 
     private double x;
     private double y;

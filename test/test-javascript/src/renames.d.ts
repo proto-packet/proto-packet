@@ -18,27 +18,88 @@ export interface Node {
 }
 
 /** The codec of {@link Node}, with its binary & JSON functions. */
-export declare const Node: pp.Struct<Node>;
+export declare const Node: pp.Struct<Node, NodeRef>;
+
+/** The read-only fields of {@link Node}, which its native value & its forms have. */
+export interface NodeView {
+  /** The value. */
+  readonly value: number;
+}
+
+/** A ref of an encoded {@link Node}, which reads each field when it is got. */
+export declare class NodeRef extends pp.PacketRef<Node> implements NodeView {
+  protected get $type(): pp.Struct<Node, NodeRef>;
+
+  /** The value. */
+  get value(): number;
+}
+
+/** A ref of an encoded {@link Node} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class NodeMut extends NodeRef {
+  get value(): number;
+  set value(value: number);
+}
+
+/** A buf of an encoded {@link Node}, which owns its bytes & sets each field. */
+export declare class NodeBuf extends NodeMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
- * A struct that has the name of the `Ref` form of `Node`, renamed in Rust.
+ * A struct that has the name of the `Ref` form of `Node`, renamed in every language.
  *
  * ```pps
  * struct NodeRef {
  *     config rust.name = "NodeLink";
+ *     config c.name = "NodeLink";
+ *     config cpp.name = "NodeLink";
+ *     config csharp.name = "NodeLink";
+ *     config go.name = "NodeLink";
+ *     config java.name = "NodeLink";
+ *     config javascript.name = "NodeLink";
+ *     config kotlin.name = "NodeLink";
+ *     config python.name = "NodeLink";
+ *     config typescript.name = "NodeLink";
  *
  *     // The node.
  *     node: renames.Node;
  * }
  * ```
  */
-export interface NodeRef {
+export interface NodeLink {
   /** The node. */
   node: Node;
 }
 
-/** The codec of {@link NodeRef}, with its binary & JSON functions. */
-export declare const NodeRef: pp.Struct<NodeRef>;
+/** The codec of {@link NodeLink}, with its binary & JSON functions. */
+export declare const NodeLink: pp.Struct<NodeLink, NodeLinkRef>;
+
+/** The read-only fields of {@link NodeLink}, which its native value & its forms have. */
+export interface NodeLinkView {
+  /** The node. */
+  readonly node: NodeView;
+}
+
+/** A ref of an encoded {@link NodeLink}, which reads each field when it is got. */
+export declare class NodeLinkRef extends pp.PacketRef<NodeLink> implements NodeLinkView {
+  protected get $type(): pp.Struct<NodeLink, NodeLinkRef>;
+
+  /** The node. */
+  get node(): NodeRef;
+}
+
+/** A ref of an encoded {@link NodeLink} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class NodeLinkMut extends NodeLinkRef {
+  get node(): NodeRef;
+  set node(value: pp.Build<Node>);
+}
+
+/** A buf of an encoded {@link NodeLink}, which owns its bytes & sets each field. */
+export declare class NodeLinkBuf extends NodeLinkMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A struct renamed in Rust, with renamed fields.
@@ -74,7 +135,51 @@ export interface Coords {
 }
 
 /** The codec of {@link Coords}, with its binary & JSON functions. */
-export declare const Coords: pp.Struct<Coords>;
+export declare const Coords: pp.Struct<Coords, CoordsRef>;
+
+/** The read-only fields of {@link Coords}, which its native value & its forms have. */
+export interface CoordsView {
+  /** A field renamed in Rust. */
+  readonly x: number;
+
+  /** A field whose setter another field has the name of. */
+  readonly y: number;
+
+  /** A field named like the setter of `y`, renamed in Rust. */
+  readonly setY: number;
+}
+
+/** A ref of an encoded {@link Coords}, which reads each field when it is got. */
+export declare class CoordsRef extends pp.PacketRef<Coords> implements CoordsView {
+  protected get $type(): pp.Struct<Coords, CoordsRef>;
+
+  /** A field renamed in Rust. */
+  get x(): number;
+
+  /** A field whose setter another field has the name of. */
+  get y(): number;
+
+  /** A field named like the setter of `y`, renamed in Rust. */
+  get setY(): number;
+}
+
+/** A ref of an encoded {@link Coords} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class CoordsMut extends CoordsRef {
+  get x(): number;
+  set x(value: number);
+
+  get y(): number;
+  set y(value: number);
+
+  get setY(): number;
+  set setY(value: number);
+}
+
+/** A buf of an encoded {@link Coords}, which owns its bytes & sets each field. */
+export declare class CoordsBuf extends CoordsMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}
 
 /**
  * A message with a renamed field & a field of a renamed type.
@@ -96,14 +201,49 @@ export interface Labeled {
   name?: string | undefined;
 
   /** A field of a renamed type. */
-  link?: NodeRef | undefined;
+  link?: NodeLink | undefined;
 
   /** The fields with tag numbers no field of the type has, in the order of their tags. */
   $unknown?: pp.UnknownField[] | undefined;
 }
 
 /** The codec of {@link Labeled}, with its binary & JSON functions. */
-export declare const Labeled: pp.Message<Labeled>;
+export declare const Labeled: pp.Message<Labeled, LabeledRef>;
+
+/** The read-only fields of {@link Labeled}, which its native value & its forms have. */
+export interface LabeledView {
+  /** A field renamed in Rust. */
+  readonly name?: string | undefined;
+
+  /** A field of a renamed type. */
+  readonly link?: NodeLinkView | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link Labeled}, which finds each field when it is got. */
+export declare class LabeledRef extends pp.MessageRef<Labeled> implements LabeledView {
+  protected get $type(): pp.Message<Labeled, LabeledRef>;
+
+  /** A field renamed in Rust. */
+  get name(): string | undefined;
+
+  /** A field of a renamed type. */
+  get link(): NodeLinkRef | undefined;
+}
+
+/** A buf of an encoded {@link Labeled}, which owns its bytes & sets each field. */
+export declare class LabeledBuf extends LabeledRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get name(): string | undefined;
+  set name(value: string | undefined);
+
+  get link(): NodeLinkRef | undefined;
+  set link(value: pp.Build<NodeLink> | undefined);
+}
 
 /**
  * An enum renamed in Rust, with a renamed case & a reserved tag number.
@@ -165,7 +305,33 @@ export type Value =
   | pp.UnknownCase;
 
 /** The codec of {@link Value}, with its binary & JSON functions. */
-export declare const Value: pp.Variant<Value>;
+export declare const Value: pp.Variant<Value, ValueRef, ValueBuf>;
+
+/** The read-only cases of {@link Value}, which its native value & its forms have. */
+export type ValueView =
+  | {
+      /** A case renamed in Rust. */
+      readonly case: 'Number';
+      readonly value: number;
+    }
+  | {
+      /** A case named like the case of unrecognized tag numbers, renamed in Rust. */
+      readonly case: 'Unrecognized';
+      readonly value: number;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Value}, with its case & the view of its value. */
+export type ValueRef = pp.VariantRef<Value> & ValueView;
+
+/** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */
+export type ValueBuf = pp.VariantBuf<Value> & ValueView;
+
+/** The class of the refs of {@link Value}. */
+export declare const ValueRef: pp.PacketClass<Value, ValueRef>;
+
+/** The class of the bufs of {@link Value}. */
+export declare const ValueBuf: pp.PacketClass<Value, ValueBuf>;
 
 /**
  * A service renamed in Rust, with a renamed call.
@@ -219,4 +385,30 @@ export interface Camel {
 }
 
 /** The codec of {@link Camel}, with its binary & JSON functions. */
-export declare const Camel: pp.Struct<Camel>;
+export declare const Camel: pp.Struct<Camel, CamelRef>;
+
+/** The read-only fields of {@link Camel}, which its native value & its forms have. */
+export interface CamelView {
+  /** A field renamed to snake case. */
+  readonly fooBar: number;
+}
+
+/** A ref of an encoded {@link Camel}, which reads each field when it is got. */
+export declare class CamelRef extends pp.PacketRef<Camel> implements CamelView {
+  protected get $type(): pp.Struct<Camel, CamelRef>;
+
+  /** A field renamed to snake case. */
+  get fooBar(): number;
+}
+
+/** A ref of an encoded {@link Camel} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class CamelMut extends CamelRef {
+  get fooBar(): number;
+  set fooBar(value: number);
+}
+
+/** A buf of an encoded {@link Camel}, which owns its bytes & sets each field. */
+export declare class CamelBuf extends CamelMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}

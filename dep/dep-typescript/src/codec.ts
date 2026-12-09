@@ -3,12 +3,13 @@ import type { Reader } from './reader.ts';
 import type { Writer } from './writer.ts';
 
 /**
- * The codec of a type: how its values are written, read & ordered, in bytes & in JSON.
+ * The codec of a type: how its values are written, read, viewed & ordered, in bytes & in JSON.
  *
  * - The generated code uses the codecs of the runtime for the types that a schema doesn't declare.
  * - The `levels` are the levels left for a value: a struct, a message or a variant needs one.
+ * - The view of a value `V` reads it from its bytes: a ref, a lazy list, or the value of a scalar.
  */
-export interface Codec<T> {
+export interface Codec<T, V = unknown> {
   /** The size of a fixed-size value, or -1 when the values are variable-size. */
   readonly size: number;
 
@@ -29,6 +30,12 @@ export interface Codec<T> {
 
   /** Reads a value from the `start` to the `end`, which is checked to be its only encoding. */
   read(r: Reader, start: number, end: number, levels: number): T;
+
+  /** Checks the bytes from the `start` to the `end` are the only encoding of a value, like `read`. */
+  check(r: Reader, start: number, end: number, levels: number): void;
+
+  /** Gets the view of the value from the `start` to the `end`, whose bytes are checked. */
+  view(r: Reader, start: number, end: number): V;
 
   /** Compares the values `a` & `b` in the order of the type. */
   compare(a: T, b: T): number;
@@ -54,9 +61,9 @@ export interface KeyText<T> {
  *
  * - The function gets a codec that may not be defined yet when it is passed.
  */
-export type Elem<T> = Codec<T> | (() => Codec<T>);
+export type Elem<T, V = unknown> = Codec<T, V> | (() => Codec<T, V>);
 
 /** Gets the codec of the `elem`. */
-export function resolve<T>(elem: Elem<T>): Codec<T> {
+export function resolve<T, V>(elem: Elem<T, V>): Codec<T, V> {
   return typeof elem === 'function' ? elem() : elem;
 }

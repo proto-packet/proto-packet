@@ -27,8 +27,8 @@ import io.github.protopacket.json.JsonWriter
 @Suppress("DEPRECATION")
 class OldPoint(
     /** The x coordinate. */
-    val x: Byte
-) : Packet, Comparable<OldPoint> {
+    override val x: Byte
+) : Packet, Comparable<OldPoint>, OldPointView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(x: Byte = this.x): OldPoint = OldPoint(x)
 
@@ -70,7 +70,14 @@ class OldPoint(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<OldPoint> = Named.struct(1, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<OldPoint> =
+            Named.struct(
+                1,
+                ::decode,
+                { bytes, start, end, levels_ -> OldPointRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

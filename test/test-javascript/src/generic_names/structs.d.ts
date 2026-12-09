@@ -18,4 +18,30 @@ export interface A {
 }
 
 /** The codec of {@link A}, with its binary & JSON functions. */
-export declare const A: pp.Struct<A>;
+export declare const A: pp.Struct<A, ARef>;
+
+/** The read-only fields of {@link A}, which its native value & its forms have. */
+export interface AView {
+  /** A field. */
+  readonly one: number;
+}
+
+/** A ref of an encoded {@link A}, which reads each field when it is got. */
+export declare class ARef extends pp.PacketRef<A> implements AView {
+  protected get $type(): pp.Struct<A, ARef>;
+
+  /** A field. */
+  get one(): number;
+}
+
+/** A ref of an encoded {@link A} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class AMut extends ARef {
+  get one(): number;
+  set one(value: number);
+}
+
+/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+export declare class ABuf extends AMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+}

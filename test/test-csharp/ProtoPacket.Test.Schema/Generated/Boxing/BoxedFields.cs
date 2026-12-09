@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BoxedFields : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedFields>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedFields>
+public sealed partial class BoxedFields : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedFields>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedFields>, global::ProtoPacket.Test.Boxing.IBoxedFieldsView
 {
     /// <summary>
     /// A boxed struct field.
@@ -52,6 +52,12 @@ public sealed partial class BoxedFields : global::System.IEquatable<global::Prot
     /// A boxed enum field.
     /// </summary>
     public required global::ProtoPacket.Test.Boxing.Color Five { get; set; }
+
+    global::ProtoPacket.Test.Boxing.IPointView global::ProtoPacket.Test.Boxing.IBoxedFieldsView.One => One;
+    global::ProtoPacket.Test.Boxing.IPointView? global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<ushort> global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Four => Four;
+    global::ProtoPacket.Test.Boxing.Color global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Five => Five;
 
     /// <summary>
     /// Encodes the value.
@@ -193,7 +199,7 @@ public sealed partial class BoxedFields : global::System.IEquatable<global::Prot
 /// <summary>
 /// The codec of <see cref="BoxedFields"/>.
 /// </summary>
-public readonly struct BoxedFieldsCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.BoxedFields>
+public readonly struct BoxedFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.BoxedFields, global::ProtoPacket.Test.Boxing.BoxedFieldsRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -236,6 +242,31 @@ public readonly struct BoxedFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             Four = global::ProtoPacket.Codecs.NullableCodec<string[], global::ProtoPacket.Codecs.ArrayCodec<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>.ReadField(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), (bits0 & 0x02) != 0, levels),
             Five = global::ProtoPacket.Test.Boxing.ColorCodec.Read(source.Slice(22, 2), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.AtLeast(source, 25);
+        global::System.ReadOnlySpan<byte> tail = source[25..];
+        global::ProtoPacket.Codecs.Ends.Validate(tail, 1);
+        global::ProtoPacket.Codecs.Check.UnusedBits(source[24], 2);
+        global::ProtoPacket.Test.Boxing.PointCodec.Validate(source.Slice(0, 8), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointRef, global::ProtoPacket.Test.Boxing.PointCodec>(source.Slice(8, 8), (source[24] & 0x01) != 0, levels);
+        global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit3>.Validate(source.Slice(16, 6), levels);
+        global::ProtoPacket.Codecs.Optionals.ValidateField<string[], global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>, global::ProtoPacket.Codecs.ArrayRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>(global::ProtoPacket.Codecs.Ends.Value(tail, 1, 0), (source[24] & 0x02) != 0, levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Boxing.Color, global::ProtoPacket.Test.Boxing.ColorCodec>.Validate(source.Slice(22, 2), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedFieldsRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedFieldsRef(source);
     }
 
     /// <summary>
@@ -382,4 +413,426 @@ public readonly struct BoxedFieldsCodec : global::ProtoPacket.Codecs.ICodec<glob
             Five = field4.Required("five"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="BoxedFields"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct BoxedFieldsRef : global::ProtoPacket.Test.Boxing.IBoxedFieldsView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BoxedFieldsRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A boxed struct field.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.PointRef One => global::ProtoPacket.Test.Boxing.PointCodec.ReadRef(_bytes.Slice(0, 8));
+
+    /// <summary>
+    /// An optional boxed struct field.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.PointRef? Two => (_bytes.Span[24] & 0x01) != 0 ? global::ProtoPacket.Test.Boxing.PointCodec.ReadRef(_bytes.Slice(8, 8)) : null;
+
+    /// <summary>
+    /// A boxed array field.
+    /// </summary>
+    public global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>> Three => global::ProtoPacket.Codecs.ArrayRefCodec<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>, global::ProtoPacket.Codecs.Digit3>.ReadRef(_bytes.Slice(16, 6));
+
+    /// <summary>
+    /// An optional boxed array field.
+    /// </summary>
+    public global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>? Four => (_bytes.Span[24] & 0x02) != 0 ? global::ProtoPacket.Codecs.ArrayRefCodec<string, string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[25..], 1, 0)) : null;
+
+    /// <summary>
+    /// A boxed enum field.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Color Five => global::ProtoPacket.Codecs.DecodedRefCodec<global::ProtoPacket.Test.Boxing.Color, global::ProtoPacket.Test.Boxing.ColorCodec>.ReadRef(_bytes.Slice(22, 2));
+
+    global::ProtoPacket.Test.Boxing.IPointView global::ProtoPacket.Test.Boxing.IBoxedFieldsView.One => One;
+    global::ProtoPacket.Test.Boxing.IPointView? global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Two => Two;
+    global::System.Collections.Generic.IReadOnlyList<ushort> global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Three => Three;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Four => Four;
+    global::ProtoPacket.Test.Boxing.Color global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Five => Five;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedFieldsRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.BoxedFields, global::ProtoPacket.Test.Boxing.BoxedFieldsRef, global::ProtoPacket.Test.Boxing.BoxedFieldsCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.BoxedFields, global::ProtoPacket.Test.Boxing.BoxedFieldsCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="BoxedFields"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class BoxedFieldsBuf : global::ProtoPacket.Test.Boxing.IBoxedFieldsView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private BoxedFieldsBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    global::ProtoPacket.Test.Boxing.IPointView global::ProtoPacket.Test.Boxing.IBoxedFieldsView.One => AsRef().One;
+    global::ProtoPacket.Test.Boxing.IPointView? global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Two => AsRef().Two;
+    global::System.Collections.Generic.IReadOnlyList<ushort> global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Three => AsRef().Three;
+    global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Four => AsRef().Four;
+    global::ProtoPacket.Test.Boxing.Color global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Five => AsRef().Five;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static BoxedFieldsBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.BoxedFields, global::ProtoPacket.Test.Boxing.BoxedFieldsRef, global::ProtoPacket.Test.Boxing.BoxedFieldsCodec>(bytes);
+        return new BoxedFieldsBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static BoxedFieldsBuf From(global::ProtoPacket.Test.Boxing.BoxedFields value)
+    {
+        return new BoxedFieldsBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedFields, global::ProtoPacket.Test.Boxing.BoxedFieldsCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static BoxedFieldsBuf From(global::ProtoPacket.Test.Boxing.BoxedFieldsRef value)
+    {
+        return new BoxedFieldsBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedFieldsMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedFieldsMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedFields Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.BoxedFields, global::ProtoPacket.Test.Boxing.BoxedFieldsCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Boxing.Point value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>(new global::System.Span<byte>(_bytes, 0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Test.Boxing.Point? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>(new global::System.Span<byte>(_bytes, 8, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 24, 0, true);
+        }
+        else
+        {
+            new global::System.Span<byte>(_bytes, 8, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 24, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(ushort[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>>(new global::System.Span<byte>(_bytes, 16, 6), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFour(string[]? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetEntry<string[], global::ProtoPacket.Codecs.ArrayCodec<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>(ref _bytes, 25, 1, 0, present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 24, 1, true);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.Structs.ClearEntry(ref _bytes, 25, 1, 0);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 24, 1, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::ProtoPacket.Test.Boxing.Color value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Boxing.Color, global::ProtoPacket.Test.Boxing.ColorCodec>(new global::System.Span<byte>(_bytes, 22, 2), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="BoxedFields"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct BoxedFieldsMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal BoxedFieldsMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedFieldsMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.BoxedFields, global::ProtoPacket.Test.Boxing.BoxedFieldsRef, global::ProtoPacket.Test.Boxing.BoxedFieldsCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Boxing.BoxedFieldsMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.BoxedFieldsRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(global::ProtoPacket.Test.Boxing.Point value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>(_bytes.Span.Slice(0, 8), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwo(global::ProtoPacket.Test.Boxing.Point? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Boxing.Point, global::ProtoPacket.Test.Boxing.PointCodec>(_bytes.Span.Slice(8, 8), present);
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 24, 0, true);
+        }
+        else
+        {
+            _bytes.Span.Slice(8, 8).Clear();
+            global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 24, 0, false);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThree(ushort[] value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>>(_bytes.Span.Slice(16, 6), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFive(global::ProtoPacket.Test.Boxing.Color value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Boxing.Color, global::ProtoPacket.Test.Boxing.ColorCodec>(_bytes.Span.Slice(22, 2), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="BoxedFields"/>, from the values of the program.
+/// </summary>
+public readonly struct BoxedFieldsBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder>
+{
+    /// <summary>
+    /// A boxed struct field.
+    /// </summary>
+    public required global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.PointBuilder> One { get; init; }
+
+    /// <summary>
+    /// An optional boxed struct field.
+    /// </summary>
+    public global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.PointBuilder>? Two { get; init; }
+
+    /// <summary>
+    /// A boxed array field.
+    /// </summary>
+    public required global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3> Three { get; init; }
+
+    /// <summary>
+    /// An optional boxed array field.
+    /// </summary>
+    public global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>? Four { get; init; }
+
+    /// <summary>
+    /// A boxed enum field.
+    /// </summary>
+    public required global::ProtoPacket.Test.Boxing.Color Five { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder, global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder, global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder From(global::ProtoPacket.Test.Boxing.BoxedFields value)
+    {
+        return new global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder
+        {
+            One = new global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.PointBuilder>(global::ProtoPacket.Test.Boxing.PointBuilder.From(value.One)),
+            Two = value.Two is { } x1_0 ? new global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.PointBuilder>(global::ProtoPacket.Test.Boxing.PointBuilder.From(x1_0)) : null,
+            Three = global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>.Of(value.Three),
+            Four = value.Four is { } x3_0 ? global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>.Of(x3_0) : null,
+            Five = value.Five,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.BoxedFieldsBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.PointBuilder>, global::ProtoPacket.Codecs.BoxedEncoder<global::ProtoPacket.Test.Boxing.PointBuilder, global::ProtoPacket.Test.Boxing.PointBuilder>>(ref writer, value.One, levels);
+        global::ProtoPacket.Codecs.NullableEncoder<global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.PointBuilder>, global::ProtoPacket.Codecs.BoxedEncoder<global::ProtoPacket.Test.Boxing.PointBuilder, global::ProtoPacket.Test.Boxing.PointBuilder>>.WriteField(ref writer, value.Two, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.BuildArray<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit3>>(ref writer, value.Three, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Boxing.Color, global::ProtoPacket.Test.Boxing.ColorCodec>(ref writer, value.Five, levels);
+        int bits0 = 0;
+        bits0 |= value.Two is not null ? 0x01 : 0;
+        bits0 |= value.Four is not null ? 0x02 : 0;
+        writer.WriteByte((byte)bits0);
+        global::ProtoPacket.Codecs.ValueNullableEncoder<global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.BuildArray<string, global::ProtoPacket.Codecs.StringCodec, global::ProtoPacket.Codecs.Digit2>>.WriteField(ref writer, value.Four, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="BoxedFields"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IBoxedFieldsView
+{
+    /// <summary>
+    /// A boxed struct field.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.IPointView One { get; }
+
+    /// <summary>
+    /// An optional boxed struct field.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.IPointView? Two { get; }
+
+    /// <summary>
+    /// A boxed array field.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<ushort> Three { get; }
+
+    /// <summary>
+    /// An optional boxed array field.
+    /// </summary>
+    global::System.Collections.Generic.IReadOnlyList<string>? Four { get; }
+
+    /// <summary>
+    /// A boxed enum field.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.Color Five { get; }
 }

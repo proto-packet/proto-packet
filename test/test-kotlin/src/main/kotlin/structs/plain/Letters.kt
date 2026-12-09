@@ -28,10 +28,10 @@ import io.github.protopacket.json.JsonWriter
  */
 class Letters(
     /** The first letter. */
-    val first: Int,
+    override val first: Int,
     /** The second letter. */
-    val second: Int,
-) : Packet, Comparable<Letters> {
+    override val second: Int,
+) : Packet, Comparable<Letters>, LettersView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(first: Int = this.first, second: Int = this.second): Letters = Letters(first, second)
 
@@ -84,7 +84,14 @@ class Letters(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Letters> = Named.struct(8, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Letters> =
+            Named.struct(
+                8,
+                ::decode,
+                { bytes, start, end, levels_ -> LettersRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

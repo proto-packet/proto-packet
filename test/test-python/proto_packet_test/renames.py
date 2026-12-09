@@ -6,6 +6,7 @@ import abc
 import dataclasses
 import enum
 import struct
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -28,12 +29,21 @@ class Node(pp.Struct):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class NodeRef(pp.Struct):
-    """A struct that has the name of the `Ref` form of `Node`, renamed in Rust.
+class NodeLink(pp.Struct):
+    """A struct that has the name of the `Ref` form of `Node`, renamed in every language.
 
     ```pps
     struct NodeRef {
         config rust.name = "NodeLink";
+        config c.name = "NodeLink";
+        config cpp.name = "NodeLink";
+        config csharp.name = "NodeLink";
+        config go.name = "NodeLink";
+        config java.name = "NodeLink";
+        config javascript.name = "NodeLink";
+        config kotlin.name = "NodeLink";
+        config python.name = "NodeLink";
+        config typescript.name = "NodeLink";
 
         // The node.
         node: renames.Node;
@@ -99,7 +109,7 @@ class Labeled(pp.Message):
     name: str | None = None
     """A field renamed in Rust."""
 
-    link: NodeRef | None = None
+    link: NodeLink | None = None
     """A field of a renamed type."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
@@ -242,6 +252,276 @@ class Camel(pp.Struct):
     """A field renamed to snake case."""
 
 
+class NodeView(typing.Protocol):
+    """The fields of a `Node`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def value(self) -> int: ...
+
+
+class NodeRef(pp.StructRef[Node]):
+    """The encoded bytes of a `Node`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class NodeMut(pp.StructMut[Node], NodeRef):
+    """The encoded bytes of a `Node` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @value.setter
+    def value(self, value: int) -> None:
+        self._set(0, value)
+
+
+class NodeBuf(pp.StructBuf[Node, NodeView], NodeMut):
+    """The owned encoded bytes of a `Node`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class NodeLinkView(typing.Protocol):
+    """The fields of a `NodeLink`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def node(self) -> NodeView: ...
+
+
+class NodeLinkRef(pp.StructRef[NodeLink]):
+    """The encoded bytes of a `NodeLink`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def node(self) -> NodeRef:
+        value: NodeRef = self._get(0)
+        return value
+
+
+class NodeLinkMut(pp.StructMut[NodeLink], NodeLinkRef):
+    """The encoded bytes of a `NodeLink` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def node(self) -> NodeRef:
+        value: NodeRef = self._get(0)
+        return value
+
+    @node.setter
+    def node(self, value: NodeView) -> None:
+        self._set(0, value)
+
+
+class NodeLinkBuf(pp.StructBuf[NodeLink, NodeLinkView], NodeLinkMut):
+    """The owned encoded bytes of a `NodeLink`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class CoordsView(typing.Protocol):
+    """The fields of a `Coords`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def x(self) -> int: ...
+
+    @property
+    def y(self) -> int: ...
+
+    @property
+    def set_y(self) -> int: ...
+
+
+class CoordsRef(pp.StructRef[Coords]):
+    """The encoded bytes of a `Coords`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @property
+    def y(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @property
+    def set_y(self) -> int:
+        value: int = self._get(2)
+        return value
+
+
+class CoordsMut(pp.StructMut[Coords], CoordsRef):
+    """The encoded bytes of a `Coords` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def x(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @x.setter
+    def x(self, value: int) -> None:
+        self._set(0, value)
+
+    @property
+    def y(self) -> int:
+        value: int = self._get(1)
+        return value
+
+    @y.setter
+    def y(self, value: int) -> None:
+        self._set(1, value)
+
+    @property
+    def set_y(self) -> int:
+        value: int = self._get(2)
+        return value
+
+    @set_y.setter
+    def set_y(self, value: int) -> None:
+        self._set(2, value)
+
+
+class CoordsBuf(pp.StructBuf[Coords, CoordsView], CoordsMut):
+    """The owned encoded bytes of a `Coords`, whose fields are set."""
+
+    __slots__ = ()
+
+
+class LabeledView(typing.Protocol):
+    """The fields of a `Labeled`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def name(self) -> str | None: ...
+
+    @property
+    def link(self) -> NodeLinkView | None: ...
+
+
+class LabeledRef(pp.MessageRef[Labeled]):
+    """The encoded bytes of a `Labeled`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def name(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @property
+    def link(self) -> NodeLinkRef | None:
+        value: NodeLinkRef | None = self._get(1)
+        return value
+
+
+class LabeledBuf(pp.MessageBuf[Labeled, LabeledView], LabeledRef):
+    """The owned encoded bytes of a `Labeled`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def name(self) -> str | None:
+        value: str | None = self._get(0)
+        return value
+
+    @name.setter
+    def name(self, value: str | None) -> None:
+        self._set(0, value)
+
+    @property
+    def link(self) -> NodeLinkRef | None:
+        value: NodeLinkRef | None = self._get(1)
+        return value
+
+    @link.setter
+    def link(self, value: NodeLinkView | None) -> None:
+        self._set(1, value)
+
+
+type ValueView = Value | ValueRef
+"""A `Value`, or its encoded bytes."""
+
+
+class ValueRef(pp.VariantRef[Value]):
+    """The encoded bytes of a `Value`, read in place."""
+
+    __slots__ = ()
+
+    def as_number(self) -> int | None:
+        value: int | None = self._case(1)
+        return value
+
+    def as_unrecognized(self) -> int | None:
+        value: int | None = self._case(2)
+        return value
+
+
+class ValueBuf(pp.VariantBuf[Value, ValueView], ValueRef):
+    """The owned encoded bytes of a `Value`, whose case is set."""
+
+    __slots__ = ()
+
+    def set_number(self, value: int) -> None:
+        self._set_case(1, value)
+
+    def set_unrecognized(self, value: int) -> None:
+        self._set_case(2, value)
+
+
+class CamelView(typing.Protocol):
+    """The fields of a `Camel`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def foo_bar(self) -> int: ...
+
+
+class CamelRef(pp.StructRef[Camel]):
+    """The encoded bytes of a `Camel`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def foo_bar(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class CamelMut(pp.StructMut[Camel], CamelRef):
+    """The encoded bytes of a `Camel` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def foo_bar(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @foo_bar.setter
+    def foo_bar(self, value: int) -> None:
+        self._set(0, value)
+
+
+class CamelBuf(pp.StructBuf[Camel, CamelView], CamelMut):
+    """The owned encoded bytes of a `Camel`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _Node__Codec(pps.StructCodec[Node]):
     __slots__ = ()
 
@@ -256,15 +536,15 @@ class _Node__Codec(pps.StructCodec[Node]):
         out += _Node__S0.pack(v.value)
 
 
-class _NodeRef__Codec(pps.StructCodec[NodeRef]):
+class _NodeLink__Codec(pps.StructCodec[NodeLink]):
     __slots__ = ()
 
-    def decode(self, b: bytes, s: int, e: int, levels: int) -> NodeRef:
+    def decode(self, b: bytes, s: int, e: int, levels: int) -> NodeLink:
         pps.check_level(levels)
         pps.check_size(s, e, 1)
-        return NodeRef(_Node.decode(b, s, s + 1, levels - 1))
+        return NodeLink(_Node.decode(b, s, s + 1, levels - 1))
 
-    def encode(self, v: NodeRef, out: bytearray, levels: int) -> None:
+    def encode(self, v: NodeLink, out: bytearray, levels: int) -> None:
         pps.check_encode_level(levels)
         _Node.encode(v.node, out, levels - 1)
 
@@ -296,7 +576,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
                 case 1:
                     name_ = pps.to_str(b, fs, fe)
                 case 2:
-                    link_ = _NodeRef.decode(b, fs, fe, levels - 1)
+                    link_ = _NodeLink.decode(b, fs, fe, levels - 1)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Labeled(
@@ -316,7 +596,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
             out += pps.str_bytes(v.name)
             w.end()
         if v.link is not None:
-            _NodeRef.encode(v.link, out, levels - 1)
+            _NodeLink.encode(v.link, out, levels - 1)
             w.end()
         w.finish()
 
@@ -335,32 +615,32 @@ class _Camel__Codec(pps.StructCodec[Camel]):
         out += _Camel__S0.pack(v.foo_bar)
 
 
-_Node = _Node__Codec(Node, 1)
-_NodeRef = _NodeRef__Codec(NodeRef, 1)
-_Coords = _Coords__Codec(Coords, 12)
-_Labeled = _Labeled__Codec(Labeled)
+_Node = _Node__Codec(Node, NodeRef, 1)
+_NodeLink = _NodeLink__Codec(NodeLink, NodeLinkRef, 1)
+_Coords = _Coords__Codec(Coords, CoordsRef, 12)
+_Labeled = _Labeled__Codec(Labeled, LabeledRef)
 _Shade = pps.EnumCodec(Shade)
-_Value = pps.VariantCodec(Value, ValueUnrecognized)
-_Camel = _Camel__Codec(Camel, 1)
+_Value = pps.VariantCodec(Value, ValueUnrecognized, ValueRef)
+_Camel = _Camel__Codec(Camel, CamelRef, 1)
 
 _Node__S0 = struct.Struct("<B")
 _Coords__S0 = struct.Struct("<III")
 _Camel__S0 = struct.Struct("<B")
 
 _Node.define(
-    pps.Field("value", "value", pps.U8),
+    pps.Field("value", "value", pps.U8, at=0),
 )
-_NodeRef.define(
-    pps.Field("node", "node", _Node),
+_NodeLink.define(
+    pps.Field("node", "node", _Node, at=0),
 )
 _Coords.define(
-    pps.Field("x", "x", pps.U32),
-    pps.Field("y", "y", pps.U32),
-    pps.Field("set_y", "set_y", pps.U32),
+    pps.Field("x", "x", pps.U32, at=0),
+    pps.Field("y", "y", pps.U32, at=4),
+    pps.Field("set_y", "set_y", pps.U32, at=8),
 )
 _Labeled.define(
     pps.Field("name", "name", pps.STRING, tag=1),
-    pps.Field("link", "link", _NodeRef, tag=2),
+    pps.Field("link", "link", _NodeLink, tag=2),
 )
 _Shade.define(
     (Shade.LIGHT, "Light"),
@@ -371,5 +651,5 @@ _Value.define(
     pps.Case("Unrecognized", 2, ValueUnrecognized_, pps.U8),
 )
 _Camel.define(
-    pps.Field("fooBar", "foo_bar", pps.U8),
+    pps.Field("fooBar", "foo_bar", pps.U8, at=0),
 )

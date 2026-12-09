@@ -49,23 +49,23 @@ import java.util.Optional
 class TimeFields
 private constructor(
     /** An optional `nanotime` field. */
-    val one: Optional<Nanotime>?,
+    override val one: Optional<Nanotime>?,
     /** An optional `microtime` field. */
-    val two: Optional<Microtime>?,
+    override val two: Optional<Microtime>?,
     /** An optional `millitime` field. */
-    val three: Optional<Millitime>?,
+    override val three: Optional<Millitime>?,
     /** An optional `date` field. */
-    val four: Optional<Date>?,
+    override val four: Optional<Date>?,
     /** An optional `duration` field. */
-    val five: Optional<Duration>?,
+    override val five: Optional<Duration>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<TimeFields> {
+) : Packet, Comparable<TimeFields>, TimeFieldsView {
     /** Creates a new [TimeFields]. */
     constructor(
         one: Optional<Nanotime>? = null,
@@ -243,7 +243,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<TimeFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<TimeFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    TimeFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5)
         private val ONE_CODEC: Codec<Optional<Nanotime>> = Containers.option(Scalars.NANOTIME)

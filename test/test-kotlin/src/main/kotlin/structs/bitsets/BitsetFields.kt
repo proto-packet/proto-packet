@@ -39,15 +39,15 @@ import java.util.SortedMap
 class BitsetFields
 private constructor(
     /** A bitset field. */
-    val one: Bitset,
+    override val one: Bitset,
     /** An optional bitset field. */
-    val two: Bitset?,
+    override val two: Bitset?,
     /** A list of bitsets. */
-    val three: List<Bitset>,
+    override val three: List<Bitset>,
     /** A map of bitset keys & values. */
-    val four: SortedMap<Bitset, Bitset>,
+    override val four: SortedMap<Bitset, Bitset>,
     unit: Unit,
-) : Packet, Comparable<BitsetFields> {
+) : Packet, Comparable<BitsetFields>, BitsetFieldsView {
     /** Creates a new [BitsetFields]. */
     constructor(
         one: Bitset,
@@ -155,7 +155,15 @@ private constructor(
     companion object {
         /** The codec of the values, for the collections & the options of them. */
         @JvmField
-        val CODEC: Codec<BitsetFields> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        val CODEC: Codec<BitsetFields> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    BitsetFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val THREE_CODEC: Codec<List<Bitset>> = Containers.list(Scalars.BITSET)
         private val FOUR_CODEC: Codec<SortedMap<Bitset, Bitset>> =

@@ -32,12 +32,12 @@ import io.github.protopacket.json.JsonWriter
  */
 class TextHolder(
     /** A fixed-size field. */
-    val id: Byte,
+    override val id: Byte,
     /** The struct, whose ends count from its own start. */
-    val texts: Texts,
+    override val texts: Texts,
     /** An entry after the struct. */
-    val note: String,
-) : Packet, Comparable<TextHolder> {
+    override val note: String,
+) : Packet, Comparable<TextHolder>, TextHolderView {
     /** Creates a copy of the struct, with the given values in place of its own. */
     fun copy(id: Byte = this.id, texts: Texts = this.texts, note: String = this.note): TextHolder =
         TextHolder(id, texts, note)
@@ -106,7 +106,16 @@ class TextHolder(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<TextHolder> = Named.struct(Codec.VARIABLE, ::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<TextHolder> =
+            Named.struct(
+                Codec.VARIABLE,
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    TextHolderRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         /**
          * Decodes a value from all of the `bytes`.

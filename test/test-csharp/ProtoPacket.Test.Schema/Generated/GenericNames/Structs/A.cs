@@ -14,12 +14,14 @@ namespace ProtoPacket.Test.GenericNames.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class A : global::System.IEquatable<global::ProtoPacket.Test.GenericNames.Structs.A>, global::System.IComparable<global::ProtoPacket.Test.GenericNames.Structs.A>
+public sealed partial class A : global::System.IEquatable<global::ProtoPacket.Test.GenericNames.Structs.A>, global::System.IComparable<global::ProtoPacket.Test.GenericNames.Structs.A>, global::ProtoPacket.Test.GenericNames.Structs.IAView
 {
     /// <summary>
     /// A field.
     /// </summary>
     public required byte One { get; set; }
+
+    byte global::ProtoPacket.Test.GenericNames.Structs.IAView.One => One;
 
     /// <summary>
     /// Encodes the value.
@@ -161,7 +163,7 @@ public sealed partial class A : global::System.IEquatable<global::ProtoPacket.Te
 /// <summary>
 /// The codec of <see cref="A"/>.
 /// </summary>
-public readonly struct ACodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.GenericNames.Structs.A>
+public readonly struct ACodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.GenericNames.Structs.A, global::ProtoPacket.Test.GenericNames.Structs.ARef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -188,6 +190,24 @@ public readonly struct ACodec : global::ProtoPacket.Codecs.ICodec<global::ProtoP
         {
             One = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 1);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.GenericNames.Structs.ARef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.GenericNames.Structs.ARef(source);
     }
 
     /// <summary>
@@ -256,4 +276,263 @@ public readonly struct ACodec : global::ProtoPacket.Codecs.ICodec<global::ProtoP
             One = field0.Required("one"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="A"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ARef : global::ProtoPacket.Test.GenericNames.Structs.IAView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ARef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// A field.
+    /// </summary>
+    public byte One => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    byte global::ProtoPacket.Test.GenericNames.Structs.IAView.One => One;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.GenericNames.Structs.ARef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.GenericNames.Structs.A, global::ProtoPacket.Test.GenericNames.Structs.ARef, global::ProtoPacket.Test.GenericNames.Structs.ACodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Structs.A Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.GenericNames.Structs.A, global::ProtoPacket.Test.GenericNames.Structs.ACodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="A"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ABuf : global::ProtoPacket.Test.GenericNames.Structs.IAView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ABuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.GenericNames.Structs.IAView.One => AsRef().One;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ABuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.GenericNames.Structs.A, global::ProtoPacket.Test.GenericNames.Structs.ARef, global::ProtoPacket.Test.GenericNames.Structs.ACodec>(bytes);
+        return new ABuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ABuf From(global::ProtoPacket.Test.GenericNames.Structs.A value)
+    {
+        return new ABuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.GenericNames.Structs.A, global::ProtoPacket.Test.GenericNames.Structs.ACodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ABuf From(global::ProtoPacket.Test.GenericNames.Structs.ARef value)
+    {
+        return new ABuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Structs.ARef AsRef()
+    {
+        return new global::ProtoPacket.Test.GenericNames.Structs.ARef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Structs.AMut AsMut()
+    {
+        return new global::ProtoPacket.Test.GenericNames.Structs.AMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Structs.A Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.GenericNames.Structs.A, global::ProtoPacket.Test.GenericNames.Structs.ACodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="A"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct AMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal AMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.GenericNames.Structs.AMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.GenericNames.Structs.A, global::ProtoPacket.Test.GenericNames.Structs.ARef, global::ProtoPacket.Test.GenericNames.Structs.ACodec>(bytes.Span);
+        return new global::ProtoPacket.Test.GenericNames.Structs.AMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Structs.ARef AsRef()
+    {
+        return new global::ProtoPacket.Test.GenericNames.Structs.ARef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOne(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="A"/>, from the values of the program.
+/// </summary>
+public readonly struct ABuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.GenericNames.Structs.ABuilder>
+{
+    /// <summary>
+    /// A field.
+    /// </summary>
+    public required byte One { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.GenericNames.Structs.ABuilder>.Size => 1;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.GenericNames.Structs.ABuilder, global::ProtoPacket.Test.GenericNames.Structs.ABuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.GenericNames.Structs.ABuilder, global::ProtoPacket.Test.GenericNames.Structs.ABuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.GenericNames.Structs.ABuilder From(global::ProtoPacket.Test.GenericNames.Structs.A value)
+    {
+        return new global::ProtoPacket.Test.GenericNames.Structs.ABuilder
+        {
+            One = value.One,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.GenericNames.Structs.ABuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.GenericNames.Structs.ABuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.One, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="A"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IAView
+{
+    /// <summary>
+    /// A field.
+    /// </summary>
+    byte One { get; }
 }

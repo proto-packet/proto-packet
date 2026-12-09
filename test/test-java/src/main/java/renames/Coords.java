@@ -35,11 +35,12 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Coords implements Packet, Comparable<Coords> {
+public final class Coords implements Packet, Comparable<Coords>, CoordsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Coords> CODEC = Named.struct(12, Coords::decode, Coords::readJson);
+    public static final Codec<Coords> CODEC =
+            Named.struct(12, Coords::decode, CoordsRef::validate, Coords::readJson);
 
     private int x;
     private int y;

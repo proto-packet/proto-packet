@@ -21,8 +21,9 @@ export interface A {
 }
 
 /** The codec of {@link A}, with its binary & JSON functions. */
-export const A: pp.Message<A> = pp.message({
+export const A: pp.Message<A, ARef> = pp.message({
   fields: ['one:1?'],
+  ref: () => ARef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, A.tags);
@@ -49,6 +50,17 @@ export const A: pp.Message<A> = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          m.fixed(1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.one !== undefined) {
@@ -60,3 +72,40 @@ export const A: pp.Message<A> = pp.message({
     return { one: pp.field(pp.u8, f[0], levels) };
   },
 });
+
+/** The read-only fields of {@link A}, which its native value & its forms have. */
+export interface AView {
+  /** A field. */
+  readonly one?: number | undefined;
+
+  /** The fields with tag numbers no field of the type has, in the order of their tags. */
+  readonly $unknown?: readonly pp.UnknownField[] | undefined;
+}
+
+/** A ref of an encoded {@link A}, which finds each field when it is got. */
+export class ARef extends pp.MessageRef<A> implements AView {
+  protected override get $type(): pp.Message<A, ARef> {
+    return A;
+  }
+
+  /** A field. */
+  get one(): number | undefined {
+    return this.$get(1, pp.u8);
+  }
+}
+
+/** A buf of an encoded {@link A}, which owns its bytes & sets each field. */
+export class ABuf extends ARef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get one(): number | undefined {
+    return super.one;
+  }
+
+  override set one(value: number | undefined) {
+    this.$set(1, pp.u8, value);
+  }
+}

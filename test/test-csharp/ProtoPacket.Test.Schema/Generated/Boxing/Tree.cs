@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Tree>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Tree>
+public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Tree>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Tree>, global::ProtoPacket.Test.Boxing.ITreeView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
 
@@ -43,6 +43,10 @@ public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket
     /// Gets the fields that the type doesn't know, by tag number.
     /// </summary>
     public global::ProtoPacket.UnknownFields UnknownFields => _unknownFields ??= new global::ProtoPacket.UnknownFields();
+
+    uint? global::ProtoPacket.Test.Boxing.ITreeView.Value => Value;
+    global::ProtoPacket.Test.Boxing.ITreeView? global::ProtoPacket.Test.Boxing.ITreeView.Left => Left;
+    global::ProtoPacket.Test.Boxing.ITreeView? global::ProtoPacket.Test.Boxing.ITreeView.Right => Right;
 
     /// <summary>
     /// Encodes the value.
@@ -184,7 +188,7 @@ public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket
 /// <summary>
 /// The codec of <see cref="Tree"/>.
 /// </summary>
-public readonly struct TreeCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Boxing.Tree>
+public readonly struct TreeCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Boxing.Tree, global::ProtoPacket.Test.Boxing.TreeRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -247,6 +251,38 @@ public readonly struct TreeCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.MessageReader fields = new global::ProtoPacket.Codecs.MessageReader(source);
+        while (fields.Next(out ushort tag, out global::System.ReadOnlySpan<byte> field))
+        {
+            switch (tag)
+            {
+                case 1:
+                    global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                    break;
+                case 2:
+                    global::ProtoPacket.Test.Boxing.TreeCodec.Validate(field, levels);
+                    break;
+                case 3:
+                    global::ProtoPacket.Test.Boxing.TreeCodec.Validate(field, levels);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.TreeRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Boxing.TreeRef(source);
     }
 
     /// <summary>
@@ -373,4 +409,318 @@ public readonly struct TreeCodec : global::ProtoPacket.Codecs.ICodec<global::Pro
             _unknownFields = unknownFields,
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Tree"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct TreeRef : global::ProtoPacket.Test.Boxing.ITreeView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// The tag numbers of the fields that the type knows, in order.
+    /// </summary>
+    private static readonly ushort[] _knownTags = [1, 2, 3];
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal TreeRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public uint? Value => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(value) : null;
+
+    /// <summary>
+    /// The left branch.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.TreeRef? Left => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Boxing.TreeCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// The right branch.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.TreeRef? Right => global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> value) ? global::ProtoPacket.Test.Boxing.TreeCodec.ReadRef(value) : null;
+
+    /// <summary>
+    /// Gets the fields that the type doesn't know, by tag number.
+    /// </summary>
+    public global::ProtoPacket.UnknownFieldsRef UnknownFields => new global::ProtoPacket.UnknownFieldsRef(_bytes, _knownTags);
+
+    uint? global::ProtoPacket.Test.Boxing.ITreeView.Value => Value;
+    global::ProtoPacket.Test.Boxing.ITreeView? global::ProtoPacket.Test.Boxing.ITreeView.Left => Left;
+    global::ProtoPacket.Test.Boxing.ITreeView? global::ProtoPacket.Test.Boxing.ITreeView.Right => Right;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.TreeRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Boxing.Tree, global::ProtoPacket.Test.Boxing.TreeRef, global::ProtoPacket.Test.Boxing.TreeCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Tree Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Tree, global::ProtoPacket.Test.Boxing.TreeCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Tree"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class TreeBuf : global::ProtoPacket.Test.Boxing.ITreeView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private TreeBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    uint? global::ProtoPacket.Test.Boxing.ITreeView.Value => AsRef().Value;
+    global::ProtoPacket.Test.Boxing.ITreeView? global::ProtoPacket.Test.Boxing.ITreeView.Left => AsRef().Left;
+    global::ProtoPacket.Test.Boxing.ITreeView? global::ProtoPacket.Test.Boxing.ITreeView.Right => AsRef().Right;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static TreeBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Boxing.Tree, global::ProtoPacket.Test.Boxing.TreeRef, global::ProtoPacket.Test.Boxing.TreeCodec>(bytes);
+        return new TreeBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static TreeBuf From(global::ProtoPacket.Test.Boxing.Tree value)
+    {
+        return new TreeBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.Tree, global::ProtoPacket.Test.Boxing.TreeCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static TreeBuf From(global::ProtoPacket.Test.Boxing.TreeRef value)
+    {
+        return new TreeBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.TreeRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Boxing.TreeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.Tree Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Boxing.Tree, global::ProtoPacket.Test.Boxing.TreeCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetValue(uint? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 1, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>left</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLeft(global::ProtoPacket.Test.Boxing.Tree? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Boxing.Tree, global::ProtoPacket.Test.Boxing.TreeCodec>(ref _bytes, 2, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 2);
+        }
+    }
+
+    /// <summary>
+    /// Sets the <c>right</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetRight(global::ProtoPacket.Test.Boxing.Tree? value)
+    {
+        if (value is { } present)
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Set<global::ProtoPacket.Test.Boxing.Tree, global::ProtoPacket.Test.Boxing.TreeCodec>(ref _bytes, 3, present);
+        }
+        else
+        {
+            global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
+        }
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Tree"/>, from the values of the program.
+/// </summary>
+public readonly struct TreeBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.TreeBuilder>
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    public uint? Value { get; init; }
+
+    /// <summary>
+    /// The left branch.
+    /// </summary>
+    public global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.TreeBuilder>? Left { get; init; }
+
+    /// <summary>
+    /// The right branch.
+    /// </summary>
+    public global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.TreeBuilder>? Right { get; init; }
+
+    /// <summary>
+    /// Gets or inits the fields that the type doesn't know, which are written too.
+    /// </summary>
+    public global::ProtoPacket.UnknownFields? UnknownFields { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.TreeBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.TreeBuilder, global::ProtoPacket.Test.Boxing.TreeBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Boxing.TreeBuilder, global::ProtoPacket.Test.Boxing.TreeBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Boxing.TreeBuilder From(global::ProtoPacket.Test.Boxing.Tree value)
+    {
+        return new global::ProtoPacket.Test.Boxing.TreeBuilder
+        {
+            Value = value.Value,
+            Left = value.Left is { } x1_0 ? new global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.TreeBuilder>(global::ProtoPacket.Test.Boxing.TreeBuilder.From(x1_0)) : null,
+            Right = value.Right is { } x2_0 ? new global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.TreeBuilder>(global::ProtoPacket.Test.Boxing.TreeBuilder.From(x2_0)) : null,
+            UnknownFields = value._unknownFields,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Boxing.TreeBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Boxing.TreeBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ulong bits = 0;
+        bits |= value.Value is not null ? 1UL << 0 : 0;
+        bits |= value.Left is not null ? 1UL << 1 : 0;
+        bits |= value.Right is not null ? 1UL << 2 : 0;
+        global::ProtoPacket.Codecs.MessageWriter message = global::ProtoPacket.Codecs.MessageWriter.Begin(ref writer, bits, default, value.UnknownFields);
+        if (value.Value is { } value0)
+        {
+            message.Field(ref writer, 1);
+            global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value0, levels);
+        }
+        if (value.Left is { } value1)
+        {
+            message.Field(ref writer, 2);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.TreeBuilder>, global::ProtoPacket.Codecs.BoxedEncoder<global::ProtoPacket.Test.Boxing.TreeBuilder, global::ProtoPacket.Test.Boxing.TreeBuilder>>(ref writer, value1, levels);
+        }
+        if (value.Right is { } value2)
+        {
+            message.Field(ref writer, 3);
+            global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Boxed<global::ProtoPacket.Test.Boxing.TreeBuilder>, global::ProtoPacket.Codecs.BoxedEncoder<global::ProtoPacket.Test.Boxing.TreeBuilder, global::ProtoPacket.Test.Boxing.TreeBuilder>>(ref writer, value2, levels);
+        }
+        message.End(ref writer);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Tree"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface ITreeView
+{
+    /// <summary>
+    /// The value.
+    /// </summary>
+    uint? Value { get; }
+
+    /// <summary>
+    /// The left branch.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.ITreeView? Left { get; }
+
+    /// <summary>
+    /// The right branch.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.ITreeView? Right { get; }
 }

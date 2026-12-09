@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Padded : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Padded>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Padded>
+public sealed partial class Padded : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Padded>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Padded>, global::ProtoPacket.Test.Structs.Plain.IPaddedView
 {
     /// <summary>
     /// The small field.
@@ -28,6 +28,9 @@ public sealed partial class Padded : global::System.IEquatable<global::ProtoPack
     /// The large field.
     /// </summary>
     public required uint Large { get; set; }
+
+    byte global::ProtoPacket.Test.Structs.Plain.IPaddedView.Small => Small;
+    uint global::ProtoPacket.Test.Structs.Plain.IPaddedView.Large => Large;
 
     /// <summary>
     /// Encodes the value.
@@ -169,7 +172,7 @@ public sealed partial class Padded : global::System.IEquatable<global::ProtoPack
 /// <summary>
 /// The codec of <see cref="Padded"/>.
 /// </summary>
-public readonly struct PaddedCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Structs.Plain.Padded>
+public readonly struct PaddedCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -198,6 +201,25 @@ public readonly struct PaddedCodec : global::ProtoPacket.Codecs.ICodec<global::P
             Small = global::ProtoPacket.Codecs.U8Codec.Read(source.Slice(0, 1), levels),
             Large = global::ProtoPacket.Codecs.U32Codec.Read(source.Slice(1, 4), levels),
         };
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Check.Exact(source, 5);
+        global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.Validate(source.Slice(0, 1), levels);
+        global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(source.Slice(1, 4), levels);
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.PaddedRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PaddedRef(source);
     }
 
     /// <summary>
@@ -284,4 +306,298 @@ public readonly struct PaddedCodec : global::ProtoPacket.Codecs.ICodec<global::P
             Large = field1.Required("large"),
         };
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Padded"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct PaddedRef : global::ProtoPacket.Test.Structs.Plain.IPaddedView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PaddedRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// The small field.
+    /// </summary>
+    public byte Small => global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>.ReadRef(_bytes.Slice(0, 1));
+
+    /// <summary>
+    /// The large field.
+    /// </summary>
+    public uint Large => global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes.Slice(1, 4));
+
+    byte global::ProtoPacket.Test.Structs.Plain.IPaddedView.Small => Small;
+    uint global::ProtoPacket.Test.Structs.Plain.IPaddedView.Large => Large;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.PaddedRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedRef, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Padded Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Padded"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class PaddedBuf : global::ProtoPacket.Test.Structs.Plain.IPaddedView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private PaddedBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    byte global::ProtoPacket.Test.Structs.Plain.IPaddedView.Small => AsRef().Small;
+    uint global::ProtoPacket.Test.Structs.Plain.IPaddedView.Large => AsRef().Large;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static PaddedBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedRef, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>(bytes);
+        return new PaddedBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static PaddedBuf From(global::ProtoPacket.Test.Structs.Plain.Padded value)
+    {
+        return new PaddedBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static PaddedBuf From(global::ProtoPacket.Test.Structs.Plain.PaddedRef value)
+    {
+        return new PaddedBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.PaddedRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PaddedRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the mutable ref of the bytes, until a field of a variable size is set.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.PaddedMut AsMut()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PaddedMut(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.Padded Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the <c>small</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSmall(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLarge(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(new global::System.Span<byte>(_bytes, 1, 4), value);
+    }
+}
+
+/// <summary>
+/// A mutable ref of an encoded <see cref="Padded"/>, whose fields of a fixed size are set in its bytes.
+/// </summary>
+public readonly struct PaddedMut
+{
+    private readonly global::System.Memory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal PaddedMut(global::System.Memory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.Memory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Creates the mutable ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.PaddedMut Create(global::System.Memory<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedRef, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>(bytes.Span);
+        return new global::ProtoPacket.Test.Structs.Plain.PaddedMut(bytes);
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.PaddedRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PaddedRef(_bytes);
+    }
+
+    /// <summary>
+    /// Sets the <c>small</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSmall(byte value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 1), value);
+    }
+
+    /// <summary>
+    /// Sets the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLarge(uint value)
+    {
+        global::ProtoPacket.Codecs.Structs.SetValue<uint, global::ProtoPacket.Codecs.U32Codec>(_bytes.Span.Slice(1, 4), value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Padded"/>, from the values of the program.
+/// </summary>
+public readonly struct PaddedBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder>
+{
+    /// <summary>
+    /// The small field.
+    /// </summary>
+    public required byte Small { get; init; }
+
+    /// <summary>
+    /// The large field.
+    /// </summary>
+    public required uint Large { get; init; }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder>.Size => 5;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder, global::ProtoPacket.Test.Structs.Plain.PaddedBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder, global::ProtoPacket.Test.Structs.Plain.PaddedBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Structs.Plain.PaddedBuilder From(global::ProtoPacket.Test.Structs.Plain.Padded value)
+    {
+        return new global::ProtoPacket.Test.Structs.Plain.PaddedBuilder
+        {
+            Small = value.Small,
+            Large = value.Large,
+        };
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Structs.Plain.PaddedBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Structs.Plain.PaddedBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        global::ProtoPacket.Codecs.Encoders.Write<byte, global::ProtoPacket.Codecs.U8Codec>(ref writer, value.Small, levels);
+        global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, value.Large, levels);
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Padded"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IPaddedView
+{
+    /// <summary>
+    /// The small field.
+    /// </summary>
+    byte Small { get; }
+
+    /// <summary>
+    /// The large field.
+    /// </summary>
+    uint Large { get; }
 }

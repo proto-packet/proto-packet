@@ -19,6 +19,7 @@ const listString = pp.list(pp.string);
  */
 export const VersionOne = pp.message({
   fields: ['id:2?', 'name:4?'],
+  ref: () => VersionOneRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, VersionOne.tags);
@@ -53,6 +54,20 @@ export const VersionOne = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 2:
+          m.fixed(4);
+          break;
+        case 4:
+          r.utf8(m.start, m.end);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.id !== undefined) {
@@ -67,6 +82,45 @@ export const VersionOne = pp.message({
     return { id: pp.field(pp.u32, f[0], levels), name: pp.field(pp.string, f[1], levels) };
   },
 });
+
+/** A ref of an encoded {@link VersionOne}, which finds each field when it is got. */
+export class VersionOneRef extends pp.MessageRef {
+  get $type() {
+    return VersionOne;
+  }
+
+  get id() {
+    return this.$get(2, pp.u32);
+  }
+
+  get name() {
+    return this.$get(4, pp.string);
+  }
+}
+
+/** A buf of an encoded {@link VersionOne}, which owns its bytes & sets each field. */
+export class VersionOneBuf extends VersionOneRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get id() {
+    return super.id;
+  }
+
+  set id(value) {
+    this.$set(2, pp.u32, value);
+  }
+
+  get name() {
+    return super.name;
+  }
+
+  set name(value) {
+    this.$set(4, pp.string, value);
+  }
+}
 
 /**
  * A later version of the message, with fields before, between & after the first ones.
@@ -92,6 +146,7 @@ export const VersionOne = pp.message({
  */
 export const VersionTwo = pp.message({
   fields: ['is_new:1?', 'id:2?', 'score:3?', 'name:4?', 'notes:5?'],
+  ref: () => VersionTwoRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const m = new pp.MessageWriter(w, value.$unknown, VersionTwo.tags);
@@ -150,6 +205,29 @@ export const VersionTwo = pp.message({
     }
     return m.finish(value);
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const m = new pp.MessageReader(r, start, end);
+    while (m.next()) {
+      switch (m.tag) {
+        case 1:
+          r.bool(m.fixed(1));
+          break;
+        case 2:
+          m.fixed(4);
+          break;
+        case 3:
+          r.f32(m.fixed(4));
+          break;
+        case 4:
+          r.utf8(m.start, m.end);
+          break;
+        case 5:
+          listString.check(r, m.start, m.end, levels - 1);
+          break;
+      }
+    }
+  },
   toJson(value) {
     let json = '';
     if (value.isNew !== undefined) {
@@ -179,3 +257,78 @@ export const VersionTwo = pp.message({
     };
   },
 });
+
+/** A ref of an encoded {@link VersionTwo}, which finds each field when it is got. */
+export class VersionTwoRef extends pp.MessageRef {
+  get $type() {
+    return VersionTwo;
+  }
+
+  get isNew() {
+    return this.$get(1, pp.bool);
+  }
+
+  get id() {
+    return this.$get(2, pp.u32);
+  }
+
+  get score() {
+    return this.$get(3, pp.f32);
+  }
+
+  get name() {
+    return this.$get(4, pp.string);
+  }
+
+  get notes() {
+    return this.$get(5, listString);
+  }
+}
+
+/** A buf of an encoded {@link VersionTwo}, which owns its bytes & sets each field. */
+export class VersionTwoBuf extends VersionTwoRef {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get isNew() {
+    return super.isNew;
+  }
+
+  set isNew(value) {
+    this.$set(1, pp.bool, value);
+  }
+
+  get id() {
+    return super.id;
+  }
+
+  set id(value) {
+    this.$set(2, pp.u32, value);
+  }
+
+  get score() {
+    return super.score;
+  }
+
+  set score(value) {
+    this.$set(3, pp.f32, value);
+  }
+
+  get name() {
+    return super.name;
+  }
+
+  set name(value) {
+    this.$set(4, pp.string, value);
+  }
+
+  get notes() {
+    return super.notes;
+  }
+
+  set notes(value) {
+    this.$set(5, listString, value);
+  }
+}

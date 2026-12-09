@@ -32,6 +32,38 @@ public static class Variants
     }
 
     /// <summary>
+    /// Sets the encoded <paramref name="variant"/> to the case with the <paramref name="tag"/> and the <paramref name="value"/>.
+    /// </summary>
+    /// <remarks>
+    /// The value is written like a case of a variant at the top, one level below it.
+    /// </remarks>
+    /// <exception cref="PacketException">The value can't be encoded.</exception>
+    public static void SetCase<T, TCodec>(ref byte[] variant, ushort tag, T value)
+        where TCodec : IEncoder<T>
+    {
+        PacketWriter writer = new PacketWriter(PacketWriter.DefaultCapacity);
+        try
+        {
+            writer.WriteU16(tag);
+            TCodec.Write(ref writer, value, Codec.Below(Codec.MaxLevels));
+            variant = writer.Written.ToArray();
+        }
+        finally
+        {
+            writer.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Sets the encoded <paramref name="variant"/> to the case with the <paramref name="tag"/>, which has no value.
+    /// </summary>
+    public static void SetEmptyCase(ref byte[] variant, ushort tag)
+    {
+        variant = new byte[TagSize];
+        BinaryPrimitives.WriteUInt16LittleEndian(variant, tag);
+    }
+
+    /// <summary>
     /// Writes the tag number and the encoded <paramref name="value"/> of an unknown case.
     /// </summary>
     /// <exception cref="PacketException">The tag number is 0.</exception>

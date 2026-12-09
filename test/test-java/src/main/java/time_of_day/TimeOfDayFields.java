@@ -41,12 +41,17 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class TimeOfDayFields implements Packet, Comparable<TimeOfDayFields> {
+public final class TimeOfDayFields
+        implements Packet, Comparable<TimeOfDayFields>, TimeOfDayFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<TimeOfDayFields> CODEC =
-            Named.struct(Codec.VARIABLE, TimeOfDayFields::decode, TimeOfDayFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    TimeOfDayFields::decode,
+                    TimeOfDayFieldsRef::validate,
+                    TimeOfDayFields::readJson);
 
     private static final Codec<List<TimeOfDay>> THREE_CODEC = Containers.list(Scalars.TIME_OF_DAY);
     private static final Codec<List<TimeOfDay>> FOUR_CODEC =

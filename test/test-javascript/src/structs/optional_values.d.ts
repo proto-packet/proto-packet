@@ -52,7 +52,33 @@ export type Shape =
   | pp.UnknownCase;
 
 /** The codec of {@link Shape}, with its binary & JSON functions. */
-export declare const Shape: pp.Variant<Shape>;
+export declare const Shape: pp.Variant<Shape, ShapeRef, ShapeBuf>;
+
+/** The read-only cases of {@link Shape}, which its native value & its forms have. */
+export type ShapeView =
+  | {
+      /** A circle of a radius. */
+      readonly case: 'Circle';
+      readonly value: number;
+    }
+  | {
+      /** A named shape. */
+      readonly case: 'Name';
+      readonly value: string;
+    }
+  | pp.UnknownCase;
+
+/** A ref of an encoded {@link Shape}, with its case & the view of its value. */
+export type ShapeRef = pp.VariantRef<Shape> & ShapeView;
+
+/** A buf of an encoded {@link Shape}, which owns its bytes & is set to a value. */
+export type ShapeBuf = pp.VariantBuf<Shape> & ShapeView;
+
+/** The class of the refs of {@link Shape}. */
+export declare const ShapeRef: pp.PacketClass<Shape, ShapeRef>;
+
+/** The class of the bufs of {@link Shape}. */
+export declare const ShapeBuf: pp.PacketClass<Shape, ShapeBuf>;
 
 /**
  * A struct with optional values that aren't its own fields.
@@ -112,4 +138,93 @@ export interface OptionalValues {
 }
 
 /** The codec of {@link OptionalValues}, with its binary & JSON functions. */
-export declare const OptionalValues: pp.Struct<OptionalValues>;
+export declare const OptionalValues: pp.Struct<OptionalValues, OptionalValuesRef>;
+
+/** The read-only fields of {@link OptionalValues}, which its native value & its forms have. */
+export interface OptionalValuesView {
+  /** A list of optional fixed-size values. */
+  readonly one: pp.ListView<number | null>;
+
+  /** An array of optional variable-size values. */
+  readonly two: pp.ListView<string | null>;
+
+  /** A map of optional keys to optional values. */
+  readonly three: pp.MapView<number | null, string | null>;
+
+  /** An optional field of an optional fixed-size value. */
+  readonly four?: number | null | undefined;
+
+  /** An optional field of an optional variable-size value. */
+  readonly five?: string | null | undefined;
+
+  /** A list of optional enums. */
+  readonly six: pp.ListView<Color | null>;
+
+  /** A list of optional variants. */
+  readonly seven: pp.ListView<ShapeView | null>;
+
+  /** An array of optional `bool` values. */
+  readonly eight: pp.ListView<boolean | null>;
+}
+
+/** A ref of an encoded {@link OptionalValues}, which reads each field when it is got. */
+export declare class OptionalValuesRef extends pp.PacketRef<OptionalValues> implements OptionalValuesView {
+  protected get $type(): pp.Struct<OptionalValues, OptionalValuesRef>;
+
+  /** A list of optional fixed-size values. */
+  get one(): pp.ListView<number | null>;
+
+  /** An array of optional variable-size values. */
+  get two(): pp.ListView<string | null>;
+
+  /** A map of optional keys to optional values. */
+  get three(): pp.MapView<number | null, string | null>;
+
+  /** An optional field of an optional fixed-size value. */
+  get four(): number | null | undefined;
+
+  /** An optional field of an optional variable-size value. */
+  get five(): string | null | undefined;
+
+  /** A list of optional enums. */
+  get six(): pp.ListView<Color | null>;
+
+  /** A list of optional variants. */
+  get seven(): pp.ListView<ShapeRef | null>;
+
+  /** An array of optional `bool` values. */
+  get eight(): pp.ListView<boolean | null>;
+}
+
+/** A ref of an encoded {@link OptionalValues} in the program's bytes, whose fixed-size fields are set in place. */
+export declare class OptionalValuesMut extends OptionalValuesRef {
+  get four(): number | null | undefined;
+  set four(value: number | null | undefined);
+
+  get eight(): pp.ListView<boolean | null>;
+  set eight(value: pp.Build<(boolean | null)[]>);
+}
+
+/** A buf of an encoded {@link OptionalValues}, which owns its bytes & sets each field. */
+export declare class OptionalValuesBuf extends OptionalValuesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array);
+
+  get one(): pp.ListView<number | null>;
+  set one(value: pp.Build<(number | null)[]>);
+
+  get two(): pp.ListView<string | null>;
+  set two(value: pp.Build<(string | null)[]>);
+
+  get three(): pp.MapView<number | null, string | null>;
+  set three(value: pp.Build<Map<number | null, string | null>>);
+
+  get five(): string | null | undefined;
+  set five(value: string | null | undefined);
+
+  get six(): pp.ListView<Color | null>;
+  set six(value: pp.Build<(Color | null)[]>);
+
+  get seven(): pp.ListView<ShapeRef | null>;
+  set seven(value: pp.Build<(Shape | null)[]>);
+}

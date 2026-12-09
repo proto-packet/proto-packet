@@ -29,12 +29,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Node implements Packet, Comparable<Node> {
+public final class Node implements Packet, Comparable<Node>, NodeView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Node> CODEC =
-            Named.struct(Codec.VARIABLE, Node::decode, Node::readJson);
+            Named.struct(Codec.VARIABLE, Node::decode, NodeRef::validate, Node::readJson);
 
     private int value;
     private Node next;

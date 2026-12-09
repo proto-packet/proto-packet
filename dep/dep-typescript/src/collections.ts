@@ -4,15 +4,18 @@
  * - The codec of an element is resolved on first use, so it can be a type that isn't defined yet.
  * - A set is a `Set` & a map is a `Map`, written in the order of their type.
  * - A set & a map are checked to have no equal elements.
+ * - A list, a set or a map can be mapped from other elements when it is written. (see `build.ts`)
  *
  * @module
  */
 
+import { checkList, MappedMap, MappedSet, type MappedList } from './build.ts';
 import { type Codec, type Elem, resolve } from './codec.ts';
 import { invalid, invalidJson, invalidValue, tooShort } from './error.ts';
 import { type Json, JsonObject, jsonType, stringJson } from './json.ts';
 import type { Reader } from './reader.ts';
-import { bitset, boolsJson, checkBools, readBits, readBools, writeBits } from './scalars.ts';
+import { bitset, bitsetLength, boolsJson, readBits, readBools, writeBits } from './scalars.ts';
+import { EncodedList, EncodedMap, EncodedSet, type ListView, type MapView, type SetView } from './views.ts';
 import type { Writer } from './writer.ts';
 
 /** Checks the `value` is an array, of the `len` when there is one, & gets it. */
@@ -60,44 +63,76 @@ function readList<T>(codec: Codec<T>, json: Json, levels: number): T[] {
 }
 
 /**
- * Writes the `values` with the `codec` after their end list, & their `count` when it `isCounted`.
+ * Writes the `count` of `values` with the `codec` after their end list, & the count when it `isCounted`.
  *
  * - Each end is from the start of the end list, which is after the count.
  */
-function writeEnded<T>(w: Writer, codec: Codec<T>, values: T[], levels: number, isCounted: boolean): void {
+function writeEnded<T>(
+  w: Writer,
+  codec: Codec<T>,
+  count: number,
+  values: Iterable<T>,
+  levels: number,
+  isCounted: boolean,
+): void {
   const start: number = w.length;
   if (isCounted) {
     const offset: number = w.reserve(4);
-    w.view.setUint32(offset, values.length, true);
+    w.view.setUint32(offset, count, true);
   }
-  const ends: number = w.reserve(4 * (values.length - 1));
-  for (let index: number = 0; index < values.length; index++) {
-    codec.write(w, values[index]!, levels);
-    if (index + 1 < values.length) {
+  const ends: number = w.reserve(4 * (count - 1));
+  let index: number = 0;
+  for (const value of values) {
+    codec.write(w, value, levels);
+    if (index + 1 < count) {
       w.setEnd(ends + 4 * index, ends);
     }
+    index++;
   }
   w.checkLen(start);
 }
 
 /** Reads the `count` of values with the `codec`, from their end list at `start` to the `end`. */
 function readEnded<T>(r: Reader, codec: Codec<T>, start: number, end: number, count: number, levels: number): T[] {
+  const values: T[] = new Array<T>(count);
+  checkEnded(r, codec, start, end, count, levels, (index: number, from: number, to: number): void => {
+    values[index] = codec.read(r, from, to, levels);
+  });
+  return values;
+}
+
+/**
+ * Checks the end list of the `count` of values of the `codec` at `start`, & checks each value to the `end`.
+ *
+ * - Each value is read with the `read` function, which `check` is when there is none.
+ */
+function checkEnded<T>(
+  r: Reader,
+  codec: Codec<T>,
+  start: number,
+  end: number,
+  count: number,
+  levels: number,
+  read?: (index: number, from: number, to: number) => void,
+): void {
   const size: number = 4 * (count - 1);
   if (end - start < size) {
     throw tooShort(size, end - start);
   }
   r.ends(start, end, count - 1);
-  const values: T[] = new Array<T>(count);
   let from: number = start + size;
   for (let index: number = 0; index < count; index++) {
     const to: number = index + 1 < count ? r.end(start, index) : end;
     if (codec.size >= 0) {
       r.exact(from, to, codec.size);
     }
-    values[index] = codec.read(r, from, to, levels);
+    if (read === undefined) {
+      codec.check(r, from, to, levels);
+    } else {
+      read(index, from, to);
+    }
     from = to;
   }
-  return values;
 }
 
 /** The way the values of a list or an array are stored. */
@@ -114,6 +149,87 @@ function storage(codec: Codec<unknown>): Storage {
   return codec.size === 0 ? 'none' : 'ended';
 }
 
+/** Writes the `count` of `values` of the `codec` as a list. */
+function writeList<T>(w: Writer, codec: Codec<T>, count: number, values: Iterable<T>, levels: number): void {
+  if (count === 0) {
+    return;
+  }
+  switch (storage(codec)) {
+    case 'bits':
+      writeBits(w, count, values as Iterable<boolean>, true);
+      return;
+    case 'packed':
+      for (const element of values) {
+        codec.write(w, element, levels);
+      }
+      return;
+    default:
+      writeEnded(w, codec, count, values, levels, true);
+  }
+}
+
+/** Writes the `count` of `values` of the `codec` as an array. */
+function writeArray<T>(w: Writer, codec: Codec<T>, count: number, values: Iterable<T>, levels: number): void {
+  switch (storage(codec)) {
+    case 'bits':
+      writeBits(w, count, values as Iterable<boolean>, false);
+      return;
+    case 'ended':
+      writeEnded(w, codec, count, values, levels, false);
+      return;
+    default:
+      for (const element of values) {
+        codec.write(w, element, levels);
+      }
+  }
+}
+
+/** Checks the count of the list of variable-size values, or of values of no size, at the `start`. */
+function listCount(r: Reader, start: number, end: number): number {
+  if (end - start < 4) {
+    throw tooShort(4, end - start);
+  }
+  const count: number = r.u32(start);
+  if (count === 0) {
+    throw invalid('InvalidList');
+  }
+  return count;
+}
+
+/** Checks the size of the list of fixed-size values from the `start` to the `end`, & gets its count. */
+function packedCount(start: number, end: number, size: number): number {
+  if ((end - start) % size !== 0) {
+    throw invalid('InvalidList');
+  }
+  return (end - start) / size;
+}
+
+/** Gets the view of the list of the `codec` from the `start` to the `end`, whose bytes are checked. */
+function listView<V>(codec: Codec<unknown, V>, r: Reader, start: number, end: number): EncodedList<V> {
+  if (codec.kind === 'bool') {
+    return new EncodedList<V>(r, undefined, start, end, 0, bitsetLength(r, start, end));
+  }
+  if (start === end) {
+    return new EncodedList<V>(r, codec, start, end, 0, 0);
+  }
+  if (codec.size > 0) {
+    return new EncodedList<V>(r, codec, start, end, codec.size, (end - start) / codec.size);
+  }
+  return new EncodedList<V>(r, codec, start + 4, end, -1, r.u32(start));
+}
+
+/** Gets the view of the array of the `len` of the `codec` from the `start` to the `end`, whose bytes are checked. */
+function arrayView<V>(codec: Codec<unknown, V>, len: number, r: Reader, start: number, end: number): EncodedList<V> {
+  switch (storage(codec)) {
+    case 'bits':
+      return new EncodedList<V>(r, undefined, start, end, 0, len);
+    case 'ended':
+      return new EncodedList<V>(r, codec, start, end, -1, len);
+    default:
+      return new EncodedList<V>(r, codec, start, end, codec.size, len);
+  }
+}
+
 /**
  * The codec of a list.
  *
@@ -121,43 +237,28 @@ function storage(codec: Codec<unknown>): Storage {
  * - The values of a `bool` are a bitset.
  * - The values of a variable-size type, or of a type of no size, have their count & end list.
  */
-class ListCodec<T> implements Codec<T[]> {
+class ListCodec<T, V> implements Codec<T[], ListView<V>> {
   readonly size: number = -1;
 
   /** The element, or the function that gets it. */
-  private readonly elem: Elem<T>;
+  private readonly elem: Elem<T, V>;
 
   /** The codec of the elements, once it is resolved. */
-  private codec: Codec<T> | undefined;
+  private codec: Codec<T, V> | undefined;
 
   /** Creates a new codec of a list of the `elem`. */
-  constructor(elem: Elem<T>) {
+  constructor(elem: Elem<T, V>) {
     this.elem = elem;
   }
 
   /** Gets the codec of the elements. */
-  private get element(): Codec<T> {
+  private get element(): Codec<T, V> {
     return (this.codec ??= resolve(this.elem));
   }
 
   write(w: Writer, value: T[], levels: number): void {
-    const codec: Codec<T> = this.element;
-    checkArray(value);
-    if (value.length === 0) {
-      return;
-    }
-    switch (storage(codec)) {
-      case 'bits':
-        writeBits(w, checkBools(value as boolean[]), true);
-        return;
-      case 'packed':
-        for (const element of value) {
-          codec.write(w, element, levels);
-        }
-        return;
-      default:
-        writeEnded(w, codec, value, levels, true);
-    }
+    const values: T[] | MappedList<T> = checkList(value, 'an array');
+    writeList(w, this.element, values.length, values, levels);
   }
 
   read(r: Reader, start: number, end: number, levels: number): T[] {
@@ -170,23 +271,34 @@ class ListCodec<T> implements Codec<T[]> {
     }
     if (codec.size > 0) {
       const size: number = codec.size;
-      if ((end - start) % size !== 0) {
-        throw invalid('InvalidList');
-      }
-      const values: T[] = new Array<T>((end - start) / size);
+      const values: T[] = new Array<T>(packedCount(start, end, size));
       for (let index: number = 0; index < values.length; index++) {
         values[index] = codec.read(r, start + index * size, start + index * size + size, levels);
       }
       return values;
     }
-    if (end - start < 4) {
-      throw tooShort(4, end - start);
+    return readEnded(r, codec, start + 4, end, listCount(r, start, end), levels);
+  }
+
+  check(r: Reader, start: number, end: number, levels: number): void {
+    const codec: Codec<T> = this.element;
+    if (codec.kind === 'bool') {
+      bitsetLength(r, start, end);
+    } else if (start === end) {
+      return;
+    } else if (codec.size > 0) {
+      const size: number = codec.size;
+      const count: number = packedCount(start, end, size);
+      for (let index: number = 0; index < count; index++) {
+        codec.check(r, start + index * size, start + index * size + size, levels);
+      }
+    } else {
+      checkEnded(r, codec, start + 4, end, listCount(r, start, end), levels);
     }
-    const count: number = r.u32(start);
-    if (count === 0) {
-      throw invalid('InvalidList');
-    }
-    return readEnded(r, codec, start + 4, end, count, levels);
+  }
+
+  view(r: Reader, start: number, end: number): ListView<V> {
+    return listView(this.element, r, start, end);
   }
 
   compare(a: T[], b: T[]): number {
@@ -204,7 +316,7 @@ class ListCodec<T> implements Codec<T[]> {
 }
 
 /** Creates the codec of a list of the `elem`. */
-export function list<T>(elem: Elem<T>): Codec<T[]> {
+export function list<T, V>(elem: Elem<T, V>): Codec<T[], ListView<V>> {
   return new ListCodec(elem);
 }
 
@@ -216,24 +328,24 @@ export function list<T>(elem: Elem<T>): Codec<T[]> {
  * - The values of a variable-size type have their end list.
  * - The values of a type with no size are no bytes.
  */
-class ArrayCodec<T> implements Codec<T[]> {
+class ArrayCodec<T, V> implements Codec<T[], ListView<V>> {
   /** The length. */
   readonly len: number;
 
   /** The element, or the function that gets it. */
-  private readonly elem: Elem<T>;
+  private readonly elem: Elem<T, V>;
 
   /** The codec of the elements, once it is resolved. */
-  private codec: Codec<T> | undefined;
+  private codec: Codec<T, V> | undefined;
 
   /** Creates a new codec of an array of the `len` of the `elem`. */
-  constructor(elem: Elem<T>, len: number) {
+  constructor(elem: Elem<T, V>, len: number) {
     this.elem = elem;
     this.len = len;
   }
 
   /** Gets the codec of the elements. */
-  private get element(): Codec<T> {
+  private get element(): Codec<T, V> {
     return (this.codec ??= resolve(this.elem));
   }
 
@@ -250,33 +362,20 @@ class ArrayCodec<T> implements Codec<T[]> {
   }
 
   write(w: Writer, value: T[], levels: number): void {
-    const codec: Codec<T> = this.element;
-    checkArray(value, this.len);
-    switch (storage(codec)) {
-      case 'bits':
-        writeBits(w, checkBools(value as boolean[]), false);
-        return;
-      case 'ended':
-        writeEnded(w, codec, value, levels, false);
-        return;
-      default:
-        for (const element of value) {
-          codec.write(w, element, levels);
-        }
+    const values: T[] | MappedList<T> = checkList(value, 'an array');
+    if (values.length !== this.len) {
+      throw invalidValue(`an array of ${this.len} elements`);
     }
+    writeArray(w, this.element, this.len, values, levels);
   }
 
   read(r: Reader, start: number, end: number, levels: number): T[] {
     const codec: Codec<T> = this.element;
     const len: number = this.len;
     switch (storage(codec)) {
-      case 'bits': {
-        r.exact(start, end, Math.ceil(len / 8));
-        if (len % 8 !== 0) {
-          r.unused(end - 1, len % 8);
-        }
+      case 'bits':
+        this.checkBits(r, start, end);
         return readBits(r, start, len) as T[];
-      }
       case 'ended':
         return readEnded(r, codec, start, end, len, levels);
       default: {
@@ -288,6 +387,37 @@ class ArrayCodec<T> implements Codec<T[]> {
         return values;
       }
     }
+  }
+
+  check(r: Reader, start: number, end: number, levels: number): void {
+    const codec: Codec<T> = this.element;
+    const len: number = this.len;
+    switch (storage(codec)) {
+      case 'bits':
+        this.checkBits(r, start, end);
+        return;
+      case 'ended':
+        checkEnded(r, codec, start, end, len, levels);
+        return;
+      default: {
+        const size: number = codec.size;
+        for (let index: number = 0; index < len; index++) {
+          codec.check(r, start + index * size, start + index * size + size, levels);
+        }
+      }
+    }
+  }
+
+  /** Checks the bytes of the bits from the `start` to the `end`, & the unused bits of the last one. */
+  private checkBits(r: Reader, start: number, end: number): void {
+    r.exact(start, end, Math.ceil(this.len / 8));
+    if (this.len % 8 !== 0) {
+      r.unused(end - 1, this.len % 8);
+    }
+  }
+
+  view(r: Reader, start: number, end: number): ListView<V> {
+    return arrayView(this.element, this.len, r, start, end);
   }
 
   compare(a: T[], b: T[]): number {
@@ -308,7 +438,7 @@ class ArrayCodec<T> implements Codec<T[]> {
 }
 
 /** Creates the codec of an array of the `len` of the `elem`. */
-export function array<T>(elem: Elem<T>, len: number): Codec<T[]> {
+export function array<T, V>(elem: Elem<T, V>, len: number): Codec<T[], ListView<V>> {
   return new ArrayCodec(elem, len);
 }
 
@@ -338,35 +468,60 @@ function isStrictlyIncreasing<T>(codec: Codec<T>, values: T[]): boolean {
 }
 
 /**
+ * Gets the `values`, checking each is after the one before it in the order of the `codec`.
+ *
+ * - The `reason` is the reason of the error when one isn't.
+ */
+function* inOrder<T>(codec: Codec<T>, values: Iterable<T>, reason: 'InvalidSet' | 'InvalidMap'): Generator<T> {
+  let isFirst: boolean = true;
+  let last: T | undefined = undefined;
+  for (const value of values) {
+    if (!isFirst && codec.compare(last as T, value) >= 0) {
+      throw invalid(reason);
+    }
+    isFirst = false;
+    last = value;
+    yield value;
+  }
+}
+
+/**
  * The codec of a set, which is stored as the list of its values in their order.
  *
  * - The values are written in their order, & two that are equal in it can't be written.
  */
-class SetCodec<T> implements Codec<Set<T>> {
+class SetCodec<T, V> implements Codec<Set<T>, SetView<T, V>> {
   readonly size: number = -1;
 
   /** The list of the values. */
-  private readonly list: ListCodec<T>;
+  private readonly list: ListCodec<T, V>;
 
   /** The element, or the function that gets it. */
-  private readonly elem: Elem<T>;
+  private readonly elem: Elem<T, V>;
 
   /** The codec of the elements, once it is resolved. */
-  private codec: Codec<T> | undefined;
+  private codec: Codec<T, V> | undefined;
 
   /** Creates a new codec of a set of the `elem`. */
-  constructor(elem: Elem<T>) {
+  constructor(elem: Elem<T, V>) {
     this.elem = elem;
     this.list = new ListCodec(elem);
   }
 
   /** Gets the codec of the elements. */
-  private get element(): Codec<T> {
+  private get element(): Codec<T, V> {
     return (this.codec ??= resolve(this.elem));
   }
 
   write(w: Writer, value: Set<T>, levels: number): void {
-    this.list.write(w, sortedSet(this.element, value), levels);
+    const codec: Codec<T> = this.element;
+    const set: Set<T> | MappedSet<T> = value;
+    if (set instanceof MappedSet) {
+      writeList(w, codec, set.size, inOrder(codec, set, 'InvalidSet'), levels);
+    } else {
+      const values: T[] = sortedSet(codec, set);
+      writeList(w, codec, values.length, values, levels);
+    }
   }
 
   read(r: Reader, start: number, end: number, levels: number): Set<T> {
@@ -375,6 +530,15 @@ class SetCodec<T> implements Codec<Set<T>> {
       throw invalid('InvalidSet');
     }
     return new Set(values);
+  }
+
+  check(r: Reader, start: number, end: number, levels: number): void {
+    this.read(r, start, end, levels);
+  }
+
+  view(r: Reader, start: number, end: number): SetView<T, V> {
+    const codec: Codec<T, V> = this.element;
+    return new EncodedSet(listView(codec, r, start, end), codec);
   }
 
   compare(a: Set<T>, b: Set<T>): number {
@@ -400,7 +564,7 @@ class SetCodec<T> implements Codec<Set<T>> {
 }
 
 /** Creates the codec of a set of the `elem`. */
-export function set<T>(elem: Elem<T>): Codec<Set<T>> {
+export function set<T, V>(elem: Elem<T, V>): Codec<Set<T>, SetView<T, V>> {
   return new SetCodec(elem);
 }
 
@@ -431,57 +595,76 @@ function sortedEntries<K, V>(codec: Codec<K>, map: Map<K, V>): [K, V][] {
   return entries;
 }
 
+/** Gets the keys of the `entries`. */
+function* keysOf<K, V>(entries: Iterable<[K, V]>): Generator<K> {
+  for (const entry of entries) {
+    yield entry[0];
+  }
+}
+
+/** Gets the values of the `entries`. */
+function* valuesOf<K, V>(entries: Iterable<[K, V]>): Generator<V> {
+  for (const entry of entries) {
+    yield entry[1];
+  }
+}
+
 /**
  * The codec of a map, stored as the end of its keys, the list of its keys & the array of values.
  *
  * - The keys are written in their order, & two that are equal in it can't be written.
  * - The JSON is an object when the keys are text, & else a list of `[key, value]` entries.
  */
-class MapCodec<K, V> implements Codec<Map<K, V>> {
+class MapCodec<K, KV, V, VV> implements Codec<Map<K, V>, MapView<K, VV, KV>> {
   readonly size: number = -1;
 
   /** The key, or the function that gets it. */
-  private readonly keyElem: Elem<K>;
+  private readonly keyElem: Elem<K, KV>;
 
   /** The value, or the function that gets it. */
-  private readonly valueElem: Elem<V>;
+  private readonly valueElem: Elem<V, VV>;
 
   /** The codecs of the keys & the values, once they are resolved. */
-  private codecs: [Codec<K>, Codec<V>] | undefined;
+  private codecs: [Codec<K, KV>, Codec<V, VV>] | undefined;
 
   /** The list of the keys. */
-  private readonly keys: ListCodec<K>;
+  private readonly keys: ListCodec<K, KV>;
 
   /** Creates a new codec of a map of the `key` to the `value`. */
-  constructor(key: Elem<K>, value: Elem<V>) {
+  constructor(key: Elem<K, KV>, value: Elem<V, VV>) {
     this.keyElem = key;
     this.valueElem = value;
     this.keys = new ListCodec(key);
   }
 
   /** Gets the codecs of the keys & the values. */
-  private get elements(): [Codec<K>, Codec<V>] {
+  private get elements(): [Codec<K, KV>, Codec<V, VV>] {
     return (this.codecs ??= [resolve(this.keyElem), resolve(this.valueElem)]);
   }
 
   write(w: Writer, value: Map<K, V>, levels: number): void {
     const [keyCodec, valueCodec]: [Codec<K>, Codec<V>] = this.elements;
-    const entries: [K, V][] = sortedEntries(keyCodec, value);
-    if (entries.length === 0) {
+    const map: Map<K, V> | MappedMap<K, V> = value;
+    let count: number;
+    let entries: Iterable<[K, V]>;
+    let keys: Iterable<K>;
+    if (map instanceof MappedMap) {
+      count = map.size;
+      entries = map;
+      keys = inOrder(keyCodec, keysOf(map), 'InvalidMap');
+    } else {
+      const sorted: [K, V][] = sortedEntries(keyCodec, map);
+      count = sorted.length;
+      entries = sorted;
+      keys = keysOf(sorted);
+    }
+    if (count === 0) {
       return;
     }
     const start: number = w.reserve(4);
-    this.keys.write(
-      w,
-      entries.map((entry: [K, V]): K => entry[0]),
-      levels,
-    );
+    writeList(w, keyCodec, count, keys, levels);
     w.setEnd(start, start);
-    new ArrayCodec(valueCodec, entries.length).write(
-      w,
-      entries.map((entry: [K, V]): V => entry[1]),
-      levels,
-    );
+    writeArray(w, valueCodec, count, valuesOf(entries), levels);
   }
 
   read(r: Reader, start: number, end: number, levels: number): Map<K, V> {
@@ -489,15 +672,9 @@ class MapCodec<K, V> implements Codec<Map<K, V>> {
     if (start === end) {
       return new Map();
     }
-    if (end - start < 4) {
-      throw tooShort(4, end - start);
-    }
-    const keysEnd: number = r.u32(start);
-    if (keysEnd <= 4 || keysEnd > end - start) {
-      throw invalid('InvalidMap');
-    }
+    const keysEnd: number = this.keysEnd(r, start, end);
     const keys: K[] = this.keys.read(r, start + 4, start + keysEnd, levels);
-    const values: ArrayCodec<V> = new ArrayCodec(valueCodec, keys.length);
+    const values: ArrayCodec<V, unknown> = new ArrayCodec(valueCodec, keys.length);
     if (values.size >= 0) {
       r.exact(start + keysEnd, end, values.size);
     }
@@ -510,6 +687,45 @@ class MapCodec<K, V> implements Codec<Map<K, V>> {
       map.set(keys[index]!, read[index]!);
     }
     return map;
+  }
+
+  check(r: Reader, start: number, end: number, levels: number): void {
+    const [keyCodec, valueCodec]: [Codec<K>, Codec<V>] = this.elements;
+    if (start === end) {
+      return;
+    }
+    const keysEnd: number = this.keysEnd(r, start, end);
+    const keys: K[] = this.keys.read(r, start + 4, start + keysEnd, levels);
+    const values: ArrayCodec<V, unknown> = new ArrayCodec(valueCodec, keys.length);
+    if (values.size >= 0) {
+      r.exact(start + keysEnd, end, values.size);
+    }
+    values.check(r, start + keysEnd, end, levels);
+    if (!isStrictlyIncreasing(keyCodec, keys)) {
+      throw invalid('InvalidMap');
+    }
+  }
+
+  /** Checks the end of the keys of the map from the `start` to the `end`, which has entries, & gets it. */
+  private keysEnd(r: Reader, start: number, end: number): number {
+    if (end - start < 4) {
+      throw tooShort(4, end - start);
+    }
+    const keysEnd: number = r.u32(start);
+    if (keysEnd <= 4 || keysEnd > end - start) {
+      throw invalid('InvalidMap');
+    }
+    return keysEnd;
+  }
+
+  view(r: Reader, start: number, end: number): MapView<K, VV, KV> {
+    const [keyCodec, valueCodec]: [Codec<K, KV>, Codec<V, VV>] = this.elements;
+    if (start === end) {
+      return new EncodedMap(listView(keyCodec, r, start, end), arrayView(valueCodec, 0, r, end, end), keyCodec);
+    }
+    const keysEnd: number = start + r.u32(start);
+    const keys: EncodedList<KV> = listView(keyCodec, r, start + 4, keysEnd);
+    return new EncodedMap(keys, arrayView(valueCodec, keys.length, r, keysEnd, end), keyCodec);
   }
 
   compare(a: Map<K, V>, b: Map<K, V>): number {
@@ -577,7 +793,7 @@ class MapCodec<K, V> implements Codec<Map<K, V>> {
 }
 
 /** Creates the codec of a map of the `key` to the `value`. */
-export function map<K, V>(key: Elem<K>, value: Elem<V>): Codec<Map<K, V>> {
+export function map<K, KV, V, VV>(key: Elem<K, KV>, value: Elem<V, VV>): Codec<Map<K, V>, MapView<K, VV, KV>> {
   return new MapCodec(key, value);
 }
 
@@ -589,22 +805,22 @@ export function map<K, V>(key: Elem<K>, value: Elem<V>): Codec<Map<K, V>> {
  * - An enum or a variant has no presence byte: an absent one is zeros or no bytes, unlike a value.
  * - An optional value of an optional type is an array of zero or one values, natively & in JSON.
  */
-class OptionCodec<T> implements Codec<T | null> {
+class OptionCodec<T, V> implements Codec<T | null, V | null> {
   readonly kind: 'option' = 'option';
 
   /** The base, or the function that gets it. */
-  private readonly elem: Elem<T>;
+  private readonly elem: Elem<T, V>;
 
   /** The codec of the base type, once it is resolved. */
-  private codec: Codec<T> | undefined;
+  private codec: Codec<T, V> | undefined;
 
   /** Creates a new codec of an optional value of the `base`. */
-  constructor(base: Elem<T>) {
+  constructor(base: Elem<T, V>) {
     this.elem = base;
   }
 
   /** Gets the codec of the base type. */
-  private get base(): Codec<T> {
+  private get base(): Codec<T, V> {
     return (this.codec ??= resolve(this.elem));
   }
 
@@ -646,22 +862,53 @@ class OptionCodec<T> implements Codec<T | null> {
     if (base.kind === 'variant') {
       return start === end ? null : base.read(r, start, end, levels);
     }
+    return this.isPresent(r, start, end) ? wrap(base, base.read(r, start + 1, end, levels)) : null;
+  }
+
+  check(r: Reader, start: number, end: number, levels: number): void {
+    const base: Codec<T> = this.base;
+    if (base.kind === 'enum') {
+      if (r.u16(start) !== 0) {
+        base.check(r, start, end, levels);
+      }
+    } else if (base.kind === 'variant') {
+      if (start !== end) {
+        base.check(r, start, end, levels);
+      }
+    } else if (this.isPresent(r, start, end)) {
+      base.check(r, start + 1, end, levels);
+    }
+  }
+
+  /** Checks the presence byte at the `start`, & the zeros after it when it is 0, & gets if it is 1. */
+  private isPresent(r: Reader, start: number, end: number): boolean {
     if (start === end) {
       throw tooShort(1, 0);
     }
     switch (r.bytes[start]) {
       case 0:
-        if (base.size > 0) {
-          r.absent(start + 1, base.size);
+        if (this.base.size > 0) {
+          r.absent(start + 1, this.base.size);
         } else {
           r.empty(start + 1, end);
         }
-        return null;
+        return false;
       case 1:
-        return wrap(base, base.read(r, start + 1, end, levels));
+        return true;
       default:
         throw invalid('InvalidOptional');
     }
+  }
+
+  view(r: Reader, start: number, end: number): V | null {
+    const base: Codec<T, V> = this.base;
+    if (base.kind === 'enum') {
+      return r.u16(start) === 0 ? null : base.view(r, start, end);
+    }
+    if (base.kind === 'variant') {
+      return start === end ? null : base.view(r, start, end);
+    }
+    return r.bytes[start] === 0 ? null : wrap(base, base.view(r, start + 1, end));
   }
 
   compare(a: T | null, b: T | null): number {
@@ -707,16 +954,16 @@ function unwrap<T>(base: Codec<T>, value: T): T {
 }
 
 /** Gets the `value` of the `base` type, in an array when the `base` is optional. */
-function wrap<T>(base: Codec<T>, value: T): T {
+function wrap<T>(base: Codec<unknown>, value: T): T {
   return base.kind === 'option' ? ([value] as T) : value;
 }
 
 /** Creates the codec of an optional value of the `base`, which isn't optional. */
-export function option<T>(base: Elem<T>): Codec<T | null> {
+export function option<T, V>(base: Elem<T, V>): Codec<T | null, V | null> {
   return new OptionCodec(base);
 }
 
 /** Creates the codec of an option of the optional `base`, as an array of zero or one values. */
-export function nestedOption<T>(base: Elem<T | null>): Codec<[T | null] | null> {
-  return new OptionCodec(base) as unknown as Codec<[T | null] | null>;
+export function nestedOption<T, V>(base: Elem<T | null, V | null>): Codec<[T | null] | null, [V | null] | null> {
+  return new OptionCodec(base) as unknown as Codec<[T | null] | null, [V | null] | null>;
 }

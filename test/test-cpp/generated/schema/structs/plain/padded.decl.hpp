@@ -6,6 +6,8 @@
 
 namespace structs::plain {
 
+class PaddedBuf;
+
 /// A struct that isn't its bytes in memory, since a `u32` doesn't start at an odd byte.
 ///
 /// ```pps
@@ -31,6 +33,134 @@ inline bool operator==(const Padded& a, const Padded& b);
 /// Compares `a` & `b`, field by field.
 inline std::strong_ordering operator<=>(const Padded& a, const Padded& b);
 
+/// A view of an encoded `Padded`, whose bytes were checked like decoding.
+class PaddedRef {
+public:
+    /// Creates a ref of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PaddedRef> from_bytes(proto_packet::Bytes bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PaddedRef(proto_packet::detail::Trusted, proto_packet::Bytes bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Decodes the `Padded`.
+    Padded decode() const;
+
+    /// Copies the bytes to a buf.
+    PaddedBuf to_buf() const;
+
+    /// The small field.
+    std::uint8_t small() const noexcept;
+
+    /// The large field.
+    std::uint32_t large() const noexcept;
+
+private:
+    friend class proto_packet::Result<PaddedRef>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PaddedRef() = default;
+
+    proto_packet::Bytes encoded_;
+};
+
+/// A view of an encoded `Padded` that sets its fixed-size fields in place.
+/// Its bytes were checked like decoding.
+class PaddedMut {
+public:
+    /// Creates a mut of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PaddedMut> from_bytes(std::span<std::uint8_t> bytes);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PaddedMut(proto_packet::detail::Trusted, std::span<std::uint8_t> bytes) noexcept
+        : encoded_(bytes) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Gets the ref of the bytes.
+    PaddedRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Padded`.
+    Padded decode() const;
+
+    /// Sets the `small` field.
+    proto_packet::Error set_small(std::uint8_t value);
+
+    /// Sets the `large` field.
+    proto_packet::Error set_large(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<PaddedMut>;
+
+    /// Creates a view of no bytes, which only a failed result holds.
+    PaddedMut() = default;
+
+    std::span<std::uint8_t> encoded_;
+};
+
+/// An encoded `Padded` that owns its bytes, which were checked like decoding.
+class PaddedBuf {
+public:
+    /// Creates a buf of the `bytes`, after checking them like decoding.
+    static proto_packet::Result<PaddedBuf> from_bytes(std::vector<std::uint8_t> bytes);
+
+    /// Creates a buf of the encoded `source`.
+    /// (ex: a `Padded`, its builder, its ref or a buf)
+    template <typename S>
+    static proto_packet::Result<PaddedBuf> from(const S& source);
+
+    /// Creates the form of the `bytes`, which were checked like decoding.
+    PaddedBuf(proto_packet::detail::Trusted, std::vector<std::uint8_t> bytes) noexcept
+        : encoded_(std::move(bytes)) {}
+
+    /// Gets the encoded bytes.
+    proto_packet::Bytes bytes() const noexcept {
+        return encoded_;
+    }
+
+    /// Takes the encoded bytes.
+    std::vector<std::uint8_t> into_bytes() && noexcept {
+        return std::move(encoded_);
+    }
+
+    /// Gets the ref of the bytes.
+    PaddedRef as_ref() const noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Gets the mut of the bytes.
+    PaddedMut as_mut() noexcept {
+        return {proto_packet::detail::trusted, encoded_};
+    }
+
+    /// Decodes the `Padded`.
+    Padded decode() const;
+
+    /// Sets the `small` field.
+    proto_packet::Error set_small(std::uint8_t value);
+
+    /// Sets the `large` field.
+    proto_packet::Error set_large(std::uint32_t value);
+
+private:
+    friend class proto_packet::Result<PaddedBuf>;
+
+    /// Creates a buf of no bytes, which only a failed result holds.
+    PaddedBuf() = default;
+
+    std::vector<std::uint8_t> encoded_;
+};
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {
@@ -39,6 +169,7 @@ namespace proto_packet::codec {
 template <>
 struct Type<::structs::plain::Padded> : FixedTraits<5> {
     using Value = ::structs::plain::Padded;
+    using Ref = ::structs::plain::PaddedRef;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
@@ -46,6 +177,8 @@ struct Type<::structs::plain::Padded> : FixedTraits<5> {
     static Error read(Bytes bytes, Value& value, int levels);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value, int levels);
+    static Error validate_fixed(const std::uint8_t* p, int levels);
+    static Error validate(Bytes bytes, int levels);
 };
 
 } // namespace proto_packet::codec

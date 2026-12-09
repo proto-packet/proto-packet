@@ -391,6 +391,319 @@ func (v *FunctionNames) DecodeJSON(r *protopacket.JSONReader) {
 	r.Exit()
 }
 
+// FunctionNamesRef is a view of the encoded bytes of a [FunctionNames], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type FunctionNamesRef []byte
+
+// NewFunctionNamesRef checks the bytes of a message like its decoding, & views them.
+func NewFunctionNamesRef(b []byte) (FunctionNamesRef, error) {
+	if err := FunctionNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return FunctionNamesRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r FunctionNamesRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		case 2:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		case 3:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		case 4:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		case 5:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		case 6:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		case 7:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		case 8:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Default gets the field `default`, if it is present.
+func (r FunctionNamesRef) Default() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 1, protopacket.ReadUint8)
+}
+
+// New gets the field `new`, if it is present.
+func (r FunctionNamesRef) New() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 2, protopacket.ReadUint8)
+}
+
+// Validate_ gets the field `validate`, if it is present.
+func (r FunctionNamesRef) Validate_() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 3, protopacket.ReadUint8)
+}
+
+// AsBytes gets the field `as_bytes`, if it is present.
+func (r FunctionNamesRef) AsBytes() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 4, protopacket.ReadUint8)
+}
+
+// UnknownFields_ gets the field `unknown_fields`, if it is present.
+func (r FunctionNamesRef) UnknownFields_() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 5, protopacket.ReadUint8)
+}
+
+// EncodeToVec gets the field `encode_to_vec`, if it is present.
+func (r FunctionNamesRef) EncodeToVec() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 6, protopacket.ReadUint8)
+}
+
+// Min gets the field `min`, if it is present.
+func (r FunctionNamesRef) Min() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 7, protopacket.ReadUint8)
+}
+
+// Into gets the field `into`, if it is present.
+func (r FunctionNamesRef) Into() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 8, protopacket.ReadUint8)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r FunctionNamesRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2, 3, 4, 5, 6, 7, 8)
+}
+
+// Decode decodes the message.
+func (r FunctionNamesRef) Decode() FunctionNames {
+	var v FunctionNames
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r FunctionNamesRef) Buf() FunctionNamesBuf {
+	return FunctionNamesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r FunctionNamesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r FunctionNamesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// FunctionNamesBuf owns the encoded bytes of a [FunctionNames], which its setters change.
+type FunctionNamesBuf struct {
+	b []byte
+}
+
+// NewFunctionNamesBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewFunctionNamesBuf(b []byte) (FunctionNamesBuf, error) {
+	r, err := NewFunctionNamesRef(b)
+	if err != nil {
+		return FunctionNamesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// FunctionNamesBufOf encodes the message into a buf.
+func FunctionNamesBufOf(v *FunctionNames) (FunctionNamesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return FunctionNamesBuf{}, err
+	}
+	return FunctionNamesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *FunctionNamesBuf) Ref() FunctionNamesRef {
+	return FunctionNamesRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *FunctionNamesBuf) Decode() FunctionNames {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *FunctionNamesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *FunctionNamesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetDefault sets the field `default`, or removes it when it is absent.
+func (b *FunctionNamesBuf) SetDefault(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetNew sets the field `new`, or removes it when it is absent.
+func (b *FunctionNamesBuf) SetNew(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetValidate sets the field `validate`, or removes it when it is absent.
+func (b *FunctionNamesBuf) SetValidate(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetAsBytes sets the field `as_bytes`, or removes it when it is absent.
+func (b *FunctionNamesBuf) SetAsBytes(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetUnknownFields_ sets the field `unknown_fields`, or removes it when it is absent.
+func (b *FunctionNamesBuf) SetUnknownFields_(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetEncodeToVec sets the field `encode_to_vec`, or removes it when it is absent.
+func (b *FunctionNamesBuf) SetEncodeToVec(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 6, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetMin sets the field `min`, or removes it when it is absent.
+func (b *FunctionNamesBuf) SetMin(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 7, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetInto sets the field `into`, or removes it when it is absent.
+func (b *FunctionNamesBuf) SetInto(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 8, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // A message with a field named like the clear function another field doesn't have.
 //
 //	message ClearNames {
@@ -564,4 +877,155 @@ func (v *ClearNames) DecodeJSON(r *protopacket.JSONReader) {
 		}
 	}
 	r.Exit()
+}
+
+// ClearNamesRef is a view of the encoded bytes of a [ClearNames], which reads a value when it is got.
+//
+// A ref converted from bytes that weren't checked may panic when it is read.
+type ClearNamesRef []byte
+
+// NewClearNamesRef checks the bytes of a message like its decoding, & views them.
+func NewClearNamesRef(b []byte) (ClearNamesRef, error) {
+	if err := ClearNamesRef(b).Validate(protopacket.MaxLevels); err != nil {
+		return nil, err
+	}
+	return ClearNamesRef(b), nil
+}
+
+// Validate checks the bytes of the message like its decoding, with the levels left for it.
+func (r ClearNamesRef) Validate(levels int) error {
+	m, err := protopacket.NewMessageReader(r, levels)
+	if err != nil {
+		return err
+	}
+	for m.Next() {
+		b := m.Value()
+		switch m.Tag() {
+		case 1:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		case 2:
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+		}
+	}
+	return m.Err()
+}
+
+// Name gets the field `name`, if it is present.
+func (r ClearNamesRef) Name() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 1, protopacket.ReadUint8)
+}
+
+// ClearName gets the field `clear_name`, if it is present.
+func (r ClearNamesRef) ClearName() protopacket.Option[uint8] {
+	return protopacket.ReadField(r, 2, protopacket.ReadUint8)
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r ClearNamesRef) UnknownFields() protopacket.UnknownFields {
+	return protopacket.ReadUnknownFields(r, 1, 2)
+}
+
+// Decode decodes the message.
+func (r ClearNamesRef) Decode() ClearNames {
+	var v ClearNames
+	protopacket.Must(v.DecodePacket(r, protopacket.MaxLevels))
+	return v
+}
+
+// Buf gets a buf of a copy of the bytes.
+func (r ClearNamesRef) Buf() ClearNamesBuf {
+	return ClearNamesBuf{b: protopacket.Clone(r)}
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (r ClearNamesRef) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(r), nil
+}
+
+// AppendBinary appends the bytes.
+func (r ClearNamesRef) AppendBinary(b []byte) ([]byte, error) {
+	return append(b, r...), nil
+}
+
+// ClearNamesBuf owns the encoded bytes of a [ClearNames], which its setters change.
+type ClearNamesBuf struct {
+	b []byte
+}
+
+// NewClearNamesBuf checks the bytes of a message, & gets a buf of a copy of them.
+func NewClearNamesBuf(b []byte) (ClearNamesBuf, error) {
+	r, err := NewClearNamesRef(b)
+	if err != nil {
+		return ClearNamesBuf{}, err
+	}
+	return r.Buf(), nil
+}
+
+// ClearNamesBufOf encodes the message into a buf.
+func ClearNamesBufOf(v *ClearNames) (ClearNamesBuf, error) {
+	b, err := v.MarshalBinary()
+	if err != nil {
+		return ClearNamesBuf{}, err
+	}
+	return ClearNamesBuf{b: b}, nil
+}
+
+// Ref gets a view of the bytes, until a setter changes them.
+func (b *ClearNamesBuf) Ref() ClearNamesRef {
+	return ClearNamesRef(b.b)
+}
+
+// Decode decodes the message.
+func (b *ClearNamesBuf) Decode() ClearNames {
+	return b.Ref().Decode()
+}
+
+// MarshalBinary gets a copy of the bytes.
+func (b *ClearNamesBuf) MarshalBinary() ([]byte, error) {
+	return protopacket.Clone(b.b), nil
+}
+
+// AppendBinary appends the bytes.
+func (b *ClearNamesBuf) AppendBinary(dst []byte) ([]byte, error) {
+	return append(dst, b.b...), nil
+}
+
+// SetName sets the field `name`, or removes it when it is absent.
+func (b *ClearNamesBuf) SetName(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetClearName sets the field `clear_name`, or removes it when it is absent.
+func (b *ClearNamesBuf) SetClearName(v protopacket.Option[uint8]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
 }

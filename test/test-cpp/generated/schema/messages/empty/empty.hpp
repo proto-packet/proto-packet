@@ -14,6 +14,35 @@ inline std::strong_ordering operator<=>(const Empty& a, const Empty& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::empty::Empty>>(a, b);
 }
 
+inline proto_packet::Result<EmptyRef> EmptyRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::empty::Empty>, EmptyRef>(bytes);
+}
+
+inline Empty EmptyRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::empty::Empty>>(encoded_);
+}
+
+inline EmptyBuf EmptyRef::to_buf() const {
+    return proto_packet::codec::copied_buf<EmptyBuf>(encoded_);
+}
+
+inline proto_packet::UnknownFieldsRef EmptyRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::empty::Empty>::tags};
+}
+
+inline proto_packet::Result<EmptyBuf> EmptyBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::empty::Empty>, EmptyBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<EmptyBuf> EmptyBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::empty::Empty>, EmptyBuf>(source);
+}
+
+inline Empty EmptyBuf::decode() const {
+    return as_ref().decode();
+}
+
 } // namespace messages::empty
 
 namespace proto_packet::codec {
@@ -61,6 +90,26 @@ inline Error Type<::messages::empty::Empty>::read_json(JsonReader& in, Value& va
     return read_object(in, [&](std::string_view key) {
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::empty::Empty>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t, Bytes) {
+        return Error::None;
+    });
+}
+
+inline Error Type<::messages::empty::Empty>::measure(const Builder&, std::size_t&, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::messages::empty::Empty>::write(const Builder&, std::uint8_t* out) {
+    return out;
 }
 
 } // namespace proto_packet::codec

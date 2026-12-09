@@ -18,6 +18,59 @@ inline std::strong_ordering operator<=>(const SpecialTypes& a, const SpecialType
     return proto_packet::compare(a.two, b.two);
 }
 
+inline proto_packet::Result<SpecialTypesRef> SpecialTypesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::types::SpecialTypes>, SpecialTypesRef>(bytes);
+}
+
+inline SpecialTypes SpecialTypesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::types::SpecialTypes>>(encoded_);
+}
+
+inline SpecialTypesBuf SpecialTypesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<SpecialTypesBuf>(encoded_);
+}
+
+inline proto_packet::Uuid SpecialTypesRef::one() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::UuidCodec>(encoded_.subspan(0, 16));
+}
+
+inline std::string_view SpecialTypesRef::two() const noexcept {
+    return proto_packet::codec::read_ref<proto_packet::codec::String>(proto_packet::codec::entry_at(encoded_.subspan(16), 1, 0));
+}
+
+inline proto_packet::Result<SpecialTypesMut> SpecialTypesMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::types::SpecialTypes>, SpecialTypesMut>(bytes);
+}
+
+inline SpecialTypes SpecialTypesMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error SpecialTypesMut::set_one(proto_packet::Uuid value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::UuidCodec>(encoded_, 0, value);
+}
+
+inline proto_packet::Result<SpecialTypesBuf> SpecialTypesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::types::SpecialTypes>, SpecialTypesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<SpecialTypesBuf> SpecialTypesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::types::SpecialTypes>, SpecialTypesBuf>(source);
+}
+
+inline SpecialTypes SpecialTypesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error SpecialTypesBuf::set_one(proto_packet::Uuid value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::UuidCodec>(encoded_, 0, value);
+}
+
+inline proto_packet::Error SpecialTypesBuf::set_two(std::string_view value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 16, 1, 0, value);
+}
+
 } // namespace structs::types
 
 namespace proto_packet::codec {
@@ -98,6 +151,49 @@ inline Error Type<::structs::types::SpecialTypes>::read_json(JsonReader& in, Val
         return error;
     }
     return check_seen(seen);
+}
+
+inline Error Type<::structs::types::SpecialTypes>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 16); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed<UuidCodec>(p, levels); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(16), 1);
+    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::types::SpecialTypes>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 0;
+    if (const Error error = measure_source<UuidCodec>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_source<String>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::types::SpecialTypes>::write(const Builder& value, std::uint8_t* out) {
+    write_source<UuidCodec>(value.one, out);
+    EntryWriter entries(out + 16, 1);
+    entries.end(write_source<String>(value.two, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

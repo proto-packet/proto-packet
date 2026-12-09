@@ -16,6 +16,59 @@ inline std::strong_ordering operator<=>(const Label& a, const Label& b) {
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::deprecated::Label>>(a, b);
 }
 
+inline proto_packet::Result<LabelRef> LabelRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::deprecated::Label>, LabelRef>(bytes);
+}
+
+inline Label LabelRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::deprecated::Label>>(encoded_);
+}
+
+inline LabelBuf LabelRef::to_buf() const {
+    return proto_packet::codec::copied_buf<LabelBuf>(encoded_);
+}
+
+inline std::optional<std::string_view> LabelRef::text() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 1);
+}
+
+inline std::optional<std::string_view> LabelRef::old_text() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::String>(encoded_, 2);
+}
+
+inline proto_packet::UnknownFieldsRef LabelRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::deprecated::Label>::tags};
+}
+
+inline proto_packet::Result<LabelBuf> LabelBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::deprecated::Label>, LabelBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<LabelBuf> LabelBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::deprecated::Label>, LabelBuf>(source);
+}
+
+inline Label LabelBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error LabelBuf::set_text(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 1, value);
+}
+
+inline void LabelBuf::clear_text() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error LabelBuf::set_old_text(std::string_view value) {
+    return proto_packet::codec::set_field<proto_packet::codec::String>(encoded_, 2, value);
+}
+
+inline void LabelBuf::clear_old_text() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {
@@ -121,6 +174,55 @@ inline Error Type<::deprecated::Label>::read_json(JsonReader& in, Value& value, 
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::deprecated::Label>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1:
+            case 2: {
+                return check_value<String>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::deprecated::Label>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.text) {
+        if (const Error error = measure_source<String>(*value.text, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.old_text) {
+        if (const Error error = measure_source<String>(*value.old_text, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::deprecated::Label>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.text.has_value());
+    writer.add(2, value.old_text.has_value());
+    writer.start();
+    if (value.text) {
+        writer.end(write_source<String>(*value.text, writer.begin(1)));
+    }
+    if (value.old_text) {
+        writer.end(write_source<String>(*value.old_text, writer.begin(2)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

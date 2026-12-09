@@ -43,12 +43,16 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class BoxedFields implements Packet, Comparable<BoxedFields> {
+public final class BoxedFields implements Packet, Comparable<BoxedFields>, BoxedFieldsView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<BoxedFields> CODEC =
-            Named.struct(Codec.VARIABLE, BoxedFields::decode, BoxedFields::readJson);
+            Named.struct(
+                    Codec.VARIABLE,
+                    BoxedFields::decode,
+                    BoxedFieldsRef::validate,
+                    BoxedFields::readJson);
 
     private static final Codec<ShortList> THREE_CODEC = Lists.u16List(3);
     private static final Codec<List<String>> FOUR_CODEC = Containers.array(Scalars.STRING, 2);

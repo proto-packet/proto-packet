@@ -24,9 +24,10 @@ export interface SpecialTypes {
 }
 
 /** The codec of {@link SpecialTypes}, with its binary & JSON functions. */
-export const SpecialTypes: pp.Struct<SpecialTypes> = pp.struct({
+export const SpecialTypes: pp.Struct<SpecialTypes, SpecialTypesRef> = pp.struct({
   size: -1,
   fields: ['one', 'two'],
+  ref: () => SpecialTypesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -38,6 +39,11 @@ export const SpecialTypes: pp.Struct<SpecialTypes> = pp.struct({
     pp.checkLevels(levels);
     r.tail(start, end, 16, 0);
     return { one: r.uuid(start), two: r.string(start + 16, end) };
+  },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    r.tail(start, end, 16, 0);
+    r.utf8(start + 16, end);
   },
   compare(a, b) {
     let c = pp.uuid.compare(a.one, b.one);
@@ -54,3 +60,56 @@ export const SpecialTypes: pp.Struct<SpecialTypes> = pp.struct({
     return { one: pp.required(pp.uuid, f[0], levels), two: pp.required(pp.string, f[1], levels) };
   },
 });
+
+/** The read-only fields of {@link SpecialTypes}, which its native value & its forms have. */
+export interface SpecialTypesView {
+  /** A `uuid` field. */
+  readonly one: string;
+
+  /** A `string` field. */
+  readonly two: string;
+}
+
+/** A ref of an encoded {@link SpecialTypes}, which reads each field when it is got. */
+export class SpecialTypesRef extends pp.PacketRef<SpecialTypes> implements SpecialTypesView {
+  protected override get $type(): pp.Struct<SpecialTypes, SpecialTypesRef> {
+    return SpecialTypes;
+  }
+
+  /** A `uuid` field. */
+  get one(): string {
+    return this.$r.uuid(this.$start);
+  }
+
+  /** A `string` field. */
+  get two(): string {
+    return this.$r.string(this.$start + 16, this.$end);
+  }
+}
+
+/** A ref of an encoded {@link SpecialTypes} in the program's bytes, whose fixed-size fields are set in place. */
+export class SpecialTypesMut extends SpecialTypesRef {
+  override get one(): string {
+    return super.one;
+  }
+
+  override set one(value: string) {
+    this.$setBytes(0, pp.uuid, value);
+  }
+}
+
+/** A buf of an encoded {@link SpecialTypes}, which owns its bytes & sets each field. */
+export class SpecialTypesBuf extends SpecialTypesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+
+  override get two(): string {
+    return super.two;
+  }
+
+  override set two(value: string) {
+    this.$setTail(16, 0, 0, pp.string, value);
+  }
+}

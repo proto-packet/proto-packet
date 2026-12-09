@@ -2,18 +2,18 @@
 
 import * as pp from 'proto-packet';
 
-const optionU8 = pp.option(pp.u8);
-const optionBool = pp.option(pp.bool);
-const array2OptionBool = pp.array(optionBool, 2);
 const optionU32 = pp.option(pp.u32);
 const listOptionU32 = pp.list(optionU32);
 const optionString = pp.option(pp.string);
 const array3OptionString = pp.array(optionString, 3);
+const optionU8 = pp.option(pp.u8);
 const mapOptionU8OptionString = pp.map(optionU8, optionString);
 const optionColor = pp.option(() => Color);
 const listOptionColor = pp.list(optionColor);
 const optionShape = pp.option(() => Shape);
 const listOptionShape = pp.list(optionShape);
+const optionBool = pp.option(pp.bool);
+const array2OptionBool = pp.array(optionBool, 2);
 
 /**
  * An enum for the optional values.
@@ -72,6 +72,27 @@ export const Shape = pp.variant({
         return pp.unknownCase(r, tag, start + 2, end);
     }
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    switch (pp.variantTag(r, start, end)) {
+      case 1:
+        r.exact(start + 2, end, 4);
+        break;
+      case 2:
+        r.utf8(start + 2, end);
+        break;
+    }
+  },
+  viewCase(r, start, end) {
+    switch (r.u16(start)) {
+      case 1:
+        return { case: 'Circle', value: r.u32(start + 2) };
+      case 2:
+        return { case: 'Name', value: r.string(start + 2, end) };
+      default:
+        return pp.unknownCaseView(r, start, end);
+    }
+  },
   toJson(value) {
     switch (value.case) {
       case 'Circle':
@@ -91,6 +112,12 @@ export const Shape = pp.variant({
     }
   },
 });
+
+/** The class of the refs of {@link Shape}. */
+export const ShapeRef = Shape.Ref;
+
+/** The class of the bufs of {@link Shape}. */
+export const ShapeBuf = Shape.Buf;
 
 /**
  * A struct with optional values that aren't its own fields.
@@ -126,6 +153,7 @@ export const Shape = pp.variant({
 export const OptionalValues = pp.struct({
   size: -1,
   fields: ['one', 'two', 'three', 'four??', 'five??', 'six', 'seven', 'eight'],
+  ref: () => OptionalValuesRef,
   write(w, value, levels) {
     pp.checkValue(value, levels);
     const start = w.length;
@@ -174,6 +202,32 @@ export const OptionalValues = pp.struct({
       eight: array2OptionBool.read(r, start + 2, start + 6, levels - 1),
     };
   },
+  check(r, start, end, levels) {
+    pp.checkLevels(levels);
+    const ends = r.tail(start, end, 7, 5);
+    const t1 = r.end(ends, 0);
+    const t2 = r.end(ends, 1);
+    const t3 = r.end(ends, 2);
+    const t4 = r.end(ends, 3);
+    const t5 = r.end(ends, 4);
+    r.unused(start + 6, 2);
+    listOptionU32.check(r, start + 27, t1, levels - 1);
+    array3OptionString.check(r, t1, t2, levels - 1);
+    mapOptionU8OptionString.check(r, t2, t3, levels - 1);
+    if (r.bit(start + 6, 0)) {
+      optionU8.check(r, start, start + 2, levels - 1);
+    } else {
+      r.absent(start, 2);
+    }
+    if (r.bit(start + 6, 1)) {
+      optionString.check(r, t3, t4, levels - 1);
+    } else {
+      r.empty(t3, t4);
+    }
+    listOptionColor.check(r, t4, t5, levels - 1);
+    listOptionShape.check(r, t5, end, levels - 1);
+    array2OptionBool.check(r, start + 2, start + 6, levels - 1);
+  },
   compare(a, b) {
     let c = listOptionU32.compare(a.one, b.one);
     if (c !== 0) return c;
@@ -220,3 +274,119 @@ export const OptionalValues = pp.struct({
     };
   },
 });
+
+/** A ref of an encoded {@link OptionalValues}, which reads each field when it is got. */
+export class OptionalValuesRef extends pp.PacketRef {
+  get $type() {
+    return OptionalValues;
+  }
+
+  get one() {
+    return listOptionU32.view(this.$r, this.$start + 27, this.$r.end(this.$start + 7, 0));
+  }
+
+  get two() {
+    return array3OptionString.view(this.$r, this.$r.end(this.$start + 7, 0), this.$r.end(this.$start + 7, 1));
+  }
+
+  get three() {
+    return mapOptionU8OptionString.view(this.$r, this.$r.end(this.$start + 7, 1), this.$r.end(this.$start + 7, 2));
+  }
+
+  get four() {
+    return this.$r.bit(this.$start + 6, 0) ? optionU8.view(this.$r, this.$start, this.$start + 2) : undefined;
+  }
+
+  get five() {
+    return this.$r.bit(this.$start + 6, 1)
+      ? optionString.view(this.$r, this.$r.end(this.$start + 7, 2), this.$r.end(this.$start + 7, 3))
+      : undefined;
+  }
+
+  get six() {
+    return listOptionColor.view(this.$r, this.$r.end(this.$start + 7, 3), this.$r.end(this.$start + 7, 4));
+  }
+
+  get seven() {
+    return listOptionShape.view(this.$r, this.$r.end(this.$start + 7, 4), this.$end);
+  }
+
+  get eight() {
+    return array2OptionBool.view(this.$r, this.$start + 2, this.$start + 6);
+  }
+}
+
+/** A ref of an encoded {@link OptionalValues} in the program's bytes, whose fixed-size fields are set in place. */
+export class OptionalValuesMut extends OptionalValuesRef {
+  get four() {
+    return super.four;
+  }
+
+  set four(value) {
+    this.$setOption(0, optionU8, value, 6, 0);
+  }
+
+  get eight() {
+    return super.eight;
+  }
+
+  set eight(value) {
+    this.$setBytes(2, array2OptionBool, value);
+  }
+}
+
+/** A buf of an encoded {@link OptionalValues}, which owns its bytes & sets each field. */
+export class OptionalValuesBuf extends OptionalValuesMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+
+  get one() {
+    return super.one;
+  }
+
+  set one(value) {
+    this.$setTail(7, 5, 0, listOptionU32, value);
+  }
+
+  get two() {
+    return super.two;
+  }
+
+  set two(value) {
+    this.$setTail(7, 5, 1, array3OptionString, value);
+  }
+
+  get three() {
+    return super.three;
+  }
+
+  set three(value) {
+    this.$setTail(7, 5, 2, mapOptionU8OptionString, value);
+  }
+
+  get five() {
+    return super.five;
+  }
+
+  set five(value) {
+    this.$setTail(7, 5, 3, optionString, value, 6, 1);
+  }
+
+  get six() {
+    return super.six;
+  }
+
+  set six(value) {
+    this.$setTail(7, 5, 4, listOptionColor, value);
+  }
+
+  get seven() {
+    return super.seven;
+  }
+
+  set seven(value) {
+    this.$setTail(7, 5, 5, listOptionShape, value);
+  }
+}

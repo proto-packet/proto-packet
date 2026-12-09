@@ -60,33 +60,33 @@ import java.util.Optional
 class IntegerFields
 private constructor(
     /** An optional `u8` field. */
-    val one: Optional<Byte>?,
+    override val one: Optional<Byte>?,
     /** An optional `u16` field. */
-    val two: Optional<Short>?,
+    override val two: Optional<Short>?,
     /** An optional `u32` field. */
-    val three: Optional<Int>?,
+    override val three: Optional<Int>?,
     /** An optional `u64` field. */
-    val four: Optional<Long>?,
+    override val four: Optional<Long>?,
     /** An optional `u128` field. */
-    val five: Optional<Int128>?,
+    override val five: Optional<Int128>?,
     /** An optional `i8` field. */
-    val six: Optional<Byte>?,
+    override val six: Optional<Byte>?,
     /** An optional `i16` field. */
-    val seven: Optional<Short>?,
+    override val seven: Optional<Short>?,
     /** An optional `i32` field. */
-    val eight: Optional<Int>?,
+    override val eight: Optional<Int>?,
     /** An optional `i64` field. */
-    val nine: Optional<Long>?,
+    override val nine: Optional<Long>?,
     /** An optional `i128` field. */
-    val ten: Optional<Int128>?,
+    override val ten: Optional<Int128>?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<IntegerFields> {
+) : Packet, Comparable<IntegerFields>, IntegerFieldsView {
     /** Creates a new [IntegerFields]. */
     constructor(
         one: Optional<Byte>? = null,
@@ -393,7 +393,15 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<IntegerFields> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<IntegerFields> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ ->
+                    IntegerFieldsRef.validate(bytes, start, end, levels_)
+                },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
         private val ONE_CODEC: Codec<Optional<Byte>> = Containers.option(Scalars.U8)

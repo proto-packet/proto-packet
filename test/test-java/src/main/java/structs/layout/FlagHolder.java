@@ -31,12 +31,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class FlagHolder implements Packet, Comparable<FlagHolder> {
+public final class FlagHolder implements Packet, Comparable<FlagHolder>, FlagHolderView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<FlagHolder> CODEC =
-            Named.struct(4, FlagHolder::decode, FlagHolder::readJson);
+            Named.struct(4, FlagHolder::decode, FlagHolderRef::validate, FlagHolder::readJson);
 
     private byte first;
     private Flags flags;

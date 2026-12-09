@@ -22,6 +22,131 @@ inline std::strong_ordering operator<=>(const FunctionNames& a, const FunctionNa
     return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::names::FunctionNames>>(a, b);
 }
 
+inline proto_packet::Result<FunctionNamesRef> FunctionNamesRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::messages::names::FunctionNames>, FunctionNamesRef>(bytes);
+}
+
+inline FunctionNames FunctionNamesRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::messages::names::FunctionNames>>(encoded_);
+}
+
+inline FunctionNamesBuf FunctionNamesRef::to_buf() const {
+    return proto_packet::codec::copied_buf<FunctionNamesBuf>(encoded_);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::default_() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 1);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::new_() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 2);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::validate() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 3);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::as_bytes() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 4);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::unknown_fields_() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 5);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::encode_to_vec() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 6);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::min() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 7);
+}
+
+inline std::optional<std::uint8_t> FunctionNamesRef::into() const noexcept {
+    return proto_packet::codec::read_field<proto_packet::codec::U8>(encoded_, 8);
+}
+
+inline proto_packet::UnknownFieldsRef FunctionNamesRef::unknown_fields() const noexcept {
+    return {proto_packet::MessageRef(proto_packet::detail::trusted, encoded_), proto_packet::codec::Type<::messages::names::FunctionNames>::tags};
+}
+
+inline proto_packet::Result<FunctionNamesBuf> FunctionNamesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::messages::names::FunctionNames>, FunctionNamesBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<FunctionNamesBuf> FunctionNamesBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::messages::names::FunctionNames>, FunctionNamesBuf>(source);
+}
+
+inline FunctionNames FunctionNamesBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_default(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 1, value);
+}
+
+inline void FunctionNamesBuf::clear_default() {
+    proto_packet::codec::clear_field(encoded_, 1);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_new(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 2, value);
+}
+
+inline void FunctionNamesBuf::clear_new() {
+    proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_validate(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 3, value);
+}
+
+inline void FunctionNamesBuf::clear_validate() {
+    proto_packet::codec::clear_field(encoded_, 3);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_as_bytes(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 4, value);
+}
+
+inline void FunctionNamesBuf::clear_as_bytes() {
+    proto_packet::codec::clear_field(encoded_, 4);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_unknown_fields(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 5, value);
+}
+
+inline void FunctionNamesBuf::clear_unknown_fields() {
+    proto_packet::codec::clear_field(encoded_, 5);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_encode_to_vec(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 6, value);
+}
+
+inline void FunctionNamesBuf::clear_encode_to_vec() {
+    proto_packet::codec::clear_field(encoded_, 6);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_min(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 7, value);
+}
+
+inline void FunctionNamesBuf::clear_min() {
+    proto_packet::codec::clear_field(encoded_, 7);
+}
+
+inline proto_packet::Error FunctionNamesBuf::set_into(std::uint8_t value) {
+    return proto_packet::codec::set_field<proto_packet::codec::U8>(encoded_, 8, value);
+}
+
+inline void FunctionNamesBuf::clear_into() {
+    proto_packet::codec::clear_field(encoded_, 8);
+}
+
 } // namespace messages::names
 
 namespace proto_packet::codec {
@@ -289,6 +414,115 @@ inline Error Type<::messages::names::FunctionNames>::read_json(JsonReader& in, V
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
+}
+
+inline Error Type<::messages::names::FunctionNames>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
+        switch (tag) {
+            case 1:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 6:
+            case 7:
+            case 8: {
+                return check_value<U8>(field, levels);
+            }
+            default: {
+                return Error::None;
+            }
+        }
+    });
+}
+
+inline Error Type<::messages::names::FunctionNames>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    MessageSize size;
+    if (value.default_) {
+        if (const Error error = measure_source<U8>(*value.default_, size.add(1), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.new_) {
+        if (const Error error = measure_source<U8>(*value.new_, size.add(2), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.validate) {
+        if (const Error error = measure_source<U8>(*value.validate, size.add(3), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.as_bytes) {
+        if (const Error error = measure_source<U8>(*value.as_bytes, size.add(4), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.unknown_fields_) {
+        if (const Error error = measure_source<U8>(*value.unknown_fields_, size.add(5), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.encode_to_vec) {
+        if (const Error error = measure_source<U8>(*value.encode_to_vec, size.add(6), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.min) {
+        if (const Error error = measure_source<U8>(*value.min, size.add(7), levels); error != Error::None) {
+            return error;
+        }
+    }
+    if (value.into) {
+        if (const Error error = measure_source<U8>(*value.into, size.add(8), levels); error != Error::None) {
+            return error;
+        }
+    }
+    return size.finish(len);
+}
+
+inline std::uint8_t* Type<::messages::names::FunctionNames>::write(const Builder& value, std::uint8_t* out) {
+    MessageWriter writer(out, no_unknown_fields());
+    writer.add(1, value.default_.has_value());
+    writer.add(2, value.new_.has_value());
+    writer.add(3, value.validate.has_value());
+    writer.add(4, value.as_bytes.has_value());
+    writer.add(5, value.unknown_fields_.has_value());
+    writer.add(6, value.encode_to_vec.has_value());
+    writer.add(7, value.min.has_value());
+    writer.add(8, value.into.has_value());
+    writer.start();
+    if (value.default_) {
+        writer.end(write_source<U8>(*value.default_, writer.begin(1)));
+    }
+    if (value.new_) {
+        writer.end(write_source<U8>(*value.new_, writer.begin(2)));
+    }
+    if (value.validate) {
+        writer.end(write_source<U8>(*value.validate, writer.begin(3)));
+    }
+    if (value.as_bytes) {
+        writer.end(write_source<U8>(*value.as_bytes, writer.begin(4)));
+    }
+    if (value.unknown_fields_) {
+        writer.end(write_source<U8>(*value.unknown_fields_, writer.begin(5)));
+    }
+    if (value.encode_to_vec) {
+        writer.end(write_source<U8>(*value.encode_to_vec, writer.begin(6)));
+    }
+    if (value.min) {
+        writer.end(write_source<U8>(*value.min, writer.begin(7)));
+    }
+    if (value.into) {
+        writer.end(write_source<U8>(*value.into, writer.begin(8)));
+    }
+    return writer.finish();
 }
 
 } // namespace proto_packet::codec

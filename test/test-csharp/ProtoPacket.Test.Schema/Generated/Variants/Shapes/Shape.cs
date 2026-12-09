@@ -26,11 +26,13 @@ namespace ProtoPacket.Test.Variants.Shapes;
 /// }
 /// </code>
 /// </summary>
-public abstract partial class Shape : global::System.IEquatable<global::ProtoPacket.Test.Variants.Shapes.Shape>, global::System.IComparable<global::ProtoPacket.Test.Variants.Shapes.Shape>
+public abstract partial class Shape : global::System.IEquatable<global::ProtoPacket.Test.Variants.Shapes.Shape>, global::System.IComparable<global::ProtoPacket.Test.Variants.Shapes.Shape>, global::ProtoPacket.Test.Variants.Shapes.IShapeView
 {
     private Shape()
     {
     }
+
+    ushort global::ProtoPacket.Test.Variants.Shapes.IShapeView.TagNumber => this switch { global::ProtoPacket.Test.Variants.Shapes.Shape.Circle => 1, global::ProtoPacket.Test.Variants.Shapes.Shape.Square => 2, global::ProtoPacket.Test.Variants.Shapes.Shape.Text => 3, global::ProtoPacket.Test.Variants.Shapes.Shape.Flag => 4, global::ProtoPacket.Test.Variants.Shapes.Shape.Unrecognized item => item.TagNumber, _ => 0 };
 
     /// <summary>
     /// Encodes the value.
@@ -168,6 +170,50 @@ public abstract partial class Shape : global::System.IEquatable<global::ProtoPac
         return global::ProtoPacket.Packet.Compare(left, right) >= 0;
     }
 
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetCircle([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Shapes.Shape.Circle item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetSquare([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Structs.Nested.IPointView value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Shapes.Shape.Square item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetText([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Shapes.Shape.Text item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetFlag([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value)
+    {
+        if (this is global::ProtoPacket.Test.Variants.Shapes.Shape.Flag item)
+        {
+            value = item.Value;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
     /// <summary>
     /// A circle with its radius.
     /// </summary>
@@ -273,7 +319,7 @@ public abstract partial class Shape : global::System.IEquatable<global::ProtoPac
 /// <summary>
 /// The codec of <see cref="Shape"/>.
 /// </summary>
-public readonly struct ShapeCodec : global::ProtoPacket.Codecs.ICodec<global::ProtoPacket.Test.Variants.Shapes.Shape>
+public readonly struct ShapeCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef>
 {
     /// <summary>
     /// Gets the size of every encoded value.
@@ -338,6 +384,39 @@ public readonly struct ShapeCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
             default:
                 return new global::ProtoPacket.Test.Variants.Shapes.Shape.Unrecognized(tag, field.ToArray());
         }
+    }
+
+    /// <summary>
+    /// Validates all of the <paramref name="source"/>, with the <paramref name="levels"/> left.
+    /// </summary>
+    public static void Validate(global::System.ReadOnlySpan<byte> source, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        ushort tag = global::ProtoPacket.Codecs.Variants.Tag(source);
+        global::System.ReadOnlySpan<byte> field = source[global::ProtoPacket.Codecs.Variants.TagSize..];
+        switch (tag)
+        {
+            case 1:
+                global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.Validate(field, levels);
+                break;
+            case 2:
+                global::ProtoPacket.Test.Structs.Nested.PointCodec.Validate(field, levels);
+                break;
+            case 3:
+                global::ProtoPacket.Codecs.StringCodec.Validate(field, levels);
+                break;
+            case 4:
+                global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>.Validate(field, levels);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the ref of the valid <paramref name="source"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Shapes.ShapeRef ReadRef(global::System.ReadOnlyMemory<byte> source)
+    {
+        return new global::ProtoPacket.Test.Variants.Shapes.ShapeRef(source);
     }
 
     /// <summary>
@@ -494,4 +573,496 @@ public readonly struct ShapeCodec : global::ProtoPacket.Codecs.ICodec<global::Pr
         global::ProtoPacket.Codecs.JsonRead.EndCase(ref reader);
         return result;
     }
+}
+
+/// <summary>
+/// A ref of an encoded <see cref="Shape"/>, whose values are read when they are used.
+/// </summary>
+public readonly struct ShapeRef : global::ProtoPacket.Test.Variants.Shapes.IShapeView
+{
+    private readonly global::System.ReadOnlyMemory<byte> _bytes;
+
+    /// <summary>
+    /// Creates the ref of the valid <paramref name="bytes"/>.
+    /// </summary>
+    internal ShapeRef(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    public ushort TagNumber => global::ProtoPacket.Codecs.Variants.Tag(_bytes.Span);
+
+    ushort global::ProtoPacket.Test.Variants.Shapes.IShapeView.TagNumber => TagNumber;
+
+    /// <summary>
+    /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Shapes.ShapeRef Create(global::System.ReadOnlyMemory<byte> bytes)
+    {
+        return global::ProtoPacket.Packet.Ref<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.Shape Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(_bytes.Span);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return _bytes.ToArray();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes.Span, target);
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Circle</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetCircle([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        if (TagNumber != 1)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Square</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetSquare([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Structs.Nested.PointRef value)
+    {
+        if (TagNumber != 2)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Test.Structs.Nested.PointCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Text</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetText([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value)
+    {
+        if (TagNumber != 3)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.StringCodec.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the ref of the value of the <c>Flag</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    public bool TryGetFlag([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value)
+    {
+        if (TagNumber != 4)
+        {
+            value = default!;
+            return false;
+        }
+        value = global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>.ReadRef(_bytes[global::ProtoPacket.Codecs.Variants.TagSize..]);
+        return true;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetCircle([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return TryGetCircle(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetSquare([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Structs.Nested.IPointView value)
+    {
+        if (TryGetSquare(out global::ProtoPacket.Test.Structs.Nested.PointRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetText([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value)
+    {
+        return TryGetText(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetFlag([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value)
+    {
+        return TryGetFlag(out value);
+    }
+}
+
+/// <summary>
+/// A buffer of an encoded <see cref="Shape"/>, whose values are set in its bytes.
+/// </summary>
+public sealed class ShapeBuf : global::ProtoPacket.Test.Variants.Shapes.IShapeView
+{
+    private byte[] _bytes;
+
+    /// <summary>
+    /// Creates the buffer of the valid <paramref name="bytes"/>.
+    /// </summary>
+    private ShapeBuf(byte[] bytes)
+    {
+        _bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the encoded bytes.
+    /// </summary>
+    public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
+
+    ushort global::ProtoPacket.Test.Variants.Shapes.IShapeView.TagNumber => AsRef().TagNumber;
+
+    /// <summary>
+    /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
+    /// </summary>
+    public static ShapeBuf Create(global::System.ReadOnlySpan<byte> bytes)
+    {
+        global::ProtoPacket.Packet.Validate<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeRef, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(bytes);
+        return new ShapeBuf(bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Creates a buffer of the encoded <paramref name="value"/>.
+    /// </summary>
+    public static ShapeBuf From(global::ProtoPacket.Test.Variants.Shapes.Shape value)
+    {
+        return new ShapeBuf(global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(value));
+    }
+
+    /// <summary>
+    /// Creates a buffer of a copy of the bytes of the <paramref name="value"/>.
+    /// </summary>
+    public static ShapeBuf From(global::ProtoPacket.Test.Variants.Shapes.ShapeRef value)
+    {
+        return new ShapeBuf(value.Bytes.ToArray());
+    }
+
+    /// <summary>
+    /// Gets the ref of the bytes.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.ShapeRef AsRef()
+    {
+        return new global::ProtoPacket.Test.Variants.Shapes.ShapeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Decodes the value.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Shapes.Shape Decode()
+    {
+        return global::ProtoPacket.Packet.Decode<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(_bytes);
+    }
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return (byte[])_bytes.Clone();
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Circle</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetCircle(uint value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<uint, global::ProtoPacket.Codecs.U32Codec>(ref _bytes, 1, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Square</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetSquare(global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(ref _bytes, 2, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Text</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetText(string value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<string, global::ProtoPacket.Codecs.StringCodec>(ref _bytes, 3, value);
+    }
+
+    /// <summary>
+    /// Sets the value to the <c>Flag</c> case with the <paramref name="value"/>.
+    /// </summary>
+    public void SetFlag(bool value)
+    {
+        global::ProtoPacket.Codecs.Variants.SetCase<bool, global::ProtoPacket.Codecs.BoolCodec>(ref _bytes, 4, value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetCircle([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value)
+    {
+        return AsRef().TryGetCircle(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetSquare([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Structs.Nested.IPointView value)
+    {
+        if (AsRef().TryGetSquare(out global::ProtoPacket.Test.Structs.Nested.PointRef item))
+        {
+            value = item;
+            return true;
+        }
+        value = default!;
+        return false;
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetText([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value)
+    {
+        return AsRef().TryGetText(out value);
+    }
+
+    bool global::ProtoPacket.Test.Variants.Shapes.IShapeView.TryGetFlag([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value)
+    {
+        return AsRef().TryGetFlag(out value);
+    }
+}
+
+/// <summary>
+/// A builder of an encoded <see cref="Shape"/>, from the values of the program.
+/// </summary>
+public abstract class ShapeBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>
+{
+    private ShapeBuilder()
+    {
+    }
+
+    static int global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>.Size => global::ProtoPacket.Codecs.Codec.VariableSize;
+    static bool global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>.IsNeverZero => true;
+
+    /// <summary>
+    /// Encodes the value.
+    /// </summary>
+    public byte[] Encode()
+    {
+        return global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder, global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>(this);
+    }
+
+    /// <summary>
+    /// Encodes the value to the <paramref name="target"/>.
+    /// </summary>
+    public void Encode(global::System.Buffers.IBufferWriter<byte> target)
+    {
+        global::ProtoPacket.Packet.Encode<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder, global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>(this, target);
+    }
+
+    /// <summary>
+    /// Creates the builder of the native <paramref name="value"/>.
+    /// </summary>
+    public static global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder From(global::ProtoPacket.Test.Variants.Shapes.Shape value)
+    {
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Shapes.Shape.Circle item:
+                return new global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Circle(item.Value);
+            case global::ProtoPacket.Test.Variants.Shapes.Shape.Square item:
+                return new global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Square(global::ProtoPacket.Test.Structs.Nested.PointBuilder.From(item.Value));
+            case global::ProtoPacket.Test.Variants.Shapes.Shape.Text item:
+                return new global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Text(item.Value);
+            case global::ProtoPacket.Test.Variants.Shapes.Shape.Flag item:
+                return new global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Flag(item.Value);
+            case global::ProtoPacket.Test.Variants.Shapes.Shape.Unrecognized item:
+                return new global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Unrecognized(item.TagNumber, item.Value);
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    static void global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder>.Write(ref global::ProtoPacket.Codecs.PacketWriter writer, global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder value, int levels)
+    {
+        levels = global::ProtoPacket.Codecs.Codec.Below(levels);
+        switch (value)
+        {
+            case global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Circle item:
+                writer.WriteU16(1);
+                global::ProtoPacket.Codecs.Encoders.Write<uint, global::ProtoPacket.Codecs.U32Codec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Square item:
+                writer.WriteU16(2);
+                global::ProtoPacket.Codecs.Encoders.Write<global::ProtoPacket.Test.Structs.Nested.PointBuilder, global::ProtoPacket.Test.Structs.Nested.PointBuilder>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Text item:
+                writer.WriteU16(3);
+                global::ProtoPacket.Codecs.Encoders.Write<string, global::ProtoPacket.Codecs.StringCodec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Flag item:
+                writer.WriteU16(4);
+                global::ProtoPacket.Codecs.Encoders.Write<bool, global::ProtoPacket.Codecs.BoolCodec>(ref writer, item.Value, levels);
+                break;
+            case global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder.Unrecognized item:
+                global::ProtoPacket.Codecs.Variants.WriteUnrecognized(ref writer, item.TagNumber, item.Value.Span);
+                break;
+            default:
+                throw new global::System.ArgumentNullException(nameof(value));
+        }
+    }
+
+    /// <summary>
+    /// A circle with its radius.
+    /// </summary>
+    public sealed class Circle : global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Circle(uint value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public uint Value { get; }
+    }
+
+    /// <summary>
+    /// A square with its corner.
+    /// </summary>
+    public sealed class Square : global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Square(global::ProtoPacket.Test.Structs.Nested.PointBuilder value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public global::ProtoPacket.Test.Structs.Nested.PointBuilder Value { get; }
+    }
+
+    /// <summary>
+    /// A text.
+    /// </summary>
+    public sealed class Text : global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Text(string value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public string Value { get; }
+    }
+
+    /// <summary>
+    /// A flag.
+    /// </summary>
+    public sealed class Flag : global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="value"/>.
+        /// </summary>
+        public Flag(bool value)
+        {
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the value.
+        /// </summary>
+        public bool Value { get; }
+    }
+
+    /// <summary>
+    /// A case that the type doesn't know, with its tag number and its value.
+    /// </summary>
+    public sealed class Unrecognized : global::ProtoPacket.Test.Variants.Shapes.ShapeBuilder
+    {
+        /// <summary>
+        /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// </summary>
+        public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
+        {
+            TagNumber = tagNumber;
+            Value = value;
+        }
+
+        /// <summary>
+        /// Gets the tag number.
+        /// </summary>
+        public ushort TagNumber { get; }
+
+        /// <summary>
+        /// Gets the encoded value.
+        /// </summary>
+        public global::System.ReadOnlyMemory<byte> Value { get; }
+    }
+}
+
+/// <summary>
+/// The read access to a <see cref="Shape"/>, which its native value, its ref and its buffer have.
+/// </summary>
+public interface IShapeView
+{
+    /// <summary>
+    /// Gets the tag number of the case.
+    /// </summary>
+    ushort TagNumber { get; }
+
+    /// <summary>
+    /// Gets the value of the <c>Circle</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetCircle([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out uint value);
+
+    /// <summary>
+    /// Gets the value of the <c>Square</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetSquare([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out global::ProtoPacket.Test.Structs.Nested.IPointView value);
+
+    /// <summary>
+    /// Gets the value of the <c>Text</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetText([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out string value);
+
+    /// <summary>
+    /// Gets the value of the <c>Flag</c> case. Returns <c>false</c> if it is another case.
+    /// </summary>
+    bool TryGetFlag([global::System.Diagnostics.CodeAnalysis.MaybeNullWhen(false)] out bool value);
 }

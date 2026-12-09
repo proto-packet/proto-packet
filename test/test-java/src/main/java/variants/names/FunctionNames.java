@@ -17,6 +17,7 @@ import io.github.protopacket.json.JsonWriter;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A variant with cases named like the forms of a type, or with getters named like their functions.
@@ -38,11 +39,13 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public sealed interface FunctionNames extends Packet, Comparable<FunctionNames> {
+public sealed interface FunctionNames extends Packet, Comparable<FunctionNames>, FunctionNamesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    Codec<FunctionNames> CODEC = Named.variant(FunctionNames::decode, FunctionNames::readJson);
+    Codec<FunctionNames> CODEC =
+            Named.variant(
+                    FunctionNames::decode, FunctionNamesRef::validate, FunctionNames::readJson);
 
     /**
      * Gets the tag number of the case.
@@ -50,6 +53,26 @@ public sealed interface FunctionNames extends Packet, Comparable<FunctionNames> 
      * @return the tag number
      */
     int tagNumber();
+
+    @Override
+    default Optional<Byte> asBytes() {
+        return this instanceof Bytes that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Byte> asRef_() {
+        return this instanceof Ref that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Byte> asVariant() {
+        return this instanceof Variant that ? Optional.of(that.value()) : Optional.empty();
+    }
+
+    @Override
+    default Optional<Byte> asView() {
+        return this instanceof View that ? Optional.of(that.value()) : Optional.empty();
+    }
 
     @Override
     default int compareTo(FunctionNames other) {

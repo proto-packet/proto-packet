@@ -30,12 +30,12 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Labeled implements Packet, Comparable<Labeled> {
+public final class Labeled implements Packet, Comparable<Labeled>, LabeledView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
     public static final Codec<Labeled> CODEC =
-            Named.struct(Codec.VARIABLE, Labeled::decode, Labeled::readJson);
+            Named.struct(Codec.VARIABLE, Labeled::decode, LabeledRef::validate, Labeled::readJson);
 
     private Label label;
     private byte number;

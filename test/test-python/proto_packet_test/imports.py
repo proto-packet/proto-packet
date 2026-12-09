@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import dataclasses
+import typing
 
 import proto_packet as pp
 from proto_packet import support as pps
@@ -47,6 +48,90 @@ class Aliases(pp.Message):
     """An imported struct with the name of another, by its alias."""
 
     unknown_fields: tuple[pp.UnknownField, ...] = ()
+
+
+class AliasesView(typing.Protocol):
+    """The fields of a `Aliases`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def empty_struct(self) -> _structs__empty.EmptyView | None: ...
+
+    @property
+    def empty_message(self) -> _messages__empty.EmptyView | None: ...
+
+    @property
+    def point(self) -> _nested.PointView | None: ...
+
+    @property
+    def boxing_point(self) -> _boxing.PointView | None: ...
+
+
+class AliasesRef(pp.MessageRef[Aliases]):
+    """The encoded bytes of a `Aliases`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def empty_struct(self) -> _structs__empty.EmptyRef | None:
+        value: _structs__empty.EmptyRef | None = self._get(0)
+        return value
+
+    @property
+    def empty_message(self) -> _messages__empty.EmptyRef | None:
+        value: _messages__empty.EmptyRef | None = self._get(1)
+        return value
+
+    @property
+    def point(self) -> _nested.PointRef | None:
+        value: _nested.PointRef | None = self._get(2)
+        return value
+
+    @property
+    def boxing_point(self) -> _boxing.PointRef | None:
+        value: _boxing.PointRef | None = self._get(3)
+        return value
+
+
+class AliasesBuf(pp.MessageBuf[Aliases, AliasesView], AliasesRef):
+    """The owned encoded bytes of a `Aliases`, whose fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def empty_struct(self) -> _structs__empty.EmptyRef | None:
+        value: _structs__empty.EmptyRef | None = self._get(0)
+        return value
+
+    @empty_struct.setter
+    def empty_struct(self, value: _structs__empty.EmptyView | None) -> None:
+        self._set(0, value)
+
+    @property
+    def empty_message(self) -> _messages__empty.EmptyRef | None:
+        value: _messages__empty.EmptyRef | None = self._get(1)
+        return value
+
+    @empty_message.setter
+    def empty_message(self, value: _messages__empty.EmptyView | None) -> None:
+        self._set(1, value)
+
+    @property
+    def point(self) -> _nested.PointRef | None:
+        value: _nested.PointRef | None = self._get(2)
+        return value
+
+    @point.setter
+    def point(self, value: _nested.PointView | None) -> None:
+        self._set(2, value)
+
+    @property
+    def boxing_point(self) -> _boxing.PointRef | None:
+        value: _boxing.PointRef | None = self._get(3)
+        return value
+
+    @boxing_point.setter
+    def boxing_point(self, value: _boxing.PointView | None) -> None:
+        self._set(3, value)
 
 
 class _Aliases__Codec(pps.MessageCodec[Aliases]):
@@ -110,7 +195,7 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
         w.finish()
 
 
-_Aliases = _Aliases__Codec(Aliases)
+_Aliases = _Aliases__Codec(Aliases, AliasesRef)
 
 _boxing__Point = pps.Lazy(lambda: _boxing.Point, 8)
 _messages__empty__Empty = pps.Lazy(lambda: _messages__empty.Empty, None)

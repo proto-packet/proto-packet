@@ -22,6 +22,93 @@ inline std::strong_ordering operator<=>(const ListFields& a, const ListFields& b
     return proto_packet::compare(a.three, b.three);
 }
 
+inline proto_packet::Result<ListFieldsRef> ListFieldsRef::from_bytes(proto_packet::Bytes bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::optional_fields::ListFields>, ListFieldsRef>(bytes);
+}
+
+inline ListFields ListFieldsRef::decode() const {
+    return proto_packet::codec::decode_checked<proto_packet::codec::Type<::structs::optional_fields::ListFields>>(encoded_);
+}
+
+inline ListFieldsBuf ListFieldsRef::to_buf() const {
+    return proto_packet::codec::copied_buf<ListFieldsBuf>(encoded_);
+}
+
+inline std::optional<std::span<const std::uint8_t, 3>> ListFieldsRef::one() const noexcept {
+    if ((encoded_[3] & 1U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_.subspan(0, 3));
+}
+
+inline std::optional<proto_packet::Bytes> ListFieldsRef::two() const noexcept {
+    if ((encoded_[3] & 2U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::List<proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(4), 2, 0));
+}
+
+inline std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U8>> ListFieldsRef::three() const noexcept {
+    if ((encoded_[3] & 4U) == 0) {
+        return std::nullopt;
+    }
+    return proto_packet::codec::read_ref<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(proto_packet::codec::entry_at(encoded_.subspan(4), 2, 1));
+}
+
+inline proto_packet::Result<ListFieldsMut> ListFieldsMut::from_bytes(std::span<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_view<proto_packet::codec::Type<::structs::optional_fields::ListFields>, ListFieldsMut>(bytes);
+}
+
+inline ListFields ListFieldsMut::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ListFieldsMut::set_one(std::span<const std::uint8_t, 3> value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 0, value, 3, 1U);
+}
+
+inline void ListFieldsMut::clear_one() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 3, 3, 1U);
+}
+
+inline proto_packet::Result<ListFieldsBuf> ListFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
+    return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::optional_fields::ListFields>, ListFieldsBuf>(std::move(bytes));
+}
+
+template <typename S>
+proto_packet::Result<ListFieldsBuf> ListFieldsBuf::from(const S& source) {
+    return proto_packet::codec::encoded_buf<proto_packet::codec::Type<::structs::optional_fields::ListFields>, ListFieldsBuf>(source);
+}
+
+inline ListFields ListFieldsBuf::decode() const {
+    return as_ref().decode();
+}
+
+inline proto_packet::Error ListFieldsBuf::set_one(std::span<const std::uint8_t, 3> value) {
+    return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 0, value, 3, 1U);
+}
+
+inline void ListFieldsBuf::clear_one() {
+    proto_packet::codec::clear_fixed(encoded_, 0, 3, 3, 1U);
+}
+
+inline proto_packet::Error ListFieldsBuf::set_two(proto_packet::Bytes value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::U8>>(encoded_, 4, 2, 0, value, 3, 2U);
+}
+
+inline void ListFieldsBuf::clear_two() {
+    proto_packet::codec::clear_entry(encoded_, 4, 2, 0, 3, 2U);
+}
+
+template <typename S>
+proto_packet::Error ListFieldsBuf::set_three(const S& value) {
+    return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(encoded_, 4, 2, 1, value, 3, 4U);
+}
+
+inline void ListFieldsBuf::clear_three() {
+    proto_packet::codec::clear_entry(encoded_, 4, 2, 1, 3, 4U);
+}
+
 } // namespace structs::optional_fields
 
 namespace proto_packet::codec {
@@ -127,6 +214,60 @@ inline Error Type<::structs::optional_fields::ListFields>::read_json(JsonReader&
         }
         return in.skip();
     });
+}
+
+inline Error Type<::structs::optional_fields::ListFields>::validate(Bytes bytes, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_header(bytes, 8); error != Error::None) {
+        return error;
+    }
+    const std::uint8_t* p = bytes.data();
+    if (const Error error = check_fixed_slot<Array<U8, 3>>(p, (p[3] & 1) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_padding(p[3], 3); error != Error::None) {
+        return error;
+    }
+    EntryReader entries(bytes.subspan(4), 2);
+    if (const Error error = check_entry_slot<List<U8>>(entries, (p[3] & 2) != 0, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_entry_slot<MapCodec<String, U8>>(entries, (p[3] & 4) != 0, levels); error != Error::None) {
+        return error;
+    }
+    return Error::None;
+}
+
+inline Error Type<::structs::optional_fields::ListFields>::measure(const Builder& value, std::size_t& len, int levels) {
+    if (const Error error = enter_level(levels); error != Error::None) {
+        return error;
+    }
+    std::size_t size = 5;
+    if (const Error error = measure_slot_source<Array<U8, 3>>(value.one, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<List<U8>>(value.two, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = measure_slot_source<MapCodec<String, U8>>(value.three, size, levels); error != Error::None) {
+        return error;
+    }
+    if (const Error error = check_size(size); error != Error::None) {
+        return error;
+    }
+    len += size;
+    return Error::None;
+}
+
+inline std::uint8_t* Type<::structs::optional_fields::ListFields>::write(const Builder& value, std::uint8_t* out) {
+    write_slot_source<Array<U8, 3>>(value.one, out);
+    out[3] = static_cast<std::uint8_t>((value.one ? 1U : 0U) | (value.two ? 2U : 0U) | (value.three ? 4U : 0U));
+    EntryWriter entries(out + 4, 2);
+    entries.end(write_slot_source<List<U8>>(value.two, entries.out()));
+    entries.end(write_slot_source<MapCodec<String, U8>>(value.three, entries.out()));
+    return entries.out();
 }
 
 } // namespace proto_packet::codec

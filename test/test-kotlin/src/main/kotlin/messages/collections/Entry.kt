@@ -33,17 +33,17 @@ import io.github.protopacket.types.UnknownField
 class Entry
 private constructor(
     /** The key. */
-    val key: String?,
+    override val key: String?,
     /** The value. */
-    val value: Int?,
+    override val value: Int?,
     /**
      * The fields the message doesn't know, which it writes back.
      *
      * They are in the order of their tag numbers.
      */
-    val unknownFields: List<UnknownField>,
+    override val unknownFields: List<UnknownField>,
     unit: Unit,
-) : Packet, Comparable<Entry> {
+) : Packet, Comparable<Entry>, EntryView {
     /** Creates a new [Entry]. */
     constructor(
         key: String? = null,
@@ -148,7 +148,13 @@ private constructor(
 
     companion object {
         /** The codec of the values, for the collections & the options of them. */
-        @JvmField val CODEC: Codec<Entry> = Named.message(::decode, ::readJson)
+        @JvmField
+        val CODEC: Codec<Entry> =
+            Named.message(
+                ::decode,
+                { bytes, start, end, levels_ -> EntryRef.validate(bytes, start, end, levels_) },
+                ::readJson,
+            )
 
         private val TAG_NUMBERS: IntArray = intArrayOf(1, 2)
 

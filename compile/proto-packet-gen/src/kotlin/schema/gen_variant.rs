@@ -1,3 +1,4 @@
+use crate::jvm::Form;
 use crate::kotlin::{CodecConstants, KotlinFile, KotlinGenerator, Locals, ValueKind};
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::kotlin::{
@@ -105,11 +106,16 @@ impl KotlinGenerator {
         let mut interface: Interface = Interface::from(name)
             .with_modifier(Modifier::Sealed)
             .with_supertype(file.rt("Packet"))
-            .with_supertype(format!("{}<{name}>", file.kt("Comparable")));
+            .with_supertype(format!("{}<{name}>", file.kt("Comparable")))
+            .with_supertype(self.form_name(file, type_dec, Form::View));
         interface.add_signature_dec(
             SignatureDec::from(Signature::from("tagNumber").with_result(file.kt("Int")))
-                .with_comment(" Gets the tag number of the case."),
+                .with_comment(" Gets the tag number of the case.")
+                .with_modifier(Modifier::Override),
         );
+        for function in self.gen_variant_view_functions(file, mod_path, type_dec, variant)? {
+            interface.add_function(function);
+        }
         interface.add_function(self.gen_compare_encoded(file, &locals));
         for case in &cases {
             interface.add_nested_type(self.gen_case_class(file, &locals, &constants, case));
@@ -130,7 +136,11 @@ impl KotlinGenerator {
             .with_property(self.gen_codec_property(
                 file,
                 file.rt("codec.Codec").as_str(),
-                format!("{}.variant(::decode, ::readJson)", file.rt("codec.Named")),
+                format!(
+                    "{}.variant(::decode, {}, ::readJson)",
+                    file.rt("codec.Named"),
+                    self.validator(file, type_dec)
+                ),
             ))
             .with_function(self.gen_decode_all(file, &locals))
             .with_function(self.gen_variant_decode(file, &locals, &cases))

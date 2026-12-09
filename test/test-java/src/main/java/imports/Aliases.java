@@ -42,11 +42,12 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Aliases implements Packet, Comparable<Aliases> {
+public final class Aliases implements Packet, Comparable<Aliases>, AliasesView {
     /**
      * The codec of the values, for the collections and the options of them.
      */
-    public static final Codec<Aliases> CODEC = Named.message(Aliases::decode, Aliases::readJson);
+    public static final Codec<Aliases> CODEC =
+            Named.message(Aliases::decode, AliasesRef::validate, Aliases::readJson);
 
     private Empty emptyStruct;
     private messages.empty.Empty emptyMessage;
