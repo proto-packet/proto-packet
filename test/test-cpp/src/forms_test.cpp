@@ -224,7 +224,8 @@ TEST(builder_message_nested) {
     using messages::nested::NamedFields;
     using messages::nested::NamedFieldsBuilder;
 
-    const NamedFieldsBuilder inner{.three = LabelBuilder{}};
+    const NamedFieldsBuilder inner{
+        .one = {}, .two = {}, .three = LabelBuilder{}, .four = {}, .five = {}};
     const NamedFieldsBuilder builder{
         .one = Point{.x = 1, .y = 2},
         .two = SpecialTypesBuilder{.one = uuid(), .two = "ab"},
@@ -244,7 +245,10 @@ TEST(builder_message_nested) {
 
     NamedFields outer;
     outer.five = native;
-    check_builder(NamedFieldsBuilder{.five = std::cref(builder)}, outer);
+    check_builder(
+        NamedFieldsBuilder{
+            .one = {}, .two = {}, .three = {}, .four = {}, .five = std::cref(builder)},
+        outer);
 
     check_builder(MessageFieldsBuilder{.one = {}, .two = std::nullopt, .three = u32_max},
                   MessageFields{.one = {}, .two = std::nullopt, .three = u32_max});
@@ -799,7 +803,10 @@ TEST(builder_mapped) {
     const structs::lists::Tree tree{
         .value = 1,
         .children = {
-            structs::lists::Tree{.value = 2, .children = {structs::lists::Tree{.value = 3}}},
+            structs::lists::Tree{
+                .value = 2,
+                .children = {structs::lists::Tree{.value = 3, .children = {}}},
+            },
             structs::lists::Tree{.value = 5, .children = {}},
         },
     };

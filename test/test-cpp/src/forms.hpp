@@ -347,10 +347,13 @@ B case_builder(const C& value, Arena& arena) {
 }
 
 /// Gets a builder of a variant of any case that needs no value, as a builder of no value.
+///
+/// - A `requires` checks the case, since libstdc++ fixes its trait while the builder is incomplete.
 template <typename B, std::size_t I = 0>
 B any_case() {
-    using Case = std::variant_alternative_t<I, decltype(B::value)>;
-    if constexpr (std::is_default_constructible_v<Case>) {
+    using Value = decltype(B::value);
+    using Case = std::variant_alternative_t<I, Value>;
+    if constexpr (I + 1 == std::variant_size_v<Value> || requires { Case{}; }) {
         return B{.value = Case{}};
     } else {
         return any_case<B, I + 1>();
